@@ -101,6 +101,72 @@ function sha256(text) {
   return createHash('sha256').update(text).digest('hex');
 }
 
+function crawlerRuntimeContractErrors(contract, citedRuntimePaths) {
+  const declaredRuntimePaths = new Set(
+    Array.isArray(contract?.siteRuntimePaths) ? contract.siteRuntimePaths : [],
+  );
+  const errors = [];
+  for (const runtimePath of citedRuntimePaths) {
+    if (!declaredRuntimePaths.has(runtimePath)) {
+      errors.push(`runtime citation not declared: ${runtimePath}`);
+    }
+  }
+
+  const crawlerGeneration = contract?.crawlerGeneration;
+  if (crawlerGeneration !== undefined) {
+    const rosterPath = crawlerGeneration?.rosterPath;
+    if (typeof rosterPath !== 'string' || rosterPath.length === 0) {
+      errors.push('crawlerGeneration.rosterPath missing');
+    } else if (!declaredRuntimePaths.has(rosterPath)) {
+      errors.push(`crawlerGeneration.rosterPath not declared: ${rosterPath}`);
+    }
+    if (!/^sha256:[a-f0-9]{64}$/.test(crawlerGeneration?.rosterDigest ?? '')) {
+      errors.push('crawlerGeneration.rosterDigest invalid');
+    }
+  }
+
+  return errors;
+}
+
+test('la chiusura runtime distingue citazioni dirette e roster transitivo', () => {
+  const rosterPath = 'scripts/ci/crawler-generation-roster.json';
+  const fixture = {
+    siteRuntimePaths: ['scripts/direct-runtime.mjs', rosterPath],
+    crawlerGeneration: { rosterPath, rosterDigest: `sha256:${'a'.repeat(64)}` },
+  };
+
+  assert.deepEqual(
+    crawlerRuntimeContractErrors({ siteRuntimePaths: ['scripts/direct-runtime.mjs'] }, ['scripts/direct-runtime.mjs']),
+    [],
+  );
+  assert.deepEqual(crawlerRuntimeContractErrors(fixture, ['scripts/direct-runtime.mjs']), []);
+  assert.deepEqual(
+    crawlerRuntimeContractErrors(fixture, ['scripts/direct-runtime.mjs', 'scripts/undeclared-runtime.mjs']),
+    ['runtime citation not declared: scripts/undeclared-runtime.mjs'],
+  );
+  assert.deepEqual(
+    crawlerRuntimeContractErrors({
+      ...fixture,
+      crawlerGeneration: { rosterDigest: fixture.crawlerGeneration.rosterDigest },
+    }, ['scripts/direct-runtime.mjs']),
+    ['crawlerGeneration.rosterPath missing'],
+  );
+  assert.deepEqual(
+    crawlerRuntimeContractErrors(
+      { ...fixture, siteRuntimePaths: ['scripts/direct-runtime.mjs'] },
+      ['scripts/direct-runtime.mjs'],
+    ),
+    [`crawlerGeneration.rosterPath not declared: ${rosterPath}`],
+  );
+  assert.deepEqual(
+    crawlerRuntimeContractErrors({
+      ...fixture,
+      crawlerGeneration: { ...fixture.crawlerGeneration, rosterDigest: 'sha256:wrong' },
+    }, ['scripts/direct-runtime.mjs']),
+    ['crawlerGeneration.rosterDigest invalid'],
+  );
+});
+
 function isContractBoundSiteRuntimeCitation(citation) {
   if (!CRAWLER_CONTRACT || !CRAWLER_ARTIFACT_RELS.has(citation.from)) return false;
   if (CRAWLER_SITE_RUNTIME_PATHS.has(citation.token)) return true;
@@ -1396,10 +1462,7 @@ test('con il contract, l eccezione runtime è chiusa sui 24 artifact hashati', {
       .map((citation) => citation.token)
       .filter((token) => token.startsWith('scripts/')),
   );
-  assert.deepEqual(
-    [...citedRuntimePaths].sort(),
-    [...CRAWLER_SITE_RUNTIME_PATHS].sort(),
-  );
+  assert.deepEqual(crawlerRuntimeContractErrors(CRAWLER_CONTRACT, citedRuntimePaths), []);
 });
 
 test('il registro delle assenze dichiarate è ben formato', () => {
