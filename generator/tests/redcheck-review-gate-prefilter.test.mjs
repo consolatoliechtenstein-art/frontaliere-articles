@@ -1,8 +1,8 @@
 /**
  * Redcheck deve scartare prima di Claude il rosso che appartiene solo al
  * verdetto della review. Il job `tests` porta quel segnale nei propri step:
- * non serve rileggere log o PR, e il fixer del codice non deve sovrapporsi al
- * redflag-fixer.
+ * Il preflight carica il predicato dal repository base e il fixer del codice
+ * non deve sovrapporsi al redflag-fixer.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,8 +27,23 @@ function preflightBlock() {
   return source.slice(start, end);
 }
 
+function preflightJobBlock() {
+  const start = source.indexOf('\n  preflight:');
+  const end = source.indexOf('\n  redcheck-fix:', start);
+  assert.notEqual(start, -1, 'il job preflight non e\' stato trovato');
+  assert.notEqual(end, -1, 'il job redcheck-fix non e\' stato trovato');
+  return source.slice(start, end);
+}
+
 test('redcheck filtra il rosso di sola review prima di spendere Claude', () => {
   const block = preflightBlock();
+  const job = preflightJobBlock();
+
+  assert.match(
+    job,
+    /uses: actions\/checkout@v5[\s\S]*fetch-depth: 1[\s\S]*ref: \$\{\{ github\.event\.workflow_run\.repository\.default_branch \|\| github\.event\.repository\.default_branch \}\}/,
+    'il preflight deve avere il helper disponibile senza eseguire codice della PR non verificata',
+  );
 
   assert.match(
     block,
@@ -42,8 +57,13 @@ test('redcheck filtra il rosso di sola review prima di spendere Claude', () => {
   );
   assert.match(
     block,
-    /failed_checks[\s\S]*tests \(node --test\)/,
+    /failed_checks[\s\S]*CI_CHECK_NAME/,
     'il filtro non deve ignorare un altro check rosso della stessa HEAD',
+  );
+  assert.match(
+    block,
+    /CI_CHECK_NAME: 'tests \(node --test\)'/,
+    'il nome del check deve passare dall override condiviso, non da una seconda stringa nel predicato',
   );
   assert.match(
     block,
@@ -65,6 +85,11 @@ test('redcheck filtra il rosso di sola review prima di spendere Claude', () => {
     /review_only[^\n]*true[\s\S]*skip[\s\S]*(?:review|Claude)/,
     'un rosso di sola review deve uscire dal preflight senza invocare Claude del fixer',
   );
+  assert.match(
+    block,
+    /redcheck-review-prefilter non verificabile[\s\S]*percorso normale mantenuto/,
+    'un helper non eseguibile deve essere visibile e mantenere il percorso normale',
+  );
 });
 
 test('l helper importa i nomi degli step e il matcher dei finding condivisi', async () => {
@@ -78,6 +103,7 @@ test('l helper importa i nomi degli step e il matcher dei finding condivisi', as
   assert.match(helperSource, /CLAUDE_REVIEW_STEP_NAME/);
   assert.match(helperSource, /REDFLAG_IMPORTANT_RE/);
   assert.match(helperSource, /REVIEWER_BOT_LOGIN_RE/);
+  assert.match(helperSource, /VITEST_CHECK_NAME/);
 });
 
 const HEAD = 'a'.repeat(40);

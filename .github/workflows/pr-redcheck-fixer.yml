@@ -48,9 +48,10 @@ permissions:
   id-token: write
 
 jobs:
-  # Preflight senza checkout, solo `gh`: risolve la PR e applica OGNI gate prima
-  # di spendere un checkout da 28.777 file. `actionable=false` → skip verde,
-  # nessun round consumato. Stessa forma del gemello.
+  # Preflight con checkout shallow del codice trusted che contiene il predicato:
+  # risolve la PR e applica OGNI gate prima di spendere il checkout completo del
+  # fixer. `actionable=false` → skip verde, nessun round consumato. Stessa forma
+  # del gemello.
   preflight:
     # `tests` gira su `pull_request`, su `workflow_dispatch` e su `push` a
     # `main`. Il ramo `push` va escluso: su `main` non c'e' nessuna PR da
@@ -71,6 +72,15 @@ jobs:
       failed_run_id: ${{ steps.pre.outputs.failed_run_id }}
       head_sha: ${{ steps.pre.outputs.head_sha }}
     steps:
+      - name: Checkout del predicato review-only
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          # Il preflight esegue solo il codice del repository base/default, non
+          # quello della PR non ancora verificata. Il fixer completo checkouta
+          # poi la SHA della PR dopo che tutti i gate di questo job sono passati.
+          ref: ${{ github.event.workflow_run.repository.default_branch || github.event.repository.default_branch }}
+
       - name: PR azionabile, e il rosso e' ancora quello della HEAD?
         id: pre
         env:
@@ -81,6 +91,7 @@ jobs:
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CI_CHECK_NAME: 'tests (node --test)'
         run: |
           set -uo pipefail
           skip() { echo "$1"; echo "actionable=false" >> "$GITHUB_OUTPUT"; exit 0; }
@@ -176,7 +187,7 @@ jobs:
           # API vuota/illeggibile → review_only=false.
           review_only=false
           if [ "$(printf '%s' "$failed_checks" | jq -r 'length' 2>/dev/null || echo 0)" -eq 1 ] \
-            && [ "$(printf '%s' "$failed_checks" | jq -r '.[0]' 2>/dev/null || echo '')" = "tests (node --test)" ]; then
+            && [ "$(printf '%s' "$failed_checks" | jq -r '.[0]' 2>/dev/null || echo '')" = "$CI_CHECK_NAME" ]; then
             jobs_json=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --paginate --slurp 2>/dev/null || echo "[]")
             reviews_json=$(gh api "repos/$REPO/pulls/$PR/reviews" --paginate --slurp 2>/dev/null || echo "[]")
             review_payload=$(jq -n \
@@ -184,8 +195,13 @@ jobs:
               --argjson jobs "$jobs_json" \
               --argjson reviews "$reviews_json" \
               '{headSha:$head_sha,jobs:$jobs,reviews:$reviews}' 2>/dev/null || echo '{}')
-            review_only=$(printf '%s' "$review_payload" \
-              | node scripts/ci/redcheck-review-prefilter.mjs 2>/dev/null || echo "false")
+            if review_only=$(printf '%s' "$review_payload" \
+              | node scripts/ci/redcheck-review-prefilter.mjs); then
+              :
+            else
+              echo "::warning::redcheck-review-prefilter non verificabile → percorso normale mantenuto."
+              review_only=false
+            fi
           fi
           if [ "${review_only:-false}" = "true" ]; then
             skip "Il check richiesto e' rosso solo per una review Claude sulla HEAD con finding 🔴 Important → competenza del 🔴-fixer, skip zero-Claude (no-op)."

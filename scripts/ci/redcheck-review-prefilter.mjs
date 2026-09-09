@@ -17,6 +17,7 @@ import {
 import {
   REDFLAG_IMPORTANT_RE,
   REVIEWER_BOT_LOGIN_RE,
+  VITEST_CHECK_NAME,
 } from './lib/constants.mjs';
 
 function rowsFromPages(value, key) {
@@ -36,7 +37,7 @@ export function reviewOnlyFailure(input) {
   if (!headSha) return false;
 
   const jobs = rowsFromPages(input?.jobs, 'jobs');
-  const testsJob = jobs.find((job) => job?.name === 'tests (node --test)');
+  const testsJob = jobs.find((job) => job?.name === VITEST_CHECK_NAME);
   const steps = Array.isArray(testsJob?.steps) ? testsJob.steps : [];
   const failures = steps
     .filter((step) => step?.conclusion === 'failure')
