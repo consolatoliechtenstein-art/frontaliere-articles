@@ -3627,10 +3627,10 @@
       "mode": "adapted",
       "reason": "Riconciliatore adattato al parser numerico `parse-positive-num.mjs` del corpus e al suo `manifest-pinned-issues.mjs`: il secondo auto-close resta deterministico ma non può chiudere un trackingIssue pinnato. La copia del sito mantiene il proprio parser/manifest.",
       "baseline": {
-        "site": "943dd8b908571717",
-        "corpus": "15199d21df208103",
-        "alignedAt": "2026-09-10",
-        "forcedAt": "2026-09-10T12:33:28.976Z"
+        "site": "ab634de6b5ebb1a2",
+        "corpus": "8ba665d766bead07",
+        "alignedAt": "2026-09-13",
+        "forcedAt": "2026-09-13T09:50:19.437Z"
       }
     },
     {
