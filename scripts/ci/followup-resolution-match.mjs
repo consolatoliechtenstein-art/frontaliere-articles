@@ -377,6 +377,7 @@ function maskNonExecutableJavaScript(source) {
   let quote = '';
   let escaped = false;
   let regexClass = false;
+  let previousTokenKind = '';
 
   const blank = (index) => {
     if (text[index] !== '\n' && text[index] !== '\r') out[index] = ' ';
@@ -399,8 +400,10 @@ function maskNonExecutableJavaScript(source) {
     return -1;
   };
   const regexCanStart = (index) => {
+    if (previousTokenKind === 'atom') return false;
     const previous = previousSignificant(index);
     if (!previous) return true;
+    if (previous === '/') return true;
     if (/[([{:;,=!?&|+*%^~<>\-]/.test(previous)) return true;
     if (previous === ')') {
       const openIndex = matchingParenStart(index - 1);
@@ -448,10 +451,12 @@ function maskNonExecutableJavaScript(source) {
             i += 1;
             blank(i);
           }
+          previousTokenKind = 'atom';
         }
       } else if (ch === quote) {
         state = 'code';
         quote = '';
+        previousTokenKind = 'atom';
       }
       continue;
     }
@@ -477,6 +482,7 @@ function maskNonExecutableJavaScript(source) {
       quote = ch;
       escaped = false;
     }
+    if (state === 'code' && !/\s/u.test(ch)) previousTokenKind = 'code';
   }
   return out.join('');
 }
@@ -493,9 +499,24 @@ function matchingParenEnd(source, openIndex) {
   return -1;
 }
 
+function isTypeLiteralMember(source, nameStart) {
+  const openingBrace = source.lastIndexOf('{', nameStart - 1);
+  const closingBrace = source.lastIndexOf('}', nameStart - 1);
+  if (openingBrace < 0 || closingBrace > openingBrace) return false;
+
+  const prefix = source.slice(0, openingBrace);
+  const statementStart = Math.max(prefix.lastIndexOf(';'), prefix.lastIndexOf('}')) + 1;
+  const header = prefix.slice(statementStart);
+  return (
+    /\binterface\s+[A-Za-z_$][\w$]*/u.test(header)
+    || /\btype\s+[A-Za-z_$][\w$]*[\s\S]*=\s*[^{}]*$/u.test(header)
+  );
+}
+
 function isDeclarationCall(source, nameStart, closeIndex) {
   const beforeName = source.slice(0, nameStart);
   if (/\bfunction\s*\*?\s*$/u.test(beforeName)) return true;
+  if (isTypeLiteralMember(source, nameStart)) return true;
 
   // A class/object method has the same `name(...)` prefix as a call, but its
   // parameter list is followed by the method body.  Include the common typed

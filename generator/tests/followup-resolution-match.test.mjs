@@ -70,8 +70,13 @@ test('acceptance token: solo una chiamata eseguibile conta, non commenti stringh
     'const pattern = /firstGuard\\(\\)/;',
     'return /* comment */ /firstGuard\\(\\)/;',
     'if (ready) /firstGuard\\(\\)/;',
+    'const pattern = value / /firstGuard\\(\\)/;',
     'function firstGuard() {}',
     'function* firstGuard() {}',
+    'function firstGuard(): void;',
+    'interface Handler { firstGuard(): void; }',
+    'interface Handler { firstGuard(); }',
+    'type Handler = { firstGuard(): void };',
     'class Handler { firstGuard() {} }',
     'const handler = { async firstGuard() {} };',
   ]) {
