@@ -65,6 +65,7 @@ import {
   isDailyBucketTitle,
   maskInlineCodeSpans,
   parseFollowupItems,
+  followupItemDailyKey,
   suggestedActionText,
   updateFollowupItemState,
 } from './followup-resolution-match.mjs';
@@ -196,14 +197,14 @@ export function isAggregateTitle(title = '', body = '') {
 }
 
 /**
- * Resolve one parsed item with its explicit stable acceptance token when it has
- * one. Legacy text-only callers retain the historical Suggested-action path;
- * stable daily items must not silently discard the token parsed from their
- * `Acceptance token` field.
+ * Resolve one parsed item with its explicit stable acceptance token only for a
+ * daily item. Legacy numbered items retain the historical Suggested-action
+ * path; their optional `Acceptance token` field must not discard other
+ * prescribed tokens.
  */
 function detectParsedItemAlreadyResolved(item, io) {
   const text = typeof item === 'string' ? item : item?.text || '';
-  const acceptanceToken = typeof item === 'object'
+  const acceptanceToken = typeof item === 'object' && followupItemDailyKey(item?.id)
     ? String(item.acceptanceToken || '').trim()
     : '';
   return detectAlreadyResolved(
