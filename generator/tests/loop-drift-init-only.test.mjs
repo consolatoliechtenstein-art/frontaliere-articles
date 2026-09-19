@@ -25,6 +25,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   parseOnly,
   onlyArgError,
@@ -35,6 +40,58 @@ import {
   initBaseline,
   initOnlyManifestUnchanged,
 } from '../../scripts/ci/loop-drift-check.mjs';
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+function runUncommittedInitFixture() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-drift-init-uncommitted-'));
+  const rel = 'generator/tests/working-tree-only-fixture.mjs';
+  const copied = [
+    'scripts/ci/loop-drift-check.mjs',
+    'scripts/lib/github-issue-creator.mjs',
+    'scripts/lib/cross-repo-raw-fetch.mjs',
+    'scripts/lib/parse-positive-num.mjs',
+  ];
+  try {
+    for (const sourceRel of copied) {
+      const target = path.join(dir, sourceRel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(path.join(REPO_ROOT, sourceRel), target);
+    }
+    const manifest = {
+      files: [{ path: rel, mode: 'corpus-only' }],
+    };
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'scripts/ci/loop-sync-manifest.json'), `${JSON.stringify(manifest)}\n`);
+    fs.writeFileSync(path.join(dir, rel), 'export const fixture = true;\n');
+    execFileSync('git', ['-C', dir, 'init', '-q']);
+    execFileSync('git', ['-C', dir, 'config', 'user.email', 'test@example.com']);
+    execFileSync('git', ['-C', dir, 'config', 'user.name', 'test']);
+    execFileSync('git', ['-C', dir, 'add', 'scripts']);
+    execFileSync('git', ['-C', dir, 'commit', '-qm', 'fixture']);
+
+    const env = { ...process.env };
+    for (const key of Object.keys(env)) if (key.startsWith('NODE_TEST_')) delete env[key];
+    const result = spawnSync(
+      process.execPath,
+      [path.join(dir, 'scripts/ci/loop-drift-check.mjs'), '--init', '--only', rel, '--no-provenance'],
+      { cwd: dir, encoding: 'utf8', env },
+    );
+    return {
+      ...result,
+      manifestText: fs.readFileSync(path.join(dir, 'scripts/ci/loop-sync-manifest.json'), 'utf8'),
+    };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('init: un path solo nel working tree fallisce senza serializzare `corpus: null`', () => {
+  const result = runUncommittedInitFixture();
+  assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stderr, /errore di lettura/);
+  assert.doesNotMatch(result.manifestText, /"corpus": null/);
+});
 
 test('parseOnly: senza --only non filtra niente', () => {
   assert.equal(parseOnly(['--init']), null);

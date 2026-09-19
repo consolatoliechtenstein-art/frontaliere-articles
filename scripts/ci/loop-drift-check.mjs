@@ -622,25 +622,47 @@ function readManifest() {
 }
 
 /** Hash del file locale, o del blob committato durante `--init`. */
+function committedBlobBytes(rel) {
+  let treeEntry;
+  try {
+    treeEntry = execFileSync('git', ['ls-tree', '-z', '--full-tree', 'HEAD', '--', rel], {
+      cwd: ROOT,
+      encoding: null,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+  } catch (e) {
+    throw new Error(`albero committato illeggibile per ${rel}: ${String(e.message || e).slice(0, 120)}`);
+  }
+
+  if (treeEntry.length === 0) return null;
+  const record = treeEntry.toString('utf8').split('\0')[0];
+  const match = record.match(/^\d+ (blob|tree) [0-9a-f]+\t/);
+  if (!match) throw new Error(`voce Git illeggibile per ${rel}`);
+  if (match[1] !== 'blob') throw new Error(`${rel} in HEAD non e' un file`);
+
+  try {
+    return execFileSync('git', ['show', `HEAD:${rel}`], { cwd: ROOT, maxBuffer: 10 * 1024 * 1024 });
+  } catch (e) {
+    throw new Error(`blob committato illeggibile per ${rel}: ${String(e.message || e).slice(0, 120)}`);
+  }
+}
+
 function localHash(rel, { committed = false } = {}) {
   const p = path.join(ROOT, rel);
   if (committed) {
-    let bytes;
-    try {
-      bytes = execFileSync('git', ['show', `HEAD:${rel}`], { cwd: ROOT, maxBuffer: 10 * 1024 * 1024 });
-    } catch {
-      if (!fs.existsSync(p)) return null;
-      throw new Error(`il file del corpus esiste nel working tree ma non in HEAD (${rel}): committalo prima di --init`);
+    const bytes = committedBlobBytes(rel);
+    if (bytes === null) {
+      if (fs.existsSync(p)) {
+        throw new Error(`${rel} esiste nel working tree ma non ha un blob in HEAD`);
+      }
+      return null;
     }
-    if (!fs.existsSync(p)) {
-      throw new Error(`il file del corpus e' assente dal working tree ma presente in HEAD (${rel}): ripristinalo prima di --init`);
+    if (!fs.existsSync(p)) throw new Error(`${rel} esiste in HEAD ma manca nel working tree`);
+    const workingTreeBytes = fs.readFileSync(p);
+    if (!workingTreeBytes.equals(bytes)) {
+      throw new Error(`${rel} differisce fra working tree e HEAD; committa o scarta la modifica prima di --init`);
     }
-    const workingHash = sha256(fs.readFileSync(p));
-    const committedHash = sha256(bytes);
-    if (workingHash !== committedHash) {
-      throw new Error(`il file del corpus e' diverso da HEAD (${rel}): committalo prima di --init`);
-    }
-    return committedHash;
+    return sha256(bytes);
   }
   if (!fs.existsSync(p)) return null;
   return sha256(fs.readFileSync(p));
