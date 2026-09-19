@@ -387,6 +387,12 @@ function maskNonExecutableJavaScript(source) {
     }
     return '';
   };
+  const nextSignificant = (index) => {
+    for (let i = index + 1; i < text.length; i += 1) {
+      if (!/\s/.test(text[i])) return text[i];
+    }
+    return '';
+  };
   const matchingParenStart = (closeIndex) => {
     let depth = 0;
     for (let i = closeIndex; i >= 0; i -= 1) {
@@ -406,6 +412,16 @@ function maskNonExecutableJavaScript(source) {
     // slash starts the literal. Treat `/` as an operator here so the literal
     // is masked instead of exposing its text as executable code.
     if (/[([{:;,=!?&|+*%^~<>\-/]/.test(previous)) return true;
+    if (previous === '}') {
+      // A slash after a block/object close is ambiguous.  Keep the first slash
+      // of `value / /needle/` as division so the second slash can open the
+      // regex; `/=` is unambiguously division-assignment.  Otherwise prefer
+      // masking the slash-delimited literal.  If this was division by an
+      // identifier, the conservative over-mask can miss a real call, but can
+      // never turn regex prose into completion evidence.
+      const next = nextSignificant(index);
+      return next !== '/' && next !== '=';
+    }
     if (previous === ')') {
       const openIndex = matchingParenStart(index - 1);
       const control = out.slice(0, openIndex).join('').match(/([A-Za-z_$][\w$]*)\s*$/u)?.[1];
