@@ -17,6 +17,38 @@ import { findLoneSurrogates } from '../../../scripts/lib/sanitize-control-chars.
 
 const NAV_LINK_RE = /\[[^\]]+\]\(nav:[^)]+\)/g;
 const NAV_SENTINEL_RE = /0NAV(\d+)0/g;
+const PROTECTED_TERM_SENTINEL_RE = /0KEEP(\d+)0/g;
+
+function maskProtectedTerms(text, terms) {
+  const store = [];
+  let masked = String(text ?? '');
+  const uniqueTerms = [...new Set(
+    (Array.isArray(terms) ? terms : [])
+      .filter((term) => typeof term === 'string' && term.length > 0),
+  )].sort((a, b) => b.length - a.length);
+  for (const term of uniqueTerms) {
+    masked = masked.replaceAll(term, () => {
+      const index = store.length;
+      store.push(term);
+      return `0KEEP${index}0`;
+    });
+  }
+  return {
+    masked,
+    expected: store.length,
+    restore(value) {
+      let restored = String(value ?? '');
+      let count = 0;
+      restored = restored.replace(PROTECTED_TERM_SENTINEL_RE, (_, index) => {
+        const original = store[Number(index)];
+        if (original === undefined) return '';
+        count += 1;
+        return original;
+      });
+      return { text: restored, ok: count === store.length };
+    },
+  };
+}
 
 /**
  * Returns the translated field only when the model actually produced a string.
@@ -145,6 +177,7 @@ export function maskNavLinks(text) {
  * @param {string} [args.fieldName]         article field name for recovery telemetry
  * @param {(a: { text: string, sourceLang: string, targetLang: string, fieldType: string }) => Promise<unknown>} args.translate
  *        the MT call (freeTranslateWithRetry in prod, a stub in tests)
+ * @param {string[]} [args.protectedTerms] exact source terms to preserve
  * @param {(s: string) => string} [args.balanceMarkdown]  optional markdown repair
  * @param {(msg: string) => void} [args.onWarn]
  * @param {(event: { targetLang: string, fieldType: string, fieldName?: string, reason: string }) => void} [args.onUnusableOutput]
@@ -157,13 +190,16 @@ export async function translateFieldFreeMt({
   fieldType,
   fieldName = null,
   translate,
+  protectedTerms = [],
   balanceMarkdown = (s) => s,
   onWarn = () => {},
   onUnusableOutput = () => {},
 }) {
   const src = String(text ?? '').trim();
   if (!src) return '';
-  const { masked, expected, restore } = maskNavLinks(src);
+  const protectedTermsMask = maskProtectedTerms(src, protectedTerms);
+  const { masked: navMasked, expected, restore } = maskNavLinks(protectedTermsMask.masked);
+  const masked = navMasked;
   let out;
   try {
     out = await translate({ text: masked, sourceLang, targetLang, fieldType });
@@ -201,6 +237,13 @@ export async function translateFieldFreeMt({
     }
     restored = r.text;
   }
+  const protectedTermsRestored = protectedTermsMask.restore(restored);
+  if (!protectedTermsRestored.ok) {
+    onUnusableOutput({ targetLang, fieldType, ...(fieldName ? { fieldName } : {}), reason: 'mangled-protected-term' });
+    onWarn(`free-MT ${targetLang}:${fieldType} protected term sentinel mangled (expected ${protectedTermsMask.expected})`);
+    return '';
+  }
+  restored = protectedTermsRestored.text;
   const balanced = balanceMarkdown(restored);
   if (findLoneSurrogates(balanced).length > 0) {
     onUnusableOutput({ targetLang, fieldType, ...(fieldName ? { fieldName } : {}), reason: 'lone-surrogate' });

@@ -32,6 +32,7 @@ import { describe, it } from 'node:test';
 
 import {
   AI_MODELS,
+  DISCOVERY_PROVIDERS,
   DEFAULT_CHAIN,
   causeIndex,
   classifyExhaustionCause,
@@ -354,6 +355,25 @@ describe('roster — nessun modello ritirato, nessun buco', () => {
     // FAQ_MODELS di batch-add-faq-to-articles.mjs.
     const buchi = DEFAULT_CHAIN.map((m, i) => [i, m]).filter(([, m]) => !m || typeof m !== 'string');
     assert.deepEqual(buchi, [], `DEFAULT_CHAIN ha voci non valide: ${JSON.stringify(buchi)}`);
+  });
+
+  it('non reintroduce il modello NVIDIA ritirato', () => {
+    assert.ok(
+      !DEFAULT_CHAIN.includes('nvidia/meta/llama-3.1-8b-instruct'),
+      'il modello NVIDIA EOL non deve rientrare nella cascata di default',
+    );
+    const nvidia = DISCOVERY_PROVIDERS.find(({ name }) => name === 'NVIDIA');
+    assert.ok(nvidia, 'il provider NVIDIA deve restare presente per i modelli attivi');
+    assert.equal(
+      nvidia.pick({ id: 'meta/llama-3.1-8b-instruct' }),
+      null,
+      'la discovery NVIDIA non deve reintrodurre il modello EOL',
+    );
+    assert.equal(
+      nvidia.pick({ id: 'meta/llama-3.1-70b-instruct' }),
+      'meta/llama-3.1-70b-instruct',
+      'la denylist deve restare stretta al modello EOL osservato',
+    );
   });
 
   it('la catena di default non ha duplicati', () => {

@@ -229,7 +229,7 @@ import { hasDomainAnchor } from './lib/discovery/domainAnchor.mjs';
 import { matchesFrontaliereAnchor, matchesFrontaliereUnambiguousAnchor } from './lib/discovery/frontaliereAnchor.mjs';
 import { isNonItalianScript, nonItalianScriptRatio } from './lib/itLanguageCheck.mjs';
 import { checkSemanticNearDuplicate } from './lib/scoring/semanticDedup.mjs';
-import { assertTopicNotRecentlyCovered, findRecentTopicCoverage, assertComuneTitleMatchesSlug } from './lib/topic-coverage-guard.mjs';
+import { assertTopicNotRecentlyCovered, findRecentTopicCoverage, assertComuneTitleMatchesSlug, municipalityNames } from './lib/topic-coverage-guard.mjs';
 import { computeAdaptiveEvergreenThresholds } from './lib/scoring/constants.mjs';
 import { detectBodyRepetition, dedupeRepeatedParagraphs, stripDuplicateTitleFromBody } from './lib/article-body-repetition.mjs';
 import { loadEmbeddingStore, loadEmbeddingMeta } from './lib/scoring/embeddingMatcher.mjs';
@@ -9834,18 +9834,21 @@ const ARTICLE_TRANSLATE_FREE_MT = String(process.env.ARTICLE_TRANSLATE_FREE_MT ?
 // distinto dal `fieldType` che il motore MT riceve (`title`/`description`): e'
 // la chiave con cui il loop missing-field piu' sotto chiede «questo campo l'ha
 // rifiutato il free-MT?» prima di addebitargli il cap.
-function freeMtField(text, sourceLang, targetLang, fieldType, field = fieldType) {
+function freeMtField(text, sourceLang, targetLang, fieldType, field = fieldType, protectedTerms = []) {
   return translateFieldFreeMt({
     text,
     sourceLang,
     targetLang,
     fieldType,
+    protectedTerms,
     translate: freeTranslateWithRetry,
     balanceMarkdown: balanceMarkdownMarkers,
     onWarn: (msg) => console.error(`  ⚠️  ${msg} — recupero per-campo`),
     onUnusableOutput: (event) => recordFreeMtUnusableOutput(RUN_REPORT.translation, { ...event, field }),
   });
 }
+
+const MUNICIPALITY_NAMES_FOR_TRANSLATED_TITLES = municipalityNames();
 
 // Free-MT replacement for translateContent: same return shape ({title, excerpt,
 // body1..bodyN, faq?}) but each field via the quota-free cascade. Missing/failed
@@ -9855,7 +9858,14 @@ async function translateContentFreeMt(sourceLang, targetLang, targetLabel, sourc
   console.error(`🌍 [${targetLabel}] Traduzione ${targetLang.toUpperCase()} via cascade MT gratuita (no quota LLM)...`);
   const bodyFields = Object.keys(collectBodySections(sourceContent));
   const [title, excerpt, ...bodyValues] = await Promise.all([
-    freeMtField(sourceContent.title, sourceLang, targetLang, 'title', 'title'),
+    freeMtField(
+      sourceContent.title,
+      sourceLang,
+      targetLang,
+      'title',
+      'title',
+      MUNICIPALITY_NAMES_FOR_TRANSLATED_TITLES,
+    ),
     freeMtField(sourceContent.excerpt, sourceLang, targetLang, 'description', 'excerpt'),
     ...bodyFields.map((field) => freeMtField(sourceContent[field], sourceLang, targetLang, 'description', field)),
   ]);

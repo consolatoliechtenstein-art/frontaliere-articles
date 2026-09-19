@@ -126,6 +126,23 @@ describe('translateFieldFreeMt — l’uscita di un motore non e’ prosa', () =
     assert.equal(await run('Null Grad in Airolo'), 'Null Grad in Airolo');
   });
 
+  test('preserva i toponimi protetti nel titolo contro gli errori di MT', async () => {
+    let sent;
+    const out = await translateFieldFreeMt({
+      text: 'Trarego Viggiona: guida per frontalieri',
+      sourceLang: 'it',
+      targetLang: 'en',
+      fieldType: 'title',
+      protectedTerms: ['Trarego Viggiona'],
+      translate: async ({ text }) => {
+        sent = text;
+        return text.replace('guida per frontalieri', 'guide for border workers');
+      },
+    });
+    assert.equal(sent, '0KEEP00: guida per frontalieri');
+    assert.equal(out, 'Trarego Viggiona: guide for border workers');
+  });
+
   test('rifiuta un output identico alla sorgente e lo classifica come passthrough', async () => {
     const signals = [];
     const source = 'Un titolo italiano qualunque';
