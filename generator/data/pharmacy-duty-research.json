@@ -1,0 +1,544 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-09-15",
+  "registrySource": "https://pharmasuisse.org/de/der-verband/organisation/kantonalverbaende",
+  "scope": {
+    "country": "CH",
+    "cantonCount": 26,
+    "cantonCodes": [
+      "AG",
+      "AI",
+      "AR",
+      "BE",
+      "BL",
+      "BS",
+      "FR",
+      "GE",
+      "GL",
+      "GR",
+      "JU",
+      "LU",
+      "NE",
+      "NW",
+      "OW",
+      "SG",
+      "SH",
+      "SO",
+      "SZ",
+      "TG",
+      "TI",
+      "UR",
+      "VD",
+      "VS",
+      "ZG",
+      "ZH"
+    ]
+  },
+  "policy": "only-published-source-interval",
+  "weeklyIntervals": [],
+  "cantons": [
+    {
+      "code": "AG",
+      "names": {
+        "it": "Argovia",
+        "en": "Aargau",
+        "de": "Aargau",
+        "fr": "Argovie"
+      },
+      "mode": "dynamic-hotline",
+      "hotline": "0800 300 001",
+      "sources": [
+        {
+          "label": "Apotheken Aargau",
+          "url": "https://apotheken-aargau.ch/"
+        }
+      ]
+    },
+    {
+      "code": "AI",
+      "names": {
+        "it": "Appenzello Interno",
+        "en": "Appenzell Innerrhoden",
+        "de": "Appenzell Innerrhoden",
+        "fr": "Appenzell Rhodes-Intérieures"
+      },
+      "mode": "no-public-roster",
+      "sources": [
+        {
+          "label": "Apothekerverband St. Gallen/Appenzell",
+          "url": "https://www.avsga.ch/"
+        }
+      ]
+    },
+    {
+      "code": "AR",
+      "names": {
+        "it": "Appenzello Esterno",
+        "en": "Appenzell Ausserrhoden",
+        "de": "Appenzell Ausserrhoden",
+        "fr": "Appenzell Rhodes-Extérieures"
+      },
+      "mode": "no-public-roster",
+      "sources": [
+        {
+          "label": "Apothekerverband St. Gallen/Appenzell",
+          "url": "https://www.avsga.ch/"
+        }
+      ]
+    },
+    {
+      "code": "BE",
+      "names": {
+        "it": "Berna",
+        "en": "Bern",
+        "de": "Bern",
+        "fr": "Berne"
+      },
+      "mode": "dynamic-hotline",
+      "sources": [
+        {
+          "label": "Apothekerverband des Kantons Bern",
+          "url": "https://apobern.ch/dienstleistungen/notfalldienst/"
+        }
+      ]
+    },
+    {
+      "code": "BL",
+      "names": {
+        "it": "Basilea Campagna",
+        "en": "Basel-Landschaft",
+        "de": "Basel-Landschaft",
+        "fr": "Bâle-Campagne"
+      },
+      "mode": "dynamic-hotline",
+      "hotline": "+41 61 261 15 15",
+      "sources": [
+        {
+          "label": "Basellandschaftlicher Apotheker-Verband",
+          "url": "https://www.apotheken-baselland.ch/"
+        }
+      ]
+    },
+    {
+      "code": "BS",
+      "names": {
+        "it": "Basilea Città",
+        "en": "Basel-Stadt",
+        "de": "Basel-Stadt",
+        "fr": "Bâle-Ville"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Baselstädtischer Apotheker-Verband",
+          "url": "https://www.apothekerverbandbasel.ch/"
+        }
+      ]
+    },
+    {
+      "code": "FR",
+      "names": {
+        "it": "Friburgo",
+        "en": "Fribourg",
+        "de": "Freiburg",
+        "fr": "Fribourg"
+      },
+      "mode": "dynamic-hotline",
+      "hotline": "0800 146 000",
+      "sources": [
+        {
+          "label": "Pharmacies Fribourg",
+          "url": "https://www.pharmaciesfribourg.ch/fr/prestations-et-conseils/pharmacie-de-garde"
+        },
+        {
+          "label": "État de Fribourg — urgences",
+          "url": "https://www.fr.ch/sante/institutions-et-professionnels-de-sante/urgence-medicale-que-faire"
+        }
+      ]
+    },
+    {
+      "code": "GE",
+      "names": {
+        "it": "Ginevra",
+        "en": "Geneva",
+        "de": "Genf",
+        "fr": "Genève"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Pharma Genève — pharmacies de garde",
+          "url": "https://pharmageneve.swiss/pharmacie-de-garde/"
+        }
+      ]
+    },
+    {
+      "code": "GL",
+      "names": {
+        "it": "Glarona",
+        "en": "Glarus",
+        "de": "Glarus",
+        "fr": "Glaris"
+      },
+      "mode": "no-public-roster",
+      "sources": [
+        {
+          "label": "Kanton Glarus — Notfall und Rettung",
+          "url": "https://www.gl.ch/verwaltung/finanzen-und-gesundheit/gesundheit/gesundheitsversorgung/notfallnummern.html/1691"
+        }
+      ]
+    },
+    {
+      "code": "GR",
+      "names": {
+        "it": "Grigioni",
+        "en": "Graubünden",
+        "de": "Graubünden",
+        "fr": "Grisons"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Bündner Apothekerverband",
+          "url": "https://www.apothekengraubuenden.ch/"
+        }
+      ]
+    },
+    {
+      "code": "JU",
+      "names": {
+        "it": "Giura",
+        "en": "Jura",
+        "de": "Jura",
+        "fr": "Jura"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "République et Canton du Jura — numéros d’urgence",
+          "url": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Urgences/Numeros-d-urgence-Urgence.html"
+        }
+      ]
+    },
+    {
+      "code": "LU",
+      "names": {
+        "it": "Lucerna",
+        "en": "Lucerne",
+        "de": "Luzern",
+        "fr": "Lucerne"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Luzerner Apotheker Verein",
+          "url": "https://www.apoluzern.ch/"
+        }
+      ]
+    },
+    {
+      "code": "NE",
+      "names": {
+        "it": "Neuchâtel",
+        "en": "Neuchâtel",
+        "de": "Neuenburg",
+        "fr": "Neuchâtel"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "ONP — service de garde",
+          "url": "https://www.onp.ch/Service-de-garde"
+        }
+      ]
+    },
+    {
+      "code": "NW",
+      "names": {
+        "it": "Nidvaldo",
+        "en": "Nidwalden",
+        "de": "Nidwalden",
+        "fr": "Nidwald"
+      },
+      "mode": "no-public-roster",
+      "sources": [
+        {
+          "label": "pharmaSuisse — associazioni cantonali",
+          "url": "https://pharmasuisse.org/de/der-verband/organisation/kantonalverbaende"
+        }
+      ]
+    },
+    {
+      "code": "OW",
+      "names": {
+        "it": "Obvaldo",
+        "en": "Obwalden",
+        "de": "Obwalden",
+        "fr": "Obwald"
+      },
+      "mode": "no-public-roster",
+      "sources": [
+        {
+          "label": "pharmaSuisse — associazioni cantonali",
+          "url": "https://pharmasuisse.org/de/der-verband/organisation/kantonalverbaende"
+        }
+      ]
+    },
+    {
+      "code": "SG",
+      "names": {
+        "it": "San Gallo",
+        "en": "St. Gallen",
+        "de": "St. Gallen",
+        "fr": "Saint-Gall"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Apothekerverband St. Gallen/Appenzell",
+          "url": "https://www.avsga.ch/"
+        }
+      ]
+    },
+    {
+      "code": "SH",
+      "names": {
+        "it": "Sciaffusa",
+        "en": "Schaffhausen",
+        "de": "Schaffhausen",
+        "fr": "Schaffhouse"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Apothekerverein Schaffhausen",
+          "url": "https://www.apotheken-schaffhausen.ch/"
+        }
+      ]
+    },
+    {
+      "code": "SO",
+      "names": {
+        "it": "Soletta",
+        "en": "Solothurn",
+        "de": "Solothurn",
+        "fr": "Soleure"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Apothekerverband Solothurn",
+          "url": "https://avso.ch/"
+        }
+      ]
+    },
+    {
+      "code": "SZ",
+      "names": {
+        "it": "Svitto",
+        "en": "Schwyz",
+        "de": "Schwyz",
+        "fr": "Schwytz"
+      },
+      "mode": "service-absent",
+      "sources": [
+        {
+          "label": "Schwyzer Apotheker",
+          "url": "https://www.sz-apo.ch/"
+        }
+      ]
+    },
+    {
+      "code": "TG",
+      "names": {
+        "it": "Turgovia",
+        "en": "Thurgau",
+        "de": "Thurgau",
+        "fr": "Thurgovie"
+      },
+      "mode": "dynamic-hotline",
+      "hotline": "079 698 31 31 / 079 698 31 32",
+      "sources": [
+        {
+          "label": "Apotheken Thurgau — Notfall-Nr.",
+          "url": "https://www.apotheken-thurgau.ch/notfall-nr/"
+        }
+      ]
+    },
+    {
+      "code": "TI",
+      "names": {
+        "it": "Ticino",
+        "en": "Ticino",
+        "de": "Tessin",
+        "fr": "Tessin"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "OFCT — farmacie di turno",
+          "url": "https://www.ofct.ch/farmacieturno/"
+        }
+      ]
+    },
+    {
+      "code": "UR",
+      "names": {
+        "it": "Uri",
+        "en": "Uri",
+        "de": "Uri",
+        "fr": "Uri"
+      },
+      "mode": "no-public-roster",
+      "sources": [
+        {
+          "label": "Kanton Uri — Notfallnummern",
+          "url": "https://www.ur.ch/dienstleistungen/3677"
+        }
+      ]
+    },
+    {
+      "code": "VD",
+      "names": {
+        "it": "Vaud",
+        "en": "Vaud",
+        "de": "Waadt",
+        "fr": "Vaud"
+      },
+      "mode": "dynamic-hotline",
+      "hotline": "0848 133 133",
+      "sources": [
+        {
+          "label": "SVPh — pharmacies de garde",
+          "url": "https://garde.svph.ch/"
+        },
+        {
+          "label": "État de Vaud — urgences",
+          "url": "https://www.vd.ch/sante-soins-et-handicap/dispositifs-de-soins-vaudois/urgences"
+        }
+      ]
+    },
+    {
+      "code": "VS",
+      "names": {
+        "it": "Vallese",
+        "en": "Valais",
+        "de": "Wallis",
+        "fr": "Valais"
+      },
+      "mode": "dynamic-hotline",
+      "hotline": "0800 558 143 / 0848 39 39 39",
+      "sources": [
+        {
+          "label": "PharmaValais — pharmacies de garde",
+          "url": "https://www.pharmavalais.ch/pharmacie-valais/pharmacie-garde-51.html"
+        },
+        {
+          "label": "PharmaValais — numéros d’urgence",
+          "url": "https://www.pharmavalais.ch/pharmacie-valais/numeros-urgence-279.html"
+        }
+      ]
+    },
+    {
+      "code": "ZG",
+      "names": {
+        "it": "Zugo",
+        "en": "Zug",
+        "de": "Zug",
+        "fr": "Zoug"
+      },
+      "mode": "official-point",
+      "sources": [
+        {
+          "label": "Zuger Apotheken",
+          "url": "https://www.zuger-apotheken.ch/"
+        }
+      ]
+    },
+    {
+      "code": "ZH",
+      "names": {
+        "it": "Zurigo",
+        "en": "Zurich",
+        "de": "Zürich",
+        "fr": "Zurich"
+      },
+      "mode": "dynamic-hotline",
+      "hotline": "0900 55 35 55 / 0800 33 66 55",
+      "sources": [
+        {
+          "label": "Notfall-Apotheken Kanton Zürich",
+          "url": "https://www.notfall-apotheken-zh.ch/"
+        },
+        {
+          "label": "Kanton Zürich — Notfall und Rettung",
+          "url": "https://www.zh.ch/de/gesundheit/notfall-rettung.html"
+        }
+      ]
+    }
+  ],
+  "borderTerritories": [
+    {
+      "code": "CO",
+      "names": {
+        "it": "Como",
+        "en": "Como",
+        "de": "Como",
+        "fr": "Côme"
+      },
+      "kind": "annual-calendar",
+      "sources": [
+        {
+          "label": "Comune di Merone",
+          "url": "https://www.comune.merone.co.it/novita/comunicati_stampa/novita_138.html"
+        },
+        {
+          "label": "ATS Insubria — farmacie",
+          "url": "https://www.ats-insubria.it/farmacie/"
+        }
+      ]
+    },
+    {
+      "code": "VA",
+      "names": {
+        "it": "Varese",
+        "en": "Varese",
+        "de": "Varese",
+        "fr": "Varèse"
+      },
+      "kind": "annual-calendar",
+      "sources": [
+        {
+          "label": "Comune di Marchirolo",
+          "url": "https://www.comune.marchirolo.varese.it/Dettaglionews?IDNews=400586"
+        },
+        {
+          "label": "ATS Insubria — farmacie",
+          "url": "https://www.ats-insubria.it/farmacie/"
+        }
+      ]
+    },
+    {
+      "code": "VB",
+      "names": {
+        "it": "Verbano-Cusio-Ossola",
+        "en": "Verbano-Cusio-Ossola",
+        "de": "Verbano-Cusio-Ossola",
+        "fr": "Verbano-Cusio-Ossola"
+      },
+      "kind": "holiday-and-change-notice",
+      "sources": [
+        {
+          "label": "ASL VCO — determina n. 314",
+          "url": "https://www.aslvco.it/delibere_determine/determina-n-314-del-12-03-2026/"
+        }
+      ]
+    }
+  ],
+  "catalogueSource": "https://www.dati.salute.gov.it/it/dataset/farmacie/",
+  "linkOutOnly": {
+    "label": "Farmacia Aperta",
+    "url": "https://www.farmacia-aperta.eu/",
+    "termsUrl": "https://www.federfarmalombardia.it/farmacia-aperta-termini-di-servizio/"
+  }
+}

@@ -17,6 +17,28 @@ export const PHARMACY_GUIDE_IDS = Object.freeze([
   'farmacie-ticino-elenco-contatti',
   'farmacie-confine-italia-como-varese-verbano',
   'farmacia-aperta-turno-elenco',
+  'farmacie-turno-svizzera-cantoni-confine',
+]);
+
+export const PHARMACY_RESEARCH_MODES = Object.freeze([
+  'official-point',
+  'dynamic-hotline',
+  'no-public-roster',
+  'service-absent',
+]);
+
+export const PHARMACY_RESEARCH_CANTON_CODES = Object.freeze([
+  'AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE',
+  'NW', 'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH',
+]);
+
+export const PHARMACY_RESEARCH_BORDER_CODES = Object.freeze(['CO', 'VA', 'VB']);
+
+export const PHARMACY_RESEARCH_REQUIRED_URLS = Object.freeze([
+  'https://www.comune.merone.co.it/novita/comunicati_stampa/novita_138.html',
+  'https://www.comune.marchirolo.varese.it/Dettaglionews?IDNews=400586',
+  'https://www.aslvco.it/delibere_determine/determina-n-314-del-12-03-2026/',
+  'https://www.ats-insubria.it/farmacie/',
 ]);
 
 export const EXPECTED_DUTY_REGIONS = Object.freeze([
@@ -81,11 +103,37 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..', '..');
 const DEFAULT_CATALOG_PATH = path.join(REPO_ROOT, 'generator', 'data', 'pharmacy-catalog-snapshot.json');
 const DEFAULT_DUTY_PATH = path.join(REPO_ROOT, 'generator', 'data', 'pharmacy-duty-snapshot.json');
+const DEFAULT_RESEARCH_PATH = path.join(REPO_ROOT, 'generator', 'data', 'pharmacy-duty-research.json');
 
 const EXPECTED_TICINO_SOURCE =
   'https://www4.ti.ch/fileadmin/DSS/DSP/UFC/PDF/Elenchi_e_Indirizzi/Lista_Farmacie.pdf';
 const EXPECTED_ITALY_SOURCE = 'https://www.dati.salute.gov.it/it/dataset/farmacie/';
 const EXPECTED_OFCT_SOURCE = 'https://www.ofct.ch/farmacieturno/';
+
+const EXPECTED_NO_PUBLIC_ROSTER_CODES = Object.freeze(['UR', 'OW', 'NW', 'GL', 'AR', 'AI']);
+const EXPECTED_DYNAMIC_HOTLINE_CODES = Object.freeze(['VD', 'FR', 'AG', 'TG', 'BE', 'BL', 'ZH', 'VS']);
+
+function requireHttpsUrl(value, label) {
+  requireString(value, label);
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw snapshotError(`${label} non è un URL valido: ${value}`);
+  }
+  if (parsed.protocol !== 'https:') {
+    throw snapshotError(`${label} deve usare HTTPS: ${value}`);
+  }
+  return value;
+}
+
+function requireIsoDate(value, label) {
+  requireString(value, label);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) {
+    throw snapshotError(`${label} non è una data ISO: ${value}`);
+  }
+  return value;
+}
 
 function snapshotError(message) {
   return new Error(`[pharmacy-snapshot] ${message}`);
@@ -273,6 +321,173 @@ function validateDutySnapshot(duty, { nowMs = Date.now() } = {}) {
   return duty;
 }
 
+function requireLocalizedNames(value, label) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw snapshotError(`${label} mancante`);
+  }
+  for (const locale of PHARMACY_LOCALES) requireString(value[locale], `${label}.${locale}`);
+  return value;
+}
+
+function validateResearchSources(value, label) {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw snapshotError(`${label} deve contenere almeno una fonte`);
+  }
+  for (const [index, source] of value.entries()) {
+    if (!source || typeof source !== 'object' || Array.isArray(source)) {
+      throw snapshotError(`${label}[${index}] non è un oggetto fonte`);
+    }
+    requireString(source.label, `${label}[${index}].label`);
+    requireHttpsUrl(source.url, `${label}[${index}].url`);
+  }
+  return value;
+}
+
+function validateWeeklyIntervals(research, sourceUrls) {
+  if (!Array.isArray(research.weeklyIntervals)) {
+    throw snapshotError('ricognizione weeklyIntervals deve essere un array');
+  }
+  for (const [index, interval] of research.weeklyIntervals.entries()) {
+    if (!interval || typeof interval !== 'object' || Array.isArray(interval)) {
+      throw snapshotError(`ricognizione weeklyIntervals[${index}] non è un oggetto`);
+    }
+    const territoryCodes = new Set([
+      ...PHARMACY_RESEARCH_CANTON_CODES,
+      ...PHARMACY_RESEARCH_BORDER_CODES,
+    ]);
+    if (!territoryCodes.has(interval.territoryCode)) {
+      throw snapshotError(`ricognizione weeklyIntervals[${index}].territoryCode fuori perimetro`);
+    }
+    requireString(interval.name, `ricognizione weeklyIntervals[${index}].name`);
+    requireString(interval.startsAt, `ricognizione weeklyIntervals[${index}].startsAt`);
+    requireString(interval.endsAt, `ricognizione weeklyIntervals[${index}].endsAt`);
+    const startsAt = Date.parse(interval.startsAt);
+    const endsAt = Date.parse(interval.endsAt);
+    if (Number.isNaN(startsAt) || Number.isNaN(endsAt) || startsAt >= endsAt) {
+      throw snapshotError(`ricognizione weeklyIntervals[${index}] intervallo non valido`);
+    }
+    requireHttpsUrl(interval.sourceUrl, `ricognizione weeklyIntervals[${index}].sourceUrl`);
+    if (!sourceUrls.has(interval.sourceUrl)) {
+      throw snapshotError(
+        `ricognizione weeklyIntervals[${index}].sourceUrl non è tra le fonti dichiarate`,
+      );
+    }
+  }
+}
+
+/** Validate the dated canton/border research input used by the fifth guide. */
+export function validatePharmacyDutyResearch(research) {
+  if (!research || typeof research !== 'object' || Array.isArray(research)) {
+    throw snapshotError('ricognizione farmacie mancante');
+  }
+  if (research.version !== 1) throw snapshotError('ricognizione farmacie: versione non supportata');
+  const verifiedAt = requireIsoDate(research.verifiedAt, 'ricognizione farmacie.verifiedAt');
+  requireHttpsUrl(research.registrySource, 'ricognizione farmacie.registrySource');
+  if (research.scope?.country !== 'CH') {
+    throw snapshotError('ricognizione farmacie.scope.country deve essere CH');
+  }
+  if (research.scope?.cantonCount !== PHARMACY_RESEARCH_CANTON_CODES.length) {
+    throw snapshotError(
+      `ricognizione farmacie.scope.cantonCount deve essere ${PHARMACY_RESEARCH_CANTON_CODES.length}`,
+    );
+  }
+  requireExactArray(
+    research.scope?.cantonCodes,
+    PHARMACY_RESEARCH_CANTON_CODES,
+    'ricognizione farmacie.scope.cantonCodes',
+    { ordered: true },
+  );
+  if (research.policy !== 'only-published-source-interval') {
+    throw snapshotError(`ricognizione farmacie.policy inattesa: ${research.policy}`);
+  }
+
+  if (!Array.isArray(research.cantons)) {
+    throw snapshotError('ricognizione farmacie.cantons mancante');
+  }
+  requireExactArray(
+    research.cantons.map((entry) => entry?.code),
+    PHARMACY_RESEARCH_CANTON_CODES,
+    'ricognizione farmacie.cantons',
+    { ordered: true },
+  );
+  for (const [index, canton] of research.cantons.entries()) {
+    const label = `ricognizione farmacie.cantons[${index}]`;
+    requireString(canton.code, `${label}.code`);
+    requireLocalizedNames(canton.names, `${label}.names`);
+    if (!PHARMACY_RESEARCH_MODES.includes(canton.mode)) {
+      throw snapshotError(`${label}.mode non supportato: ${canton.mode}`);
+    }
+    if (canton.hotline != null) requireString(canton.hotline, `${label}.hotline`);
+    validateResearchSources(canton.sources, `${label}.sources`);
+  }
+
+  const modeCodes = (mode) => research.cantons
+    .filter((entry) => entry.mode === mode)
+    .map((entry) => entry.code);
+  requireExactArray(modeCodes('no-public-roster'), EXPECTED_NO_PUBLIC_ROSTER_CODES, 'ricognizione cantoni senza roster');
+  requireExactArray(modeCodes('dynamic-hotline'), EXPECTED_DYNAMIC_HOTLINE_CODES, 'ricognizione cantoni dinamici');
+  requireExactArray(modeCodes('service-absent'), ['SZ'], 'ricognizione cantoni servizio assente', { ordered: true });
+
+  if (!Array.isArray(research.borderTerritories)) {
+    throw snapshotError('ricognizione farmacie.borderTerritories mancante');
+  }
+  requireExactArray(
+    research.borderTerritories.map((entry) => entry?.code),
+    PHARMACY_RESEARCH_BORDER_CODES,
+    'ricognizione farmacie.borderTerritories',
+    { ordered: true },
+  );
+  const allResearchSourceUrls = new Set();
+  for (const [index, territory] of research.borderTerritories.entries()) {
+    const label = `ricognizione farmacie.borderTerritories[${index}]`;
+    requireString(territory.code, `${label}.code`);
+    requireLocalizedNames(territory.names, `${label}.names`);
+    if (!['annual-calendar', 'holiday-and-change-notice'].includes(territory.kind)) {
+      throw snapshotError(`${label}.kind non supportato: ${territory.kind}`);
+    }
+    validateResearchSources(territory.sources, `${label}.sources`);
+  }
+  for (const canton of research.cantons) {
+    for (const source of canton.sources) allResearchSourceUrls.add(source.url);
+  }
+  for (const territory of research.borderTerritories) {
+    for (const source of territory.sources) allResearchSourceUrls.add(source.url);
+  }
+  requireHttpsUrl(research.catalogueSource, 'ricognizione farmacie.catalogueSource');
+  if (research.catalogueSource !== EXPECTED_ITALY_SOURCE) {
+    throw snapshotError(`ricognizione farmacie.catalogueSource inattesa: ${research.catalogueSource}`);
+  }
+  for (const url of PHARMACY_RESEARCH_REQUIRED_URLS) {
+    if (!allResearchSourceUrls.has(url)) {
+      throw snapshotError(`ricognizione farmacie: fonte obbligatoria assente ${url}`);
+    }
+  }
+  allResearchSourceUrls.add(research.registrySource);
+  validateWeeklyIntervals(research, allResearchSourceUrls);
+
+  const linkOutOnly = research.linkOutOnly;
+  if (!linkOutOnly || typeof linkOutOnly !== 'object' || Array.isArray(linkOutOnly)) {
+    throw snapshotError('ricognizione farmacie.linkOutOnly mancante');
+  }
+  if (linkOutOnly.label !== 'Farmacia Aperta') {
+    throw snapshotError(`ricognizione farmacie.linkOutOnly.label inattesa: ${linkOutOnly.label}`);
+  }
+  requireHttpsUrl(linkOutOnly.url, 'ricognizione farmacie.linkOutOnly.url');
+  requireHttpsUrl(linkOutOnly.termsUrl, 'ricognizione farmacie.linkOutOnly.termsUrl');
+  if (linkOutOnly.url !== 'https://www.farmacia-aperta.eu/') {
+    throw snapshotError(`ricognizione farmacie.linkOutOnly.url inatteso: ${linkOutOnly.url}`);
+  }
+  if (linkOutOnly.termsUrl !== 'https://www.federfarmalombardia.it/farmacia-aperta-termini-di-servizio/') {
+    throw snapshotError(`ricognizione farmacie.linkOutOnly.termsUrl inatteso: ${linkOutOnly.termsUrl}`);
+  }
+
+  return { ...research, verifiedAt };
+}
+
+export function loadPharmacyDutyResearch({ researchPath = DEFAULT_RESEARCH_PATH } = {}) {
+  return validatePharmacyDutyResearch(readRequiredJson(researchPath, 'ricognizione farmacie'));
+}
+
 /**
  * Validate an already loaded pair of snapshots.  This function is deliberately
  * strict: a source error, a missing catalogue, or a broadened duty scope must
@@ -287,16 +502,24 @@ export function validatePharmacySnapshots(snapshots, { nowMs = Date.now() } = {}
   }
   const catalog = validateCatalogueSnapshot(snapshots.catalog, { nowMs });
   const duty = validateDutySnapshot(snapshots.duty, { nowMs });
-  return { catalog, duty };
+  const research = snapshots.research
+    ? validatePharmacyDutyResearch(snapshots.research)
+    : loadPharmacyDutyResearch();
+  return { catalog, duty, research };
 }
 
-/** Load and validate the publisher-local snapshot pair. */
-export function loadPharmacySnapshots({ catalogPath = DEFAULT_CATALOG_PATH, dutyPath = DEFAULT_DUTY_PATH } = {}) {
+/** Load and validate the publisher-local snapshot and research inputs. */
+export function loadPharmacySnapshots({
+  catalogPath = DEFAULT_CATALOG_PATH,
+  dutyPath = DEFAULT_DUTY_PATH,
+  researchPath = DEFAULT_RESEARCH_PATH,
+} = {}) {
   const catalog = readRequiredJson(catalogPath, 'catalogo farmacia snapshot');
   const duty = readRequiredJson(dutyPath, 'turni farmacia snapshot');
-  const snapshots = { catalog, duty };
-  // Validate at the I/O boundary, but return the raw pair so callers can pass
-  // it through the same public builder path without changing its shape.
+  const research = readRequiredJson(researchPath, 'ricognizione farmacie');
+  const snapshots = { catalog, duty, research };
+  // Validate at the I/O boundary, but return the raw inputs so callers can pass
+  // them through the same public builder path without changing their shape.
   validatePharmacySnapshots(snapshots);
   return snapshots;
 }
@@ -437,6 +660,101 @@ const COPY = {
     ofctHub: 'source OFCT',
     regionLinks: 'sources OFCT par zone',
     verify: 'Pour un cas précis, ouvrir le parcours local, lire la fiche disponible et contacter la pharmacie : un répertoire statique ne remplace pas une confirmation directe.',
+  },
+};
+
+const RESEARCH_COPY = {
+  it: {
+    cantonHeading: 'I 26 cantoni svizzeri, fonte per fonte',
+    cantonIntro: 'Il registry cantonale viene usato per orientare la ricerca, non per trasformare una pagina in un calendario statico. Ogni riga indica il canale verificato nella ricognizione del 15/09/2026.',
+    weeklyHeading: 'Calendario settimanale nominativo',
+    weeklyEmpty: 'Il calendario settimanale con nomi, date e orari viene mostrato solo quando una fonte verificata pubblica esplicitamente un intervallo. Nella ricognizione verificata il 15/09/2026 non è stato incorporato alcun intervallo nominativo: non inventiamo farmacia, orario o turno della settimana. Per il dato corrente, apri il punto ufficiale indicato e verifica direttamente.',
+    weeklyPublished: 'Intervalli pubblicati da fonti verificate:',
+    officialPoint: 'Punto ufficiale: apri la fonte indicata per il servizio corrente; eventuali nomi, date e orari vanno letti lì e verificati direttamente.',
+    dynamicHotline: 'Canale dinamico, hotline o locator: usa la pagina indicata e, quando presente, chiama il numero riportato prima di partire.',
+    noPublicRoster: 'Nella ricognizione non risulta un roster pubblico nominativo: non pubblichiamo nomi, orari o turni della settimana; usa la fonte indicata come punto di contatto.',
+    serviceAbsent: 'Il servizio pubblico di farmacia di turno risulta assente nella ricognizione: non sostituiamo il dato con nomi o orari inventati.',
+    hotline: 'Hotline',
+    borderHeading: 'Corridoio italiano: CO, VA e VB',
+    borderIntro: 'Per il confine italiano il percorso è distinto dal registry cantonale svizzero. Le fonti ufficiali locali pubblicano calendari annuali, comunicazioni di ferie o cambi turno: apri la fonte per il periodo corrente, senza copiare un roster settimanale non verificato.',
+    borderAnnual: 'Calendario annuale locale/ATS: controlla nella fonte l’intervallo in vigore prima di partire.',
+    borderNotice: 'Comunicazione ASL su ferie e cambi turno: controlla nella fonte il servizio effettivo prima di partire.',
+    linkOutHeading: 'Farmacia Aperta: solo link esterno',
+    linkOutText: 'Farmacia Aperta è indicata esclusivamente come link-out. Non copiamo né facciamo scraping dei suoi dati: apri il servizio esterno e leggi i suoi termini di servizio.',
+    registryHeading: 'Registry e fonti della ricognizione',
+    registryIntro: 'Il registry di riferimento e le fonti territoriali sono elencati qui per rendere verificabile il perimetro. La data indica una ricognizione completata, non una promessa di validità futura.',
+    verifiedOn: 'Ricognizione verificata il',
+    terms: 'termini di servizio',
+    routesIntro: 'Per iniziare dal sito:',
+  },
+  en: {
+    cantonHeading: 'The 26 Swiss cantons, source by source',
+    cantonIntro: 'The cantonal registry helps orient the search; it is not turned into a static calendar. Each row records the channel verified in the 15/09/2026 review.',
+    weeklyHeading: 'Named weekly calendar',
+    weeklyEmpty: 'A weekly calendar with names, dates and hours is shown only when a verified source explicitly publishes an interval. The review verified on 15/09/2026 incorporated no named interval: we do not invent a pharmacy, opening time or weekly duty. For the current position, open the official point listed and check it directly.',
+    weeklyPublished: 'Intervals published by verified sources:',
+    officialPoint: 'Official point: open the listed source for the current service; read and verify any names, dates and hours there.',
+    dynamicHotline: 'Dynamic channel, hotline or locator: use the listed page and, when present, call the published number before travelling.',
+    noPublicRoster: 'The review found no public named roster: we do not publish names, hours or weekly duty; use the listed source as the contact point.',
+    serviceAbsent: 'The public on-duty pharmacy service was found to be absent in this review: we do not replace the missing data with invented names or hours.',
+    hotline: 'Hotline',
+    borderHeading: 'Italian corridor: CO, VA and VB',
+    borderIntro: 'The Italian border route is separate from the Swiss cantonal registry. Local official sources publish annual calendars or holiday/change notices: open the source for the current period instead of copying an unverified weekly roster.',
+    borderAnnual: 'Local/ATS annual calendar: check the source for the interval currently in force before travelling.',
+    borderNotice: 'ASL notice on holidays and duty changes: check the source for the effective service before travelling.',
+    linkOutHeading: 'Farmacia Aperta: external link only',
+    linkOutText: 'Farmacia Aperta is provided only as an outbound link. We do not copy or scrape its data: open the external service and read its terms of service.',
+    registryHeading: 'Registry and research sources',
+    registryIntro: 'The reference registry and territorial sources are listed here so the perimeter can be checked. The date records a completed review; it is not a promise of future validity.',
+    verifiedOn: 'Review verified on',
+    terms: 'terms of service',
+    routesIntro: 'Start with the site:',
+  },
+  de: {
+    cantonHeading: 'Die 26 Schweizer Kantone, Quelle für Quelle',
+    cantonIntro: 'Das kantonale Register dient der Orientierung und wird nicht in einen statischen Kalender umgewandelt. Jede Zeile nennt den in der Prüfung vom 15.09.2026 verifizierten Kanal.',
+    weeklyHeading: 'Namentlicher Wochenkalender',
+    weeklyEmpty: 'Ein Wochenkalender mit Namen, Daten und Zeiten wird nur angezeigt, wenn eine verifizierte Quelle ausdrücklich ein Intervall veröffentlicht. In der am 15.09.2026 verifizierten Prüfung wurde kein namentliches Intervall übernommen: Wir erfinden keine Apotheke, Öffnungszeit oder Wochenbereitschaft. Für den aktuellen Stand die angegebene offizielle Stelle öffnen und direkt prüfen.',
+    weeklyPublished: 'Von verifizierten Quellen veröffentlichte Intervalle:',
+    officialPoint: 'Offizielle Stelle: die angegebene Quelle für den aktuellen Dienst öffnen; Namen, Daten und Zeiten dort lesen und direkt bestätigen.',
+    dynamicHotline: 'Dynamischer Kanal, Hotline oder Locator: die angegebene Seite nutzen und, falls vorhanden, vor der Fahrt die veröffentlichte Nummer anrufen.',
+    noPublicRoster: 'In der Prüfung wurde kein öffentliches Namensverzeichnis gefunden: Wir veröffentlichen keine Namen, Zeiten oder Wochenbereitschaften; die angegebene Quelle ist die Kontaktstelle.',
+    serviceAbsent: 'Der öffentliche Apotheken-Notdienst wurde in dieser Prüfung als nicht vorhanden festgestellt: Fehlende Daten werden nicht durch erfundene Namen oder Zeiten ersetzt.',
+    hotline: 'Hotline',
+    borderHeading: 'Italienischer Korridor: CO, VA und VB',
+    borderIntro: 'Der italienische Grenzweg ist vom Schweizer Kantonsregister getrennt. Lokale offizielle Quellen veröffentlichen Jahreskalender oder Mitteilungen zu Ferien und Dienstwechseln: Für den aktuellen Zeitraum die Quelle öffnen, statt ein ungeprüftes Wochenverzeichnis zu kopieren.',
+    borderAnnual: 'Lokaler/ATS-Jahreskalender: Vor der Fahrt das aktuell geltende Intervall in der Quelle prüfen.',
+    borderNotice: 'ASL-Mitteilung zu Ferien und Dienstwechseln: Den wirksamen Dienst in der Quelle prüfen.',
+    linkOutHeading: 'Farmacia Aperta: nur externer Link',
+    linkOutText: 'Farmacia Aperta wird ausschließlich als externer Link angegeben. Wir kopieren oder scrapen die Daten nicht: den externen Dienst öffnen und die Nutzungsbedingungen lesen.',
+    registryHeading: 'Registry und Recherchequellen',
+    registryIntro: 'Das Referenz-Registry und die regionalen Quellen sind hier aufgeführt, damit der Umfang überprüfbar bleibt. Das Datum bezeichnet eine abgeschlossene Prüfung und ist keine Zusage für die Zukunft.',
+    verifiedOn: 'Prüfung verifiziert am',
+    terms: 'Nutzungsbedingungen',
+    routesIntro: 'Auf der Website starten:',
+  },
+  fr: {
+    cantonHeading: 'Les 26 cantons suisses, source par source',
+    cantonIntro: 'Le registre cantonal sert à orienter la recherche, sans être transformé en calendrier statique. Chaque ligne indique le canal vérifié lors du relevé du 15/09/2026.',
+    weeklyHeading: 'Calendrier hebdomadaire nominatif',
+    weeklyEmpty: 'Un calendrier hebdomadaire avec des noms, des dates et des horaires n’est affiché que lorsqu’une source vérifiée publie explicitement un intervalle. Le relevé vérifié le 15/09/2026 n’a intégré aucun intervalle nominatif : nous n’inventons ni pharmacie, ni horaire, ni garde de la semaine. Pour la situation actuelle, ouvrir le point officiel indiqué et vérifier directement.',
+    weeklyPublished: 'Intervalles publiés par des sources vérifiées :',
+    officialPoint: 'Point officiel : ouvrir la source indiquée pour le service actuel ; lire et confirmer directement les noms, dates et horaires qui y figurent.',
+    dynamicHotline: 'Canal dynamique, hotline ou locator : utiliser la page indiquée et, lorsqu’il existe, appeler le numéro publié avant de se déplacer.',
+    noPublicRoster: 'Le relevé n’a trouvé aucun roster public nominatif : nous ne publions ni noms, ni horaires, ni garde de la semaine ; utiliser la source indiquée comme point de contact.',
+    serviceAbsent: 'Le service public de pharmacie de garde a été constaté comme absent lors de ce relevé : nous ne remplaçons pas cette donnée par des noms ou horaires inventés.',
+    hotline: 'Hotline',
+    borderHeading: 'Couloir italien : CO, VA et VB',
+    borderIntro: 'Le parcours de la frontière italienne est distinct du registre cantonal suisse. Les sources officielles locales publient des calendriers annuels ou des avis de congés et de changements de garde : ouvrir la source pour la période actuelle plutôt que copier un roster hebdomadaire non vérifié.',
+    borderAnnual: 'Calendrier annuel local/ATS : vérifier dans la source l’intervalle en vigueur avant de partir.',
+    borderNotice: 'Avis de l’ASL sur les congés et changements de garde : vérifier dans la source le service effectif.',
+    linkOutHeading: 'Farmacia Aperta : lien externe uniquement',
+    linkOutText: 'Farmacia Aperta est fourni uniquement comme lien sortant. Nous ne copions pas et ne scrapons pas ses données : ouvrir le service externe et lire ses conditions d’utilisation.',
+    registryHeading: 'Registre et sources du relevé',
+    registryIntro: 'Le registre de référence et les sources territoriales sont listés ici pour rendre le périmètre vérifiable. La date indique un relevé terminé, pas une promesse de validité future.',
+    verifiedOn: 'Relevé vérifié le',
+    terms: 'conditions d’utilisation',
+    routesIntro: 'Pour commencer sur le site :',
   },
 };
 
