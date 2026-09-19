@@ -1,1 +1,0 @@
-../../content/seo/seo-blog-3.ts
