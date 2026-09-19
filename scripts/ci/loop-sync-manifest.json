@@ -2298,11 +2298,17 @@
       "path": "host/constants.ts",
       "sitePath": "build-plugins/constants.ts",
       "mode": "adapted",
-      "reason": "Costanti del sito che l'engine legge via SiteShellContract. E' un ESTRATTO PER CHIUSURA di `build-plugins/constants.ts` (850 righe la': solo le ~15 dichiarazioni che il contratto raggiunge, 177 righe qui), quindi non potra' mai essere byte-identico e `adapted` e' il mode giusto. La sua intestazione dichiara pero' «These values MUST stay byte-equal to the main repo's» e nomina `host/host-drift.test.mjs` come guardia: **quel file non esiste, ne' qui ne' sul sito** (verificato su entrambi gli alberi git). Finche' non esiste, questa voce di manifest E' la guardia.",
+      "reason": "Costanti del sito che l'engine legge via SiteShellContract. E' un ESTRATTO PER CHIUSURA di `build-plugins/constants.ts` (850 righe la': solo le ~15 dichiarazioni che il contratto raggiunge, 177 righe qui), quindi non potra' mai essere byte-identico e `adapted` e' il mode giusto. Per questa sola entry `scalarFingerprint` confronta i 21 scalari authoritative: cambiamenti del sorgente fuori dalla chiusura restano stable, ma un digest diverso, mancante, malformato o non dichiarato non puo' mai essere stable. I comportamenti del contratto restano coperti dai fingerprint test esistenti; `host/host-drift.test.mjs` non esiste e non e' una guardia.",
       "baseline": {
-        "site": "62e473f867f388d7",
+        "site": "8318a415439ca0d0",
         "corpus": "7c8c22b48ee255aa",
-        "alignedAt": "2026-08-09"
+        "alignedAt": "2026-09-01"
+      },
+      "scalarFingerprint": {
+        "sitePath": "tests/articles-shell-contract-fingerprint.json",
+        "corpusPath": "host/shell-contract-fingerprint.json",
+        "scalarFields": 21,
+        "sha256": "5a25f79cdc8b61052b4f5d1840f7f99b529475d67ea1eaf677ae79ae62dae999"
       }
     },
     {
