@@ -10608,9 +10608,11 @@ async function expandShortItalianContent(data, targetWords, { boundToText = fals
     const currentWords = countWords(currentText);
     const targetFieldWords = currentWords + perField;
 
-    const expandPersona = IS_FRONTALIERE
-      ? 'Sei un giornalista finanziario esperto di lavoro transfrontaliero in Ticino.'
-      : 'Sei un giornalista finanziario esperto di affari svizzeri a livello nazionale.';
+    const expandPersona = localNews
+      ? 'Sei un giornalista esperto di cronaca locale in Ticino e nelle province di Varese, Como e VCO.'
+      : IS_FRONTALIERE
+        ? 'Sei un giornalista finanziario esperto di lavoro transfrontaliero in Ticino.'
+        : 'Sei un giornalista finanziario esperto di affari svizzeri a livello nazionale.';
     const expandPrompt = `${expandPersona}
 
 TESTO ATTUALE (${currentWords} parole):

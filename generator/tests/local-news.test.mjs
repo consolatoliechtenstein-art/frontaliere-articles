@@ -117,6 +117,8 @@ test('a stem fires only at the start of a word', () => {
   }
   assert.equal(hasLocalNewsSignal('Arrestato a Mendrisio'), true);
   assert.equal(hasLocalNewsSignal('Due squadre sportive a Lugano'), true);
+  assert.equal(hasLocalNewsSignal('Sport a Lugano'), true);
+  assert.equal(hasLocalNewsSignal('Sportello a Chiasso'), false);
 });
 
 test('ordinary economic words are not signals', () => {
@@ -144,6 +146,11 @@ test('kind and place must describe the same event', () => {
     assert.equal(isLocalNews(text), false, `presa per cronaca locale: ${text}`);
   }
   assert.equal(countLocalNewsHits('Rapina a Lugano. Rapina a Milano.'), 1);
+});
+
+test('an explicit event venue beats an organizer or descriptive place', () => {
+  assert.equal(isLocalNews('Festival del Comune di Lugano a Zurigo'), false);
+  assert.equal(isLocalNews('Festival di Lugano'), true);
 });
 
 test('the place of the event: after a preposition, as a dateline, or the area in the same sentence', () => {

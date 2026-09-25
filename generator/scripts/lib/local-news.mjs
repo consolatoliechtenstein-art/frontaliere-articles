@@ -62,7 +62,7 @@ export const LOCAL_NEWS_STEMS = Object.freeze([
   // incidenti stradali
   'incidente', 'incidenti', 'schiant', 'tamponament', 'ribaltat', 'pedon', 'motociclist',
   // sport
-  'calcio', 'hockey', 'campionat', 'derby', 'allenator', 'sportiv', 'tennis', 'ciclism',
+  'sport', 'calcio', 'hockey', 'campionat', 'derby', 'allenator', 'sportiv', 'tennis', 'ciclism',
   'maratona', 'torneo', 'fc lugano', 'hc lugano', 'ambri piotta',
   // cultura ed eventi
   'festival', 'sagra', 'sagre', 'mercatin', 'fiera', 'fiere', 'spettacol', 'concerto',
@@ -71,7 +71,9 @@ export const LOCAL_NEWS_STEMS = Object.freeze([
 ]);
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const LOCAL_NEWS_RE = new RegExp(`\\b(?:${LOCAL_NEWS_STEMS.map(escapeRe).join('|')})`);
+// `sport` is a whole-word signal: `sportello` and `trasporti` are not sport.
+const LOCAL_NEWS_RE = new RegExp(`\\b(?:${LOCAL_NEWS_STEMS.filter((stem) => stem !== 'sport').map(escapeRe).join('|')})`);
+const LOCAL_NEWS_EXACT_WORD_RE = /(?:^|[^\p{L}\p{N}_])sport(?=$|[^\p{L}\p{N}_])/u;
 const STEM_PARTS = LOCAL_NEWS_STEMS.map((stem) => stem.split(' '));
 
 /** Local clubs: the stem is also the place. */
@@ -82,7 +84,7 @@ const LOCAL_TEAM_STEMS = new Set(['fc lugano', 'hc lugano', 'ambri piotta']);
  * is Ticino sport. A sport stem needs the area anywhere in its sentence.
  */
 const SPORT_STEMS = new Set([
-  'calcio', 'hockey', 'campionat', 'derby', 'allenator', 'sportiv', 'tennis', 'ciclism',
+  'sport', 'calcio', 'hockey', 'campionat', 'derby', 'allenator', 'sportiv', 'tennis', 'ciclism',
   'maratona', 'torneo',
 ]);
 
@@ -224,6 +226,14 @@ const LOCATIVE_PREPOSITIONS = new Set([
 /** Lower-case words inside a place name: «Ronco sopra Ascona», «Collina d'Oro». */
 const PLACE_CONNECTORS = new Set(['di', 'd', 'del', 'della', 'sopra', 'sotto']);
 
+// A genitive `di Lugano` can describe an organizer or a work («il Comune di
+// Lugano»), not the venue. Prefer explicit event locatives (`a`, `in`, …)
+// whenever the sentence has both kinds of place; keep genitives as fallback
+// for headlines such as «Festival di Locarno».
+const DESCRIPTIVE_PLACE_PREPOSITIONS = new Set([
+  'di', 'del', 'dello', 'della', 'dei', 'degli', 'delle',
+]);
+
 /**
  * Capitalised words after a preposition, or before a dateline colon, that are
  * not places: feast days, weekdays, institutions, section labels. A candidate
@@ -266,7 +276,7 @@ function stemHits(tokens) {
       if (i + parts.length > tokens.length) continue;
       const last = parts.length - 1;
       const match = parts.every((part, k) => (k === last
-        ? tokens[i + k].norm.startsWith(part)
+        ? part === 'sport' ? tokens[i + k].norm === part : tokens[i + k].norm.startsWith(part)
         : tokens[i + k].norm === part));
       if (match) {
         const stem = parts.join(' ');
@@ -309,13 +319,16 @@ function placesOf(sentence, tokens) {
     if ((afterPreposition || dateline) && !river) {
       const name = sentence.slice(tokens[j].start, tokens[k].end);
       const preposition = afterPreposition ? tokens[j - 1].norm : 'a';
+      const role = afterPreposition && DESCRIPTIVE_PLACE_PREPOSITIONS.has(preposition)
+        ? 'descriptive'
+        : 'event';
       if (isInLocalNewsArea(`${preposition} ${name}`)) {
-        places.push({ index: j, inArea: true });
+        places.push({ index: j, inArea: true, role });
       } else if (!/\d/.test(tokens[j].raw)
         && !(tokens[j].raw === tokens[j].raw.toUpperCase() && tokens[j].raw.length <= 5)
         && !NOT_A_PLACE.has(tokens[j].norm)
         && !startsWithStem(tokens[j].norm)) {
-        places.push({ index: j, inArea: false });
+        places.push({ index: j, inArea: false, role });
       }
       j = k;
     }
@@ -334,6 +347,8 @@ function localStemHits(text) {
     const hits = stemHits(tokens);
     if (hits.length === 0) continue;
     const places = placesOf(sentence, tokens);
+    const eventPlaces = places.filter((place) => place.role === 'event');
+    const candidatePlaces = eventPlaces.length > 0 ? eventPlaces : places;
     const clubPlace = mentionsAreaPlace(sentence);
     for (const hit of hits) {
       if (hit.team) {
@@ -344,9 +359,9 @@ function localStemHits(text) {
         if (clubPlace) count += 1;
         continue;
       }
-      if (places.length === 0) continue;
-      let nearest = places[0];
-      for (const place of places) {
+      if (candidatePlaces.length === 0) continue;
+      let nearest = candidatePlaces[0];
+      for (const place of candidatePlaces) {
         if (Math.abs(place.index - hit.index) < Math.abs(nearest.index - hit.index)) nearest = place;
       }
       if (nearest.inArea) count += 1;
@@ -364,7 +379,8 @@ function localStemHits(text) {
  */
 export function hasLocalNewsSignal(text) {
   if (!text || typeof text !== 'string') return false;
-  return LOCAL_NEWS_RE.test(normalizeText(text.replace(URL_RE, ' ')));
+  const normalized = normalizeText(text.replace(URL_RE, ' '));
+  return LOCAL_NEWS_RE.test(normalized) || LOCAL_NEWS_EXACT_WORD_RE.test(normalized);
 }
 
 /**
