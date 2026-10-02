@@ -257,8 +257,9 @@ until git push --no-verify origin "HEAD:${BRANCH}"; do
   fi
   if ! git rebase "origin/${BRANCH}"; then
     if [ "$stashed" = "1" ]; then
-      echo "::warning::Rebase conflict with --stash-dirty active — restoring stashed changes before aborting"
-      git stash pop || echo "::error::Failed to restore stash after aborted rebase; stash left in stack for manual recovery"
+      echo "::warning::Rebase conflict with --stash-dirty active — aborting before restoring stashed changes"
+      git rebase --abort 2>/dev/null || true
+      restore_stashed_wip || exit 1
     fi
     if [ -n "$IN_PLACE_RESOLVER_CMD" ]; then
       echo "Rebase conflict; resolving in place via: $IN_PLACE_RESOLVER_CMD"
