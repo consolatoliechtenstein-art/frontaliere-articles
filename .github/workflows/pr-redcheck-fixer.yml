@@ -75,6 +75,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       actionable: ${{ steps.pre.outputs.actionable }}
+      retryable: ${{ steps.pre.outputs.retryable }}
+      mutex_status: ${{ steps.pre.outputs.mutex_status }}
       pr_number: ${{ steps.pre.outputs.pr_number }}
       head_ref: ${{ steps.pre.outputs.head_ref }}
       failed_run_id: ${{ steps.pre.outputs.failed_run_id }}
@@ -103,6 +105,15 @@ jobs:
         run: |
           set -uo pipefail
           skip() { echo "$1"; echo "actionable=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          retryable_mutex() {
+            echo "::warning::$1"
+            {
+              echo "actionable=false"
+              echo "retryable=true"
+              echo "mutex_status=$2"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          }
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             PR="$DISPATCH_PR"
@@ -246,15 +257,33 @@ jobs:
 
           # Non correre sopra il gemello: se il 🔴-fixer sta girando su questo
           # branch, il suo push arriverebbe sopra il nostro (o viceversa).
-          busy=$(gh run list --repo "$REPO" --workflow=pr-redflag-fixer.yml --branch "$head_ref" \
-            --json status --jq '[.[] | select(.status=="in_progress" or .status=="queued")] | length' 2>/dev/null || echo 0)
-          if [ "${busy:-0}" -gt 0 ]; then
-            skip "Il 🔴-fixer sta gia' girando su '$head_ref' → skip per evitare una push race (no-op, si rivaluta al prossimo rosso)."
+          if ! busy_json=$(gh run list --repo "$REPO" --workflow=pr-redflag-fixer.yml --branch "$head_ref" \
+            --json status 2>/dev/null); then
+            retryable_mutex "Impossibile leggere la coda 🔴-fixer per '$head_ref' → retry senza consumare un round." api-error
+          fi
+          # Validare la forma REST prima del filtro: con `--jq` il fallback
+          # `{}` / `[{}]` diventava silenziosamente `0`, cioe' «mutex libero».
+          if ! printf '%s' "$busy_json" | jq -e \
+            'type == "array" and all(.[]; type == "object" and (.status | type == "string"))' \
+            >/dev/null 2>&1; then
+            retryable_mutex "Risposta coda 🔴-fixer malformata per '$head_ref' → retry senza consumare un round." malformed
+          fi
+          if ! busy=$(printf '%s' "$busy_json" | jq -er \
+            '[.[] | select(.status=="in_progress" or .status=="queued")] | length' 2>/dev/null); then
+            retryable_mutex "Conteggio coda 🔴-fixer non verificabile per '$head_ref' → retry senza consumare un round." malformed
+          fi
+          if ! printf '%s' "$busy" | grep -qE '^[0-9]+$'; then
+            retryable_mutex "Risposta coda 🔴-fixer non valida per '$head_ref' → retry senza consumare un round." malformed
+          fi
+          if [ "$busy" -gt 0 ]; then
+            retryable_mutex "Il 🔴-fixer sta gia' girando su '$head_ref' → retry senza consumare un round." busy
           fi
 
           echo "PR #$PR ('$head_ref') rossa su: $rollup → azionabile."
           {
             echo "actionable=true"
+            echo "retryable=false"
+            echo "mutex_status=clear"
             echo "pr_number=$PR"
             echo "head_ref=$head_ref"
             echo "failed_run_id=$RUN_ID"
@@ -408,6 +437,16 @@ jobs:
           PR_NUMBER: ${{ needs.preflight.outputs.pr_number }}
         run: |
           set -uo pipefail
+          gha_output() { printf '%s\n' "$@" >> "$GITHUB_OUTPUT"; }
+          retryable_round() {
+            echo "::warning::$1"
+            {
+              echo "proceed=false"
+              echo "retryable=true"
+              echo "round_status=$2"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          }
           MAX_ROUNDS=2
           runtime_pat="${GITHUB_PAT_NANAKO:-}"
           workflow_pat="${GITHUB_PAT_NANAKO:-}"
@@ -421,12 +460,21 @@ jobs:
           fi
           if [ "$has_push_token" != "true" ]; then
             echo "::warning::Nessun token operativo runtime → redcheck fixer saltato senza consumare un round."
-            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            gha_output "proceed=false"
             exit 0
           fi
 
-          comments=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
-            --jq '[.[] | .body] | join("\n")' 2>/dev/null || echo "")
+          if ! comments_json=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate 2>/dev/null); then
+            retryable_round "Ledger round ❌-check-fix illeggibile per PR #$PR_NUMBER → nessun Codex, retry senza consumare un round." read-error
+          fi
+          if ! printf '%s' "$comments_json" | jq -es \
+            'all(.[]; type == "array" and all(.[]; type == "object" and (.body | type == "string")))' \
+            >/dev/null 2>&1; then
+            retryable_round "Ledger round ❌-check-fix malformato per PR #$PR_NUMBER → nessun Codex, retry senza consumare un round." malformed
+          fi
+          if ! comments=$(printf '%s' "$comments_json" | jq -sr '[.[][] | .body] | join("\n")' 2>/dev/null); then
+            retryable_round "Ledger round ❌-check-fix non trasformabile per PR #$PR_NUMBER → nessun Codex, retry senza consumare un round." transform-error
+          fi
           ROUND=$(printf '%s' "$comments" | grep -oE 'REDCHECK_FIX_ROUND: [0-9]+' \
             | grep -oE '[0-9]+' | sort -rn | head -1 || true)
           ROUND=${ROUND:-0}
@@ -439,7 +487,7 @@ jobs:
               || echo "label needs-human assente — la crea ensure-loop-labels.mjs"
             gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$(printf '🛑 **needs-human** (auto): il ❌-check-fixer ha gia tentato %s round senza far tornare verde la CI. STOP automatico (anti-loop, frugalita di quota). Serve revisione umana: apri il job fallito e leggi le righe di fallimento.' "$ROUND")" \
               2>/dev/null || true
-            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            gha_output "proceed=false"
             exit 0
           fi
 
@@ -472,7 +520,7 @@ jobs:
             gh pr comment "$PR_NUMBER" --repo "$REPO" \
               --body "⏭️ ❌-check-fixer skip: ${skip_why} e non e' disponibile un PAT con scope ${bt}workflow${bt} → il push fallirebbe. Applicare il fix a mano." \
               2>/dev/null || true
-            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            gha_output "proceed=false"
             exit 0
           fi
 
@@ -483,18 +531,33 @@ jobs:
           crit=$(echo "$files" | grep -E '^(generator/|engine/|host/|\.github/workflows/)' || true)
           crit2=$(echo "$files" | grep -E '^scripts/' | grep -vE '^scripts/(ci|dev)/' || true)
           if [ -n "$crit$crit2" ] || [ "$files_complete" != "1" ]; then
-            echo "tier=high" >> "$GITHUB_OUTPUT"
+            gha_output "tier=high"
           else
-            echo "tier=normal" >> "$GITHUB_OUTPUT"
+            gha_output "tier=normal"
           fi
-          echo "model=gpt-5.6-luna" >> "$GITHUB_OUTPUT"
+          gha_output "model=gpt-5.6-luna"
 
           # Il marker del round si posta PRIMA di invocare Claude: se la run
           # muore, il round e' comunque contato e l'anti-loop tiene.
-          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$(printf '<!-- REDCHECK_FIX_ROUND: %s -->\n_❌-check-fixer round %s/%s avviato (auto)._' "$NEXT" "$NEXT" "$MAX_ROUNDS")" \
-            2>/dev/null || true
-          echo "proceed=true" >> "$GITHUB_OUTPUT"
-          echo "round=$NEXT" >> "$GITHUB_OUTPUT"
+          round_marker_body=$(printf '<!-- REDCHECK_FIX_ROUND: %s -->\n_❌-check-fixer round %s/%s avviato (auto)._' "$NEXT" "$NEXT" "$MAX_ROUNDS")
+          if ! gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$round_marker_body" 2>/dev/null; then
+            retryable_round "Marker round ❌-check-fix $NEXT non persistito per PR #$PR_NUMBER → nessun Codex, retry senza consumare un round." write-error
+          fi
+          if ! confirmed_comments_json=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate 2>/dev/null); then
+            retryable_round "Ledger round ❌-check-fix non confermabile dopo la scrittura per PR #$PR_NUMBER → nessun Codex, retry." confirm-read-error
+          fi
+          if ! printf '%s' "$confirmed_comments_json" | jq -es \
+            'all(.[]; type == "array" and all(.[]; type == "object" and (.body | type == "string")))' \
+            >/dev/null 2>&1; then
+            retryable_round "Ledger round ❌-check-fix confermato malformato per PR #$PR_NUMBER → nessun Codex, retry." confirm-malformed
+          fi
+          if ! confirmed_comments=$(printf '%s' "$confirmed_comments_json" | jq -sr '[.[][] | .body] | join("\n")' 2>/dev/null); then
+            retryable_round "Ledger round ❌-check-fix confermato non trasformabile per PR #$PR_NUMBER → nessun Codex, retry." confirm-transform-error
+          fi
+          if ! printf '%s' "$confirmed_comments" | grep -F -- "<!-- REDCHECK_FIX_ROUND: $NEXT -->" >/dev/null; then
+            retryable_round "Marker round ❌-check-fix $NEXT non trovato dopo la scrittura per PR #$PR_NUMBER → nessun Codex, retry." unconfirmed
+          fi
+          gha_output "proceed=true" "retryable=false" "round_status=confirmed" "round=$NEXT"
 
       # `actions/checkout` persiste `http.https://github.com/.extraheader`, che
       # PREVALE sullo `x-access-token:` del remote: senza azzerarlo il set-url e'

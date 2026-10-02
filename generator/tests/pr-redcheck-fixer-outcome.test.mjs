@@ -351,10 +351,10 @@ test('i fixer di PR serializzano la PR senza sfrattare la pending gemella', () =
     /^redflag-fix-pr-\$\{\{ inputs\.pr \|\| github\.event\.pull_request\.number \|\| 'unknown' \}\}$/,
     'il fixer deve usare il numero PR anche su workflow_dispatch manuale',
   );
-  assert.match(WORKFLOW, /busy=[\s\S]*--workflow=pr-redflag-fixer\.yml/,
+  assert.match(WORKFLOW, /busy_json=[\s\S]*--workflow=pr-redflag-fixer\.yml/,
     'redcheck deve riconoscere un redflag gia\u0027 attivo prima del push');
-  assert.match(REDFLAG_WORKFLOW, /while :[\s\S]*--workflow=pr-redcheck-fixer\.yml[\s\S]*sleep 10/,
-    'redflag deve attendere il redcheck attivo invece di modificare il branch in parallelo');
+  assert.match(REDFLAG_WORKFLOW, /mutex_max_polls[\s\S]*while \[ "\$mutex_attempt" -lt "\$mutex_max_polls" \][\s\S]*--workflow=pr-redcheck-fixer\.yml[\s\S]*sleep "\$mutex_sleep_sec"/,
+    'redflag deve attendere il redcheck attivo entro un limite esplicito invece di modificare il branch in parallelo');
 });
 
 test('body cambiato è progresso, body identico è non-progresso', () => {
