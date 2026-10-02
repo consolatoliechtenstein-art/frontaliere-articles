@@ -807,13 +807,14 @@ export function isLegitimateQuotaDeferral(err) {
   // exit 0, nessun articolo e nessun alert, dove il lordo 13/106 = 0,12 era
   // rosso. Dodici host che rifiutano la connessione non si curano a mezzanotte.
   //
-  // Quindi: quando le righe tolte sono piu' di quelle rimaste, il differimento
-  // deve reggere ANCHE sui numeri lordi. Non e' un pavimento arbitrario sul
+  // Quindi: quando le righe tolte sono almeno tante quante quelle rimaste, il
+  // differimento deve reggere ANCHE sui numeri lordi. Non e' un pavimento
+  // arbitrario imposto sul
   // campione — che boccerebbe la notte di quota vera in cui quasi ogni riga e'
   // un eco `cooling down` (share lordo ~1,0, differimento onesto) — ma il
   // divieto preciso: la sottrazione puo' confermare un verdetto, non ribaltarlo
-  // da sola quando e' lei la maggioranza delle prove.
-  if (providerCooldownSkips > total) {
+  // da sola quando e' almeno meta' delle prove rimaste.
+  if (providerCooldownSkips >= total) {
     const b = err.exhaustionBreakdown || {};
     const grossTotal = Math.max(0, Number(b.total) || 0);
     const grossTransient = Math.max(0, Number(b.transient) || 0);
@@ -860,7 +861,9 @@ export function quotaDeferralShare(err) {
     // soglia accanto a un differimento RIFIUTATO — il guardrail di maggioranza
     // sopra decide su altro — ed e' esattamente il modo in cui una metrica
     // smette di essere letta.
-    echoDominated: tally.providerCooldownSkips > tally.total,
+    // La parita' e' gia' sufficiente: il netto puo' ribaltarsi per un solo voto
+    // proprio sul confine che protegge il predicato.
+    echoDominated: tally.providerCooldownSkips >= tally.total,
   };
 }
 

@@ -565,3 +565,23 @@ test('...e un breakdown COERENTE continua a confermare il differimento (#832)', 
   assert.equal(isLegitimateQuotaDeferral(coerente), true,
     'il lordo 20/30 conferma: la coerenza non deve inventare un rosso');
 });
+
+test('la parita\' fra echi e righe rimaste attiva il guardrail (#832)', () => {
+  // Il netto 4/5 supera la soglia, ma le cinque righe rimosse sono esattamente
+  // quante quelle rimaste: sul confine la sottrazione non puo' decidere da
+  // sola. Il lordo 4/10 e' rosso e deve confermare il veto.
+  const parita = conEchi({
+    transient: 4,
+    persistent: 6,
+    total: 10,
+    echi: { total: 5, transient: 0, persistent: 5 },
+  });
+  const tally = quotaDeferralShare(parita);
+  assert.equal(tally.total, 5);
+  assert.equal(tally.transient, 4);
+  assert.equal(tally.providerCooldownSkips, 5);
+  assert.equal(tally.echoDominated, true, 'la diagnostica deve usare lo stesso confine');
+  assert.ok(tally.share > tally.required, 'premessa: il netto passerebbe');
+  assert.equal(isLegitimateQuotaDeferral(parita), false,
+    'la parita\' non deve lasciare decidere il solo campione netto');
+});
