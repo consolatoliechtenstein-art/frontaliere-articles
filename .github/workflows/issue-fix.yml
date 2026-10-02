@@ -82,7 +82,8 @@ jobs:
   l11_contract:
     if: |
       github.event.label.name == 'agent:fix' &&
-      (github.event.sender.login == 'nanakokyobashi-rgb' ||
+      (github.event.sender.login == 'frontaliere-automation[bot]' ||
+       github.event.sender.login == 'nanakokyobashi-rgb' ||
        github.event.sender.login == 'valerielinc-ops' ||
        startsWith(github.event.sender.login, 'claude'))
     runs-on: ubuntu-latest
@@ -152,7 +153,8 @@ jobs:
       needs.l11_contract.result == 'success' &&
       needs.l11_contract.outputs.allowed == 'true' &&
       github.event.label.name == 'agent:fix' &&
-      (github.event.sender.login == 'nanakokyobashi-rgb' ||
+      (github.event.sender.login == 'frontaliere-automation[bot]' ||
+       github.event.sender.login == 'nanakokyobashi-rgb' ||
        github.event.sender.login == 'valerielinc-ops' ||
        startsWith(github.event.sender.login, 'claude'))
     runs-on: ubuntu-latest
