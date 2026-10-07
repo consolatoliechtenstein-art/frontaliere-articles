@@ -183,6 +183,29 @@ test('riparato contro la sorgente, un testo che non perde filetti tiene le sue r
   assert.equal(lineCount(balanceMarkdownMarkers('Erster Absatz.\n    \nZweiter Absatz.', { sourceText: source })), 3);
 });
 
+test('un filetto di asterischi non e un grassetto: resta intero e non toglie i grassetti al campo', () => {
+  // `****` letto come grassetto era un «grassetto vuoto» e spariva; il `**`
+  // dentro `***` rendeva dispari il conteggio e toglieva TUTTI i grassetti del
+  // campo, lasciando un `*` al posto del filetto. In entrambi i casi l'uscita
+  // perdeva lo scheletro e il campo veniva rifiutato per sempre.
+  for (const rule of ['***', '****', '*****', '* * *']) {
+    const text = `**Primo** paragrafo.\n\n${rule}\n\n**Secondo** paragrafo.`;
+    const repaired = balanceMarkdownMarkers(text, { sourceText: text });
+    assert.equal(repaired, text, rule);
+    assert.equal(hasSameLineSkeleton(text, repaired), true, rule);
+  }
+  // Senza sorgente il filetto e' decorazione e va via; i grassetti veri restano.
+  assert.equal(
+    balanceMarkdownMarkers('**Primo** paragrafo.\n\n***\n\n**Secondo** paragrafo.'),
+    '**Primo** paragrafo.\n\n**Secondo** paragrafo.',
+  );
+  // Un grassetto davvero spaiato toglie i marcatori alle righe di prosa, non al filetto.
+  assert.equal(
+    balanceMarkdownMarkers('**Primo paragrafo.\n\n***\n\n**Secondo** paragrafo.', { sourceText: 'Uno.\n\n***\n\nDue.' }),
+    'Primo paragrafo.\n\n***\n\nSecondo paragrafo.',
+  );
+});
+
 test('una riga di soli separatori e una firma a se: rule, con il glifo e senza la lunghezza', () => {
   for (const line of ['---', '-----------------', '- - -', '***', '* * *', '===', '___']) {
     assert.equal(isSeparatorOnlyLine(line), true, line);
@@ -243,6 +266,25 @@ test('freeTranslate rende le stesse righe per un elenco con grassetti in coda e 
   assert.match(lines[3], /^- T \*\*LPP\*\*: /);
   assert.equal(lines[6], '---');
   assert.match(lines[9], /^T \*\*Nota\*\*: /);
+  assert.equal(getCascadeStats().tierStructureFailures.exitTransformBroke?.exit || 0, before);
+});
+
+test('freeTranslate rende un campo che contiene un filetto di asterischi', async () => {
+  stubLinePreservingEngine();
+  const text = [
+    '**Imposta alla fonte**: resta in Svizzera fino alla soglia.',
+    '',
+    '***',
+    '',
+    '**Dichiarazione**: va presentata in Italia entro il termine.',
+  ].join('\n');
+  const before = getCascadeStats().tierStructureFailures.exitTransformBroke?.exit || 0;
+  const translated = await freeTranslate({ text, sourceLang: 'it', targetLang: 'de', fieldType: 'description' });
+  assert.notEqual(translated, '');
+  assert.equal(hasSameLineSkeleton(text, translated), true);
+  const lines = translated.split('\n');
+  assert.equal(lines[2], '***');
+  assert.match(lines[0], /\*\*Imposta alla fonte\*\*/);
   assert.equal(getCascadeStats().tierStructureFailures.exitTransformBroke?.exit || 0, before);
 });
 
