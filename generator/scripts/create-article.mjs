@@ -18943,8 +18943,7 @@ function stripSchemaPlaceholderPrefix(input) {
 }
 
 /** Return the first prompt instruction fragment found in a slug candidate. */
-export function findSlugPromptLeak(input) {
-  const value = slugifySlugPart(input);
+function classifyNormalizedSlugPromptLeak(value) {
   if (!value) return null;
   if (WHOLE_SLUG_LEAKS.has(value)) {
     return { pattern: 'whole-slug-placeholder', match: value };
@@ -18963,8 +18962,7 @@ export function findSlugPromptLeak(input) {
 }
 
 /** Strip prompt labels and instructions, or return '' when no valid slug remains. */
-export function stripSlugPromptLeak(input) {
-  let value = slugifySlugPart(input);
+function stripNormalizedSlugPromptLeak(value) {
   if (!value) return '';
   if (WHOLE_SLUG_LEAKS.has(value)) return '';
   if (WHOLE_SLUG_LEAK_PATTERNS.some(({ re }) => re.test(value))) return '';
@@ -18980,8 +18978,25 @@ export function stripSlugPromptLeak(input) {
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
-  if (!value || findSlugPromptLeak(value)) return '';
+  if (!value || classifyNormalizedSlugPromptLeak(value)) return '';
   return value;
+}
+
+/** Return the first prompt instruction fragment found in a slug candidate. */
+export function findSlugPromptLeak(input) {
+  return inspectSlugForPromptPlaceholder(input)[SLUG_PROMPT_LEAK_DETAILS] || null;
+}
+
+/** Strip prompt labels and instructions, or return '' when no valid slug remains. */
+export function stripSlugPromptLeak(input) {
+  return inspectSlugForPromptPlaceholder(input).slug;
+}
+
+const SLUG_PROMPT_LEAK_DETAILS = Symbol('slug-prompt-leak-details');
+
+function withSlugPromptLeakDetails(result, leak) {
+  Object.defineProperty(result, SLUG_PROMPT_LEAK_DETAILS, { value: leak });
+  return result;
 }
 
 /** Hard gate immediately before a router write. */
@@ -19010,11 +19025,15 @@ export function assertNoSlugPromptLeak(slugs, context = {}) {
  */
 export function inspectSlugForPromptPlaceholder(input) {
   const normalized = slugifySlugPart(input);
-  if (!normalized) return { slug: '', leaked: false, recovered: false };
-  const leaked = findSlugPromptLeak(normalized);
-  if (!leaked) return { slug: normalized, leaked: false, recovered: false };
-  const slug = stripSlugPromptLeak(normalized);
-  return { slug, leaked: true, recovered: Boolean(slug) };
+  if (!normalized) {
+    return withSlugPromptLeakDetails({ slug: '', leaked: false, recovered: false }, null);
+  }
+  const leaked = classifyNormalizedSlugPromptLeak(normalized);
+  if (!leaked) {
+    return withSlugPromptLeakDetails({ slug: normalized, leaked: false, recovered: false }, null);
+  }
+  const slug = stripNormalizedSlugPromptLeak(normalized);
+  return withSlugPromptLeakDetails({ slug, leaked: true, recovered: Boolean(slug) }, leaked);
 }
 
 // ── Rilocalizzazione degli slug dopo la traduzione (issue #191) ───────────
