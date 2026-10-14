@@ -18982,7 +18982,7 @@ function stripSchemaPlaceholderPrefix(input) {
   if (
     value.length < 4
     || NON_SLUG_REMAINDER_RX.test(value)
-    || SCHEMA_HINT_SHAPE_RX.test(value)
+    || (SCHEMA_HINT_SHAPE_RX.test(value) && !hasEditorialIdentityResidue(value))
   ) return '';
   return value;
 }
