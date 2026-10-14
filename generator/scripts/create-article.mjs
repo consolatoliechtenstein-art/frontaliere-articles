@@ -18819,7 +18819,10 @@ function slugifySlugPart(input) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
-  return truncateSlugAtWordBoundary(normalized, SLUG_MAX_LENGTH);
+  // `Infinity` is used only by the prompt classifier: it must inspect the
+  // complete normalized value before the public-slug cap can hide a suffix.
+  const maxLength = arguments.length > 1 ? arguments[1] : SLUG_MAX_LENGTH;
+  return truncateSlugAtWordBoundary(normalized, maxLength);
 }
 
 /**
@@ -18923,12 +18926,10 @@ const NON_SLUG_REMAINDER_RX =
  * `3-5-words-max-40-chars`, `max-40-chars`, `40-chars`, `3-5-words`… e le
  * stesse forme in ITALIANO, che sono quelle che il prompt usa davvero.
  *
- * Le unita' erano solo inglesi (`words`, `chars`) mentre `ID_PLACEHOLDER` dice
- * «kebab-case ASCII, 3-5 parole, max 40 char». Normalizzato diventa
- * `id-kebab-case-ascii-3-5-parole-max-40-char`, che non matcha nessuna delle
- * quattro alternative: `parole` non e' `words` e `char` non e' `chars`.
- * Risultato: `inspectSlugForPromptPlaceholder` rispondeva `leaked: false` sul
- * segnaposto piu' importante che esista — quello del campo `id`.
+ * Le forme italiane (`3-5-parole`, `max-40-char`) sono riconosciute insieme
+ * alle inglesi. La forma completa puo' pero' lasciare, dopo la rimozione dei
+ * frammenti, un residuo come `id-ascii`: non contiene identita' editoriale e
+ * viene quindi rifiutato prima di poter essere restituito come slug.
  *
  * Il difetto era IRRAGGIUNGIBILE finche' la generazione non produceva articoli:
  * lo step «Guard» di generate-article.yml gira solo `if article == 'true'`, e
@@ -18961,6 +18962,15 @@ const SCHEMA_HINT_SHAPE_RX = new RegExp(
   'i',
 );
 
+/** Tokens that can remain after removing the recognized schema fragments. */
+const SCHEMA_ONLY_TOKEN_RX = /^(?:[0-9]+|id|ascii|kebab|case|snake|camel|pascal|sentence|word|words|parola|parole|max|char|chars|character|characters|carattere|caratteri|length|lunghezza)$/i;
+
+function hasEditorialIdentity(value) {
+  return String(value)
+    .split('-')
+    .some((token) => token && !SCHEMA_ONLY_TOKEN_RX.test(token));
+}
+
 /** Remove every schema prefix (`slug-`, `kebab-case-`, including repeats). */
 function stripSchemaPlaceholderPrefix(input) {
   let value = String(input ?? '').trim().toLowerCase();
@@ -18971,7 +18981,7 @@ function stripSchemaPlaceholderPrefix(input) {
   if (
     value.length < 4
     || NON_SLUG_REMAINDER_RX.test(value)
-    || SCHEMA_HINT_SHAPE_RX.test(value)
+    || (SCHEMA_HINT_SHAPE_RX.test(value) && !hasEditorialIdentity(value))
   ) return '';
   return value;
 }
@@ -19012,7 +19022,10 @@ function stripNormalizedSlugPromptLeak(value) {
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
-  if (!value || classifyNormalizedSlugPromptLeak(value)) return '';
+  // A schema-only residue such as `id-ascii` is not an editorial identity.
+  // Check it before returning a recovered slug, while a real title/topic
+  // residue (`gaggiolo-traffic`) remains recoverable.
+  if (!value || !hasEditorialIdentity(value) || classifyNormalizedSlugPromptLeak(value)) return '';
   return value;
 }
 
@@ -19058,15 +19071,23 @@ export function assertNoSlugPromptLeak(slugs, context = {}) {
  *   `recovered`— `leaked` and a usable remainder was salvaged from it.
  */
 export function inspectSlugForPromptPlaceholder(input) {
-  const normalized = slugifySlugPart(input);
+  // Do not cap before classification: `max-40-chars` can straddle the cap and
+  // become the undetectable residue `max-40`.
+  const normalized = slugifySlugPart(input, Number.POSITIVE_INFINITY);
   if (!normalized) {
     return withSlugPromptLeakDetails({ slug: '', leaked: false, recovered: false }, null);
   }
   const leaked = classifyNormalizedSlugPromptLeak(normalized);
   if (!leaked) {
-    return withSlugPromptLeakDetails({ slug: normalized, leaked: false, recovered: false }, null);
+    return withSlugPromptLeakDetails(
+      { slug: truncateSlugAtWordBoundary(normalized, SLUG_MAX_LENGTH), leaked: false, recovered: false },
+      null,
+    );
   }
-  const slug = stripNormalizedSlugPromptLeak(normalized);
+  const recovered = stripNormalizedSlugPromptLeak(normalized);
+  const slug = recovered
+    ? truncateSlugAtWordBoundary(recovered, SLUG_MAX_LENGTH)
+    : '';
   return withSlugPromptLeakDetails({ slug, leaked: true, recovered: Boolean(slug) }, leaked);
 }
 

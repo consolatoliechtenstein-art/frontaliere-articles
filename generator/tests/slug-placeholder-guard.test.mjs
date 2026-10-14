@@ -210,6 +210,7 @@ const UNRECOVERABLE = [
   'slug-tedesco',
   'slug-francese',
   'kebab-case-3-5-words-max-40-chars',
+  'id-kebab-case-ascii-3-5-parole-max-40-char',
   'placeholder',
   'undefined',
   'null',
@@ -266,6 +267,18 @@ test('inspect: il segnaposto incollato a uno slug vero conserva lo slug vero', (
     assert.equal(r.recovered, true, `"${value}" ha un resto utile ma non e' stato recuperato`);
     assert.equal(r.slug, expected, `"${value}" → "${r.slug}", atteso "${expected}"`);
   }
+});
+
+test('inspect: il leak lungo viene classificato prima del cap e non pubblica max-40', () => {
+  const editorial = 'frontalieri-traffico-autostrada-san-gottardo-permessi-lavoro-2026-it';
+  const raw = `slug-${editorial}-max-40-chars`;
+  assert.equal(raw.indexOf('max-40-chars'), 74, 'il fixture deve attraversare il limite a 80 caratteri');
+
+  const r = inspectSlugForPromptPlaceholder(raw);
+  assert.equal(r.leaked, true, `il leak non e' stato classificato: ${raw}`);
+  assert.equal(r.recovered, true, 'il residuo editoriale valido deve essere recuperato');
+  assert.equal(r.slug, editorial, `il residuo pubblicabile e' errato: ${r.slug}`);
+  assert.doesNotMatch(r.slug, /(?:^|-)max-40(?:-|$)/, 'il troncamento non deve pubblicare il frammento incompleto');
 });
 
 test('inspect: gli slug veri non si muovono', () => {
