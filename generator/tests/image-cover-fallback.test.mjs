@@ -33,7 +33,7 @@ import {
 import {
   imageVisionRejectionError,
   isCompleteArticleHeroVisionVerdict,
-} from '../../engine/shared/generatedImageEngine.mjs';
+} from '../../engine/shared/generatedImageVision.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
