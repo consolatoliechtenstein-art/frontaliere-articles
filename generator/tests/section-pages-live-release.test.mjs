@@ -28,17 +28,93 @@ const HISTORICAL_CORE = Object.fromEntries(
   ARTICLE_SECTION_CORE_LIST.filter((core) => core.kind !== 'canton').map((core) => [core.section, core]),
 );
 const ACTIVE_WITH_TI = { ...HISTORICAL_CORE, 'canton-ti': ARTICLE_SECTION_CORE_ALL['canton-ti'] };
+const IMAGE_LEASE_CONTEXT_ENV = 'FRONTALIERE_R2_IMAGE_LEASE_CONTEXT';
+
+function unsetImageLeaseContextForTest() {
+  const previousContext = process.env[IMAGE_LEASE_CONTEXT_ENV];
+  delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+  return () => {
+    if (previousContext === undefined) delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+    else process.env[IMAGE_LEASE_CONTEXT_ENV] = previousContext;
+  };
+}
 
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+function imageLeaseTestDependencies(events = []) {
+  const leases = ['blog', 'places'].map((namespace) => ({
+    namespace,
+    owner: 'test-owner',
+    leaseId: `test-${namespace}`,
+    expiresAt: Date.now() + 60_000,
+  }));
+  const context = JSON.stringify({ version: 1, leases });
+  return {
+    acquireImageNamespaceLeasesImpl: async (namespaces) => {
+      events.push('lease:acquire');
+      assert.deepEqual(namespaces, ['blog', 'places']);
+      return leases;
+    },
+    serializeImageLeaseContextImpl: (acquired) => {
+      assert.deepEqual(acquired, leases);
+      return context;
+    },
+    verifyImageNamespaceLeaseImpl: async (value, namespace) => {
+      assert.equal(value, context);
+      assert.ok(leases.some((lease) => lease.namespace === namespace));
+    },
+    releaseImageNamespaceLeasesImpl: async (acquired) => {
+      events.push('lease:release');
+      assert.deepEqual(acquired, leases);
+      return ['places', 'blog'];
+    },
+  };
+}
+
+async function runMinimalPublishMain(fixtureRoot, overrides = {}) {
+  const head = 'image-lease-test-head';
+  const publishedDoc = pageManifestFromPages({ section: 'canton-ti', commit: 'published', pages: [] });
+  return main(
+    [
+      '--section', 'canton-ti',
+      '--ids', '[]',
+      '--out', path.join(fixtureRoot, 'dist'),
+      '--summary', path.join(fixtureRoot, 'summary.json'),
+      '--publish',
+    ],
+    {
+      parseArgsImpl: (argv) => parseArgs(argv, { active: ACTIVE_WITH_TI }),
+      fetchPageManifestImpl: async () => ({ state: 'ok', doc: publishedDoc }),
+      publishedStatusImpl: async () => 'draft',
+      publisherCommitImpl: () => head,
+      currentMainHeadImpl: () => head,
+      createRenderRootImpl: () => path.join(fixtureRoot, 'render'),
+      renderSectionArticlePipelineImpl: async () => ({
+        entries: [],
+        hubResult: { pathsByLocale: { it: [], en: [], de: [], fr: [] } },
+        downloadedImageKeys: [],
+        imageFetchFailures: [],
+        imagePostcondition: {},
+        aggregatePagesAllowed: false,
+      }),
+      articleReleaseSnapshotImpl: () => [],
+      publishImpl: async () => ({ failures: 0, uploaded: 0, deleted: 0, status: 'draft' }),
+      publishPageManifestImpl: () => true,
+      ...overrides,
+    },
+  );
+}
+
 test('publisher: una release live con manifest precedente resta rossa finché il replay non verifica la release', async () => {
   const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-live-release-'));
+  const restoreImageLeaseContext = unsetImageLeaseContextForTest();
   const head = 'test-head';
   const publishedDoc = pageManifestFromPages({ section: 'canton-ti', commit: 'published', pages: [] });
   let publishOptions = null;
   let manifestCalls = 0;
+  const events = [];
   const realConsoleLog = console.log;
   const realConsoleError = console.error;
   try {
@@ -62,16 +138,22 @@ test('publisher: una release live con manifest precedente resta rossa finché il
         publisherCommitImpl: () => head,
         currentMainHeadImpl: () => head,
         createRenderRootImpl: () => mkdtempSync(path.join(fixtureRoot, 'render-')),
-        renderSectionArticlePipelineImpl: async () => ({
-          entries: [],
-          hubResult: { pathsByLocale: { it: [], en: [], de: [], fr: [] } },
-          downloadedImageKeys: [],
-          imageFetchFailures: [],
-          imagePostcondition: {},
-          aggregatePagesAllowed: false,
-        }),
+        renderSectionArticlePipelineImpl: async () => {
+          events.push('render');
+          return {
+            entries: [],
+            hubResult: { pathsByLocale: { it: [], en: [], de: [], fr: [] } },
+            downloadedImageKeys: [],
+            imageFetchFailures: [],
+            imagePostcondition: {},
+            aggregatePagesAllowed: false,
+          };
+        },
         articleReleaseSnapshotImpl: () => [],
+        ...imageLeaseTestDependencies(events),
         publishImpl: async (options) => {
+          events.push('publish');
+          assert.ok(process.env.FRONTALIERE_R2_IMAGE_LEASE_CONTEXT);
           publishOptions = options;
           return { failures: 0, uploaded: 0, deleted: 0, status: 'live' };
         },
@@ -82,6 +164,7 @@ test('publisher: una release live con manifest precedente resta rossa finché il
       },
     );
     assert.equal(code, 1, 'una deferral non verificata non deve chiudere verde il workflow_run');
+    assert.deepEqual(events, ['render', 'lease:acquire', 'publish', 'lease:release']);
     assert.deepEqual(cantonRssPublishPlan('canton-ti', {
       publishing: true,
       effectiveStatus: 'live',
@@ -103,14 +186,125 @@ test('publisher: una release live con manifest precedente resta rossa finché il
     assert.equal(summary.published.failures, 1);
     assert.match(summary.published.deferredReason, /replay/);
   } finally {
+    restoreImageLeaseContext();
     console.log = realConsoleLog;
     console.error = realConsoleError;
     rmSync(fixtureRoot, { recursive: true, force: true });
   }
 });
 
+test('publisher: riusa solo una lease blog+places verificata e non la rilascia se appartiene al chiamante', async () => {
+  const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-image-lease-reentrant-'));
+  const previousContext = process.env[IMAGE_LEASE_CONTEXT_ENV];
+  const context = JSON.stringify({
+    version: 1,
+    leases: ['blog', 'places'].map((namespace) => ({
+      namespace,
+      owner: 'outer-publisher',
+      leaseId: `outer-${namespace}`,
+      expiresAt: Date.now() + 60_000,
+    })),
+  });
+  const events = [];
+  process.env[IMAGE_LEASE_CONTEXT_ENV] = context;
+  try {
+    const code = await runMinimalPublishMain(fixtureRoot, {
+      acquireImageNamespaceLeasesImpl: async () => {
+        assert.fail('una capability ambientale non deve acquisire una seconda lease');
+      },
+      verifyImageNamespaceLeaseImpl: async (candidate, namespace) => {
+        assert.equal(candidate, context);
+        events.push(`verify:${namespace}`);
+      },
+      releaseImageNamespaceLeasesImpl: async () => {
+        assert.fail('la lease appartiene al chiamante e non va rilasciata dal reader');
+      },
+      publishImpl: async () => {
+        events.push('publish');
+        assert.equal(process.env[IMAGE_LEASE_CONTEXT_ENV], context);
+        return { failures: 0, uploaded: 0, deleted: 0, status: 'draft' };
+      },
+    });
+    assert.equal(code, 0);
+    assert.deepEqual(events, ['verify:blog', 'verify:places', 'publish']);
+    assert.equal(process.env[IMAGE_LEASE_CONTEXT_ENV], context);
+
+    const staleEvents = [];
+    await assert.rejects(
+      runMinimalPublishMain(fixtureRoot, {
+        acquireImageNamespaceLeasesImpl: async () => {
+          assert.fail('un contesto ambientale incompleto non deve essere completato in modo implicito');
+        },
+        verifyImageNamespaceLeaseImpl: async (_candidate, namespace) => {
+          staleEvents.push(`verify:${namespace}`);
+          if (namespace === 'places') throw new Error('places lease no longer owned');
+        },
+        releaseImageNamespaceLeasesImpl: async () => {
+          assert.fail('il reader non possiede il contesto ambientale da rilasciare');
+        },
+        publishImpl: async () => {
+          assert.fail('nessun publish deve partire se una capability non è più valida');
+        },
+      }),
+      /places lease no longer owned/,
+    );
+    assert.deepEqual(staleEvents, ['verify:blog', 'verify:places']);
+    assert.equal(process.env[IMAGE_LEASE_CONTEXT_ENV], context);
+  } finally {
+    if (previousContext === undefined) delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+    else process.env[IMAGE_LEASE_CONTEXT_ENV] = previousContext;
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test('publisher: un errore di lock blocca HTML e una lease propria viene rilasciata anche su errore publish', async () => {
+  const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-image-lease-failure-'));
+  const previousContext = process.env[IMAGE_LEASE_CONTEXT_ENV];
+  delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+  const acquireEvents = [];
+  let publishCalled = false;
+  try {
+    await assert.rejects(
+      runMinimalPublishMain(fixtureRoot, {
+        acquireImageNamespaceLeasesImpl: async () => {
+          acquireEvents.push('acquire');
+          throw new Error('lease unavailable');
+        },
+        publishImpl: async () => {
+          publishCalled = true;
+          return { failures: 0, uploaded: 0, deleted: 0, status: 'draft' };
+        },
+      }),
+      /lease unavailable/,
+    );
+    assert.deepEqual(acquireEvents, ['acquire']);
+    assert.equal(publishCalled, false, 'nessuna pagina deve partire senza entrambi i namespace lockati');
+
+    const events = [];
+    const deps = imageLeaseTestDependencies(events);
+    await assert.rejects(
+      runMinimalPublishMain(fixtureRoot, {
+        ...deps,
+        publishImpl: async () => {
+          events.push('publish');
+          assert.ok(process.env[IMAGE_LEASE_CONTEXT_ENV]);
+          throw new Error('publish failed after acquiring asset namespace locks');
+        },
+      }),
+      /publish failed after acquiring asset namespace locks/,
+    );
+    assert.deepEqual(events, ['lease:acquire', 'publish', 'lease:release']);
+    assert.equal(process.env[IMAGE_LEASE_CONTEXT_ENV], undefined, 'la capability propria non deve sopravvivere al publish');
+  } finally {
+    if (previousContext === undefined) delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+    else process.env[IMAGE_LEASE_CONTEXT_ENV] = previousContext;
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
 test('publisher: la staging usa tutto il manifest live anche con un render --ids parziale', async () => {
   const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-live-inventory-'));
+  const restoreImageLeaseContext = unsetImageLeaseContextForTest();
   const head = 'test-head';
   const untouched = { ...pageEntry('canton-ti', 'articoli-ticino/untouched/index.html', 'article'), id: 'untouched' };
   const publishedDoc = pageManifestFromPages({ section: 'canton-ti', commit: 'published', pages: [untouched] });
@@ -147,6 +341,7 @@ test('publisher: la staging usa tutto il manifest live anche con un render --ids
           aggregatePagesAllowed: false,
         }),
         articleReleaseSnapshotImpl: () => [],
+        ...imageLeaseTestDependencies(),
         publishImpl: async (options) => {
           publishOptions = options;
           return { failures: 0, uploaded: 0, deleted: 0, status: 'live' };
@@ -161,6 +356,7 @@ test('publisher: la staging usa tutto il manifest live anche con un render --ids
       'la staging deve trattenere anche la pagina live non inclusa nel render parziale',
     );
   } finally {
+    restoreImageLeaseContext();
     console.log = realConsoleLog;
     console.error = realConsoleError;
     rmSync(fixtureRoot, { recursive: true, force: true });

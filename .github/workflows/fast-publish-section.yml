@@ -81,6 +81,7 @@ on:
       - 'scripts/lib/assert-hub-locale-slug.mjs'
       - 'scripts/lib/section-page-manifest.mjs'
       - 'scripts/lib/upload-cdn-file.sh'
+      - 'scripts/lib/r2-image-namespace-lock.mjs'
       - 'scripts/lib/npm-ci-retry.sh'
       - 'scripts/lib/parse-positive-num.mjs'
       - 'generator/scripts/load-rc-env.mjs'
@@ -500,6 +501,28 @@ jobs:
           fi
           echo 'fresh=true' >> "$GITHUB_OUTPUT"
 
+      # Historical workflow_run/bootstrap checkouts may predate the paired
+      # uploader+lease protocol commit. Refuse to render or upload from one of
+      # those revisions; checking the uploader itself distinguishes the seed
+      # commit (which already has the lock module) from the active protocol.
+      - name: Require R2 image lease protocol v1
+        if: steps.replay_freshness.outputs.fresh == 'true'
+        run: |
+          set -euo pipefail
+          helper=scripts/lib/upload-cdn-file.sh
+          if [ ! -f "$helper" ]; then
+            echo "::error::pinned checkout has no image lease protocol marker in $helper"
+            exit 1
+          fi
+          if ! version="$(bash "$helper" --image-lease-protocol-version)"; then
+            echo "::error::pinned checkout predates R2 image lease protocol v1"
+            exit 1
+          fi
+          if [ "$version" != '1' ]; then
+            echo "::error::unsupported R2 image lease protocol version: $version"
+            exit 1
+          fi
+
       # Il replay della run API osservata e' ormai stantio. Il redispatch usa
       # il workflow corrente su main e la sua HEAD come sorgente del corpus.
       # Conserva P come release API solo se P copre tutti gli input raggiungibili
@@ -803,9 +826,22 @@ jobs:
             exit 0
           fi
 
+          require_image_lease_protocol() {
+            local version
+            if ! version="$(bash scripts/lib/upload-cdn-file.sh --image-lease-protocol-version)"; then
+              echo "::error::live checkout predates R2 image lease protocol v1"
+              return 1
+            fi
+            if [ "$version" != '1' ]; then
+              echo "::error::unsupported R2 image lease protocol version: $version"
+              return 1
+            fi
+          }
+
           for publish_attempt in 1 2 3; do
             git fetch --no-tags origin main
             git checkout --detach origin/main
+            require_image_lease_protocol
             export EXPECTED_MAIN_HEAD="$(git rev-parse HEAD)"
             echo "::notice::normal cover dispatch on main $EXPECTED_MAIN_HEAD (freshness attempt $publish_attempt/3)"
 

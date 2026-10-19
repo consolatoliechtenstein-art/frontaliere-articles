@@ -60,6 +60,14 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fetchWithRefTimeout, releaseFetchWithRefTimeout } from '../generator/scripts/lib/fetch-with-ref-timeout.mjs';
+import {
+  IMAGE_LEASE_CONTEXT_ENV,
+  IMAGE_NAMESPACES,
+  acquireImageNamespaceLeases,
+  releaseImageNamespaceLeases,
+  serializeImageLeaseContext,
+  verifyImageNamespaceLease,
+} from './lib/r2-image-namespace-lock.mjs';
 
 import { IMAGE_FETCH_TIMEOUT_MS, MAX_DECLARED_IMAGE_BYTES } from './lib/declared-image-fetch.mjs';
 import { ARTICLE_SECTION_CORE_ALL } from '../engine/shared/articleSectionCore.mjs';
@@ -2288,6 +2296,60 @@ export async function publish({
   }
 }
 
+async function releaseOwnedImageNamespaceLeases(leases, releaseImpl) {
+  const released = await releaseImpl(leases);
+  const missing = IMAGE_NAMESPACES.filter((namespace) => !released?.includes?.(namespace));
+  if (missing.length > 0) {
+    throw new Error(`[${LOG}] image namespace lease release was not confirmed: ${missing.join(', ')}`);
+  }
+}
+
+async function withImageNamespaceLeaseContext(
+  callback,
+  {
+    acquireImpl = acquireImageNamespaceLeases,
+    serializeImpl = serializeImageLeaseContext,
+    verifyImpl = verifyImageNamespaceLease,
+    releaseImpl = releaseImageNamespaceLeases,
+  } = {},
+) {
+  const previousContext = process.env[IMAGE_LEASE_CONTEXT_ENV];
+  const existingContext = typeof previousContext === 'string' && previousContext.length > 0;
+
+  if (existingContext) {
+    for (const namespace of IMAGE_NAMESPACES) {
+      await verifyImpl(previousContext, namespace);
+    }
+    try {
+      return await callback();
+    } finally {
+      if (previousContext === undefined) delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+      else process.env[IMAGE_LEASE_CONTEXT_ENV] = previousContext;
+    }
+  }
+
+  const leases = await acquireImpl(IMAGE_NAMESPACES);
+  let context;
+  try {
+    context = serializeImpl(leases);
+    if (typeof context !== 'string' || context.length === 0) {
+      throw new Error(`[${LOG}] image namespace lease context is empty or invalid`);
+    }
+  } catch (error) {
+    await releaseOwnedImageNamespaceLeases(leases, releaseImpl);
+    throw error;
+  }
+
+  process.env[IMAGE_LEASE_CONTEXT_ENV] = context;
+  try {
+    return await callback();
+  } finally {
+    if (previousContext === undefined) delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+    else process.env[IMAGE_LEASE_CONTEXT_ENV] = previousContext;
+    await releaseOwnedImageNamespaceLeases(leases, releaseImpl);
+  }
+}
+
 export async function main(
   argv = process.argv.slice(2),
   {
@@ -2298,6 +2360,10 @@ export async function main(
     renderSectionArticlePipelineImpl = defaultRenderSectionArticlePipeline,
     articleReleaseSnapshotImpl = articleReleaseSnapshot,
     publishImpl = publish,
+    acquireImageNamespaceLeasesImpl = acquireImageNamespaceLeases,
+    serializeImageLeaseContextImpl = serializeImageLeaseContext,
+    verifyImageNamespaceLeaseImpl = verifyImageNamespaceLease,
+    releaseImageNamespaceLeasesImpl = releaseImageNamespaceLeases,
     publishCantonRssFeedsImpl = publishCantonRssFeeds,
     publishPageManifestImpl = publishPageManifest,
     publishedApiReleaseCommitImpl = publishedApiReleaseCommit,
@@ -2653,22 +2719,33 @@ export async function main(
       return 1;
     }
   }
-  summary.published = await publishImpl({
-    pages: pagesForPublish,
-    cdnUploads,
-    cantonRssFeeds,
-    removeStaleCantonRssFeeds,
-    // Keep the previous page manifest until the API flip is live: otherwise a
-    // bootstrap retry would lose the inventory needed to delete old slugs.
-    obsoletePages: obsoletePagesForPublish,
-    distDir,
-    section,
-    releaseCommit,
-    publishCantonRssFeedsImpl,
-    snapshotPagesBeforeUpload: deferredLiveRelease,
-    immutablePages: immutableLivePages,
-    assertMainFreshImpl,
-  });
+  // Keep both image namespaces stable from the first held-asset probe through
+  // the final HTML verification. Child upload scripts inherit the verified
+  // capability through FRONTALIERE_R2_IMAGE_LEASE_CONTEXT.
+  summary.published = await withImageNamespaceLeaseContext(
+    () => publishImpl({
+      pages: pagesForPublish,
+      cdnUploads,
+      cantonRssFeeds,
+      removeStaleCantonRssFeeds,
+      // Keep the previous page manifest until the API flip is live: otherwise a
+      // bootstrap retry would lose the inventory needed to delete old slugs.
+      obsoletePages: obsoletePagesForPublish,
+      distDir,
+      section,
+      releaseCommit,
+      publishCantonRssFeedsImpl,
+      snapshotPagesBeforeUpload: deferredLiveRelease,
+      immutablePages: immutableLivePages,
+      assertMainFreshImpl,
+    }),
+    {
+      acquireImpl: acquireImageNamespaceLeasesImpl,
+      serializeImpl: serializeImageLeaseContextImpl,
+      verifyImpl: verifyImageNamespaceLeaseImpl,
+      releaseImpl: releaseImageNamespaceLeasesImpl,
+    },
+  );
   if (summary.published.failures === 0 && deferredLiveRelease) {
     summary.published.manifestDeferred = true;
     if (!args.bootstrap) {

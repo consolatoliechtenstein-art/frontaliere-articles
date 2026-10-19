@@ -91,7 +91,39 @@ const HISTORICAL_CORE_LIST = ARTICLE_SECTION_CORE_LIST.filter((core) => core.kin
 const HISTORICAL_CORE = Object.fromEntries(HISTORICAL_CORE_LIST.map((core) => [core.section, core]));
 const WITH_TI = [...HISTORICAL_CORE_LIST, TI];
 const ACTIVE_WITH_TI = { ...HISTORICAL_CORE, 'canton-ti': TI };
+const IMAGE_LEASE_CONTEXT_ENV = 'FRONTALIERE_R2_IMAGE_LEASE_CONTEXT';
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
+
+function unsetImageLeaseContextForTest() {
+  const previousContext = process.env[IMAGE_LEASE_CONTEXT_ENV];
+  delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+  return () => {
+    if (previousContext === undefined) delete process.env[IMAGE_LEASE_CONTEXT_ENV];
+    else process.env[IMAGE_LEASE_CONTEXT_ENV] = previousContext;
+  };
+}
+
+function imageLeaseTestDependencies(events = []) {
+  const leases = ['blog', 'places'].map((namespace) => ({
+    namespace,
+    owner: 'test-owner',
+    leaseId: `test-${namespace}`,
+    expiresAt: Date.now() + 60_000,
+  }));
+  return {
+    acquireImageNamespaceLeasesImpl: async (namespaces) => {
+      events.push('lease:acquire');
+      assert.deepEqual(namespaces, ['blog', 'places']);
+      return leases;
+    },
+    serializeImageLeaseContextImpl: (acquired) => JSON.stringify({ version: 1, leases: acquired }),
+    verifyImageNamespaceLeaseImpl: async () => {},
+    releaseImageNamespaceLeasesImpl: async () => {
+      events.push('lease:release');
+      return ['places', 'blog'];
+    },
+  };
+}
 
 // ── Publisher ────────────────────────────────────────────────────────────────
 
@@ -123,6 +155,7 @@ test('publisher R2 propaga immagini recuperate e verdetto aggregati dalla pipeli
 
 test('publisher --publish costruisce il manifest solo dopo una publish riuscita', async () => {
   const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-publish-'));
+  const restoreImageLeaseContext = unsetImageLeaseContextForTest();
   const publishedDoc = pageManifestFromPages({ section: 'canton-ti', commit: 'published', pages: [] });
   const events = [];
   const manifests = [];
@@ -148,6 +181,7 @@ test('publisher --publish costruisce il manifest solo dopo una publish riuscita'
           aggregatePagesAllowed: false,
         }),
         articleReleaseSnapshotImpl: () => [],
+        ...imageLeaseTestDependencies(events),
         publishImpl: async () => {
           events.push('publish');
           return { failures: 0, uploaded: 0, deleted: 0, status: 'draft' };
@@ -160,9 +194,10 @@ test('publisher --publish costruisce il manifest solo dopo una publish riuscita'
       },
     );
     assert.equal(code, 0);
-    assert.deepEqual(events, ['publish', 'manifest']);
+    assert.deepEqual(events, ['lease:acquire', 'publish', 'lease:release', 'manifest']);
     assert.equal(manifests.length, 1);
   } finally {
+    restoreImageLeaseContext();
     console.log = realConsoleLog;
     console.error = realConsoleError;
     rmSync(fixtureRoot, { recursive: true, force: true });
@@ -171,6 +206,7 @@ test('publisher --publish costruisce il manifest solo dopo una publish riuscita'
 
 test('publisher: il bootstrap live differisce RSS, cancellazioni e manifest finche\' la release API non e\' servita', async () => {
   const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-bootstrap-live-'));
+  const restoreImageLeaseContext = unsetImageLeaseContextForTest();
   const publishedDoc = pageManifestFromPages({ section: 'canton-ti', commit: 'published', pages: [] });
   let publishOptions = null;
   let manifestCalls = 0;
@@ -199,6 +235,7 @@ test('publisher: il bootstrap live differisce RSS, cancellazioni e manifest finc
           aggregatePagesAllowed: false,
         }),
         articleReleaseSnapshotImpl: () => [],
+        ...imageLeaseTestDependencies(),
         publishImpl: async (options) => {
           publishOptions = options;
           return { failures: 0, uploaded: 0, deleted: 0, status: 'live' };
@@ -217,6 +254,7 @@ test('publisher: il bootstrap live differisce RSS, cancellazioni e manifest finc
     assert.equal(summary.deferredLiveBootstrapRelease, true);
     assert.equal(summary.published.manifestDeferred, true);
   } finally {
+    restoreImageLeaseContext();
     console.log = realConsoleLog;
     console.error = realConsoleError;
     rmSync(fixtureRoot, { recursive: true, force: true });
@@ -225,6 +263,7 @@ test('publisher: il bootstrap live differisce RSS, cancellazioni e manifest finc
 
 test('publisher: bootstrap live senza manifest non arma il percorso differito', async () => {
   const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-bootstrap-no-manifest-'));
+  const restoreImageLeaseContext = unsetImageLeaseContextForTest();
   let publishOptions = null;
   const realConsoleLog = console.log;
   const realConsoleError = console.error;
@@ -251,6 +290,7 @@ test('publisher: bootstrap live senza manifest non arma il percorso differito', 
           aggregatePagesAllowed: false,
         }),
         articleReleaseSnapshotImpl: () => [],
+        ...imageLeaseTestDependencies(),
         publishImpl: async (options) => {
           publishOptions = options;
           return { failures: 0, uploaded: 0, deleted: 0, status: 'live' };
@@ -265,6 +305,7 @@ test('publisher: bootstrap live senza manifest non arma il percorso differito', 
     assert.equal(summary.liveBootstrapManifestMissing, true);
     assert.match(summary.defects.join('\n'), /senza manifest precedente e senza release API\/edge verificata/);
   } finally {
+    restoreImageLeaseContext();
     console.log = realConsoleLog;
     console.error = realConsoleError;
     rmSync(fixtureRoot, { recursive: true, force: true });
@@ -273,6 +314,7 @@ test('publisher: bootstrap live senza manifest non arma il percorso differito', 
 
 test('publisher: lo staging bootstrap live carica solo chiavi HTML nuove e snapshotta prima dell upload', async () => {
   const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-bootstrap-stage-'));
+  const restoreImageLeaseContext = unsetImageLeaseContextForTest();
   const outDir = path.join(fixtureRoot, 'dist');
   const routePrefix = { it: 'articoli-ticino', en: 'en/ticino-articles', de: 'de/tessin-artikel', fr: 'fr/articles-tessin' };
   const oldPages = ['it', 'en', 'de', 'fr'].map((localeCode) => ({
@@ -325,6 +367,7 @@ test('publisher: lo staging bootstrap live carica solo chiavi HTML nuove e snaps
           };
         },
         articleReleaseSnapshotImpl: () => [],
+        ...imageLeaseTestDependencies(),
         publishImpl: async (options) => {
           publishOptions = options;
           return { failures: 0, uploaded: options.pages.length, deleted: 0, status: 'live' };
@@ -336,6 +379,7 @@ test('publisher: lo staging bootstrap live carica solo chiavi HTML nuove e snaps
     assert.deepEqual(publishOptions.pages.map((page) => page.edgeKey), newPages.map(({ rel }) => pageEntry('canton-ti', rel, 'article').edgeKey));
     assert.equal(publishOptions.snapshotPagesBeforeUpload, true);
   } finally {
+    restoreImageLeaseContext();
     console.log = realConsoleLog;
     console.error = realConsoleError;
     rmSync(fixtureRoot, { recursive: true, force: true });
@@ -2805,6 +2849,16 @@ test('fast-publish-section.yml: concurrency per sezione, piano dal core, credenz
   assert.match(read('scripts/publish-section-pages.mjs'), /EXPECTED_MAIN_HEAD non contiene una SHA completa/);
   const publishCheckout = wf.slice(wf.indexOf('      - name: Checkout\n', wf.indexOf('\n  publish:\n')));
   assert.match(publishCheckout, /fetch-depth: 0/);
+  const publishCheckoutIndex = wf.indexOf('      - name: Checkout\n', wf.indexOf('\n  publish:\n'));
+  const replayFreshnessGuard = wf.indexOf('      - name: Guard replay freshness', publishCheckoutIndex);
+  const leaseProtocolGuard = wf.indexOf('      - name: Require R2 image lease protocol v1', publishCheckoutIndex);
+  const credentialGuard = wf.indexOf('      - name: Require the R2 and Cloudflare credentials', publishCheckoutIndex);
+  assert.ok(
+    leaseProtocolGuard > replayFreshnessGuard && leaseProtocolGuard < credentialGuard,
+    'il checkout pinned deve attestare il protocollo v1 prima dei passi di pubblicazione',
+  );
+  assert.match(wf, /bash "\$helper" --image-lease-protocol-version/);
+  assert.match(wf, /unsupported R2 image lease protocol version/);
   const liveRetryLoop = wf.slice(
     wf.indexOf('          for publish_attempt in 1 2 3; do'),
     wf.indexOf('      - name: Release bootstrap R2 gate'),
@@ -2814,14 +2868,18 @@ test('fast-publish-section.yml: concurrency per sezione, piano dal core, credenz
   const liveDependencyRefresh = liveRetryLoop.indexOf('bash scripts/lib/npm-ci-retry.sh');
   const liveEnsure = liveRetryLoop.indexOf('scripts/ci/ensure-host-shell-assets.mjs');
   const liveRender = liveRetryLoop.indexOf('scripts/publish-section-pages.mjs');
+  const liveLeaseGuard = liveRetryLoop.indexOf('            require_image_lease_protocol\n', liveCheckout);
   assert.ok(
     liveCheckout >= 0
+      && liveLeaseGuard > liveCheckout
       && liveKillSwitch > liveCheckout
+      && liveKillSwitch > liveLeaseGuard
       && liveDependencyRefresh > liveKillSwitch
       && liveEnsure > liveDependencyRefresh
       && liveRender > liveEnsure,
     'il retry live rilegge il kill switch, riallinea le dipendenze e aggiorna la CDN dopo ogni checkout e prima del render',
   );
+  assert.match(liveRetryLoop, /require_image_lease_protocol\(\)[\s\S]*--image-lease-protocol-version/);
   assert.match(liveRetryLoop, /build_publish_args "\$attempt_dry"/);
   assert.match(wf, /INSTALLED_DEPENDENCY_LOCK_HASH/);
   assert.match(liveRetryLoop, /if RETRY_CMD_ATTEMPTS=2 bash scripts\/ci\/retry-cmd\.sh npx -y tsx@4\.23\.15 scripts\/publish-section-pages\.mjs/);
@@ -2893,6 +2951,7 @@ test('fast-publish-section.yml: concurrency per sezione, piano dal core, credenz
     'scripts/lib/assert-hub-locale-slug.mjs',
     'scripts/lib/section-page-manifest.mjs',
     'scripts/lib/upload-cdn-file.sh',
+    'scripts/lib/r2-image-namespace-lock.mjs',
     'generator/scripts/load-rc-env.mjs',
   ]) assert.ok(wf.includes(`      - '${p}'\n`), p);
   assert.ok(wf.includes("      - 'engine/**'\n"));
