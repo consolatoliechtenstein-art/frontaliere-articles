@@ -23,12 +23,19 @@ import {
 } from '../../scripts/publish-section-pages.mjs';
 import { pageManifestFromPages } from '../../scripts/lib/section-page-manifest.mjs';
 import { parseArgs } from '../../scripts/publish-section-pages.mjs';
+import {
+  IMAGE_LEASE_CONTEXT_ENV,
+  acquireImageNamespaceLeases,
+  imageNamespaceLockKey,
+  releaseImageNamespaceLeases,
+  serializeImageLeaseContext,
+  verifyImageNamespaceLease,
+} from '../../scripts/lib/r2-image-namespace-lock.mjs';
 
 const HISTORICAL_CORE = Object.fromEntries(
   ARTICLE_SECTION_CORE_LIST.filter((core) => core.kind !== 'canton').map((core) => [core.section, core]),
 );
 const ACTIVE_WITH_TI = { ...HISTORICAL_CORE, 'canton-ti': ARTICLE_SECTION_CORE_ALL['canton-ti'] };
-const IMAGE_LEASE_CONTEXT_ENV = 'FRONTALIERE_R2_IMAGE_LEASE_CONTEXT';
 
 function unsetImageLeaseContextForTest() {
   const previousContext = process.env[IMAGE_LEASE_CONTEXT_ENV];
@@ -298,6 +305,176 @@ test('publisher: un errore di lock blocca HTML e una lease propria viene rilasci
   } finally {
     if (previousContext === undefined) delete process.env[IMAGE_LEASE_CONTEXT_ENV];
     else process.env[IMAGE_LEASE_CONTEXT_ENV] = previousContext;
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test('publisher: il contender blog resta bloccato tra probe asset e verifica HTML e procede dopo il release su errore', async () => {
+  const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'section-pages-image-lease-interleaving-'));
+  const restoreImageLeaseContext = unsetImageLeaseContextForTest();
+  const events = [];
+  const objects = new Map();
+  const calls = [];
+  const now = 10_000;
+  let nextEtag = 0;
+  const r2Response = (status, body = '', etag) => ({
+    status,
+    headers: { get: (name) => (name.toLowerCase() === 'etag' ? etag : undefined) },
+    text: async () => body,
+  });
+  const requestFor = (actor) => async ({ method, key, body = '', headers = {} }) => {
+    calls.push({ actor, method, key, headers });
+    const current = objects.get(key);
+    if (method === 'GET') {
+      return current
+        ? r2Response(200, JSON.stringify(current.payload), current.etag)
+        : r2Response(404);
+    }
+    assert.equal(method, 'PUT', 'il fake R2 accetta solo letture e scritture CAS');
+    if (headers['if-none-match'] === '*' && current) return r2Response(412);
+    if (headers['if-match'] && (!current || current.etag !== headers['if-match'])) return r2Response(412);
+    const etag = `image-lock-${++nextEtag}`;
+    objects.set(key, { payload: JSON.parse(body), etag });
+    return r2Response(200, '', etag);
+  };
+  const ownerRequest = requestFor('owner');
+  const contenderRequest = requestFor('contender');
+  const deferred = () => {
+    let resolve;
+    const promise = new Promise((resolvePromise) => { resolve = resolvePromise; });
+    return { promise, resolve };
+  };
+  const probeStarted = deferred();
+  const continueToHtmlVerification = deferred();
+  const contenderWaiting = deferred();
+  const resumeContender = deferred();
+  let ownerPublishPromise;
+  let contenderPromise;
+  let contenderLeases;
+  let contenderError;
+  let contenderSleepCount = 0;
+
+  try {
+    ownerPublishPromise = runMinimalPublishMain(fixtureRoot, {
+      acquireImageNamespaceLeasesImpl: async (namespaces) => {
+        assert.deepEqual(namespaces, ['blog', 'places']);
+        const leases = await acquireImageNamespaceLeases(namespaces, {
+          request: ownerRequest,
+          now: () => now,
+          leaseMs: 60_000,
+          timeoutMs: 1_000,
+          sleep: async () => assert.fail('il writer non deve aspettare lease nuove'),
+        });
+        events.push('owner:lease-acquired');
+        return leases;
+      },
+      serializeImageLeaseContextImpl: serializeImageLeaseContext,
+      verifyImageNamespaceLeaseImpl: (context, namespace) => verifyImageNamespaceLease(context, namespace, {
+        request: ownerRequest,
+        now: () => now,
+      }),
+      releaseImageNamespaceLeasesImpl: async (leases) => {
+        const released = await releaseImageNamespaceLeases(leases, { request: ownerRequest, now: () => now });
+        events.push('owner:lease-released');
+        return released;
+      },
+      publishImpl: async () => {
+        const context = process.env[IMAGE_LEASE_CONTEXT_ENV];
+        events.push('owner:asset-probe');
+        await verifyImageNamespaceLease(context, 'blog', { request: ownerRequest, now: () => now });
+        probeStarted.resolve();
+        await continueToHtmlVerification.promise;
+        events.push('owner:html-verification');
+        await verifyImageNamespaceLease(context, 'blog', { request: ownerRequest, now: () => now });
+        await verifyImageNamespaceLease(context, 'places', { request: ownerRequest, now: () => now });
+        throw new Error('simulated HTML verification failure');
+      },
+    });
+
+    const ownerState = await Promise.race([
+      probeStarted.promise.then(() => 'asset-probe'),
+      ownerPublishPromise.then(() => 'completed', () => 'failed-before-probe'),
+    ]);
+    assert.equal(ownerState, 'asset-probe');
+
+    contenderPromise = acquireImageNamespaceLeases(['blog'], {
+      request: contenderRequest,
+      now: () => now,
+      leaseMs: 60_000,
+      timeoutMs: 5_000,
+      pollMs: 1,
+      sleep: async () => {
+        contenderSleepCount++;
+        if (contenderSleepCount > 1) throw new Error('contender remained blocked after the owner released');
+        events.push('contender:waiting');
+        contenderWaiting.resolve();
+        await resumeContender.promise;
+      },
+    }).then(
+      (leases) => {
+        contenderLeases = leases;
+        events.push('contender:acquired');
+        return 'acquired';
+      },
+      (error) => {
+        contenderError = error;
+        return 'failed';
+      },
+    );
+
+    const contenderState = await Promise.race([
+      contenderWaiting.promise.then(() => 'waiting'),
+      contenderPromise,
+    ]);
+    assert.equal(contenderState, 'waiting', 'il contender deve fermarsi sulla lease attiva del publisher');
+    assert.equal(contenderLeases, undefined);
+    assert.equal(calls.filter(({ actor, method, key, headers }) => (
+      actor === 'contender'
+      && method === 'PUT'
+      && key === imageNamespaceLockKey('blog')
+      && headers['if-none-match'] === '*'
+    )).length, 1);
+
+    continueToHtmlVerification.resolve();
+    await assert.rejects(ownerPublishPromise, /simulated HTML verification failure/);
+    assert.equal(contenderLeases, undefined, 'il contender non riparte prima che main termini il publish e il finally rilasci');
+    for (const namespace of ['blog', 'places']) {
+      const released = objects.get(imageNamespaceLockKey(namespace));
+      assert.equal(released?.payload.releasedAt, now);
+      assert.equal(released?.payload.expiresAt, now);
+    }
+    const releasedBlogEtag = objects.get(imageNamespaceLockKey('blog')).etag;
+
+    resumeContender.resolve();
+    assert.equal(await contenderPromise, 'acquired');
+    assert.ifError(contenderError);
+    assert.ok(contenderLeases);
+    assert.ok(calls.some(({ actor, method, key, headers }) => (
+      actor === 'contender'
+      && method === 'PUT'
+      && key === imageNamespaceLockKey('blog')
+      && headers['if-match'] === releasedBlogEtag
+    )), 'il contender prende la lease rilasciata con un takeover CAS');
+
+    const order = [
+      'owner:lease-acquired',
+      'owner:asset-probe',
+      'contender:waiting',
+      'owner:html-verification',
+      'owner:lease-released',
+      'contender:acquired',
+    ].map((event) => events.indexOf(event));
+    assert.ok(order.every((index) => index >= 0));
+    assert.deepEqual(order, [...order].sort((left, right) => left - right));
+  } finally {
+    continueToHtmlVerification.resolve();
+    resumeContender.resolve();
+    if (ownerPublishPromise) await ownerPublishPromise.catch(() => {});
+    if (contenderPromise) await contenderPromise;
+    if (contenderLeases) {
+      await releaseImageNamespaceLeases(contenderLeases, { request: contenderRequest, now: () => now }).catch(() => {});
+    }
+    restoreImageLeaseContext();
     rmSync(fixtureRoot, { recursive: true, force: true });
   }
 });
