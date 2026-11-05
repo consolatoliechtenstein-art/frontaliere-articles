@@ -44,6 +44,7 @@ import {
   BASE_URL,
   GTAG_SNIPPET,
   ADSENSE_SNIPPET,
+  META_PIXEL_BASE_CODE,
   PARTNERIZE_TAG_SNIPPET,
   OFFERWALL_FC_SNIPPET,
   FAVICON_LINKS,
@@ -89,10 +90,11 @@ import {
 } from './blogContextualLinksData';
 import { configureSiteShell, type SiteShellContract } from '../engine/siteShell';
 
-const contract: SiteShellContract = {
+const contract: SiteShellContract & { metaPixelSnippet: string } = {
   baseUrl: BASE_URL,
   gtagSnippet: GTAG_SNIPPET,
   adsenseSnippet: ADSENSE_SNIPPET,
+  metaPixelSnippet: META_PIXEL_BASE_CODE,
   partnerizeTagSnippet: PARTNERIZE_TAG_SNIPPET,
   offerwallFcSnippet: OFFERWALL_FC_SNIPPET,
   faviconLinks: FAVICON_LINKS,

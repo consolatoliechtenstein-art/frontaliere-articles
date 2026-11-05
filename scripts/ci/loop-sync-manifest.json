@@ -1607,11 +1607,11 @@
     {
       "path": "scripts/ci/ensure-host-shell-assets.mjs",
       "mode": "corpus-only",
-      "reason": "Passo dei workflow di pubblicazione (fast-publish-article.yml, fast-publish-section.yml): prima di rendere e pubblicare, garantisce sulla CDN i file della shell di cui host/ porta il contenuto, i produttori GA4, Ads e Partnerize con il nome derivato dal contenuto (`gtag-init-<hash>.js`). L'omologo del sito e' scripts/ci/ensure-cdn-shell-assets.mjs, che legge la lista da build-plugins/staticScriptsPlugin.ts: quel plugin qui non esiste, quindi lo script d'ingresso e' proprio di questo repo e la logica condivisa sta nel gemello identical scripts/lib/cdn-shell-assets.mjs.",
+      "reason": "Passo dei workflow di pubblicazione (fast-publish-article.yml, fast-publish-section.yml): prima di rendere e pubblicare, garantisce sulla CDN il producer GA4 e i quattro asset che host/ trasporta: site-support, AdSense, Partnerize e Meta Pixel, tutti con nome derivato dal contenuto. L’omologo del sito legge la lista da build-plugins/staticScriptsPlugin.ts; qui la sorgente è il manifest host/third-party-shell-assets.json e la logica CDN condivisa resta scripts/lib/cdn-shell-assets.mjs.",
       "baseline": {
         "site": null,
-        "corpus": "376823114717a68d",
-        "alignedAt": "2026-10-31"
+        "corpus": "050effc698c90d45",
+        "alignedAt": "2026-11-05"
       }
     },
     {
@@ -4116,17 +4116,17 @@
       "path": "host/constants.ts",
       "sitePath": "build-plugins/constants.ts",
       "mode": "adapted",
-      "reason": "Costanti del sito lette dall'engine via SiteShellContract, estratte per chiusura: adapted per costruzione, non byte-identiche al sorgente completo. scalarFingerprint confronta i 22 scalari authoritative, mentre i test runtime verificano i comportamenti del contratto. Il digest aa8af3a6… preserva i payload gzip del replay e trasporta anche i riferimenti Ads/Partnerize content-addressed e la cattura strutturale conservativa inline prima di React e producer differiti con ripristino solo a contesto/DOM puliti; estende il riconoscimento ai crawler Google-InspectionTool e GoogleOther, rimuove anche userinfo e credenziali dalle rappresentazioni URL della telemetria e incorpora il gate GA4 del sito, il budget SERP a 150 caratteri, la canonicalizzazione Organization.sameAs, l'aggiunta del profilo Facebook canonico, il riferimento content-addressed a gtag-init e le due regole contestuali trasportate per Chiasso e concorsi pubblici; la specializzazione editoriale resta in additionalType e il runtime Firebase conserva il match sulla chiave esatta, senza segreti nei fingerprint.",
+      "reason": "Costanti del sito lette dall’engine via SiteShellContract, estratte per chiusura: adapted per costruzione, non byte-identiche al sorgente completo. scalarFingerprint confronta i 23 scalari authoritative; il digest 9393a80d… include i riferimenti content-addressed a site-support, AdSense, Partnerize e Meta Pixel, insieme allo snippet Offerwall e ai producer privacy trasportati. Restano coperti il riconoscimento dei crawler, la sanitizzazione URL, il gate GA4, il budget SERP, Organization.sameAs, il riferimento content-addressed a gtag-init e le regole contestuali; il runtime Firebase conserva il match sulla chiave esatta, senza segreti nei fingerprint.",
       "baseline": {
-        "site": "c9f803f4645a9ab0",
-        "corpus": "598612b34529c6c5",
-        "alignedAt": "2026-10-31"
+        "site": "16992ff4a6cade1d",
+        "corpus": "62cb647a4be6f519",
+        "alignedAt": "2026-11-05"
       },
       "scalarFingerprint": {
         "sitePath": "tests/articles-shell-contract-fingerprint.json",
         "corpusPath": "host/shell-contract-fingerprint.json",
-        "scalarFields": 22,
-        "sha256": "aa8af3a66d51ca2fbe172f10d29eaa4d47502eb4c0587cd9d8741cb0120958de"
+        "scalarFields": 23,
+        "sha256": "9393a80d5bb4807b1d142cb24ba10afa0feb15c9acf34206b44d78d9a006b822"
       }
     },
     {
@@ -4341,21 +4341,21 @@
       "path": "host/shell-contract-fingerprint.json",
       "sitePath": "tests/articles-shell-contract-fingerprint.json",
       "mode": "identical",
-      "reason": "Impronta SHA-256 dei 22 campi scalari di SiteShellContract, prodotta e verificata da `host/tests/shell-contract-fingerprint.test.mjs`. Il gemello del sito vive in `tests/articles-shell-contract-fingerprint.json` con lo stesso contenuto; i due artefatti restano `identical` e la baseline ne sorveglia il drift. E' il gate runtime che impedisce di spedire l'engine senza la sua meta' `host/`.",
+      "reason": "Impronta SHA-256 dei 23 campi scalari di SiteShellContract, prodotta e verificata da host/tests/shell-contract-fingerprint.test.mjs. Il gemello del sito vive in tests/articles-shell-contract-fingerprint.json con gli stessi byte e la baseline sorveglia il loro drift.",
       "baseline": {
-        "site": "18e683c9406ca2e8",
-        "corpus": "18e683c9406ca2e8",
-        "alignedAt": "2026-10-31"
+        "site": "c7c366b329e09f66",
+        "corpus": "c7c366b329e09f66",
+        "alignedAt": "2026-11-05"
       }
     },
     {
       "path": "host/siteShellBootstrap.ts",
       "mode": "corpus-only",
-      "reason": "Il bootstrap che costruisce SiteShellContract da `host/`. E' la meta' che sul sito e' fornita da `build-plugins/` e `services/`: qui e' un file solo, e non ha omonimo la'.",
+      "reason": "Bootstrap host che costruisce SiteShellContract dalle costanti del publisher. Fornisce anche metaPixelSnippet e gli URL hashati site-support/AdSense, così la shell pubblicata resta allineata alla build del sito.",
       "baseline": {
         "site": null,
-        "corpus": "e8b2194a9da23407",
-        "alignedAt": "2026-08-09"
+        "corpus": "ce0ce7227ec7fba8",
+        "alignedAt": "2026-11-05"
       }
     },
     {
@@ -4394,8 +4394,8 @@
       "reason": "Test node:test (sotto tsx, come gli altri di host/tests/) della garanzia sugli asset della shell: ogni riferimento con nome derivato dal contenuto nel contratto deve essere un file di cui host/ porta i byte, lo script d'ingresso passa quei file alla libreria, e ogni job che rende pagine con la shell esegue il passo prima del primo emettitore. Il sito copre la libreria con tests/cdn-shell-assets.test.ts (Vitest); questo harness legge host/ e i workflow di questo repo.",
       "baseline": {
         "site": null,
-        "corpus": "434d61541d4037c6",
-        "alignedAt": "2026-10-31"
+        "corpus": "e29fb1efc3a37e29",
+        "alignedAt": "2026-11-05"
       }
     },
     {
@@ -4424,8 +4424,8 @@
       "reason": "Normalizzazione dell'ambiente per i due gate che pinnano SiteShellContract (issue #788): il getter di `host/siteShellBootstrap.ts` risolve `cdnPreconnectHint` da `process.env.ASSET_CDN` quando l'engine legge il contratto, quindi i test azzerano l'ambiente prima di leggere gli scalari per mantenere il digest cross-repo indipendente dal runner. Artefatto di questo lato: nessun omonimo sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "940356862207405b",
-        "alignedAt": "2026-09-11"
+        "corpus": "186ad265107da70d",
+        "alignedAt": "2026-11-05"
       }
     },
     {
@@ -4450,8 +4450,8 @@
       "reason": "Confronto del contratto contro il golden `host/tests/shell-contract-functions.golden.json`. Nessun omonimo sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "1dcc96439e77feb6",
-        "alignedAt": "2026-08-09"
+        "corpus": "52c3c5ce9d64f11e",
+        "alignedAt": "2026-11-05"
       }
     },
     {
@@ -6773,22 +6773,22 @@
       "path": "host/third-party-shell-assets-fingerprint.json",
       "sitePath": "tests/third-party-shell-assets-fingerprint.json",
       "mode": "identical",
-      "reason": "Derived Ads/Partnerize producer and canonical-helper SHA fingerprints bind the transported byte snapshots to the source. Source tests regenerate the projection, host tests verify snapshot hashes and the complete SiteShellContract before publishing.",
+      "reason": "Fingerprint identico dei producer site-support, AdSense, Partnerize, Meta Pixel e degli helper canonici; lega gli snapshot trasportati ai byte sorgente e verifica l’insieme prima della pubblicazione.",
       "baseline": {
-        "site": "2a96d3934487a51d",
-        "corpus": "2a96d3934487a51d",
-        "alignedAt": "2026-10-31"
+        "site": "d92b7fc0243d29d9",
+        "corpus": "d92b7fc0243d29d9",
+        "alignedAt": "2026-11-05"
       }
     },
     {
       "path": "host/third-party-shell-assets.json",
       "sitePath": "scripts/ci/export-third-party-shell-assets.ts",
       "mode": "adapted",
-      "reason": "Byte-exact public assets and canonical inline guard snapshot derived from the source exporter; hostShellFiles consumes these bytes without a cross-repository import. The shared identical producer fingerprint and both SiteShellContract scalar fingerprints invalidate changes in constants, canonical helpers or raw static controllers before publication. Regenerate through the source exporter, update both fingerprint projections, then verify all names and SHA-256 values.",
+      "reason": "Snapshot byte-exact di site-support, AdSense, Partnerize, Meta Pixel e guardia inline canonica, generato dall’exporter del sito. hostShellFiles verifica nomi e SHA senza importare il repo del sito; i fingerprint identici e il fingerprint scalare del contratto invalidano cambi a producer, helper o snippet prima della pubblicazione.",
       "baseline": {
-        "site": "b18653746619d369",
-        "corpus": "30ee6bcb409a26f3",
-        "alignedAt": "2026-10-30"
+        "site": "56aaef2cbbea74f8",
+        "corpus": "07c2c137ef074670",
+        "alignedAt": "2026-11-05"
       }
     }
   ]
