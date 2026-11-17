@@ -145,8 +145,15 @@ on:
         default: ''
         type: string
 
+# Serializza l'intera pubblicazione HTML con il job che fa il flip del registro
+# API. La sezione mantiene la propria concurrency per gli aggiornamenti ripetuti.
+concurrency:
+  group: section-api-edge-publish
+  cancel-in-progress: false
+
 permissions:
   contents: read
+  actions: write
 
 jobs:
   resolve:
@@ -711,6 +718,20 @@ jobs:
         env:
           SECTION: ${{ matrix.target.section }}
         run: node scripts/ci/section-bootstrap-lock.mjs release --section "$SECTION"
+
+      # Se l'API ha trovato le pagine mancanti prima che il bootstrap potesse
+      # entrare nella concurrency condivisa, il gate del flip l'ha fermata.
+      # Dopo il bootstrap riuscito, pubblica di nuovo la HEAD di main: la run
+      # accodera' dietro questa workflow e trovera' le pagine gia' caricate.
+      - name: Queue API publish after bootstrap
+        if: success() && steps.replay_freshness.outputs.fresh == 'true' && needs.resolve.outputs.dry != 'true' && matrix.target.bootstrap == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SECTION: ${{ matrix.target.section }}
+        run: >-
+          gh workflow run publish-api.yml --repo "$REPO" --ref main
+          -f bing_seo_nonce="section-bootstrap-${SECTION}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
       - name: Summary
         if: always()

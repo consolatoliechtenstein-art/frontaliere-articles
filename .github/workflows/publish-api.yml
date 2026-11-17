@@ -166,6 +166,12 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # La concurrency di workflow serializza solo i publisher API; questo gruppo
+    # condiviso mantiene il lock dall'inizio del job fino al PUT del registro e
+    # lo coordina con tutta fast-publish-section.
+    concurrency:
+      group: section-api-edge-publish
+      cancel-in-progress: false
     # MISURATO 2026-08-09: la run riuscita piu' recente (31315163937) impiega 44s
     # in totale, di cui 6s per "Build data surface" e 22s per la spinta all'edge.
     # 20 minuti sono ~27x il caso normale: non tagliano niente di sano, e tagliano

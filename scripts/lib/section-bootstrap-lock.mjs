@@ -13,7 +13,9 @@ import { fetchWithRefTimeout, releaseFetchWithRefTimeout } from '../../generator
 
 export const SECTION_BOOTSTRAP_LOCK_PREFIX = 'edge/sections/_bootstrap-locks';
 export const SECTION_BOOTSTRAP_LOCK_SCHEMA = 1;
-export const SECTION_BOOTSTRAP_LOCK_TTL_MS = 30 * 60 * 1000;
+// Il job fast-publish-section termina entro 45 minuti; 60 lascia 15 minuti
+// oltre il timeout massimo se il runner non riesce a eseguire il cleanup.
+export const SECTION_BOOTSTRAP_LOCK_TTL_MS = 60 * 60 * 1000;
 export const SECTION_BOOTSTRAP_LOCK_CACHE_CONTROL = 'public,max-age=5';
 const SECTION_RE = /^canton-[a-z]+$/;
 const SHA_RE = /^[a-f0-9]{7,64}$/;

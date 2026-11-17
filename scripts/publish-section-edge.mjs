@@ -617,10 +617,10 @@ export async function publishRelease(
     );
   }
 
-  // Rilettura immediatamente prima del PUT: un bootstrap puo' essersi
-  // acquisito mentre la verifica delle pagine era in corso. In quel caso il
-  // puntatore non deve avanzare e il retry riprendera' dopo il release del
-  // lock, quando il set HTML e' di nuovo stabile.
+  // La concurrency GitHub condivisa con fast-publish-section impedisce che un
+  // bootstrap inizi fra questo controllo e il PUT: il publisher detiene il
+  // gruppo dall'inizio del job fino al flip. Questa seconda lettura resta una
+  // difesa fail-closed contro marker R2 attivi o non verificabili.
   const lockedBeforeFlip = await waitForBootstrapLocks(release.live, io, {
     waitMs: bootstrapWaitMs,
     retryMs: bootstrapRetryMs,
