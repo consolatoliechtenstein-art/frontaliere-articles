@@ -600,10 +600,25 @@ function rejectedAsPassthroughWithSourceVariants(
  * @returns {boolean} true se `out` e' una meta-risposta (e il tier e' stato contato)
  */
 function rejectedAsMetaResponse(tierName, source, out, outcome = null) {
-  if (!out || !detectAiMetaResponse(out, { source })) return false;
+  if (!out || !detectCorpusMetaResponse(out, source)) return false;
   _cascadeStats.tierMetaResponses[tierName] = (_cascadeStats.tierMetaResponses[tierName] || 0) + 1;
   noteTranslationOutcome(outcome, 'incomplete');
   return true;
+}
+
+/**
+ * Il rilevatore resta byte-identico al sito; questa cascata corpus-only copre
+ * anche i separatori di scusa comuni che la versione condivisa non riconosce
+ * ancora (`Sorry — I can't help…`, `I'm sorry: I can't…`).
+ */
+function detectCorpusMetaResponse(text, source = '') {
+  const detected = detectAiMetaResponse(text, { source });
+  if (detected) return detected;
+
+  const match = /^(?:sorry|i['’]m sorry|i am sorry|i apologi[sz]e)\s*[—–;:-]\s+(?:but\s+)?i\b/i.exec(String(text ?? ''));
+  if (!match) return null;
+  if (String(source || '').toLowerCase().includes(match[0].trim().toLowerCase())) return null;
+  return { kind: 'refusal', marker: match[0].trim() };
 }
 
 /**
@@ -840,10 +855,31 @@ async function translateChunkGoogle(text, sourceLang, targetLang, outcome = null
   return '';
 }
 
+/**
+ * Il verdetto di UNA istanza dentro `raceInstances`: la sua risposta puo'
+ * vincere la gara solo se e' una traduzione. Un eco della sorgente o una
+ * meta-risposta («Sorry, I can't help with that.», «Traduzione:») resta qui e
+ * vale '': non vince, non ferma le altre istanze ancora in corsa e non marca
+ * l'istanza come sana. Scartarla dopo, in `tryTier`, era troppo tardi: la gara
+ * aveva gia' abortito i candidati validi.
+ */
+function acceptedRaceAnswer(tierName, source, translated, attemptOutcome) {
+  if (!translated) return '';
+  if (rejectedAsPassthrough(tierName, source, translated, attemptOutcome)) return '';
+  if (rejectedAsMetaResponse(tierName, source, translated, attemptOutcome)) return '';
+  return translated;
+}
+
 // ── Parallel Race Helper ─────────────────────────────────────────────────────
 // Probe multiple instances in parallel, return the first valid translation.
 // Much faster than sequential probing when some instances are slow/down.
-async function raceInstances(instances, fetchFn, outcome = null) {
+async function raceInstances(instances, fetchFn, outcome = null, meta = null) {
+  const rejectMeta = (base, result, attemptOutcome) => {
+    if (!meta || !rejectedAsMetaResponse(meta.tierName, meta.source, result, attemptOutcome)) return false;
+    markInstanceFailed(base);
+    return true;
+  };
+
   const healthy = instances.filter(isInstanceHealthy);
   if (healthy.length === 0) {
     // All marked unhealthy — try one anyway in case they recovered
@@ -853,6 +889,7 @@ async function raceInstances(instances, fetchFn, outcome = null) {
       const attemptOutcome = { passthroughs: 0, errors: 0, incomplete: false };
       const result = await fetchFn(oldest, undefined, attemptOutcome);
       mergeTranslationOutcome(outcome, attemptOutcome);
+      if (result && rejectMeta(oldest, result, attemptOutcome)) return '';
       if (!result && attemptOutcome.passthroughs === 0 && attemptOutcome.errors === 0) {
         noteTranslationOutcome(outcome, 'incomplete');
       }
@@ -870,6 +907,9 @@ async function raceInstances(instances, fetchFn, outcome = null) {
     try {
       const result = await fetchFn(base, controller.signal, attemptOutcome);
       mergeTranslationOutcome(outcome, attemptOutcome);
+      // Una meta-risposta non vince la gara: non abortire i candidati che
+      // potrebbero restituire una traduzione valida.
+      if (result && rejectMeta(base, result, attemptOutcome)) return '';
       if (result) {
         controller.abort(); // cancel others
         markInstanceHealthy(base);
@@ -900,6 +940,9 @@ async function raceInstances(instances, fetchFn, outcome = null) {
     try {
       const result = await fetchFn(base, undefined, attemptOutcome);
       mergeTranslationOutcome(outcome, attemptOutcome);
+      if (result && rejectMeta(base, result, attemptOutcome)) {
+        continue;
+      }
       if (result) {
         markInstanceHealthy(base);
         return result;
@@ -915,6 +958,11 @@ async function raceInstances(instances, fetchFn, outcome = null) {
     }
   }
   return '';
+}
+
+/** Seam di test per la gara dei proxy, senza rete né dipendenza dai loro host. */
+export function raceInstancesForTests(instances, fetchFn, { tierName, source } = {}) {
+  return raceInstances(instances, fetchFn, null, { tierName, source });
 }
 
 // ── Lingva Translate (free Google Translate proxy) ───────────────────────────
@@ -937,9 +985,8 @@ async function translateWithLingva(text, sourceLang, targetLang, outcome = null)
     // Dentro `raceInstances`: se questa istanza rende l'eco NON deve vincere la
     // gara, le altre stanno ancora provando. Percio' il rifiuto resta qui e non
     // sale in `tryTier` — ma passa dalla formula condivisa e viene contato.
-    if (translated && !rejectedAsPassthrough('lingva', q, translated, attemptOutcome)) return translated;
-    return '';
-  }, outcome);
+    return acceptedRaceAnswer('lingva', q, translated, attemptOutcome);
+  }, outcome, { tierName: 'lingva', source: q });
 }
 
 // ── SimplyTranslate (another free Google Translate proxy) ────────────────────
@@ -961,9 +1008,8 @@ async function translateWithSimplyTranslate(text, sourceLang, targetLang, outcom
     if (!res.ok) return '';
     const data = await res.json();
     const translated = normalizeBlock(data?.translated_text || '');
-    if (translated && !rejectedAsPassthrough('simplyTranslate', q, translated, attemptOutcome)) return translated;
-    return '';
-  }, outcome);
+    return acceptedRaceAnswer('simplyTranslate', q, translated, attemptOutcome);
+  }, outcome, { tierName: 'simplyTranslate', source: q });
 }
 
 // ── LibreTranslate self-hosted (CI service container) ──────────────────────
@@ -1020,9 +1066,8 @@ async function translateWithLibreTranslate(text, sourceLang, targetLang, outcome
     if (!res.ok) return '';
     const data = await res.json();
     const translated = normalizeBlock(data?.translatedText || '');
-    if (translated && !rejectedAsPassthrough('libreTranslate', q, translated, attemptOutcome)) return translated;
-    return '';
-  }, outcome);
+    return acceptedRaceAnswer('libreTranslate', q, translated, attemptOutcome);
+  }, outcome, { tierName: 'libreTranslate', source: q });
 }
 
 // ── Mozhi (open-source proxy, supports: google, deepl, duckduckgo, yandex) ──
@@ -1049,9 +1094,8 @@ async function translateWithMozhiEngine(text, sourceLang, targetLang, engine = '
     // nomi diversi (`mozhiDdg`, `mozhiGoogle`, `mozhiYandex`, `mozhiDeepL`) e da
     // qui dentro non sono ricostruibili, quindi il bucket usa `mozhi:<engine>`
     // invece di inventare una corrispondenza che poi deriva.
-    if (translated && !rejectedAsPassthrough(`mozhi:${engine}`, q, translated, attemptOutcome)) return translated;
-    return '';
-  }, outcome);
+    return acceptedRaceAnswer(`mozhi:${engine}`, q, translated, attemptOutcome);
+  }, outcome, { tierName: `mozhi:${engine}`, source: q });
 }
 
 // ── Azure Translator (F0 Free — 2M chars/month, near-DeepL quality) ────────
@@ -1611,8 +1655,11 @@ async function _translateGroupWithCodex(group) {
   // passthrough della sorgente, quindi `tryTier` non la riconoscerebbe da
   // solo. Filtrare la mappa prima di costruire i risultati copre sia la
   // risposta singola sia quella batch senza scartare gli item sani del gruppo.
+  // Una meta-risposta (rifiuto, richiesta dell'input) vale come l'eco del
+  // prompt: '' qui, cosi' conta anche come fallimento della lane qui sotto e
+  // una batch di soli rifiuti non azzera lo streak dello stop.
   for (const [source, out] of byText) {
-    if (out && codexPromptEchoMarker(out, source)) byText.set(source, '');
+    if (out && (codexPromptEchoMarker(out, source) || detectAiMetaResponse(out, { source }))) byText.set(source, '');
   }
   const results = group.map((item) => byText.get(item.clean) || '');
   group.forEach((item, index) => {

@@ -106,6 +106,7 @@ function codexCounters() {
     hits: s.tierHits.codex || 0,
     errors: s.tierErrors.codex || 0,
     passthroughs: s.tierPassthroughs.codex || 0,
+    metaResponses: s.tierMetaResponses.codex || 0,
   };
 }
 
@@ -617,6 +618,39 @@ test('tre echi di fila fermano il tier come tre fallimenti, e restano contati co
   assert.equal(calls.length, 3);
   assert.equal(codexCounters().passthroughs - before.passthroughs, 3);
   assert.equal(lines.filter((l) => l.includes('3 fallimenti consecutivi')).length, 1);
+});
+
+test('tre rifiuti di fila fermano il tier come tre fallimenti (review della PR 2166)', async () => {
+  // Un rifiuto non e' un eco della sorgente: prima di questa guardia la lane lo
+  // contava come traduzione riuscita, azzerava lo streak e non si fermava mai.
+  const calls = stubCodex("Sorry, I can't help with that.");
+  const { value, lines } = await captureLog(async () => [await it(), await it(), await it(), await it()]);
+  assert.deepEqual(value, Array(4).fill(`MYMEMORY ${EN}`));
+  assert.equal(calls.length, 3);
+  assert.equal(lines.filter((l) => l.includes('3 fallimenti consecutivi')).length, 1);
+});
+
+test('tre gruppi Codex composti solo da meta-risposte fermano il tier', async () => {
+  const before = codexCounters();
+  const refusal = "Sorry — I can't help with that.";
+  const calls = stubCodex(async (messages) => {
+    // La prima chiamata resta occupata mentre gli altri testi raggiungono la
+    // coda; i gruppi successivi sono batch reali, non singole risposte.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const items = batchItems(messages);
+    return items
+      ? JSON.stringify({ items: items.map(({ id }) => ({ id, text: refusal })) })
+      : refusal;
+  });
+  const texts = numbered(16);
+  const { value, lines } = await captureLog(() => withLanes(1, () => Promise.all(texts.map((text) => it(text))));
+
+  assert.equal(calls.length, 3, 'single + due batch falliti raggiungono il limite di tre');
+  assert.equal(batchItems(calls[0].messages), null);
+  assert.deepEqual(calls.slice(1).map((call) => batchItems(call.messages)?.length), [5, 5]);
+  assert.deepEqual(value, Array(16).fill(`MYMEMORY ${EN}`));
+  assert.equal(codexCounters().metaResponses - before.metaResponses, 11);
+  assert.equal(lines.filter((line) => line.includes('3 fallimenti consecutivi')).length, 1);
 });
 
 test('la fingerprint della cascata segue la lane Codex e la sua posizione (memo eventi)', async () => {

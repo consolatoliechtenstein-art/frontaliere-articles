@@ -25,6 +25,7 @@ import {
   freeTranslateWithRetryDetailed,
   getCascadeStats,
   logCascadeSummary,
+  raceInstancesForTests,
   setCodexTranslateCallForTests,
   translateWithCodexEngine,
 } from '../scripts/lib/free-translate.mjs';
@@ -68,6 +69,7 @@ describe('freeTranslate — una meta-risposta non e\' una traduzione', () => {
 
   for (const answer of [
     "Sorry, I can't help with that.",
+    "Sorry — I can't help with that.",
     'I need to see the actual job title you want translated. Could you provide the German job title?',
     "I don't see a text in your message to translate. Could you provide it?",
     'Let me check the translation cache files to find this article.',
@@ -86,6 +88,29 @@ describe('freeTranslate — una meta-risposta non e\' una traduzione', () => {
       assert.equal(snapshot().hits - before.hits, 0);
     });
   }
+
+  test('un rifiuto di un proxy non interrompe la gara prima di una traduzione valida', async () => {
+    const before = getCascadeStats().tierMetaResponses.lingva || 0;
+    let validCandidateCompleted = false;
+    const out = await raceInstancesForTests(['refusal-instance', 'valid-instance'], async (instance, signal) => {
+      if (instance === 'refusal-instance') return "Sorry — I can't help with that.";
+      return new Promise((resolve, reject) => {
+        if (signal.aborted) return reject(new Error('candidate aborted'));
+        const timer = setTimeout(() => {
+          validCandidateCompleted = true;
+          resolve('The border worker pays source tax in Switzerland.');
+        }, 5);
+        signal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          reject(new Error('candidate aborted'));
+        }, { once: true });
+      });
+    }, { tierName: 'lingva', source: IT_BODY });
+
+    assert.equal(out, 'The border worker pays source tax in Switzerland.');
+    assert.equal(validCandidateCompleted, true);
+    assert.equal((getCascadeStats().tierMetaResponses.lingva || 0) - before, 1);
+  });
 
   test('il memo negativo del passthrough non scatta su una meta-risposta', async () => {
     stubCascade("Sorry, I can't help with that.");
@@ -130,6 +155,14 @@ describe('translateWithCodexEngine — fail-closed anche sulla meta-risposta', (
 });
 
 describe('detectAiMetaResponse — il gemello corpus del rilevatore', () => {
+  test('il rifiuto e\' riconosciuto qualunque separatore segua le scuse', () => {
+    for (const refusal of [
+      "Sorry — I can't help with that.", "Sorry – I can't help with that.", "Sorry: I can't help with that.",
+      "Sorry; I can't help with that.", "I'm sorry - I cannot translate this.", 'Désolé — je ne peux pas traduire ce texte.',
+    ]) assert.equal(detectAiMetaResponse(refusal)?.kind, 'refusal', refusal);
+    assert.equal(detectAiMetaResponse('Sorry Not Sorry Bar — Barkeeper (m/w/d)'), null);
+  });
+
   test('un marcatore presente nella sorgente e\' testo dell\'articolo', () => {
     assert.notEqual(detectAiMetaResponse('Translation: the 2026 rules'), null);
     assert.equal(detectAiMetaResponse('Translation: the 2026 rules', { source: 'Translation: le regole 2026' }), null);
