@@ -13,8 +13,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, chmodSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,6 +109,96 @@ test('ogni argomento e ogni flag arrivano al comando, a ogni tentativo', () => {
   assert.equal(argLines.length, 2, 'entrambi i tentativi devono aver ricevuto gli argomenti');
   for (const line of argLines) {
     assert.equal(line.trim(), '-y tsx@4.23.15 scripts/build-api.mjs');
+  }
+});
+
+test('il SIGTERM dello step attende il cleanup Node anche se il leader npx esce prima', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'retry-cmd-signal-'));
+  const npxDir = path.join(dir, 'bin');
+  const childScript = path.join(dir, 'publisher-child.mjs');
+  const entryScript = path.join(dir, 'workflow-entry.sh');
+  const started = path.join(dir, 'started');
+  const cleaned = path.join(dir, 'cleaned');
+  const finished = path.join(dir, 'finished');
+  const childPid = path.join(dir, 'child-pid');
+  const statusFile = path.join(dir, 'status');
+  const calls = path.join(dir, 'calls');
+  mkdirSync(npxDir, { recursive: true });
+  writeFileSync(
+    childScript,
+    `import { writeFileSync } from 'node:fs';
+process.on('SIGTERM', () => {
+  setTimeout(() => {
+    writeFileSync(${JSON.stringify(cleaned)}, String(Date.now()));
+    process.exit(0);
+  }, 300);
+});
+setInterval(() => {}, 1000);
+`,
+  );
+  const npxStub = path.join(npxDir, 'npx');
+  writeFileSync(
+    npxStub,
+    `#!/usr/bin/env bash
+echo call >> ${JSON.stringify(calls)}
+echo started > ${JSON.stringify(started)}
+node ${JSON.stringify(childScript)} &
+child=$!
+echo "$child" > ${JSON.stringify(childPid)}
+trap 'exit 143' TERM
+wait "$child"
+`,
+  );
+  chmodSync(npxStub, 0o755);
+  writeFileSync(
+    entryScript,
+    `set -euo pipefail
+source ${JSON.stringify(SCRIPT)}
+if RETRY_CMD_ATTEMPTS=3 RETRY_CMD_BACKOFF=0 retry_cmd npx -y publisher; then
+  code=0
+else
+  code=$?
+fi
+echo "$code" > ${JSON.stringify(statusFile)}
+echo "finished $(node -p 'Date.now()')" > ${JSON.stringify(finished)}
+`,
+  );
+
+  const entry = spawn('bash', [entryScript], {
+    env: { ...process.env, PATH: `${npxDir}:${process.env.PATH}` },
+    stdio: 'ignore',
+  });
+  let exited = false;
+  try {
+    const deadline = Date.now() + 5000;
+    while (!existsSync(started) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    assert.ok(existsSync(started), 'il comando npx del workflow deve essere partito');
+    const exitPromise = once(entry, 'exit');
+    entry.kill('SIGTERM');
+    const timeout = new Promise((_, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout aspettando il drain del process group')), 5000);
+      timer.unref();
+    });
+    const exit = await Promise.race([exitPromise, timeout]);
+    exited = true;
+    assert.equal(exit[0], 0, 'l’entry test intercetta il codice di cancellazione per verificarlo');
+    assert.ok(existsSync(cleaned), 'il wrapper non deve finire prima del cleanup del publisher Node');
+    assert.equal(readFileSync(statusFile, 'utf8').trim(), '143');
+    assert.equal(readFileSync(calls, 'utf8').trim().split('\n').length, 1, 'una cancellazione non avvia un retry');
+    const cleanAt = Number(readFileSync(cleaned, 'utf8').trim());
+    const finishAt = Number(readFileSync(finished, 'utf8').trim().split(' ').at(-1));
+    assert.ok(finishAt >= cleanAt, 'la shell dello step deve restare viva finché il Node figlio chiude');
+  } finally {
+    if (!exited) entry.kill('SIGKILL');
+    if (existsSync(childPid)) {
+      const pid = Number(readFileSync(childPid, 'utf8').trim());
+      if (Number.isSafeInteger(pid) && pid > 0) {
+        try { process.kill(pid, 'SIGKILL'); } catch {}
+      }
+    }
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
@@ -212,7 +303,7 @@ test('ogni npx dei workflow passa dal wrapper, o e\' dichiarato', () => {
       if (/^\s*#/.test(line.trim())) return;
       const cmd = npxCommand(line);
       if (!cmd) return;
-      const wrapped = line.includes('retry-cmd.sh') || line.includes('npm-ci-retry');
+      const wrapped = line.includes('retry-cmd.sh') || line.includes('npm-ci-retry') || /\bretry_cmd\s+npx\b/.test(line);
       const key = `${file} :: ${cmd}`;
       if (!found.has(key)) found.set(key, { file, cmd, wrapped, line: i + 1 });
     });
@@ -233,7 +324,7 @@ test('ogni npx dei workflow passa dal wrapper, o e\' dichiarato', () => {
     "`npx` senza retry e non dichiarati. `npx -y` SCARICA dal registro a ogni run: un " +
       'ETIMEDOUT fa fallire lo step, e su un percorso di pubblicazione costa la superficie ' +
       'dati intera (#98).\n' +
-      '  - se e\' un percorso caldo → `bash scripts/ci/retry-cmd.sh npx ...`, dopo aver ' +
+      '  - se e\' un percorso caldo → `retry_cmd npx ...` in uno step che fa source del wrapper, dopo aver ' +
       'verificato che il comando sia idempotente;\n' +
       '  - se puo\' aspettare → aggiungilo a NOT_YET_WRAPPED con issue e ragione.\n\n  ' +
       undeclared.join('\n  '),

@@ -717,6 +717,10 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # Keep the workflow shell as the signal relay for the publisher. The
+          # wrapper's retry child owns a process group so TERM reaches npx and
+          # tsx/Node, then waits for the whole group to drain before returning.
+          source scripts/ci/retry-cmd.sh
           if [ -n "${SOURCE_COMMIT:-}" ]; then
             if [ -z "${SOURCE_MAIN_COMMIT:-}" ] || ! [[ "$SOURCE_MAIN_COMMIT" =~ ^[a-f0-9]{40}$ ]]; then
               echo "::error::source_main_commit e' obbligatorio e richiede una SHA completa quando source_commit e' valorizzato"
@@ -822,7 +826,7 @@ jobs:
             # dal registro a ogni run. Ritentare l'intero comando e' sicuro:
             # il render riscrive lo stesso scratch e gli upload R2 sono PUT
             # idempotenti sulle stesse chiavi.
-            bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/publish-section-pages.mjs "${args[@]}"
+            retry_cmd npx -y tsx@4.23.15 scripts/publish-section-pages.mjs "${args[@]}"
             exit 0
           fi
 
@@ -869,13 +873,19 @@ jobs:
             if [ "$attempt_dry" != "true" ]; then
               # Il checkout puo' aver cambiato host/constants.ts e quindi il
               # nome dell'asset gtag: riallinea la CDN prima di ogni render.
-              bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/ci/ensure-host-shell-assets.mjs
+              retry_cmd npx -y tsx@4.23.15 scripts/ci/ensure-host-shell-assets.mjs
             fi
             # Il wrapper ritenta i blip npm/R2. Se il publish fallisce anche
             # dopo i tentativi, il controllo sotto distingue un avanzamento di
             # main e fa ripartire il loop dal checkout aggiornato.
-            if RETRY_CMD_ATTEMPTS=2 bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/publish-section-pages.mjs "${args[@]}"; then
+            publish_status=0
+            if RETRY_CMD_ATTEMPTS=2 retry_cmd npx -y tsx@4.23.15 scripts/publish-section-pages.mjs "${args[@]}"; then
               exit 0
+            else
+              publish_status=$?
+            fi
+            if [ "$publish_status" -eq 130 ] || [ "$publish_status" -eq 143 ]; then
+              exit "$publish_status"
             fi
             if ! current_main="$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')"; then
               echo "::error::impossibile rileggere la revisione corrente di main dopo un render fallito"

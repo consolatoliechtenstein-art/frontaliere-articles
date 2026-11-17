@@ -69,36 +69,107 @@
 # per il classe di guasto fuori registro, le chiavi in `.npmrc`.
 set -euo pipefail
 
-# Stessi default di scripts/lib/npm-ci-retry.sh (3 tentativi, backoff lineare
-# da 10s). `generator/tests/retry-cmd.test.mjs` verifica che i due non
-# divergano: due meccanismi con due cadenze diverse sarebbero peggio di uno.
-ATTEMPTS="${RETRY_CMD_ATTEMPTS:-3}"
-BACKOFF_STEP="${RETRY_CMD_BACKOFF:-10}"
+RETRY_CMD_ACTIVE_PGID=''
+RETRY_CMD_SIGNAL=''
 
-# Un wrapper senza comando eseguirebbe `"$@"` vuoto, che in bash e' un no-op con
-# stato 0: il modo piu' economico di scrivere un falso verde. Una `run:` con una
-# variabile non espansa arriverebbe esattamente cosi'.
-if [ "$#" -eq 0 ]; then
-  echo "::error::retry-cmd.sh chiamato senza comando da eseguire. Uscita 2: senza questa guardia sarebbe un successo silenzioso." >&2
-  exit 2
-fi
+_retry_cmd_signal_handler() {
+  local signal="$1"
+  if [[ -z "$RETRY_CMD_SIGNAL" ]]; then RETRY_CMD_SIGNAL="$signal"; fi
+  if [[ -n "$RETRY_CMD_ACTIVE_PGID" ]]; then
+    # `retry_cmd` enables Bash job control while the command runs, making its
+    # PID the leader of a process group. Forwarding to that group reaches npx
+    # and its Node child without signalling the workflow shell itself.
+    kill -s "$signal" -- "-$RETRY_CMD_ACTIVE_PGID" 2>/dev/null || true
+    return
+  fi
+  if [ "$signal" = 'INT' ]; then
+    exit 130
+  fi
+  exit 143
+}
 
-attempt=1
-while true; do
-  if "$@"; then
-    if [ "$attempt" -gt 1 ]; then
-      echo "retry-cmd: '$1' riuscito al tentativo $attempt/$ATTEMPTS"
+# When sourced by a workflow, this shell is the signal entry point. Keep the
+# same implementation for direct `bash retry-cmd.sh ...` callers and the
+# workflow's long-lived freshness loop.
+trap '_retry_cmd_signal_handler INT' INT
+trap '_retry_cmd_signal_handler TERM' TERM
+
+retry_cmd() {
+  local attempts="${RETRY_CMD_ATTEMPTS:-3}"
+  local backoff_step="${RETRY_CMD_BACKOFF:-10}"
+  local attempt=1
+  local command_pid
+  local command_status
+  local monitor_was_enabled=0
+
+  # Stessi default di scripts/lib/npm-ci-retry.sh (3 tentativi, backoff
+  # lineare da 10s). `generator/tests/retry-cmd.test.mjs` verifica che i due
+  # non divergano.
+  if [[ "$-" == *m* ]]; then monitor_was_enabled=1; fi
+
+  # Un wrapper senza comando eseguirebbe `"$@"` vuoto, che in bash e' un no-op
+  # con stato 0: il modo piu' economico di scrivere un falso verde.
+  if [ "$#" -eq 0 ]; then
+    echo "::error::retry-cmd.sh chiamato senza comando da eseguire. Uscita 2: senza questa guardia sarebbe un successo silenzioso." >&2
+    return 2
+  fi
+
+  RETRY_CMD_SIGNAL=''
+  while true; do
+    if [ -n "$RETRY_CMD_SIGNAL" ]; then
+      if [ "$RETRY_CMD_SIGNAL" = 'INT' ]; then return 130; fi
+      return 143
     fi
-    exit 0
-  fi
 
-  if [ "$attempt" -ge "$ATTEMPTS" ]; then
-    echo "::error::retry-cmd: '$*' fallito dopo $ATTEMPTS tentativi. Se il log mostra ETIMEDOUT/ENETUNREACH verso il registro npm e' un blip di rete e un re-run di solito basta; se mostra un errore del comando, il retry ha solo confermato che e' deterministico."
-    exit 1
-  fi
+    # Job control gives the command a process group of its own. GHA signals
+    # the workflow Bash; its trap relays cancellation to this group and waits
+    # until the command tree has exited before the publisher can release a
+    # held image lease.
+    set -m
+    "$@" &
+    command_pid=$!
+    RETRY_CMD_ACTIVE_PGID="$command_pid"
 
-  delay=$(( attempt * BACKOFF_STEP ))
-  echo "::warning::retry-cmd: '$1' fallito (tentativo $attempt/$ATTEMPTS) — riprovo fra ${delay}s"
-  sleep "$delay"
-  attempt=$(( attempt + 1 ))
-done
+    if wait "$command_pid"; then
+      command_status=0
+    else
+      command_status=$?
+    fi
+
+    if [ -n "$RETRY_CMD_SIGNAL" ]; then
+      # The npx/tsx leader may exit before the publisher Node child finishes
+      # its lease cleanup. Waiting only for the direct child would let the
+      # workflow step return while that writer is still alive. Drain the
+      # entire isolated process group before allowing retry/step completion.
+      while kill -0 -- "-$command_pid" 2>/dev/null; do sleep 0.05; done
+      wait "$command_pid" 2>/dev/null || true
+      RETRY_CMD_ACTIVE_PGID=''
+      if [ "$monitor_was_enabled" -eq 0 ]; then set +m; fi
+      if [ "$RETRY_CMD_SIGNAL" = 'INT' ]; then return 130; fi
+      return 143
+    fi
+
+    RETRY_CMD_ACTIVE_PGID=''
+    if [ "$monitor_was_enabled" -eq 0 ]; then set +m; fi
+    if [ "$command_status" -eq 0 ]; then
+      if [ "$attempt" -gt 1 ]; then
+        echo "retry-cmd: '$1' riuscito al tentativo $attempt/$attempts"
+      fi
+      return 0
+    fi
+
+    if [ "$attempt" -ge "$attempts" ]; then
+      echo "::error::retry-cmd: '$*' fallito dopo $attempts tentativi. Se il log mostra ETIMEDOUT/ENETUNREACH verso il registro npm e' un blip di rete e un re-run di solito basta; se mostra un errore del comando, il retry ha solo confermato che e' deterministico."
+      return 1
+    fi
+
+    local delay=$(( attempt * backoff_step ))
+    echo "::warning::retry-cmd: '$1' fallito (tentativo $attempt/$attempts) — riprovo fra ${delay}s"
+    sleep "$delay"
+    attempt=$(( attempt + 1 ))
+  done
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  retry_cmd "$@"
+fi
