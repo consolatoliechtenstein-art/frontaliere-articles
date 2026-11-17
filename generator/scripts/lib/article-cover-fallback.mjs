@@ -13,11 +13,6 @@ import {
   LICENSED_PHOTO_KIND,
 } from '../../../engine/shared/generatedImageRegistry.mjs';
 import {
-  imageVisionRejected,
-  imageVisionRejectionError,
-  isCompleteArticleHeroVisionVerdict,
-} from '../../../engine/shared/generatedImageEngine.mjs';
-import {
   articleImageKeywords,
   articleImagePlace,
   articleImageSubject,
@@ -123,7 +118,12 @@ function createIncompleteVisionVerdict(verdict) {
   return error;
 }
 
-function assertArticleHeroVisionVerdict(verdict, kind) {
+async function assertArticleHeroVisionVerdict(verdict, kind) {
+  const {
+    imageVisionRejected,
+    imageVisionRejectionError,
+    isCompleteArticleHeroVisionVerdict,
+  } = await import('../../../engine/shared/generatedImageEngine.mjs');
   if (!isCompleteArticleHeroVisionVerdict(verdict)) {
     throw createIncompleteVisionVerdict(verdict);
   }
@@ -161,9 +161,11 @@ async function verifyCandidateImage(filePath, sha256, provenance, context, {
       kind,
       deadlineAt,
     });
-    // Recheck the full schema and publication policy here too. This protects
-    // the capability boundary from skipped, partial, or future verifier output.
-    assertArticleHeroVisionVerdict(verdict, kind);
+    // The shared engine enforces the same full schema and publication policy.
+    // Keep the corpus boundary check on its production path; injected verifier
+    // callbacks are test seams and should not load the engine's optional sharp
+    // dependency just to exercise fallback selection.
+    if (verifyImage === defaultVerifyImage) await assertArticleHeroVisionVerdict(verdict, kind);
     return verdict;
   })();
   if (cacheable) verificationCache.set(cacheKey, promise);

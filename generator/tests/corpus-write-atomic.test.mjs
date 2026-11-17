@@ -56,6 +56,7 @@ const CHOKE_POINTS = [
   ['generator/scripts/backfill-article-cantons.mjs', 'nessun workflow: backfill one-shot del campo canton lanciato a mano'],
   ['generator/scripts/backfill-article-type.mjs', 'nessun workflow: backfill one-shot del campo articleType lanciato a mano'],
   ['generator/scripts/lib/article-registry-image.mjs', 'regenerate-queued-covers.yml'],
+  ['generator/scripts/lib/daily-brief-image.mjs', 'generate-daily-brief.yml'],
   ['generator/scripts/regenerate-queued-covers.mjs', 'regenerate-queued-covers.yml'],
 ];
 

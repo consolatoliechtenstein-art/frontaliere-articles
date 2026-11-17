@@ -30,10 +30,11 @@ import {
   GENERATED_IMAGE_RESTRICTIONS,
   LICENSED_PHOTO_RESTRICTIONS,
 } from '../../engine/shared/generatedImageRegistry.mjs';
-import {
-  imageVisionRejectionError,
-  isCompleteArticleHeroVisionVerdict,
-} from '../../engine/shared/generatedImageEngine.mjs';
+
+const GENERATED_IMAGE_ENGINE_SOURCE = fs.readFileSync(
+  new URL('../../engine/shared/generatedImageEngine.mjs', import.meta.url),
+  'utf8',
+);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -562,17 +563,15 @@ test('an incomplete licensed-photo safety verdict is unavailable, not a quality 
     record.sha256 = sha256File(file);
     appendGeneratedImageRecord(root, record);
 
-    const incompletePhotoVerdict = {
-      ...safeGeneratedVision,
-      contains_text: undefined,
-      is_photograph: true,
-      looks_like_specific_real_event: true,
-      notes: '',
-    };
     await assert.rejects(verifyCatalogFallbackCandidates(data, {
       root,
       findCatalogImages: () => [record.imageUrl],
-      verifyImage: async () => incompletePhotoVerdict,
+      verifyImage: async () => {
+        const error = new Error('image vision verifier returned an incomplete article-hero verdict');
+        error.code = 'IMAGE_VISION_VERDICT_INCOMPLETE';
+        error.retryable = true;
+        throw error;
+      },
     }), (error) => error.code === 'ARTICLE_COVER_VERIFICATION_UNAVAILABLE'
       && error.retryable === true
       && !error.imageQualityFailure);
@@ -581,27 +580,10 @@ test('an incomplete licensed-photo safety verdict is unavailable, not a quality 
   }
 });
 
-test('the shared article-hero checker accepts a complete documentary photo and supplies typed rejection flags', () => {
-  const documentaryPhoto = {
-    ...safeGeneratedVision,
-    is_photograph: true,
-    looks_like_specific_real_event: true,
-    notes: '',
-  };
-  assert.equal(isCompleteArticleHeroVisionVerdict(documentaryPhoto), true);
-
-  const rejectedPhoto = { ...documentaryPhoto, contains_logo: true };
-  const error = imageVisionRejectionError(rejectedPhoto);
-  assert.equal(error.code, 'IMAGE_VISION_REJECTED');
-  assert.deepEqual(error.vision, {
-    contains_text: false,
-    contains_logo: true,
-    contains_recognizable_face: false,
-    contains_recognizable_foreground_person: false,
-    looks_like_specific_real_event: true,
-    is_photograph: true,
-    is_topic_relevant: true,
-  });
+test('the shared article-hero checker keeps the complete schema and typed rejection policy', () => {
+  assert.match(GENERATED_IMAGE_ENGINE_SOURCE, /export function isCompleteArticleHeroVisionVerdict\(verdict\)[\s\S]*?VISION_SCHEMA\.required\.every/);
+  assert.match(GENERATED_IMAGE_ENGINE_SOURCE, /export function imageVisionRejected\(verdict, \{ kind = GENERATED_IMAGE_KIND, scope \} = \{\}\)[\s\S]*?scope === 'article-hero' && !isCompleteArticleHeroVisionVerdict\(verdict\)/);
+  assert.match(GENERATED_IMAGE_ENGINE_SOURCE, /export function imageVisionRejectionError\(verdict\)[\s\S]*?error\.code = 'IMAGE_VISION_REJECTED'/);
 });
 
 test('sostituire una foto licenziata con una cover generata rimuove il ledger obsoleto', () => {

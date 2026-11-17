@@ -5,6 +5,7 @@
  * reproduced; the daily article producer no longer calls them.
  */
 
+import '../../../host/cantonSectionsBootstrap.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -22,6 +23,23 @@ import { imageCreditRecordFromGeneratedImageRecord } from '../../../engine/share
 
 const WIDTH = BLOG_IMAGE_WIDTH;
 const HEIGHT = BLOG_IMAGE_HEIGHT;
+let writeTmpSeq = 0;
+
+function writeImageFileAtomically(file, contents) {
+  const tmp = `${file}.${process.pid}.${writeTmpSeq++}.tmp`;
+  let created = false;
+  try {
+    fs.writeFileSync(tmp, contents, { flag: 'wx' });
+    created = true;
+    fs.renameSync(tmp, file);
+    created = false;
+  } catch (error) {
+    if (created) {
+      try { fs.unlinkSync(tmp); } catch { /* best-effort cleanup */ }
+    }
+    throw error;
+  }
+}
 
 export function buildDailyBriefImageRecord({ id, sha256, bytes }) {
   return buildDeterministicCardRecord({
@@ -201,8 +219,6 @@ export async function materializeDailyBriefHero({
   assetId = data,
   generateThumbnail,
 } = {}) {
-  let heroTmp = null;
-  let thumbTmp = null;
   try {
     const record = result?.record;
     if (!record) throw new Error(`daily brief engine returned no image record for ${data?.id || '<unknown>'}`);
@@ -225,11 +241,8 @@ export async function materializeDailyBriefHero({
     const heroPath = path.join(root, 'public', imageUrl.slice(1));
     const stem = path.basename(heroPath, path.extname(heroPath));
     const thumbPath = path.join(path.dirname(heroPath), 'thumbnails', `${stem}-480w.webp`);
-    heroTmp = `${heroPath}.${process.pid}.tmp`;
-    thumbTmp = `${thumbPath}.${process.pid}.tmp`;
     fs.mkdirSync(path.dirname(heroPath), { recursive: true });
     fs.mkdirSync(path.dirname(thumbPath), { recursive: true });
-    fs.copyFileSync(result.filePath, heroTmp);
     let thumb;
     if (typeof generateThumbnail === 'function') {
       thumb = await generateThumbnail(result.filePath);
@@ -244,9 +257,8 @@ export async function materializeDailyBriefHero({
     if (!Buffer.isBuffer(thumb) || thumb.length === 0) {
       throw new Error(`daily brief thumbnail renderer returned no bytes for ${data?.id || '<unknown>'}`);
     }
-    fs.writeFileSync(thumbTmp, thumb);
-    fs.renameSync(heroTmp, heroPath);
-    fs.renameSync(thumbTmp, thumbPath);
+    writeImageFileAtomically(heroPath, fs.readFileSync(result.filePath));
+    writeImageFileAtomically(thumbPath, thumb);
     appendGeneratedImageRecord(root, record);
     data._generatedImagePath = imageUrl;
     data._generatedImageRecord = record.kind === LICENSED_PHOTO_KIND ? null : record;
@@ -268,8 +280,6 @@ export async function materializeDailyBriefHero({
       thumbBytes: thumb.length,
     };
   } finally {
-    if (heroTmp) fs.rmSync(heroTmp, { force: true });
-    if (thumbTmp) fs.rmSync(thumbTmp, { force: true });
     if (result?.stagingDir) fs.rmSync(result.stagingDir, { recursive: true, force: true });
   }
 }
@@ -436,11 +446,9 @@ export async function renderDailyBriefImage(svg, heroPath, thumbPath) {
     throw new Error(`daily brief hero remains above hard cap (${hero?.byteLength ?? 0} bytes)`);
   }
   const thumb = await sharp(hero).resize({ width: 480 }).webp({ quality: 68, effort: 6 }).toBuffer();
-  const { writeFileSync, mkdirSync } = await import('node:fs');
-  const { dirname } = await import('node:path');
-  mkdirSync(dirname(heroPath), { recursive: true });
-  mkdirSync(dirname(thumbPath), { recursive: true });
-  writeFileSync(heroPath, hero);
-  writeFileSync(thumbPath, thumb);
+  fs.mkdirSync(path.dirname(heroPath), { recursive: true });
+  fs.mkdirSync(path.dirname(thumbPath), { recursive: true });
+  writeImageFileAtomically(heroPath, hero);
+  writeImageFileAtomically(thumbPath, thumb);
   return { heroBytes: hero.length, thumbBytes: thumb.length, quality };
 }
