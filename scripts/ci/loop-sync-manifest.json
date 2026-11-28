@@ -2847,7 +2847,7 @@
       "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
       "baseline": {
         "site": null,
-        "corpus": "4566e116840bd9f3",
+        "corpus": "525376e1fbe39d3a",
         "alignedAt": "2026-11-28"
       }
     },
