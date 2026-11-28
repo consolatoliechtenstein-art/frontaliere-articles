@@ -2842,6 +2842,16 @@
       }
     },
     {
+      "path": "scripts/lib/cross-section-related-candidates.mjs",
+      "mode": "corpus-only",
+      "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
+      "baseline": {
+        "site": null,
+        "corpus": "4566e116840bd9f3",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "scripts/lib/corpus-floors.mjs",
       "mode": "corpus-only",
       "reason": "La sorgente unica dei pavimenti anti-troncamento, condivisa fra verify-api-floors.mjs e build-blog-index.mjs. Il conteggio immagini copre il catalogo e le copertine governate sotto public/images/blog, oltre agli eventuali asset governati sotto public/images/generated. Corpus-only per lo stesso motivo: i pavimenti sono derivati dai file sorgente degli articoli, che esistono solo in questo repo.",
