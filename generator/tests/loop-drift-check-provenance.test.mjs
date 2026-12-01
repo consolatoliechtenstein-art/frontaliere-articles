@@ -29,6 +29,7 @@ import {
   sha256,
 } from '../../scripts/ci/loop-drift-check.mjs';
 
+const EXPECTED_CORPUS_REPO = process.env.GITHUB_REPOSITORY || 'consolatoliechtenstein-art/frontaliere-articles';
 const manifest = JSON.parse(readFileSync(new URL('../../scripts/ci/loop-sync-manifest.json', import.meta.url), 'utf8'));
 const ADAPTED_QUEUE_ENTRY = manifest.files.find((entry) => entry.path === 'scripts/ci/unwedge-pages-deploy-queue.mjs');
 assert.equal(ADAPTED_QUEUE_ENTRY?.mode, 'adapted', 'il nuovo reaper deve restare sorvegliato come entry adapted');
@@ -164,7 +165,7 @@ test('checkBaselineProvenance riconcilia la provenienza di entrambi i lati dellâ
       targetHash: 'site-baseline-before-change',
     },
     {
-      repo: 'nanakokyobashi-rgb/frontaliere-articles',
+      repo: EXPECTED_CORPUS_REPO,
       filePath: 'scripts/ci/unwedge-pages-deploy-queue.mjs',
       targetHash: 'corpus-baseline-before-change',
     },
@@ -178,7 +179,7 @@ test('checkBaselineProvenance segnala il lato adapted con baseline fantasma', as
     { rateLimited: false, detail: '' },
     {
       historyMatcher: async ({ repo }) => ({
-        match: repo === 'nanakokyobashi-rgb/frontaliere-articles',
+        match: repo === EXPECTED_CORPUS_REPO,
         exhausted: true,
         readable: 1,
         historyReadable: true,
