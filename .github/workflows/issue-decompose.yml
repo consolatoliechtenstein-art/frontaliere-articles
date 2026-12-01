@@ -52,7 +52,7 @@ jobs:
   decompose:
     if: |
       github.event.label.name == 'agent:decompose' &&
-      (github.event.sender.login == 'nanakokyobashi-rgb' ||
+      (github.event.sender.login == github.repository_owner ||
        github.event.sender.login == 'valerielinc-ops' ||
        startsWith(github.event.sender.login, 'claude'))
     runs-on: ubuntu-latest

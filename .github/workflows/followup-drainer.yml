@@ -27,7 +27,7 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '
 #
 # ── ADATTAMENTI (manifest: `adapted`) ───────────────────────────────────────
 #  - Nessun `npm ci`; ponte RC in `generator/scripts/load-rc-env.mjs`.
-#  - Identità di promozione: `GITHUB_PAT_NANAKO` (niente GitHub App qui).
+#  - Identità di promozione: `CORPUS_RUNTIME_PAT` (niente GitHub App qui).
 #  - Cadenza `*/20` → `*/25` ai minuti dispari, sfasata dal sito. Il cron
 #    nativo è solo rete di sicurezza: la cadenza reale viene dall'orologio
 #    esterno (`corpus-followup-drainer`, ogni 20 minuti).
@@ -63,6 +63,7 @@ on:
     types: [completed]
 
 permissions:
+  id-token: write
   contents: read
   actions: read
   issues: write
@@ -120,37 +121,38 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "⚠️ Nessuna Firebase SA — PAT non caricato; promozione inerte (un labeled dal GITHUB_TOKEN non farebbe partire il fixer)."
-          fi
-
-      - name: Load secrets from Remote Config
-        id: load_rc_env
+      - name: Authenticate corpus Remote Config
+        id: corpus_rc_auth
+        if: github.ref == 'refs/heads/main'
         continue-on-error: true
-        run: node generator/scripts/load-rc-env.mjs
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
       - name: Alert token-down (dedup, zero-Claude)
-        if: always() && steps.load_rc_env.outcome != 'skipped'
+        if: always() && steps.corpus_rc_auth.outcome != 'skipped'
         continue-on-error: true
         env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
             echo "Token operativo runtime disponibile: nessun alert token-down."
             exit 0
           fi
           node scripts/ci/alert-pat-down.mjs --workflow "${{ github.workflow }}" --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
       # Capacità `workflow` dell'identità con cui il FIXER pusha. Qui è la stessa
-      # con cui gira il drainer — `GITHUB_PAT_NANAKO`, niente GitHub App su
+      # con cui gira il drainer — `CORPUS_RUNTIME_PAT`, niente GitHub App su
       # questo repo — ma va passata ESPLICITAMENTE in `PUSH_TOKEN`: la sonda
       # deve rispondere «il fixer può pushare `.github/workflows/**`?», e
       # indovinarlo dall'identità ambientale è ciò che sul sito leggerebbe il
@@ -171,13 +173,17 @@ jobs:
       # `!== 'true'`, cioè il comportamento di oggi. Nessuno stato intermedio.
       - name: Probe capacità workflow del token di push (zero-Claude)
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
           set -uo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::warning::Nessun GITHUB_PAT_NANAKO runtime → probe workflow scope saltata."
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::warning::Nessun CORPUS_RUNTIME_PAT runtime → probe workflow scope saltata."
             exit 0
           fi
-          PUSH_TOKEN="$GITHUB_PAT_NANAKO" node scripts/ci/probe-workflow-scope.mjs
+          PUSH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/probe-workflow-scope.mjs
 
       # Prima di promuovere: collassa il doppio instradamento (#918, item 2).
       # Una issue con `agent:fix` E `agent:fix-queued` insieme e' gia' in
@@ -202,6 +208,8 @@ jobs:
 
       - name: Drain follow-up queue (deterministic, no Claude)
         env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           # Il PAT è obbligatorio, non preferito: il `labeled` che promuove a
           # `agent:fix` deve far partire il fixer, e un evento emesso dal
           # GITHUB_TOKEN non lo fa. Senza PAT il drainer esce con un warning
@@ -235,8 +243,9 @@ jobs:
           # coda. Il codice conserva `FOLLOWUP_NO_AUTOCLOSE=1` come override
           # d'emergenza per un run isolato, ma non lo imponiamo al cron: il
           # kill switch permanente lasciava aperti i falsi residui già risolti.
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
             echo "::warning::Nessun PAT usabile → drainer inerte (la promozione non farebbe partire il fixer)."
             exit 0
@@ -246,16 +255,16 @@ jobs:
           unset runtime_pat
           exit "$rc"
 
-      - name: Cleanup Firebase credentials
-        if: always()
-        run: rm -f /tmp/firebase-sa.json
-
       - name: Report rate-limit budget
         if: always()
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           RATE_LIMIT_WORKFLOW=followup-drainer \
-            RATE_LIMIT_TOKEN_NAME=GITHUB_PAT_NANAKO \
+            RATE_LIMIT_TOKEN_NAME=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART \
             RATE_LIMIT_RESOURCES=core,graphql \
             GH_TOKEN="$runtime_pat" \
             node scripts/ci/report-rate-limit-budget.mjs
