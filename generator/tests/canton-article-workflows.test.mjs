@@ -567,9 +567,18 @@ test('Generate the article: un cantone tenta SOLO la propria sezione e riconosce
   }
 });
 
-/** Esegue lo step «Chain» di `workflow` con `curl` e `sleep` finti. */
+/** Esegue lo step Chain con entrambi i trasporti di dispatch isolati. */
 function runChain(workflow, env) {
   return withBin((dir) => ({
+    node: `#!/usr/bin/env bash
+if [ "$1" = 'scripts/ci/dispatch-corpus-editorial-workflow.mjs' ]; then
+  payload="$(cat)"
+  printf '%s\\n' "https://api.github.com/repos/$REPO/actions/workflows/$CALLER_WORKFLOW/dispatches" '-d' "$payload" > "${dir}/curl-args"
+  printf '204'
+  exit 0
+fi
+exec "${process.execPath}" "$@"
+`,
     curl: `#!/usr/bin/env bash\nprintf '%s\\n' "$@" > "${dir}/curl-args"\nprintf '204'\n`,
     sleep: '#!/usr/bin/env bash\nexit 0\n',
   }), (dir, bin) => {
