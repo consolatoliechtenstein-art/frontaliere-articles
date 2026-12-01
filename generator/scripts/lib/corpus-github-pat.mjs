@@ -9,15 +9,20 @@ export async function readCorpusGitHubPat(env = process.env, {
   getAccessToken = getServiceAccountAccessToken,
 } = {}) {
   try {
-    const credentials = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON
-      || await readFile(env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
-    if (typeof credentials.project_id !== 'string' || !credentials.project_id) {
-      throw new Error('firebase_project_missing');
+    let accessToken = env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN;
+    let projectId = env.CORPUS_REMOTE_CONFIG_PROJECT_ID;
+
+    if (!accessToken) {
+      const credentials = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON
+        || await readFile(env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
+      projectId = credentials.project_id;
+      accessToken = await getAccessToken(credentials, REMOTE_CONFIG_SCOPE);
     }
 
-    const accessToken = await getAccessToken(credentials, REMOTE_CONFIG_SCOPE);
-    const endpoint = new URL(remoteConfigTemplateUrl(credentials.project_id, 'firebase-server'));
-    endpoint.searchParams.set('project', `projects/${credentials.project_id}`);
+    if (typeof projectId !== 'string' || !projectId.trim()) throw new Error('firebase_project_missing');
+
+    const endpoint = new URL(remoteConfigTemplateUrl(projectId, 'firebase-server'));
+    endpoint.searchParams.set('project', `projects/${projectId}`);
     const response = await fetchImpl(endpoint, {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: AbortSignal.timeout(30_000),
