@@ -1204,6 +1204,24 @@ shard_pat_retry_delay_double() {
 # https://github.com/o/r.git; the ssh:// spelling too). An https:// remote is
 # passed through unchanged. Anything else (local path, other host) returns 1:
 # a GitHub token push only makes sense against github.com.
+# The restored editorial shards use project Pages paths. Their host is
+# outside the site's Cloudflare zone and must not enter the zone purge list.
+shard_uses_editorial_project_pages() {
+  case "$1/$2" in
+    consolatoliechtenstein-art/articolifrontaliere|consolatoliechtenstein-art/articolisvizzera) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+shard_article_origin_url() {
+  local owner="$1" section="$2" locale="$3" relative="$4"
+  if shard_uses_editorial_project_pages "$owner" "$section"; then
+    printf 'https://%s.github.io/frontaliere-%s-%s/%s\n' "$owner" "$section" "$locale" "$relative"
+  else
+    printf 'https://origin-%s-%s.frontaliereticino.ch/%s\n' "$section" "$locale" "$relative"
+  fi
+}
+
 shard_https_push_url() {
   local repo="$1"
   case "$repo" in
