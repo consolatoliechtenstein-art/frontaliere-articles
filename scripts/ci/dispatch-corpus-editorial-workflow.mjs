@@ -6,7 +6,7 @@ const REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
 
 export async function dispatchEditorialWorkflow({ repository, workflow, payload },
   { fetchImpl = fetch, readPat = readCorpusGitHubPat } = {}) {
-  if (repository !== REPOSITORY || !/^generate-article-[a-z0-9-]+\.yml$/u.test(workflow ?? '')
+  if (repository !== REPOSITORY || !/^generate-article(?:-[a-z0-9-]+)?\.yml$/u.test(workflow ?? '')
     || payload?.ref !== 'main') {
     throw new Error('Editorial dispatch target unavailable');
   }
