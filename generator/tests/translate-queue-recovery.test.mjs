@@ -1064,8 +1064,10 @@ test('assenza active/pending e JSON canonico restano espliciti', async () => {
 
 test('workflow e runtime sono read-only/dry-run per costruzione', () => {
   const active = WORKFLOW.split('\n').filter((line) => !line.trim().startsWith('#')).join('\n');
-  assert.match(active, /cron: '37 \* \* \* \*'/);
+  assert.doesNotMatch(active, /^  schedule:$/m);
   assert.match(active, /^  workflow_dispatch:$/m);
+  const scope = active.match(/^    if: github\.repository == '([^']+)'$/m);
+  assert.equal(scope?.[1], TARGET_REPOSITORY);
   assert.match(active, /^  actions: read$/m);
   assert.match(active, /^  contents: read$/m);
   assert.match(active, /^  group: translate-queue-recovery-watchdog-v1$/m);
