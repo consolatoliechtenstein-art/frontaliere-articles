@@ -26,8 +26,6 @@ on:
   workflow_run:
     workflows: [fast-publish-section]
     types: [completed]
-  schedule:
-    - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       loop_clock:

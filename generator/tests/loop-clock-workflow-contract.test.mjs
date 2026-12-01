@@ -31,11 +31,12 @@ function workflowDispatchBlock(source) {
   return block.join('\n');
 }
 
-test('i workflow che il loop clock del sito presuppone restano dispatchabili senza input obbligatori', () => {
+test('i workflow che il loop clock del sito presuppone restano dispatchabili senza input obbligatori e senza cron nativo', () => {
   for (const relative of WORKFLOWS) {
     const source = fs.readFileSync(path.join(ROOT, relative), 'utf8');
     const dispatch = workflowDispatchBlock(source);
     assert.doesNotMatch(dispatch, /^\s+required:\s*true\s*$/m, `${relative}: input required=true`);
+    assert.doesNotMatch(source, /^  schedule:/m, `${relative}: il clock esterno è l'unico scheduler`);
   }
 });
 
