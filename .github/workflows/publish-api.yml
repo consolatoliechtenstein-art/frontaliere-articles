@@ -100,6 +100,11 @@ on:
       # kill-switch delle sezioni (CANTON_ARTICLE_SECTIONS_KILL) e il marker
       # RC_ENV_LOADED che build-api legge: un fix al loader deve ripubblicare.
       - 'generator/scripts/load-rc-env.mjs'
+      - 'generator/scripts/lib/corpus-github-pat.mjs'
+      - 'generator/scripts/lib/corpus-owner-git-credential.mjs'
+      - 'generator/scripts/lib/remote-config-template-url.mjs'
+      - 'scripts/lib/corpus-owner-git-auth.sh'
+      - 'scripts/ci/notify-site-of-article-publication.mjs'
       - 'generator/scripts/lib/atomic-write-file.mjs'
       - 'generator/scripts/lib/fetch-with-ref-timeout.mjs'
       - 'generator/scripts/lib/seo-description-contract.mjs'

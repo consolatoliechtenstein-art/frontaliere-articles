@@ -2557,7 +2557,6 @@ jobs:
       - name: Authenticate Remote Config for editorial writes
         id: editorial_write_auth
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.mode.outputs.dry == 'false' }}
-        continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
           project_id: frontaliere-ticino
