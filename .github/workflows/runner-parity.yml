@@ -1,0 +1,31 @@
+name: Linux runner parity
+on:
+  workflow_dispatch:
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        slot: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - name: Measure runner
+        env:
+          SLOT: ${{ matrix.slot }}
+        run: |
+          {
+            printf 'slot=%s\n' "$SLOT"
+            date -u +start=%s
+            printf 'cpu=%s\n' "$(nproc)"
+            awk '/^MemTotal:/ {print "memory_kib=" $2}' /proc/meminfo
+            df -B1 --output=size,avail "$RUNNER_TEMP"
+          } | tee runner.txt
+          sleep 45
+          date -u +finish=%s | tee -a runner.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-${{ matrix.slot }}
+          path: runner.txt
+          retention-days: 7
