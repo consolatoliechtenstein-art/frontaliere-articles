@@ -5,31 +5,137 @@
       "articleId": "arianna-di-claudio-roma",
       "title": "Arianna di claudio alla festa del cinema di roma",
       "fallbackImage": "/images/places/lugano-view.webp",
-      "reason": "All image providers failed for article-arianna-di-claudio-roma: openai-codex (vision gate rejected image: Synthetic train-station illustration with a recognizable foreground commuter; no visible text, logo, or face. It does not clearly matc",
+      "reason": "All image providers failed for article-arianna-di-claudio-roma: openai-codex (image vision fallback deadline exceeded)",
       "status": "failed",
-      "failureCount": 61,
+      "failureCount": 73,
       "requestedAt": "2026-10-18T07:27:16.643Z",
-      "lastFailureAt": "2026-11-20T22:26:32.247Z"
+      "lastFailureAt": "2026-11-26T04:37:18.440Z"
     },
     {
       "articleId": "cisl-ricerca-lavoratori-ritiene",
       "title": "55,6% lavoratori frontalieri ritiene stipendio inferiore a residente svizzero",
       "fallbackImage": "/images/blog/article-ricerca-cisl-frontalieri-2026.webp",
-      "reason": "All image providers failed for article-cisl-ricerca-lavoratori-ritiene: openai-codex (Codex broker rejected the request: Codex CLI timed out after 119795ms)",
+      "reason": "All image providers failed for article-cisl-ricerca-lavoratori-ritiene: openai-codex (image vision fallback deadline exceeded)",
       "status": "failed",
-      "failureCount": 56,
+      "failureCount": 68,
       "requestedAt": "2026-10-24T19:06:53.846Z",
-      "lastFailureAt": "2026-11-20T22:28:32.661Z"
+      "lastFailureAt": "2026-11-26T04:39:18.934Z"
     },
     {
-      "articleId": "gruyere-studio-mobilita-profondo",
-      "title": "Studio mobilità Gruyère: 25 comuni invitati a analisi approfondita",
-      "fallbackImage": "/images/blog/article-aadorf-spese-sociali-2027.webp",
-      "reason": "All image providers failed for article-gruyere-studio-mobilita-profondo: openai-codex (Codex broker rejected the request: Codex CLI timed out after 119793ms)",
-      "status": "failed",
-      "failureCount": 2,
-      "requestedAt": "2026-11-20T10:27:53.659Z",
-      "lastFailureAt": "2026-11-20T22:30:33.103Z"
+      "articleId": "sem-chiasso-personale-due-mesi",
+      "title": "Sem riapre Chiasso: Ors cerca personale per due mesi in più",
+      "fallbackImage": "/images/blog/article-chiasso-via-motta-lavoro.webp",
+      "reason": "All image providers failed for article-sem-chiasso-personale-due-mesi: openai-codex (vision gate rejected image: Generic synthetic street illustration relevant to Chiasso and admin",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-26T08:46:31.297Z",
+      "lastFailureAt": "2026-11-26T08:46:31.297Z"
+    },
+    {
+      "articleId": "netstal-via-secondaria",
+      "title": "Netstal: il Cantone apre un'altra via secondaria",
+      "fallbackImage": "/images/blog/article-arresti-auto-como-minacce.webp",
+      "reason": "All image providers failed for article-netstal-via-secondaria: openai-codex (image vision fallback deadline exceeded)",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-26T13:23:22.611Z",
+      "lastFailureAt": "2026-11-26T13:23:22.611Z"
+    },
+    {
+      "articleId": "protocollo-lavoro-remoto-2024",
+      "title": "Frontalieri, telelavoro fino al 25% dal 1 gennaio 2024",
+      "fallbackImage": "/images/blog/article-frontalieri-telelavoro-protocollo-2026.webp",
+      "reason": "All image providers failed for article-protocollo-lavoro-remoto-2024: openai-codex (vision gate rejected image: Generic synthetic editorial scene with a visible foreground person f",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-26T13:37:40.314Z",
+      "lastFailureAt": "2026-11-26T13:37:40.314Z"
+    },
+    {
+      "articleId": "muelimaert-lenzburg-gas-evacuazione",
+      "title": "Evacuazione Mülimärt Lenzburg per fuoriuscita di anidride carbonica",
+      "fallbackImage": "/images/blog/article-allarme-bernasconi-artificieri.webp",
+      "reason": "All image providers failed for article-muelimaert-lenzburg-gas-evacuazione: openai-codex (vision gate rejected image: Photorealistic synthetic emergency scene at a shopping center;",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-26T18:53:56.376Z",
+      "lastFailureAt": "2026-11-26T18:53:56.376Z"
+    },
+    {
+      "articleId": "frontalieri-smart-working-limite-fiscale",
+      "title": "Frontalieri smart working: limite fiscale dall'Italia",
+      "fallbackImage": "/images/blog/article-frontaliere-tasse-italia-svizzera-2026-simulazione-pratica.webp",
+      "reason": "All image providers failed for article-frontalieri-smart-working-limite-fiscale: openai-codex (vision gate rejected image: Generic synthetic smart-working scene by a lake; a promin",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-27T04:38:17.424Z",
+      "lastFailureAt": "2026-11-27T04:38:17.424Z"
+    },
+    {
+      "articleId": "uri-targhe-collaudo-auto",
+      "title": "Uri: targhe e immatricolazione, intervalli del collaudo",
+      "fallbackImage": "/images/blog/article-zurigo-targhe-immatricolazione-guida.webp",
+      "reason": "All image providers failed for article-uri-targhe-collaudo-auto: openai-codex (vision gate rejected image: Synthetic-looking alpine road scene relevant to Swiss vehicle registratio",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-27T06:40:48.091Z",
+      "lastFailureAt": "2026-11-27T06:40:48.091Z",
+      "retryHint": "no-text"
+    },
+    {
+      "articleId": "svizzera-schengen-controlli-frontalieri",
+      "title": "Possibili controlli ai confini se la Svizzera esce da Schengen",
+      "fallbackImage": "/images/blog/article-rapporto-consiglio-federale-schengen.webp",
+      "reason": "All image providers failed for article-svizzera-schengen-controlli-frontalieri: openai-codex (vision gate rejected image: Generic border-crossing scene with commuter traffic; a sma",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-27T10:54:42.564Z",
+      "lastFailureAt": "2026-11-27T10:54:42.564Z",
+      "retryHint": "no-text"
+    },
+    {
+      "articleId": "autorizzazione-edilizia-cantone-svitto",
+      "title": "Autorizzazione edilizia Cantone Svitto: regole e uffici cantonali",
+      "fallbackImage": "/images/blog/article-assistenza-sociale-svitto-criterio-bisogno.webp",
+      "reason": "All image providers failed for article-autorizzazione-edilizia-cantone-svitto: openai-codex (vision gate rejected image: Generic planning office scene relevant to building authoriz",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-28T00:21:37.175Z",
+      "lastFailureAt": "2026-11-28T00:21:37.175Z",
+      "retryHint": "no-text"
+    },
+    {
+      "articleId": "voto-federale-iniziative-referendum",
+      "title": "Voti federali: quattro date annuali e soglie di firme",
+      "fallbackImage": "/images/blog/article-lucerna-elezioni-calendario-voto.webp",
+      "reason": "All image providers failed for article-voto-federale-iniziative-referendum: openai-codex (vision gate rejected image: Photograph of the Swiss Parliament building in Bern; lettering",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-28T01:17:57.732Z",
+      "lastFailureAt": "2026-11-28T01:17:57.732Z",
+      "retryHint": "no-text"
+    },
+    {
+      "articleId": "lucerna-prova-corsie-autobus",
+      "title": "Lucerna prova corsie bus e modifiche alle fermate",
+      "fallbackImage": "/images/blog/article-autobus-elettrici-mendrisiotto-amsa.webp",
+      "reason": "All image providers failed for article-lucerna-prova-corsie-autobus: openai-codex (vision gate rejected image: Generic city-bus traffic scene, but vehicle plates and visible car ba",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-28T14:42:57.730Z",
+      "lastFailureAt": "2026-11-28T14:42:57.730Z",
+      "retryHint": "no-text"
+    },
+    {
+      "articleId": "sondaggio-preoccupazioni-impiego",
+      "title": "In Svizzera, il 54% è preoccupato per l'impiego",
+      "fallbackImage": "/images/blog/article-assunzioni-svizzera-cautela-2026.webp",
+      "reason": "All image providers failed for article-sondaggio-preoccupazioni-impiego: openai-codex (vision gate rejected image: Generic Swiss office work scene; visible human faces and a foregr",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-11-28T23:00:52.323Z",
+      "lastFailureAt": "2026-11-28T23:00:52.323Z",
+      "retryHint": "no-text"
     }
   ]
 }

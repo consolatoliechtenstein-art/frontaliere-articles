@@ -93,6 +93,15 @@ const blogMetaCantonTgIt: Record<string, string> = {
     'blog.article.turgovia-rav-assunzioni-permessi.title': 'Turgovia: tre RAV aiutano i datori a trovare personale',
     'blog.article.turgovia-rav-assunzioni-permessi.excerpt': 'Le sedi RAV di Amriswil, Frauenfeld e Kreuzlingen aiutano i datori; su arbeit.swiss le posizioni vacanti si pubblicano gratuitamente.',
     'blog.article.turgovia-rav-assunzioni-permessi.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.disoccupazione-rav-thurgau.title': 'Disoccupazione in Turgovia: guida del RAV Thurgau',
+    'blog.article.disoccupazione-rav-thurgau.excerpt': 'RAV Thurgau: primi passi, iscrizione, diritti, video sull\'indennità e consulenza BIZplus a Frauenfeld e Kreuzlingen per chi cerca lavoro.',
+    'blog.article.disoccupazione-rav-thurgau.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.rav-sedi-pubblicazione-vakanze.title': 'Sedi RAV e piattaforme per datori di lavoro in Turgovia',
+    'blog.article.rav-sedi-pubblicazione-vakanze.excerpt': 'Le sedi RAV sono ad Amriswil, Frauenfeld e Kreuzlingen; le vakanze possono essere pubblicate gratuitamente su arbeit.swiss.',
+    'blog.article.rav-sedi-pubblicazione-vakanze.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.turgovia-insediamento-imprese.title': 'Turgovia sostiene l\'insediamento delle imprese',
+    'blog.article.turgovia-insediamento-imprese.excerpt': 'Il Canton Turgovia offre accompagnamento, informazioni e consulenza su immobili, direttive, autorizzazioni e contatti con uffici e autorità.',
+    'blog.article.turgovia-insediamento-imprese.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonTgIt;

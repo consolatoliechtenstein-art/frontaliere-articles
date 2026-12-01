@@ -4,9 +4,13 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-zh::https://www.tagesanzeiger.ch/greater-zurich-area-4089-neue-jobs-63-5-mio-steuern-926841077821": {
+    "canton-zh::https://www.tagesanzeiger.ch/eu-vertraege-stadtpraesident-golta-warnt-vor-staendemehr-681386517669": {
       "section": "canton-zh",
-      "ts": 1795183721741
+      "ts": 1795864929261
+    },
+    "canton-zh::https://www.tagesanzeiger.ch/zumikon-steuerfuss-sinkt-auf-historische-70-prozent-525268667554": {
+      "section": "canton-zh",
+      "ts": 1795888030185
     }
   }
 }

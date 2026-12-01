@@ -4,25 +4,13 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-fr::https://www.frapp.ch/fr/articles/stories/salaires-les-soignants-fribourgeois-veulent-des-reponses": {
+    "canton-fr::https://www.laliberte.ch/articles/regions/economie-regionale/dans-une-situation-financiere-critique-la-start-up-marlinoise-revario-est-sauvee-1495846": {
       "section": "canton-fr",
-      "ts": 1795086061676
+      "ts": 1795788300538
     },
-    "canton-fr::https://www.freiburger-nachrichten.ch/story/306764/freiburger-arbeitgeberverband-kritisiert-forderung-nach-5000-franken-mindestlohn": {
+    "canton-fr::https://www.laliberte.ch/articles/regions/gruyere/lintegration-et-la-mise-en-exploitation-de-nouveaux-ems-font-grimper-les-couts-1495799": {
       "section": "canton-fr",
-      "ts": 1795168672802
-    },
-    "canton-fr::https://www.freiburger-nachrichten.ch/story/306803/zwei-monate-krankenkasse-gratis-sp-lanciert-milliardenplan-gegen-pr%c3%a4mienhammer": {
-      "section": "canton-fr",
-      "ts": 1795168674300
-    },
-    "canton-fr::https://www.freiburger-nachrichten.ch/story/306130/lohnstreit-im-freiburger-gesundheitswesen-geht-vor-die-schlichtungsstelle": {
-      "section": "canton-fr",
-      "ts": 1795169513621
-    },
-    "canton-fr::https://www.laliberte.ch/articles/regions/ville-de-fribourg/une-hausse-dimpots-est-envisagee-a-fribourg-1490935": {
-      "section": "canton-fr",
-      "ts": 1795204576170
+      "ts": 1795853208172
     }
   }
 }

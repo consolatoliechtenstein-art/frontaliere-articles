@@ -1,16 +1,378 @@
 {
   "schemaVersion": 2,
-  "bans": [],
-  "strikes": [],
+  "bans": [
+    {
+      "keyword": "apprendistato e formazione professionale canton Uri",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:11:12.605Z",
+      "lastValidatedAt": "2026-11-28T20:11:12.605Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "incentivi energetici canton Uri requisiti e domanda",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:11:12.922Z",
+      "lastValidatedAt": "2026-11-28T20:11:12.922Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "autorizzazione edilizia canton Uri requisiti e procedura",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:11:12.941Z",
+      "lastValidatedAt": "2026-11-28T20:11:12.941Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "voto cantonale canton Uri guida a iniziative e referendum",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:11:34.926Z",
+      "lastValidatedAt": "2026-11-28T20:11:34.926Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "elezioni cantonali canton Uri guida a calendario e voto",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:11:54.961Z",
+      "lastValidatedAt": "2026-11-28T20:11:54.961Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "protezione civile canton Uri requisiti e indennità",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:12:13.215Z",
+      "lastValidatedAt": "2026-11-28T20:12:13.215Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "avs e prestazioni complementari canton Uri cassa di compensazione",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:15:17.028Z",
+      "lastValidatedAt": "2026-11-28T20:15:17.028Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assicurazione immobili canton Uri guida a obbligo e premi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:15:46.847Z",
+      "lastValidatedAt": "2026-11-28T20:15:46.847Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "aprire un'attività canton Uri registro di commercio e costi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:20:06.593Z",
+      "lastValidatedAt": "2026-11-28T20:20:06.593Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "formazione continua canton Uri requisiti e contributi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:21:08.104Z",
+      "lastValidatedAt": "2026-11-28T20:21:08.104Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "patente di guida canton Uri conversione ed esami",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:21:20.694Z",
+      "lastValidatedAt": "2026-11-28T20:21:20.694Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta di successione e donazione canton Uri aliquote",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:21:34.327Z",
+      "lastValidatedAt": "2026-11-28T20:21:34.327Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "giorni festivi canton Uri guida a calendario e regole",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:21:49.674Z",
+      "lastValidatedAt": "2026-11-28T20:21:49.674Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "orari di apertura negozi canton Uri guida a domeniche e festivi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:22:06.061Z",
+      "lastValidatedAt": "2026-11-28T20:22:06.061Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sui cani canton Uri guida a importi e registrazione",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:22:23.408Z",
+      "lastValidatedAt": "2026-11-28T20:22:23.408Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza di caccia canton Uri requisiti e domanda",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:22:45.939Z",
+      "lastValidatedAt": "2026-11-28T20:22:45.939Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di pesca canton Uri requisiti e stagioni",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:23:02.980Z",
+      "lastValidatedAt": "2026-11-28T20:23:02.980Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "targhe e immatricolazione canton Uri guida a procedura e costi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:23:24.633Z",
+      "lastValidatedAt": "2026-11-28T20:23:24.633Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "collaudo veicoli canton Uri convocazione e requisiti",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:23:39.208Z",
+      "lastValidatedAt": "2026-11-28T20:23:39.208Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza esercizio pubblico canton Uri requisiti e domanda",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:24:01.566Z",
+      "lastValidatedAt": "2026-11-28T20:24:01.566Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "tasse universitarie canton Uri guida a iscrizione e contributi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:24:12.134Z",
+      "lastValidatedAt": "2026-11-28T20:24:12.134Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "integrazione e corsi di lingua canton Uri contributi e requisiti",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:24:27.353Z",
+      "lastValidatedAt": "2026-11-28T20:24:27.353Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposte cantonali canton Uri aliquote e deduzioni",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:27:35.931Z",
+      "lastValidatedAt": "2026-11-28T20:27:35.931Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di dimora B canton Uri requisiti e rinnovo",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T20:31:33.150Z",
+      "lastValidatedAt": "2026-11-28T20:31:33.150Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "salario minimo canton Uri requisiti e applicazione",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:31:33.167Z",
+      "lastValidatedAt": "2026-11-28T20:31:33.167Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assistenza sociale canton Uri requisiti e domanda",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:31:33.184Z",
+      "lastValidatedAt": "2026-11-28T20:31:33.184Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "indennità di disoccupazione canton Uri iscrizione URC",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:31:33.406Z",
+      "lastValidatedAt": "2026-11-28T20:31:33.406Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Uri importi e domanda",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:31:33.663Z",
+      "lastValidatedAt": "2026-11-28T20:31:33.663Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sugli autoveicoli canton Uri calcolo e pagamento",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T20:31:33.676Z",
+      "lastValidatedAt": "2026-11-28T20:31:33.676Z",
+      "expiresAt": null
+    }
+  ],
+  "strikes": [
+    {
+      "keyword": "premi cassa malati canton Uri e riduzione premi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:fbe65b7326c731f3",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-28T20:30:54.775Z",
+      "lastStrikeAt": "2026-11-28T20:30:54.775Z",
+      "expiresAt": "2026-12-28T20:30:54.775Z"
+    }
+  ],
   "legacy": [],
   "topicGateUrls": {
-    "canton-ur::http://www.urnerwochenblatt.ch/artikel/brand-in-einfamilienhaus-niemand-verletzt": {
+    "canton-ur::https://www.ur.ch/_rte/information/139525": {
       "section": "canton-ur",
-      "ts": 1794834452992
+      "ts": 1795692349076
     },
     "canton-ur::https://www.nau.ch/news/schweiz/wanderer-17-im-kanton-uri-tot-aufgefunden-67202816": {
       "section": "canton-ur",
-      "ts": 1794875345838
+      "ts": 1795819783241
     }
   }
 }

@@ -114,6 +114,18 @@ const blogMetaCantonShIt: Record<string, string> = {
     'blog.article.gpk-risparmi-bilancio-2027.title': 'GPK propone risparmi per il budget cantonale 2027',
     'blog.article.gpk-risparmi-bilancio-2027.excerpt': 'Il preventivo cantonale 2027 prevede un disavanzo di circa CHF 62,8 milioni; gli stipendi cantonali aumenteranno dell\'1 per cento.',
     'blog.article.gpk-risparmi-bilancio-2027.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.lkw-unfall-chlaggi-strada.title': 'Camion ribaltato tra Guntmadingen e Neunkirch: H13 chiusa',
+    'blog.article.lkw-unfall-chlaggi-strada.excerpt': 'Il 25 novembre 2026 un camion si è ribaltato sulla strada principale tra Guntmadingen e Neunkirch, causando la chiusura della H13 per diverse ore.',
+    'blog.article.lkw-unfall-chlaggi-strada.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.neuhausen-soppressione-strisce-pedonali.title': 'Neuhausen sopprime dodici strisce pedonali nel centro',
+    'blog.article.neuhausen-soppressione-strisce-pedonali.excerpt': 'Il Consiglio comunale di Neuhausen am Rheinfall ha deciso di sopprimere 12 su 18 strisce pedonali esistenti, con attuazione prevista nel primo semestre 2027.',
+    'blog.article.neuhausen-soppressione-strisce-pedonali.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.nuovo-sistema-stipendi-insegnanti.title': 'Nuovo sistema salariale per insegnanti costa quasi 9 milioni all\'anno',
+    'blog.article.nuovo-sistema-stipendi-insegnanti.excerpt': 'Il nuovo sistema salariale per gli insegnanti di Sciaffusa comporterebbe quasi CHF 9 milioni di spesa aggiuntiva all’anno per il Cantone e i Comuni.',
+    'blog.article.nuovo-sistema-stipendi-insegnanti.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.panne-lampioni-sciaffusa-giovedi.title': 'Guasto lampioni a Sciaffusa giovedì mattina in più quartieri',
+    'blog.article.panne-lampioni-sciaffusa-giovedi.excerpt': 'Giovedì mattina si è verificato un guasto ai lampioni a Sciaffusa.',
+    'blog.article.panne-lampioni-sciaffusa-giovedi.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonShIt;

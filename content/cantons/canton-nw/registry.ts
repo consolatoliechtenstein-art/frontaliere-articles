@@ -116,4 +116,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'vcs-riconoscimento-nidvaldo',
+ category: 'novita',
+ date: '2026-11-28T20:24:18.155Z',
+ image: '/images/blog/article-vcs-riconoscimento-nidvaldo.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['NW'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

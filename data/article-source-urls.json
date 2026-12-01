@@ -1,39 +1,4 @@
 {
-  "https://www.tio.ch/ticino/attualita/1952482/giornata-sbarrata-neggia-fosano-lavori": {
-    "articleId": "chiusura-cantonale-neggia-fosano",
-    "ts": "2026-09-25T12:46:46.881Z",
-    "keyForm": 2
-  },
-  "https://www.laregione.ch/cantone/ticino/1952440/gehri-finanze-cantonali-cara-politica-sveglia-il-tempo-e-gia-scaduto": {
-    "articleId": "gehri-finanze-preventivo-27",
-    "ts": "2026-09-25T13:54:56.623Z",
-    "keyForm": 2
-  },
-  "https://www.varesenews.it/2026/09/superstrada-gazzada-varese-giovedi-chiusura-in-direzione-del-capoluogo/2687161": {
-    "articleId": "chiusura-gazzada-varese-ss707",
-    "ts": "2026-09-25T14:53:02.879Z",
-    "keyForm": 2
-  },
-  "https://www.varesenews.it/2026/09/roberto-gatti-a-figli-di-un-gol-minore-da-chiasso-alla-solbiatese-le-undici-gioie-di-mister-promozione/2686915": {
-    "articleId": "roberto-gatti-11-promozioni-podcast",
-    "ts": "2026-09-25T15:46:26.991Z",
-    "keyForm": 2
-  },
-  "https://www.varesenoi.it/2026/09/25/leggi-notizia/argomenti/politica-20/articolo/trenord-ha-abbandonato-una-trentina-di-passeggeri-a-gallarate-la-regione-chieda-conto-allazien-1.html": {
-    "articleId": "trenord-abbandono-passeggeri-gallarate",
-    "ts": "2026-09-25T17:01:17.243Z",
-    "keyForm": 2
-  },
-  "https://www.varesenews.it/2026/09/a8-e-diramazione-gallarate-gattico-tre-notti-di-chiusure-e-deviazioni-nel-varesotto/2690233": {
-    "articleId": "lavori-verde-a8-d08",
-    "ts": "2026-09-25T17:54:10.734Z",
-    "keyForm": 2
-  },
-  "https://www.rsi.ch/s/4112125": {
-    "articleId": "ticket-stipendio-acquisti-ticino",
-    "ts": "2026-09-25T18:43:54.329Z",
-    "keyForm": 2
-  },
   "https://www.varesenews.it/2026/09/ticino-rubano-quattro-auto-di-alta-gamma-da-rivenditori-e-carrozzerie-tre-arrestati/2688475": {
     "articleId": "furti-auto-lusso-ticino",
     "ts": "2026-09-25T19:58:24.784Z",
@@ -95,9 +60,10 @@
     "keyForm": 2
   },
   "https://www.tio.ch/newsblog/valute-e-frontiere/1952451/frontalieri-e-smart-working-quante-giornate-si-possono-lavorare-dall-italia-senza-problemi-fiscali": {
-    "articleId": "telelavoro-frontalieri-limite-italia",
-    "ts": "2026-09-26T06:53:28.248Z",
-    "keyForm": 2
+    "articleId": "frontalieri-smart-working-limite-fiscale",
+    "ts": "2026-11-27T04:38:17.426Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "1381688bf8fe6cd89adf0d603135c63fb005da86cbc7abe6b9a06a33e934e721"
   },
   "https://www.varesenews.it/2026/09/possibili-disagi-a-castronno-per-i-cantieri-notturni-in-contemporanea-sulla-gallaratese-e-in-autostrada/2689498": {
     "articleId": "castronno-chiusure-notturni-ottobre-2026",
@@ -2498,5 +2464,47 @@
     "articleId": "mendrisio-feste-pista-ghiaccio",
     "ts": "2026-11-20T22:27:45.231Z",
     "keyForm": 2
+  },
+  "https://www.ticinonews.ch/ticino/festival-ai-a-lugano-un-grande-successo-a-livello-di-pubblico-446977": {
+    "articleId": "festival-ai-lugano-aree",
+    "ts": "2026-11-21T08:36:31.014Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "e3bae71dd51d095526fa54453ff88e8624077ed7c3b7d77a9cf92ae66378f290"
+  },
+  "https://www.varesenews.it/2026/11/operazione-congiunta-nel-mendrisiotto-polizia-cantonale-e-usc-intensificano-i-controlli-nelle-zone-di-confine/2745514": {
+    "articleId": "controlli-mendrisiotto-settembre-novembre",
+    "ts": "2026-11-21T16:11:43.374Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "81b2588fd193699dfbc29db3fbda1b52f1a721e24780c74967f831b71cc0f0bb"
+  },
+  "https://comozero.it/attualita/super-franco-leuro-scivola-sotto-quota-091-boccata-dossigeno-per-gli-stipendi-dei-frontalieri": {
+    "articleId": "euro-sotto-091-sollievo",
+    "ts": "2026-11-25T16:05:58.762Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "2b2be80a99dca56a46465bec474c6a20dee3739302b3d0d7f14438293bd8301f"
+  },
+  "https://www.laregione.ch/cantone/mendrisiotto/1964851/la-sem-riapre-chiasso-e-ors-rincorre-il-personale-per-due-mesi-in-piu": {
+    "articleId": "sem-chiasso-personale-due-mesi",
+    "ts": "2026-11-26T08:46:31.298Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "12ad81415d93fdc42a999500a93815c472d115c7f6edf73fe4aebe10f16ac8ed"
+  },
+  "https://www.mef.gov.it/inevidenza/frontalieri-accordo-italia-svizzera-telelavoro-fino-al-25-dal-1-gennaio-2024": {
+    "articleId": "protocollo-lavoro-remoto-2024",
+    "ts": "2026-11-26T13:37:40.315Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "923a23671ce428afea3c55936fad4ae29751aba501a2dd3938b75fd71d4c642f"
+  },
+  "https://www.mef.gov.it/inevidenza/italia-e-svizzera-firmano-norme-fiscali-per-il-telelavoro": {
+    "articleId": "protocollo-fiscale-lavoro-remoto",
+    "ts": "2026-11-27T07:45:35.584Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "7ce6d277b8ede4a5332a7efa369228a1d65d896bf5e8d8d56b6a05e1a0084db0"
+  },
+  "https://www.tvsvizzera.it/tvs/qui-frontiera/non-basta-pi%c3%b9-un-buon-salario-per-attirare-nuovi-frontalieri-in-ticino/75394787": {
+    "articleId": "salario-non-basta-attirare-frontalieri",
+    "ts": "2026-11-28T20:28:58.887Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "8ac0719070329144f81c4e2fda184f17ab308b4e790f385cc365915f203fa329"
   }
 }

@@ -173,6 +173,8 @@ if [ "$marker" = "cooperative-stop" ]; then
   marker_line="GENERATION_STOP kind=timeout reason=cooperative-sigterm signal=SIGTERM token=\${GENERATION_STOP_TOKEN:-missing}"
   printf '%s\\n' "$marker_line" > "\${GENERATION_STOP_FILE:?}"
   echo "GENERATION_STOP kind=timeout reason=cooperative-sigterm signal=SIGTERM"
+elif [ "$marker" = "dedup-unavailable" ]; then
+  echo "DEDUP_GATE_UNAVAILABLE section=\${SECTION_FOR_MARKER:-x}"
 elif [ "$marker" = "ordinary-marker" ]; then
   echo "GENERATION_STOP kind=timeout reason=cooperative-sigterm signal=SIGTERM"
 elif [ "$marker" = "stale-marker" ]; then
@@ -433,6 +435,25 @@ test('entrambe le sezioni secche: si ferma a due tentativi (TERMINAZIONE)', () =
   );
   // ...e con `article=false` lo step di commit non trova body da committare, il
   // push non tocca content/**, la catena si ferma dove si e' sempre fermata.
+});
+
+test('dedup semantico non eseguibile: un solo tentativo, catena ferma, un solo GENERATION_OUTCOME', () => {
+  const r = runGenerateStep({ section: 'svizzera', plan: ['4 0 0 dedup-unavailable', '0 1'] });
+  assert.equal(r.invocations.length, 1, 'il guasto e\' della sezione e del modello: provare l\'altra sezione spreca una generazione');
+  assert.equal(r.outputs.article, 'false');
+  assert.equal(r.outputs.declared, 'true');
+  assert.equal(r.outputs.provider_blocked, 'true', 'la catena lo legge come PROVIDER_BLOCKED e cede a Cloud Scheduler');
+  assert.equal(r.status, 0);
+  const outcomes = r.stdout.split('\n').filter((l) => /^GENERATION_OUTCOME /.test(l));
+  assert.deepEqual(outcomes, ['GENERATION_OUTCOME kind=no-article reason=dedup-unavailable section=svizzera'],
+    'il generatore stampa un token distinto: GENERATION_OUTCOME lo scrive solo il workflow, una volta');
+});
+
+test('declared_reason si azzera a ogni sezione del loop', () => {
+  const loop = GENERATE_RUN.slice(GENERATE_RUN.indexOf('for sec in "${sections[@]}"; do'));
+  assert.match(loop.slice(0, 120), /^for sec in "\$\{sections\[@\]\}"; do\n\s+declared_reason=""\n/);
+  assert.match(GENERATE_RUN, /DEDUP_GATE_UNAVAILABLE section=[\s\S]{0,400}provider_blocked=true[\s\S]{0,120}break/);
+  assert.match(GENERATE_RUN, /outcome_reason="\$\{declared_reason:-provider-unavailable\}"/);
 });
 
 test('un hard kill non riparte sull\'altra sezione', () => {
@@ -944,11 +965,13 @@ test('un retry del dispatch con la stessa URL viene deduplicato dal ricevitore',
   assert.match(WF, /SOURCE_URL: \$\{\{ inputs\.url \}\}/);
   assert.match(WF, /SOURCE_KEY: \$\{\{ inputs\.source_key \}\}/);
   assert.match(admit, /--argjson known_conclusions "\$KNOWN_RUN_CONCLUSIONS"/);
-  assert.match(admit, /and has\("conclusion"\)/);
-  assert.match(admit, /\.status == "completed"\s+and \(\.conclusion \| type\) == "string"/);
-  assert.match(admit, /\{id, created_at, status, conclusion, display_title, head_branch\}/);
-  assert.match(admit, /and \(\.display_title \| type\) == "string"\s+and \(\.display_title \| length\) > 0/);
-  assert.doesNotMatch(admit, /display_title: \(\.display_title \/\/ ""\)/);
+  assert.match(admit, /"\$ADMISSION_RUN_SNAPSHOT"/);
+  const snapshot = WF.match(/ADMISSION_RUN_SNAPSHOT: \|-\n((?: {12}[^\n]*\n)+)/)[1];
+  assert.match(snapshot, /and has\("conclusion"\)/);
+  assert.match(snapshot, /\.status == "completed"\s+and \(\.conclusion \| type\) == "string"/);
+  assert.match(snapshot, /\{id, created_at, status, conclusion, display_title, head_branch\}/);
+  assert.match(snapshot, /and \(\.display_title \| type\) == "string"\s+and \(\.display_title \| length\) > 0/);
+  assert.doesNotMatch(snapshot, /display_title: \(\.display_title \/\/ ""\)/);
   assert.match(admit, /if \[ "\$EVENT_NAME" = "workflow_dispatch" \] && \[ "\$\{DRY_RUN:-false\}" != "true" \] && \[ -n "\$\{SOURCE_URL:-\}" \]/);
   assert.match(admit, /\^\[a-f0-9\]\{32\}\$/);
   assert.match(admit, /sha256sum \| cut -d' ' -f1/);
@@ -1025,18 +1048,28 @@ test('le sole modifiche a body esistenti liberano la coda di generazione', () =>
   const end = admit.indexOf('content_push=false', start);
   assert.ok(start >= 0 && end > start);
   const bodyPath = 'content/blog-body-canton-sg/fr/article.ts';
-  const run = (files) => {
+  const run = (files, { before = null, after = null } = {}) => {
     const scratch = mkdtempSync(path.join(tmpdir(), 'generation-body-maintenance-'));
     try {
+      const beforeFile = path.join(scratch, 'before.json');
+      const afterFile = path.join(scratch, 'after.json');
+      if (before) writeFileSync(beforeFile, JSON.stringify(before));
+      if (after) writeFileSync(afterFile, JSON.stringify(after));
       const result = spawnSync('bash', ['-c', [
         'set -eu',
+        'skip_generation_slot() { echo "reason=$1"; exit 0; }',
+        'gh_api_timeout() { case "$3" in *ref=before) cat "$REGISTRY_BEFORE";; *ref=after) cat "$REGISTRY_AFTER";; *) return 1;; esac; }',
         admit.slice(start, end),
         'echo continue',
       ].join('\n')], {
         encoding: 'utf8',
         env: {
           ...process.env,
+          REPO: 'fixture/corpus', PUSH_BEFORE: 'before', PUSH_SHA: 'after',
+          REGISTRY_BEFORE: beforeFile, REGISTRY_AFTER: afterFile,
           GITHUB_OUTPUT: path.join(scratch, 'github-output'),
+          CANTON_ONLY: WF.match(/CANTON_ONLY: \|-\n((?: {12}[^\n]*\n)+)/)[1],
+          CANTON_REGISTRY_DELTA: WF.match(/CANTON_REGISTRY_DELTA: \|-\n((?: {12}[^\n]*\n)+)/)[1],
           BODY_MAINTENANCE_PATH_RE: '^content/blog-body(-[a-z0-9-]+)?/(it|de|en|fr)/[^/]+[.]ts$',
           compare_payload: JSON.stringify([{ files }]),
         },
@@ -1051,8 +1084,46 @@ test('le sole modifiche a body esistenti liberano la coda di generazione', () =>
   assert.match(run([{ filename: bodyPath, status: 'modified' }]), /reason=admit-body-maintenance/);
   const otherCantonBody = { filename: 'content/blog-body-canton-ti/it/another-article.ts', status: 'modified' };
   assert.match(run([{ filename: bodyPath, status: 'modified' }, otherCantonBody]), /reason=admit-body-maintenance/);
-  assert.match(run([{ filename: bodyPath, status: 'added' }, otherCantonBody]), /continue/);
-  assert.match(run([{ filename: bodyPath, status: 'added' }]), /continue/);
+  assert.match(run([{ filename: bodyPath, status: 'added' }, otherCantonBody]), /reason=admit-canton-only-content/);
+  const vaud = [
+    ...['de', 'en', 'fr', 'it'].flatMap((lang) => [
+      { filename: `content/blog-body-canton-vd/${lang}/manifestazione-losanna-tagli-bilancio.ts`, status: 'added' },
+      { filename: `content/blog-meta-canton-vd-${lang}.ts`, status: 'modified' },
+    ]),
+    ...['registry', 'seo', 'slugs'].map((name) => ({
+      filename: `content/cantons/canton-vd/${name}.ts`, status: 'modified',
+    })),
+    ...['quota-state', 'article-quotas', 'article-source-quotas', 'topic-candidates-consumed', 'topic-candidates-today-picks'].map((name) => ({
+      filename: `data/sections/canton-vd/${name}.json`, status: 'modified',
+    })),
+    { filename: 'content/cantons/canton-vd/hubs/mobilita.json', status: 'modified' },
+  ];
+  assert.match(run(vaud), /reason=admit-canton-only-content/);
+  const vaudCover = { filename: 'public/images/blog/article-manifestazione-losanna-tagli-bilancio.webp', status: 'added' };
+  const imageRegistry = { filename: 'data/generated-image-registry.json', status: 'modified' };
+  const credit = { filename: 'content/image-credits/blog/article-manifestazione-losanna-tagli-bilancio.json', status: 'added' };
+  const registry = (...assets) => ({ schema: 1, assetCount: assets.length, assets });
+  const existing = { imageUrl: '/images/blog/article-national.webp', label: 'unchanged' };
+  const added = { imageUrl: '/images/blog/article-manifestazione-losanna-tagli-bilancio.webp' };
+  const before = registry(existing);
+  assert.match(run([...vaud, credit]), /reason=admit-canton-only-content/);
+  assert.match(run([...vaud, vaudCover, credit, imageRegistry], { before, after: registry(existing, added) }), /reason=admit-canton-only-content/);
+  assert.match(run([...vaud, vaudCover, imageRegistry], { before, after: registry({ ...existing, label: 'changed' }, added) }), /continue/);
+  assert.match(run([...vaud, vaudCover, imageRegistry], { before, after: registry(existing, added, added) }), /continue/);
+  assert.match(run([...vaud, vaudCover, imageRegistry]), /continue/);
+  assert.match(run([...vaud, { ...credit, filename: 'content/image-credits/blog/article-national.json' }]), /continue/);
+  assert.match(run([...vaud, { filename: 'data/topic-candidates-today-picks.json', status: 'modified' }]), /continue/);
+  assert.match(run([...vaud, { filename: 'content/cantons/canton-vd/hubs/runtime.ts', status: 'modified' }]), /continue/);
+  assert.match(run([...vaud, imageRegistry]), /continue/);
+  assert.match(run([...vaud, { filename: 'scripts/build-api.mjs', status: 'modified' }]), /continue/);
+  assert.match(run([...vaud, { filename: 'public/images/blog/article-national.webp', status: 'added' }]), /continue/);
+  assert.match(run([...vaud, { filename: 'content/blog-body/it/national.ts', status: 'added' }]), /continue/);
+  assert.match(run([...vaud, { filename: '.github/workflows/generate-article.yml', status: 'modified' }]), /continue/);
+  assert.match(run([...vaud, { filename: 'generator/scripts/create-article.mjs', status: 'modified' }]), /continue/);
+  assert.match(run([...vaud, { filename: 'generator/scripts/old.mjs', previous_filename: 'generator/scripts/create-article.mjs', status: 'renamed' }]), /continue/);
+  assert.match(run([...vaud, { filename: 'content/blog-body-canton-vd/fr/new.ts', previous_filename: 'content/blog-body-canton-vd/fr/old.ts', status: 'renamed' }]), /reason=admit-canton-only-content/);
+  assert.match(run([...vaud, { status: 'modified' }]), /continue/);
+  assert.match(run([{ filename: bodyPath, previous_filename: 'content/blog-body/fr/national.ts', status: 'renamed' }]), /continue/);
   assert.match(run([{ filename: bodyPath, status: 'modified' }, { filename: 'content/blog-meta-fr.ts', status: 'modified' }]), /continue/);
   assert.match(run([]), /continue/);
 });
@@ -1386,8 +1457,8 @@ const CHAIN_RUN = extractRun('Chain — dispatch the next link');
 
 /**
  * Esegue lo step «Chain» con `curl` stubbato. `codes` e' la sequenza di codici
- * HTTP che i `curl` successivi restituiscono, cosi' che il fallback sul secondo
- * PAT sia osservabile invece che dedotto.
+ * HTTP che il `curl` restituisce, cosi' che l'uso del PAT owner-only sia
+ * osservabile invece che dedotto.
  */
 function runChainStep({
   dry = 'false',
@@ -1404,7 +1475,7 @@ function runChainStep({
   armed = null,
   disabledFile = false,
   patNanako = 'pat-nanako',
-  pat = 'pat-fallback',
+  pat = null,
   codes = ['204'],
   maxDepth = '40',
   maxStreak = '6',
@@ -1604,21 +1675,17 @@ test('un self-test dry non e\' un anello', () => {
   assert.equal(runChainStep({ dry: 'true' }).dispatches.length, 0);
 });
 
-test('il secondo PAT e\' un fallback vero, e senza PAT non si fallisce', () => {
-  // Rimisurato il 2026-08-18: entrambi i token rispondono 422 «No ref found»
-  // alla sonda contro un ref inesistente, cioe' entrambi possono dispatchare.
-  // Il fallback esiste perche' un token puo' scadere, non perche' uno dei due
-  // sia noto per non funzionare.
-  const r = runChainStep({ codes: ['403', '204'] });
-  assert.equal(r.dispatches.length, 2, 'un 403 sul primario deve far ritentare col secondo');
-  assert.match(r.dispatches[1], /Authorization: Bearer pat-fallback/);
+test('Chain usa solo il PAT owner-only, e senza quello non si fallisce', () => {
+  const r = runChainStep({ codes: ['204'] });
+  assert.equal(r.dispatches.length, 1);
+  assert.match(r.dispatches[0], /Authorization: Bearer pat-nanako/);
   assert.equal(r.status, 0);
 
-  const senza = runChainStep({ patNanako: null, pat: null });
+  const senza = runChainStep({ patNanako: null, pat: 'pat-fallback' });
   assert.equal(senza.dispatches.length, 0);
   assert.equal(senza.status, 0, 'nessun PAT non e\' un fallimento della run: e\' un giro di cron in piu\'');
 
-  const rosso = runChainStep({ codes: ['500', '500'] });
+  const rosso = runChainStep({ codes: ['500'] });
   assert.equal(rosso.status, 0, 'nemmeno un dispatch fallito puo\' rendere rossa una generazione riuscita');
   // Il messaggio nomina QUALE dei due ha fallito: un soccorso mancato e un
   // anello mancato costano cose diverse (il primo brucia il gettone, il secondo no).
@@ -1679,4 +1746,25 @@ test('national queue resolves the section before starting the production job', (
     rmSync(root, { recursive: true, force: true });
   }
   assert.match(WF, /SEC="\$\{\{ needs\.admit\.outputs\.national_section \}\}"/);
+});
+
+// ── F3.A.5: due scadenze, la dura resta quella storica ──────────────────────
+//
+// La morbida (CREATE_ARTICLE_SOFT_WALL_MS, 1380000) sta in create-article e si
+// prova in run-deadline.test.mjs. Qui si fissa che il workflow non l'ha spostata:
+// cap 2400s, deadline cooperativa = cap - 60s.
+const RUN_DEADLINE_DEFAULT_S = 2400;
+
+test('F3.A.5: la scadenza dura del tentativo resta cap 2400s e deadline cooperativa 2340s', () => {
+  const r = runGenerateStep({ section: 'svizzera', plan: ['0 0'] });
+  assert.equal(r.caps[0], `${RUN_DEADLINE_DEFAULT_S}s`);
+  assert.equal(Number(r.wallMs[0]), (RUN_DEADLINE_DEFAULT_S - 60) * 1000);
+});
+
+test('F3.A.5: il default della dura e\' lo stesso in entrambi i workflow', () => {
+  for (const [name, text] of [['generate-article.yml', WF], ['generate-article-core.yml', CORE_WF]]) {
+    const m = text.match(/hard_kill_s="\$\{GENERATE_HARD_KILL_S:-(\d+)\}"/);
+    assert.ok(m, `${name}: default di GENERATE_HARD_KILL_S non leggibile`);
+    assert.equal(Number(m[1]), RUN_DEADLINE_DEFAULT_S, `${name}: default diverso da ${RUN_DEADLINE_DEFAULT_S}s`);
+  }
 });

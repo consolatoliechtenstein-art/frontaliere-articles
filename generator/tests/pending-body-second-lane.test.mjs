@@ -38,12 +38,15 @@ import { fileURLToPath } from 'node:url';
 
 import {
   createFreeMtRecoveryReport,
+  freeMtFieldKey,
   markBodyTranslationPending,
   isBodyTranslationPending,
   pendingBodyTranslations,
   retryPendingBodyTranslations,
   assertNoPendingBodyTranslations,
+  pendingBodyCorrection,
   PENDING_BODY_RETRY_MAX_CONSECUTIVE_FAILURES,
+  PENDING_BODY_RETRY_MAX_CONSECUTIVE_REJECTIONS,
 } from '../scripts/lib/free-mt-recovery.mjs';
 import { translatedStringOrNull, isSourcePassthrough, translateFieldFreeMt } from '../scripts/lib/article-free-mt.mjs';
 import { detectTruncation } from '../scripts/lib/article-factuality-gates.mjs';
@@ -67,6 +70,9 @@ import { tableHeaderColumnPipeAmbiguity } from '../scripts/lib/html-tag-scanner.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(path.resolve(HERE, '../scripts/create-article.mjs'), 'utf-8');
 globalThis.__frontaliereTableHeaderColumnPipeAmbiguity = tableHeaderColumnPipeAmbiguity;
+// `buildPendingBodyRetranslationPrompt` e' ritagliata dal sorgente e valutata
+// con `new Function`: la sua dipendenza dal modulo si risolve dal globale.
+globalThis.pendingBodyCorrection = pendingBodyCorrection;
 
 function extractFunctionSource(startMarker) {
   const start = src.indexOf(startMarker);
@@ -134,7 +140,7 @@ function buildCallWithRetry(replies) {
 }
 
 const TRANSLATE_IN_CHUNKS_SRC = (() => {
-  const start = src.indexOf('  async function translateInChunks(\n    bodyText,\n    fieldKey,\n    makeChunkPrompt,\n    labelPrefix,\n    targetLang,\n    { pretranslatedResult = null, forceLegacy = false, chunkWords } = {},\n  ) {');
+  const start = src.indexOf('  async function translateInChunks(\n    bodyText,\n    fieldKey,\n    makeChunkPrompt,\n    labelPrefix,\n    targetLang,\n    { pretranslatedResult = null, forceLegacy = false, chunkWords, onReject } = {},\n  ) {');
   assert.notEqual(start, -1, 'translateInChunks non trovata in create-article.mjs');
   const end = src.indexOf('\n  }\n', start);
   assert.notEqual(end, -1, 'fine di translateInChunks non trovata in create-article.mjs');
@@ -348,21 +354,106 @@ test('la corsia si ferma dopo fallimenti consecutivi e non viene interrogata se 
   assert.equal(off.stillPending.length, 3);
 });
 
-test('anche le risposte vuote o rifiutate fermano la corsia: non drena tutta la coda', async () => {
-  // `translateWithCodexEngine` rende '' su eco della sorgente o del prompt, e
-  // un'uscita troncata torna come stringa: nessuno dei due e' un throw.
-  for (const reply of ['', 'risposta rifiutata']) {
+test('le risposte vuote fermano la corsia dopo due guasti: non drena tutta la coda', async () => {
+  // `translateWithCodexEngine` rende '' su eco della sorgente o del prompt: la
+  // corsia non ha tradotto nulla e non dice il perche', quindi e' un guasto.
+  for (const reply of ['', { text: '', rejections: [] }]) {
     const data = { id: 'x', content: { it: { ...IT_BODY }, en: {}, de: {}, fr: {} } };
     for (const locale of ['en', 'de', 'fr']) markBodyTranslationPending(data, { locale, field: 'body1', reason: 'retry-error' });
     let calls = 0;
+    const logs = [];
     const outcome = await retryPendingBodyTranslations(data, {
       translate: async () => { calls += 1; return reply; },
-      rejectReason: () => 'troncato',
+      log: (line) => logs.push(line),
     });
     assert.equal(calls, PENDING_BODY_RETRY_MAX_CONSECUTIVE_FAILURES, `risposta ${JSON.stringify(reply)}`);
     assert.match(outcome.stoppedBy, /fallimenti consecutivi/);
     assert.equal(outcome.stillPending.length, 3);
+    assert.ok(logs.some((line) => line.includes('(risposta vuota)')), 'senza un motivo il log resta «risposta vuota»');
   }
+});
+
+test('un rifiuto del contratto non e\' un guasto: la corsia prova anche gli altri body e il log dice perche\'', async () => {
+  // Run 46013453578 e altre sei (27-28/11): `attempted=2 recovered=0
+  // stoppedBy="2 fallimenti consecutivi"` con 2-4 body mai provati. Il body che
+  // il contratto scarta (numeri, scheletro, calendario) non dice nulla sugli altri.
+  const data = { id: 'x', content: { it: { ...IT_BODY }, en: {}, de: {}, fr: {} } };
+  for (const [locale, field] of [['en', 'body1'], ['en', 'body2'], ['de', 'body1'], ['fr', 'body1']]) {
+    markBodyTranslationPending(data, { locale, field, reason: 'retry-structure' });
+  }
+  const asked = [];
+  const logs = [];
+  const outcome = await retryPendingBodyTranslations(data, {
+    translate: async ({ locale, field }) => {
+      asked.push(`${locale}:${field}`);
+      // en:body1 e en:body2 sono i body difficili; de:body1 passa.
+      return locale === 'en'
+        ? { text: '', rejections: ['numeric-association', 'structure'] }
+        : { text: DE_BODY.body1, rejections: [] };
+    },
+    log: (line) => logs.push(line),
+  });
+  assert.deepEqual(asked, ['en:body1', 'en:body2', 'de:body1', 'fr:body1']);
+  assert.deepEqual(outcome.recovered, ['de:body1', 'fr:body1']);
+  assert.deepEqual(outcome.stillPending, ['en:body1', 'en:body2']);
+  assert.equal(outcome.stoppedBy, null);
+  assert.ok(logs.some((line) => line.includes('en') && line.includes('scartata (numeric-association, structure)')));
+  assert.ok(!logs.some((line) => line.includes('(risposta vuota)')));
+});
+
+test('anche i rifiuti hanno un tetto: una corsia che scarta tutto non drena la coda', async () => {
+  const data = { id: 'x', content: { it: { ...IT_BODY }, en: {}, de: {}, fr: {} } };
+  const fields = ['body1', 'body2', 'body3'];
+  for (const locale of ['en', 'de']) {
+    for (const field of fields) markBodyTranslationPending(data, { locale, field, reason: 'retry-structure' });
+  }
+  let calls = 0;
+  const outcome = await retryPendingBodyTranslations(data, {
+    translate: async () => { calls += 1; return { text: '', rejections: ['line-skeleton'] }; },
+  });
+  assert.equal(calls, PENDING_BODY_RETRY_MAX_CONSECUTIVE_REJECTIONS);
+  assert.ok(PENDING_BODY_RETRY_MAX_CONSECUTIVE_REJECTIONS > PENDING_BODY_RETRY_MAX_CONSECUTIVE_FAILURES);
+  assert.match(outcome.stoppedBy, /rifiuti consecutivi/);
+  assert.equal(outcome.stillPending.length, 6);
+
+  // Un testo non vuoto scartato dal predicato del chiamante e' un rifiuto come gli altri.
+  const data2 = { id: 'x', content: { it: { ...IT_BODY }, en: {}, de: {}, fr: {} } };
+  for (const field of fields) markBodyTranslationPending(data2, { locale: 'de', field, reason: 'retry-structure' });
+  let calls2 = 0;
+  const outcome2 = await retryPendingBodyTranslations(data2, {
+    translate: async () => { calls2 += 1; return 'risposta rifiutata'; },
+    rejectReason: () => 'troncato',
+  });
+  assert.equal(calls2, 3, 'tre body, nessuno stop prematuro dopo due');
+  assert.equal(outcome2.stoppedBy, null);
+});
+
+test('un guasto fra due rifiuti ferma comunque la corsia dopo due di fila, e un rifiuto azzera la striscia dei guasti', async () => {
+  const data = { id: 'x', content: { it: { ...IT_BODY }, en: {}, de: {}, fr: {} } };
+  for (const [locale, field] of [['en', 'body1'], ['en', 'body2'], ['de', 'body1'], ['de', 'body2'], ['fr', 'body1']]) {
+    markBodyTranslationPending(data, { locale, field, reason: 'retry-structure' });
+  }
+  const script = [
+    { text: '', rejections: [] },
+    { text: '', rejections: ['completeness'] },
+    { text: '', rejections: [] },
+    { text: '', rejections: [] },
+  ];
+  let at = 0;
+  const outcome = await retryPendingBodyTranslations(data, { translate: async () => script[at++] });
+  assert.equal(at, 4, 'guasto, rifiuto (azzera i guasti), guasto, guasto: stop');
+  assert.match(outcome.stoppedBy, /2 fallimenti consecutivi/);
+  assert.equal(outcome.stillPending.length, 5);
+});
+
+test('le correzioni dei motivi noti hanno una sola sorgente e saltano i motivi sconosciuti', () => {
+  assert.equal(pendingBodyCorrection(''), '');
+  assert.equal(pendingBodyCorrection(undefined), '');
+  assert.equal(pendingBodyCorrection(['structure', 'unusable-text']), '');
+  const both = pendingBodyCorrection([['numeric-values'], 'localized-calendar', 'numeric-values']);
+  assert.equal(both.split('\n').length, 2);
+  assert.match(both, /cifre/);
+  assert.match(both, /date/);
 });
 
 test('un successo azzera la striscia: un fallimento isolato non ferma la corsia', async () => {
@@ -447,8 +538,10 @@ test('la corsia e\' Codex pinnata, passa da translateFieldFreeMt e usa la scaden
   assert.match(body, /chain: \[codex\]/);
   assert.match(body, /prefer: \[codex\]/);
   assert.match(body, /const chunkTranslator = assertChunkTranslator\(translateInChunks, 'translatePendingBodyWithCodex'\)/);
-  assert.match(body, /fallback: \(\) => \{[\s\S]*if \(canFallback && \(!pendingBodySecondLaneAvailable\(\) \|\| deadlineTooClose\)\)[\s\S]*translatePendingBodyWithHistoricalChain\(itValue, locale, field, \{ callWithRetry, translateInChunks: chunkTranslator \}\)/);
-  assert.match(body, /const validatedText = text\n\s+\? await chunkTranslator\([\s\S]*pretranslatedResult/);
+  assert.match(body, /fallback: \(\) => \{[\s\S]*if \(canFallback && \(!pendingBodySecondLaneAvailable\(\) \|\| deadlineTooClose\)\) \{\n\s+return historicalChain\(\);/);
+  assert.match(body, /const historicalChain = \(\) => translatePendingBodyWithHistoricalChain\(itValue, locale, field, \{\n\s+callWithRetry,\n\s+translateInChunks: chunkTranslator,\n\s+rejectionReason,\n\s+outcome,\n\s+\}\);/);
+  assert.match(body, /const validatedText = text\n\s+\? await validateTranslatedBody\(/);
+  assert.match(body, /pretranslatedResult: \{ \[field\]: translated \}/);
   assert.match(body, /if \(canFallback && \(codexModelUnavailable \|\| codexBudgetUnavailable \|\| codexDeadlineReached\s+\|\| !pendingBodySecondLaneAvailable\(\) \|\| rejected\.length > 0 \|\| !validatedText\)/);
   // Nessun orologio di modulo: i producer che importano translateArticle()
   // (publish-journalist-article.mjs) non hanno CREATE_ARTICLE_MAX_WALL_MS.
@@ -457,7 +550,7 @@ test('la corsia e\' Codex pinnata, passa da translateFieldFreeMt e usa la scaden
   // dalla scadenza dichiarata: non i 600 s della lane del corpo articolo.
   assert.match(body, /const deadlineMs = codexCallDeadlineMs\(\{/);
   assert.match(body, /processDeadlineMs: codexRecoveryDeadlineMs,/);
-  assert.match(body, /if \(deadlineMs === null\) \{\n\s+if \(canFallback\) return translatePendingBodyWithHistoricalChain/);
+  assert.match(body, /if \(deadlineMs === null\) \{\n\s+if \(canFallback\) return historicalChain\(\);/);
   assert.match(body, /\n    deadlineMs,\n/);
   const install = src.slice(src.indexOf('function installCodexTranslateProcessDeadline() {'));
   assert.match(install.slice(0, install.indexOf('\n}\n')), /_pendingBodyCodexDeadlineMs = RUN_START_MS \+ RUN_WALL_BUDGET_MS - TRANSLATE_DEADLINE_MARGIN_MS;/);
@@ -559,7 +652,7 @@ async function runSecondLaneBlock({
   const AI_MODELS = { CODEX_CLI_PRIMARY: 'codex-cli/test' };
   const fn = new Function(
     'data', 'RUN_REPORT', 'retryPendingBodyTranslations', 'assertNoPendingBodyTranslations', 'AI_MODELS', 'pendingBodySecondLaneAvailable', 'pendingBodyRecoveryAvailable', 'pendingBodyLaneShouldStop',
-    'translatePendingBodyWithCodex', 'translatePendingBodyWithHistoricalChain', 'callWithRetry', 'translatedStringOrNull', 'isSourcePassthrough', 'detectTruncation', 'sanitizeBodyText', 'translateInChunks', 'console',
+    'translatePendingBodyWithCodex', 'translatePendingBodyWithHistoricalChain', 'callWithRetry', 'translatedStringOrNull', 'isSourcePassthrough', 'detectTruncation', 'sanitizeBodyText', 'translateInChunks', 'freeMtFieldKey', 'console',
     `${realTruncationSrc()}\nreturn (async () => { ${block} })();`,
   );
   const quiet = { error: () => {}, warn: () => {}, log: () => {} };
@@ -567,7 +660,7 @@ async function runSecondLaneBlock({
     data, RUN_REPORT, retryPendingBodyTranslations, assertNoPendingBodyTranslations, AI_MODELS, () => codexAvailable,
     () => codexAvailable || historicalAvailable, () => false,
     translatePendingBodyWithCodex, translatePendingBodyWithHistoricalChain, async () => ({}),
-    translatedStringOrNull, isSourcePassthrough, detectTruncation, sanitizeBodyText, null, quiet,
+    translatedStringOrNull, isSourcePassthrough, detectTruncation, sanitizeBodyText, null, freeMtFieldKey, quiet,
   );
 }
 
@@ -661,6 +754,7 @@ function createPendingBodyCodexTranslatorFixture({
     'AI_MODELS', '_pendingBodyCodexDeadlineMs', 'CODEX_TRANSLATE_TRANSPORT_RETRIES',
     'withCodexTranslationLane', 'codexCallDeadlineMs', '_aiCallLLM', 'translateWithCodexEngine', 'isModelAvailable',
     'translateFieldFreeMt', 'balanceMarkdownMarkers', 'translatePendingBodyWithHistoricalChain', 'pendingBodySecondLaneAvailable', 'detectTruncation', 'console',
+    'splitIntoTranslationChunks', 'pendingBodyLaneShouldStop', 'pendingBodyCorrection',
     `${ASSERT_CHUNK_TRANSLATOR_SRC}\n${TABLE_HEADER_MARKER_HELPERS_SRC}\n${realTruncationSrc()}\n${src.slice(at, end)}\nreturn translatePendingBodyWithCodex;`,
   );
   const processDeadlineMs = Date.now() + processBudgetMs;
@@ -716,13 +810,17 @@ function createPendingBodyCodexTranslatorFixture({
     () => !currentLaneStopped && isModelAvailable(),
     detectTruncation,
     { error() {}, warn() {}, log() {} },
+    buildChunker(),
+    () => false,
+    pendingBodyCorrection,
   );
   return {
     expected,
     counts: () => ({ admissionAttempts, codexCalls, historicalCalls }),
-    translate: (text) => translatePendingBodyWithCodex(text, 'de', 'body1', {
+    translate: (text, extra = {}) => translatePendingBodyWithCodex(text, 'de', 'body1', {
       callWithRetry: async () => ({}),
       translateInChunks,
+      ...extra,
     }),
   };
 }
@@ -878,7 +976,7 @@ test('un campo vuoto senza diagnostica attiva comunque la catena storica', async
   assert.deepEqual(fixture.counts(), { admissionAttempts: 0, codexCalls: 0, historicalCalls: 1 });
 });
 
-test('una traduzione Codex formalmente troncata attiva la catena storica', async () => {
+test('una traduzione Codex formalmente troncata ha un tentativo guidato di Codex e poi la catena storica', async () => {
   const source = '## In breve\n\nLa decisione sarà applicata nel mese di dicembre dopo la consultazione con tutte le parti interessate.';
   const fixture = createPendingBodyCodexTranslatorFixture({
     isModelAvailable: () => true,
@@ -886,7 +984,140 @@ test('una traduzione Codex formalmente troncata attiva la catena storica', async
     translateWithCodexEngine: async () => 'Die Entscheidung wird im Dezember nach der Anhörung aller beteiligten Parteien und nach der',
   });
   assert.equal(await fixture.translate(source), fixture.expected);
-  assert.deepEqual(fixture.counts(), { admissionAttempts: 1, codexCalls: 1, historicalCalls: 1 });
+  // Una chiamata sul body intero e una guidata (stesso esito): poi la catena storica.
+  assert.deepEqual(fixture.counts(), { admissionAttempts: 2, codexCalls: 2, historicalCalls: 1 });
+});
+
+// Un body di ~480 parole con il titolo di template: a 120 parole per pezzo sono
+// 4-5 chiamate, sotto il tetto di 8 della ritraduzione guidata.
+const GUIDED_SOURCE = [
+  '## In breve',
+  '',
+  ...Array.from({ length: 6 }, (_, index) => `### Regola ${index + 1}\n\n${'Questo paragrafo descrive una regola per i frontalieri e riporta un dato di esempio di 12 posti. '.repeat(5).trim()}`),
+].join('\n\n');
+
+/** La traduzione di prova: un testo diverso dall'italiano e piu' lungo, cosi' i guard di forma lo accettano. */
+const guidedFakeTranslation = (text) => text
+  .replace(/Questo paragrafo descrive una regola per i frontalieri e riporta un dato di esempio di 12 posti\./g, 'Dieser Absatz beschreibt eine Regel für Grenzgänger und nennt ein Beispiel von 12 Plätzen.')
+  .replace(/^### Regola/gm, '### Regel')
+  .replace(/^## In breve/gm, '## Auf einen Blick');
+
+test('dopo un rifiuto del contratto Codex ritraduce a pezzi con la correzione nel prompt, senza passare dalla catena storica', async () => {
+  const prompts = [];
+  let validations = 0;
+  const fixture = createPendingBodyCodexTranslatorFixture({
+    isModelAvailable: () => true,
+    admissionDecision: (attempt, admission) => (attempt === 1 ? admission : { deadlineMs: admission.deadlineMs, finish() {} }),
+    translateWithCodexEngine: async ({ text, correction }) => {
+      prompts.push({ words: text.split(/\s+/).filter(Boolean).length, correction });
+      return guidedFakeTranslation(text);
+    },
+    translateInChunks: async (_body, field, _prompt, _label, _locale, options = {}) => {
+      validations += 1;
+      if (validations === 1) {
+        options.onReject?.('numeric-association');
+        return null;
+      }
+      return options.pretranslatedResult?.[field] ?? null;
+    },
+  });
+  const outcome = { rejections: [] };
+  const translated = await fixture.translate(GUIDED_SOURCE, { outcome });
+  assert.ok(translated.includes('Dieser Absatz beschreibt eine Regel'), 'il body e\' quello della ritraduzione guidata');
+  assert.deepEqual(fixture.counts().historicalCalls, 0, 'la catena storica non serve piu\'');
+  // Primo passaggio: body intero, nessuna correzione. Poi solo pezzi, tutti con la correzione.
+  assert.equal(prompts[0].correction, '');
+  const guided = prompts.slice(1);
+  assert.ok(guided.length >= 2 && guided.length <= 8, `pezzi guidati: ${guided.length}`);
+  for (const call of guided) {
+    assert.match(call.correction, /coppia dato-etichetta/);
+    assert.ok(call.words <= 140, `un pezzo guidato resta vicino alle 120 parole (${call.words})`);
+  }
+  assert.equal(validations, 2, 'anche l\'uscita guidata passa dal contratto source-owned');
+  assert.ok(outcome.rejections.includes('numeric-association'), 'il motivo del contratto e\' tracciato');
+  assert.equal(fixture.counts().codexCalls, prompts.length);
+});
+
+test('se anche la ritraduzione guidata e\' rifiutata il body passa alla catena storica con tutti i motivi', async () => {
+  const prompts = [];
+  const fixture = createPendingBodyCodexTranslatorFixture({
+    isModelAvailable: () => true,
+    admissionDecision: (attempt, admission) => (attempt === 1 ? admission : { deadlineMs: admission.deadlineMs, finish() {} }),
+    translateWithCodexEngine: async ({ text, correction }) => {
+      prompts.push(correction);
+      return guidedFakeTranslation(text);
+    },
+    translateInChunks: async (_body, _field, _prompt, _label, _locale, options = {}) => {
+      options.onReject?.(prompts.length > 1 ? 'line-skeleton' : 'numeric-values');
+      return null;
+    },
+  });
+  const outcome = { rejections: [] };
+  assert.equal(await fixture.translate(GUIDED_SOURCE, { outcome }), fixture.expected);
+  assert.equal(fixture.counts().historicalCalls, 1);
+  assert.ok(prompts.length >= 3, 'primo passaggio + pezzi guidati');
+  assert.ok(prompts.slice(1).every((c) => /cifre/.test(c)), 'la correzione e\' quella del primo rifiuto');
+  assert.deepEqual([...new Set(outcome.rejections)].sort(), ['line-skeleton', 'numeric-values', 'structure']);
+});
+
+test('la ritraduzione guidata si ferma quando il ledger rifiuta una chiamata e non supera il tetto di pezzi', async () => {
+  // Budget Codex esaurito dopo il primo pezzo guidato: si scende alla catena storica.
+  const budget = createPendingBodyCodexTranslatorFixture({
+    isModelAvailable: () => true,
+    admissionDecision: (attempt, admission) => (attempt <= 2 ? { deadlineMs: admission.deadlineMs, finish() {} } : null),
+    translateWithCodexEngine: async ({ text }) => guidedFakeTranslation(text),
+    translateInChunks: async (_body, _field, _prompt, _label, _locale, options = {}) => {
+      options.onReject?.('numeric-association');
+      return null;
+    },
+  });
+  assert.equal(await budget.translate(GUIDED_SOURCE), budget.expected);
+  assert.deepEqual(budget.counts(), { admissionAttempts: 3, codexCalls: 2, historicalCalls: 1 });
+
+  // Un body che a 120 parole dara' piu' di 8 pezzi non si tenta: costerebbe piu' del reparto.
+  const huge = [GUIDED_SOURCE, ...Array.from({ length: 20 }, (_, index) => `### Extra ${index}\n\n${'Questo paragrafo descrive una regola per i frontalieri e riporta un dato di esempio di 12 posti. '.repeat(5).trim()}`)].join('\n\n');
+  const tooBig = createPendingBodyCodexTranslatorFixture({
+    isModelAvailable: () => true,
+    admissionDecision: (_attempt, admission) => admission,
+    translateWithCodexEngine: async ({ text }) => guidedFakeTranslation(text),
+    translateInChunks: async (_body, _field, _prompt, _label, _locale, options = {}) => {
+      options.onReject?.('numeric-association');
+      return null;
+    },
+  });
+  assert.equal(await tooBig.translate(huge), tooBig.expected);
+  assert.deepEqual(tooBig.counts(), { admissionAttempts: 1, codexCalls: 1, historicalCalls: 1 });
+});
+
+test('il cablaggio vero passa alla corsia i motivi di rigetto: due body difficili non fermano il terzo', async () => {
+  const RUN_REPORT = { translation: createFreeMtRecoveryReport({ bodyFieldCount: 3 }) };
+  const data = articleWithPendingDeBody1(RUN_REPORT.translation);
+  for (const [locale, field] of [['en', 'body1'], ['en', 'body2']]) {
+    delete data.content[locale][field];
+    markBodyTranslationPending(data, { locale, field, reason: 'retry-structure', report: RUN_REPORT.translation });
+  }
+  const asked = [];
+  // I due body difficili restano in attesa: il blocco rigetta il candidato, ma
+  // solo dopo che la corsia li ha provati tutti e tre.
+  await assert.rejects(runSecondLaneBlock({
+    data,
+    RUN_REPORT,
+    translatePendingBodyWithCodex: async (_itValue, locale, field, options) => {
+      asked.push(`${locale}:${field}`);
+      assert.ok(Array.isArray(options.outcome?.rejections), 'il chiamante passa dove scrivere i motivi');
+      if (locale === 'en') {
+        options.outcome.rejections.push('numeric-association', 'structure', 'unusable-text');
+        return '';
+      }
+      return DE_BODY.body1;
+    },
+  }), /Traduzioni body pendenti dopo il recupero: en:body1, en:body2/);
+  assert.equal(asked.length, 3, 'nessuno stop dopo due rifiuti');
+  assert.deepEqual(asked.sort(), ['de:body1', 'en:body1', 'en:body2']);
+  assert.equal(data.content.de.body1, sanitizeBodyText(DE_BODY.body1));
+  assert.deepEqual(Object.keys(RUN_REPORT.translation.pendingBodyFields).sort(), ['en:body1', 'en:body2']);
+  assert.equal(RUN_REPORT.translation.pendingBodyRetry.attempted, 3);
+  assert.equal(RUN_REPORT.translation.pendingBodyRetry.stoppedBy, null);
 });
 
 test('la catena storica riusa il chunker per un body pending sopra soglia', async () => {
@@ -923,7 +1154,8 @@ test('la catena storica riusa il chunker per un body pending sopra soglia', asyn
     translateFieldFreeMt,
     translatedStringOrNull,
     (value) => value,
-    ({ field, itValue, partLabel = '' }) => `body ${field}${partLabel}: ${itValue}`,
+    new Function(`${BUILD_PENDING_BODY_PROMPT_SRC}
+return buildPendingBodyRetranslationPrompt;`)(),
     (text) => String(text).trim().split(/\s+/).filter(Boolean).length,
     700,
     { error() {}, warn() {}, log() {} },
@@ -933,19 +1165,30 @@ test('la catena storica riusa il chunker per un body pending sopra soglia', asyn
     longIt,
     'de',
     'body1',
-    { callWithRetry, translateInChunks },
+    { callWithRetry, translateInChunks, rejectionReason: 'localized-calendar' },
   );
 
-  assert.deepEqual(chunkCall, {
+  assert.match(chunkCall.prompt, /Controlla tutte le date/);
+  const { prompt: _prompt, ...chunkDetails } = chunkCall;
+  assert.deepEqual(chunkDetails, {
     bodyText: longIt,
     field: 'body1',
-    prompt: 'body body1, parte 1 di 2: primo chunk',
     labelPrefix: 'de:body1-pending-retry',
     targetLang: 'de',
   });
   assert.equal(wholeBodyCalls, 0);
   assert.equal(translated, expected);
-  assert.deepEqual(chunkOptions, { forceLegacy: true, chunkWords: 240 });
+  const { onReject, ...options } = chunkOptions;
+  assert.equal(typeof onReject, 'function');
+  assert.deepEqual(options, { forceLegacy: true, chunkWords: 240 });
+
+  const recovered = await translatePendingBodyWithHistoricalChain(
+    longIt, 'de', 'body1',
+    { callWithRetry, translateInChunks, rejectionReason: ['line-skeleton', ['numeric-association']] },
+  );
+  assert.equal(recovered, expected);
+  assert.equal(chunkOptions.chunkWords, 120);
+  assert.equal(wholeBodyCalls, 0);
 });
 
 test('la catena storica rifiuta il caller senza il traduttore chunked prima di tradurre', async () => {
@@ -978,7 +1221,7 @@ test('il fallback storico corto applica il contratto strutturale prima del final
   const makeHistoricalTranslator = new Function(
     'translateFieldFreeMt', 'translatedStringOrNull', 'balanceMarkdownMarkers',
     'buildPendingBodyRetranslationPrompt', 'countWords', 'TRANSLATION_CHUNK_THRESHOLD',
-    'console', 'lineStructuralSignature',
+    'console', 'lineStructuralSignature', 'pendingBodyLaneShouldStop',
     `${ASSERT_CHUNK_TRANSLATOR_SRC}\n${TABLE_HEADER_MARKER_HELPERS_SRC}\n${src.slice(historicalAt, historicalEnd)}\nreturn translatePendingBodyWithHistoricalChain;`,
   );
   const makeTranslateInChunks = new Function(
@@ -988,15 +1231,20 @@ test('il fallback storico corto applica il contratto strutturale prima del final
   const splitIntoTranslationChunks = buildChunker();
   const countWords = (text) => String(text).trim().split(/\s+/u).filter(Boolean).length;
   const source = 'Prima <a href="https://example.test/html">anchor</a> dopo altre parole.';
+  const reasons = [];
   const historical = makeHistoricalTranslator(
     translateFieldFreeMt,
     translatedStringOrNull,
     balanceMarkdownMarkers,
-    ({ field, itValue }) => `body ${field}: ${itValue}`,
+    ({ field, itValue, rejectionReason }) => {
+      reasons.push([].concat(rejectionReason).filter(Boolean));
+      return `body ${field}: ${itValue}`;
+    },
     countWords,
     TRANSLATION_CHUNK_THRESHOLD,
     { error() {}, warn() {}, log() {} },
     lineStructuralSignature,
+    () => false,
   );
 
   let successfulProviderCalls = 0;
@@ -1055,25 +1303,39 @@ test('il fallback storico corto applica il contratto strutturale prima del final
   );
   assert.deepEqual(chunkOptions, [HISTORICAL_BODY_OPTIONS, HISTORICAL_BODY_OPTIONS]);
 
-  const mediumBody = Array.from({ length: 165 }, (_, i) => i === 40 ? '40' : `parola${i}`).join(' ');
-  const mediumCalls = [];
-  const mediumCallWithRetry = async (prompt) => {
-    const part = prompt.slice('body body1: '.length);
-    mediumCalls.push(countWords(part));
-    const translated = part.replaceAll('parola', 'Wort');
-    return { body1: countWords(part) > 120 ? translated.replace(' 40 ', ' 999 ') : translated };
+  const unusableBodyField = () => {
+    throw Object.assign(new Error('unusable body'), { code: 'unusable-body-field' });
   };
-  const mediumTranslator = makeTranslateInChunks(
-    splitIntoTranslationChunks, mediumCallWithRetry, countWords, translatedStringOrNull,
-    isSourcePassthrough, balanceMarkdownMarkers, hasSameLineSkeleton, lineStructuralSignature,
-    detectTruncation, opaqueSpanSignature,
-  );
-  assert.equal(await historical(mediumBody, 'de', 'body1', {
-    callWithRetry: mediumCallWithRetry,
-    translateInChunks: mediumTranslator,
-  }), mediumBody.replaceAll('parola', 'Wort'));
-  assert.equal(mediumCalls[0], 165);
-  assert.ok(mediumCalls.slice(1).length >= 2 && mediumCalls.slice(1).every((size) => size <= 120));
+  for (const [wordCount, rejectedResponse, expectedReason = ''] of [
+    [165, (translated) => ({ body1: translated.replace(' 40 ', ' 999 ') }), 'numeric-values'],
+    [165, () => ({})],
+    [165, unusableBodyField],
+    [360, unusableBodyField],
+  ]) {
+    const mediumBody = Array.from({ length: wordCount }, (_, i) => i === 40 ? '40' : `parola${i}`).join(' ');
+    const mediumCalls = [];
+    reasons.length = 0;
+    const mediumCallWithRetry = async (prompt) => {
+      const part = prompt.slice('body body1: '.length);
+      mediumCalls.push(countWords(part));
+      const translated = part.replaceAll('parola', 'Wort');
+      return countWords(part) > 120 ? rejectedResponse(translated) : { body1: translated };
+    };
+    const mediumTranslator = makeTranslateInChunks(
+      splitIntoTranslationChunks, mediumCallWithRetry, countWords, translatedStringOrNull,
+      isSourcePassthrough, balanceMarkdownMarkers, hasSameLineSkeleton, lineStructuralSignature,
+      detectTruncation, opaqueSpanSignature,
+    );
+    assert.equal(await historical(mediumBody, 'de', 'body1', {
+      callWithRetry: mediumCallWithRetry,
+      translateInChunks: mediumTranslator,
+    }), mediumBody.replaceAll('parola', 'Wort'));
+    const firstBatchSize = Math.ceil(wordCount / 240);
+    assert.equal(mediumCalls.slice(0, firstBatchSize).reduce((sum, size) => sum + size, 0), wordCount);
+    const shorterCalls = mediumCalls.slice(firstBatchSize);
+    assert.deepEqual(reasons.slice(firstBatchSize), shorterCalls.map(() => expectedReason ? [expectedReason] : []));
+    assert.ok(shorterCalls.length >= 2 && shorterCalls.every((size) => size <= 120));
+  }
 
   const table = '| Segmento 2024 | Variazione riportata 2025 |\n|---|---:|\n| Appartamenti | +4,4% |';
   const bodyWithTwoTables = [table, '## Fatti chiave', table].join('\n\n');
@@ -2006,6 +2268,21 @@ test('il joiner protegge la sequenza numerica ma ammette i separatori locali', a
   const locativeTarget = 'In Zugo, the contribution is 12 francs; Zugo also reimburses 18 francs.';
   assert.equal(await makeTranslator(() => locativeTarget, 50)(locativeSource), locativeTarget);
 
+  const frenchLocativeSource = "All'Université de Genève si contano 12 richieste; all'Université de Lausanne si contano 18 richieste.";
+  for (const apostrophe of ['’', "'"]) {
+    const target = `À l${apostrophe}Université de Genève, on compte 12 demandes; à l${apostrophe}Université de Lausanne, on compte 18 demandes.`;
+    const swapped = `À l${apostrophe}Université de Lausanne, on compte 12 demandes; à l${apostrophe}Université de Genève, on compte 18 demandes.`;
+    assert.equal(await makeTranslator(() => target, 80)(frenchLocativeSource), target);
+    assert.equal(await makeTranslator(() => swapped, 80)(frenchLocativeSource), null);
+  }
+
+  const repeatedFrenchLocativeSource = "All'Université de Genève si contano 12 richieste; l’Université de Genève ne ha esaminate 18.";
+  const repeatedFrenchLocativeTarget = 'À l’Université de Genève, on compte 12 demandes; l’Université de Genève en a examiné 18.';
+  assert.equal(
+    await makeTranslator(() => repeatedFrenchLocativeTarget, 80)(repeatedFrenchLocativeSource),
+    repeatedFrenchLocativeTarget,
+  );
+
   const twoPlacesSource = 'A Zugo il contributo è di 12 franchi; a Baar il contributo è di 18 franchi.';
   const swappedPlaces = 'In Baar, the contribution is 12 francs; in Zugo, the contribution is 18 francs.';
   assert.equal(await makeTranslator(() => swappedPlaces, 50)(twoPlacesSource), null);
@@ -2657,8 +2934,10 @@ test('il joiner protegge la sequenza numerica ma ammette i separatori locali', a
   );
 
   const associationSource = 'A: 100, B: 200';
+  const associationDiagnostics = [];
   const associationTranslator = new Function(
     'splitIntoTranslationChunks', 'callWithRetry', 'countWords', 'translatedStringOrNull', 'isSourcePassthrough', 'balanceMarkdownMarkers', 'hasSameLineSkeleton', 'lineStructuralSignature', 'detectTruncation', 'opaqueSpanSignature',
+    'console',
     `${TRANSLATE_IN_CHUNKS_SRC}\nreturn translateInChunks;`,
   )(
     (bodyText) => realChunker(bodyText, 50),
@@ -2671,12 +2950,18 @@ test('il joiner protegge la sequenza numerica ma ammette i separatori locali', a
     lineStructuralSignature,
     detectTruncation,
     opaqueSpanSignature,
+    { error: (message) => associationDiagnostics.push(message) },
   );
   assert.equal(
     await associationTranslator(associationSource, 'body1', (chunk) => chunk, 'test', 'de'),
     null,
     'un numero riassociato al soggetto sbagliato deve essere rifiutato anche con la stessa sequenza globale',
   );
+  const associationLogs = associationDiagnostics.filter((message) => message.startsWith('TRANSLATION_NUMBER_ASSOCIATION '));
+  assert.equal(associationLogs.length, 1);
+  assert.match(associationLogs[0], /\bexactReason=value-order-mismatch\b/);
+  assert.match(associationLogs[0], /\banchoredReason=not-evaluated\b/);
+  assert.doesNotMatch(associationLogs[0], /100|200|\b[AB]\b/i);
 
   const lowercaseAssociationSource = 'a: 100, b: 200';
   const lowercaseAssociationTranslator = new Function(
@@ -2965,6 +3250,7 @@ test('il recovery missing-field usa il chunker per un body oversized', async () 
     'markBodyTranslationPending', 'isSourcePassthrough', 'rejectRawFaqControlEscape',
     'normalizeLocalizedToponymText', 'safeSignalDiagnosticTextForLog', 'translateInChunks',
     'countWords', 'TRANSLATION_CHUNK_THRESHOLD', 'buildPendingBodyRetranslationPrompt',
+    'freeMtFieldKey',
     `return (async () => { ${MISSING_FIELD_LOOP_SRC} })();`,
   );
   await fn(
@@ -2992,6 +3278,7 @@ test('il recovery missing-field usa il chunker per un body oversized', async () 
     countWords,
     TRANSLATION_CHUNK_THRESHOLD,
     buildPendingBodyRetranslationPrompt,
+    freeMtFieldKey,
   );
 
   assert.equal(calls.length, 2, 'un body appena sopra soglia deve usare piu richieste');
@@ -3080,6 +3367,7 @@ test('il recupero conserva in un chunk dedicato un atomo oltre il target ma entr
   const chunker = buildChunker();
   const atom = `[ ${'parola '.repeat(241).trim()}](https://example.test)`;
   assert.deepEqual(chunker(`Prima ${atom} dopo`, 240, true), ['Prima', atom, 'dopo']);
+  assert.deepEqual(chunker(`Prima ${atom} dopo`, 120, true), ['Prima', atom, 'dopo']);
   assert.throws(() => chunker(atom, 240), /protected translation atom exceeds/);
   const tooLong = `[ ${'parola '.repeat(501).trim()}](https://example.test)`;
   assert.throws(() => chunker(tooLong, 240, true), /protected translation atom exceeds/);

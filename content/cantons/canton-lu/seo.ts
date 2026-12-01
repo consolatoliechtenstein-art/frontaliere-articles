@@ -1138,6 +1138,123 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-spazi-scolastici-wurzenbach': {
+    title: 'Würzenbach: nuovi spazi scolastici e palestra allo studio',
+    description: 'Lucerna: spazi insufficienti a Würzenbach e Büttenen; ampliamenti e palestra tripla allo studio, lavori possibili dal 2031.',
+    keywords: 'frontalieri, ticino, svizzera, italia, würzenbach, nuovi, spazi, scolastici',
+    ogTitle: 'Würzenbach: nuovi spazi scolastici allo studio',
+    ogDescription: 'Le scuole di Würzenbach e Büttenen non hanno spazio sufficiente per l\'insegnamento contemporaneo. Lucerna studia risanamenti e ampliamenti, con lavori possibili dal 2031, e valuta una nuova palestra tripla.',
+    canonicalPath: '/articoli-lucerna/spazi-scolastici-wurzenbach/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Würzenbach: nuovi spazi scolastici e palestra allo studio",
+      "description": "Lucerna: spazi insufficienti a Würzenbach e Büttenen; ampliamenti e palestra tripla allo studio, lavori possibili dal 2031.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-spazi-scolastici-wurzenbach.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-21T08:48:22+00:00",
+      "dateModified": "2026-11-21T08:48:22+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-lucerna/spazi-scolastici-wurzenbach/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-esperimento-viario-lucerna-centro': {
+    title: 'Esperimento viario nel centro di Lucerna dal dicembre 2026',
+    description: 'Il Cantone di Lucerna avvia un esperimento viario nel centro cittadino a metà dicembre 2026. Consultazione prevista per la primavera 2027.',
+    keywords: 'frontalieri, ticino, svizzera, italia, esperimento, viario, centro, lucerna',
+    ogTitle: 'Esperimento viario centro Lucerna inizio dicembre 2026',
+    ogDescription: 'Il Cantone di Lucerna avvia un esperimento viario nel centro cittadino a metà dicembre 2026. Gli interventi inizieranno con la prima tappa e la popolazione potrà esprimersi nella primavera 2027.',
+    canonicalPath: '/articoli-lucerna/esperimento-viario-lucerna-centro/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Esperimento viario nel centro di Lucerna dal dicembre 2026",
+      "description": "Il Cantone di Lucerna avvia un esperimento viario nel centro cittadino a metà dicembre 2026. Consultazione prevista per la primavera 2027.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-esperimento-viario-lucerna-centro.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T20:44:43+00:00",
+      "dateModified": "2026-11-27T20:44:43+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-lucerna/esperimento-viario-lucerna-centro/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-lucerna-prova-corsie-autobus': {
+    title: 'Lucerna prova corsie bus e modifiche alle fermate',
+    description: 'Da metà dicembre Lucerna prova corsie per i bus e modifiche a tre fermate; il Cantone valuterà i risultati prima di renderle definitive.',
+    keywords: 'frontalieri, ticino, svizzera, italia, lucerna, prova, corsie, modifiche',
+    ogTitle: 'Lucerna, corsie bus in prova da metà dicembre',
+    ogDescription: 'Il Canton Lucerna avvia da metà dicembre una prova sulle strade cantonali della città: alcune corsie diventeranno corsie bus, con accesso alle biciclette nel tratto indicato, e saranno modificate tre fermate.',
+    canonicalPath: '/articoli-lucerna/lucerna-prova-corsie-autobus/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Lucerna prova corsie bus e modifiche alle fermate",
+      "description": "Da metà dicembre Lucerna prova corsie per i bus e modifiche a tre fermate; il Cantone valuterà i risultati prima di renderle definitive.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-autobus-elettrici-mendrisiotto-amsa.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T14:42:57+00:00",
+      "dateModified": "2026-11-28T14:42:57+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-lucerna/lucerna-prova-corsie-autobus/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

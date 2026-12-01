@@ -7,7 +7,7 @@ export const REPORT_SCHEMA = 'translate-queue-recovery-watchdog/v1';
 export const TARGET_REPOSITORY = 'nanakokyobashi-rgb/frontaliere-articles';
 export const TARGET_WORKFLOW_ID = 342441975;
 export const TARGET_WORKFLOW_PATH = '.github/workflows/translate-pending.yml';
-export const TARGET_WORKFLOW_BLOB_SHA = '69cfd11ad72f570d16bff2b145acac915ff6cea7';
+export const TARGET_WORKFLOW_BLOB_SHA = '5949267cd970db17be220ba89557ff467e583cdd';
 export const TARGET_BRANCH = 'main';
 export const QUEUE_MAX_BOUNDARY_SHA = '5e5114b73f37a0c47625f00baff13942fe8b186b';
 export const RERUN_PRESERVATION_PROOF = Object.freeze({
@@ -488,9 +488,8 @@ async function collectActiveJobStart(client, state, currentRuns) {
       throw new ObservationFailure('liveness_census_inconclusive');
     }
 
-    const activeJobs = jobs.jobs.filter((job) => (
-      job?.name === 'translate' && job?.status === 'in_progress'
-    ));
+    const translateJobs = jobs.jobs.filter((job) => job?.name === 'translate');
+    const activeJobs = translateJobs.filter((job) => job?.status === 'in_progress');
     if (activeJobs.length > 1) {
       throw new ObservationFailure('liveness_census_inconclusive');
     }
@@ -509,12 +508,28 @@ async function collectActiveJobStart(client, state, currentRuns) {
     // mutex: the guard can be running by itself, or `translate` can be queued
     // behind another holder. Demote both shapes to pending so the report keeps
     // the waiting age instead of becoming empty and hiding a stuck queue.
-    const pendingJobs = jobs.jobs.filter((job) => (
-      job?.name === 'translate' && PENDING_STATUSES.has(job?.status)
-    ));
+    const pendingJobs = translateJobs.filter((job) => PENDING_STATUSES.has(job?.status));
     if (pendingJobs.length > 1) {
       throw new ObservationFailure('liveness_census_inconclusive');
     }
+
+    // A workflow can remain `in_progress` after `translate` has reached a
+    // terminal state: the timeout-recovery job and post-steps run in the same
+    // workflow after a failed translate job. That workflow is neither a
+    // holder nor a pending queue entry. Treat an unknown target-job status as
+    // inconclusive instead of silently dropping a real queue signal.
+    if (translateJobs.length > 0 && activeJobs.length === 0 && pendingJobs.length === 0) {
+      if (translateJobs.some((job) => !KNOWN_STATUSES.has(job?.status))) {
+        throw new ObservationFailure('liveness_census_inconclusive');
+      }
+      const activeIndex = state.activeRunIds.indexOf(runId);
+      if (activeIndex >= 0) {
+        state.activeRunIds.splice(activeIndex, 1);
+        state.activeCreatedMs.splice(activeIndex, 1);
+      }
+      continue;
+    }
+
     let waitStartedMs = createdMs;
     if (activeRun.run_attempt > 1) {
       // Un rerun conserva il `created_at` della prima esecuzione: se il job

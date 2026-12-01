@@ -90,6 +90,15 @@ const blogMetaCantonLuEn: Record<string, string> = {
     'blog.article.cambio-orari-bus-lucerna.title': 'Lucerne: the bus network changes on December 13, 2026',
     'blog.article.cambio-orari-bus-lucerna.excerpt': 'On December 13, the biggest schedule change in a long time arrives: the 4 becomes 5, the 12 becomes 3, and the 19 is integrated into lines 8 and 9.',
     'blog.article.cambio-orari-bus-lucerna.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.spazi-scolastici-wurzenbach.title': 'Würzenbach: new school spaces and a sports hall under consideration',
+    'blog.article.spazi-scolastici-wurzenbach.excerpt': 'Lucerne: insufficient space in Würzenbach and Büttenen; expansions and a triple sports hall under consideration, construction work possible from 2031.',
+    'blog.article.spazi-scolastici-wurzenbach.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.esperimento-viario-lucerna-centro.title': 'Road experiment in central Lucerne from December 2026',
+    'blog.article.esperimento-viario-lucerna-centro.excerpt': 'The first stage of the road experiment in central Lucerne begins in mid-December 2026, with the announcement on November 27, 2026.',
+    'blog.article.esperimento-viario-lucerna-centro.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.lucerna-prova-corsie-autobus.title': 'Lucerne tests bus lanes and stop changes',
+    'blog.article.lucerna-prova-corsie-autobus.excerpt': 'From mid-December, the Canton is testing bus lanes, a lane reserved for buses, and changes to the Weggismatt, Seefeldstrasse and St. Klemens stops.',
+    'blog.article.lucerna-prova-corsie-autobus.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonLuEn;

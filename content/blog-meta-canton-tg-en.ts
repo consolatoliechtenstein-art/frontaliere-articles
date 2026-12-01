@@ -93,6 +93,15 @@ const blogMetaCantonTgEn: Record<string, string> = {
     'blog.article.turgovia-rav-assunzioni-permessi.title': 'Thurgau: three RAV offices help employers find staff',
     'blog.article.turgovia-rav-assunzioni-permessi.excerpt': 'The RAV offices in Amriswil, Frauenfeld and Kreuzlingen help employers; vacancies are posted free of charge on arbeit.swiss.',
     'blog.article.turgovia-rav-assunzioni-permessi.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.disoccupazione-rav-thurgau.title': 'Unemployment in Thurgau: RAV Thurgau guide',
+    'blog.article.disoccupazione-rav-thurgau.excerpt': 'RAV Thurgau: first steps, registration, rights, a video on unemployment benefit and BIZplus advice in Frauenfeld and Kreuzlingen for job seekers.',
+    'blog.article.disoccupazione-rav-thurgau.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.rav-sedi-pubblicazione-vakanze.title': 'RAV offices and platforms for employers in Thurgau',
+    'blog.article.rav-sedi-pubblicazione-vakanze.excerpt': 'The RAV offices are in Amriswil, Frauenfeld and Kreuzlingen; vacancies can be published free of charge on arbeit.swiss.',
+    'blog.article.rav-sedi-pubblicazione-vakanze.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.turgovia-insediamento-imprese.title': 'Thurgau supports business establishment',
+    'blog.article.turgovia-insediamento-imprese.excerpt': 'The Canton of Thurgau offers support, information and advice on properties, directives, permits and contacts with offices and authorities.',
+    'blog.article.turgovia-insediamento-imprese.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonTgEn;

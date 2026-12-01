@@ -90,6 +90,15 @@ const blogMetaCantonLuFr: Record<string, string> = {
     'blog.article.cambio-orari-bus-lucerna.title': 'Lucerne : le 13 décembre 2026, le réseau de bus change',
     'blog.article.cambio-orari-bus-lucerna.excerpt': 'Le 13 décembre, le plus grand changement d\'horaire depuis longtemps arrive : la 4 devient la 5, la 12 devient la 3 et la 19 est intégrée aux lignes 8 et 9.',
     'blog.article.cambio-orari-bus-lucerna.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.spazi-scolastici-wurzenbach.title': 'Würzenbach : nouveaux espaces scolaires et salle de sport à l’étude',
+    'blog.article.spazi-scolastici-wurzenbach.excerpt': 'Lucerne : espaces insuffisants à Würzenbach et Büttenen ; agrandissements et triple salle de sport à l’étude, travaux possibles à partir de 2031.',
+    'blog.article.spazi-scolastici-wurzenbach.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.esperimento-viario-lucerna-centro.title': 'Expérience de circulation dans le centre de Lucerne à partir de décembre 2026',
+    'blog.article.esperimento-viario-lucerna-centro.excerpt': 'La première étape de l’expérience de circulation dans le centre de Lucerne commence à la mi-décembre 2026, avec l’annonce du 27 novembre 2026.',
+    'blog.article.esperimento-viario-lucerna-centro.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.lucerna-prova-corsie-autobus.title': 'Lucerne teste des voies de bus et des modifications aux arrêts',
+    'blog.article.lucerna-prova-corsie-autobus.excerpt': 'À partir de la mi-décembre, le canton teste des voies de bus, une voie réservée aux autobus et des modifications aux arrêts Weggismatt, Seefeldstrasse et St. Klemens.',
+    'blog.article.lucerna-prova-corsie-autobus.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonLuFr;

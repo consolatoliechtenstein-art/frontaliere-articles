@@ -33,6 +33,9 @@ const blogMetaCantonNwEn: Record<string, string> = {
     'blog.article.stansstad-finanze-servizi-sociali.title': 'Stansstad is looking for a finance and social services officer',
     'blog.article.stansstad-finanze-servizi-sociali.excerpt': 'The Municipality of Stansstad is looking for a person at 80-100% for accounting, social assistance, child support advances and childcare.',
     'blog.article.stansstad-finanze-servizi-sociali.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.vcs-riconoscimento-nidvaldo.title': 'VCS awards Canton Nidwalden for cycle lanes in Ennetbürgen',
+    'blog.article.vcs-riconoscimento-nidvaldo.excerpt': 'The «VCS-Auszeichnung für Mensch und Umwelt 2026» award concerns 1,75-meter-wide cycle lanes on the cantonal road in Ennetbürgen, now made permanent.',
+    'blog.article.vcs-riconoscimento-nidvaldo.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonNwEn;

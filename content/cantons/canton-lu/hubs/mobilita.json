@@ -4,17 +4,17 @@
   "section": "canton-lu",
   "canton": "LU",
   "topic": "mobilita",
-  "updatedAt": "2026-11-16T18:42:30.844Z",
-  "contentHash": "6e128584209d799ebc9c4e609902db943f4aaaba18d1aedd221c02d27edc190d",
+  "updatedAt": "2026-11-28T17:11:28.288Z",
+  "contentHash": "45c60b465892e73b9d61c29ca34feb8ad97955008aae4e146a66b58a67bf3975",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-16T07:21:34.368Z",
+      "updatedAt": "2026-11-27T09:11:52.310Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-15T22:07:40.362Z",
+      "updatedAt": "2026-11-27T15:38:08.536Z",
       "keyFacts": 0
     }
   ],
@@ -28,12 +28,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "4",
-          "note": "segnalazioni aggiornate: 16 novembre 2026"
+          "note": "segnalazioni aggiornate: 27 novembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "28",
-          "note": "segnalazioni aggiornate: 16 novembre 2026"
+          "value": "21",
+          "note": "segnalazioni aggiornate: 27 novembre 2026"
         }
       ],
       "dataBlocks": [
@@ -43,53 +43,56 @@
           "description": "Limitazioni in corso o in partenza nei prossimi giorni sulle strade e sul trasporto pubblico del cantone.",
           "items": [
             {
-              "label": "A2 Basel -> Luzern tra Raccordo autostradale Diramazione Wiggertal E Svincolo autostradale Reiden Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: corsia…",
-              "value": "Chiusura",
-              "detail": "fine prevista: 19 novembre 2026",
-              "date": "2026-11-04T13:05:00.000Z"
-            },
-            {
-              "label": "A14 Luzern <-> Zug tra Raccordo autostradale Diramazione Rotsee E Svincolo autostradale Gisikon-Root Situazione: problemi di traffico cantiere, lunghezza [km] 10.0 Limitazione del traffico: corsia…",
-              "value": "Chiusura",
-              "detail": "fine prevista: 19 novembre 2026",
-              "date": "2026-11-12T06:02:00.000Z"
-            },
-            {
               "label": "A2 Basel -> Luzern tra Svincolo autostradale Rothenburg E Svincolo autostradale Emmen Nord Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsia d'emergenza…",
               "value": "Chiusura",
-              "detail": "fine prevista: 2 dicembre 2026",
+              "detail": "fine prevista: 16 dicembre 2026",
               "date": "2026-11-12T13:26:00.000Z"
             },
             {
-              "label": "A2 Basel -> Luzern tra Svincolo autostradale Sempach E Svincolo autostradale Rothenburg Situazione: problemi di traffico cantiere, lunghezza [km] 1.3 Limitazione del traffico: corsia d'emergenza…",
+              "label": "A14 Luzern <-> Zug tra Raccordo autostradale Diramazione Rotsee E Svincolo autostradale Buchrain Situazione: problemi di traffico cantiere, lunghezza [km] 0.6 Limitazione del traffico: corsia…",
               "value": "Chiusura",
-              "detail": "fine prevista: 26 novembre 2026",
-              "date": "2026-11-13T06:42:00.000Z"
+              "detail": "fine prevista: 9 dicembre 2026",
+              "date": "2026-11-18T12:55:00.000Z"
             },
             {
-              "label": "Revocato: A2 Basel -> Luzern tra Svincolo autostradale Emmen Nord E Raccordo autostradale Diramazione Rotsee Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffico",
-              "date": "2026-11-16T05:26:00.000Z"
+              "label": "A2 Luzern -> Basel tra Svincolo autostradale Rothenburg E Svincolo autostradale Sempach Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsia d'emergenza…",
+              "value": "Chiusura",
+              "detail": "fine prevista: 10 dicembre 2026",
+              "date": "2026-11-25T05:35:00.000Z"
             },
             {
-              "label": "H4 Luzern -> Zürich tra Svincolo autostradale Walterswil E Luogo Sihlbrugg Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffico",
-              "date": "2026-11-16T06:11:00.000Z"
-            },
-            {
-              "label": "A14 Zug -> Luzern tra Svincolo autostradale Buchrain E Raccordo autostradale Diramazione Rotsee Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffico",
-              "date": "2026-11-16T06:19:00.000Z"
+              "label": "A2 Luzern <-> Basel tra Svincolo autostradale Sempach E Svincolo autostradale Sursee Situazione: problemi di traffico cantiere, lunghezza [km] 8.0 Limitazione del traffico: corsia d'emergenza chiusa",
+              "value": "Chiusura",
+              "detail": "fine prevista: 18 dicembre 2026",
+              "date": "2026-11-26T06:03:00.000Z"
             },
             {
               "label": "H10 Berna <-> Lucerna tra Luogo Wiggen E Luogo Kröschenbrunnen Situazione: problemi di traffico Causa: lavori di costruzione Limitazione del traffico: circolazione a corsie alternate",
               "value": "Cantiere",
               "detail": "fine prevista: 17 dicembre 2027",
               "date": "2024-09-17T18:32:00.000Z"
+            },
+            {
+              "label": "H2 Lucerna <-> Olten tra Luogo Neuenkirch E Luogo Nottwil Situazione: problemi di traffico cantiere",
+              "value": "Cantiere",
+              "detail": "fine prevista: 31 dicembre 2027",
+              "date": "2025-04-15T18:21:00.000Z"
+            },
+            {
+              "label": "H10 Berna <-> Lucerna tra Svincolo autostradale Schachen E Luogo Wolhusen Situazione: problemi di traffico cantiere",
+              "value": "Cantiere",
+              "detail": "fine prevista: 30 giugno 2027",
+              "date": "2025-04-23T22:00:00.000Z"
+            },
+            {
+              "label": "A2 Lucerna <-> Basilea tra Area di servizio Weil am Rhein E Raccordo autostradale Raccordo di Hagnau Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 11 dicembre 2026",
+              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -112,10 +115,16 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Lucerna prova corsie bus e modifiche alle fermate",
+          "url": "/articoli-lucerna/lucerna-prova-corsie-autobus/",
+          "excerpt": "Da metà dicembre il Cantone prova corsie bus, una corsia riservata agli autobus e modifiche alle fermate Weggismatt, Seefeldstrasse e St. Klemens.",
+          "date": "2026-11-28T14:42:57.208Z"
+        },
         {
           "title": "Passepartout: accesso più semplice al trasporto pubblico",
           "url": "/articoli-lucerna/passepartout-trasporto-centrale/",
@@ -135,6 +144,12 @@
           "date": "2026-10-31T11:51:39.474Z"
         },
         {
+          "title": "Esperimento viario nel centro di Lucerna dal dicembre 2026",
+          "url": "/articoli-lucerna/esperimento-viario-lucerna-centro/",
+          "excerpt": "La prima tappa dell'esperimento viario nel centro di Lucerna parte a metà dicembre 2026, con l'annuncio del 27 novembre 2026.",
+          "date": "2026-11-27T20:44:43.180Z"
+        },
+        {
           "title": "Lucerna: il 13 dicembre 2026 cambia la rete bus",
           "url": "/articoli-lucerna/cambio-orari-bus-lucerna/",
           "excerpt": "Il 13 dicembre arriva il più grande cambio d'orario da tempo: la 4 diventa 5, la 12 diventa 3 e la 19 viene integrata nelle linee 8 e 9.",
@@ -151,18 +166,6 @@
           "url": "/articoli-svizzera/abbonamenti-trasporti-pubblici-canton-lucerna/",
           "excerpt": "La VBL offre diversi tipi di abbonamenti, tra cui il abbonamento mensile e annuale, per i residenti e gli studenti.",
           "date": "2026-08-15T21:36:07.353Z"
-        },
-        {
-          "title": "Lugano-Lucerna a Cornaredo: strade chiuse e ritardi sabato",
-          "url": "/articoli-frontaliere/lugano-lucerna-partita-traffico/",
-          "excerpt": "Sabato: FC Lugano-FC Lucerna alle 18 a Cornaredo.",
-          "date": "2026-10-08T11:18:04.293Z"
-        },
-        {
-          "title": "Sistema scolastico cantonale di Lucerna: iscrizione e cicli",
-          "url": "/articoli-svizzera/sistema-scolastico-canton-lucerna-iscrizione-e-cicli/",
-          "excerpt": "Informati sui cicli di scuola, età di iscrizione e calendario scolastico per il Cantone di Lucerna.",
-          "date": "2026-08-14T02:37:30.479Z"
         }
       ],
       "latestCantonArticles": [],
@@ -176,7 +179,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "en": {
       "canton": "LU",
@@ -187,12 +190,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "4",
-          "note": "reports as of 16 November 2026"
+          "note": "reports as of 27 November 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "28",
-          "note": "reports as of 16 November 2026"
+          "value": "21",
+          "note": "reports as of 27 November 2026"
         }
       ],
       "dataBlocks": [
@@ -202,53 +205,56 @@
           "description": "Restrictions in force or starting in the coming days on the canton’s roads and public transport.",
           "items": [
             {
-              "label": "A2 Basel -> Luzern tra Raccordo autostradale Diramazione Wiggertal E Svincolo autostradale Reiden Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: corsia…",
-              "value": "Closure",
-              "detail": "until 19 November 2026",
-              "date": "2026-11-04T13:05:00.000Z"
-            },
-            {
-              "label": "A14 Luzern <-> Zug tra Raccordo autostradale Diramazione Rotsee E Svincolo autostradale Gisikon-Root Situazione: problemi di traffico cantiere, lunghezza [km] 10.0 Limitazione del traffico: corsia…",
-              "value": "Closure",
-              "detail": "until 19 November 2026",
-              "date": "2026-11-12T06:02:00.000Z"
-            },
-            {
               "label": "A2 Basel -> Luzern tra Svincolo autostradale Rothenburg E Svincolo autostradale Emmen Nord Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsia d'emergenza…",
               "value": "Closure",
-              "detail": "until 2 December 2026",
+              "detail": "until 16 December 2026",
               "date": "2026-11-12T13:26:00.000Z"
             },
             {
-              "label": "A2 Basel -> Luzern tra Svincolo autostradale Sempach E Svincolo autostradale Rothenburg Situazione: problemi di traffico cantiere, lunghezza [km] 1.3 Limitazione del traffico: corsia d'emergenza…",
+              "label": "A14 Luzern <-> Zug tra Raccordo autostradale Diramazione Rotsee E Svincolo autostradale Buchrain Situazione: problemi di traffico cantiere, lunghezza [km] 0.6 Limitazione del traffico: corsia…",
               "value": "Closure",
-              "detail": "until 26 November 2026",
-              "date": "2026-11-13T06:42:00.000Z"
+              "detail": "until 9 December 2026",
+              "date": "2026-11-18T12:55:00.000Z"
             },
             {
-              "label": "Revocato: A2 Basel -> Luzern tra Svincolo autostradale Emmen Nord E Raccordo autostradale Diramazione Rotsee Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffic",
-              "date": "2026-11-16T05:26:00.000Z"
+              "label": "A2 Luzern -> Basel tra Svincolo autostradale Rothenburg E Svincolo autostradale Sempach Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsia d'emergenza…",
+              "value": "Closure",
+              "detail": "until 10 December 2026",
+              "date": "2026-11-25T05:35:00.000Z"
             },
             {
-              "label": "H4 Luzern -> Zürich tra Svincolo autostradale Walterswil E Luogo Sihlbrugg Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffic",
-              "date": "2026-11-16T06:11:00.000Z"
-            },
-            {
-              "label": "A14 Zug -> Luzern tra Svincolo autostradale Buchrain E Raccordo autostradale Diramazione Rotsee Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffic",
-              "date": "2026-11-16T06:19:00.000Z"
+              "label": "A2 Luzern <-> Basel tra Svincolo autostradale Sempach E Svincolo autostradale Sursee Situazione: problemi di traffico cantiere, lunghezza [km] 8.0 Limitazione del traffico: corsia d'emergenza chiusa",
+              "value": "Closure",
+              "detail": "until 18 December 2026",
+              "date": "2026-11-26T06:03:00.000Z"
             },
             {
               "label": "H10 Berna <-> Lucerna tra Luogo Wiggen E Luogo Kröschenbrunnen Situazione: problemi di traffico Causa: lavori di costruzione Limitazione del traffico: circolazione a corsie alternate",
               "value": "Roadworks",
               "detail": "until 17 December 2027",
               "date": "2024-09-17T18:32:00.000Z"
+            },
+            {
+              "label": "H2 Lucerna <-> Olten tra Luogo Neuenkirch E Luogo Nottwil Situazione: problemi di traffico cantiere",
+              "value": "Roadworks",
+              "detail": "until 31 December 2027",
+              "date": "2025-04-15T18:21:00.000Z"
+            },
+            {
+              "label": "H10 Berna <-> Lucerna tra Svincolo autostradale Schachen E Luogo Wolhusen Situazione: problemi di traffico cantiere",
+              "value": "Roadworks",
+              "detail": "until 30 June 2027",
+              "date": "2025-04-23T22:00:00.000Z"
+            },
+            {
+              "label": "A2 Lucerna <-> Basilea tra Area di servizio Weil am Rhein E Raccordo autostradale Raccordo di Hagnau Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova…",
+              "value": "Roadworks",
+              "detail": "until 11 December 2026",
+              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -271,10 +277,16 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Lucerne tests bus lanes and stop changes",
+          "url": "/en/lucerne-articles/lucerne-tests-bus-lane-measures/",
+          "excerpt": "From mid-December, the Canton is testing bus lanes, a lane reserved for buses, and changes to the Weggismatt, Seefeldstrasse and St. Klemens stops.",
+          "date": "2026-11-28T14:42:57.208Z"
+        },
         {
           "title": "Passepartout: easier access to public transport",
           "url": "/en/lucerne-articles/passepartout-central-transit/",
@@ -294,6 +306,12 @@
           "date": "2026-10-31T11:51:39.474Z"
         },
         {
+          "title": "Road experiment in central Lucerne from December 2026",
+          "url": "/en/lucerne-articles/lucerne-city-traffic-experiment/",
+          "excerpt": "The first stage of the road experiment in central Lucerne begins in mid-December 2026, with the announcement on November 27, 2026.",
+          "date": "2026-11-27T20:44:43.180Z"
+        },
+        {
           "title": "Lucerne: the bus network changes on December 13, 2026",
           "url": "/en/lucerne-articles/lucerne-bus-timetable-change/",
           "excerpt": "On December 13, the biggest schedule change in a long time arrives: the 4 becomes 5, the 12 becomes 3, and the 19 is integrated into lines 8 and 9.",
@@ -309,17 +327,6 @@
           "url": "/en/swiss-articles/public-transport-passes-canton-lucerne-zones-and-fares/",
           "excerpt": "The VBL offers different types of subscriptions, including monthly and annual subscription, for residents and students.",
           "date": "2026-08-15T21:36:07.353Z"
-        },
-        {
-          "title": "Lucerne fans in Lugano: road closures, traffic delays",
-          "url": "/en/cross-border-articles/lucerne-fans-in-lugano-road-closures-traffic-delays/",
-          "date": "2026-10-08T11:18:04.293Z"
-        },
-        {
-          "title": "Lucerne cantonal school system: enrolment and cycles",
-          "url": "/en/swiss-articles/lucerne-school-system-enrollment-and-cycles/",
-          "excerpt": "Find out about the school cycles, enrolment age and school calendar for the Canton of Lucerne.",
-          "date": "2026-08-14T02:37:30.479Z"
         }
       ],
       "latestCantonArticles": [],
@@ -333,7 +340,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "de": {
       "canton": "LU",
@@ -344,12 +351,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "4",
-          "note": "Meldungen vom 16. November 2026"
+          "note": "Meldungen vom 27. November 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "28",
-          "note": "Meldungen vom 16. November 2026"
+          "value": "21",
+          "note": "Meldungen vom 27. November 2026"
         }
       ],
       "dataBlocks": [
@@ -359,53 +366,56 @@
           "description": "Laufende oder in den nächsten Tagen beginnende Einschränkungen auf den Strassen und im öffentlichen Verkehr des Kantons.",
           "items": [
             {
-              "label": "A2 Basel -> Luzern zwischen Autobahndreieck Verzweigung Wiggertal und Anschluss Reiden Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.5 Verkehrsführung: Pannenstreifen gesperrt",
-              "value": "Sperrung",
-              "detail": "bis 19. November 2026",
-              "date": "2026-11-04T13:05:00.000Z"
-            },
-            {
-              "label": "A14 Luzern <-> Zug zwischen Autobahndreieck Verzweigung Rotsee und Anschluss Gisikon-Root Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 10.0 Verkehrsführung: Pannenstreifen gesperrt",
-              "value": "Sperrung",
-              "detail": "bis 19. November 2026",
-              "date": "2026-11-12T06:02:00.000Z"
-            },
-            {
               "label": "A2 Basel -> Luzern zwischen Anschluss Rothenburg und Anschluss Emmen-Nord Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: Pannenstreifen gesperrt",
               "value": "Sperrung",
-              "detail": "bis 2. Dezember 2026",
+              "detail": "bis 16. Dezember 2026",
               "date": "2026-11-12T13:26:00.000Z"
             },
             {
-              "label": "A2 Basel -> Luzern zwischen Anschluss Sempach und Anschluss Rothenburg Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 1.3 Verkehrsführung: Pannenstreifen gesperrt",
+              "label": "A14 Luzern <-> Zug zwischen Autobahndreieck Verzweigung Rotsee und Anschluss Buchrain Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.6 Verkehrsführung: Pannenstreifen gesperrt",
               "value": "Sperrung",
-              "detail": "bis 26. November 2026",
-              "date": "2026-11-13T06:42:00.000Z"
+              "detail": "bis 9. Dezember 2026",
+              "date": "2026-11-18T12:55:00.000Z"
             },
             {
-              "label": "Aufgehoben: A2 Basel -> Luzern zwischen Anschluss Emmen-Nord und Autobahndreieck Verzweigung Rotsee Sachlage: stockender Verkehr Ursache: Verkehrsüberlastung",
-              "value": "Verkehr",
-              "date": "2026-11-16T05:26:00.000Z"
+              "label": "A2 Luzern -> Basel zwischen Anschluss Rothenburg und Anschluss Sempach Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: Pannenstreifen gesperrt",
+              "value": "Sperrung",
+              "detail": "bis 10. Dezember 2026",
+              "date": "2026-11-25T05:35:00.000Z"
             },
             {
-              "label": "H4 Luzern -> Zürich zwischen Anschluss Walterswil und Ortschaft Sihlbrugg Sachlage: stockender Verkehr Ursache: Verkehrsüberlastung",
-              "value": "Verkehr",
-              "date": "2026-11-16T06:11:00.000Z"
-            },
-            {
-              "label": "A14 Zug -> Luzern zwischen Anschluss Buchrain und Autobahndreieck Verzweigung Rotsee Sachlage: stockender Verkehr Ursache: Verkehrsüberlastung",
-              "value": "Verkehr",
-              "date": "2026-11-16T06:19:00.000Z"
+              "label": "A2 Luzern <-> Basel zwischen Anschluss Sempach und Anschluss Sursee Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 8.0 Verkehrsführung: Pannenstreifen gesperrt",
+              "value": "Sperrung",
+              "detail": "bis 18. Dezember 2026",
+              "date": "2026-11-26T06:03:00.000Z"
             },
             {
               "label": "H10 Bern <-> Luzern zwischen Ortschaft Wiggen und Ortschaft Kröschenbrunnen Sachlage: Verkehrsbehinderung Ursache: Bauarbeiten Verkehrsführung: wechselseitige Verkehrsführung",
               "value": "Baustelle",
               "detail": "bis 17. Dezember 2027",
               "date": "2024-09-17T18:32:00.000Z"
+            },
+            {
+              "label": "H2 Luzern <-> Olten zwischen Ortschaft Neuenkirch und Ortschaft Nottwil Sachlage: Verkehrsbehinderung Baustelle",
+              "value": "Baustelle",
+              "detail": "bis 31. Dezember 2027",
+              "date": "2025-04-15T18:21:00.000Z"
+            },
+            {
+              "label": "H10 Bern <-> Luzern zwischen Anschluss Schachen und Ortschaft Wolhusen Sachlage: Verkehrsbehinderung Baustelle",
+              "value": "Baustelle",
+              "detail": "bis 30. Juni 2027",
+              "date": "2025-04-23T22:00:00.000Z"
+            },
+            {
+              "label": "A2 Luzern <-> Basel zwischen Raststätte Weil am Rhein und Autobahndreieck Verzweigung Hagnau Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: veränderte Verkehrsführung…",
+              "value": "Baustelle",
+              "detail": "bis 11. Dezember 2026",
+              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -428,10 +438,16 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Luzern testet Busspuren und Änderungen an Haltestellen",
+          "url": "/de/luzern-artikel/luzern-testet-massnahmen-fuer-busse/",
+          "excerpt": "Seit Mitte Dezember testet der Kanton Busspuren, eine ausschließlich für Busse reservierte Spur und Änderungen an den Haltestellen Weggismatt, Seefeldstrasse und St. Klemens.",
+          "date": "2026-11-28T14:42:57.208Z"
+        },
         {
           "title": "Passepartout: Einfacherer Zugang zum öffentlichen Verkehr",
           "url": "/de/luzern-artikel/passepartout-zentralschweiz-oev/",
@@ -451,6 +467,12 @@
           "date": "2026-10-31T11:51:39.474Z"
         },
         {
+          "title": "Verkehrsexperiment im Zentrum von Luzern ab Dezember 2026",
+          "url": "/de/luzern-artikel/verkehrsexperiment-luzern-zentrum/",
+          "excerpt": "Die erste Etappe des Verkehrsexperiments im Zentrum von Luzern beginnt Mitte Dezember 2026, mit der Ankündigung vom 27. November 2026.",
+          "date": "2026-11-27T20:44:43.180Z"
+        },
+        {
           "title": "Luzern: Am 13. Dezember 2026 ändert sich das Busnetz",
           "url": "/de/luzern-artikel/luzern-fahrplanwechsel-bus/",
           "excerpt": "Am 13. Dezember kommt der größte Fahrplanwechsel seit Langem: Die 4 wird zur 5, die 12 zur 3, und die 19 wird in die Linien 8 und 9 integriert.",
@@ -466,17 +488,6 @@
           "url": "/de/schweiz-artikel/ov-abos-kanton-luzern-zonen-und-tarife/",
           "excerpt": "Die VBL bietet verschiedene Arten von Abonnements, einschließlich Monats- und Jahresabonnements, für Bewohner und Studenten an.",
           "date": "2026-08-15T21:36:07.353Z"
-        },
-        {
-          "title": "Luzern-Fans in Lugano: Straßensperrungen, Verkehrsbehinderungen",
-          "url": "/de/grenzgaenger-artikel/luzern-fans-in-lugano-stra-ensperrungen-verkehrsbehinderungen/",
-          "date": "2026-10-08T11:18:04.293Z"
-        },
-        {
-          "title": "Kantonales Schulsystem Luzern: Einschreibung und Zyklen",
-          "url": "/de/schweiz-artikel/kantonales-schulsystem-luzern-einschreibung-und-zyklen/",
-          "excerpt": "Informieren Sie sich über die Schulzyklen, das Einschreibealter und den Schulkalender für den Kanton Luzern.",
-          "date": "2026-08-14T02:37:30.479Z"
         }
       ],
       "latestCantonArticles": [],
@@ -490,7 +501,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "fr": {
       "canton": "LU",
@@ -501,12 +512,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "4",
-          "note": "signalements au 16 novembre 2026"
+          "note": "signalements au 27 novembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "28",
-          "note": "signalements au 16 novembre 2026"
+          "value": "21",
+          "note": "signalements au 27 novembre 2026"
         }
       ],
       "dataBlocks": [
@@ -516,53 +527,56 @@
           "description": "Restrictions en cours ou débutant dans les prochains jours sur les routes et les transports publics du canton.",
           "items": [
             {
-              "label": "A2 Bâle -> Lucerne entre Echangeur Echangeur de Wiggertal et Jonction autoroutière Reiden Situation: trafic perturbé travaux, longueur [km] 0.5 Gestion du trafic: bande d'arrêt d'urgence fermée",
-              "value": "Fermeture",
-              "detail": "jusqu’au 19 novembre 2026",
-              "date": "2026-11-04T13:05:00.000Z"
-            },
-            {
-              "label": "A14 Lucerne <-> Zoug entre Echangeur Echangeur du Rotsee et Jonction autoroutière Gisikon-Root Situation: trafic perturbé travaux, longueur [km] 10.0 Gestion du trafic: bande d'arrêt d'urgence fermée",
-              "value": "Fermeture",
-              "detail": "jusqu’au 19 novembre 2026",
-              "date": "2026-11-12T06:02:00.000Z"
-            },
-            {
               "label": "A2 Bâle -> Lucerne entre Jonction autoroutière Rothenburg et Jonction autoroutière Emmen-Nord Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: bande d'arrêt d'urgence fermée",
               "value": "Fermeture",
-              "detail": "jusqu’au 2 décembre 2026",
+              "detail": "jusqu’au 16 décembre 2026",
               "date": "2026-11-12T13:26:00.000Z"
             },
             {
-              "label": "A2 Bâle -> Lucerne entre Jonction autoroutière Sempach et Jonction autoroutière Rothenburg Situation: trafic perturbé travaux, longueur [km] 1.3 Gestion du trafic: bande d'arrêt d'urgence fermée",
+              "label": "A14 Lucerne <-> Zoug entre Echangeur Echangeur du Rotsee et Jonction autoroutière Buchrain Situation: trafic perturbé travaux, longueur [km] 0.6 Gestion du trafic: bande d'arrêt d'urgence fermée",
               "value": "Fermeture",
-              "detail": "jusqu’au 26 novembre 2026",
-              "date": "2026-11-13T06:42:00.000Z"
+              "detail": "jusqu’au 9 décembre 2026",
+              "date": "2026-11-18T12:55:00.000Z"
             },
             {
-              "label": "Révoqué: A2 Bâle -> Lucerne entre Jonction autoroutière Emmen-Nord et Echangeur Echangeur du Rotsee Situation: trafic en accordéon Raison: surcharge de trafic",
-              "value": "Trafic",
-              "date": "2026-11-16T05:26:00.000Z"
+              "label": "A2 Lucerne -> Bâle entre Jonction autoroutière Rothenburg et Jonction autoroutière Sempach Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: bande d'arrêt d'urgence fermée",
+              "value": "Fermeture",
+              "detail": "jusqu’au 10 décembre 2026",
+              "date": "2026-11-25T05:35:00.000Z"
             },
             {
-              "label": "H4 Lucerne -> Zurich entre Jonction autoroutière Walterswil et Localité Sihlbrugg Situation: trafic en accordéon Raison: surcharge de trafic",
-              "value": "Trafic",
-              "date": "2026-11-16T06:11:00.000Z"
-            },
-            {
-              "label": "A14 Zoug -> Lucerne entre Jonction autoroutière Buchrain et Echangeur Echangeur du Rotsee Situation: trafic en accordéon Raison: surcharge de trafic",
-              "value": "Trafic",
-              "date": "2026-11-16T06:19:00.000Z"
+              "label": "A2 Lucerne <-> Bâle entre Jonction autoroutière Sempach et Jonction autoroutière Sursee Situation: trafic perturbé travaux, longueur [km] 8.0 Gestion du trafic: bande d'arrêt d'urgence fermée",
+              "value": "Fermeture",
+              "detail": "jusqu’au 18 décembre 2026",
+              "date": "2026-11-26T06:03:00.000Z"
             },
             {
               "label": "H10 Berne <-> Lucerne entre Localité Wiggen et Localité Kröschenbrunnen Situation: trafic perturbé Raison: travaux de construction Gestion du trafic: circulation alternée à une voie",
               "value": "Chantier",
               "detail": "jusqu’au 17 décembre 2027",
               "date": "2024-09-17T18:32:00.000Z"
+            },
+            {
+              "label": "H2 Lucerne <-> Olten entre Localité Neuenkirch et Localité Nottwil Situation: trafic perturbé travaux",
+              "value": "Chantier",
+              "detail": "jusqu’au 31 décembre 2027",
+              "date": "2025-04-15T18:21:00.000Z"
+            },
+            {
+              "label": "H10 Berne <-> Lucerne entre Jonction autoroutière Schachen et Localité Wolhusen Situation: trafic perturbé travaux",
+              "value": "Chantier",
+              "detail": "jusqu’au 30 juin 2027",
+              "date": "2025-04-23T22:00:00.000Z"
+            },
+            {
+              "label": "A2 Lucerne <-> Bâle entre Aire de service Weil am Rhein et Echangeur Echangeur de Hagnau Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: nouveau plan de circulation…",
+              "value": "Chantier",
+              "detail": "jusqu’au 11 décembre 2026",
+              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -585,10 +599,16 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Lucerne teste des voies de bus et des modifications aux arrêts",
+          "url": "/fr/articles-lucerne/lucerne-teste-mesures-bus/",
+          "excerpt": "À partir de la mi-décembre, le canton teste des voies de bus, une voie réservée aux autobus et des modifications aux arrêts Weggismatt, Seefeldstrasse et St. Klemens.",
+          "date": "2026-11-28T14:42:57.208Z"
+        },
         {
           "title": "Passepartout : accès plus simple aux transports publics",
           "url": "/fr/articles-lucerne/passepartout-transports-centre/",
@@ -608,6 +628,12 @@
           "date": "2026-10-31T11:51:39.474Z"
         },
         {
+          "title": "Expérience de circulation dans le centre de Lucerne à partir de décembre 2026",
+          "url": "/fr/articles-lucerne/experimentation-routiere-lucerne-centre/",
+          "excerpt": "La première étape de l’expérience de circulation dans le centre de Lucerne commence à la mi-décembre 2026, avec l’annonce du 27 novembre 2026.",
+          "date": "2026-11-27T20:44:43.180Z"
+        },
+        {
           "title": "Lucerne : le 13 décembre 2026, le réseau de bus change",
           "url": "/fr/articles-lucerne/lucerne-changement-horaires-bus/",
           "excerpt": "Le 13 décembre, le plus grand changement d'horaire depuis longtemps arrive : la 4 devient la 5, la 12 devient la 3 et la 19 est intégrée aux lignes 8 et 9.",
@@ -624,18 +650,6 @@
           "url": "/fr/articles-suisse/abonnements-transports-publics-canton-lucerne-zones-et-tarifs/",
           "excerpt": "La VBL propose différents types d'abonnements, dont l'abonnement mensuel et annuel, pour les résidents et les étudiants.",
           "date": "2026-08-15T21:36:07.353Z"
-        },
-        {
-          "title": "Supporters de Lucerne à Lugano : fermetures de routes, retards de circulation",
-          "url": "/fr/articles-frontalier/supporters-de-lucerne-a-lugano-fermetures-de-routes-retards-de-circulation/",
-          "excerpt": "Samedi : FC Lugano-FC Lucerne à 18 h à Cornaredo.",
-          "date": "2026-10-08T11:18:04.293Z"
-        },
-        {
-          "title": "Système scolaire cantonal de Lucerne : inscription et cycles",
-          "url": "/fr/articles-suisse/systeme-scolaire-canton-lucerne-inscription-et-cycles/",
-          "excerpt": "Renseignez-vous sur les cycles scolaires, l'âge d'inscription et le calendrier scolaire pour le canton de Lucerne.",
-          "date": "2026-08-14T02:37:30.479Z"
         }
       ],
       "latestCantonArticles": [],
@@ -649,7 +663,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     }
   }
 }

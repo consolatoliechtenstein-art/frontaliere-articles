@@ -4,9 +4,21 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-gl::https://www.suedostschweiz.ch/glarus/fuer-glarner-hauseigentuemer-klimaschutz-soll-sich-bei-den-steuern-auszahlen-2238671#ft-item=ab24144b86ca": {
+    "canton-gl::https://www.glarus24.ch/artikel/steuerreform-landrat-laesst-sich-nicht-ausbremsen-2445801": {
       "section": "canton-gl",
-      "ts": 1795087179322
+      "ts": 1795396312062
+    },
+    "canton-gl::https://www.glarus24.ch/artikel/gruene-sued-angemessene-lohnsumme-gefordert-2445794": {
+      "section": "canton-gl",
+      "ts": 1795439698539
+    },
+    "canton-gl::https://www.glarus24.ch/artikel/steigende-kosten-in-der-ambulanten-und-stationaeren-versorgung-wirken-sich-auf-ergaenzungsleistungen-aus-2445776": {
+      "section": "canton-gl",
+      "ts": 1795439726123
+    },
+    "canton-gl::https://www.glarus24.ch/artikel/einstimmig-aber-nicht-vorbehaltslos-2445811": {
+      "section": "canton-gl",
+      "ts": 1795504375384
     }
   }
 }

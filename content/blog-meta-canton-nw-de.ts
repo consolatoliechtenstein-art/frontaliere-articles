@@ -33,6 +33,9 @@ const blogMetaCantonNwDe: Record<string, string> = {
     'blog.article.stansstad-finanze-servizi-sociali.title': 'Stansstad sucht Mitarbeiter/in für Finanzen und Sozialdienste',
     'blog.article.stansstad-finanze-servizi-sociali.excerpt': 'Die Gemeinde Stansstad sucht eine Person mit einem Pensum von 80-100% für Buchhaltung, Sozialhilfe, Alimentenvorschüsse und Kinderbetreuung.',
     'blog.article.stansstad-finanze-servizi-sociali.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.vcs-riconoscimento-nidvaldo.title': 'VCS zeichnet den Kanton Nidwalden für Radstreifen in Ennetbürgen aus',
+    'blog.article.vcs-riconoscimento-nidvaldo.excerpt': 'Die Auszeichnung «VCS-Auszeichnung für Mensch und Umwelt 2026» betrifft die 1,75 Meter breiten Radstreifen an der Kantonsstraße in Ennetbürgen, die nun dauerhaft bestehen.',
+    'blog.article.vcs-riconoscimento-nidvaldo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonNwDe;

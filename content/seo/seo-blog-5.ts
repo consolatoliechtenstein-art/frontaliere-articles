@@ -46164,7 +46164,7 @@ const BLOG_SEO_METADATA_5: Record<string, SEOMetadata> = {
         "caption": "Eventi del weekend in Ticino"
       },
       "datePublished": "2026-06-29T23:19:06+02:00",
-      "dateModified": "2026-11-19T00:00:00+02:00",
+      "dateModified": "2026-11-26T00:00:00+02:00",
       "inLanguage": "it",
       "author": {
         "@type": "Person",
@@ -46819,13 +46819,13 @@ const BLOG_SEO_METADATA_5: Record<string, SEOMetadata> = {
         "license": "https://openai.com/policies/terms-of-use/",
         "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
         "creditText": "frontaliereticino.ch",
-        "url": `${BASE_URL}/images/places/lugano-view.webp`,
+        "url": `${BASE_URL}/images/blog/article-dosso-gaggiolo-disagi-frontalieri.webp`,
         "width": 1200,
         "height": 675,
         "caption": "Traffico in coda a una dogana del Canton Ticino"
       },
       "datePublished": "2026-07-03T13:13:04+02:00",
-      "dateModified": "2026-11-16T00:00:00+02:00",
+      "dateModified": "2026-11-26T00:00:00+02:00",
       "inLanguage": "it",
       "author": {
         "@type": "Person",
@@ -115040,6 +115040,396 @@ const BLOG_SEO_METADATA_5: Record<string, SEOMetadata> = {
       },
       "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
       "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/mendrisio-feste-pista-ghiaccio/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-festival-ai-lugano-aree': {
+    title: 'Festival AI a Lugano: 13 aree e oltre 60 relatori',
+    description: 'Festival AI a Lugano: al Palazzo dei Congressi, oltre 60 relatori internazionali, 13 aree e un\'area espositiva gratuita aperta a tutti.',
+    keywords: 'frontalieri, ticino, svizzera, italia, festival, lugano, aree, oltre',
+    ogTitle: 'Festival AI a Lugano: 13 aree e oltre 60 relatori',
+    ogDescription: 'Al Palazzo dei Congressi di Lugano, il Festival AI è descritto come un grande successo di pubblico. La notizia indica oltre 60 relatori internazionali, 13 aree tematiche e un\'area espositiva gratuita aperta a tutti.',
+    canonicalPath: '/articoli-frontaliere/festival-ai-lugano-aree/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Festival AI a Lugano: 13 aree e oltre 60 relatori",
+      "description": "Festival AI a Lugano: al Palazzo dei Congressi, oltre 60 relatori internazionali, 13 aree e un'area espositiva gratuita aperta a tutti.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-festival-ai-lugano-aree.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-21T08:36:29+00:00",
+      "dateModified": "2026-11-21T08:36:29+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/festival-ai-lugano-aree/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-controlli-mendrisiotto-settembre-novembre': {
+    title: 'Controlli congiunti nel Mendrisiotto tra settembre e novembre',
+    description: 'Tra settembre e novembre, Polizia cantonale e Udsc hanno effettuato 43 posti di controllo nel Mendrisiotto, riscontrando 26 violazioni e 17 infrazioni doganali.',
+    keywords: 'Mendrisiotto, controlli confine, Polizia cantonale, Udsc, infrazioni doganali, cocaina sequestrata, transito',
+    ogTitle: 'Controlli congiunti Mendrisiotto settembre novembre',
+    ogDescription: 'Polizia cantonale e Udsc hanno intensificato i controlli nelle zone di confine del Mendrisiotto tra settembre e novembre. Sono stati verificati 461 veicoli e 699 persone.',
+    canonicalPath: '/articoli-frontaliere/controlli-mendrisiotto-settembre-novembre/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Controlli congiunti nel Mendrisiotto tra settembre e novembre",
+      "description": "Tra settembre e novembre, Polizia cantonale e Udsc hanno effettuato 43 posti di controllo nel Mendrisiotto, riscontrando 26 violazioni e 17 infrazioni doganali.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-controlli-mendrisiotto-settembre-novembre.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-21T16:11:41+00:00",
+      "dateModified": "2026-11-21T16:11:41+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/controlli-mendrisiotto-settembre-novembre/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-euro-sotto-091-sollievo': {
+    title: 'Euro sotto 0,91: sollievo ai frontalieri | Frontaliere Ticino',
+    description: 'Il franco svizzero tocca 0,9076 contro l\'euro: il cambio scende sotto 0,91 e rafforza il potere d\'acquisto degli stipendi in franchi.',
+    keywords: 'cambio euro-franco, franco svizzero, euro sotto 0,91, stipendi frontalieri, potere d\'acquisto, mercato valutario, UBP, fascia di confine',
+    ogTitle: 'Euro sotto 0,91: effetti sugli stipendi frontalieri',
+    ogDescription: 'Alle 13:45 l\'euro ha toccato 0,9076, minimo dallo scorso maggio e distante dai quasi 0,95 di inizio ottobre. Il franco forte sostiene il potere d\'acquisto di chi incassa franchi e spende euro, senza ritocchi contrattuali.',
+    canonicalPath: '/articoli-frontaliere/euro-sotto-091-sollievo/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Euro sotto 0,91: sollievo ai frontalieri",
+      "description": "Il franco svizzero tocca 0,9076 contro l'euro: il cambio scende sotto 0,91 e rafforza il potere d'acquisto degli stipendi in franchi.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-euro-sotto-091-sollievo.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-25T16:05:56+00:00",
+      "dateModified": "2026-11-25T16:05:56+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/euro-sotto-091-sollievo/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-sem-chiasso-personale-due-mesi': {
+    title: 'Sem riapre Chiasso: Ors cerca personale per due mesi in più',
+    description: 'La Sem riapre Chiasso: Ors cerca personale per due mesi in più. Una quarantina di dipendenti non è stata riconfermata a Chiasso.',
+    keywords: 'SEM Chiasso, Ors, via Motta, personale, Vpod, lavoro in Ticino, riapertura Chiasso, assistenza',
+    ogTitle: 'Sem riapre Chiasso: Ors cerca personale per due mesi in più',
+    ogDescription: 'La Sem riapre Chiasso, ma la gestione di via Motta resta al centro del confronto: Ors chiede supporto per due mesi in più anche a dipendenti non riassunti. Vpod definisce l’offerta «strumentale»; una quarantina non è stata riconfermata.',
+    canonicalPath: '/articoli-frontaliere/sem-chiasso-personale-due-mesi/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Sem riapre Chiasso: Ors cerca personale per due mesi in più",
+      "description": "La Sem riapre Chiasso: Ors cerca personale per due mesi in più. Una quarantina di dipendenti non è stata riconfermata a Chiasso.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-chiasso-via-motta-lavoro.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T08:46:29+00:00",
+      "dateModified": "2026-11-26T08:46:29+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/sem-chiasso-personale-due-mesi/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-protocollo-lavoro-remoto-2024': {
+    title: 'Frontalieri, telelavoro fino al 25% dal 1 gennaio 2024',
+    description: 'Il Protocollo Italia-Svizzera consente telelavoro fino al 25%. La regola vale dal 1 gennaio 2024 con intesa transitoria.',
+    keywords: 'frontalieri, ticino, svizzera, italia, telelavoro, fino, gennaio, protocollo',
+    ogTitle: 'Telelavoro frontalieri: 25% dal 1 gennaio 2024',
+    ogDescription: 'Il Protocollo Italia-Svizzera consente telelavoro fino al 25%.',
+    canonicalPath: '/articoli-frontaliere/protocollo-lavoro-remoto-2024/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Frontalieri, telelavoro fino al 25% dal 1 gennaio 2024",
+      "description": "Il Protocollo Italia-Svizzera consente telelavoro fino al 25%. La regola vale dal 1 gennaio 2024 con intesa transitoria.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-frontalieri-telelavoro-protocollo-2026.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T13:37:39+00:00",
+      "dateModified": "2026-11-26T13:37:39+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/protocollo-lavoro-remoto-2024/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-frontalieri-smart-working-limite-fiscale': {
+    title: 'Frontalieri smart working: limite fiscale dall\'Italia',
+    description: 'La soglia fiscale del telelavoro dall\'Italia è 25%. Il protocollo è entrato in vigore il 9 febbraio 2026.',
+    keywords: 'frontalieri, ticino, svizzera, italia, smart, working, limite, fiscale',
+    ogTitle: 'Frontalieri smart working: limite fiscale dall\'Italia',
+    ogDescription: 'La soglia fiscale del telelavoro dall\'Italia è 25%. Il protocollo è entrato in vigore il 9 febbraio 2026.',
+    canonicalPath: '/articoli-frontaliere/frontalieri-smart-working-limite-fiscale/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Frontalieri smart working: limite fiscale dall'Italia",
+      "description": "La soglia fiscale del telelavoro dall'Italia è 25%. Il protocollo è entrato in vigore il 9 febbraio 2026.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-frontaliere-tasse-italia-svizzera-2026-simulazione-pratica.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T04:38:16+00:00",
+      "dateModified": "2026-11-27T04:38:16+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/marco-ferrari/#person",
+        "name": "Marco Ferrari",
+        "url": "https://frontaliereticino.ch/autori/marco-ferrari/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/frontalieri-smart-working-limite-fiscale/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-protocollo-fiscale-lavoro-remoto': {
+    title: 'Italia e Svizzera firmano il protocollo sul telelavoro',
+    description: 'Il Protocollo è stato firmato il 6 giugno 2024. Telelavoro da casa fino al 25% dal 1° gennaio 2024.',
+    keywords: 'frontalieri, ticino, svizzera, italia, firmano, protocollo, telelavoro, stato',
+    ogTitle: 'Italia e Svizzera firmano il protocollo sul telelavoro',
+    ogDescription: 'Il Protocollo è stato firmato il 6 giugno 2024. Telelavoro da casa fino al 25% dal 1° gennaio 2024.',
+    canonicalPath: '/articoli-frontaliere/protocollo-fiscale-lavoro-remoto/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Italia e Svizzera firmano il protocollo sul telelavoro",
+      "description": "Il Protocollo è stato firmato il 6 giugno 2024. Telelavoro da casa fino al 25% dal 1° gennaio 2024.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-protocollo-fiscale-lavoro-remoto.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T07:45:34+00:00",
+      "dateModified": "2026-11-27T07:45:34+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/marco-ferrari/#person",
+        "name": "Marco Ferrari",
+        "url": "https://frontaliereticino.ch/autori/marco-ferrari/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/protocollo-fiscale-lavoro-remoto/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-bollettino-frontaliere-2026-11-27': {
+    title: 'Frontalieri: cambio +58.80 € su 4.000 CHF — 27 novembre 2026',
+    description: 'Bollettino frontalieri 27 novembre 2026: attese ai valichi, prezzi benzina, cambio CHF/EUR e offerte attive di lavoro in Svizzera.',
+    keywords: 'bollettino frontaliere, dogana, attesa dogana, code valichi ticino, prezzi benzina confine, cambio franco euro, lavoro svizzera, frontalieri ticino',
+    ogTitle: 'Frontalieri: cambio +58.80 € su 4.000 CHF — 27 novembre 2026',
+    ogDescription: 'I numeri del 27 novembre 2026 per i frontalieri: quanto si aspetta a ogni valico, in quali comuni conviene fare il pieno, quanto vale il franco al cambio rilevato e quanti annunci di lavoro attivi sono presenti sul nostro job board in Svizzera.',
+    canonicalPath: '/articoli-frontaliere/bollettino-frontaliere-2026-11-27/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Frontalieri: cambio +58.80 € su 4.000 CHF — 27 novembre 2026",
+      "description": "Bollettino frontalieri 27 novembre 2026: attese ai valichi, prezzi benzina, cambio CHF/EUR e offerte attive di lavoro in Svizzera.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-bollettino-frontaliere-2026-11-27.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T14:51:15+00:00",
+      "dateModified": "2026-11-27T14:51:15+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/marco-ferrari/#person",
+        "name": "Marco Ferrari",
+        "url": "https://frontaliereticino.ch/autori/marco-ferrari/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/bollettino-frontaliere-2026-11-27/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-bollettino-frontaliere-2026-11-28': {
+    title: 'Frontalieri: cambio +45.20 € su 4.000 CHF — 28 novembre 2026',
+    description: 'Bollettino frontalieri 28 novembre 2026: attese ai valichi, prezzi benzina, cambio CHF/EUR e offerte attive di lavoro in Svizzera.',
+    keywords: 'bollettino frontaliere, dogana, attesa dogana, code valichi ticino, prezzi benzina confine, cambio franco euro, lavoro svizzera, frontalieri ticino',
+    ogTitle: 'Frontalieri: cambio +45.20 € su 4.000 CHF — 28 novembre 2026',
+    ogDescription: 'I numeri del 28 novembre 2026 per i frontalieri: quanto si aspetta a ogni valico, in quali comuni conviene fare il pieno, quanto vale il franco al cambio rilevato e quanti annunci di lavoro attivi sono presenti sul nostro job board in Svizzera.',
+    canonicalPath: '/articoli-frontaliere/bollettino-frontaliere-2026-11-28/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Frontalieri: cambio +45.20 € su 4.000 CHF — 28 novembre 2026",
+      "description": "Bollettino frontalieri 28 novembre 2026: attese ai valichi, prezzi benzina, cambio CHF/EUR e offerte attive di lavoro in Svizzera.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-bollettino-frontaliere-2026-11-28.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T14:01:14+00:00",
+      "dateModified": "2026-11-28T14:01:14+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/laura-bianchi/#person",
+        "name": "Laura Bianchi",
+        "url": "https://frontaliereticino.ch/autori/laura-bianchi/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/bollettino-frontaliere-2026-11-28/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-salario-non-basta-attirare-frontalieri': {
+    title: 'Non basta più un buon salario per attirare nuovi frontalieri in Ticino',
+    description: 'Nell\'aprile 2024, il salario da solo non bastava ad attirare personale. Adecco indicava formazione, benefit e crescita professionale.',
+    keywords: 'frontalieri, ticino, svizzera, italia, basta, buon, salario, attirare',
+    ogTitle: 'Non basta più un buon salario per attirare nuovi frontalieri in Ticino',
+    ogDescription: 'Nell\'aprile 2024, il salario da solo non bastava ad attirare personale.',
+    canonicalPath: '/articoli-frontaliere/salario-non-basta-attirare-frontalieri/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Non basta più un buon salario per attirare nuovi frontalieri in Ticino",
+      "description": "Nell'aprile 2024, il salario da solo non bastava ad attirare personale. Adecco indicava formazione, benefit e crescita professionale.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-salario-non-basta-attirare-frontalieri.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T20:28:57+00:00",
+      "dateModified": "2026-11-28T20:28:57+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-frontaliere/salario-non-basta-attirare-frontalieri/`,
       "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
     }
   },

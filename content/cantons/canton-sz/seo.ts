@@ -587,6 +587,123 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-gov-svitto-respinge-autorizzazione': {
+    title: 'Governo Svitto respinge procedura di autorizzazione per funzionari',
+    description: 'Le denunce contro funzionari in Svitto sono aumentate dal 2021, raggiungendo un massimo nel 2025; il Governo respinge la mozione M 7/26.',
+    keywords: 'frontalieri, ticino, svizzera, italia, governo, svitto, respinge, procedura',
+    ogTitle: 'Governo Svitto respinge procedura di autorizzazione',
+    ogDescription: 'Le denunce contro funzionari in Svitto sono aumentate dal 2021, raggiungendo un massimo nel 2025; il Governo respinge la mozione M 7/26.',
+    canonicalPath: '/articoli-svitto/gov-svitto-respinge-autorizzazione/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Governo Svitto respinge procedura di autorizzazione per funzionari",
+      "description": "Le denunce contro funzionari in Svitto sono aumentate dal 2021, raggiungendo un massimo nel 2025; il Governo respinge la mozione M 7/26.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-gov-svitto-respinge-autorizzazione.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-21T16:32:04+00:00",
+      "dateModified": "2026-11-21T16:32:04+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svitto/gov-svitto-respinge-autorizzazione/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-svitto-microsoft-365-amministrazione': {
+    title: 'Svitto conferma Microsoft 365 per l\'amministrazione',
+    description: 'Il Consiglio di Stato di Svitto mantiene Microsoft 365 per l\'amministrazione e seguirà lo sviluppo di soluzioni open source.',
+    keywords: 'frontalieri, ticino, svizzera, italia, svitto, conferma, microsoft, amministrazione',
+    ogTitle: 'Svitto conferma Microsoft 365 nell\'amministrazione',
+    ogDescription: 'Rispondendo all\'interpellanza di Lorenz Ilg (GLP), il Consiglio di Stato di Svitto afferma che oggi non ci sono ragioni oggettive per rivedere Microsoft 365.',
+    canonicalPath: '/articoli-svitto/svitto-microsoft-365-amministrazione/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Svitto conferma Microsoft 365 per l'amministrazione",
+      "description": "Il Consiglio di Stato di Svitto mantiene Microsoft 365 per l'amministrazione e seguirà lo sviluppo di soluzioni open source.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-svitto-microsoft-365-amministrazione.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T16:18:37+00:00",
+      "dateModified": "2026-11-27T16:18:37+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svitto/svitto-microsoft-365-amministrazione/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-einsiedeln-investimenti-netti-piano': {
+    title: 'Einsiedeln riduce di CHF 43,4 mln gli investimenti',
+    description: 'Il Bezirksrat di Einsiedeln approva il piano 2028–2030: investimenti netti a CHF 70,8 milioni e limite annuo di CHF 20 milioni dal 2031.',
+    keywords: 'frontalieri, ticino, svizzera, italia, einsiedeln, riduce, investimenti, piano',
+    ogTitle: 'Einsiedeln: investimenti netti giù di CHF 43,4 milioni',
+    ogDescription: 'Il Bezirksrat ha approvato il piano 2028–2030 il 18 novembre 2026: investimenti netti ridotti di circa CHF 43,4 milioni, a CHF 70,8 milioni. Per il 2031–2035 è fissato un limite annuo generalmente di CHF 20 milioni.',
+    canonicalPath: '/articoli-svitto/einsiedeln-investimenti-netti-piano/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Einsiedeln riduce di CHF 43,4 mln gli investimenti",
+      "description": "Il Bezirksrat di Einsiedeln approva il piano 2028–2030: investimenti netti a CHF 70,8 milioni e limite annuo di CHF 20 milioni dal 2031.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-einsiedeln-investimenti-netti-piano.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T10:23:27+00:00",
+      "dateModified": "2026-11-28T10:23:27+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svitto/einsiedeln-investimenti-netti-piano/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

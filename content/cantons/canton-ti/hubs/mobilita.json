@@ -4,22 +4,22 @@
   "section": "canton-ti",
   "canton": "TI",
   "topic": "mobilita",
-  "updatedAt": "2026-11-16T18:42:30.844Z",
-  "contentHash": "b439ce9a1e6ed97f516579c1ffbb0d512114399a3b57286b49c3e14036bb98a4",
+  "updatedAt": "2026-11-28T06:56:04.789Z",
+  "contentHash": "647bf523c5885b5f79571761682cf2ba5f9f8002a0d68efa06186be3eec9fb61",
   "blocks": [
     {
       "id": "attese-valichi",
-      "updatedAt": "2026-11-15T23:59:59.000Z",
+      "updatedAt": "2026-11-26T23:59:59.000Z",
       "keyFacts": 1
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-16T07:21:34.368Z",
+      "updatedAt": "2026-11-27T09:11:52.310Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-15T22:07:40.362Z",
+      "updatedAt": "2026-11-27T15:38:08.536Z",
       "keyFacts": 0
     }
   ],
@@ -33,83 +33,89 @@
         {
           "label": "Valico più scorrevole della settimana",
           "value": "0 min",
-          "note": "Dumenza-Cassinone, settimana conclusa: 15 novembre 2026"
+          "note": "Biegno-Indemini, settimana conclusa: 26 novembre 2026"
         },
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "5",
-          "note": "segnalazioni aggiornate: 16 novembre 2026"
+          "value": "7",
+          "note": "segnalazioni aggiornate: 27 novembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "17",
-          "note": "segnalazioni aggiornate: 16 novembre 2026"
+          "value": "19",
+          "note": "segnalazioni aggiornate: 27 novembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attese ai valichi",
-          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 9 novembre 2026 – 15 novembre 2026, dal più scorrevole al più lento.",
+          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 20 novembre 2026 – 26 novembre 2026, dal più scorrevole al più lento.",
           "items": [
             {
-              "label": "Dumenza-Cassinone",
+              "label": "Biegno-Indemini",
               "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/dumenza-cassinone/oggi/"
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/biegno-indemini/oggi/"
             },
             {
-              "label": "Piaggio Valmara (Cannobio-Brissago)",
+              "label": "Bizzarone-Novazzano",
               "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/piaggio-valmara/oggi/"
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/bizzarone-novazzano/oggi/"
             },
             {
-              "label": "Zenna-Dirinella",
+              "label": "Camedo (Re-Centovalli)",
               "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/zenna-dirinella/oggi/"
-            },
-            {
-              "label": "Drezzo-Pedrinate",
-              "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/drezzo-pedrinate/oggi/"
-            },
-            {
-              "label": "Lanzo d'Intelvi-Arogno",
-              "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/lanzo-d-intelvi-arogno/oggi/"
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/camedo/oggi/"
             },
             {
               "label": "Campione d'Italia-Bissone",
               "value": "0 min",
-              "detail": "49 rilevazioni",
+              "detail": "47 rilevazioni",
               "url": "/traffico-dogane/campione-d-italia-bissone/oggi/"
             },
             {
-              "label": "Oria-Gandria",
-              "value": "0,1 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/oria-gandria/oggi/"
+              "label": "Clivio-Ligornetto",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/clivio-ligornetto/oggi/"
             },
             {
-              "label": "Ronago-Novazzano",
-              "value": "0,1 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/ronago-novazzano/oggi/"
+              "label": "Cremenaga-Ponte Cremenaga",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/cremenaga-ponte-cremenaga/oggi/"
+            },
+            {
+              "label": "Crociale dei Mulini",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/crociale-dei-mulini/oggi/"
+            },
+            {
+              "label": "Drezzo-Pedrinate",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/drezzo-pedrinate/oggi/"
             }
           ],
           "sourceName": "Monitoraggio dei valichi di Frontaliere Ticino",
           "sourceUrl": "/traffico-dogane/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
           "title": "Chiusure, cantieri e disagi",
           "description": "Limitazioni in corso o in partenza nei prossimi giorni sulle strade e sul trasporto pubblico del cantone.",
           "items": [
+            {
+              "label": "A2 Chiasso -> S. Gottardo tra Svincolo autostradale Lugano Nord E Svincolo autostradale Rivera Situazione: problemi di traffico cantiere, lunghezza [km] 1.45 Limitazione del traffico: corsia…",
+              "value": "Chiusura",
+              "detail": "fine prevista: 12 febbraio 2027",
+              "date": "2026-01-28T06:30:00.000Z"
+            },
             {
               "label": "Tremola, Airolo in tutte le direzioni Situazione: chiusa Causa: chiusura invernale",
               "value": "Chiusura",
@@ -127,41 +133,53 @@
               "date": "2026-11-05T06:55:00.000Z"
             },
             {
-              "label": "Agno <-> Breno Luogo Neggio Situazione: chiusa Causa: lavori stradali sulla banchina",
-              "value": "Chiusura",
-              "detail": "fine prevista: 28 novembre 2026",
-              "date": "2026-11-09T09:54:00.000Z"
-            },
-            {
               "label": "A2 Chiasso -> S. Gottardo tra Svincolo autostradale Lugano Nord E Svincolo autostradale Rivera Situazione: problemi di traffico cantiere, lunghezza [km] 1.45 Limitazione del traffico: corsia…",
               "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-12T15:22:00.000Z"
+              "detail": "fine prevista: 11 dicembre 2026",
+              "date": "2026-11-16T12:09:00.000Z"
             },
             {
-              "label": "A2 Chiasso -> S. Gottardo tra Raccordo autostradale Diramazione Mendrisio E Svincolo autostradale Lugano Nord Situazione: colonna Causa: traffico congestionato Aggiunta 1: ritardi No. [min] 15",
-              "value": "Traffico",
-              "date": "2026-11-16T04:59:00.000Z"
+              "label": "A2 Chiasso -> S. Gottardo Svincolo autostradale Lugano Nord Situazione: raccordo autostradale chiuso in entrata cantiere",
+              "value": "Chiusura",
+              "detail": "fine prevista: 14 dicembre 2026",
+              "date": "2026-11-16T12:58:00.000Z"
             },
             {
-              "label": "406 Riazzino -> Cadenazzo tra Luogo Quartino E Luogo Cadenazzo Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffico",
-              "date": "2026-11-16T06:15:00.000Z"
+              "label": "Via Orgnana 27, Magadino <-> Via Orgnana 45, Magadino Situazione: chiusa cantiere Causa: lavori di costruzione",
+              "value": "Chiusura",
+              "detail": "fine prevista: 1 dicembre 2026",
+              "date": "2026-11-25T09:25:00.000Z"
             },
             {
-              "label": "406 Cadenazzo -> Riazzino tra Luogo Cadenazzo E Luogo Quartino Situazione: traffico fortemente rallentato Causa: traffico congestionato",
+              "label": "A2 Chiasso <-> S. Gottardo tra Raccordo autostradale Diramazione Bellinzona Nord E Svincolo autostradale Lugano Sud Situazione: problemi di traffico Causa: convoglio militare",
               "value": "Traffico",
-              "date": "2026-11-16T06:15:00.000Z"
+              "detail": "fine prevista: 29 novembre 2026",
+              "date": "2026-11-25T12:41:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Importanti modifiche al traffico ferroviario tra Biasca, Bellinzona, Locarno, Lugano e Chiasso dal 28 al 30 novembre 2026.",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/261116_ME-NSIF---Raddoppio-Contone-Ponte-Ticino.html"
+            },
+            {
+              "label": "Sciopero in Italia 20-21 novembre 2026",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/sciopero-standard.html"
+            },
+            {
+              "label": "Collegamenti TILO RE80 e S10 sostituiti da bus tra Mendrisio e Chiasso nelle notti 24/25, 25/26, 26/27 novembre 2026.",
+              "date": "2026-11-16",
+              "url": "https://www.tilo.ch/avvisi/261116_ACE-Chiasso-finiture-LC-Nord.html"
+            },
             {
               "label": "Importanti modifiche alla circolazione tra Cadenazzo e Locarno dal 20 al 23 novembre 2026.",
               "date": "2026-11-09",
@@ -176,27 +194,18 @@
               "label": "Importanti modifiche alla circolazione tra Castione-Arbedo, Bellinzona, Locarno e Chiasso dal 6 al 9 novembre 2026.",
               "date": "2026-10-27",
               "url": "https://www.tilo.ch/avvisi/261026_NSIF-intervalli-cardini-e-ME-70h.html"
-            },
-            {
-              "label": "Modifiche ai collegamenti TILO S20 tra Castione-Arbedo e Bellinzona nelle notti 2/3, 3/4, 4/5, 5/6, 23/24, 24/25, 25/26 e 26/27 novembre 2026.",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_NSIF-Castione-intervalli-notturni.html"
-            },
-            {
-              "label": "Alcuni collegamenti TILO S50 sostituiti da bus tra Busto Arsizio e Malpensa Aeroporto dal 2 novembre al 4 dicembre e dal 9 all’11 dicembre 2026",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_lavori-Busto-Arsizio.html"
-            },
-            {
-              "label": "Introduzione ora invernale",
-              "date": "2026-10-21",
-              "url": "https://www.tilo.ch/avvisi/introduzione-ora-invernale.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Possibili controlli ai confini se la Svizzera esce da Schengen",
+          "url": "/articoli-ticino/svizzera-schengen-controlli-frontalieri/",
+          "excerpt": "Il rapporto del Consiglio federale è stato pubblicato il 18 settembre 2026.",
+          "date": "2026-11-27T10:54:42.121Z"
+        },
         {
           "title": "Schengen: possibili controlli sistematici ai confini",
           "url": "/articoli-ticino/uscita-svizzera-schengen-controlli/",
@@ -238,12 +247,6 @@
           "url": "/articoli-frontaliere/smile-varese-como-ticino/",
           "excerpt": "Il 10 novembre 2026 Chiasso sarà il punto di presentazione pubblica di SMILE.",
           "date": "2026-11-08T07:04:50.592Z"
-        },
-        {
-          "title": "Semafori a Cadenazzo e traffico: effetti previsti nel 2027",
-          "url": "/articoli-frontaliere/semafori-cadenazzo-traffico/",
-          "excerpt": "Il Consiglio federale risponde sui semafori a Cadenazzo: efficacia del traffico tra Bellinzona e Locarno attesa a fine 2027.",
-          "date": "2026-09-23T01:21:51.666Z"
         }
       ],
       "latestCantonArticles": [],
@@ -289,7 +292,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T06:56:04.789Z"
     },
     "en": {
       "canton": "TI",
@@ -300,83 +303,89 @@
         {
           "label": "Fastest crossing of the week",
           "value": "0 min",
-          "note": "Dumenza-Cassinone, week ending 15 November 2026"
+          "note": "Biegno-Indemini, week ending 26 November 2026"
         },
         {
           "label": "Road closures in force or imminent",
-          "value": "5",
-          "note": "reports as of 16 November 2026"
+          "value": "7",
+          "note": "reports as of 27 November 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "17",
-          "note": "reports as of 16 November 2026"
+          "value": "19",
+          "note": "reports as of 27 November 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Border crossing waits",
-          "description": "Average waiting time at the canton’s border crossings in the week from 9 November 2026 to 15 November 2026, fastest first.",
+          "description": "Average waiting time at the canton’s border crossings in the week from 20 November 2026 to 26 November 2026, fastest first.",
           "items": [
             {
-              "label": "Dumenza-Cassinone",
+              "label": "Biegno-Indemini",
               "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/dumenza-cassinone/today/"
+              "detail": "47 readings",
+              "url": "/en/border-wait/biegno-indemini/today/"
             },
             {
-              "label": "Piaggio Valmara (Cannobio-Brissago)",
+              "label": "Bizzarone-Novazzano",
               "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/piaggio-valmara/today/"
+              "detail": "47 readings",
+              "url": "/en/border-wait/bizzarone-novazzano/today/"
             },
             {
-              "label": "Zenna-Dirinella",
+              "label": "Camedo (Re-Centovalli)",
               "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/zenna-dirinella/today/"
-            },
-            {
-              "label": "Drezzo-Pedrinate",
-              "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/drezzo-pedrinate/today/"
-            },
-            {
-              "label": "Lanzo d'Intelvi-Arogno",
-              "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/lanzo-d-intelvi-arogno/today/"
+              "detail": "47 readings",
+              "url": "/en/border-wait/camedo/today/"
             },
             {
               "label": "Campione d'Italia-Bissone",
               "value": "0 min",
-              "detail": "49 readings",
+              "detail": "47 readings",
               "url": "/en/border-wait/campione-d-italia-bissone/today/"
             },
             {
-              "label": "Oria-Gandria",
-              "value": "0.1 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/oria-gandria/today/"
+              "label": "Clivio-Ligornetto",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/clivio-ligornetto/today/"
             },
             {
-              "label": "Ronago-Novazzano",
-              "value": "0.1 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/ronago-novazzano/today/"
+              "label": "Cremenaga-Ponte Cremenaga",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/cremenaga-ponte-cremenaga/today/"
+            },
+            {
+              "label": "Crociale dei Mulini",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/crociale-dei-mulini/today/"
+            },
+            {
+              "label": "Drezzo-Pedrinate",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/drezzo-pedrinate/today/"
             }
           ],
           "sourceName": "Frontaliere Ticino border-crossing monitoring",
           "sourceUrl": "/en/border-wait/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
           "title": "Closures, roadworks and disruptions",
           "description": "Restrictions in force or starting in the coming days on the canton’s roads and public transport.",
           "items": [
+            {
+              "label": "A2 Chiasso -> S. Gottardo tra Svincolo autostradale Lugano Nord E Svincolo autostradale Rivera Situazione: problemi di traffico cantiere, lunghezza [km] 1.45 Limitazione del traffico: corsia…",
+              "value": "Closure",
+              "detail": "until 12 February 2027",
+              "date": "2026-01-28T06:30:00.000Z"
+            },
             {
               "label": "Tremola, Airolo in tutte le direzioni Situazione: chiusa Causa: chiusura invernale",
               "value": "Closure",
@@ -394,41 +403,53 @@
               "date": "2026-11-05T06:55:00.000Z"
             },
             {
-              "label": "Agno <-> Breno Luogo Neggio Situazione: chiusa Causa: lavori stradali sulla banchina",
-              "value": "Closure",
-              "detail": "until 28 November 2026",
-              "date": "2026-11-09T09:54:00.000Z"
-            },
-            {
               "label": "A2 Chiasso -> S. Gottardo tra Svincolo autostradale Lugano Nord E Svincolo autostradale Rivera Situazione: problemi di traffico cantiere, lunghezza [km] 1.45 Limitazione del traffico: corsia…",
               "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-12T15:22:00.000Z"
+              "detail": "until 11 December 2026",
+              "date": "2026-11-16T12:09:00.000Z"
             },
             {
-              "label": "A2 Chiasso -> S. Gottardo tra Raccordo autostradale Diramazione Mendrisio E Svincolo autostradale Lugano Nord Situazione: colonna Causa: traffico congestionato Aggiunta 1: ritardi No. [min] 15",
-              "value": "Traffic",
-              "date": "2026-11-16T04:59:00.000Z"
+              "label": "A2 Chiasso -> S. Gottardo Svincolo autostradale Lugano Nord Situazione: raccordo autostradale chiuso in entrata cantiere",
+              "value": "Closure",
+              "detail": "until 14 December 2026",
+              "date": "2026-11-16T12:58:00.000Z"
             },
             {
-              "label": "406 Riazzino -> Cadenazzo tra Luogo Quartino E Luogo Cadenazzo Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffic",
-              "date": "2026-11-16T06:15:00.000Z"
+              "label": "Via Orgnana 27, Magadino <-> Via Orgnana 45, Magadino Situazione: chiusa cantiere Causa: lavori di costruzione",
+              "value": "Closure",
+              "detail": "until 1 December 2026",
+              "date": "2026-11-25T09:25:00.000Z"
             },
             {
-              "label": "406 Cadenazzo -> Riazzino tra Luogo Cadenazzo E Luogo Quartino Situazione: traffico fortemente rallentato Causa: traffico congestionato",
+              "label": "A2 Chiasso <-> S. Gottardo tra Raccordo autostradale Diramazione Bellinzona Nord E Svincolo autostradale Lugano Sud Situazione: problemi di traffico Causa: convoglio militare",
               "value": "Traffic",
-              "date": "2026-11-16T06:15:00.000Z"
+              "detail": "until 29 November 2026",
+              "date": "2026-11-25T12:41:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Importanti modifiche al traffico ferroviario tra Biasca, Bellinzona, Locarno, Lugano e Chiasso dal 28 al 30 novembre 2026.",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/261116_ME-NSIF---Raddoppio-Contone-Ponte-Ticino.html"
+            },
+            {
+              "label": "Sciopero in Italia 20-21 novembre 2026",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/sciopero-standard.html"
+            },
+            {
+              "label": "Collegamenti TILO RE80 e S10 sostituiti da bus tra Mendrisio e Chiasso nelle notti 24/25, 25/26, 26/27 novembre 2026.",
+              "date": "2026-11-16",
+              "url": "https://www.tilo.ch/avvisi/261116_ACE-Chiasso-finiture-LC-Nord.html"
+            },
             {
               "label": "Importanti modifiche alla circolazione tra Cadenazzo e Locarno dal 20 al 23 novembre 2026.",
               "date": "2026-11-09",
@@ -443,27 +464,18 @@
               "label": "Importanti modifiche alla circolazione tra Castione-Arbedo, Bellinzona, Locarno e Chiasso dal 6 al 9 novembre 2026.",
               "date": "2026-10-27",
               "url": "https://www.tilo.ch/avvisi/261026_NSIF-intervalli-cardini-e-ME-70h.html"
-            },
-            {
-              "label": "Modifiche ai collegamenti TILO S20 tra Castione-Arbedo e Bellinzona nelle notti 2/3, 3/4, 4/5, 5/6, 23/24, 24/25, 25/26 e 26/27 novembre 2026.",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_NSIF-Castione-intervalli-notturni.html"
-            },
-            {
-              "label": "Alcuni collegamenti TILO S50 sostituiti da bus tra Busto Arsizio e Malpensa Aeroporto dal 2 novembre al 4 dicembre e dal 9 all’11 dicembre 2026",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_lavori-Busto-Arsizio.html"
-            },
-            {
-              "label": "Introduzione ora invernale",
-              "date": "2026-10-21",
-              "url": "https://www.tilo.ch/avvisi/introduzione-ora-invernale.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Possible border checks if Switzerland leaves Schengen",
+          "url": "/en/ticino-articles/switzerland-schengen-border-controls-crossborder/",
+          "excerpt": "The Federal Council's report was published on September 18, 2026.",
+          "date": "2026-11-27T10:54:42.121Z"
+        },
         {
           "title": "Schengen: possible systematic border checks",
           "url": "/en/ticino-articles/switzerland-exit-schengen-border-controls/",
@@ -504,12 +516,6 @@
           "url": "/en/cross-border-articles/smile-sustainable-mobility-between-varese-como-and-ticino/",
           "excerpt": "On November 10, 2026, Chiasso will be the venue for SMILE’s public presentation.",
           "date": "2026-11-08T07:04:50.592Z"
-        },
-        {
-          "title": "Traffic lights in Cadenazzo and traffic: effects expected in 2027",
-          "url": "/en/cross-border-articles/cadenazzo-traffic-lights/",
-          "excerpt": "The Federal Council responds to the traffic lights in Cadenazzo: effective traffic between Bellinzona and Locarno expected at the end of 2027.",
-          "date": "2026-09-23T01:21:51.666Z"
         }
       ],
       "latestCantonArticles": [],
@@ -555,7 +561,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T06:56:04.789Z"
     },
     "de": {
       "canton": "TI",
@@ -566,83 +572,89 @@
         {
           "label": "Schnellster Grenzübergang der Woche",
           "value": "0 Min.",
-          "note": "Dumenza-Cassinone, Woche bis 15. November 2026"
+          "note": "Biegno-Indemini, Woche bis 26. November 2026"
         },
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "5",
-          "note": "Meldungen vom 16. November 2026"
+          "value": "7",
+          "note": "Meldungen vom 27. November 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "17",
-          "note": "Meldungen vom 16. November 2026"
+          "value": "19",
+          "note": "Meldungen vom 27. November 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Wartezeiten an den Grenzübergängen",
-          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 9. November 2026 bis 15. November 2026, vom schnellsten zum langsamsten.",
+          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 20. November 2026 bis 26. November 2026, vom schnellsten zum langsamsten.",
           "items": [
             {
-              "label": "Dumenza-Cassinone",
+              "label": "Biegno-Indemini",
               "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/dumenza-cassinone/heute/"
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/biegno-indemini/heute/"
             },
             {
-              "label": "Piaggio Valmara (Cannobio-Brissago)",
+              "label": "Bizzarone-Novazzano",
               "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/piaggio-valmara/heute/"
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/bizzarone-novazzano/heute/"
             },
             {
-              "label": "Zenna-Dirinella",
+              "label": "Camedo (Re-Centovalli)",
               "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/zenna-dirinella/heute/"
-            },
-            {
-              "label": "Drezzo-Pedrinate",
-              "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/drezzo-pedrinate/heute/"
-            },
-            {
-              "label": "Lanzo d'Intelvi-Arogno",
-              "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/lanzo-d-intelvi-arogno/heute/"
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/camedo/heute/"
             },
             {
               "label": "Campione d'Italia-Bissone",
               "value": "0 Min.",
-              "detail": "49 Messungen",
+              "detail": "47 Messungen",
               "url": "/de/wartezeit-grenze/campione-d-italia-bissone/heute/"
             },
             {
-              "label": "Oria-Gandria",
-              "value": "0.1 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/oria-gandria/heute/"
+              "label": "Clivio-Ligornetto",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/clivio-ligornetto/heute/"
             },
             {
-              "label": "Ronago-Novazzano",
-              "value": "0.1 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/ronago-novazzano/heute/"
+              "label": "Cremenaga-Ponte Cremenaga",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/cremenaga-ponte-cremenaga/heute/"
+            },
+            {
+              "label": "Crociale dei Mulini",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/crociale-dei-mulini/heute/"
+            },
+            {
+              "label": "Drezzo-Pedrinate",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/drezzo-pedrinate/heute/"
             }
           ],
           "sourceName": "Grenzübergangs-Monitoring von Frontaliere Ticino",
           "sourceUrl": "/de/wartezeit-grenze/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
           "title": "Sperrungen, Baustellen und Störungen",
           "description": "Laufende oder in den nächsten Tagen beginnende Einschränkungen auf den Strassen und im öffentlichen Verkehr des Kantons.",
           "items": [
+            {
+              "label": "A2 Chiasso -> Gotthard zwischen Anschluss Lugano-Nord und Anschluss Rivera Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 1.45 Verkehrsführung: Pannenstreifen gesperrt Zusatz 1: vorübergehende…",
+              "value": "Sperrung",
+              "detail": "bis 12. Februar 2027",
+              "date": "2026-01-28T06:30:00.000Z"
+            },
             {
               "label": "Tremola, Airolo in beide Richtungen Sachlage: Strecke gesperrt Ursache: Wintersperre",
               "value": "Sperrung",
@@ -660,41 +672,53 @@
               "date": "2026-11-05T06:55:00.000Z"
             },
             {
-              "label": "Agno <-> Breno Ortschaft Neggio Sachlage: Strecke gesperrt Ursache: Arbeiten am Pannenstreifen",
+              "label": "A2 Chiasso -> Gotthard zwischen Anschluss Lugano-Nord und Anschluss Rivera Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 1.45 Verkehrsführung: Pannenstreifen gesperrt",
               "value": "Sperrung",
-              "detail": "bis 28. November 2026",
-              "date": "2026-11-09T09:54:00.000Z"
+              "detail": "bis 11. Dezember 2026",
+              "date": "2026-11-16T12:09:00.000Z"
             },
             {
-              "label": "A2 Chiasso -> Gotthard zwischen Anschluss Lugano-Nord und Anschluss Rivera Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 1.45 Verkehrsführung: Pannenstreifen gesperrt Zusatz 1: vorübergehende…",
+              "label": "A2 Chiasso -> Gotthard Anschluss Lugano-Nord Sachlage: Einfahrt gesperrt Baustelle",
               "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-12T15:22:00.000Z"
+              "detail": "bis 14. Dezember 2026",
+              "date": "2026-11-16T12:58:00.000Z"
             },
             {
-              "label": "A2 Chiasso -> Gotthard zwischen Autobahndreieck Verzweigung Mendrisio und Anschluss Lugano-Nord Sachlage: Stau Ursache: Verkehrsüberlastung Zusatz 1: Zeitverlust Anz. [min] 15",
-              "value": "Verkehr",
-              "date": "2026-11-16T04:59:00.000Z"
+              "label": "Via Orgnana 27, Magadino <-> Via Orgnana 45, Magadino Sachlage: Strecke gesperrt Baustelle Ursache: Bauarbeiten",
+              "value": "Sperrung",
+              "detail": "bis 1. Dezember 2026",
+              "date": "2026-11-25T09:25:00.000Z"
             },
             {
-              "label": "406 Riazzino -> Cadenazzo zwischen Ortschaft Quartino und Ortschaft Cadenazzo Sachlage: stockender Verkehr Ursache: Verkehrsüberlastung",
+              "label": "A2 Chiasso <-> Gotthard zwischen Autobahndreieck Verzweigung Bellinzona-Nord und Anschluss Lugano-Süd Sachlage: Verkehrsbehinderung Ursache: Militärkolonnen",
               "value": "Verkehr",
-              "date": "2026-11-16T06:15:00.000Z"
-            },
-            {
-              "label": "406 Cadenazzo -> Riazzino zwischen Ortschaft Cadenazzo und Ortschaft Quartino Sachlage: stockender Verkehr Ursache: Verkehrsüberlastung",
-              "value": "Verkehr",
-              "date": "2026-11-16T06:15:00.000Z"
+              "detail": "bis 29. November 2026",
+              "date": "2026-11-25T12:41:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Importanti modifiche al traffico ferroviario tra Biasca, Bellinzona, Locarno, Lugano e Chiasso dal 28 al 30 novembre 2026.",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/261116_ME-NSIF---Raddoppio-Contone-Ponte-Ticino.html"
+            },
+            {
+              "label": "Sciopero in Italia 20-21 novembre 2026",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/sciopero-standard.html"
+            },
+            {
+              "label": "Collegamenti TILO RE80 e S10 sostituiti da bus tra Mendrisio e Chiasso nelle notti 24/25, 25/26, 26/27 novembre 2026.",
+              "date": "2026-11-16",
+              "url": "https://www.tilo.ch/avvisi/261116_ACE-Chiasso-finiture-LC-Nord.html"
+            },
             {
               "label": "Importanti modifiche alla circolazione tra Cadenazzo e Locarno dal 20 al 23 novembre 2026.",
               "date": "2026-11-09",
@@ -709,27 +733,18 @@
               "label": "Importanti modifiche alla circolazione tra Castione-Arbedo, Bellinzona, Locarno e Chiasso dal 6 al 9 novembre 2026.",
               "date": "2026-10-27",
               "url": "https://www.tilo.ch/avvisi/261026_NSIF-intervalli-cardini-e-ME-70h.html"
-            },
-            {
-              "label": "Modifiche ai collegamenti TILO S20 tra Castione-Arbedo e Bellinzona nelle notti 2/3, 3/4, 4/5, 5/6, 23/24, 24/25, 25/26 e 26/27 novembre 2026.",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_NSIF-Castione-intervalli-notturni.html"
-            },
-            {
-              "label": "Alcuni collegamenti TILO S50 sostituiti da bus tra Busto Arsizio e Malpensa Aeroporto dal 2 novembre al 4 dicembre e dal 9 all’11 dicembre 2026",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_lavori-Busto-Arsizio.html"
-            },
-            {
-              "label": "Introduzione ora invernale",
-              "date": "2026-10-21",
-              "url": "https://www.tilo.ch/avvisi/introduzione-ora-invernale.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Mögliche Grenzkontrollen, wenn die Schweiz aus dem Schengen-Raum austritt",
+          "url": "/de/tessin-artikel/schweiz-schengen-grenzkontrollen-frontalieri/",
+          "excerpt": "Der Bericht des Bundesrates wurde am 18. September 2026 veröffentlicht.",
+          "date": "2026-11-27T10:54:42.121Z"
+        },
         {
           "title": "Schengen: mögliche systematische Kontrollen an den Grenzen",
           "url": "/de/tessin-artikel/schweiz-schengen-austritt-grenzkontrollen/",
@@ -770,12 +785,6 @@
           "url": "/de/grenzgaenger-artikel/smile-nachhaltige-mobilitat-zwischen-varese-como-und-tessin/",
           "excerpt": "SMILE zielt darauf ab, eine nachhaltigere, zugänglichere und umfassend integrierte Mobilität im Gebiet zwischen den Provinzen Varese und Como und dem Kanton Tessin zu fördern.",
           "date": "2026-11-08T07:04:50.592Z"
-        },
-        {
-          "title": "Ampeln in Cadenazzo und Verkehr: erwartete Auswirkungen im Jahr 2027",
-          "url": "/de/grenzgaenger-artikel/cadenazzo-ampeln-verkehr/",
-          "excerpt": "Der Bundesrat antwortet an den Ampeln in Cadenazzo: Ende 2027 erwartete Verkehrseffizienz zwischen Bellinzona und Locarno.",
-          "date": "2026-09-23T01:21:51.666Z"
         }
       ],
       "latestCantonArticles": [],
@@ -821,7 +830,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T06:56:04.789Z"
     },
     "fr": {
       "canton": "TI",
@@ -832,83 +841,89 @@
         {
           "label": "Poste-frontière le plus fluide de la semaine",
           "value": "0 min",
-          "note": "Dumenza-Cassinone, semaine jusqu’au 15 novembre 2026"
+          "note": "Biegno-Indemini, semaine jusqu’au 26 novembre 2026"
         },
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "5",
-          "note": "signalements au 16 novembre 2026"
+          "value": "7",
+          "note": "signalements au 27 novembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "17",
-          "note": "signalements au 16 novembre 2026"
+          "value": "19",
+          "note": "signalements au 27 novembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attente aux postes-frontières",
-          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 9 novembre 2026 au 15 novembre 2026, du plus fluide au plus lent.",
+          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 20 novembre 2026 au 26 novembre 2026, du plus fluide au plus lent.",
           "items": [
             {
-              "label": "Dumenza-Cassinone",
+              "label": "Biegno-Indemini",
               "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/dumenza-cassinone/aujourd-hui/"
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/biegno-indemini/aujourd-hui/"
             },
             {
-              "label": "Piaggio Valmara (Cannobio-Brissago)",
+              "label": "Bizzarone-Novazzano",
               "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/piaggio-valmara/aujourd-hui/"
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/bizzarone-novazzano/aujourd-hui/"
             },
             {
-              "label": "Zenna-Dirinella",
+              "label": "Camedo (Re-Centovalli)",
               "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/zenna-dirinella/aujourd-hui/"
-            },
-            {
-              "label": "Drezzo-Pedrinate",
-              "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/drezzo-pedrinate/aujourd-hui/"
-            },
-            {
-              "label": "Lanzo d'Intelvi-Arogno",
-              "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/lanzo-d-intelvi-arogno/aujourd-hui/"
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/camedo/aujourd-hui/"
             },
             {
               "label": "Campione d'Italia-Bissone",
               "value": "0 min",
-              "detail": "49 relevés",
+              "detail": "47 relevés",
               "url": "/fr/temps-attente-douane/campione-d-italia-bissone/aujourd-hui/"
             },
             {
-              "label": "Oria-Gandria",
-              "value": "0,1 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/oria-gandria/aujourd-hui/"
+              "label": "Clivio-Ligornetto",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/clivio-ligornetto/aujourd-hui/"
             },
             {
-              "label": "Ronago-Novazzano",
-              "value": "0,1 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/ronago-novazzano/aujourd-hui/"
+              "label": "Cremenaga-Ponte Cremenaga",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/cremenaga-ponte-cremenaga/aujourd-hui/"
+            },
+            {
+              "label": "Crociale dei Mulini",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/crociale-dei-mulini/aujourd-hui/"
+            },
+            {
+              "label": "Drezzo-Pedrinate",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/drezzo-pedrinate/aujourd-hui/"
             }
           ],
           "sourceName": "Suivi des postes-frontières de Frontaliere Ticino",
           "sourceUrl": "/fr/temps-attente-douane/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
           "title": "Fermetures, chantiers et perturbations",
           "description": "Restrictions en cours ou débutant dans les prochains jours sur les routes et les transports publics du canton.",
           "items": [
+            {
+              "label": "A2 Chiasso -> St-Gothard entre Jonction autoroutière Lugano-Nord et Jonction autoroutière Rivera Situation: trafic perturbé travaux, longueur [km] 1.45 Gestion du trafic: bande d'arrêt d'urgence…",
+              "value": "Fermeture",
+              "detail": "jusqu’au 12 février 2027",
+              "date": "2026-01-28T06:30:00.000Z"
+            },
             {
               "label": "Tremola, Airolo dans les deux sens Situation: fermé Raison: fermeture hivernale",
               "value": "Fermeture",
@@ -926,41 +941,53 @@
               "date": "2026-11-05T06:55:00.000Z"
             },
             {
-              "label": "Agno <-> Breno Localité Neggio Situation: fermé Raison: travaux sur la bande d'arrêt d'urgence",
-              "value": "Fermeture",
-              "detail": "jusqu’au 28 novembre 2026",
-              "date": "2026-11-09T09:54:00.000Z"
-            },
-            {
               "label": "A2 Chiasso -> St-Gothard entre Jonction autoroutière Lugano-Nord et Jonction autoroutière Rivera Situation: trafic perturbé travaux, longueur [km] 1.45 Gestion du trafic: bande d'arrêt d'urgence…",
               "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-12T15:22:00.000Z"
+              "detail": "jusqu’au 11 décembre 2026",
+              "date": "2026-11-16T12:09:00.000Z"
             },
             {
-              "label": "A2 Chiasso -> St-Gothard entre Echangeur Echangeur de Mendrisio et Jonction autoroutière Lugano-Nord Situation: bouchon Raison: surcharge de trafic Complément 1: retards Nbre. [min] 15",
-              "value": "Trafic",
-              "date": "2026-11-16T04:59:00.000Z"
+              "label": "A2 Chiasso -> St-Gothard Jonction autoroutière Lugano-Nord Situation: entrée fermée travaux",
+              "value": "Fermeture",
+              "detail": "jusqu’au 14 décembre 2026",
+              "date": "2026-11-16T12:58:00.000Z"
             },
             {
-              "label": "406 Riazzino -> Cadenazzo entre Localité Quartino et Localité Cadenazzo Situation: trafic en accordéon Raison: surcharge de trafic",
-              "value": "Trafic",
-              "date": "2026-11-16T06:15:00.000Z"
+              "label": "Via Orgnana 27, Magadino <-> Via Orgnana 45, Magadino Situation: fermé travaux Raison: travaux de construction",
+              "value": "Fermeture",
+              "detail": "jusqu’au 1er décembre 2026",
+              "date": "2026-11-25T09:25:00.000Z"
             },
             {
-              "label": "406 Cadenazzo -> Riazzino entre Localité Cadenazzo et Localité Quartino Situation: trafic en accordéon Raison: surcharge de trafic",
+              "label": "A2 Chiasso <-> St-Gothard entre Echangeur Echangeur de Bellinzone-Nord et Jonction autoroutière Lugano-Sud Situation: trafic perturbé Raison: convoi militaire",
               "value": "Trafic",
-              "date": "2026-11-16T06:15:00.000Z"
+              "detail": "jusqu’au 29 novembre 2026",
+              "date": "2026-11-25T12:41:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T09:11:52.310Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Importanti modifiche al traffico ferroviario tra Biasca, Bellinzona, Locarno, Lugano e Chiasso dal 28 al 30 novembre 2026.",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/261116_ME-NSIF---Raddoppio-Contone-Ponte-Ticino.html"
+            },
+            {
+              "label": "Sciopero in Italia 20-21 novembre 2026",
+              "date": "2026-11-18",
+              "url": "https://www.tilo.ch/avvisi/sciopero-standard.html"
+            },
+            {
+              "label": "Collegamenti TILO RE80 e S10 sostituiti da bus tra Mendrisio e Chiasso nelle notti 24/25, 25/26, 26/27 novembre 2026.",
+              "date": "2026-11-16",
+              "url": "https://www.tilo.ch/avvisi/261116_ACE-Chiasso-finiture-LC-Nord.html"
+            },
             {
               "label": "Importanti modifiche alla circolazione tra Cadenazzo e Locarno dal 20 al 23 novembre 2026.",
               "date": "2026-11-09",
@@ -975,27 +1002,18 @@
               "label": "Importanti modifiche alla circolazione tra Castione-Arbedo, Bellinzona, Locarno e Chiasso dal 6 al 9 novembre 2026.",
               "date": "2026-10-27",
               "url": "https://www.tilo.ch/avvisi/261026_NSIF-intervalli-cardini-e-ME-70h.html"
-            },
-            {
-              "label": "Modifiche ai collegamenti TILO S20 tra Castione-Arbedo e Bellinzona nelle notti 2/3, 3/4, 4/5, 5/6, 23/24, 24/25, 25/26 e 26/27 novembre 2026.",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_NSIF-Castione-intervalli-notturni.html"
-            },
-            {
-              "label": "Alcuni collegamenti TILO S50 sostituiti da bus tra Busto Arsizio e Malpensa Aeroporto dal 2 novembre al 4 dicembre e dal 9 all’11 dicembre 2026",
-              "date": "2026-10-26",
-              "url": "https://www.tilo.ch/avvisi/261026_lavori-Busto-Arsizio.html"
-            },
-            {
-              "label": "Introduzione ora invernale",
-              "date": "2026-10-21",
-              "url": "https://www.tilo.ch/avvisi/introduzione-ora-invernale.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Contrôles aux frontières possibles si la Suisse quitte Schengen",
+          "url": "/fr/articles-tessin/suisse-schengen-controles-frontalier/",
+          "excerpt": "Le rapport du Conseil fédéral a été publié le 18 septembre 2026.",
+          "date": "2026-11-27T10:54:42.121Z"
+        },
         {
           "title": "Schengen : contrôles systématiques possibles aux frontières",
           "url": "/fr/articles-tessin/suisse-sortie-schengen-controles-frontaliers/",
@@ -1037,12 +1055,6 @@
           "url": "/fr/articles-frontalier/sourire-mobilite-durable-entre-varese-come-et-le-tessin/",
           "excerpt": "Le 10 novembre 2026, Chiasso sera le point de présentation publique de SMILE.",
           "date": "2026-11-08T07:04:50.592Z"
-        },
-        {
-          "title": "Feu de signalisation à Cadenazzo et circulation : effets attendus en 2027",
-          "url": "/fr/articles-frontalier/feux-cadenazzo-trafic/",
-          "excerpt": "Le Conseil fédéral répond aux feux à Cadenazzo : efficacité du trafic entre Bellinzone et Locarno attendue fin 2027.",
-          "date": "2026-09-23T01:21:51.666Z"
         }
       ],
       "latestCantonArticles": [],
@@ -1088,7 +1100,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T06:56:04.789Z"
     }
   }
 }

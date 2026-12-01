@@ -195,7 +195,7 @@ test('the fact-check verifiers are models that answer today: Codex plus independ
   assert.ok(positions.every((p) => p !== -1), `verificatori attesi: ${order.join(', ')}`);
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'ordine dei verificatori cambiato');
   assert.doesNotMatch(list, /GPT_4_1|GPT4O/, 'GitHub Models e\' ritirato: non puo\' essere un verificatore');
-  assert.equal(AI_MODELS.CODEX_CLI_PRIMARY, 'codex-cli/gpt-5.6-luna');
+  assert.equal(AI_MODELS.CODEX_CLI_PRIMARY, 'codex-cli/gpt-6-luna');
   assert.equal(AI_MODELS.GROQ_GPT_OSS_120B, 'groq/openai/gpt-oss-120b');
   assert.match(SRC, /availableVerifiers\.length >= 2 \? availableVerifiers : verificationCandidates/);
 });
@@ -213,8 +213,8 @@ test('the consensus counts one vote per model that answered, and seeks a second 
   const loop = SRC.slice(start, end);
   assert.doesNotMatch(loop, /modelResults\.push\(/, 'un voto aggiunto senza passare da addIndependentVote');
   assert.match(loop, /addIndependentVote\(modelResults, modelsToQuery\[i\], s\.value\)/);
-  assert.match(loop, /const voted = modelResults\.map\(\(r\) => r\.servedBy\);\s*const next = priorVoters\.length\s*\?\s*verificationModels\.find\(\(model\) => !voted\.includes\(model\) && !modelsToQuery\.includes\(model\)\)\s*:/);
-  assert.match(loop, /_runSingleFactCheck\(next,\s*verificationPrompt,\s*\{\s*isEvergreen:\s*isEvergreenArticle,\s*editorialContext,\s*excludeModels:\s*voted,\s*invalidVerdictModels,\s*editorialProofFailures,\s*deadlineMs,\s*\.\.\.\(priorVoters\.length \? \{ fresh: true \} : \{\}\),\s*\}\)/);
+  assert.match(loop, /const voted = modelResults\.map\(\(r\) => r\.servedBy\);[\s\S]*?const next = priorVoters\.length\s*\?\s*verificationModels\.find\(\(model\) => !voted\.includes\(model\) && !modelsToQuery\.includes\(model\)\)\s*:/);
+  assert.match(loop, /_runSingleFactCheck\(next,\s*verificationPrompt,\s*\{\s*isEvergreen:\s*isEvergreenArticle,\s*editorialContext,\s*excludeModels:\s*recoverThroughGroq \? \[\.\.\.new Set\(\[\.\.\.voted, AI_MODELS\.CODEX_CLI_PRIMARY\]\)\] : voted,\s*invalidVerdictModels,\s*editorialProofFailures,\s*deadlineMs,\s*\.\.\.\(priorVoters\.length \? \{ fresh: true \} : \{\}\),\s*\}\)/);
   assert.match(loop, /addIndependentVote\(modelResults, verificationModels\[2\], fallback\)/);
   const line = SRC.split('\n').find((l) => l.includes('buildFactCheckCallOptions({ model,'));
   assert.match(line, /jsonMode: true, excludeModels,/);
@@ -231,9 +231,15 @@ test('a lone free vote never decides: collapsed verifiers are retried, and witho
   const region = SRC.slice(start, SRC.indexOf('// ── Drop verdicts the source itself refutes ──', start));
   assert.match(region, /let activePrompt = prompt;/);
   assert.match(region, /if \(compactRetry\)\s*\{\s*activePrompt = compactPrompt;/);
-  assert.match(region, /if \(fullEstimate > cap && compactEstimate <= cap\) compactRetry = \{ fullEstimate, compactEstimate, cap \};/);
+  assert.match(region, /if \(limit && !factCheckPromptFitsProviderLimit\(prompt, limit\) && factCheckPromptFitsProviderLimit\(compactPrompt, limit\)\)/);
+  assert.match(region, /if \(!factCheckPromptFitsProviderLimit\(prompt, cap\) && factCheckPromptFitsProviderLimit\(compactPrompt, cap\)\)/);
+  assert.match(region, /observedInputCap === 0 \|\| factCheckPromptFitsProviderLimit\(annotatedPrompt, observedInputCap\)/);
   assert.match(region, /_runSingleFactCheck\(codex,\s*retryPrompt,\s*\{\s*isEvergreen:\s*isEvergreenArticle,\s*editorialContext,\s*codexOnly: true,\s*deadlineMs: factCheckDeadlineMs\s*\}\)/);
-  assert.match(region, /fcAttempt <= maxPrimaryRounds && \(modelResults\.length === 0 \|\| missingSecondOpinion\)/);
+  // The retry condition is unchanged (no vote, or a lone free vote). Only the
+  // round bound moved: the loop runs up to FACTCHECK_INFRA_RETRIES and the
+  // re-planned `plannedRounds` (seeded by planFactCheckRounds) caps it inside.
+  assert.match(region, /fcAttempt <= FACTCHECK_INFRA_RETRIES && \(modelResults\.length === 0 \|\| missingSecondOpinion\)/);
+  assert.match(region, /if \(fcAttempt > plannedRounds\) break;/);
   assert.doesNotMatch(region, /modelResults\.length\s*=\s*0;/, 'un parere valido sullo stesso testo sopravvive al retry');
   assert.match(region, /const priorVoters = modelResults\.map\(\(result\) => result\.servedBy\);/);
   assert.match(region, /excludeModels: \[\s*\.\.\.priorVoters,/);

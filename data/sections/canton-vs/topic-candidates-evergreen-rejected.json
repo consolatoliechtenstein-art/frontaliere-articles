@@ -4,21 +4,45 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-vs::https://www.pomona.ch/story/828775/gamsentunnel-war-am-mittwochmittag-f%c3%bcr-rund-zwei-stunden-gesperrt-hund-brachte-verkehr-zum-erliegen": {
+    "canton-vs::https://www.pomona.ch/story/830955/handlungen-im-digitalen-raum-k%c3%b6nnen-f%c3%bcr-betroffene-schwerwiegende-folgen-haben": {
       "section": "canton-vs",
-      "ts": 1795184813163
+      "ts": 1795671898970
     },
-    "canton-vs::https://www.pomona.ch/story/828457/neuer-gesamtarbeitsvertrag-f%c3%bcr-die-elektrobranche-was-sich-%c3%a4ndert": {
+    "canton-vs::https://www.pomona.ch/story/831581/15-prozent-trump-erh%c3%b6ht-die-z%c3%b6lle-f%c3%bcr-die-schweiz%c2%a0-das-ist-seine-begr%c3%bcndung": {
       "section": "canton-vs",
-      "ts": 1795184839669
+      "ts": 1795671900407
     },
-    "canton-vs::https://www.pomona.ch/story/828881/gr%c3%bcnes-licht-f%c3%bcr-rosswaldsolar": {
+    "canton-vs::https://canal9.ch/fr/budget-en-baisse-pour-les-cadeaux-de-noel": {
       "section": "canton-vs",
-      "ts": 1795184841531
+      "ts": 1795671913324
     },
-    "canton-vs::https://www.pomona.ch/story/829080/spital-wallis-muss-%c3%a4rztin-eine-entsch%c3%a4digung-von-150000-franken-zahlen": {
+    "canton-vs::https://www.pomona.ch/story/831471/ungewisse-zukunft-f%c3%bcr-industrieareal-in-chippis": {
       "section": "canton-vs",
-      "ts": 1795241694932
+      "ts": 1795677617831
+    },
+    "canton-vs::https://www.pomona.ch/story/831581/trump-beschuldigt-die-schweiz-und-will-die-z%c3%b6lle-auf-15-prozent-erh%c3%b6hen-parmelin-reagiert": {
+      "section": "canton-vs",
+      "ts": 1795693492161
+    },
+    "canton-vs::https://www.pomona.ch/story/831391/frauen-werden-selbst-mit-staubsaugrobotern-ausgesp%c3%a4ht-und-abgeh%c3%b6rt": {
+      "section": "canton-vs",
+      "ts": 1795693493596
+    },
+    "canton-vs::https://www.pomona.ch/story/831403/milliarden-f%c3%bcr-die-armee-die-sp-will-eine-abstimmung-erzwingen": {
+      "section": "canton-vs",
+      "ts": 1795693494951
+    },
+    "canton-vs::https://www.pomona.ch/story/831929/budget-2027-genehmigt-wasser-wird-im-neuen-jahr-teurer": {
+      "section": "canton-vs",
+      "ts": 1795696672632
+    },
+    "canton-vs::https://www.pomona.ch/story/828879/unwetter-und-itausf%c3%a4lle-bedrohen-das-wallis-am-h%c3%a4ufigsten": {
+      "section": "canton-vs",
+      "ts": 1795715108238
+    },
+    "canton-vs::https://www.pomona.ch/story/831143/gemeinde-naters-erh%c3%b6ht-trinkwassergeb%c3%bchren": {
+      "section": "canton-vs",
+      "ts": 1795823808885
     }
   }
 }

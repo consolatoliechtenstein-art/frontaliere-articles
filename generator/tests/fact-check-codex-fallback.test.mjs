@@ -19,6 +19,11 @@ import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { AI_MODELS, callLLM, estimateRequestTokens, resetState } from '../scripts/lib/ai-models.mjs';
+import {
+  FACTCHECK_MIN_ROUND_MS,
+  planFactCheckRound as realPlanFactCheckRound,
+  planFactCheckRounds as realPlanFactCheckRounds,
+} from '../scripts/lib/fact-check-round-plan.mjs';
 import { addIndependentVote, extractFactCheckJson } from '../scripts/lib/fact-check-response.mjs';
 import { FACT_CHECK_CATEGORIES } from '../scripts/lib/article-factuality-gates.mjs';
 import { cantonPromptLines } from '../scripts/lib/canton-section-profile.mjs';
@@ -28,6 +33,21 @@ import { JSON_QUOTE_SAFETY_RULE_IT } from '../scripts/lib/llm-json-repair.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = fs.readFileSync(path.join(HERE, '..', 'scripts', 'create-article.mjs'), 'utf8');
+const compactPromptFitsStart = SRC.indexOf('const FACTCHECK_PROMPT_PROVIDER_HEADROOM_RATIO =');
+const compactPromptFitsEnd = SRC.indexOf('\n}', compactPromptFitsStart);
+assert.ok(compactPromptFitsStart >= 0 && compactPromptFitsEnd > compactPromptFitsStart);
+const compactPromptFitsSource = SRC.slice(compactPromptFitsStart, compactPromptFitsEnd + 2);
+// Questi test simulano finestre da 2-4 minuti con giri da 15 s: la sandbox usa il
+// piano a 15 s anche con Codex nel roster. Il piano con la soglia Codex (giri da
+// 240 s) e' coperto da fact-check-round-plan.test.mjs.
+const planFactCheckRounds = (windowMs, options = {}) => realPlanFactCheckRounds(windowMs, { ...options, codexVerifier: false });
+const planFactCheckRound = (input) => realPlanFactCheckRound({ ...input, codexNeeded: false });
+const roundPlanSandbox = { planFactCheckRounds, planFactCheckRound, FACTCHECK_MIN_ROUND_MS };
+
+const factCheckPromptFitsProviderLimit = runInNewContext(`${compactPromptFitsSource}\nfactCheckPromptFitsProviderLimit`, {
+  Buffer,
+  estimateRequestTokens,
+});
 const CODEX = AI_MODELS.CODEX_CLI_PRIMARY;
 const proofRetryStart = SRC.indexOf('function buildFactCheckProofRetryPrompt(');
 const proofRetryEnd = SRC.indexOf('\n}', proofRetryStart);
@@ -36,6 +56,56 @@ const buildFactCheckProofRetryPrompt = runInNewContext(
   '(' + SRC.slice(proofRetryStart, proofRetryEnd + 2) + ')',
 );
 const missingSourceQuote = 'manca una citazione esatta della fonte o di un riferimento verificato che sostenga l’analisi';
+
+test('the compact provider guard accounts for serialized UTF-8 bytes and leaves headroom', () => {
+  const nearLimitAscii = 'a'.repeat(22_000);
+  const legacyEstimate = estimateRequestTokens([{ role: 'user', content: nearLimitAscii }]);
+  assert.ok(legacyEstimate < 7000);
+  assert.equal(factCheckPromptFitsProviderLimit(nearLimitAscii, 7000), false);
+  assert.equal(factCheckPromptFitsProviderLimit(nearLimitAscii, 8000), true);
+
+  // A one-token-per-codepoint tokenizer would put this payload just under the
+  // provider cap even though the character-count estimator remains far below it.
+  const nearLimitUnicode = '漢'.repeat(7_500);
+  assert.ok(estimateRequestTokens([{ role: 'user', content: nearLimitUnicode }]) < 8000);
+  assert.equal(factCheckPromptFitsProviderLimit(nearLimitUnicode, 8000), false);
+  assert.equal(factCheckPromptFitsProviderLimit(nearLimitAscii, 0), false);
+});
+
+test('independent fact-check retries a missing verdict inside its original window', async () => {
+  const start = SRC.indexOf('async function _runSingleFactCheck(');
+  const end = SRC.indexOf('\n}', start);
+  assert.ok(start >= 0 && end > start);
+  const calls = [];
+  const check = runInNewContext(`(${SRC.slice(start, end + 2)})`, {
+    AI_MODELS,
+    Date: { now: () => 1_000 },
+    console: { error() {} },
+    extractFactCheckJson,
+    isFactCheckCacheEnabled: () => true,
+    buildFactCheckCallOptions: (options, cache) => ({ ...options, cache }),
+    factCheckRawSnippet: (raw) => raw,
+    safeSignalDiagnosticTextForLog: (value) => value,
+    normalizeFactCheckIssues: (issues) => issues,
+    validateEditorialAssessment: () => ({ verifiable: true }),
+    async _aiCallLLM(_messages, options) {
+      calls.push(options);
+      options.modelUsedRef.model = calls.length === 1 ? 'first-free' : 'second-free';
+      return calls.length === 1 ? '{}' : '{"verdict":"PASS","issues":[]}';
+    },
+  });
+  const result = await check('free-primary', 'verify', {
+    deadlineMs: 17_000,
+    excludeModels: [CODEX],
+    invalidVerdictModels: new Set(),
+    retryInvalidVerdict: true,
+  });
+  assert.equal(result.servedBy, 'second-free');
+  assert.equal(calls.length, 2);
+  assert.deepEqual(Array.from(calls[1].excludeModels), [CODEX, 'first-free']);
+  assert.equal(calls[1].deadlineMs, calls[0].deadlineMs);
+  assert.equal(calls[1].cache, false);
+});
 
 
 // The options _runSingleFactCheck builds for the Codex fallback, minus the
@@ -149,6 +219,19 @@ describe('the call is pinned to Codex', () => {
   });
 });
 
+test('fact-check rounds share the cutoff that leaves time for translation', () => {
+  const start = SRC.indexOf('  const remainingAtFactCheckMs =');
+  const end = SRC.indexOf('  // Cap on retry-after', start);
+  const deadline = (now, preTranslationDeadlineMs = Infinity) => runInNewContext(
+    `${SRC.slice(start, end)}\nfactCheckDeadlineMs`,
+    { runDeadlineMs: 300_000, preTranslationDeadlineMs, Date: { now: () => now } },
+  );
+  assert.equal(deadline(40_000, 120_000), 120_000);
+  assert.equal(deadline(115_000, 120_000), 120_000);
+  assert.equal(deadline(125_000, 120_000), 120_000);
+  assert.equal(deadline(115_000), 253_750);
+});
+
 describe('llmFactCheck wiring', () => {
   const start = SRC.indexOf('// ── Codex Luna Max safety fallback when the primary vote is missing ──');
   const failClosed = SRC.indexOf('if (modelResults.length === 0 || lacksSecondOpinion) {', start);
@@ -180,6 +263,7 @@ describe('llmFactCheck wiring', () => {
       await runInNewContext(`(async () => { ${block} })()`, {
         AI_MODELS: { CODEX_CLI_PRIMARY: 'codex' },
         isModelAvailable: () => true,
+      ...roundPlanSandbox,
         _codexWroteThisHeadline: false,
         isEvergreenArticle: false,
         factCheckDeadlineMs: 1000,
@@ -234,11 +318,12 @@ describe('infrastructure retries with a retained vote', () => {
   const editorialContext = { articleBody: 'Corpo sintetico', evidenceText: 'Fonte sintetica' };
   const prompt = 'same article';
 
-  async function runRounds(firstServingModel, respond, initialTime = 160_000) {
+  async function runRounds(firstServingModel, respond, initialTime = 130_000, { realPlan = false, wallBudgetMs = 240_000, tick = null, codexDownAfterFirstCall = false, burn = true } = {}) {
     assert.ok(start >= 0 && end > start);
     const calls = [];
     const logs = [];
     let now = initialTime;
+    let codexDown = false;
     const result = await runInNewContext(`(async () => {
       ${SRC.slice(start, end)}
       return { votes: modelResults };
@@ -246,12 +331,15 @@ describe('infrastructure retries with a retained vote', () => {
       AI_MODELS,
       Date: { now: () => now },
       RUN_START_MS: 0,
-      RUN_WALL_BUDGET_MS: 240_000,
+      RUN_WALL_BUDGET_MS: wallBudgetMs,
+      preTranslationDeadlineMs: Infinity,
       addIndependentVote,
       console: { error: (message) => logs.push(message) },
       editorialContext,
       isEvergreenArticle: false,
-      isModelAvailable: () => true,
+      isModelAvailable: (model) => !(codexDown && model === CODEX),
+      ...roundPlanSandbox,
+      ...(realPlan ? { planFactCheckRounds: realPlanFactCheckRounds, planFactCheckRound: realPlanFactCheckRound } : {}),
       _codexWroteThisHeadline: false,
       remediationSourceText: '',
       isSharedTransientFactCheckRosterOutage: () => false,
@@ -264,13 +352,15 @@ describe('infrastructure retries with a retained vote', () => {
       verificationModels: [CODEX, groq],
       async _runSingleFactCheck(model, prompt, options) {
         calls.push({ model, prompt, options, now });
+        if (tick) now += tick(calls.length, model);
+        if (codexDownAfterFirstCall && model === CODEX) codexDown = true;
         if (calls.length === 2 && model === groq) {
           return { verdict: 'PASS', confidence: 0.9, issues: [], servedBy: firstServingModel };
         }
         const servedBy = respond(model, options, now);
         if (servedBy) return { verdict: 'FAIL', confidence: 0.9, issues: [], servedBy };
         // The parallel Codex call and first recovery consume the round's budget.
-        if (calls.length <= 3 || options.codexOnly) now = options.deadlineMs;
+        if (burn && (calls.length <= 3 || options.codexOnly)) now = options.deadlineMs;
         throw new Error('synthetic broker timeout');
       },
     });
@@ -279,9 +369,42 @@ describe('infrastructure retries with a retained vote', () => {
       assert.equal(call.options.editorialContext, editorialContext);
     }
     assert.ok(logs.some((line) => line.includes('synthetic broker timeout')));
-    assert.ok(logs.some((line) => line.includes('un solo parere indipendente')));
-    return { result, calls };
+    return { result, calls, logs };
   }
+
+  test('con Codex nel roster il primo giro da 7 minuti non scade prima della risposta di Codex (run 46096712400)', async () => {
+    // 28/11: fact-check aperto con ~7 minuti: tre giri da ~125 s uccidevano Codex
+    // (che ne chiede 90-230) alla scadenza del giro, «broker socket timed out».
+    const wall = 540_000; // 420 s di finestra + 120 s di riserva post fact-check
+    const { calls } = await runRounds('first-serving-model', () => null, 0, { realPlan: true, wallBudgetMs: wall });
+    const firstCodex = calls.find(({ model }) => model === CODEX);
+    assert.ok(firstCodex.options.deadlineMs - firstCodex.now >= 240_000,
+      `Codex deve avere almeno 240 s, ha ${(firstCodex.options.deadlineMs - firstCodex.now) / 1000} s`);
+  });
+
+  test('se Codex esce dopo il primo giro il tempo residuo si ripianifica sul verificatore libero (circuit breaker)', async () => {
+    // 420 s di finestra, il broker brucia 200 s sul giro 1 e apre il circuit
+    // breaker: restano ~175 s, meno di un'unita Codex (270 s). Con la fotografia
+    // iniziale il retry non partiva; col piano per giro il verificatore libero
+    // ritenta e porta il secondo parere.
+    const first = 'first-serving-model';
+    const second = 'second-serving-model';
+    const { result, calls } = await runRounds(first, (model, options) => (
+      model === groq && options.fresh && !options.excludeModels.includes(CODEX) ? second
+        : model === groq && options.fresh ? second : null
+    ), 0, {
+      realPlan: true,
+      wallBudgetMs: 540_000,
+      burn: false,
+      codexDownAfterFirstCall: true,
+      tick: (n, model) => (model === CODEX && n === 1 ? 200_000 : 0),
+    });
+    const round2 = calls.filter(({ options }) => options.fresh === true);
+    assert.ok(round2.length >= 1, `serve un secondo giro: ${JSON.stringify(calls.map(({ model }) => model))}`);
+    assert.equal(round2[0].model, groq);
+    assert.ok(!round2[0].options.excludeModels.includes(undefined));
+    assert.deepEqual(Array.from(result.votes, ({ servedBy }) => servedBy), [first, second]);
+  });
 
   test('the retained vote gets a fresh Groq-first retry after Codex times out', async () => {
     const first = 'first-serving-model';
@@ -292,7 +415,7 @@ describe('infrastructure retries with a retained vote', () => {
     ));
     assert.deepEqual(calls.map(({ model }) => model), [CODEX, groq, CODEX, groq]);
     assert.deepEqual(calls.map(({ options }) => options.fresh), [false, false, undefined, true]);
-    assert.deepEqual(calls.slice(0, 3).map(({ options }) => options.deadlineMs), [175_000, 175_000, 175_000]);
+    assert.deepEqual(calls.slice(0, 3).map(({ options }) => options.deadlineMs), [147_500, 147_500, 147_500]);
     assert.deepEqual(Array.from(calls[3].options.excludeModels), [first, CODEX]);
     assert.equal(calls[3].options.invalidVerdictModels, calls[0].options.invalidVerdictModels);
     assert.ok(calls[3].options.deadlineMs > calls[3].now);
@@ -301,6 +424,51 @@ describe('infrastructure retries with a retained vote', () => {
       ['PASS', first],
       ['FAIL', second],
     ]);
+  });
+
+  test('an initially timed-out verifier can recover a distinct vote within the same round', async () => {
+    const first = 'first-serving-model';
+    const second = 'second-serving-model';
+    const { result, calls, logs } = await runRounds(first, (model, options, now) => (
+      model === CODEX && options.excludeModels.includes(first) && now < options.deadlineMs
+        ? second : null
+    ), 0);
+    assert.deepEqual(calls.map(({ model }) => model), [CODEX, groq, CODEX]);
+    assert.equal(calls[2].now, 35_000);
+    assert.equal(calls[2].options.deadlineMs, 50_000);
+    assert.deepEqual(Array.from(result.votes, ({ servedBy }) => servedBy), [first, second]);
+    assert.ok(!logs.some((line) => line.includes('un solo parere indipendente')));
+  });
+
+  test('a long verification budget reserves extra time for the last Codex call', async () => {
+    const { calls } = await runRounds(groq, () => null, 0);
+    // 240s total, 60s for post-check work, 30s for final verification and
+    // three 50s rounds, each with a 15s recovery window.
+    assert.equal(calls[0].options.deadlineMs, 35_000);
+    assert.equal(calls[2].now, 35_000);
+    assert.equal(calls[2].options.deadlineMs, 50_000);
+    assert.equal(calls.at(-1).options.codexOnly, true);
+    assert.equal(calls.at(-1).options.deadlineMs, 180_000);
+  });
+
+  test('a retained vote leaves thirty seconds for final Codex verification when time is tight', async () => {
+    const { calls } = await runRounds('groq/openai/gpt-oss-20b', () => null, 160_000);
+    const final = calls.at(-1);
+    assert.equal(final.options.codexOnly, true);
+    assert.equal(final.options.deadlineMs, 220_000);
+    assert.ok(final.options.deadlineMs - final.now >= 30_000);
+  });
+
+  test('requires the full 45-second initial window before reserving final Codex time', async () => {
+    const atThreshold = await runRounds('groq/openai/gpt-oss-20b', () => null, 180_000);
+    const thresholdFinal = atThreshold.calls.at(-1);
+    assert.equal(thresholdFinal.options.codexOnly, true);
+    assert.equal(thresholdFinal.options.deadlineMs - thresholdFinal.now, 30_000);
+
+    const belowThreshold = await runRounds('groq/openai/gpt-oss-20b', () => null, 181_000);
+    const belowFinal = belowThreshold.calls.at(-1);
+    assert.equal(belowFinal.options.codexOnly, true);
+    assert.ok(belowFinal.options.deadlineMs - belowFinal.now < 30_000);
   });
 
   test('a serving Groq vote leaves no unused preference for immediate recovery', async () => {
@@ -355,10 +523,21 @@ describe('fact-check retries under a reported input cap', () => {
   });
   const estimate = (content) => estimateRequestTokens([{ role: 'user', content }]);
 
+  function minimumFittingCap(prompt) {
+    let low = 1;
+    let high = 100_000;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (factCheckPromptFitsProviderLimit(prompt, middle)) high = middle;
+      else low = middle + 1;
+    }
+    return low;
+  }
+
   async function runRounds({
     canton = 'San Gallo', section = 'san-gallo', isCanton = true, isFrontaliere = false,
     sourceUrl = 'HTTPS://example.test/news', sourceText = source, padding = '', replies,
-    initialTime = 160_000, consumeWindow = false, declaredInputCap,
+    initialTime = 130_000, consumeWindow = false, declaredInputCap,
   }) {
     const calls = [];
     const logs = [];
@@ -379,8 +558,10 @@ describe('fact-check retries under a reported input cap', () => {
       AI_MODELS,
       addIndependentVote,
       estimateRequestTokens,
+      Buffer,
       getDeclaredRequestTokenLimit: (model) => model === AI_MODELS.GROQ_GPT_OSS_120B ? declaredInputCap : undefined,
       isModelAvailable: () => true,
+      ...roundPlanSandbox,
       safeSignalDiagnosticTextForLog: String,
       CANTON_LINES: cantonLines,
       IS_CANTON: isCanton,
@@ -428,6 +609,15 @@ describe('fact-check retries under a reported input cap', () => {
     return { verdict: 'PASS', confidence: 0.9, issues: [], servedBy: model, editorialAssessment };
   };
 
+  test('duplicate free votes recover through a different model before using Codex again', async () => {
+    const { modelResults, calls } = await runRounds({ replies: [firstVote, firstVote, secondVote] });
+    assert.equal(calls[2].model, AI_MODELS.GROQ_GPT_OSS_120B);
+    assert.deepEqual(Array.from(calls[2].options.excludeModels), [firstVote.servedBy, CODEX]);
+    assert.deepEqual(Array.from(modelResults, ({ servedBy }) => servedBy), [
+      firstVote.servedBy, secondVote.servedBy,
+    ]);
+  });
+
   test('two invalid proofs recover through independent votes in the ordinary retry', async () => {
     const reject = structuredReply(false);
     const answerWithEvidence = (model, request, options) => {
@@ -450,9 +640,12 @@ describe('fact-check retries under a reported input cap', () => {
 
   test('a compact retry preserves its evidence when the proof feedback would exceed the input cap', async () => {
     const baseline = await runRounds({ replies: [firstVote, secondVote] });
-    const cap = estimate(baseline.compactPrompt);
+    const cap = minimumFittingCap(baseline.compactPrompt);
+    const annotated = buildFactCheckProofRetryPrompt(baseline.compactPrompt, new Set([missingSourceQuote]));
     assert.ok(estimate(baseline.prompt) > cap);
-    assert.ok(estimate(buildFactCheckProofRetryPrompt(baseline.compactPrompt, new Set([missingSourceQuote]))) > cap);
+    assert.ok(estimate(annotated) > estimate(baseline.compactPrompt));
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.compactPrompt, cap), true);
+    assert.equal(factCheckPromptFitsProviderLimit(annotated, cap), false);
 
     const answer = structuredReply(true);
     const { calls, modelResults, editorialContext } = await runRounds({
@@ -473,10 +666,13 @@ describe('fact-check retries under a reported input cap', () => {
   test('a tighter cap reported by a compact round suppresses feedback on the next retry', async () => {
     const baseline = await runRounds({ replies: [firstVote, secondVote] });
     const annotated = buildFactCheckProofRetryPrompt(baseline.compactPrompt, new Set([missingSourceQuote]));
-    const initialCap = estimate(annotated);
-    const tighterCap = estimate(baseline.compactPrompt);
+    const initialCap = minimumFittingCap(annotated);
+    const tighterCap = minimumFittingCap(baseline.compactPrompt);
     assert.ok(estimate(baseline.prompt) > initialCap);
     assert.ok(initialCap > tighterCap);
+    assert.equal(factCheckPromptFitsProviderLimit(annotated, initialCap), true);
+    assert.equal(factCheckPromptFitsProviderLimit(annotated, tighterCap), false);
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.compactPrompt, tighterCap), true);
 
     const answer = structuredReply(true);
     const { calls, modelResults } = await runRounds({
@@ -534,6 +730,22 @@ describe('fact-check retries under a reported input cap', () => {
     assert.deepEqual(calls.map((call) => call.prompt), [compactPrompt, compactPrompt]);
   });
 
+  test('the declared cap compacts a multibyte full prompt even when its character estimate fits', async () => {
+    const padding = '漢'.repeat(5000);
+    const baseline = await runRounds({ padding, replies: [firstVote, secondVote] });
+    const cap = minimumFittingCap(baseline.prompt) - 1;
+    assert.ok(estimate(baseline.prompt) <= cap);
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.prompt, cap), false);
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.compactPrompt, cap), true);
+
+    const { calls, compactPrompt } = await runRounds({
+      padding,
+      declaredInputCap: cap,
+      replies: [firstVote, secondVote],
+    });
+    assert.deepEqual(calls.map((call) => call.prompt), [compactPrompt, compactPrompt]);
+  });
+
   test('the declared cap keeps proof feedback on the compact retry when it fits', async () => {
     const padding = await loadFor(8318);
     const { calls, prompt, compactPrompt, modelResults } = await runRounds({
@@ -551,6 +763,7 @@ describe('fact-check retries under a reported input cap', () => {
   for (const { target, cap, canton, section } of [
     { target: 7874, cap: 7000, canton: 'San Gallo', section: 'san-gallo' },
     { target: 8318, cap: 8000, canton: 'Lucerna', section: 'lucerna' },
+    { target: 9439, cap: 8400, canton: 'Ginevra', section: 'canton-ge' },
   ]) {
     test(`recupera il secondo voto con carico ${target} e tetto ${cap}`, async () => {
       const locale = { canton, section };
@@ -595,18 +808,40 @@ describe('fact-check retries under a reported input cap', () => {
       assert.match(instructions, /"LProtInfo del 2023" \(inesistente — è art\. 321a CO\)/);
       assert.match(instructions, /"LPAP del 2000" \(è LPers, non LPAP\)/);
       const suffix = compactPrompt.slice(proofStart(compactPrompt));
-      assert.equal(suffix, prompt.slice(proofStart(prompt)));
+      const responseFormat = (text) => text.slice(text.indexOf('Rispondi SOLO in JSON valido:'));
+      assert.equal(responseFormat(compactPrompt), responseFormat(prompt));
+      assert.match(suffix, /almeno 40 caratteri e 7 parole/);
+      assert.match(suffix, /almeno 16 caratteri consecutivi dalla fonte o da un riferimento verificato/);
+      assert.match(suffix, /almeno 35 caratteri e 6 parole/);
+      assert.match(suffix, /FAIL con almeno 1 critical o 3 major/);
+      assert.match(suffix, /critical:.*fatto specifico assente sia dalla fonte sia dai fatti verificati/);
+      assert.match(suffix, /Per evergreen la sola assenza dalla fonte non basta/);
       assert.match(suffix, /"articleQuote".*"citazione esatta/);
       assert.match(suffix, /"evidenceQuotes"/);
       assert.match(suffix, /"sourceQuote"/);
       const relevance = cantonLines.factCheckRelevance(false);
-      assert.ok(prompt.includes(`\n\n${relevance}\n\n${suffix}`));
+      assert.ok(prompt.includes(`\n\n${relevance}\n\n${prompt.slice(proofStart(prompt))}`));
       assert.ok(compactPrompt.includes(`\n\n${relevance}\n\n${suffix}`));
       assert.deepEqual(logs.filter((line) => line.includes('istruzioni compatte')), [
         `  🔁 Fact-check: istruzioni compatte, input stimato ${fullEstimate} → ${compactEstimate} token (tetto ${cap})`,
       ]);
     });
   }
+
+  test('a reported cap compacts a multibyte full prompt even when its character estimate fits', async () => {
+    const padding = '漢'.repeat(5000);
+    const baseline = await runRounds({ padding, replies: [firstVote, secondVote] });
+    const cap = minimumFittingCap(baseline.prompt) - 1;
+    assert.ok(estimate(baseline.prompt) <= cap);
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.prompt, cap), false);
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.compactPrompt, cap), true);
+
+    const { calls, prompt, compactPrompt } = await runRounds({
+      padding,
+      replies: [firstVote, capError(cap), capError(cap), secondVote],
+    });
+    assert.deepEqual(calls.map((call) => call.prompt), [prompt, prompt, prompt, compactPrompt]);
+  });
 
   for (const [label, error] of [
     ['outage senza tetto strutturato', Object.assign(new Error('verificatori indisponibili (429)'), { code: 'ALL_MODELS_EXHAUSTED' })],
@@ -648,6 +883,45 @@ describe('fact-check retries under a reported input cap', () => {
     assert.ok(logs.every((line) => !line.includes('istruzioni compatte')));
   });
 
+  test('does not select a compact prompt that leaves less than the provider headroom', async () => {
+    const scope = { section: 'svizzera', isCanton: false };
+    const padding = await loadFor(8803, scope);
+    const baseline = await runRounds({ ...scope, padding, replies: [firstVote, secondVote] });
+    const compactEstimate = estimate(baseline.compactPrompt);
+    const cap = compactEstimate + 1;
+    assert.ok(estimate(baseline.prompt) > cap);
+    assert.ok(compactEstimate <= cap);
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.compactPrompt, cap), false);
+
+    const { calls, logs, prompt, compactPrompt } = await runRounds({
+      ...scope,
+      padding,
+      replies: Array.from({ length: 6 }, () => capError(cap)),
+    });
+    assert.equal(compactPrompt, baseline.compactPrompt);
+    assert.deepEqual(calls.map((call) => call.prompt), Array(6).fill(prompt));
+    assert.ok(logs.every((line) => !line.includes('istruzioni compatte')));
+  });
+
+  test('does not select a compact prompt when its estimate already exceeds the provider cap', async () => {
+    const scope = { section: 'svizzera', isCanton: false };
+    const padding = await loadFor(8803, scope);
+    const baseline = await runRounds({ ...scope, padding, replies: [firstVote, secondVote] });
+    const compactEstimate = estimate(baseline.compactPrompt);
+    const cap = compactEstimate - 1;
+    assert.ok(estimate(baseline.prompt) > compactEstimate);
+    assert.ok(compactEstimate > cap);
+    assert.equal(factCheckPromptFitsProviderLimit(baseline.compactPrompt, cap), false);
+
+    const { calls, logs, prompt } = await runRounds({
+      ...scope,
+      padding,
+      replies: Array.from({ length: 6 }, () => capError(cap)),
+    });
+    assert.deepEqual(calls.map((call) => call.prompt), Array(6).fill(prompt));
+    assert.ok(logs.every((line) => !line.includes('istruzioni compatte')));
+  });
+
   for (const [section, isFrontaliere] of [['svizzera', false], ['frontaliere', true]]) {
     test(`recupera il consenso nella sezione ${section} sotto il tetto di 8000 token`, async () => {
       const scope = { section, isCanton: false, isFrontaliere };
@@ -666,9 +940,53 @@ describe('fact-check retries under a reported input cap', () => {
     });
   }
 
+  test('il fact-check Svizzera con il carico osservato rientra nel limite Groq Qwen', async (testContext) => {
+    const scope = { section: 'svizzera', isCanton: false };
+    const padding = await loadFor(9200, scope);
+    const { calls, prompt, compactPrompt, modelResults } = await runRounds({
+      ...scope, padding, declaredInputCap: 8000, replies: [firstVote, secondVote],
+    });
+    assert.ok(Math.abs(estimate(prompt) - 9200) <= 3);
+    testContext.diagnostic(`Stima token: completo ${estimate(prompt)}, compatto ${estimate(compactPrompt)}, limite 7000`);
+    assert.ok(estimate(compactPrompt) <= 7000, `stima: ${estimate(compactPrompt)}`);
+    assert.ok(compactPrompt.includes(bodyEnd));
+    assert.ok(compactPrompt.includes(sourceEnd));
+    assert.match(compactPrompt, /periodi, unità e basi coerenti/);
+    assert.match(compactPrompt, /cause, effetti, previsioni e consigli senza prove/);
+    assert.match(compactPrompt, /grounded_analysis = contributo concreto, dimostrato e assente dalla fonte/);
+    assert.match(compactPrompt, /luogo\/ente \+ ruolo \+ azione \+ esito\/cifra.*Esempi concreti.*Casi pratici.*Casi reali.*Per esempio.*Caso 1.*Caso 2/);
+    assert.match(compactPrompt, /cronaca locale senza policy\/economia\/lavoro/);
+    assert.match(compactPrompt, /episodi isolati/);
+    assert.match(compactPrompt, /cultura\/festival\/gastronomia, sport\/gossip\/intrattenimento/);
+    assert.match(compactPrompt, /fatti esteri senza impatto svizzero/);
+    assert.match(compactPrompt, /nesso reale, specifico e verificabile; FAIL se implicazioni nazionali forzate/);
+    assert.match(compactPrompt, /FAIL: commento generico su cronaca senza nesso nazionale/);
+    assert.deepEqual(calls.map((call) => call.prompt), [compactPrompt, compactPrompt]);
+    assert.equal(modelResults.length, 2);
+  });
+
+  test('un evergreen nazionale sopra il tetto conserva corpo e riferimenti nel fact-check compatto', async () => {
+    const scope = { section: 'svizzera', isCanton: false, sourceUrl: 'evergreen://fixture' };
+    const padding = await loadFor(8250, scope);
+    const { calls, prompt, compactPrompt, modelResults } = await runRounds({
+      ...scope, padding, declaredInputCap: 8000, replies: [firstVote, secondVote],
+    });
+    assert.ok(estimate(prompt) > 8000);
+    assert.ok(estimate(compactPrompt) <= 8000);
+    for (const marker of [bodyEnd, 'NOTA: Articolo evergreen', 'Riferimenti: confronta', 'articleQuote', 'evidenceQuotes']) {
+      assert.ok(compactPrompt.includes(marker), marker);
+    }
+    assert.match(compactPrompt, /luogo o ente, ruolo, azione ed esito.*senza riferimento verificato è critical:fatti_inventati/);
+    assert.match(compactPrompt, /nesso reale, specifico e verificabile; FAIL se implicazioni nazionali forzate/);
+    assert.match(compactPrompt, /FAIL: commento generico su cronaca senza nesso nazionale/);
+    assert.match(compactPrompt, /Escludi cronaca locale senza policy\/economia\/lavoro, episodi isolati/);
+    assert.deepEqual(calls.map((call) => call.prompt), [compactPrompt, compactPrompt]);
+    assert.equal(modelResults.length, 2);
+  });
+
   for (const [label, scope] of [
     ['fonte non HTTP', { sourceUrl: 'file:///fixture' }],
-    ['evergreen', { sourceText: 'Riferimento breve.' }],
+    ['fonte HTTP troppo breve', { sourceText: 'Riferimento breve.' }],
     ['dataset BFS', { sourceUrl: 'stats-bfs://fixture' }],
     ['dataset ASTRA', { sourceUrl: 'stats-astra://fixture' }],
   ]) {

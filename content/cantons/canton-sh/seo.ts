@@ -1450,6 +1450,162 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-lkw-unfall-chlaggi-strada': {
+    title: 'Camion ribaltato tra Guntmadingen e Neunkirch: H13 chiusa',
+    description: 'Il 25 novembre 2026 un camion si è ribaltato tra Guntmadingen e Neunkirch, causando la chiusura della H13 per diverse ore.',
+    keywords: 'frontalieri, ticino, svizzera, italia, camion, ribaltato, guntmadingen, neunkirch',
+    ogTitle: 'Camion ribaltato tra Guntmadingen e Neunkirch H13 chiusa',
+    ogDescription: 'Il 25 novembre 2026 un camion si è ribaltato sulla strada principale tra Guntmadingen e Neunkirch. La H13 è stata chiusa per diverse ore. Intervento di Schaffhauser Polizei e soccorso.',
+    canonicalPath: '/articoli-sciaffusa/lkw-unfall-chlaggi-strada/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Camion ribaltato tra Guntmadingen e Neunkirch: H13 chiusa",
+      "description": "Il 25 novembre 2026 un camion si è ribaltato tra Guntmadingen e Neunkirch, causando la chiusura della H13 per diverse ore.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-lkw-unfall-chlaggi-strada.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-25T22:36:55+00:00",
+      "dateModified": "2026-11-25T22:36:55+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-sciaffusa/lkw-unfall-chlaggi-strada/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-neuhausen-soppressione-strisce-pedonali': {
+    title: 'Neuhausen sopprime dodici strisce pedonali nel centro',
+    description: 'Il Consiglio comunale di Neuhausen am Rheinfall sopprime 12 su 18 strisce pedonali, con attuazione prevista nel primo semestre 2027.',
+    keywords: 'frontalieri, ticino, svizzera, italia, neuhausen, sopprime, dodici, strisce',
+    ogTitle: 'Neuhausen sopprime 12 strisce pedonali nel centro',
+    ogDescription: 'Il Consiglio comunale di Neuhausen am Rheinfall ha deciso di sopprimere 12 su 18 strisce pedonali nel centro abitato, con implementazione prevista per il primo semestre 2027.',
+    canonicalPath: '/articoli-sciaffusa/neuhausen-soppressione-strisce-pedonali/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Neuhausen sopprime dodici strisce pedonali nel centro",
+      "description": "Il Consiglio comunale di Neuhausen am Rheinfall sopprime 12 su 18 strisce pedonali, con attuazione prevista nel primo semestre 2027.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-neuhausen-soppressione-strisce-pedonali.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T22:25:21+00:00",
+      "dateModified": "2026-11-26T22:25:21+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-sciaffusa/neuhausen-soppressione-strisce-pedonali/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-nuovo-sistema-stipendi-insegnanti': {
+    title: 'Nuovo sistema salariale per insegnanti costa quasi 9 milioni all\'anno',
+    description: 'Il nuovo sistema salariale per gli insegnanti di Sciaffusa comporterebbe quasi CHF 9 milioni di spesa aggiuntiva all’anno per Cantone e Comuni.',
+    keywords: 'frontalieri, ticino, svizzera, italia, nuovo, sistema, salariale, insegnanti',
+    ogTitle: 'Nuovo sistema stipendi insegnanti Sciaffusa quasi 9 milioni',
+    ogDescription: 'Il nuovo sistema salariale per gli insegnanti di Sciaffusa comporterebbe quasi CHF 9 milioni di spesa aggiuntiva all’anno per Cantone e Comuni. Il Consiglio cantonale deve ancora esaminare la proposta.',
+    canonicalPath: '/articoli-sciaffusa/nuovo-sistema-stipendi-insegnanti/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Nuovo sistema salariale per insegnanti costa quasi 9 milioni all'anno",
+      "description": "Il nuovo sistema salariale per gli insegnanti di Sciaffusa comporterebbe quasi CHF 9 milioni di spesa aggiuntiva all’anno per Cantone e Comuni.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-nuovo-sistema-stipendi-insegnanti.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T16:26:04+00:00",
+      "dateModified": "2026-11-27T16:26:04+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-sciaffusa/nuovo-sistema-stipendi-insegnanti/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-panne-lampioni-sciaffusa-giovedi': {
+    title: 'Guasto lampioni a Sciaffusa giovedì mattina in più quartieri',
+    description: 'Giovedì mattina si è verificato un guasto ai lampioni a Sciaffusa. Il titolo riferisce luci spente in più quartieri.',
+    keywords: 'frontalieri, ticino, svizzera, italia, guasto, lampioni, sciaffusa, giovedì',
+    ogTitle: 'Guasto lampioni Sciaffusa giovedì mattina',
+    ogDescription: 'Giovedì mattina si è verificato un guasto ai lampioni a Sciaffusa.',
+    canonicalPath: '/articoli-sciaffusa/panne-lampioni-sciaffusa-giovedi/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Guasto lampioni a Sciaffusa giovedì mattina in più quartieri",
+      "description": "Giovedì mattina si è verificato un guasto ai lampioni a Sciaffusa. Il titolo riferisce luci spente in più quartieri.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-panne-lampioni-sciaffusa-giovedi.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T22:20:38+00:00",
+      "dateModified": "2026-11-27T22:20:38+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-sciaffusa/panne-lampioni-sciaffusa-giovedi/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

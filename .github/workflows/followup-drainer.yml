@@ -1,8 +1,17 @@
 name: Follow-up drainer (queue → agent:fix, no-Claude)
+# L'orologio esterno (Cloud Scheduler, voce `corpus-followup-drainer` della tabella
+# del sito) dà un nome ai propri dispatch: il suo osservatore conta una run come
+# «dell'orologio» solo per questo marcatore. Il cron nativo di GitHub resta come
+# rete di sicurezza (sui 30 run schedulati 18-28/11 il gap mediano era 487 minuti).
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '' && format('Follow-up drainer (queue → agent:fix, no-Claude) [loop-clock {0}]', inputs.loop_clock) || github.event.issue.title || 'Follow-up drainer (queue → agent:fix, no-Claude)' }}
 
 # Drena la coda `agent:fix-queued` fino a 15 issue diverse in parallelo,
 # promuovendo a `agent:fix` solo entro il cap e serializzando la scansione
-# della coda con il mutex repo-scoped `followup-daily-` dei writer daily.
+# della coda con il mutex repo-scoped `followup-daily-` dei writer daily. La
+# riconciliazione degli hand-off di conflitto gira nel workflow autonomo
+# `conflict-handoff-reconcile.yml`, unico consumer che può chiuderli o
+# promuoverli: qui resta soltanto il drain generico, che riceve anche eventi
+# `issues` e deve quindi evitare qualunque mutex repo-wide.
 #
 # Il mutex globale evita che issue diverse leggano lo stesso snapshot e
 # riservino due volte il medesimo candidato; il cap e il lease Codex-primary
@@ -19,7 +28,9 @@ name: Follow-up drainer (queue → agent:fix, no-Claude)
 # ── ADATTAMENTI (manifest: `adapted`) ───────────────────────────────────────
 #  - Nessun `npm ci`; ponte RC in `generator/scripts/load-rc-env.mjs`.
 #  - Identità di promozione: `GITHUB_PAT_NANAKO` (niente GitHub App qui).
-#  - Cadenza `*/20` → `*/25` ai minuti dispari, sfasata dal sito.
+#  - Cadenza `*/20` → `*/25` ai minuti dispari, sfasata dal sito. Il cron
+#    nativo è solo rete di sicurezza: la cadenza reale viene dall'orologio
+#    esterno (`corpus-followup-drainer`, ogni 20 minuti).
 #  - Il drainer resta cron-driven per il recupero durevole, con wake-up
 #    `issues`/`workflow_run` bounded; il mutex del job `drain` è condiviso
 #    con i writer daily prima di leggere o riservare un bucket.
@@ -29,6 +40,11 @@ on:
     - cron: '5,30,55 * * * *'
   workflow_dispatch:
     inputs:
+      loop_clock:
+        description: 'Set only by the Cloud Scheduler loop clock (entry id @ slot): it names the run, nothing else reads it'
+        required: false
+        type: string
+        default: ''
       no_autoclose:
         description: 'Imposta 1 solo per sospendere l autoclose verificato in un run manuale'
         required: false
@@ -50,8 +66,6 @@ permissions:
   contents: read
   actions: read
   issues: write
-  # La riconciliazione degli hand-off legge lo stato delle PR di origine.
-  pull-requests: read
 
 jobs:
   drain:
@@ -185,19 +199,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: node scripts/ci/reconcile-routing-labels.mjs
-
-      # Gemello dello step del sito: chiude gli hand-off di conflitto di
-      # pr-autorebase il cui lavoro e' gia' fatto (PR di origine mergiata o di
-      # nuovo mergeable, riapplicazione mergiata, duplicati) PRIMA che il drain
-      # li promuova. Lo script e' `identical` nel manifest. GITHUB_TOKEN basta:
-      # chiudere una issue non deve avviare nessun workflow. Best-effort: esce 0
-      # e non tocca cio' che non sa leggere.
-      - name: Reconcile conflict hand-offs (zero-Claude)
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: node scripts/ci/reconcile-conflict-handoffs.mjs
 
       - name: Drain follow-up queue (deterministic, no Claude)
         env:

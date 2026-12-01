@@ -32,6 +32,7 @@ import {
   CANTON_PROMPT_CANDIDATE_LINE_MAX_CHARS,
   CANTON_PROMPT_CONTEXT_MAX_CHARS,
   CANTON_PROMPT_PUBLISHED_EXCERPT_MAX_CHARS,
+  CANTON_PROMPT_SUMMARY_MAX_CHARS,
   CANTON_SECTIONS_ENABLED_ENV,
   CANTON_STATE_ROOT,
   buildCantonProfile,
@@ -95,7 +96,8 @@ test('lo stato di ogni sezione cantonale e\' suo: data/sections/<id>/, mai i fil
   for (const id of cantonSectionIds()) {
     const p = cantonSectionPaths(id);
     for (const key of ['sourceUrlsFile', 'sourceQuotaFile', 'quotaStateFile', 'experimentalCounterFile', 'evergreenCounterFile',
-      'consumedFile', 'todayPicksFile', 'evergreenRejectedFile', 'sidecarDir', 'embeddingsBinPath', 'embeddingsMetaPath']) {
+      'consumedFile', 'todayPicksFile', 'evergreenRejectedFile', 'sidecarDir', 'pendingTranslationDir',
+      'embeddingsBinPath', 'embeddingsMetaPath']) {
       assert.ok(p[key].startsWith(`${CANTON_STATE_ROOT}/${id}/`), `${id}.${key} fuori da ${CANTON_STATE_ROOT}/${id}/: ${p[key]}`);
       assert.ok(!HISTORICAL_STATE.includes(p[key]), `${id}.${key} riusa un file delle sezioni storiche`);
       assert.ok(!seen.has(p[key]), `${p[key]} condiviso fra ${seen.get(p[key])} e ${id}`);
@@ -192,7 +194,11 @@ test('gli argomenti di rebase coprono ogni file scritto, con la strategia giusta
     'content/blog-meta-canton-ti-de.ts',
     'content/blog-meta-canton-ti-fr.ts',
   ].sort());
-  assert.deepEqual(after('--take-theirs'), ['content/blog-body-canton-ti/', 'data/sections/canton-ti/articles/']);
+  assert.deepEqual(after('--take-theirs'), [
+    'content/blog-body-canton-ti/',
+    'data/sections/canton-ti/articles/',
+    'data/sections/canton-ti/pending-translation-drafts/',
+  ]);
   // I campi dei contatori sono quelli che i loro scrittori aggiornano davvero.
   const quota = fs.readFileSync(path.join(ROOT, 'generator', 'scripts', 'lib', 'scheduler', 'quotaController.mjs'), 'utf8');
   assert.match(quota, /runCounter/);
@@ -255,6 +261,7 @@ test('profilo canton-gr: ammissione multilingue, cronaca solo con impatto pratic
   assert.equal(p.evergreenPool, null, 'nessun pool evergreen generico per le sezioni cantonali');
   assert.equal(p.discoveryPool, false);
   assert.equal(p.demandRanker, false);
+  assert.equal(p.sectionDemandRanker, true, 'F6.2: ranker per domanda di sezione, separato da quello storico');
   assert.equal(p.hasAdmission('Kanton Graubünden senkt die Steuern'), true);
   assert.equal(p.hasAdmission('Öffentliche Auflage zur Teilrevision Nutzungsplanung Stoffelmatte'), true);
   assert.equal(p.hasAdmission('Mise à l’enquête du plan d’affectation communal'), true);
@@ -265,7 +272,8 @@ test('profilo canton-gr: ammissione multilingue, cronaca solo con impatto pratic
   assert.equal(p.localAdmits('Zürich: Strasse nach Unfall gesperrt'), false, 'ma non e\' cronaca del cantone');
   assert.equal(p.anchors('Zürich: Strasse nach Unfall gesperrt', 'https://www.example.ch/a'), false);
   assert.equal(p.anchors('Neue Regeln für Grenzgänger', 'https://www.valtellinanotizie.com/x'), true, 'fonte del lato estero: basta il segnale frontalieri');
-  assert.equal(p.anchors('Neue Regeln', 'https://www.gr.ch/DE/Medien/x'), true, 'ente .ch del solo cantone');
+  assert.equal(p.anchors('Neue Regeln', 'https://www.gr.ch/DE/Medien/x'), false, 'il dominio .ch del cantone, da solo, non e\' una prova');
+  assert.equal(p.anchors('Kanton Graubünden verabschiedet neue Regeln', 'https://www.gr.ch/DE/Medien/x'), true, 'il titolo documenta il nesso col cantone');
   assert.equal(termHits('feststellen', ['stellen']), 0, 'gli stem si confrontano a inizio parola');
   assert.equal(termHits('https://example.test/mehr%20bus%20der%20vbsh', ['vbsh']), 1, 'gli URL percent-encoded conservano il confine di parola');
 });
@@ -279,6 +287,13 @@ test("profili cantonali: l'URL della pagina-fonte ancora solo una fonte locale r
   const lu = buildCantonProfile('canton-lu', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
   assert.equal(lu.anchors('Qualitätsarbeit und Schulentwicklung rücken näher zusammen', 'https://www.nau.ch/politik/regional/story', 'https://www.nau.ch/ort/luzern'), true);
   assert.equal(lu.anchors('Nachrichten', 'https://www.tele1.ch/nachrichten/nachrichten-1', 'https://www.tele1.ch/sitemap-news.xml'), false);
+
+  const ju = buildCantonProfile('canton-ju');
+  const juraFeed = 'https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Centre-medias/Communiques-2026.html';
+  assert.equal(ju.anchors('Le marché du travail suisse évolue', juraFeed, juraFeed), false);
+  const sh = buildCantonProfile('canton-sh');
+  const scopedFeed = 'https://www.shkb.ch/244-news-medienmitteilungen';
+  assert.equal(sh.anchors('Neue Zahlen zur Geschäftsentwicklung', scopedFeed, scopedFeed), true);
 });
 
 test('SH: alias locali e contesto scoped delle fonti ufficiali non promuovono i feed tedeschi', () => {
@@ -390,6 +405,15 @@ test("lessico cantonale: composti tedeschi/francesi di mobilita' e sicurezza ent
   }
 });
 
+test('canton topical gate admits public social assistance in German and French', () => {
+  const nw = buildCantonProfile('canton-nw');
+  const fr = buildCantonProfile('canton-fr');
+
+  assert.equal(nw.hasAdmission('Zahl der Nidwaldner Sozialhilfebeziehenden stabil'), true);
+  assert.equal(fr.hasAdmission('Le nombre de bénéficiaires de l’aide sociale reste stable'), true);
+  assert.equal(nw.hasAdmission('Gesellschaftlicher Anlass in Stans'), false);
+});
+
 test('prompt cantonali: stesso formato di risposta delle storiche, cantone e contesto frontalieri dentro', () => {
   const p = buildCantonProfile('canton-ti', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
   const prompt = cantonClassifierPrompt(p, { headline: 'Chiasso: chiusa la dogana di Brogeda', sourceHint: 'www.ti.ch/x', summary: '' });
@@ -398,12 +422,46 @@ test('prompt cantonali: stesso formato di risposta delle storiche, cantone e con
   assert.ok(prompt.includes(PROFILES.cantons.find((c) => c.code === 'TI').frontalieriContext.slice(0, 60)));
   const lines = cantonPromptLines(p);
   assert.match(lines.topicalRelevanceGate, /"abort_topical_relevance": true/);
+  assert.match(lines.topicalRelevanceGate, /Il solo dominio locale.*non sono prove/);
   assert.match(lines.factCheckRelevance(false), /rilevanza_topica/);
+  assert.match(lines.factCheckRelevance(false), /Il solo dominio locale.*non sono prove/);
+  assert.match(lines.factCheckRelevance(true), /Il solo dominio locale.*non sono prove/);
   assert.equal(lines.factCheckRelevance(true).includes('NON sono nessi reali'), false, 'per un evergreen il paragrafo sulla cronaca sparisce, come nelle storiche');
   // L'espansione gira dopo il fact-check: la riga cantonale non chiede fatti
   // nuovi (ne' altri cantoni), a differenza di quella nazionale.
   assert.match(lines.expandEnrichmentLine, /NON aggiungere NESSUN fatto, numero, comune, altro cantone/);
   assert.match(CREATE_ARTICLE, /const enrichmentLine = IS_CANTON && !boundToText\n\s+\? CANTON_LINES\.expandEnrichmentLine/);
+});
+
+test('canton pre-spend prompts require a local fact even for a local publisher', () => {
+  const ju = buildCantonProfile('canton-ju');
+  const headline = 'La pénurie de main-d’œuvre qualifiée a poursuivi son repli en 2026';
+  const classification = cantonClassifierPrompt(ju, { headline, sourceHint: 'www.rfj.ch' });
+  const selection = cantonHeadlineSelectionPrompt(ju, {
+    headlineList: `H1 » (www.rfj.ch) ${headline}`, recentArticles: '', jsonQuoteSafetyRule: '',
+  });
+  assert.match(classification, /Notizie nazionali senza un nesso concreto/);
+  assert.match(classification, /dominio locale della testata non costituisce un nesso/);
+  assert.match(selection, /escludi quelle nazionali/);
+  assert.match(selection, /fatto o conseguenza locale documentata/);
+});
+
+test('selettore cantonale: il sommario già visto dal classifier arriva nella lista entro il cap', () => {
+  const ju = buildCantonProfile('canton-ju');
+  const headline = 'La pénurie de main-d’œuvre qualifiée a poursuivi son repli en 2026';
+  const summary = 'Nel Canton Giura il calo della carenza di personale modifica concretamente le assunzioni locali.';
+  const selection = cantonHeadlineSelectionPrompt(ju, {
+    headlineList: `H1 » (www.rfj.ch ⏳UNDATED) ${headline}\nH2 » (www.rfj.ch) ${headline}`,
+    summaries: [summary, 'Secondo sommario della stessa testata.'],
+    recentArticles: '',
+    jsonQuoteSafetyRule: '',
+  });
+  const candidateLine = selection.split('\n').find((line) => line.startsWith('H1 »'));
+  assert.ok(candidateLine, 'la candidata resta selezionabile');
+  assert.match(candidateLine, /SOMMARIO: Nel Canton Giura/);
+  assert.match(selection.split('\n').find((line) => line.startsWith('H2 »')), /SOMMARIO: Secondo sommario/);
+  assert.ok(candidateLine.length <= CANTON_PROMPT_CANDIDATE_LINE_MAX_CHARS);
+  assert.ok(summary.length <= CANTON_PROMPT_SUMMARY_MAX_CHARS);
 });
 
 test('prompt cantonali: contesto e liste hanno capi deterministici, lessico di ammissione intatto', () => {
@@ -452,13 +510,13 @@ test('create-article: i rami cantonali leggono il profilo, e le storiche restano
     /const topicalRelevanceGate = IS_CANTON\n\s+\? CANTON_LINES\.topicalRelevanceGate/,
     /const systemRoleLine = IS_CANTON\n\s+\? CANTON_LINES\.systemRoleLine/,
     /const relevanceInstructions\s*=\s*IS_CANTON\s*\?\s*CANTON_LINES\.factCheckRelevance\(isEvergreenArticle\)\s*:\s*IS_FRONTALIERE\s*\?/,
-    /const prompt = `\$\{evidencePrefix\}\\n\\n\$\{verificationInstructions\}\\n\\n\$\{relevanceInstructions\}\\n\\n\$\{proofSuffix\}`/,
-    /const compactPrompt = [^\n]+\n\s*\? `\$\{evidencePrefix\}\n\nVERIFICA SISTEMATICA[^`]*\n\n\$\{relevanceInstructions\}\n\n\$\{proofSuffix\}`/,
+    /const prompt = `\$\{evidencePrefix\}\\n\\n\$\{verificationInstructions\}\\n\\n\$\{relevanceInstructions\}\\n\\n\$\{proofSuffix\}\\n\\n\$\{proofResponseFormat\}`/,
+    /const compactPrompt = [^\n]+\n\s*\? `\$\{evidencePrefix\}\n\nVERIFICA SISTEMATICA[^`]*\n\n\$\{compactRelevanceInstructions\}\n\n\$\{compactProofInstructions\}\n\n\$\{proofResponseFormat\}`/,
   ]) {
     assert.match(CREATE_ARTICLE, site);
   }
   // Pool evergreen, discovery e ranker: spenti per le cantonali dal profilo.
-  assert.match(CREATE_ARTICLE, /else if \(!newsSuccess && !candidateSuccess && !SECTION_PROFILE\.evergreenPool\) \{/);
+  assert.match(CREATE_ARTICLE, /else if \(!newsSuccess && !candidateSuccess && !SECTION_PROFILE\.evergreenPool && cantonEvergreenFallbackTopics\(\)\.length === 0\) \{/);
   assert.match(CREATE_ARTICLE, /const recoveryEligible = !forceEvergreen\s+&& !recoveryDisabled\s+&& Boolean\(SECTION_PROFILE\.discoveryPool\);/);
   assert.match(CREATE_ARTICLE, /const forceRecoveryDiscovery = recoveryDecision\.shouldForceDiscovery && recoveryEligible;/);
   assert.match(CREATE_ARTICLE, /const slotKind = forceEvergreen \|\| !SECTION_PROFILE\.discoveryPool\s+\? 'proven'\s+: forceRecoveryDiscovery\s+\? 'discovery'\s+: slotDecision\.slotKind;/);
@@ -466,6 +524,7 @@ test('create-article: i rami cantonali leggono il profilo, e le storiche restano
   assert.match(CREATE_ARTICLE, /else if \(slotKind === 'discovery'\) \{/);
   assert.match(CREATE_ARTICLE, /if \(!newsSuccess && !forceEvergreen && SECTION_PROFILE\.discoveryPool\) \{/);
   assert.match(CREATE_ARTICLE, /if \(SECTION_PROFILE\.demandRanker && \(_demandVocabulary/);
+  assert.match(CREATE_ARTICLE, /if \(!chosen && SECTION_PROFILE\.sectionDemandRanker && _sectionDemandVocabulary\) \{/);
 });
 
 test('--dry-run-scan: misura fino alla selezione ed esce prima di generare o scrivere', () => {

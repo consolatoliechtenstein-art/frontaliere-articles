@@ -6012,6 +6012,1002 @@
       "firstSeenAt": "2026-11-19T05:03:31.559Z",
       "lastValidatedAt": "2026-11-19T05:03:31.559Z",
       "expiresAt": null
+    },
+    {
+      "keyword": "permesso di pesca canton Lucerna requisiti e stagioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-21T15:21:37.928Z",
+      "lastValidatedAt": "2026-11-21T15:21:37.928Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "targhe e immatricolazione canton Lucerna guida a procedura e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-22T06:18:57.826Z",
+      "lastValidatedAt": "2026-11-22T06:18:57.826Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "collaudo veicoli canton Lucerna convocazione e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-22T06:19:06.664Z",
+      "lastValidatedAt": "2026-11-22T06:19:06.664Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza esercizio pubblico canton Lucerna requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-22T06:19:22.728Z",
+      "lastValidatedAt": "2026-11-22T06:19:22.728Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "tasse universitarie canton Lucerna guida a iscrizione e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-22T06:19:35.352Z",
+      "lastValidatedAt": "2026-11-22T06:19:35.352Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "integrazione e corsi di lingua canton Lucerna contributi e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-22T06:19:50.305Z",
+      "lastValidatedAt": "2026-11-22T06:19:50.305Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposte cantonali canton Uri aliquote e deduzioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-22T06:20:05.850Z",
+      "lastValidatedAt": "2026-11-22T06:20:05.850Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "premi cassa malati canton Uri e riduzione premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-22T07:51:39.399Z",
+      "lastValidatedAt": "2026-11-22T07:51:39.399Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di dimora B canton Uri requisiti e rinnovo",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:09.773Z",
+      "lastValidatedAt": "2026-11-23T21:09:09.773Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "salario minimo canton Uri requisiti e applicazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:09.981Z",
+      "lastValidatedAt": "2026-11-23T21:09:09.981Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assistenza sociale canton Uri requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:10.002Z",
+      "lastValidatedAt": "2026-11-23T21:09:10.002Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "indennità di disoccupazione canton Uri iscrizione URC",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:10.183Z",
+      "lastValidatedAt": "2026-11-23T21:09:10.183Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Uri importi e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:10.382Z",
+      "lastValidatedAt": "2026-11-23T21:09:10.382Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sugli autoveicoli canton Uri calcolo e pagamento",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:10.396Z",
+      "lastValidatedAt": "2026-11-23T21:09:10.396Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "apprendistato e formazione professionale canton Uri",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:10.635Z",
+      "lastValidatedAt": "2026-11-23T21:09:10.635Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "incentivi energetici canton Uri requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:10.653Z",
+      "lastValidatedAt": "2026-11-23T21:09:10.653Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "autorizzazione edilizia canton Uri requisiti e procedura",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-23T21:09:10.667Z",
+      "lastValidatedAt": "2026-11-23T21:09:10.667Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "voto cantonale canton Uri guida a iniziative e referendum",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-23T22:29:52.433Z",
+      "lastValidatedAt": "2026-11-23T22:29:52.433Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "elezioni cantonali canton Uri guida a calendario e voto",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-24T19:51:34.850Z",
+      "lastValidatedAt": "2026-11-24T19:51:34.850Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "avs e prestazioni complementari canton Uri cassa di compensazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-24T22:06:44.654Z",
+      "lastValidatedAt": "2026-11-24T22:06:44.654Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Magreglio e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:26:57.063Z",
+      "lastValidatedAt": "2026-11-25T01:26:57.063Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Rovello Porro e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:28:19.319Z",
+      "lastValidatedAt": "2026-11-25T01:28:19.319Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Brunello e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:30:24.803Z",
+      "lastValidatedAt": "2026-11-25T01:30:24.803Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Cairate e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:30:24.817Z",
+      "lastValidatedAt": "2026-11-25T01:30:24.817Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Cislago e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:32:11.802Z",
+      "lastValidatedAt": "2026-11-25T01:32:11.802Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Santa Maria Maggiore e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:33:43.803Z",
+      "lastValidatedAt": "2026-11-25T01:33:43.803Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Rogeno e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:36:08.584Z",
+      "lastValidatedAt": "2026-11-25T01:36:08.584Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Misinto e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:37:24.405Z",
+      "lastValidatedAt": "2026-11-25T01:37:24.405Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Bardello con Malgesso e Bregano e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:43:46.570Z",
+      "lastValidatedAt": "2026-11-25T01:43:46.570Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Cazzago Brabbia e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:44:45.620Z",
+      "lastValidatedAt": "2026-11-25T01:44:45.620Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Daverio e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:44:45.635Z",
+      "lastValidatedAt": "2026-11-25T01:44:45.635Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "vivere a Cesana Brianza e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-25T01:48:30.768Z",
+      "lastValidatedAt": "2026-11-25T01:48:30.768Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assicurazione immobili canton Uri guida a obbligo e premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T04:55:35.507Z",
+      "lastValidatedAt": "2026-11-27T04:55:35.507Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "aprire un'attività canton Uri registro di commercio e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T04:58:06.326Z",
+      "lastValidatedAt": "2026-11-27T04:58:06.326Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "patente di guida canton Uri conversione ed esami",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T05:07:19.104Z",
+      "lastValidatedAt": "2026-11-27T05:07:19.104Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta di successione e donazione canton Uri aliquote",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T05:07:52.334Z",
+      "lastValidatedAt": "2026-11-27T05:07:52.334Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "orari di apertura negozi canton Uri guida a domeniche e festivi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T05:15:58.573Z",
+      "lastValidatedAt": "2026-11-27T05:15:58.573Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sui cani canton Uri guida a importi e registrazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T05:16:41.059Z",
+      "lastValidatedAt": "2026-11-27T05:16:41.059Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza di caccia canton Uri requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T05:17:05.938Z",
+      "lastValidatedAt": "2026-11-27T05:17:05.938Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di pesca canton Uri requisiti e stagioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T05:17:32.954Z",
+      "lastValidatedAt": "2026-11-27T05:17:32.954Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "formazione continua canton Uri requisiti e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T06:14:38.246Z",
+      "lastValidatedAt": "2026-11-27T06:14:38.246Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "giorni festivi canton Uri guida a calendario e regole",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T06:15:18.178Z",
+      "lastValidatedAt": "2026-11-27T06:15:18.178Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "targhe e immatricolazione canton Uri guida a procedura e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T08:47:15.723Z",
+      "lastValidatedAt": "2026-11-27T08:47:15.723Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "collaudo veicoli canton Uri convocazione e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T09:37:16.290Z",
+      "lastValidatedAt": "2026-11-27T09:37:16.290Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza esercizio pubblico canton Uri requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T09:39:04.910Z",
+      "lastValidatedAt": "2026-11-27T09:39:04.910Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "tasse universitarie canton Uri guida a iscrizione e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T09:39:35.531Z",
+      "lastValidatedAt": "2026-11-27T09:39:35.531Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "integrazione e corsi di lingua canton Uri contributi e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T09:40:06.333Z",
+      "lastValidatedAt": "2026-11-27T09:40:06.333Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposte cantonali canton Svitto aliquote e deduzioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T09:40:06.489Z",
+      "lastValidatedAt": "2026-11-27T09:40:06.489Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "premi cassa malati canton Svitto e riduzione premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T09:41:53.779Z",
+      "lastValidatedAt": "2026-11-27T09:41:53.779Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di dimora B canton Svitto requisiti e rinnovo",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T09:41:53.938Z",
+      "lastValidatedAt": "2026-11-27T09:41:53.938Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "salario minimo canton Svitto requisiti e applicazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T10:03:36.998Z",
+      "lastValidatedAt": "2026-11-27T10:03:36.998Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assistenza sociale canton Svitto requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T13:05:00.084Z",
+      "lastValidatedAt": "2026-11-27T13:05:00.084Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "indennità di disoccupazione canton Svitto iscrizione URC",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T13:05:00.267Z",
+      "lastValidatedAt": "2026-11-27T13:05:00.267Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Svitto importi e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T13:06:30.347Z",
+      "lastValidatedAt": "2026-11-27T13:06:30.347Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sugli autoveicoli canton Svitto calcolo e pagamento",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-27T13:08:02.435Z",
+      "lastValidatedAt": "2026-11-27T13:08:02.435Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "apprendistato e formazione professionale canton Svitto",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-27T13:08:02.617Z",
+      "lastValidatedAt": "2026-11-27T13:08:02.617Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "autorizzazione edilizia canton Svitto requisiti e procedura",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T01:10:47.148Z",
+      "lastValidatedAt": "2026-11-28T01:10:47.148Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "voto cantonale canton Svitto guida a iniziative e referendum",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T02:32:50.365Z",
+      "lastValidatedAt": "2026-11-28T02:32:50.365Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "elezioni cantonali canton Svitto guida a calendario e voto",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T03:04:36.217Z",
+      "lastValidatedAt": "2026-11-28T03:04:36.217Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "avs e prestazioni complementari canton Svitto cassa di compensazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T03:18:49.976Z",
+      "lastValidatedAt": "2026-11-28T03:18:49.976Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "aprire un'attività canton Svitto registro di commercio e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T03:30:48.803Z",
+      "lastValidatedAt": "2026-11-28T03:30:48.803Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "formazione continua canton Svitto requisiti e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T04:18:41.162Z",
+      "lastValidatedAt": "2026-11-28T04:18:41.162Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "patente di guida canton Svitto conversione ed esami",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T04:18:41.420Z",
+      "lastValidatedAt": "2026-11-28T04:18:41.420Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta di successione e donazione canton Svitto aliquote",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T04:20:57.080Z",
+      "lastValidatedAt": "2026-11-28T04:20:57.080Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "orari di apertura negozi canton Svitto guida a domeniche e festivi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T06:02:37.011Z",
+      "lastValidatedAt": "2026-11-28T06:02:37.011Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sui cani canton Svitto guida a importi e registrazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T06:03:48.727Z",
+      "lastValidatedAt": "2026-11-28T06:03:48.727Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza di caccia canton Svitto requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T06:04:19.016Z",
+      "lastValidatedAt": "2026-11-28T06:04:19.016Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di pesca canton Svitto requisiti e stagioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T06:05:06.564Z",
+      "lastValidatedAt": "2026-11-28T06:05:06.564Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "targhe e immatricolazione canton Svitto guida a procedura e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T07:39:13.898Z",
+      "lastValidatedAt": "2026-11-28T07:39:13.898Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza esercizio pubblico canton Svitto requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T07:44:55.318Z",
+      "lastValidatedAt": "2026-11-28T07:44:55.318Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "tasse universitarie canton Svitto guida a iscrizione e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T07:47:24.968Z",
+      "lastValidatedAt": "2026-11-28T07:47:24.968Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "integrazione e corsi di lingua canton Svitto contributi e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T07:50:42.093Z",
+      "lastValidatedAt": "2026-11-28T07:50:42.093Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposte cantonali canton Obvaldo aliquote e deduzioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T07:53:04.516Z",
+      "lastValidatedAt": "2026-11-28T07:53:04.516Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "premi cassa malati canton Obvaldo e riduzione premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T07:54:51.057Z",
+      "lastValidatedAt": "2026-11-28T07:54:51.057Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "collaudo veicoli canton Svitto convocazione e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T10:08:02.518Z",
+      "lastValidatedAt": "2026-11-28T10:08:02.518Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di dimora B canton Obvaldo requisiti e rinnovo",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T10:41:28.358Z",
+      "lastValidatedAt": "2026-11-28T10:41:28.358Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "indennità di disoccupazione canton Obvaldo iscrizione URC",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T10:56:20.111Z",
+      "lastValidatedAt": "2026-11-28T10:56:20.111Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Obvaldo importi e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T10:57:13.468Z",
+      "lastValidatedAt": "2026-11-28T10:57:13.468Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sugli autoveicoli canton Obvaldo calcolo e pagamento",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T10:59:22.811Z",
+      "lastValidatedAt": "2026-11-28T10:59:22.811Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "apprendistato e formazione professionale canton Obvaldo",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T10:59:22.982Z",
+      "lastValidatedAt": "2026-11-28T10:59:22.982Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "autorizzazione edilizia canton Obvaldo requisiti e procedura",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T11:05:39.027Z",
+      "lastValidatedAt": "2026-11-28T11:05:39.027Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "voto cantonale canton Obvaldo guida a iniziative e referendum",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T11:07:56.748Z",
+      "lastValidatedAt": "2026-11-28T11:07:56.748Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "elezioni cantonali canton Obvaldo guida a calendario e voto",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T11:08:17.677Z",
+      "lastValidatedAt": "2026-11-28T11:08:17.677Z",
+      "expiresAt": null
     }
   ],
   "strikes": [
@@ -6562,10 +7558,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 2,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:16:55.326Z",
-      "lastStrikeAt": "2026-11-17T01:57:29.104Z",
-      "expiresAt": "2026-12-17T01:57:29.104Z"
+      "lastStrikeAt": "2026-11-21T12:05:59.205Z",
+      "expiresAt": "2026-12-21T12:05:59.205Z"
     },
     {
       "keyword": "vivere a Luvinate e lavorare in Ticino da frontaliere",
@@ -6574,10 +7570,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 2,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:17:03.104Z",
-      "lastStrikeAt": "2026-11-17T02:07:38.182Z",
-      "expiresAt": "2026-12-17T02:07:38.182Z"
+      "lastStrikeAt": "2026-11-21T12:15:09.051Z",
+      "expiresAt": "2026-12-21T12:15:09.051Z"
     },
     {
       "keyword": "vivere a Lurago d'Erba e lavorare in Ticino da frontaliere",
@@ -6586,10 +7582,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:17:11.117Z",
-      "lastStrikeAt": "2026-11-09T02:17:11.117Z",
-      "expiresAt": "2026-12-09T02:17:11.117Z"
+      "lastStrikeAt": "2026-11-21T12:59:43.087Z",
+      "expiresAt": "2026-12-21T12:59:43.087Z"
     },
     {
       "keyword": "vivere a Proserpio e lavorare in Ticino da frontaliere",
@@ -6598,10 +7594,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:17:21.430Z",
-      "lastStrikeAt": "2026-11-09T02:17:21.430Z",
-      "expiresAt": "2026-12-09T02:17:21.430Z"
+      "lastStrikeAt": "2026-11-21T13:09:58.758Z",
+      "expiresAt": "2026-12-21T13:09:58.758Z"
     },
     {
       "keyword": "vivere a Caravate e lavorare in Ticino da frontaliere",
@@ -6610,10 +7606,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:17:36.958Z",
-      "lastStrikeAt": "2026-11-09T02:17:36.958Z",
-      "expiresAt": "2026-12-09T02:17:36.958Z"
+      "lastStrikeAt": "2026-11-21T13:19:17.028Z",
+      "expiresAt": "2026-12-21T13:19:17.028Z"
     },
     {
       "keyword": "vivere a Comerio e lavorare in Ticino da frontaliere",
@@ -6622,10 +7618,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:17:55.278Z",
-      "lastStrikeAt": "2026-11-09T02:17:55.278Z",
-      "expiresAt": "2026-12-09T02:17:55.278Z"
+      "lastStrikeAt": "2026-11-25T10:51:09.570Z",
+      "expiresAt": "2026-12-25T10:51:09.570Z"
     },
     {
       "keyword": "vivere a Erba e lavorare in Ticino da frontaliere",
@@ -6634,10 +7630,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:18:15.072Z",
-      "lastStrikeAt": "2026-11-09T02:18:15.072Z",
-      "expiresAt": "2026-12-09T02:18:15.072Z"
+      "lastStrikeAt": "2026-11-25T10:52:19.740Z",
+      "expiresAt": "2026-12-25T10:52:19.740Z"
     },
     {
       "keyword": "vivere a Plesio e lavorare in Ticino da frontaliere",
@@ -6646,10 +7642,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:18:38.569Z",
-      "lastStrikeAt": "2026-11-09T02:18:38.569Z",
-      "expiresAt": "2026-12-09T02:18:38.569Z"
+      "lastStrikeAt": "2026-11-25T10:53:06.767Z",
+      "expiresAt": "2026-12-25T10:53:06.767Z"
     },
     {
       "keyword": "vivere a Mandello del Lario e lavorare in Ticino da frontaliere",
@@ -6658,10 +7654,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:18:46.183Z",
-      "lastStrikeAt": "2026-11-09T02:18:46.183Z",
-      "expiresAt": "2026-12-09T02:18:46.183Z"
+      "lastStrikeAt": "2026-11-25T10:55:01.119Z",
+      "expiresAt": "2026-12-25T10:55:01.119Z"
     },
     {
       "keyword": "vivere a Lentate sul Seveso e lavorare in Ticino da frontaliere",
@@ -6670,10 +7666,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 3,
       "firstStrikeAt": "2026-11-09T02:18:54.517Z",
-      "lastStrikeAt": "2026-11-09T02:18:54.517Z",
-      "expiresAt": "2026-12-09T02:18:54.517Z"
+      "lastStrikeAt": "2026-11-25T10:55:50.373Z",
+      "expiresAt": "2026-12-25T10:55:50.373Z"
     },
     {
       "keyword": "imposte cantonali canton Berna aliquote e deduzioni",
@@ -6746,6 +7742,366 @@
       "firstStrikeAt": "2026-11-21T04:21:29.636Z",
       "lastStrikeAt": "2026-11-21T04:21:29.636Z",
       "expiresAt": "2026-12-21T04:21:29.636Z"
+    },
+    {
+      "keyword": "protezione civile canton Uri requisiti e indennità",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 3,
+      "firstStrikeAt": "2026-11-24T22:05:43.475Z",
+      "lastStrikeAt": "2026-11-27T03:15:14.876Z",
+      "expiresAt": "2026-12-27T03:15:14.876Z"
+    },
+    {
+      "keyword": "vivere a Pusiano e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-25T01:28:19.300Z",
+      "lastStrikeAt": "2026-11-25T10:57:39.246Z",
+      "expiresAt": "2026-12-25T10:57:39.246Z"
+    },
+    {
+      "keyword": "vivere a Biandronno e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-25T01:30:24.787Z",
+      "lastStrikeAt": "2026-11-25T10:58:32.704Z",
+      "expiresAt": "2026-12-25T10:58:32.704Z"
+    },
+    {
+      "keyword": "vivere a Carnago e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-25T01:32:11.787Z",
+      "lastStrikeAt": "2026-11-25T10:59:26.916Z",
+      "expiresAt": "2026-12-25T10:59:26.916Z"
+    },
+    {
+      "keyword": "vivere a Tradate e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-25T01:33:43.693Z",
+      "lastStrikeAt": "2026-11-25T11:00:13.902Z",
+      "expiresAt": "2026-12-25T11:00:13.902Z"
+    },
+    {
+      "keyword": "vivere a Toceno e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-25T01:34:32.986Z",
+      "lastStrikeAt": "2026-11-25T11:02:10.420Z",
+      "expiresAt": "2026-12-25T11:02:10.420Z"
+    },
+    {
+      "keyword": "vivere a Briosco e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-25T01:37:24.391Z",
+      "lastStrikeAt": "2026-11-25T11:03:45.900Z",
+      "expiresAt": "2026-12-25T11:03:45.900Z"
+    },
+    {
+      "keyword": "vivere a Cabiate e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:39:26.813Z",
+      "lastStrikeAt": "2026-11-25T01:39:26.813Z",
+      "expiresAt": "2026-12-25T01:39:26.813Z"
+    },
+    {
+      "keyword": "vivere a San Siro e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:41:19.647Z",
+      "lastStrikeAt": "2026-11-25T01:41:19.647Z",
+      "expiresAt": "2026-12-25T01:41:19.647Z"
+    },
+    {
+      "keyword": "vivere a Albizzate e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:43:46.555Z",
+      "lastStrikeAt": "2026-11-25T01:43:46.555Z",
+      "expiresAt": "2026-12-25T01:43:46.555Z"
+    },
+    {
+      "keyword": "vivere a Bodio Lomnago e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:44:45.510Z",
+      "lastStrikeAt": "2026-11-25T01:44:45.510Z",
+      "expiresAt": "2026-12-25T01:44:45.510Z"
+    },
+    {
+      "keyword": "vivere a Galliate Lombardo e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:46:02.921Z",
+      "lastStrikeAt": "2026-11-25T01:46:02.921Z",
+      "expiresAt": "2026-12-25T01:46:02.921Z"
+    },
+    {
+      "keyword": "vivere a Solbiate Arno e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:46:51.943Z",
+      "lastStrikeAt": "2026-11-25T01:46:51.943Z",
+      "expiresAt": "2026-12-25T01:46:51.943Z"
+    },
+    {
+      "keyword": "vivere a Bognanco e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:47:43.189Z",
+      "lastStrikeAt": "2026-11-25T01:47:43.189Z",
+      "expiresAt": "2026-12-25T01:47:43.189Z"
+    },
+    {
+      "keyword": "vivere a Bosisio Parini e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:48:30.658Z",
+      "lastStrikeAt": "2026-11-25T01:48:30.658Z",
+      "expiresAt": "2026-12-25T01:48:30.658Z"
+    },
+    {
+      "keyword": "vivere a Costa Masnaga e lavorare in Ticino da frontaliere",
+      "section": "frontaliere",
+      "pool": "evergreen",
+      "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-25T01:50:26.684Z",
+      "lastStrikeAt": "2026-11-25T01:50:26.684Z",
+      "expiresAt": "2026-12-25T01:50:26.684Z"
+    },
+    {
+      "keyword": "formazione continua canton Uri requisiti e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-27T05:06:59.244Z",
+      "lastStrikeAt": "2026-11-27T05:06:59.244Z",
+      "expiresAt": "2026-12-27T05:06:59.244Z"
+    },
+    {
+      "keyword": "giorni festivi canton Uri guida a calendario e regole",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-27T05:15:28.843Z",
+      "lastStrikeAt": "2026-11-27T05:15:28.843Z",
+      "expiresAt": "2026-12-27T05:15:28.843Z"
+    },
+    {
+      "keyword": "incentivi energetici canton Svitto requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 3,
+      "firstStrikeAt": "2026-11-27T13:14:00.227Z",
+      "lastStrikeAt": "2026-11-27T20:07:29.891Z",
+      "expiresAt": "2026-12-27T20:07:29.891Z"
+    },
+    {
+      "keyword": "autorizzazione edilizia canton Svitto requisiti e procedura",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-27T21:06:59.329Z",
+      "lastStrikeAt": "2026-11-27T22:55:36.496Z",
+      "expiresAt": "2026-12-27T22:55:36.496Z"
+    },
+    {
+      "keyword": "voto cantonale canton Svitto guida a iniziative e referendum",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-27T21:14:57.087Z",
+      "lastStrikeAt": "2026-11-27T21:14:57.087Z",
+      "expiresAt": "2026-12-27T21:14:57.087Z"
+    },
+    {
+      "keyword": "protezione civile canton Svitto requisiti e indennità",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 3,
+      "firstStrikeAt": "2026-11-28T03:15:36.214Z",
+      "lastStrikeAt": "2026-11-28T05:06:57.965Z",
+      "expiresAt": "2026-12-28T05:06:57.965Z"
+    },
+    {
+      "keyword": "assicurazione immobili canton Svitto guida a obbligo e premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 3,
+      "firstStrikeAt": "2026-11-28T03:24:33.067Z",
+      "lastStrikeAt": "2026-11-28T05:14:29.926Z",
+      "expiresAt": "2026-12-28T05:14:29.926Z"
+    },
+    {
+      "keyword": "giorni festivi canton Svitto guida a calendario e regole",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 3,
+      "firstStrikeAt": "2026-11-28T05:59:56.436Z",
+      "lastStrikeAt": "2026-11-28T08:29:04.121Z",
+      "expiresAt": "2026-12-28T08:29:04.121Z"
+    },
+    {
+      "keyword": "targhe e immatricolazione canton Svitto guida a procedura e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-28T06:17:31.452Z",
+      "lastStrikeAt": "2026-11-28T06:17:31.452Z",
+      "expiresAt": "2026-12-28T06:17:31.452Z"
+    },
+    {
+      "keyword": "collaudo veicoli canton Svitto convocazione e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-28T07:44:30.599Z",
+      "lastStrikeAt": "2026-11-28T08:33:01.821Z",
+      "expiresAt": "2026-12-28T08:33:01.821Z"
+    },
+    {
+      "keyword": "permesso di dimora B canton Obvaldo requisiti e rinnovo",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 2,
+      "firstStrikeAt": "2026-11-28T08:37:51.997Z",
+      "lastStrikeAt": "2026-11-28T10:18:24.939Z",
+      "expiresAt": "2026-12-28T10:18:24.939Z"
+    },
+    {
+      "keyword": "salario minimo canton Obvaldo requisiti e applicazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 3,
+      "firstStrikeAt": "2026-11-28T10:27:03.999Z",
+      "lastStrikeAt": "2026-11-28T23:25:06.897Z",
+      "expiresAt": "2026-12-28T23:25:06.897Z"
+    },
+    {
+      "keyword": "assistenza sociale canton Obvaldo requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-28T10:56:19.973Z",
+      "lastStrikeAt": "2026-11-28T10:56:19.973Z",
+      "expiresAt": "2026-12-28T10:56:19.973Z"
+    },
+    {
+      "keyword": "incentivi energetici canton Obvaldo requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-28T11:05:02.225Z",
+      "lastStrikeAt": "2026-11-28T11:05:02.225Z",
+      "expiresAt": "2026-12-28T11:05:02.225Z"
     }
   ],
   "legacy": [
@@ -15045,89 +16401,45 @@
     }
   ],
   "topicGateUrls": {
-    "frontaliere::https://www.malpensa24.it/ristorni-frontalieri-risorse-varesotto": {
+    "frontaliere::https://www.tvsvizzera.it/tvs/relazioni-italo-svizzere/frontalieri-il-nodo-del-secondo-pilastro-stop-ai-rimborsi-dellimposta-svizzera/92226430": {
       "section": "frontaliere",
-      "ts": 1795054632192
+      "ts": 1795734004155
     },
-    "frontaliere::https://www.tio.ch/svizzera/economia/1963696/unia-zenith-accordo-piano-raggiunto-posti-lavoro": {
+    "frontaliere::https://www.tvsvizzera.it/tvs/relazioni-italo-svizzere/scontro-tra-svizzera-e-italia-sugli-assegni-familiari-ai-frontalieri/91396507": {
       "section": "frontaliere",
-      "ts": 1795057336807
+      "ts": 1795735816647
     },
-    "frontaliere::https://www.tio.ch/svizzera/politica/1963847/premi-iniziativa-malattia-svizzera-sinistra": {
+    "frontaliere::https://cambiavalute.ch/guide/previdenza/quando-e-come-prelevare-il-secondo-pilastro-lpp-se-sei-frontaliere": {
       "section": "frontaliere",
-      "ts": 1795093166285
-    },
-    "svizzera::https://www.rsi.ch/s/4254599": {
-      "section": "svizzera",
-      "ts": 1795100893844
-    },
-    "svizzera::https://www.swissinfo.ch/ita/lanciata-iniziativa-per-premi-malattia-pi%c3%b9-bassi/92409183": {
-      "section": "svizzera",
-      "ts": 1795103349073
-    },
-    "frontaliere::https://www.rsi.ch/s/4255856": {
-      "section": "frontaliere",
-      "ts": 1795110538248
-    },
-    "svizzera::https://www.rsi.ch/s/4255856": {
-      "section": "svizzera",
-      "ts": 1795118183401
-    },
-    "svizzera::https://www.rsi.ch/s/4254773": {
-      "section": "svizzera",
-      "ts": 1795118252945
-    },
-    "frontaliere::https://www.varesenews.it/2026/11/ristorni-dei-frontalieri-in-commissione-bilancio-e-scontro-sul-chi-aveva-ragione/2744194": {
-      "section": "frontaliere",
-      "ts": 1795163039722
-    },
-    "svizzera::https://www.rsi.ch/s/4249621": {
-      "section": "svizzera",
-      "ts": 1795170479884
-    },
-    "svizzera::https://www.rsi.ch/s/4252579": {
-      "section": "svizzera",
-      "ts": 1795170554557
-    },
-    "frontaliere::https://www.ticinonews.ch/ticino/lappello-dei-metalcostruttori-servono-apprendisti-a-rischio-il-futuro-delle-aziende-446967": {
-      "section": "frontaliere",
-      "ts": 1795175700251
-    },
-    "frontaliere::https://www.rsi.ch/s/4248337": {
-      "section": "frontaliere",
-      "ts": 1795181961861
-    },
-    "frontaliere::https://www.swissinfo.ch/ita/bl%3a-hackerati-i-dati-dei-permessi-di-lavoro-di-97%27000-frontalieri/92414003": {
-      "section": "frontaliere",
-      "ts": 1795188137576
+      "ts": 1795739050997
     },
     "svizzera::https://www.ilgiorno.it/como/cronaca/polizze-sanitarie-alle-stelle-in-f0a74e0f": {
       "section": "svizzera",
-      "ts": 1795191154682
+      "ts": 1795758914231
     },
-    "frontaliere::https://www.varesenews.it/2026/11/fondi-frontalieri-per-varese-bordonaro-lega-serve-un-tavolo-bipartisan-per-decidere-come-spenderli/2745742": {
-      "section": "frontaliere",
-      "ts": 1795200849811
+    "svizzera::https://cambiavalute.ch/guide/casa/ritiro-secondo-pilastro-comprare-casa-icondizioni-fiscalita": {
+      "section": "svizzera",
+      "ts": 1795764246237
     },
-    "frontaliere::https://www.ocst.ch/il-lavoro/411-professioni/404-sociosanitario/2638-salute-premi-di-cassa-malati-e-responsabilita-una-riflessione-sul-crescente-costo-della-sanita-ticinese": {
-      "section": "frontaliere",
-      "ts": 1795201016872
+    "svizzera::https://www3.ti.ch/dfe/dr/ustat/allegati/digitale/mercato_lavoro/notiziario/2026q1": {
+      "section": "svizzera",
+      "ts": 1795773294344
     },
-    "frontaliere::https://www.varesenoi.it/2026/11/20/leggi-notizia/argomenti/politica-20/articolo/bordonaro-lega-per-varese-altri-cinque-milioni-di-euro-dai-ristorni-dei-frontalieri.html": {
+    "frontaliere::https://cambiavalute.ch/guide/permessi/permesso-g-per-frontalieri-guida-2026-al-rilascio-rinnovo-e-telelavoro": {
       "section": "frontaliere",
-      "ts": 1795202303843
+      "ts": 1795803753550
     },
-    "frontaliere::https://www.ticinonews.ch/ticino/terrani-e-di-lella-uniscono-le-forze-447020": {
+    "frontaliere::https://www.cdt.ch/news/frontalieri-altra-stangata-fiscale-in-arrivo-stavolta-tocca-a-chi-e-sposato-340156": {
       "section": "frontaliere",
-      "ts": 1795202326679
+      "ts": 1795845194966
     },
-    "frontaliere::https://www.ticinonews.ch/ticino/la-polizia-auspica-un-cambio-al-vertice-del-dipartimento-speriamo-di-non-aver-toccato-il-fondo-447055": {
+    "frontaliere::https://www.tvsvizzera.it/tvs/relazioni-italo-svizzere/f/89646477": {
       "section": "frontaliere",
-      "ts": 1795209332591
+      "ts": 1795858363195
     },
-    "frontaliere::https://www.ticinonews.ch/ticino/la-polizia-auspica-un-cambio-al-vertice-del-dipartimento-speriamo-di-aver-toccato-il-fondo-447055": {
-      "section": "frontaliere",
-      "ts": 1795212705947
+    "svizzera::https://www.filodiritto.com/firmato-il-nuovo-pacchetto-di-accordi-destinato-rilanciare-e-stabilizzare-le-relazioni-bilaterali": {
+      "section": "svizzera",
+      "ts": 1795881854052
     }
   }
 }

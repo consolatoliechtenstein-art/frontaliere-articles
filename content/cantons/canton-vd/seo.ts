@@ -1206,6 +1206,123 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-manifestazione-losanna-tagli-bilancio': {
+    title: 'Vaud: corteo a Losanna contro austerità e tagli di bilancio',
+    description: 'Corteo a Losanna martedì contro austerità e tagli di bilancio dei servizi pubblici vodesi. Stime partecipanti tra 4000 e 8000.',
+    keywords: 'Vaud, Losanna, corteo, tagli bilancio, austerità, SSP, SUD',
+    ogTitle: 'Corteo Losanna contro tagli bilancio Vaud',
+    ogDescription: 'Martedì a Losanna, SSP e SUD hanno organizzato un corteo contro l\'austerità e i tagli ai servizi pubblici vodesi. Le stime di partecipanti sono diverse, da 4000 a 8000.',
+    canonicalPath: '/articoli-vaud/manifestazione-losanna-tagli-bilancio/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Vaud: corteo a Losanna contro austerità e tagli di bilancio",
+      "description": "Corteo a Losanna martedì contro austerità e tagli di bilancio dei servizi pubblici vodesi. Stime partecipanti tra 4000 e 8000.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-manifestazione-losanna-tagli-bilancio.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-25T17:54:04+00:00",
+      "dateModified": "2026-11-25T17:54:04+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-vaud/manifestazione-losanna-tagli-bilancio/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-lausanne-luci-foranee': {
+    title: 'Losanna: luci spente dalle 1 alle 5 da dicembre 2026',
+    description: 'Test di un anno e raccolta dei pareri in primavera. Spegnimento dalle 1 alle 5 da dicembre 2026.',
+    keywords: 'frontalieri, ticino, svizzera, italia, losanna, luci, spente, dalle',
+    ogTitle: 'Losanna: luci spente dalle 1 alle 5 dal 2026',
+    ogDescription: 'Test di un anno e raccolta dei pareri in primavera. Spegnimento dalle 1 alle 5 da dicembre 2026.',
+    canonicalPath: '/articoli-vaud/lausanne-luci-foranee/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Losanna: luci spente dalle 1 alle 5 da dicembre 2026",
+      "description": "Test di un anno e raccolta dei pareri in primavera. Spegnimento dalle 1 alle 5 da dicembre 2026.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-lausanne-luci-foranee.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T11:27:58+00:00",
+      "dateModified": "2026-11-27T11:27:58+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-vaud/lausanne-luci-foranee/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-ehnv-riorganizzazione-chiusura-chamblon': {
+    title: 'eHnv conclude riorganizzazione, chiude Chamblon il 29 ottobre 2026',
+    description: 'Gli eHnv passano da quattro sedi a tre. 116 letti sono stati trasferiti tra le sedi ospedaliere.',
+    keywords: 'frontalieri, ticino, svizzera, italia, ehnv, conclude, riorganizzazione, chiude',
+    ogTitle: 'eHnv riorganizzazione chiusura Chamblon 29 ottobre 2026',
+    ogDescription: 'Gli eHnv passano da quattro sedi a tre. 116 letti sono stati trasferiti tra le sedi ospedaliere.',
+    canonicalPath: '/articoli-vaud/ehnv-riorganizzazione-chiusura-chamblon/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "eHnv conclude riorganizzazione, chiude Chamblon il 29 ottobre 2026",
+      "description": "Gli eHnv passano da quattro sedi a tre. 116 letti sono stati trasferiti tra le sedi ospedaliere.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-ehnv-riorganizzazione-chiusura-chamblon.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T17:36:23+00:00",
+      "dateModified": "2026-11-27T17:36:23+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-vaud/ehnv-riorganizzazione-chiusura-chamblon/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

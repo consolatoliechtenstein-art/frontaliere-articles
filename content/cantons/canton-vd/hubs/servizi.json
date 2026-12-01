@@ -4,8 +4,8 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "servizi",
-  "updatedAt": "2026-11-16T18:42:30.844Z",
-  "contentHash": "b8b5c33005d4e2ec4e6244f07b6dd9842f328fecbcd4f8ae507f6bea6bef03a1",
+  "updatedAt": "2026-11-28T17:11:28.288Z",
+  "contentHash": "109ac1386ef50d9aabf6bc0fef2083c1b3ed99bb7bb1b1a0ce22cd815cb9573a",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,18 +13,8 @@
       "keyFacts": 1
     },
     {
-      "id": "aste-targhe",
-      "updatedAt": "2026-11-16T06:25:42.818Z",
-      "keyFacts": 1
-    },
-    {
-      "id": "meteo",
-      "updatedAt": "2026-11-16T06:51:00.113Z",
-      "keyFacts": 0
-    },
-    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-15T22:07:40.362Z",
+      "updatedAt": "2026-11-27T15:38:08.536Z",
       "keyFacts": 0
     }
   ],
@@ -40,11 +30,6 @@
           "value": "698 CHF",
           "note": "regione di premio 1, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
-        },
-        {
-          "label": "Aste di targhe in corso",
-          "value": "14",
-          "note": "offerta mediana 2000 CHF"
         }
       ],
       "dataBlocks": [
@@ -69,55 +54,15 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "aste-targhe",
-          "title": "Aste delle targhe",
-          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
-          "items": [
-            {
-              "label": "VD256",
-              "value": "2400 CHF",
-              "detail": "offerta attuale",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120792"
-            },
-            {
-              "label": "VD1389",
-              "value": "2000 CHF",
-              "detail": "offerta attuale",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120805"
-            },
-            {
-              "label": "VD1469",
-              "value": "2000 CHF",
-              "detail": "offerta attuale",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120804"
-            }
-          ],
-          "sourceName": "Ufficio cantonale della circolazione",
-          "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-11-16T06:25:42.818Z"
-        },
-        {
-          "id": "meteo",
-          "title": "Meteo",
-          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
-          "items": [
-            {
-              "label": "Lausanne",
-              "value": "10 °C",
-              "detail": "oggi da 9 a 12 °C"
-            }
-          ],
-          "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
+              "date": "2026-11-19T09:30:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26818-default-acd390d6f1"
+            },
             {
               "label": "Soigne ton futur : une campagne pour la promotion des professions de santé",
               "date": "2026-11-13T11:51:59.000Z",
@@ -142,14 +87,9 @@
               "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
               "date": "2026-10-28T17:02:30.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
-            },
-            {
-              "label": "Trente ans de politique d’intégration dans le canton de Vaud",
-              "date": "2026-10-05T15:03:42.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26679-default-47773e4170"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -178,16 +118,16 @@
           "date": "2026-09-04T06:34:11.412Z"
         },
         {
-          "title": "Permesso L breve durata Vaud: durata, proroga e diritti",
-          "url": "/articoli-svizzera/permesso-l-breve-durata-vaud-proroga/",
-          "excerpt": "Il permesso L consente di lavorare in Svizzera fino a 1 anno ed è rinnovabile. Scopri come richiedere la proroga, passare al permesso B e quali sono gli obblighi fiscali.",
-          "date": "2026-09-04T08:00:51.242Z"
-        },
-        {
           "title": "Sistema sanitario svizzero LAMal nel Canton Vaud",
           "url": "/articoli-svizzera/sistema-sanitario-lamal-2026-vaud/",
           "excerpt": "Guida completa al sistema sanitario svizzero nel Canton Vaud: obbligo LAMal, scelta della cassa malati, franchigie e sussidi cantonali.",
           "date": "2026-08-20T02:15:48.837Z"
+        },
+        {
+          "title": "Permesso L breve durata Vaud: durata, proroga e diritti",
+          "url": "/articoli-svizzera/permesso-l-breve-durata-vaud-proroga/",
+          "excerpt": "Il permesso L consente di lavorare in Svizzera fino a 1 anno ed è rinnovabile. Scopri come richiedere la proroga, passare al permesso B e quali sono gli obblighi fiscali.",
+          "date": "2026-09-04T08:00:51.242Z"
         },
         {
           "title": "Permesso L in Vaud: validità max 1 anno e proroga",
@@ -229,7 +169,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "en": {
       "canton": "VD",
@@ -242,11 +182,6 @@
           "value": "698 CHF",
           "note": "premium region 1, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
-        },
-        {
-          "label": "Plate auctions running",
-          "value": "14",
-          "note": "typical bid 2,000 CHF"
         }
       ],
       "dataBlocks": [
@@ -271,55 +206,15 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "aste-targhe",
-          "title": "Number plate auctions",
-          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
-          "items": [
-            {
-              "label": "VD256",
-              "value": "2,400 CHF",
-              "detail": "current bid",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120792"
-            },
-            {
-              "label": "VD1389",
-              "value": "2,000 CHF",
-              "detail": "current bid",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120805"
-            },
-            {
-              "label": "VD1469",
-              "value": "2,000 CHF",
-              "detail": "current bid",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120804"
-            }
-          ],
-          "sourceName": "Cantonal road traffic office",
-          "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-11-16T06:25:42.818Z"
-        },
-        {
-          "id": "meteo",
-          "title": "Weather",
-          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
-          "items": [
-            {
-              "label": "Lausanne",
-              "value": "10 °C",
-              "detail": "today from 9 to 12 °C"
-            }
-          ],
-          "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
+              "date": "2026-11-19T09:30:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26818-default-acd390d6f1"
+            },
             {
               "label": "Soigne ton futur : une campagne pour la promotion des professions de santé",
               "date": "2026-11-13T11:51:59.000Z",
@@ -344,14 +239,9 @@
               "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
               "date": "2026-10-28T17:02:30.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
-            },
-            {
-              "label": "Trente ans de politique d’intégration dans le canton de Vaud",
-              "date": "2026-10-05T15:03:42.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26679-default-47773e4170"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -380,16 +270,16 @@
           "date": "2026-09-04T06:34:11.412Z"
         },
         {
-          "title": "Permit L short duration Vaud: duration, extension and rights",
-          "url": "/en/swiss-articles/work-permit-l-short-term-vaud/",
-          "excerpt": "The L permit allows you to work in Switzerland for up to 1 year and is renewable.",
-          "date": "2026-09-04T08:00:51.242Z"
-        },
-        {
           "title": "Swiss health system LAMal in the Canton of Vaud",
           "url": "/en/swiss-articles/switzerland-healthcare-lamal-vaud/",
           "excerpt": "Complete guide to the Swiss health system in the Canton of Vaud: LAMal obligation, choice of the sick fund, deductibles and cantonal subsidies.",
           "date": "2026-08-20T02:15:48.837Z"
+        },
+        {
+          "title": "Permit L short duration Vaud: duration, extension and rights",
+          "url": "/en/swiss-articles/work-permit-l-short-term-vaud/",
+          "excerpt": "The L permit allows you to work in Switzerland for up to 1 year and is renewable.",
+          "date": "2026-09-04T08:00:51.242Z"
         },
         {
           "title": "Permit L in Vaud: validity max 1 year and extension",
@@ -427,7 +317,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "de": {
       "canton": "VD",
@@ -440,11 +330,6 @@
           "value": "698 CHF",
           "note": "Prämienregion 1, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
-        },
-        {
-          "label": "Laufende Kontrollschild-Auktionen",
-          "value": "14",
-          "note": "mittleres Gebot 2’000 CHF"
         }
       ],
       "dataBlocks": [
@@ -469,55 +354,15 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "aste-targhe",
-          "title": "Kontrollschild-Auktionen",
-          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
-          "items": [
-            {
-              "label": "VD256",
-              "value": "2’400 CHF",
-              "detail": "aktuelles Gebot",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120792"
-            },
-            {
-              "label": "VD1389",
-              "value": "2’000 CHF",
-              "detail": "aktuelles Gebot",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120805"
-            },
-            {
-              "label": "VD1469",
-              "value": "2’000 CHF",
-              "detail": "aktuelles Gebot",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120804"
-            }
-          ],
-          "sourceName": "Kantonales Strassenverkehrsamt",
-          "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-11-16T06:25:42.818Z"
-        },
-        {
-          "id": "meteo",
-          "title": "Wetter",
-          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
-          "items": [
-            {
-              "label": "Lausanne",
-              "value": "10 °C",
-              "detail": "heute 9 bis 12 °C"
-            }
-          ],
-          "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
+              "date": "2026-11-19T09:30:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26818-default-acd390d6f1"
+            },
             {
               "label": "Soigne ton futur : une campagne pour la promotion des professions de santé",
               "date": "2026-11-13T11:51:59.000Z",
@@ -542,14 +387,9 @@
               "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
               "date": "2026-10-28T17:02:30.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
-            },
-            {
-              "label": "Trente ans de politique d’intégration dans le canton de Vaud",
-              "date": "2026-10-05T15:03:42.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26679-default-47773e4170"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -578,16 +418,16 @@
           "date": "2026-09-04T06:34:11.412Z"
         },
         {
-          "title": "Kurzzeiturlaub Waadt: Dauer, Verlängerung und Rechte",
-          "url": "/de/schweiz-artikel/arbeitserlaubnis-l-kurzfristig-waadt/",
-          "excerpt": "Die Bewilligung L erlaubt bis zu 1 Jahr in der Schweiz zu arbeiten und ist verlängerbar. Erfahren Sie, wie Sie die Verlängerung beantragen, auf die B-Bewilligung wechseln und welche Steuerpflichten bestehen.",
-          "date": "2026-09-04T08:00:51.242Z"
-        },
-        {
           "title": "Schweizerisches Gesundheitssystem KVG im Kanton Waadt",
           "url": "/de/schweiz-artikel/schweizer-gesundheitssystem-lamal-waadt/",
           "excerpt": "Vollständiger Leitfaden zum Schweizer Gesundheitssystem im Kanton Waadt: KVG-Pflicht, Krankenkassenwahl, Franchisen und Kantonsbeiträge.",
           "date": "2026-08-20T02:15:48.837Z"
+        },
+        {
+          "title": "Kurzzeiturlaub Waadt: Dauer, Verlängerung und Rechte",
+          "url": "/de/schweiz-artikel/arbeitserlaubnis-l-kurzfristig-waadt/",
+          "excerpt": "Die Bewilligung L erlaubt bis zu 1 Jahr in der Schweiz zu arbeiten und ist verlängerbar. Erfahren Sie, wie Sie die Verlängerung beantragen, auf die B-Bewilligung wechseln und welche Steuerpflichten bestehen.",
+          "date": "2026-09-04T08:00:51.242Z"
         },
         {
           "title": "Ausweis L in der Waadt: Gültigkeit max. 1 Jahr und Verlängerung",
@@ -625,7 +465,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "fr": {
       "canton": "VD",
@@ -638,11 +478,6 @@
           "value": "698 CHF",
           "note": "région de primes 1, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
-        },
-        {
-          "label": "Enchères de plaques en cours",
-          "value": "14",
-          "note": "offre centrale 2 000 CHF"
         }
       ],
       "dataBlocks": [
@@ -667,55 +502,15 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "aste-targhe",
-          "title": "Enchères de plaques",
-          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
-          "items": [
-            {
-              "label": "VD256",
-              "value": "2 400 CHF",
-              "detail": "offre actuelle",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120792"
-            },
-            {
-              "label": "VD1389",
-              "value": "2 000 CHF",
-              "detail": "offre actuelle",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120805"
-            },
-            {
-              "label": "VD1469",
-              "value": "2 000 CHF",
-              "detail": "offre actuelle",
-              "date": "2026-11-22T21:00:00.000Z",
-              "url": "https://www.encheres-vd.ch/fr/auction/120804"
-            }
-          ],
-          "sourceName": "Office cantonal de la circulation",
-          "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-11-16T06:25:42.818Z"
-        },
-        {
-          "id": "meteo",
-          "title": "Météo",
-          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
-          "items": [
-            {
-              "label": "Lausanne",
-              "value": "10 °C",
-              "detail": "aujourd’hui de 9 à 12 °C"
-            }
-          ],
-          "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
+              "date": "2026-11-19T09:30:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26818-default-acd390d6f1"
+            },
             {
               "label": "Soigne ton futur : une campagne pour la promotion des professions de santé",
               "date": "2026-11-13T11:51:59.000Z",
@@ -740,14 +535,9 @@
               "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
               "date": "2026-10-28T17:02:30.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
-            },
-            {
-              "label": "Trente ans de politique d’intégration dans le canton de Vaud",
-              "date": "2026-10-05T15:03:42.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26679-default-47773e4170"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -776,16 +566,16 @@
           "date": "2026-09-04T06:34:11.412Z"
         },
         {
-          "title": "Permis L courte durée vaudois : durée, prorogation et droits",
-          "url": "/fr/articles-suisse/permis-l-courte-duree-vaud/",
-          "excerpt": "Le permis L permet de travailler en Suisse jusqu'à 1 an et est renouvelable. Découvrez comment demander la prolongation, passer au permis B et quelles sont les obligations fiscales.",
-          "date": "2026-09-04T08:00:51.242Z"
-        },
-        {
           "title": "Système de santé suisse LAMal dans le canton de Vaud",
           "url": "/fr/articles-suisse/systeme-sante-suisse-lamal-vaud/",
           "excerpt": "Guide complet du système de santé suisse dans le canton de Vaud : obligation LAMal, choix de la caisse-maladie, franchises et allocations cantonales.",
           "date": "2026-08-20T02:15:48.837Z"
+        },
+        {
+          "title": "Permis L courte durée vaudois : durée, prorogation et droits",
+          "url": "/fr/articles-suisse/permis-l-courte-duree-vaud/",
+          "excerpt": "Le permis L permet de travailler en Suisse jusqu'à 1 an et est renouvelable. Découvrez comment demander la prolongation, passer au permis B et quelles sont les obligations fiscales.",
+          "date": "2026-09-04T08:00:51.242Z"
         },
         {
           "title": "Permis L en Vaud : validité max 1 an et prolongation",
@@ -819,7 +609,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     }
   }
 }

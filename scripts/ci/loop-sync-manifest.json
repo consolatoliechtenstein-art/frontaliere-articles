@@ -231,7 +231,7 @@
     {
       "path": "scripts/ci/canton-generation-admit.mjs",
       "mode": "corpus-only",
-      "reason": "Ammissione di una sezione cantonale alla generazione (P8 del piano sezioni cantonali, D15/D16/D19): gate Remote Config con controllo esplicito del caricamento, sezione attiva nel core, budget giornaliero sui commit delle ultime 24h, tetto globale sulle run non terminali dei chiamanti cantonali letto paginando ogni stato e seguendo i link di paginazione e validando in modo fail-closed gli id univoci e la forma delle run (inclusi stato/conclusione e timestamp ISO) prima di deduplicarle, cessione al beacon di quota. Lo esegue il job section_gate di generate-article-core.yml. Esiste solo qui perche' la generazione degli articoli vive solo nel corpus: il sito non ha ne' i chiamanti ne' il profilo canton-sections.json.",
+      "reason": "Ammissione di una sezione cantonale alla generazione (P8 del piano sezioni cantonali, D15/D16/D19): gate Remote Config con controllo esplicito del caricamento, sezione attiva nel core, budget giornaliero sui commit delle ultime 24h, tetto globale sulle run non terminali dei chiamanti cantonali letto paginando ogni stato e seguendo i link di paginazione e validando in modo fail-closed gli id univoci e la forma delle run (inclusi stato/conclusione e timestamp ISO) prima di deduplicarle fra stati, cessione al beacon di quota; con CANTON_HIGH_CADENCE_SECTIONS (Remote Config) budget 24 per le sezioni in lista e skip admit-cadence (slot consumato nel registro senza generare) per gli slot orari fuori dalla cadenza di base di 6 ore delle altre. Se un id si ripete nella paginazione, l'intera osservazione ambigua viene scartata e si rilegge lo stesso stato con un solo tentativo aggiuntivo in totale per ammissione. Se l'ambiguita' persiste, l'ammissione resta chiusa. Lo esegue il job section_gate di generate-article-core.yml. Esiste solo qui perche' la generazione degli articoli vive solo nel corpus: il sito non ha ne' i chiamanti ne' il profilo canton-sections.json.",
       "baseline": {
         "site": null,
         "corpus": "6c122bb4827e9470",
@@ -246,6 +246,76 @@
         "site": null,
         "corpus": "39847766877ca5be",
         "alignedAt": "2026-10-05"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-api-only-decision.mjs",
+      "mode": "corpus-only",
+      "reason": "Decisione pura dei follow-up api-only: sceglie le sezioni da ridispatchare solo quando nessun Fast Publish diretto da push le possiede. Il sito non ha il publisher per sezione del corpus ne' questo passaggio, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-api-only-listener.sh",
+      "mode": "corpus-only",
+      "reason": "Listener del workflow api-only del corpus: applica la decisione di follow-up e rilancia le sezioni con il contratto del publisher. Il sito non possiede questo workflow ne' il publisher corpus-side, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-section-coordinate.sh",
+      "mode": "corpus-only",
+      "reason": "Coordinamento del fast-publish-section estratto dal workflow per restare sotto il limite del parser GitHub Actions: serializza i child workflow della stessa run. Il sito non possiede il publisher corpus-side ne' questo helper, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-section-late-api-recovery.sh",
+      "mode": "corpus-only",
+      "reason": "Recovery tardivo dell'API dopo un fast-publish-section estratto dal workflow per restare sotto il limite del parser GitHub Actions. Il sito non possiede il publisher corpus-side ne' questo helper, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-section-readiness-recovery.sh",
+      "mode": "corpus-only",
+      "reason": "Recovery del finalize dopo un readiness-timeout: accoda un dispatch bounded della sezione con la release API attesa. Il sito non possiede il publisher corpus-side ne' questo helper, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-section-pending-probe.sh",
+      "mode": "corpus-only",
+      "reason": "Sonda dei fast-publish-section ancora pendenti usata dal coordinamento corpus-side. Il sito non possiede il publisher corpus-side ne' questo helper, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/wait-fast-publish-api-readiness.mjs",
+      "mode": "corpus-only",
+      "reason": "Attesa bounded della readiness dell'API pubblicata dopo un fast-publish, usata dai workflow del corpus. Il sito non pubblica l'API dal corpus ne' possiede questo helper, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
       }
     },
     {
@@ -339,13 +409,53 @@
       }
     },
     {
+      "path": "generator/scripts/lib/run-deadline.mjs",
+      "mode": "corpus-only",
+      "reason": "Scadenze di un run di generazione (F3.A.5): la morbida (CREATE_ARTICLE_SOFT_WALL_MS) chiude l'apertura di nuovi tentativi finche' nessuna bozza IT ha superato i gate deterministici, la dura resta il tetto storico. Usato solo da create-article.mjs del corpus, che esegue i workflow di generazione; il sito non li ha.",
+      "baseline": {
+        "site": null,
+        "corpus": "e7f5c270a5083136",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "scripts/ci/section-source-unaffected.sh",
       "mode": "corpus-only",
-      "reason": "Prima del render e delle scritture del publisher cantonale, verifica che le differenze tra due revisioni del corpus siano limitate ai file operativi, agli entrypoint dei test e agli input noti usati soltanto dalla generazione. Il publisher appartiene al corpus.",
+      "reason": "Prima del render e delle scritture del publisher cantonale, verifica che le differenze tra due revisioni del corpus siano limitate ai file operativi, agli entrypoint dei test e agli input noti usati soltanto dalla generazione. Esclude puntualmente `.github/actionlint.yaml`, `scripts/ci/canton-generation-admit.mjs` (ammissione dei nuovi slot di generazione in section_gate) e `scripts/ci/loop-sync-manifest.json` (metadati di allineamento per CI e mirror). Per `.github/workflows/reconcile-section-pages.yml` accetta soltanto il delta approvato di scheduling, nella direzione prevista e con il contesto completo della patch. Ogni altra variazione del workflow invalida il piano di sezione. Il publisher appartiene al corpus.",
       "baseline": {
         "site": null,
         "corpus": null,
         "alignedAt": "2026-11-19"
+      }
+    },
+    {
+      "path": "scripts/ci/live-fast-publish-sections.mjs",
+      "mode": "corpus-only",
+      "reason": "Elenca le sezioni cantonali che hanno gia' una run viva di fast-publish-section (qualunque commit, evento o ruolo) per evitare che reconcile e readiness-recovery dispatchino un recupero sopra il pending queue:single della sezione. Il sito non possiede il publisher corpus-side né questo helper, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": "5016aa7f3be5a500",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-credentials.sh",
+      "mode": "corpus-only",
+      "reason": "Prepara le credenziali Firebase e verifica quelle R2/Cloudflare dei job di fast-publish-section. Estratto dal workflow per rispettare il limite del parser GitHub Actions. Il sito non possiede il publisher corpus-side.",
+      "baseline": {
+        "site": null,
+        "corpus": "4e07a05a883d0ee0",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/dispatch-bounded-section-replay.sh",
+      "mode": "corpus-only",
+      "reason": "Prepara il rilancio del publisher delle sezioni del corpus. Estratto dal workflow fast-publish-section per rispettare il limite del parser GitHub Actions.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-21"
       }
     },
     {
@@ -421,7 +531,7 @@
     {
       "path": "scripts/ci/generate-canton-article-workflows.mjs",
       "mode": "corpus-only",
-      "reason": "Generatore di generate-article-core.yml (i job di generate-article.yml senza commenti, piu' le sostituzioni dichiarate) e dei 24 chiamanti generate-article-<cantone>.yml (cron, push.paths e gruppo di concurrency da canton-sections.json e dal core), con --check; la parita' byte per byte e' in generator/tests/canton-article-workflows.test.mjs. Corpus-only: generate-article.yml non e' nel manifest e non ha un gemello sul sito, quindi nemmeno cio' che ne deriva. Il modello e' scripts/generate-crawler-group-workflows.mjs del sito, che genera altri workflow.",
+      "reason": "Generatore di generate-article-core.yml (i job di generate-article.yml senza commenti, piu' le sostituzioni dichiarate) e dei 24 chiamanti generate-article-<cantone>.yml (cron, push.paths e gruppo di concurrency da canton-sections.json e dal core; calendario orario per tutti e catena cantonale dietro CANTON_HIGH_CADENCE_SECTIONS), con --check; la parita' byte per byte e' in generator/tests/canton-article-workflows.test.mjs. Corpus-only: generate-article.yml non e' nel manifest e non ha un gemello sul sito, quindi nemmeno cio' che ne deriva. Il modello e' scripts/generate-crawler-group-workflows.mjs del sito, che genera altri workflow.",
       "baseline": {
         "site": null,
         "corpus": "e03a5f584fef3361",
@@ -644,9 +754,9 @@
       "path": "scripts/ci/claude-codex-fallback.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "d57065848ac1a2b0",
-        "corpus": "d57065848ac1a2b0",
-        "alignedAt": "2026-10-07"
+        "site": "eecf0b2f461a08bf",
+        "corpus": "eecf0b2f461a08bf",
+        "alignedAt": "2026-11-26"
       }
     },
     {
@@ -898,7 +1008,7 @@
     {
       "path": "scripts/ci/pr-autorebase.mjs",
       "mode": "adapted",
-      "reason": "La discovery paginata e la decisione tri-state di conflitto sono comuni e fail-closed, ma i call-site restano adattati ai due contratti esterni: il sito invoca `tests.yml` con `workflow_dispatch -f pr_number=...` per risolvere la PR e avviare test+review sulla head, mentre il corpus conserva il dispatch `--ref` test-only del ramo needs-human/carry-forward. Il corpus inoltre fissa la revisione body con `currentReviewInputContext`/`reviewInputContextStillCurrent` e `review-test-policy.mjs`, e il suo `tests.yml` mantiene input `pr_number`/`head_sha`, guard body+review ed eventi lifecycle; il sito usa il proprio body-edit retry e i check names locali in constants. Dal 2026-09-23 (#606) il corpus risolve anche hunk diff3 dimostrabilmente additivi: il base deve restare sottosequenza esatta su entrambi i lati e le sole aggiunte ammesse sono entry monoriga terminate da virgola, senza collisioni di chiave; ogni altra forma conserva abort e handoff. La baseline corpus e' riattestata su questa modifica; quella site resta deliberatamente al riferimento gia' revisionato, cosi' il movimento site successivo resta visibile. Non copiare il file byte-per-byte: ogni lato conserva il proprio percorso PR/body/review e il nome del check richiesto.",
+      "reason": "La discovery paginata e la decisione tri-state di conflitto sono comuni e fail-closed, ma i call-site restano adattati ai due contratti esterni: il sito invoca `tests.yml` con `workflow_dispatch -f pr_number=...` per risolvere la PR e avviare test+review sulla head, mentre il corpus conserva il dispatch `--ref` test-only del ramo needs-human/carry-forward. Il corpus inoltre fissa la revisione body con `currentReviewInputContext`/`reviewInputContextStillCurrent` e `review-test-policy.mjs`, e il suo `tests.yml` mantiene input `pr_number`/`head_sha`, guard body+review ed eventi lifecycle; il sito usa il proprio body-edit retry e i check names locali in constants. Dal 2026-09-23 (#606) il corpus risolve anche hunk diff3 dimostrabilmente additivi: il base deve restare sottosequenza esatta su entrambi i lati e le sole aggiunte ammesse sono entry monoriga terminate da virgola, senza collisioni di chiave; ogni altra forma conserva abort e handoff. Per gli hand-off corpus, pr-autorebase è ora solo producer: crea/riusa la issue sotto il mutex condiviso, mentre il workflow corpus-only conflict-handoff-reconcile.yml è l'unico consumer che chiude o promuove dopo una prova merge-tree fresca. Dal 2026-11-28 (#4156), ogni comando `gh` del corpus passa da `lib/gh-rate-limit.mjs`: un 403 primario REST legge il reset, attende al massimo 15 minuti e ritenta una volta; un reset lontano o un retry ancora limitato resta fail-closed. Questa protezione del bucket condiviso dal token usato qui è specifica del corpus. La baseline corpus e' riattestata su questa modifica; quella site resta deliberatamente al riferimento gia' revisionato, cosi' il movimento site successivo resta visibile. Non copiare il file byte-per-byte: ogni lato conserva il proprio percorso PR/body/review e il nome del check richiesto.",
       "baseline": {
         "site": "e3cb4fb86fe8ff01",
         "corpus": "d6c917f49d00c64e",
@@ -909,9 +1019,9 @@
       "path": "scripts/ci/pr-collision-detector.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "709f0aa877975ada",
-        "corpus": "709f0aa877975ada",
-        "alignedAt": "2026-10-07"
+        "site": "c933d1286fd80439",
+        "corpus": "c933d1286fd80439",
+        "alignedAt": "2026-11-26"
       }
     },
     {
@@ -1007,9 +1117,9 @@
       "path": "scripts/lib/codex-fallback-contract.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "339d945b935b757d",
-        "corpus": "339d945b935b757d",
-        "alignedAt": "2026-09-26"
+        "site": "abf05e678d5a8d6a",
+        "corpus": "abf05e678d5a8d6a",
+        "alignedAt": "2026-11-26"
       }
     },
     {
@@ -1457,6 +1567,46 @@
       }
     },
     {
+      "path": "scripts/ci/measure-section-cadence-m6.mjs",
+      "mode": "corpus-only",
+      "reason": "Supplemento Linux per misurare M6 con snapshot congelato, binding ONNX compatibile e prove runtime di soglia del dedup. Il generatore e gli indici del corpus non esistono sul sito, che consuma solo l'API pubblicata.",
+      "baseline": {
+        "site": null,
+        "corpus": "befc78075a34d1bc",
+        "alignedAt": "2026-11-26"
+      }
+    },
+    {
+      "path": "scripts/ci/measure-section-cadence.mjs",
+      "mode": "corpus-only",
+      "reason": "Collector F0 delle metriche di cadenza, admission, fanout, esaurimento retry, chiamate LLM e dedup per il generatore del corpus; il sito consuma l'API e non possiede le run o i registry sorgente misurati.",
+      "baseline": {
+        "site": null,
+        "corpus": "67594255b2924385",
+        "alignedAt": "2026-11-26"
+      }
+    },
+    {
+      "path": "scripts/ci/measure-seo-link-baseline.mjs",
+      "mode": "corpus-only",
+      "reason": "Collector F6.1 delle metriche M7 (Search Console per sezione) e M8 (link interni fra sezioni negli articoli pubblicati) del corpus; il sito consuma l'API e non possiede il registry degli articoli misurato.",
+      "baseline": {
+        "site": null,
+        "corpus": "cdb0f11c6a83feff",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/tests/measure-seo-link-baseline.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test del collector F6.1 delle metriche M7 e M8 del corpus, che non esiste sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "34427bf8013709ac",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "scripts/ci/triage-sweep.mjs",
       "mode": "identical",
       "baseline": {
@@ -1510,7 +1660,7 @@
     {
       "path": ".github/workflows/followup-drainer.yml",
       "mode": "adapted",
-      "reason": "Niente npm ci; ponte RC del corpus; promozione via GITHUB_PAT_NANAKO; cadenza sfasata dal sito.",
+      "reason": "Niente npm ci; ponte RC del corpus; promozione via GITHUB_PAT_NANAKO; cadenza sfasata dal sito. Il drain conserva il mutex followup-daily dei writer dei bucket e non ospita il mutex repo-wide conflict-handoff-writer: questo workflow riceve eventi issues, che altrimenti entrerebbero tutti nella pending globale prima del filtro del job. Gli hand-off di conflitto sono esclusi dalla snapshot del drain (nessuna promozione, dequeue o rilascio qui): il workflow corpus-only conflict-handoff-reconcile.yml è il loro unico consumer e ricalcola merge-tree prima del routing.",
       "baseline": {
         "site": "608e5abb5b5fd017",
         "corpus": "a75e04aa122f57f3",
@@ -1622,11 +1772,21 @@
     {
       "path": ".github/workflows/pr-autorebase.yml",
       "mode": "corpus-only",
-      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch GITHUB_PAT_NANAKO; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push e non li legge mai; niente npm ci; cadenza sfasata (22,52); e nessuna GitHub App per usare la merge queue nativa con l'identita' corretta.",
+      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch GITHUB_PAT_NANAKO; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push, non li legge mai; niente npm ci; cadenza sfasata (22,52); e nessuna GitHub App per usare la merge queue nativa con l'identita' corretta. Il writer condivide conflict-handoff-writer, repo-wide e non cancellante, con il workflow autonomo conflict-handoff-reconcile.yml per serializzare create, routing e chiusura degli hand-off.",
       "baseline": {
         "site": null,
         "corpus": "ef98da20f76c33d0",
         "alignedAt": "2026-08-31"
+      }
+    },
+    {
+      "path": ".github/workflows/conflict-handoff-reconcile.yml",
+      "mode": "corpus-only",
+      "reason": "Workflow autonomo schedule/workflow_dispatch e consumer unico degli hand-off di conflitto del corpus: riconcilia quelli risolti e promuove gli altri solo dopo una prova merge-tree fresca sulla stessa HEAD. Condivide il mutex repo-wide non cancellante conflict-handoff-writer con pr-autorebase, ma resta separato dal followup-drainer issue-triggered: cosi' gli eventi issues irrilevanti non occupano o sostituiscono la sola pending globale prima del filtro del job. Esporta CI_JOB_DEADLINE_EPOCH coerente col timeout reale per lasciare la riserva di runBudgetFromEnv. Il checkout è full-history (`fetch-depth: 0`) ma blobless/sparse sui tre alberi pesanti: merge-tree vede la base comune senza materializzare il corpus. Il sito non ha l'autorebase custom corpus né questa coppia di writer.",
+      "baseline": {
+        "site": null,
+        "corpus": "a56ea6c2d671096e",
+        "alignedAt": "2026-11-26"
       }
     },
     {
@@ -2040,7 +2200,7 @@
       "path": "generator/tests/pr-autorebase-conflict-handoff.test.mjs",
       "sitePath": "tests/pr-autorebase-conflict-handoff.test.ts",
       "mode": "adapted",
-      "reason": "Gemello node:test del test Vitest del sito sull'hand-off a issue-fix di un conflitto dopo LGTM: stessi casi (decisione pura, marker per HEAD, contenuto della issue senza keyword di chiusura, pin dei tre rami di abort). Cambia solo il runner e l'esempio (#1597 invece di #9260).",
+      "reason": "Gemello node:test del test Vitest del sito sull'hand-off di un conflitto dopo LGTM: conserva marker per HEAD, contenuto della issue senza keyword di chiusura e pin dei tre rami di abort. Il corpus verifica inoltre la propria topologia producer/consumer: pr-autorebase crea o riusa l'hand-off ma non applica agent:fix; il workflow schedulato conflict-handoff-reconcile lo promuove solo dopo una prova merge-tree fresca. Cambiano runner, wiring e l'esempio (#1597 invece di #9260).",
       "baseline": {
         "site": "bf07932f2eb0a3e1",
         "corpus": "3222f4bf740aa007",
@@ -2063,7 +2223,7 @@
       "path": "generator/tests/conflict-handoff-reconcile.test.mjs",
       "sitePath": "tests/conflict-handoff-reconcile.test.ts",
       "mode": "adapted",
-      "reason": "Gemello node:test (via expect-shim) del test Vitest del sito sulla chiusura degli hand-off di conflitto gia' risolti: stessi casi puri (prova da merge-tree di conflictClearedAfter, handoffResolution sulla stessa HEAD e su una nuova, keyword Closes/Supersedes via closedIssueRefs, duplicati, decideHandoff, stillClosable, commento senza keyword di chiusura). Cambiano il runner, gli esempi (#1586/#1569) e il test di wiring, che legge il followup-drainer.yml di questo repo invece di ENTRYPOINTS, che qui non esiste.",
+      "reason": "Gemello node:test (via expect-shim) del test Vitest del sito sulla chiusura degli hand-off di conflitto gia' risolti: stessi casi puri (prova da merge-tree di conflictClearedAfter, handoffResolution sulla stessa HEAD e su una nuova, keyword Closes/Supersedes via closedIssueRefs, duplicati, decideHandoff, stillClosable, commento senza keyword di chiusura). Cambiano il runner, gli esempi (#1586/#1569) e il test di wiring, che legge il workflow autonomo conflict-handoff-reconcile.yml di questo repo invece di ENTRYPOINTS, che qui non esiste.",
       "baseline": {
         "site": "fbf2a618bc05e821",
         "corpus": "e0c0e4439bc7ec3a",
@@ -3362,8 +3522,98 @@
       "reason": "La sezione cantonale vista da create-article.mjs (P6b del piano sezioni cantonali): voci di ARTICLE_SECTION_CONFIGS per le 24 sezioni `kind: canton` del core (path di registro, slug, meta e corpi da ARTICLE_SECTION_CORE_ALL, profilo da generator/data/canton-sections.json), gate D16 (`enabled` nel profilo o CANTON_ARTICLE_SECTIONS_ENABLED da Remote Config), stato per sezione D18 sotto data/sections/<id>/ e i suoi argomenti per rebase-onto-remote.sh, scheletri dei file al primo articolo, lessico di ammissione DE/FR e testi di prompt del cantone. Corpus-only: la generazione e il profilo editoriale vivono solo qui; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "4339022550d58da1",
-        "alignedAt": "2026-10-06"
+        "corpus": "3ba3bca3b1d68c07",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/canton-high-cadence.mjs",
+      "mode": "corpus-only",
+      "reason": "La manopola Remote Config CANTON_HIGH_CADENCE_SECTIONS (F3.A del piano cadenza 20 articoli per sezione): lista delle sezioni cantonali ad alta cadenza (stessa sintassi di CANTON_ARTICLE_SECTIONS_ENABLED, vuota = comportamento di prima), budget giornaliero 24, cadenza di base di 6 ore con gli slot di ogni cantone (la formula di sfasamento del calendario a 6 ore) e CLI `has <sezione>` per lo step shell della catena. Lo importano canton-generation-admit.mjs (skip admit-cadence, budget), validate-canton-sections.mjs e lo step Chain di generate-article-core.yml. Corpus-only: i chiamanti cantonali, il profilo e la generazione vivono solo qui; il sito legge il calendario generato (canton-generation-slots.json) come JSON pubblicato.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/canton-nonnews.mjs",
+      "mode": "corpus-only",
+      "reason": "La manopola Remote Config CANTON_NONNEWS_SECTIONS (F4.2 del piano cadenza 20 articoli per sezione): lista delle sezioni cantonali che, senza notizie, ripiegano su un pool di argomenti da pagine ufficiali del cantone invece di uscire con CANTON_EVERGREEN_POOL_DISABLED (stessa sintassi di CANTON_HIGH_CADENCE_SECTIONS, vuota = comportamento di prima). Contiene la scelta dell'argomento (fonte ufficiale HTTP 200 con almeno 3 citazioni verbatim, copertura a 90 giorni sul ledger delle fonti, guardia anti-template fra cantoni) e il SOURCE CONTENT della generazione. Corpus-only: il pool news, i profili e la generazione cantonale vivono solo qui; il sito consuma gli articoli pubblicati come JSON.",
+      "baseline": {
+        "site": null,
+        "corpus": "f86e651bd9b2dab4",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/verify-canton-evergreen-topics.mjs",
+      "mode": "corpus-only",
+      "reason": "Verifica dei pool di argomenti non-news per cantone (F4.2): --check offline (schema, almeno 15 argomenti sulle sezioni pilota, host ufficiale, nessun clone fra cantoni) e --online (fonte HTTP 200 e citazioni verbatim nella pagina). Corpus-only: i pool sono dati del generatore del corpus.",
+      "baseline": {
+        "site": null,
+        "corpus": "e3361fda9447bbe7",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-basilea.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-basilea (F4.2): pagine ufficiali del Canton Basilea Citta' (bs.ch, statistik.bs.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "21927b11468f0974",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-be.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-be (F4.2): pagine ufficiali del Canton Berna (be.ch e sottodomini) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "c7e5d570f978027e",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-vs.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-vs (F4.2): pagine ufficiali del Canton Vallese (vs.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "b4bd4980bf7717dd",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/tests/canton-nonnews.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test della manopola CANTON_NONNEWS_SECTIONS e del pool non-news cantonale (F4.2): lista vuota = comportamento di oggi, candidato non-news senza notizie, copertura a 90 giorni, fonte non raggiungibile, guardia anti-template. Corpus-only come il codice che copre.",
+      "baseline": {
+        "site": null,
+        "corpus": "06751e1f813af725",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/canton-evergreen.mjs",
+      "mode": "corpus-only",
+      "reason": "La manopola Remote Config CANTON_EVERGREEN_SECTIONS (WP3.10b): lista delle sezioni cantonali che, solo senza una notizia utilizzabile, ripiegano sul pool evergreen del proprio cantone (stessa sintassi di CANTON_HIGH_CADENCE_SECTIONS, vuota = comportamento di prima) e i codici cantone che alimentano il pool. Lo importa create-article.mjs. Corpus-only: il sito non ha sezioni cantonali.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/canton-evergreen-dossier.mjs",
+      "mode": "corpus-only",
+      "reason": "Dossier di fatti ufficiali dei pilastri evergreen cantonali (WP3.10): il pool evergreen di una sezione cantonale e' fatto solo dei pilastri che hanno un dossier (fatti con cifre o date, fonte ufficiale federale o cantonale, data di verifica), e il dossier del pilastro scelto entra nella fonte evergreen e nel riferimento del fact-checker insieme ai link ufficiali che il gate YMYL pretende. Valida le voci fail-closed (dominio ufficiale, https, verifica entro 400 giorni, fatti con numeri). Lo importa create-article.mjs. Corpus-only: il sito non ha sezioni cantonali.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
       }
     },
     {
@@ -3697,7 +3947,7 @@
     {
       "path": "generator/scripts/lib/codex-exec-call.mjs",
       "mode": "corpus-only",
-      "reason": "Trasporto LOCALE del tier Codex (`codex exec` sul login dell'operatore, gpt-5.6-luna a effort max, profilo `function`) usato solo da `retranslate-blocking-bodies.mjs --engine codex`, la bonifica dei body-locale bloccanti che esiste solo in questo repo (nanakokyobashi-rgb/frontaliere-articles#1084 item 2). Rifiuta la CI per costruzione: li' il tier Codex passa dal broker di `setup-claude-haiku-fallback`. Il sito non ha la bonifica, quindi non ha un gemello da portare.",
+      "reason": "Trasporto LOCALE del tier Codex (`codex exec` sul login dell'operatore, gpt-6-luna a effort max, profilo `function`) usato solo da `retranslate-blocking-bodies.mjs --engine codex`, la bonifica dei body-locale bloccanti che esiste solo in questo repo (nanakokyobashi-rgb/frontaliere-articles#1084 item 2). Rifiuta la CI per costruzione: li' il tier Codex passa dal broker di `setup-claude-haiku-fallback`. Il sito non ha la bonifica, quindi non ha un gemello da portare.",
       "baseline": {
         "site": null,
         "corpus": "fef73a85d3b1530d",
@@ -3844,6 +4094,16 @@
         "corpus": "01d6f42092d2b18c",
         "alignedAt": "2026-10-06",
         "forcedAt": "2026-10-06T21:28:54.202Z"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/llm-call-metrics.mjs",
+      "mode": "corpus-only",
+      "reason": "Registra i tentativi fisici dei provider nei workflow di generazione del corpus, raggruppati per fase per la misura F0. Il sito non esegue questi workflow né conserva i relativi job log.",
+      "baseline": {
+        "site": null,
+        "corpus": "bc00da980f990bce",
+        "alignedAt": "2026-11-26"
       }
     },
     {
@@ -4084,6 +4344,16 @@
       }
     },
     {
+      "path": "generator/scripts/lib/scoring/sectionEmbeddingStore.mjs",
+      "mode": "corpus-only",
+      "reason": "Materializza lo store di embedding per sezione letto dal gate di dedup semantico (`SECTION.embeddingsBinPath`): nel corpus nessuno scriveva `data/article-embeddings.bin` e analoghi, quindi il gate vedeva `store_missing` e pubblicava senza dedup. Il builder storico vive nel sito e copre solo la sezione frontaliere, i suoi artefatti non scendono qui; il sito non ha un gemello ne' ne ha bisogno, perche' i contenuti per sezione sono scritti solo dal generatore del corpus.",
+      "baseline": {
+        "site": null,
+        "corpus": "d256882b9c68e4ed",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "generator/scripts/lib/scoring/semanticDedup.mjs",
       "sitePath": "scripts/lib/scoring/semanticDedup.mjs",
       "mode": "adapted",
@@ -4280,15 +4550,16 @@
       "mode": "adapted",
       "reason": "Costanti host adattate dal sito: il fingerprint confronta i 23 scalari autorevoli del SiteShellContract; nomi content-addressed e byte degli asset statici sono verificati separatamente in host/third-party-shell-assets-fingerprint.json e host/third-party-shell-assets.json. Il runtime Firebase mantiene il match sulla chiave esatta e non espone segreti.",
       "baseline": {
-        "site": "ed98db8c95caaf5d",
-        "corpus": "3b7ed3cce6e5027b",
-        "alignedAt": "2026-11-15"
+        "site": "2927ca6e043d7354",
+        "corpus": "063554a3d05e1986",
+        "alignedAt": "2026-11-28",
+        "forcedAt": "2026-11-28T20:26:52.146Z"
       },
       "scalarFingerprint": {
         "sitePath": "tests/articles-shell-contract-fingerprint.json",
         "corpusPath": "host/shell-contract-fingerprint.json",
         "scalarFields": 23,
-        "sha256": "038caa0a6ed799ada3e7c192c8c31aa5a0a04ee9fbd7ebffca1dc7f9caa1343f"
+        "sha256": "542453af7b836d2a0e3bbfe6a4a4407d5264a030edcf6bc2eb28d104c6dd1435"
       }
     },
     {
@@ -4505,10 +4776,10 @@
       "mode": "adapted",
       "reason": "Impronta SHA-256 dei 23 campi scalari di SiteShellContract, prodotta e verificata da host/tests/shell-contract-fingerprint.test.mjs. Il gemello del sito e' tests/articles-shell-contract-fingerprint.json, ma i digest differiscono intenzionalmente: il sito registra gli URL globali stabili e la shell host include i nomi content-addressed degli asset. La dichiarazione scalarFingerprint su host/constants.ts confronta separatamente entrambi i valori.",
       "baseline": {
-        "site": "cb29a37dd7c6ce74",
-        "corpus": "f5198cca59c9534a",
-        "alignedAt": "2026-11-15",
-        "forcedAt": "2026-11-15T19:04:16.629Z"
+        "site": "48040f7db5f06237",
+        "corpus": "aa622530fe98c4f7",
+        "alignedAt": "2026-11-27",
+        "forcedAt": "2026-11-27T05:50:33.995Z"
       }
     },
     {
@@ -4881,9 +5152,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-01.yml",
       "mode": "identical",
       "baseline": {
-        "site": "5377aa2ce9b5940a",
-        "corpus": "5377aa2ce9b5940a",
-        "alignedAt": "2026-11-14"
+        "site": "9dff5389b7664416",
+        "corpus": "9dff5389b7664416",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4891,9 +5162,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-02.yml",
       "mode": "identical",
       "baseline": {
-        "site": "684841311eeb977b",
-        "corpus": "684841311eeb977b",
-        "alignedAt": "2026-11-14"
+        "site": "881c0739d1e32de4",
+        "corpus": "881c0739d1e32de4",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4901,9 +5172,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-03.yml",
       "mode": "identical",
       "baseline": {
-        "site": "2945083c7219cc6b",
-        "corpus": "2945083c7219cc6b",
-        "alignedAt": "2026-11-14"
+        "site": "ec5784660e145029",
+        "corpus": "ec5784660e145029",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4911,9 +5182,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-04.yml",
       "mode": "identical",
       "baseline": {
-        "site": "2112129047698c34",
-        "corpus": "2112129047698c34",
-        "alignedAt": "2026-11-14"
+        "site": "4dbde28d41e3ee98",
+        "corpus": "4dbde28d41e3ee98",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4921,9 +5192,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-05.yml",
       "mode": "identical",
       "baseline": {
-        "site": "63f1a9c5cb7c3fd6",
-        "corpus": "63f1a9c5cb7c3fd6",
-        "alignedAt": "2026-11-14"
+        "site": "15d353fb0601a63d",
+        "corpus": "15d353fb0601a63d",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4931,9 +5202,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-06.yml",
       "mode": "identical",
       "baseline": {
-        "site": "c0d379de1aa500e6",
-        "corpus": "c0d379de1aa500e6",
-        "alignedAt": "2026-11-18"
+        "site": "3674b5ed6f6a7c0d",
+        "corpus": "3674b5ed6f6a7c0d",
+        "alignedAt": "2026-11-28"
       }
     },
     {
@@ -4941,9 +5212,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-07.yml",
       "mode": "identical",
       "baseline": {
-        "site": "8cbb67ef123adcff",
-        "corpus": "8cbb67ef123adcff",
-        "alignedAt": "2026-11-18"
+        "site": "2725a70aa8f1ae77",
+        "corpus": "2725a70aa8f1ae77",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4951,9 +5222,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-08.yml",
       "mode": "identical",
       "baseline": {
-        "site": "4a135044f5f6e903",
-        "corpus": "4a135044f5f6e903",
-        "alignedAt": "2026-11-17"
+        "site": "d4936361796002ec",
+        "corpus": "d4936361796002ec",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4961,9 +5232,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-09.yml",
       "mode": "identical",
       "baseline": {
-        "site": "7c40938ddecc314e",
-        "corpus": "7c40938ddecc314e",
-        "alignedAt": "2026-11-17"
+        "site": "9596351aa0a1a519",
+        "corpus": "9596351aa0a1a519",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4971,9 +5242,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-10.yml",
       "mode": "identical",
       "baseline": {
-        "site": "a93fb4340aae832d",
-        "corpus": "a93fb4340aae832d",
-        "alignedAt": "2026-11-15"
+        "site": "efbdd94c1a0acffd",
+        "corpus": "efbdd94c1a0acffd",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4981,9 +5252,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-11.yml",
       "mode": "identical",
       "baseline": {
-        "site": "a6219089d67cf0c9",
-        "corpus": "a6219089d67cf0c9",
-        "alignedAt": "2026-11-14"
+        "site": "6c6b784e6d54fd57",
+        "corpus": "6c6b784e6d54fd57",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -4991,9 +5262,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-12.yml",
       "mode": "identical",
       "baseline": {
-        "site": "c8c38c033a3bc34f",
-        "corpus": "c8c38c033a3bc34f",
-        "alignedAt": "2026-11-14"
+        "site": "d9520c3ef1d7150b",
+        "corpus": "d9520c3ef1d7150b",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5001,9 +5272,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-13.yml",
       "mode": "identical",
       "baseline": {
-        "site": "fbd3b57fda2b48be",
-        "corpus": "fbd3b57fda2b48be",
-        "alignedAt": "2026-11-14"
+        "site": "dc90fadddbdf4387",
+        "corpus": "dc90fadddbdf4387",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5011,9 +5282,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-14.yml",
       "mode": "identical",
       "baseline": {
-        "site": "917900edaed5be52",
-        "corpus": "917900edaed5be52",
-        "alignedAt": "2026-11-14"
+        "site": "bebc4ba1f07a7f85",
+        "corpus": "bebc4ba1f07a7f85",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5021,9 +5292,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-15.yml",
       "mode": "identical",
       "baseline": {
-        "site": "d0147c4204853c43",
-        "corpus": "d0147c4204853c43",
-        "alignedAt": "2026-11-14"
+        "site": "c8bb5bf5741be57f",
+        "corpus": "c8bb5bf5741be57f",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5031,9 +5302,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-16.yml",
       "mode": "identical",
       "baseline": {
-        "site": "69feec08a9b1dcbd",
-        "corpus": "69feec08a9b1dcbd",
-        "alignedAt": "2026-11-14"
+        "site": "727bc17450a641d4",
+        "corpus": "727bc17450a641d4",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5041,9 +5312,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-17.yml",
       "mode": "identical",
       "baseline": {
-        "site": "daf0b243020d5c60",
-        "corpus": "daf0b243020d5c60",
-        "alignedAt": "2026-11-14"
+        "site": "52316065650477ca",
+        "corpus": "52316065650477ca",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5051,9 +5322,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-18.yml",
       "mode": "identical",
       "baseline": {
-        "site": "51a40acdd8b9e027",
-        "corpus": "51a40acdd8b9e027",
-        "alignedAt": "2026-11-14"
+        "site": "adaca88b013ad85a",
+        "corpus": "adaca88b013ad85a",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5061,9 +5332,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-19.yml",
       "mode": "identical",
       "baseline": {
-        "site": "1d4979ef6917c3ba",
-        "corpus": "1d4979ef6917c3ba",
-        "alignedAt": "2026-11-14"
+        "site": "f9132ced32aab6d9",
+        "corpus": "f9132ced32aab6d9",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5071,9 +5342,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-20.yml",
       "mode": "identical",
       "baseline": {
-        "site": "07939bf59100e038",
-        "corpus": "07939bf59100e038",
-        "alignedAt": "2026-11-15"
+        "site": "ac5ad8cebc875a2d",
+        "corpus": "ac5ad8cebc875a2d",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5081,9 +5352,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-21.yml",
       "mode": "identical",
       "baseline": {
-        "site": "8175dbf8256972b9",
-        "corpus": "8175dbf8256972b9",
-        "alignedAt": "2026-11-14"
+        "site": "be9e0870640591b9",
+        "corpus": "be9e0870640591b9",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5091,9 +5362,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-22.yml",
       "mode": "identical",
       "baseline": {
-        "site": "e7488cf8056ff9d9",
-        "corpus": "e7488cf8056ff9d9",
-        "alignedAt": "2026-11-14"
+        "site": "28bdbe0ade3547ab",
+        "corpus": "28bdbe0ade3547ab",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5101,9 +5372,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-23.yml",
       "mode": "identical",
       "baseline": {
-        "site": "fbdcebf84b23378d",
-        "corpus": "fbdcebf84b23378d",
-        "alignedAt": "2026-11-14"
+        "site": "80c3f9806e005a55",
+        "corpus": "80c3f9806e005a55",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5111,9 +5382,9 @@
       "sitePath": ".github/corpus-workflows/translate-pending.yml",
       "mode": "identical",
       "baseline": {
-        "site": "458f534d394d0695",
-        "corpus": "458f534d394d0695",
-        "alignedAt": "2026-11-19"
+        "site": "0e5346a9a2c7f5a5",
+        "corpus": "0e5346a9a2c7f5a5",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -5123,9 +5394,9 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "77b942cb2d607802",
-        "corpus": "77b942cb2d607802",
-        "alignedAt": "2026-11-21"
+        "site": "f9a371c15504f9ee",
+        "corpus": "f9a371c15504f9ee",
+        "alignedAt": "2026-11-28"
       }
     },
     {
@@ -5133,9 +5404,9 @@
       "sitePath": ".github/corpus-workflows/observers/generator/tests/crawler-cross-repo-artifacts.test.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "382670e473ce7f7a",
-        "corpus": "382670e473ce7f7a",
-        "alignedAt": "2026-11-13"
+        "site": "4fcaaff61c827baa",
+        "corpus": "4fcaaff61c827baa",
+        "alignedAt": "2026-11-21"
       },
       "couplingSnapshot": [
         {
@@ -5173,9 +5444,9 @@
       "sitePath": ".github/corpus-workflows/observers/workflows/crawler-generation-observer-shadow.yml",
       "mode": "identical",
       "baseline": {
-        "site": "7562c9a19761a745",
-        "corpus": "7562c9a19761a745",
-        "alignedAt": "2026-11-06"
+        "site": "25a5a49e4ca92925",
+        "corpus": "25a5a49e4ca92925",
+        "alignedAt": "2026-11-21"
       }
     },
     {
@@ -5231,10 +5502,10 @@
     {
       "path": "scripts/ci/translate-queue-recovery.mjs",
       "mode": "corpus-only",
-      "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
+      "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, non riclassifica come pending una run workflow-level ancora `in_progress` quando il job `translate` e' gia' terminale e resta attivo solo il recovery/post-processing, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
       "baseline": {
         "site": null,
-        "corpus": "46d73ab66141dbda",
+        "corpus": "6dbbd1346e133567",
         "alignedAt": "2026-10-23"
       }
     },
@@ -5244,7 +5515,7 @@
       "reason": "Contratto Node deterministico corpus-only per watchdog e workflow translate: copre censimento corrente indipendente da oltre 200 run storiche, eta' dei rerun pending dall'attempt corrente, timestamp futuri oltre la tolleranza di skew, discovery troncata, budget, prova schedule redatta, assenza by construction di scritture remote e drift del pin blob contro il workflow generato.",
       "baseline": {
         "site": null,
-        "corpus": "cce77867d7714e90",
+        "corpus": "9cf2e903cd2cc36c",
         "alignedAt": "2026-09-24"
       }
     },
@@ -5465,7 +5736,7 @@
       "path": "scripts/ci/reconcile-conflict-handoffs.mjs",
       "mode": "adapted",
       "adaptationIssue": "https://github.com/nanakokyobashi-rgb/frontaliere-articles/issues/3686",
-      "reason": "Il riconciliatore importa `scripts/ci/followup-resolution-match.mjs`, che nel corpus è `adapted` per il contratto locale dei follow-up. Anche se questo file oggi coincide byte per byte col sito, il trasporto isolato non può copiarlo senza la sua dipendenza adattata; resta quindi `adapted` finché quel confine non viene riconciliato.",
+      "reason": "Il riconciliatore importa `scripts/ci/followup-resolution-match.mjs`, che nel corpus è `adapted` per il contratto locale dei follow-up: il trasporto isolato non può copiarlo senza la sua dipendenza adattata. In più, qui è il consumer unico degli hand-off prodotti dall'autorebase corpus-only: oltre a chiudere quelli risolti, ricalcola merge-tree sulla stessa HEAD e promuove a agent:fix quelli ancora conflittuali; il followup-drainer li esclude completamente. Importa classifyMergeTreeStatus dal pr-autorebase corpus-only per non duplicare il verdetto plumbing. Il sito non ha questa topologia e conserva il proprio riconciliatore senza routing.",
       "baseline": {
         "site": "17932eee1a74ef92",
         "corpus": "17932eee1a74ef92",
@@ -5784,6 +6055,16 @@
       }
     },
     {
+      "path": "generator/scripts/lib/fact-check-round-plan.mjs",
+      "mode": "corpus-only",
+      "reason": "Piano dei giri di fact-check dentro la finestra residua del run: con Codex tra i verificatori un giro vale almeno 240 s invece di 15 s (il 33% dei run del 27-28/11 perdeva l'articolo perche' Codex era interrotto alla scadenza del giro, non per un guasto del broker). Usato solo da `llmFactCheck` di create-article.mjs del generatore corpus, che e' un gemello `adapted`; il sito non ha un gemello del modulo.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "generator/scripts/lib/free-mt-recovery.mjs",
       "mode": "corpus-only",
       "reason": "Contatori e cap della recovery LLM dopo un output free-MT non utilizzabile (#831 item 2). Il cap e' una QUOTA PER LOCALE, non un budget globale: il loop missing-field scorre en/de/fr in ordine e un contatore unico si esauriva tutto su `en`, lasciando `de` e `fr` al fallback italiano. Il generatore del corpus e' l'unico produttore dopo il cutover; il sito non ha un gemello del modulo e non deve ricevere questa dipendenza.",
@@ -6067,9 +6348,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-24.yml",
       "mode": "identical",
       "baseline": {
-        "site": "94f3e2ae5189ace5",
-        "corpus": "94f3e2ae5189ace5",
-        "alignedAt": "2026-11-17"
+        "site": "250d980e80abc81a",
+        "corpus": "250d980e80abc81a",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -6423,6 +6704,36 @@
       }
     },
     {
+      "path": "generator/scripts/lib/canton-hubs/publish-gate.mjs",
+      "mode": "corpus-only",
+      "reason": "Gate del producer degli hub che applica completezza, controlli di pubblicazione e readiness sitemap prima del commit. E' logica di scrittura e coordinamento del corpus; il sito consuma gli hub pubblicati e non possiede questo gate.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/canton-hubs/refresh-receipt.mjs",
+      "mode": "corpus-only",
+      "reason": "Gestisce il receipt di provenienza e lo scope dei refresh hub tra run publisher. E' un supporto del workflow corpus e non ha un gemello eseguito dal sito.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/canton-hubs/sitemap-readiness.mjs",
+      "mode": "corpus-only",
+      "reason": "Calcola le URL canoniche che il publisher espone e verifica la readiness pubblica prima di aggiornare gli hub. E' un controllo del workflow corpus, senza gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "scripts/lib/hub-landing-meta.mjs",
       "mode": "corpus-only",
       "reason": "Patch stale guardata dei metadati della landing italiana `/articoli-svizzera/`, applicata dal refresher che riscrive le pagine dello shard. Il sito non ha questo script: la landing e' servita dal corpus e il sito la consuma via HTTP.",
@@ -6705,11 +7016,71 @@
     {
       "path": "generator/scripts/lib/contextual-article-links.mjs",
       "mode": "corpus-only",
-      "reason": "Adapter del generatore corpus: collega i body localizzati e rispetta le traduzioni pending attraverso il matcher mirrorato. Il sito usa direttamente il linker dell’engine; non necessita di questo adapter del writer.",
+      "reason": "Adapter del generatore corpus: collega i body localizzati e rispetta le traduzioni pending attraverso il matcher mirrorato, e (F6.3b) aggiunge prima i link verso landing lavoro, professioni e pagine tematiche per cantone da generator/data/body-link-destinations.json. Il sito usa direttamente il linker dell’engine; non necessita di questo adapter del writer.",
       "baseline": {
         "site": null,
         "corpus": "c7f22a4b09ba57b1",
         "alignedAt": "2026-10-14"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/body-link-destinations.mjs",
+      "mode": "corpus-only",
+      "reason": "Matcher del generatore corpus per i link nel corpo verso landing lavoro del cantone, landing per professione e pagine tematiche per cantone (premi cassa malati, salario minimo): le URL vengono solo da generator/data/body-link-destinations.json, l'ancora e' sempre testo gia' presente nell'articolo. Il sito non genera articoli e non importa questo modulo; il confine col sito e' HTTP (le sitemap pubblicate).",
+      "baseline": {
+        "site": null,
+        "corpus": "ece332354c4330d2",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/body-link-canton-topics.mjs",
+      "mode": "corpus-only",
+      "reason": "Destinazioni tematiche per cantone dei link nel corpo (F6.3d): agenda eventi, tempi di attesa ai valichi, aste targhe, stipendio per professione, strutture sanitarie e pagine del Ticino. Modulo del generatore corpus, usato solo da body-link-destinations.mjs; le URL vengono da generator/data/body-link-destinations.json e il confine col sito resta HTTP (sitemap pubblicate).",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/body-link-canton-hubs.mjs",
+      "mode": "corpus-only",
+      "reason": "Hub tematici cantonali (fisco, mobilita, pensioni, servizi, carburanti) come destinazioni dei link nel corpo (O3 PR-1): frasi in quattro lingue, cantone sempre quello della sezione, negazioni escluse. Modulo del generatore corpus, usato solo da body-link-destinations.mjs; le URL vengono da generator/data/body-link-destinations.json (chiave cantonHubs) e il confine col sito resta HTTP (sitemap-articles-canton-<codice>.xml).",
+      "baseline": {
+        "site": null,
+        "corpus": "fe11c39de4b565d1",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/tests/body-link-canton-hubs.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test del matcher e del builder degli hub tematici cantonali nei link del corpo (O3 PR-1). Il generatore degli articoli vive solo nel corpus; il sito non ha questo matcher.",
+      "baseline": {
+        "site": null,
+        "corpus": "3fca4f1f980a32ca",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/build-body-link-destinations.mjs",
+      "mode": "corpus-only",
+      "reason": "Costruisce e verifica (HTTP 200 + canonical) l'elenco versionato generator/data/body-link-destinations.json leggendo le sitemap pubblicate del sito e gli hreflang delle pagine IT. Strumento del corpus: il sito pubblica le sitemap e non possiede ne' l'elenco ne' il suo consumatore nel generatore.",
+      "baseline": {
+        "site": null,
+        "corpus": "0282723abfc47b08",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/measure-body-link-coverage.mjs",
+      "mode": "corpus-only",
+      "reason": "Misura di copertura dei link nel corpo (gate O3 del piano cadenza) su articoli reali di origin/main del corpus, applicando in memoria il linker del generatore. Sola lettura, senza gemello sul sito: il linker e l'API articoli vivono qui.",
+      "baseline": {
+        "site": null,
+        "corpus": "cbceaf82ae1f9e87",
+        "alignedAt": "2026-11-28"
       }
     },
     {
@@ -6783,6 +7154,16 @@
       }
     },
     {
+      "path": "scripts/ci/verify-canton-hub-proof-head.mjs",
+      "mode": "corpus-only",
+      "reason": "Verifica che il receipt di refresh hub sia legato allo SHA esatto attestato dall'artifact del run publisher GitHub Actions. E' un guard di provenienza del workflow del corpus; il sito non esegue questo coordinamento.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "scripts/lib/article-link-contract.mjs",
       "mode": "corpus-only",
       "reason": "Contratto del writer e del gate di pubblicazione per canonicalizzare i link Markdown prima che i body del corpus siano serviti al sito. Il sito consuma JSON via HTTP e non genera né conserva i sorgenti content/blog-body.",
@@ -6830,6 +7211,26 @@
         "site": "a35decce7435839c",
         "corpus": "a35decce7435839c",
         "alignedAt": "2026-10-18"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/pending-article-translations.mjs",
+      "mode": "corpus-only",
+      "reason": "Persistenza e recovery per sezione delle traduzioni mancanti dopo che la bozza italiana ha superato il fact-check. Il generatore e il suo stato vivono nel corpus; il sito riceve solo articoli completi attraverso l’API JSON e non esegue questo helper.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "scripts/ci/pending-translation-recovery.mjs",
+      "mode": "corpus-only",
+      "reason": "Checkpoint temporaneo e ripristino/staging dei soli draft traduzione validati quando generate-article.yml o generate-article-core.yml scartano il checkout dopo timeout o errore. Il checkpoint vive in RUNNER_TEMP, mentre il draft validato rientra nello stato per-sezione del corpus; il sito non esegue questo recovery.",
+      "baseline": {
+        "site": null,
+        "corpus": null,
+        "alignedAt": "2026-11-28"
       }
     },
     {
@@ -6986,9 +7387,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-25.yml",
       "mode": "identical",
       "baseline": {
-        "site": "efbcc561f6489a47",
-        "corpus": "efbcc561f6489a47",
-        "alignedAt": "2026-11-14"
+        "site": "998ee4f8d68746a9",
+        "corpus": "998ee4f8d68746a9",
+        "alignedAt": "2026-11-27"
       }
     },
     {
@@ -6997,9 +7398,10 @@
       "mode": "adapted",
       "reason": "adattato al bundle host: il fingerprint byte-exact di site-support, AdSense, Partnerize, Meta Pixel e helper canonici viaggia insieme allo snapshot adattato host/third-party-shell-assets.json e alle versioni asset in host/constants.ts. Non trasportarlo da solo; verificare host/tests/host-shell-assets.test.mjs prima della pubblicazione.",
       "baseline": {
-        "site": "07ce7fdd280ebf30",
-        "corpus": "07ce7fdd280ebf30",
-        "alignedAt": "2026-11-20"
+        "site": "9c91e991791a5aaa",
+        "corpus": "9c91e991791a5aaa",
+        "alignedAt": "2026-11-27",
+        "forcedAt": "2026-11-27T05:50:33.995Z"
       },
       "adaptationIssue": "https://github.com/nanakokyobashi-rgb/frontaliere-articles/issues/3078"
     },
@@ -7010,8 +7412,9 @@
       "reason": "Snapshot byte-exact di site-support, AdSense, Partnerize, Meta Pixel e guardia inline canonica, generato dall'exporter del sito. hostShellFiles verifica nomi e SHA senza import fra repository; sincronizzarlo nella stessa PR di host/third-party-shell-assets-fingerprint.json e host/constants.ts per conservare i byte e i nomi content-addressed che la pubblicazione usa.",
       "baseline": {
         "site": "2aa134c3edf47044",
-        "corpus": "c47d30d67f05fecb",
-        "alignedAt": "2026-11-20"
+        "corpus": "b4e0bf143910bcc7",
+        "alignedAt": "2026-11-27",
+        "forcedAt": "2026-11-27T05:50:33.995Z"
       }
     },
     {
@@ -7042,6 +7445,46 @@
         "site": null,
         "corpus": "233c1dea7dab4923",
         "alignedAt": "2026-11-05"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/canton-section-demand-ranker.mjs",
+      "mode": "corpus-only",
+      "reason": "Ranker di selezione per domanda di ricerca delle sezioni cantonali (F6.2, O2): punteggia le headline del pool contro il vocabolario di query Search Console della SEZIONE (`generator/data/section-demand-vocabulary.json`), in modo deterministico e locale (zero chiamate LLM), con la freschezza come primo criterio e nessuna scelta quando il vocabolario e' insufficiente. Corpus-only: lo chiama solo create-article.mjs del corpus per i profili con `sectionDemandRanker`; il sito non genera articoli cantonali.",
+      "baseline": {
+        "site": null,
+        "corpus": "ce1cf888641783bd",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/build-section-demand-vocabulary.mjs",
+      "mode": "corpus-only",
+      "reason": "Rigenera il vocabolario di domanda per sezione cantonale leggendo le query Search Console degli ultimi 28 giorni sulle pagine di ciascuna sezione nelle quattro lingue. Strumento del corpus che scrive un JSON sotto generator/data/; il sito non lo esegue ne' lo importa.",
+      "baseline": {
+        "site": null,
+        "corpus": "0d36980fe9e175cf",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/section-demand-query-filter.mjs",
+      "mode": "corpus-only",
+      "reason": "Filtro di privacy e di dominio delle query Search Console del vocabolario di domanda per sezione cantonale (F6.2): grammatica chiusa a token esatti (dominio, generici, anni, toponimi della sola sezione, al massimo uno per query): scarta nomi di persona, contatti, codici, operatori e ogni token fuori dagli elenchi, senza prefissi ne' sottostringhe. Lo importano solo build-section-demand-vocabulary.mjs e canton-section-demand-ranker.mjs del corpus; il sito non genera articoli cantonali ne' usa questo vocabolario.",
+      "baseline": {
+        "site": null,
+        "corpus": "8d2cc720e98c482e",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": ".github/workflows/refresh-section-demand-vocabulary.yml",
+      "mode": "corpus-only",
+      "reason": "Rinnovo mensile del vocabolario di domanda per sezione cantonale (F6.2): rigenera generator/data/section-demand-vocabulary.json da Search Console con il filtro di privacy e apre una PR di soli dati. Il sito non ha ne' il builder ne' il ranker di sezione.",
+      "baseline": {
+        "site": null,
+        "corpus": "e8b9684ae3f550b6",
+        "alignedAt": "2026-11-28"
       }
     }
   ]

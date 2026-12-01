@@ -303,8 +303,13 @@ test('le ragioni locali alla sezione e quelle del pool condiviso usano codici di
   // verifier e quota usano il codice 5 quando il servizio condiviso non regge.
   const declared = src.match(/(?:process\.exit|await exitAfterFlush)\(EXIT_NO_ARTICLE_DECLARED\)/g) || [];
   assert.equal(
-    declared.length, 10,
-    'le dieci ragioni locali alla sezione devono mantenere il codice 4',
+    declared.length, 16,
+    'le sedici ragioni locali alla sezione (due della ripresa traduzioni, dedup semantico non eseguibile M6, tre del ramo non-news cantonale F4.2: pool non valido, pool esaurito, tentativi esauriti) devono mantenere il codice 4',
+  );
+  assert.match(
+    src,
+    /if \(isDedupGateUnavailableError\(e\)\) \{[\s\S]{0,1200}DEDUP_GATE_UNAVAILABLE_MARKER[\s\S]{0,200}await exitAfterFlush\(EXIT_NO_ARTICLE_DECLARED\)/u,
+    'il dedup non eseguibile e\' un esito dichiarato con il proprio marcatore DEDUP_GATE_UNAVAILABLE, non un errore generico',
   );
   assert.match(
     src,
@@ -383,8 +388,10 @@ test('solo un arresto cooperativo provato può differire senza run report', () =
   assert.ok(commitStart >= 0, 'step Commit and push non trovato');
   const commit = workflow.slice(commitStart);
   const missingReport = commit.indexOf('has_run_report=false');
-  const patGuard = commit.indexOf('\n          if [ -z "${GITHUB_PAT:-}" ]', missingReport);
+  const patGuard = commit.indexOf('\n          if [ -z "${GITHUB_PAT_NANAKO:-}" ]', missingReport);
   assert.ok(missingReport >= 0 && patGuard > missingReport, 'guard del report mancante non trovato');
+  assert.match(commit, /REMOTE="https:\/\/x-access-token:\$\{GITHUB_PAT_NANAKO\}@github\.com\//);
+  assert.doesNotMatch(commit, /\$\{GITHUB_PAT:-\}/, 'il push non deve ripiegare sul PAT non owner');
   const branch = commit.slice(missingReport, patGuard);
   assert.match(branch, /steps\.generate\.outputs\.article/);
   assert.match(branch, /steps\.generate\.outputs\.cooperative_stop/);
@@ -421,8 +428,8 @@ test('un generate fallito salva solo i marker di recovery e lascia rossa la run'
     assert.match(condition, /steps\.generate\.outcome == 'failure'/);
     assert.match(
       condition,
-      /success\(\)\s*\|\|\s*\(failure\(\)\s*&&\s*steps\.generate\.outcome == 'failure'\s*&&\s*steps\.generate\.outputs\.article != 'true'\s*&&\s*\(steps\.generate\.outputs\.cooperative_stop == 'true'\s*\|\|\s*steps\.generate\.outputs\.outcome_kind == 'error'\)\)/,
-      `${path.basename(file)}: recovery solo per stop cooperativo o errore dichiarato, senza cambiare la precedenza`,
+      /success\(\)\s*\|\|\s*\(failure\(\)\s*&&\s*steps\.generate\.outcome == 'failure'\s*&&\s*steps\.generate\.outputs\.article != 'true'\s*&&\s*\(steps\.generate\.outputs\.cooperative_stop == 'true'\s*\|\|\s*steps\.generate\.outputs\.outcome_kind == 'error'\s*\|\|\s*steps\.generate\.outputs\.outcome_kind == 'timeout'\)\)/,
+      `${path.basename(file)}: recovery solo per stop cooperativo, errore o timeout dichiarati, senza cambiare la precedenza`,
     );
     assert.match(
       workflow,
@@ -432,7 +439,9 @@ test('un generate fallito salva solo i marker di recovery e lascia rossa la run'
 
     const failureStart = commit.indexOf('if [ "${{ steps.generate.outcome }}" = "failure" ]; then');
     const normalStage = commit.indexOf('            git add -A', failureStart);
-    const recoveryGate = commit.indexOf('if [ "$discovery_recovery_only" = "true" ]; then');
+    // Il gate del report e' `recovery_only_commit`: raccoglie sia il contatore
+    // di discovery sia le bozze di traduzione validate.
+    const recoveryGate = commit.indexOf('if [ "$recovery_only_commit" = "true" ]; then');
     const reportGate = commit.indexOf('elif [ -s .tmp/create-article-run-report.json ]');
     assert.ok(failureStart >= 0 && normalStage > failureStart, `${path.basename(file)}: il ramo di errore deve precedere lo staging generale`);
     assert.ok(recoveryGate > failureStart && reportGate > recoveryGate, `${path.basename(file)}: il recupero deve precedere qualunque uso del report`);

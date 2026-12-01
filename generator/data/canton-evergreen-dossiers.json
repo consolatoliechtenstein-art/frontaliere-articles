@@ -1,0 +1,391 @@
+{
+  "_comment": "Dossier di fatti verificati per i pilastri evergreen delle sezioni cantonali (WP3.10). Un pilastro esiste per un cantone SOLO se ha qui un dossier: fatti con cifre o date, ciascuno legato a una fonte ufficiale (amministrazione federale o cantonale) con data di verifica. Il pool evergreen cantonale (CANTON_EVERGREEN_SECTIONS) e' fatto soltanto di queste voci; senza dossier il pilastro non viene generato. Niente fonti terze, niente cifre a memoria: ogni fatto e' stato letto sulla pagina o sul PDF della fonte il giorno di verifica. Il validatore (generator/scripts/lib/canton-evergreen-dossier.mjs) scarta le voci con fonte non ufficiale, data di verifica scaduta (400 giorni) o fatti senza numeri. Per aggiornare un dossier: rileggi la fonte, correggi il testo e la data `verifiedAt` della fonte, poi esegui generator/scripts/check-canton-evergreen-sources.mjs per raggiungibilita' e robots.txt. Politica crawler: user-agent identificativo FrontaliereTicinoBot, nessun aggiramento di 403, robots.txt rispettato; i fatti sono citati con link alla fonte, nessun testo e' riprodotto. Escluso il Vallese per i frontalieri francesi: la fonte cantonale utile e' sotto /documents/ e *.pdf, vietati dal robots.txt di vs.ch, quindi non e' usata.",
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-28",
+  "maxAgeDays": 400,
+  "pillars": {
+    "assegni-familiari": {
+      "keyword": "assegni familiari %c importi e domanda",
+      "angle": "Assegni familiari e di formazione %C: importi mensili per figlio, condizioni di diritto, contributo dei datori di lavoro e procedura di domanda, con i valori della tabella federale 2026."
+    },
+    "premi-cassa-malati": {
+      "keyword": "premi cassa malati %c e riduzione premi",
+      "angle": "Premi dell'assicurazione malattia obbligatoria %C: premio mensile medio cantonale 2026 e 2027 per adulti, giovani adulti e minorenni, variazione rispetto all'anno precedente e confronto con la media svizzera."
+    },
+    "imposta-alla-fonte": {
+      "keyword": "imposta alla fonte %c guida per chi lavora nel cantone",
+      "angle": "Imposta alla fonte %C: quando scatta la tassazione ordinaria successiva, scadenza del 31 marzo, soglie, provvigione di riscossione e obblighi del datore di lavoro secondo l'amministrazione fiscale cantonale."
+    },
+    "frontalieri-francesi-imposizione": {
+      "keyword": "frontalieri francesi %c imposizione e compensazione finanziaria",
+      "angle": "Frontalieri residenti in Francia che lavorano %C: dove sono tassati, compensazione finanziaria tra Francia e cantone, condizioni di status e limite del telework secondo le fonti ufficiali."
+    },
+    "salario-minimo": {
+      "keyword": "salario minimo %c requisiti e applicazione",
+      "angle": "Salario minimo %C: importo orario lordo in vigore, indicizzazione annuale, minimi per agricoltura e floricoltura e rapporto con contratti individuali e collettivi."
+    }
+  },
+  "sources": {
+    "bsv-famz-2026": {
+      "url": "https://www.bsv.admin.ch/dam/fr/sd-web/acU7RgJgeisY/Arten%20und%20Ans%C3%A4tze%20der%20Familienzulagen_2026.pdf",
+      "label": "UFAS: genere e importi degli assegni familiari 2026",
+      "publisher": "Ufficio federale delle assicurazioni sociali (UFAS)",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2025-12-12",
+      "license": "Il documento consente la ristampa con indicazione della fonte; i fatti sono citati con link."
+    },
+    "bag-premi-2027": {
+      "url": "https://www.bag.admin.ch/dam/en/sd-web/J6IJ1GWn3TP9/kantonale%20monatliche%20mittlere%20Pr%C3%A4mie%20pro%20Altersklasse_PG2027.pdf",
+      "label": "UFSP: premi mensili medi cantonali 2026/2027",
+      "publisher": "Ufficio federale della sanita' pubblica (UFSP)",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2026-09",
+      "license": "Dati ufficiali federali; i valori sono citati con link alla fonte."
+    },
+    "ur-quellensteuer-2026": {
+      "url": "https://www.ur.ch/_docn/437258/Wegleitung_Arbeitgeber_2026.pdf",
+      "label": "Canton Uri, Ufficio delle imposte: guida imposta alla fonte 2026",
+      "publisher": "Cantone di Uri, Amt fuer Steuern",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2026-01-01",
+      "license": "Pubblicazione ufficiale cantonale; i fatti sono citati con link."
+    },
+    "zg-quellensteuer-2025": {
+      "url": "https://cdn.zg.ch/dam/jcr:593e226f-6206-45e9-9502-9d47f9444713/2025%20Infoblatt%20100%20QST%20def.%2020.11.24.pdf",
+      "label": "Canton Zugo, Amministrazione fiscale: informazioni sull'imposta alla fonte 2025",
+      "publisher": "Cantone di Zugo, Steuerverwaltung",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2024-12",
+      "license": "Pubblicazione ufficiale cantonale; i fatti sono citati con link."
+    },
+    "ge-cfg-2024": {
+      "url": "https://www.ge.ch/document/compensation-financiere-genevoise-2024-utilisation-au-service-du-developpement-regional",
+      "label": "Stato di Ginevra: compensazione finanziaria ginevrina 2024",
+      "publisher": "Repubblica e Cantone di Ginevra, Dipartimento delle finanze",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2024-06-26",
+      "license": "Comunicato ufficiale cantonale; i fatti sono citati con link."
+    },
+    "ge-salaire-minimum": {
+      "url": "https://www.ge.ch/appliquer-salaire-minimum-genevois/montant-calcul-du-salaire-minimum",
+      "label": "Stato di Ginevra: importo e calcolo del salario minimo",
+      "publisher": "Repubblica e Cantone di Ginevra, UFAI/OCIRT",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2026-01-01",
+      "license": "Pagina ufficiale cantonale; i fatti sono citati con link."
+    },
+    "ju-frontaliers": {
+      "url": "https://www.jura.ch/fr/Autorites/Administration/DFI/CTR/Impots-speciaux/Frontaliers/Frontaliers.html",
+      "label": "Canton Giura, Servizio delle contribuzioni: frontalieri",
+      "publisher": "Repubblica e Cantone del Giura, Service des contributions",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2026",
+      "license": "Pagina ufficiale cantonale; i fatti sono citati con link."
+    },
+    "estv-francia": {
+      "url": "https://www.estv.admin.ch/estv/de/home/internationales-steuerrecht/international-laender/sif/frankreich.html",
+      "label": "AFC: convenzioni con la Francia",
+      "publisher": "Amministrazione federale delle contribuzioni (AFC)",
+      "verifiedAt": "2026-11-28",
+      "asOf": "2026-11",
+      "license": "Pagina ufficiale federale; i fatti sono citati con link."
+    }
+  },
+  "cantons": {
+    "UR": {
+      "name": "Uri",
+      "pillars": {
+        "assegni-familiari": {
+          "facts": [
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Uri l'assegno per figlio e' di CHF 240 al mese e l'assegno di formazione di CHF 290 al mese (il minimo federale e' CHF 215 e CHF 268); l'assegno di nascita e quello di adozione sono di CHF 1200 ciascuno."
+            },
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Uri il contributo dei datori di lavoro alla cassa cantonale degli assegni familiari e' dell'1,7% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026)."
+            }
+          ]
+        },
+        "premi-cassa-malati": {
+          "facts": [
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Uri il premio mensile medio per un adulto (dai 26 anni) passa da CHF 361.6 nel 2026 a CHF 377.7 nel 2027, cioe' CHF 16.1 in piu' (+4,5%); la media svizzera sale da CHF 464.8 a CHF 487.6."
+            },
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Uri il premio mensile medio dei giovani adulti (19-25 anni) passa da CHF 231.5 a CHF 241.2 e quello dei minorenni da CHF 91.9 a CHF 96.2 (2026 e 2027, incluse franchigie opzionali e modelli)."
+            }
+          ]
+        },
+        "imposta-alla-fonte": {
+          "facts": [
+            {
+              "source": "ur-quellensteuer-2026",
+              "text": "Nel Canton Uri la tassazione ordinaria successiva e' obbligatoria quando una persona (o, per i coniugi, uno dei due) consegue un reddito annuo soggetto a imposta alla fonte di almeno CHF 120'000; d'ufficio non si procede se il reddito non soggetto alla fonte non supera CHF 2'000 o il patrimonio imponibile non supera CHF 100'000."
+            },
+            {
+              "source": "ur-quellensteuer-2026",
+              "text": "Chi non rientra nell'obbligo puo' chiedere la tassazione ordinaria successiva entro il 31 marzo dell'anno successivo con il modulo ufficiale; la domanda non si puo' ritirare e la tassazione ordinaria resta fino alla fine dell'assoggettamento alla fonte."
+            },
+            {
+              "source": "ur-quellensteuer-2026",
+              "text": "Chi risiede all'estero (frontaliere) puo' chiedere la tassazione ordinaria successiva entro il 31 marzo se la sua situazione e' paragonabile a quella di un residente, di norma quando almeno il 90% dei redditi familiari mondiali e' conseguito in Svizzera; serve un rappresentante in Svizzera e la domanda vale per un solo anno."
+            },
+            {
+              "source": "ur-quellensteuer-2026",
+              "text": "I datori di lavoro con meno di 10 persone soggette all'imposta alla fonte possono liquidare ogni trimestre (periodi che terminano il 31 marzo, 30 giugno, 30 settembre e 31 dicembre); l'imposta e' dovuta al momento del pagamento del salario e il datore di lavoro riceve una provvigione di riscossione dell'1% dell'importo."
+            }
+          ]
+        }
+      }
+    },
+    "OW": {
+      "name": "Obvaldo",
+      "pillars": {
+        "assegni-familiari": {
+          "facts": [
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Obvaldo l'assegno per figlio e' di CHF 220 al mese e l'assegno di formazione di CHF 270 al mese (il minimo federale e' CHF 215 e CHF 268); la tabella federale non indica un assegno cantonale di nascita o di adozione."
+            },
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Obvaldo il contributo dei datori di lavoro alla cassa cantonale degli assegni familiari e' dell'1,4% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026)."
+            }
+          ]
+        },
+        "premi-cassa-malati": {
+          "facts": [
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Obvaldo il premio mensile medio per un adulto (dai 26 anni) passa da CHF 371.1 nel 2026 a CHF 386.7 nel 2027, cioe' CHF 15.6 in piu' (+4,2%); la media svizzera sale da CHF 464.8 a CHF 487.6."
+            },
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Obvaldo il premio mensile medio dei giovani adulti (19-25 anni) passa da CHF 254.0 a CHF 262.6 e quello dei minorenni da CHF 95.5 a CHF 99.4 (2026 e 2027, incluse franchigie opzionali e modelli)."
+            }
+          ]
+        }
+      }
+    },
+    "NW": {
+      "name": "Nidvaldo",
+      "pillars": {
+        "assegni-familiari": {
+          "facts": [
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Nidvaldo l'assegno per figlio e' di CHF 258 al mese e l'assegno di formazione di CHF 311 al mese (il minimo federale e' CHF 215 e CHF 268); la tabella federale non indica un assegno cantonale di nascita o di adozione."
+            },
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Nidvaldo il contributo dei datori di lavoro alla cassa cantonale degli assegni familiari e' dell'1,5% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026)."
+            }
+          ]
+        },
+        "premi-cassa-malati": {
+          "facts": [
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Nidvaldo il premio mensile medio per un adulto (dai 26 anni) passa da CHF 376.2 nel 2026 a CHF 397.2 nel 2027, cioe' CHF 21.0 in piu' (+5,6%); la media svizzera sale da CHF 464.8 a CHF 487.6."
+            },
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Nidvaldo il premio mensile medio dei giovani adulti (19-25 anni) passa da CHF 259.2 a CHF 269.6 e quello dei minorenni da CHF 96.8 a CHF 101.3 (2026 e 2027, incluse franchigie opzionali e modelli)."
+            }
+          ]
+        }
+      }
+    },
+    "ZG": {
+      "name": "Zugo",
+      "pillars": {
+        "assegni-familiari": {
+          "facts": [
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Zugo l'assegno per figlio e' di CHF 330 al mese; l'assegno di formazione e' di CHF 330 fino ai 18 anni e di CHF 385 oltre i 18 anni (il minimo federale e' CHF 215 e CHF 268); la tabella federale non indica un assegno cantonale di nascita o di adozione."
+            },
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Zugo il contributo dei datori di lavoro alla cassa cantonale degli assegni familiari e' dell'1,35% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026)."
+            }
+          ]
+        },
+        "premi-cassa-malati": {
+          "facts": [
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Zugo il premio mensile medio per un adulto (dai 26 anni) passa da CHF 311.2 nel 2026 a CHF 324.9 nel 2027, cioe' CHF 13.7 in piu' (+4,4%): e' il valore piu' basso tra tutti i cantoni in entrambi gli anni; la media svizzera sale da CHF 464.8 a CHF 487.6."
+            },
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Zugo il premio mensile medio dei giovani adulti (19-25 anni) passa da CHF 226.8 a CHF 234.7 e quello dei minorenni da CHF 87.0 a CHF 90.7 (2026 e 2027, incluse franchigie opzionali e modelli)."
+            }
+          ]
+        },
+        "imposta-alla-fonte": {
+          "facts": [
+            {
+              "source": "zg-quellensteuer-2025",
+              "text": "Nel Canton Zugo chi risiede in Svizzera e paga l'imposta alla fonte puo' chiedere la tassazione ordinaria successiva entro il 31 marzo dell'anno successivo (art. 89a LIFD e § 87 della legge tributaria zughese); una volta presentata la domanda non si puo' ritirare e la tassazione ordinaria vale fino alla fine dell'assoggettamento alla fonte."
+            },
+            {
+              "source": "zg-quellensteuer-2025",
+              "text": "Nel Canton Zugo la tassazione ordinaria successiva e' obbligatoria quando il reddito lordo annuo soggetto all'imposta alla fonte supera CHF 120'000, oppure quando la persona ha redditi o patrimonio non soggetti alla fonte."
+            },
+            {
+              "source": "zg-quellensteuer-2025",
+              "text": "Le persone residenti all'estero (frontalieri) possono chiedere la tassazione ordinaria successiva ogni anno entro il 31 marzo se la maggior parte dei loro redditi mondiali e' imponibile in Svizzera (quasi-residenza); la persona e' tassata nel cantone in cui aveva domicilio, dimora settimanale o attivita' alla fine del periodo fiscale."
+            },
+            {
+              "source": "zg-quellensteuer-2025",
+              "text": "Entro il 31 marzo dell'anno successivo si puo' chiedere anche il ricalcolo dell'imposta alla fonte per salario lordo, reddito determinante l'aliquota o tariffa applicata in modo errato; la provvigione di riscossione del datore di lavoro e' dell'1% e le tariffe A, B, C, G (Q) e H sono state adeguate dal 1° gennaio 2025."
+            }
+          ]
+        }
+      }
+    },
+    "GE": {
+      "name": "Ginevra",
+      "pillars": {
+        "assegni-familiari": {
+          "facts": [
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Ginevra l'assegno per figlio e' di CHF 311 al mese per ciascuno dei primi due figli e di CHF 411 dal terzo; l'assegno di formazione e' di CHF 415 per i primi due figli e di CHF 515 dal terzo (il minimo federale e' CHF 215 e CHF 268)."
+            },
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Ginevra i figli di 16-20 anni incapaci di esercitare un'attivita' lucrativa ricevono un assegno per figlio di CHF 415, e di CHF 515 dal terzo figlio; il contributo dei datori di lavoro alla cassa cantonale e' del 2,22% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026)."
+            }
+          ]
+        },
+        "premi-cassa-malati": {
+          "facts": [
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Ginevra il premio mensile medio per un adulto (dai 26 anni) passa da CHF 585.4 nel 2026 a CHF 610.6 nel 2027, cioe' CHF 25.1 in piu' (+4,3%): e' il valore piu' alto tra tutti i cantoni in entrambi gli anni; la media svizzera sale da CHF 464.8 a CHF 487.6."
+            },
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Ginevra il premio mensile medio dei giovani adulti (19-25 anni) passa da CHF 435.8 a CHF 453.0 e quello dei minorenni da CHF 151.3 a CHF 157.7 (2026 e 2027, incluse franchigie opzionali e modelli)."
+            }
+          ]
+        },
+        "frontalieri-francesi-imposizione": {
+          "facts": [
+            {
+              "source": "ge-cfg-2024",
+              "text": "Secondo la Convenzione del 1966 tra Svizzera e Francia, le retribuzioni dei frontalieri sono tassate nello Stato in cui si svolge l'impiego: i frontalieri residenti nell'Ain e nell'Alta Savoia che lavorano a Ginevra sono quindi tassati nel Canton Ginevra."
+            },
+            {
+              "source": "ge-cfg-2024",
+              "text": "In compensazione, in base all'accordo del 1973 tra Consiglio federale e governo francese, il Canton Ginevra versa alla Francia il 3,5% della massa salariale lorda dei frontalieri interessati (compensazione finanziaria ginevrina, CFG); il comunicato del Consiglio di Stato del 26 giugno 2024 riguarda il versamento di giugno 2023, ripartito dai consigli dipartimentali dell'Ain e dell'Alta Savoia."
+            },
+            {
+              "source": "ge-cfg-2024",
+              "text": "Altri cantoni procedono in senso inverso rispetto alla Convenzione del 1966, in virtu' di un accordo concluso nel 1983 tra Francia e Svizzera."
+            }
+          ]
+        },
+        "salario-minimo": {
+          "facts": [
+            {
+              "source": "ge-salaire-minimum",
+              "text": "Dal 1° gennaio 2026 il salario minimo ginevrino e' di CHF 24.59 all'ora lordi; salira a CHF 24.73 dal 1° gennaio 2027 (era CHF 24.48 nel 2025 e CHF 24.32 nel 2024; CHF 23 all'introduzione, il 1° novembre 2020)."
+            },
+            {
+              "source": "ge-salaire-minimum",
+              "text": "Dall'introduzione nel 2020 il salario minimo e' indicizzato ogni anno al costo della vita sulla base dell'indice ginevrino dei prezzi al consumo; se il salario di un contratto individuale o di un contratto collettivo e' inferiore al minimo, si applica il minimo."
+            },
+            {
+              "source": "ge-salaire-minimum",
+              "text": "Per i settori dell'agricoltura e della floricoltura il minimo e' di CHF 18.07 all'ora nel 2026 e di CHF 18.17 dal 1° gennaio 2027."
+            }
+          ]
+        }
+      }
+    },
+    "JU": {
+      "name": "Giura",
+      "pillars": {
+        "assegni-familiari": {
+          "facts": [
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Giura l'assegno per figlio e' di CHF 275 al mese e l'assegno di formazione di CHF 325 al mese (il minimo federale e' CHF 215 e CHF 268); l'assegno di nascita e quello di adozione sono di CHF 1500 ciascuno."
+            },
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Giura il contributo dei datori di lavoro alla cassa cantonale degli assegni familiari e' del 2,75% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026)."
+            }
+          ]
+        },
+        "premi-cassa-malati": {
+          "facts": [
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Giura il premio mensile medio per un adulto (dai 26 anni) passa da CHF 520.5 nel 2026 a CHF 551.0 nel 2027, cioe' CHF 30.5 in piu' (+5,9%); la media svizzera sale da CHF 464.8 a CHF 487.6."
+            },
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Giura il premio mensile medio dei giovani adulti (19-25 anni) passa da CHF 326.1 a CHF 346.1 e quello dei minorenni da CHF 126.9 a CHF 134.8 (2026 e 2027, incluse franchigie opzionali e modelli)."
+            }
+          ]
+        },
+        "frontalieri-francesi-imposizione": {
+          "facts": [
+            {
+              "source": "ju-frontaliers",
+              "text": "Nel Canton Giura e' frontaliere francese chi prova la residenza in Francia con l'attestazione 2041-AS/ASK del ministero francese delle finanze, svolge un'attivita' dipendente nel Giura, non ha un'abitazione in Svizzera e rientra in principio ogni giorno al domicilio fiscale in Francia; chi non rientra ogni giorno mantiene lo status finche' non supera 45 notti in Svizzera o in uno Stato terzo nell'anno."
+            },
+            {
+              "source": "ju-frontaliers",
+              "text": "A queste condizioni i frontalieri francesi non sono tassati alla fonte in Svizzera: sono tassati in Francia, che riversa alle autorita' fiscali svizzere il 4,5% dei loro salari lordi, in base alla Convenzione contro le doppie imposizioni e all'Accordo dell'11 aprile 1983."
+            },
+            {
+              "source": "ju-frontaliers",
+              "text": "Fino al 40% di telelavoro annuo lo status di frontaliere ai sensi dell'accordo del 1983 resta applicabile (la soglia include le missioni temporanee, limitate a 10 giorni l'anno); oltre il 40% lo status decade e i giorni lavorati in Svizzera sono tassati in Svizzera alla fonte. L'avenant alla convenzione e' in vigore dal 24 luglio 2025 ed e' applicabile dal 1° gennaio 2026; il datore di lavoro trasmette l'attestazione entro il 31 gennaio dell'anno successivo."
+            },
+            {
+              "source": "estv-francia",
+              "text": "L'accordo dell'11 aprile 1983 sulla tassazione dei redditi da lavoro dei frontalieri, entrato in vigore il 18 dicembre 1986, e' stato concluso dal Consiglio federale a nome dei cantoni di Berna, Soletta, Basilea Citta', Basilea Campagna, Vaud, Vallese, Neuchatel e Giura."
+            }
+          ]
+        }
+      }
+    },
+    "VS": {
+      "name": "Vallese",
+      "pillars": {
+        "assegni-familiari": {
+          "facts": [
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Vallese l'assegno per figlio e' di CHF 327 al mese per ciascuno dei primi due figli e di CHF 435 dal terzo; l'assegno di formazione e' di CHF 477 per i primi due figli e di CHF 585 dal terzo (il minimo federale e' CHF 215 e CHF 268)."
+            },
+            {
+              "source": "bsv-famz-2026",
+              "text": "Nel Canton Vallese l'assegno di nascita e di adozione e' di CHF 2142 (CHF 3213 per ogni figlio in caso di nascite o adozioni multiple); i datori di lavoro versano il 2,5% e i salariati lo 0,13%, per un contributo totale del 2,63% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026)."
+            }
+          ]
+        },
+        "premi-cassa-malati": {
+          "facts": [
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Vallese il premio mensile medio per un adulto (dai 26 anni) passa da CHF 436.1 nel 2026 a CHF 460.9 nel 2027, cioe' CHF 24.8 in piu' (+5,7%); la media svizzera sale da CHF 464.8 a CHF 487.6."
+            },
+            {
+              "source": "bag-premi-2027",
+              "text": "Nel Canton Vallese il premio mensile medio dei giovani adulti (19-25 anni) passa da CHF 295.7 a CHF 310.1 e quello dei minorenni da CHF 111.2 a CHF 116.5 (2026 e 2027, incluse franchigie opzionali e modelli)."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

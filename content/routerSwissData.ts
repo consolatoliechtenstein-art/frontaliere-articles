@@ -2935,6 +2935,18 @@ export const SWISS_SLUGS: Record<string, Record<ArticleLocale, string>> = {
  'fiscalita-svizzera-tre-livelli': { it: 'fiscalita-svizzera-tre-livelli', en: 'swiss-tax-three-levels', de: 'schweizer-steuer-drei-ebenen', fr: 'fiscalite-suisse-trois-niveaux' },
  'iniziativa-congedo-parentale-riuscita': { it: 'iniziativa-congedo-parentale-riuscita', en: 'parental-leave-initiative-succeeded', de: 'elterngeld-initiative-erfolgreich', fr: 'initiative-conge-parental-reussie' },
  'commissioni-divise-preventivo': { it: 'commissioni-divise-preventivo', en: 'divided-committees-federal-budget', de: 'geteilte-kommissionen-bundesbudget', fr: 'commissions-divisees-budget-federal' },
+ 'fiscalita-tre-livelli-svizzera': { it: 'fiscalita-tre-livelli-svizzera', en: 'swiss-three-level-taxation', de: 'schweizer-dreistufen-steuer', fr: 'fiscalite-trois-niveaux-suisse' },
+ 'consultazione-modifiche-oosg': { it: 'consultazione-modifiche-oosg', en: 'gas-ordinance-consultation', de: 'gasverordnung-konsultation', fr: 'consultation-ordonnance-gaz' },
+ 'rimborso-imposta-secondo-pilastro-svizzero': { it: 'rimborso-imposta-secondo-pilastro-svizzero', en: 'swiss-second-pillar-tax-refund', de: 'rimborso-steuer-zweiter-saule-schweiz', fr: 'remboursement-impot-deuxieme-pilier-suisse' },
+ 'uri-targhe-collaudo-auto': { it: 'uri-targhe-collaudo-auto', en: 'uri-vehicle-registration-inspection', de: 'uri-kontrollschilder-zulassung-pruefung', fr: 'uri-plaques-immatriculation-controle' },
+ 'salario-minimo-svitto-regole': { it: 'salario-minimo-svitto-regole', en: 'schwyz-minimum-wage-rules', de: 'schwyz-mindestlohn-regeln', fr: 'schwytz-salaire-minimum-regles' },
+ 'assistenza-sociale-svitto-criterio-bisogno': { it: 'assistenza-sociale-svitto-criterio-bisogno', en: 'schwyz-social-assistance-need-criterion', de: 'schwyz-sozialhilfe-bedarfsprinzip', fr: 'aide-sociale-schwytz-critere-besoin' },
+ 'voto-federale-soglie-svitto': { it: 'voto-federale-soglie-svitto', en: 'federal-vote-thresholds-svizzera', de: 'bundabstimmung-schwellen-sviz', fr: 'vote-federal-seuils-svit' },
+ 'autorizzazione-edilizia-cantone-svitto': { it: 'autorizzazione-edilizia-cantone-svitto', en: 'building-permit-canton-schwyz', de: 'baugenehmigung-kanton-schwyz', fr: 'permis-construire-canton-schwytz' },
+ 'voto-federale-iniziative-referendum': { it: 'voto-federale-iniziative-referendum', en: 'federal-vote-initiatives-referendum', de: 'bundabstimmung-initiativen-referendum', fr: 'vote-federal-initiatives-referendum' },
+ 'salario-minimo-ticino-compromesso': { it: 'salario-minimo-ticino-compromesso', en: 'ticino-minimum-wage-compromise', de: 'tessin-mindestlohn-kompromiss', fr: 'tessin-salaire-minimum-compromis' },
+ 'minimo-obvaldo-contratti': { it: 'minimo-obvaldo-contratti', en: 'obwalden-minimum-wage-rules', de: 'mindestlohn-obwalden-regeln', fr: 'salaire-minimum-obwald-regles' },
+ 'sondaggio-preoccupazioni-impiego': { it: 'sondaggio-preoccupazioni-impiego', en: 'swiss-work-concerns-survey', de: 'sorgen-am-schweizer-arbeitsplatz', fr: 'inquietudes-emploi-suisse' },
 };
 
 /** See BLOG_SLUG_FALLBACK_REASONS in routerBlogData.ts. */

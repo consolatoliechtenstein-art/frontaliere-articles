@@ -1,24 +1,226 @@
 {
   "schemaVersion": 2,
-  "bans": [],
-  "strikes": [],
+  "bans": [
+    {
+      "keyword": "apprendistato e formazione professionale canton Neuchâtel",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:28:20.097Z",
+      "lastValidatedAt": "2026-11-28T21:28:20.097Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "autorizzazione edilizia canton Neuchâtel requisiti e procedura",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:38:40.183Z",
+      "lastValidatedAt": "2026-11-28T21:38:40.183Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "voto cantonale canton Neuchâtel guida a iniziative e referendum",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:38:53.371Z",
+      "lastValidatedAt": "2026-11-28T21:38:53.371Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "elezioni cantonali canton Neuchâtel guida a calendario e voto",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:39:20.055Z",
+      "lastValidatedAt": "2026-11-28T21:39:20.055Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "protezione civile canton Neuchâtel requisiti e indennità",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:43:59.584Z",
+      "lastValidatedAt": "2026-11-28T21:43:59.584Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "avs e prestazioni complementari canton Neuchâtel cassa di compensazione",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:46:32.112Z",
+      "lastValidatedAt": "2026-11-28T21:46:32.112Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assicurazione immobili canton Neuchâtel guida a obbligo e premi",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:46:55.049Z",
+      "lastValidatedAt": "2026-11-28T21:46:55.049Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "aprire un'attività canton Neuchâtel registro di commercio e costi",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T21:46:55.299Z",
+      "lastValidatedAt": "2026-11-28T21:46:55.299Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "formazione continua canton Neuchâtel requisiti e contributi",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:47:17.892Z",
+      "lastValidatedAt": "2026-11-28T21:47:17.892Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "patente di guida canton Neuchâtel conversione ed esami",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-11-28T21:47:18.148Z",
+      "lastValidatedAt": "2026-11-28T21:47:18.148Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta di successione e donazione canton Neuchâtel aliquote",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:47:39.874Z",
+      "lastValidatedAt": "2026-11-28T21:47:39.874Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "giorni festivi canton Neuchâtel guida a calendario e regole",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:47:52.761Z",
+      "lastValidatedAt": "2026-11-28T21:47:52.761Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "orari di apertura negozi canton Neuchâtel guida a domeniche e festivi",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:48:53.589Z",
+      "lastValidatedAt": "2026-11-28T21:48:53.589Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sui cani canton Neuchâtel guida a importi e registrazione",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:49:18.809Z",
+      "lastValidatedAt": "2026-11-28T21:49:18.809Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza di caccia canton Neuchâtel requisiti e domanda",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:49:33.634Z",
+      "lastValidatedAt": "2026-11-28T21:49:33.634Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di pesca canton Neuchâtel requisiti e stagioni",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-11-28T21:49:54.289Z",
+      "lastValidatedAt": "2026-11-28T21:49:54.289Z",
+      "expiresAt": null
+    }
+  ],
+  "strikes": [
+    {
+      "keyword": "incentivi energetici canton Neuchâtel requisiti e domanda",
+      "section": "canton-ne",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ne:evergreen:694b4983a9df2d24",
+      "status": "active",
+      "validityRule": "quality-strike-ttl",
+      "count": 1,
+      "firstStrikeAt": "2026-11-28T21:34:15.798Z",
+      "lastStrikeAt": "2026-11-28T21:34:15.798Z",
+      "expiresAt": "2026-12-28T21:34:15.798Z"
+    }
+  ],
   "legacy": [],
   "topicGateUrls": {
-    "canton-ne::https://www.rtn.ch/rtn/actualite/economie/20261119-les-exportations-horlogeres-se-renforcent-encore-en-octobre.html": {
+    "canton-ne::https://www.rts.ch/play/tv/emission/couleurs-locales?id=470618": {
       "section": "canton-ne",
-      "ts": 1795087240518
+      "ts": 1795748858854
     },
-    "canton-ne::https://www.rtn.ch/rtn/actualite/economie/20261119-les-exportations-repartent-de-l-avant-en-octobre.html": {
+    "canton-ne::https://www.ne.ch/communiques-de-presse/pour-sa-30eme-edition-le-prix-interculturel-salut-letranger-recompense-le-centre-portugais-de-neuchatel-et-madame-carmen-diaz-pumarejo": {
       "section": "canton-ne",
-      "ts": 1795087714530
+      "ts": 1795769736919
     },
-    "canton-ne::https://www.rtn.ch/rtn/actualite/economie/20261118-le-secteur-du-luxe-connait-une-petite-amelioration-en-2026.html": {
+    "canton-ne::https://www.canalalpha.ch/play/le-journal/topic/44102/chiffres-rouges-pour-val-de-ruz-mais-des-chantiers-en-vert": {
       "section": "canton-ne",
-      "ts": 1795088698718
-    },
-    "canton-ne::https://www.rtn.ch/rtn/actualite/economie/20261120-en-suisse-les-immigres-accedent-rapidement-au-marche-du-travail.html": {
-      "section": "canton-ne",
-      "ts": 1795172507865
+      "ts": 1795901284510
     }
   }
 }

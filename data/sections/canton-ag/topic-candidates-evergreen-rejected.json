@@ -4,9 +4,25 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-ag::https://www.fricktal.info/news/gemeinden/wegenstetten/wegenstetten-budget-2027-mit-unveraendertem-steuerfuss-genehmigt.html": {
+    "canton-ag::https://www.reussbote.ch/kanton-bildung-aargau-gegen-steuerpaket": {
       "section": "canton-ag",
-      "ts": 1795199972466
+      "ts": 1795718108707
+    },
+    "canton-ag::https://www.fricktal.info/news/gemeinden/moehlin/die-einwohnergemeindeversammlung-von-moehlin-billigte-das-budget-mit-einem-steuerfuss-von-112-prozent.html": {
+      "section": "canton-ag",
+      "ts": 1795783477446
+    },
+    "canton-ag::https://www.fricktal.info/news/regionales/treffsichere-schuetzen-des-bezirksverbandes-rheinfelden-wurden-in-moehlin-geehrt.html": {
+      "section": "canton-ag",
+      "ts": 1795804152481
+    },
+    "canton-ag::https://www.reussbote.ch/kanton-aargau-eine-15-jaehrige-aus-sachsen-wird-vermisst": {
+      "section": "canton-ag",
+      "ts": 1795847375273
+    },
+    "canton-ag::https://www.fricktal.info/news/gemeinden/kaisten/kaisten-nein-zu-mehr-steuern-ja-zu-hoeherem-wasserpreis.html": {
+      "section": "canton-ag",
+      "ts": 1795868980834
     }
   }
 }

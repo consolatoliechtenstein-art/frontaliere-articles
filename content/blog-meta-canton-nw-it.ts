@@ -33,6 +33,9 @@ const blogMetaCantonNwIt: Record<string, string> = {
     'blog.article.stansstad-finanze-servizi-sociali.title': 'Stansstad cerca addetto/a per finanze e servizi sociali',
     'blog.article.stansstad-finanze-servizi-sociali.excerpt': 'Il Comune di Stansstad cerca una figura all\'80-100% per contabilità, aiuto sociale, anticipi alimentari e custodia dei bambini.',
     'blog.article.stansstad-finanze-servizi-sociali.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.vcs-riconoscimento-nidvaldo.title': 'VCS premia Canton Nidvaldo per bande ciclabili a Ennetbürgen',
+    'blog.article.vcs-riconoscimento-nidvaldo.excerpt': 'Il riconoscimento «VCS-Auszeichnung für Mensch und Umwelt 2026» riguarda bande ciclabili larghe 1,75 metri sulla strada cantonale a Ennetbürgen, ora definite.',
+    'blog.article.vcs-riconoscimento-nidvaldo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonNwIt;

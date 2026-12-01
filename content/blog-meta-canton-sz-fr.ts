@@ -48,6 +48,15 @@ const blogMetaCantonSzFr: Record<string, string> = {
     'blog.article.piani-rete-ciclabile-svitto.title': 'Les plans cyclables cantonaux du canton de Schwytz ont été édictés',
     'blog.article.piani-rete-ciclabile-svitto.excerpt': 'Le réseau prévu s’élève à 1.152 km, dont 280 km pour les déplacements quotidiens et 872 km pour les loisirs.',
     'blog.article.piani-rete-ciclabile-svitto.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.gov-svitto-respinge-autorizzazione.title': 'Schwytz rejette l’autorisation pour les fonctionnaires',
+    'blog.article.gov-svitto-respinge-autorizzazione.excerpt': 'Les plaintes contre des fonctionnaires à Schwytz ont augmenté depuis 2021, atteignant un maximum en 2025; le Gouvernement rejette la motion M 7/26.',
+    'blog.article.gov-svitto-respinge-autorizzazione.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.svitto-microsoft-365-amministrazione.title': 'Schwyz confirme Microsoft 365 pour l’administration',
+    'blog.article.svitto-microsoft-365-amministrazione.excerpt': 'Le Conseil d’État ne voit pas de raisons de revoir son choix ; il suivra néanmoins l’évolution des solutions open source.',
+    'blog.article.svitto-microsoft-365-amministrazione.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.einsiedeln-investimenti-netti-piano.title': 'Einsiedeln réduit les investissements de CHF 43,4 millions',
+    'blog.article.einsiedeln-investimenti-netti-piano.excerpt': 'Le plan 2028–2030 réduit les investissements nets d’environ CHF 43,4 millions à CHF 70,8 millions ; de 2031 à 2035, plafond annuel général de CHF 20 millions.',
+    'blog.article.einsiedeln-investimenti-netti-piano.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonSzFr;

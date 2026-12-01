@@ -57,6 +57,7 @@ const CHOKE_POINTS = [
   ['generator/scripts/repair-localized-toponyms.mjs', 'nessun workflow: bonifica deterministica degli esonimi localizzati'],
   ['generator/scripts/backfill-article-cantons.mjs', 'nessun workflow: backfill one-shot del campo canton lanciato a mano'],
   ['generator/scripts/backfill-article-type.mjs', 'nessun workflow: backfill one-shot del campo articleType lanciato a mano'],
+  ['generator/scripts/build-section-demand-vocabulary.mjs', 'refresh-section-demand-vocabulary.yml'],
   ['generator/scripts/lib/article-registry-image.mjs', 'regenerate-queued-covers.yml'],
   ['generator/scripts/lib/daily-brief-image.mjs', 'generate-daily-brief.yml'],
   ['generator/scripts/regenerate-queued-covers.mjs', 'regenerate-queued-covers.yml'],
@@ -130,6 +131,16 @@ const DELEGATED_WRITERS = [
 // censimento lo ritrova dal codice.
 const REGENERABLE_STATE = [
   'generator/scripts/lib/article-topic-selector.mjs',
+  // Controller del workflow canton hubs. La closure raggiungibile importa il
+  // producer e quindi nomina superfici pubblicate, ma questi entrypoint
+  // scrivono soltanto output temporanei (`GITHUB_OUTPUT`) o il receipt in
+  // `RUNNER_TEMP`. Il receipt viene caricato solo dopo la scrittura completa e
+  // prima del push: un'interruzione fallisce lo step e impedisce upload/push;
+  // un receipt assente al run consumer forza il refresh globale.
+  'generator/scripts/resolve-canton-hub-refresh-mode.mjs',
+  'generator/scripts/resolve-canton-hub-refresh-proof.mjs',
+  'generator/scripts/wait-canton-hub-sitemap-ready.mjs',
+  'generator/scripts/write-canton-hub-refresh-receipt.mjs',
 ];
 
 // #922 item 5: allargare il predicato d'ingresso da `writeFileSync(` al NOME
@@ -171,6 +182,11 @@ const NOT_WORKFLOW_DRIVEN = [
   // Backfill deterministico manuale delle label `nav:`: non e' invocato da
   // workflow e il writer usa comunque lo snapshot atomico condiviso.
   'generator/scripts/backfill-nav-link-labels.mjs',
+  // Timbro manuale `--online --write` del `verifiedAt` dei pool non-news
+  // cantonali (F4.2): nessun workflow lo invoca (solo il suo test e il
+  // manifest) e la scrittura passa comunque da `writeFileAtomic`
+  // (temp + renameSync), quindi un SIGKILL non lascia un pool troncato.
+  'generator/scripts/verify-canton-evergreen-topics.mjs',
 ];
 
 for (const [rel, workflow] of CHOKE_POINTS) {

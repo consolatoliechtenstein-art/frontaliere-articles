@@ -393,14 +393,56 @@ export function clearBodyTranslationPending(data, { locale, field, report = null
 // La funzione e' pura rispetto al trasporto: la corsia (`translate`), il
 // giudizio sul testo (`rejectReason`), la normalizzazione (`finalize`), la
 // disponibilita' (`isLaneAvailable`) e lo stop (`shouldStop`) li passa il
-// chiamante. Una sola chiamata per body, in fila; due tentativi consecutivi
-// senza traduzione accettata — errore, risposta vuota (il motore Codex
-// restituisce '' su eco della sorgente o del prompt) o uscita rifiutata dai
-// predicati — fermano la corsia per il resto dell'articolo, perche' ogni
-// chiamata spende tempo dello stesso budget wall-clock che serve alla
-// scrittura dei file, e una corsia che non traduce non va interrogata su
-// tutta la coda.
+// chiamante. Una sola chiamata per body, in fila.
+//
+// Due tipi di fallimento, con due soglie. Un GUASTO della corsia (errore di
+// trasporto, risposta senza testo e senza un motivo di rigetto) dice che la
+// corsia non traduce: due di fila la fermano, perche' ogni chiamata spende
+// tempo dello stesso budget wall-clock che serve alla scrittura dei file. Un
+// RIFIUTO e' un'altra cosa: la corsia ha risposto, e il contratto del body
+// (numeri, scheletro, completezza, calendario) ha scartato QUEL body. Non
+// dice nulla sugli altri: run 46013453578 e altre sei del 27-28/11 sono
+// uscite con `attempted=2 recovered=0 stoppedBy="2 fallimenti consecutivi"` e
+// 2-4 body mai provati, mentre le due run che hanno percorso tutta la coda ne
+// hanno recuperati 3 su 4 e 3 su 5. I rifiuti fermano la corsia solo dopo
+// `PENDING_BODY_RETRY_MAX_CONSECUTIVE_REJECTIONS` di fila.
 export const PENDING_BODY_RETRY_MAX_CONSECUTIVE_FAILURES = 2;
+export const PENDING_BODY_RETRY_MAX_CONSECUTIVE_REJECTIONS = 4;
+
+// Cosa dire a chi ritraduce un body dopo un rifiuto del contratto. Una sola
+// sorgente per il prompt della catena storica (create-article.mjs) e per la
+// ritraduzione guidata di Codex (stessa correzione, stessi motivi).
+export const PENDING_BODY_CORRECTIONS = Object.freeze({
+  'numeric-association': 'Controlla ogni coppia dato-etichetta separatamente. Mantieni nella stessa proposizione ogni valore e il suo nome, anche se il nome è ripetuto.',
+  'numeric-values': 'Confronta tutte le cifre con la fonte prima di rispondere. Riproduci ogni valore, segno, unità e percentuale nell’ordine originale.',
+  'localized-calendar': 'Controlla tutte le date. Localizza il nome del mese e l’ordine per la lingua di arrivo, conservando giorno, mese, anno ed estremi di ogni intervallo.',
+  'line-skeleton': 'Confronta il Markdown riga per riga. Conserva le righe vuote e la posizione di ciascun titolo, punto elenco e citazione.',
+  completeness: 'Verifica che ogni frase originale compaia nella traduzione, compresi gli incisi e le frasi finali.',
+});
+
+/** Le correzioni dei motivi di rigetto noti, una per riga e senza doppioni; '' se nessuno e' noto. */
+export function pendingBodyCorrection(rejectionReason = '') {
+  return [...new Set([].concat(rejectionReason).flat(Infinity))]
+    .map((reason) => (Object.hasOwn(PENDING_BODY_CORRECTIONS, reason) ? PENDING_BODY_CORRECTIONS[reason] : ''))
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * `translate` rende il testo, oppure `{ text, rejections }` quando sa perche'
+ * il testo e' mancato (motivi del contratto del body): e' cio' che distingue
+ * un rifiuto da un guasto della corsia e che finisce nel log al posto di un
+ * generico «risposta vuota».
+ */
+function normalizeLaneAnswer(answer) {
+  if (answer && typeof answer === 'object' && !Array.isArray(answer)) {
+    return {
+      text: answer.text,
+      rejections: [...new Set([].concat(answer.rejections ?? []).flat(Infinity).filter((r) => typeof r === 'string' && r))],
+    };
+  }
+  return { text: answer, rejections: [] };
+}
 
 export async function retryPendingBodyTranslations(data, {
   translate,
@@ -419,11 +461,21 @@ export async function retryPendingBodyTranslations(data, {
     throw new TypeError('retryPendingBodyTranslations: `translate` e\' richiesto');
   }
   let consecutiveFailures = 0;
+  let consecutiveRejections = 0;
   const noteFailure = (key) => {
     outcome.stillPending.push(key);
     consecutiveFailures += 1;
     if (consecutiveFailures >= PENDING_BODY_RETRY_MAX_CONSECUTIVE_FAILURES) {
       outcome.stoppedBy = `${consecutiveFailures} fallimenti consecutivi`;
+    }
+  };
+  const noteRejection = (key) => {
+    outcome.stillPending.push(key);
+    // La corsia ha risposto: lo streak dei guasti riparte, quello dei rifiuti no.
+    consecutiveFailures = 0;
+    consecutiveRejections += 1;
+    if (consecutiveRejections >= PENDING_BODY_RETRY_MAX_CONSECUTIVE_REJECTIONS) {
+      outcome.stoppedBy = `${consecutiveRejections} rifiuti consecutivi`;
     }
   };
   for (const record of pending) {
@@ -440,23 +492,31 @@ export async function retryPendingBodyTranslations(data, {
       continue;
     }
     outcome.attempted += 1;
-    let text;
+    let answer;
     try {
-      text = await translate({ locale: record.locale, field: record.field, itValue });
+      answer = await translate({ locale: record.locale, field: record.field, itValue });
     } catch (err) {
       log(`  ⚠️  ${record.field} (${record.locale}): seconda corsia ${lane} fallita: ${err?.message || err}`);
       noteFailure(key);
       continue;
     }
-    const reason = typeof text !== 'string' || !text.trim()
-      ? 'risposta vuota'
-      : rejectReason({ locale: record.locale, field: record.field, itValue, text });
-    if (reason) {
-      log(`  ⚠️  ${record.field} (${record.locale}): seconda corsia ${lane} scartata (${reason}) — resta in attesa`);
+    const { text, rejections } = normalizeLaneAnswer(answer);
+    const empty = typeof text !== 'string' || !text.trim();
+    if (empty && rejections.length === 0) {
+      log(`  ⚠️  ${record.field} (${record.locale}): seconda corsia ${lane} scartata (risposta vuota) — resta in attesa`);
       noteFailure(key);
       continue;
     }
+    const reason = empty
+      ? rejections.join(', ')
+      : rejectReason({ locale: record.locale, field: record.field, itValue, text });
+    if (reason) {
+      log(`  ⚠️  ${record.field} (${record.locale}): seconda corsia ${lane} scartata (${reason}) — resta in attesa`);
+      noteRejection(key);
+      continue;
+    }
     consecutiveFailures = 0;
+    consecutiveRejections = 0;
     if (!data.content[record.locale] || typeof data.content[record.locale] !== 'object') {
       data.content[record.locale] = {};
     }

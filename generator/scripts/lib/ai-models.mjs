@@ -8,6 +8,7 @@ import { GH_MODELS_URL } from './gh-models-endpoint.mjs';
 import { fetchWithRefTimeout, releaseFetchWithRefTimeout } from './fetch-with-ref-timeout.mjs';
 import { DEFAULT_FIRESTORE_READ_TIMEOUT_MS, withFirestoreReadTimeout } from './firestore-read-timeout.mjs';
 import { parseStrictRetryAfterValue as parseSharedRetryAfterValue } from './retry-after.mjs';
+import { recordLlmProviderRequest } from './llm-call-metrics.mjs';
 
 /**
  * Centralized AI Model Service — v15 (free-only, 115+ models, 14 providers)
@@ -7311,6 +7312,7 @@ async function _callOpenAICompatible(apiModel, messages, opts, { endpoint, apiKe
 
   for (let attempt = 1; attempt <= opts.maxRetriesPerModel; attempt++) {
     _stats.calls++;
+    recordLlmProviderRequest();
     let responseReceived = false;
     try {
       const res = await fetchWithRefTimeout(endpoint, {
@@ -8125,8 +8127,14 @@ function _requestCodexExecution({ prompt, timeoutMs, schema, deadlineMs }) {
     let started = false;
     const initialTimeoutMs = boundedByDeadline(queueWaitMs + executionSocketTimeoutMs);
     const timeoutError = (callerDeadline = false) => {
+      // The caller's deadline, not the broker, ended this request when it was
+      // already executing: say so (F4.0, 27-28/11: 69 «socket timed out» in
+      // 22 runs were all round deadlines shorter than a Codex fact-check).
+      const byCallerDeadline = callerDeadline === true || Date.now() >= deadlineAt;
       const error = started
-        ? _codexTransportError('Codex auth broker socket timed out')
+        ? _codexTransportError(byCallerDeadline
+          ? 'Codex auth broker socket timed out (caller deadline reached while Codex was still running)'
+          : 'Codex auth broker socket timed out')
         : _codexTransportError(`Codex auth broker queue wait timed out after ${Math.round(initialTimeoutMs / 1000)}s before Codex started`);
       // A short caller budget can expire against a healthy broker. Later
       // requests with time left must still be able to use the lane.
@@ -8175,6 +8183,7 @@ function _requestCodexExecution({ prompt, timeoutMs, schema, deadlineMs }) {
           data = data.slice(1);
           if (!started) {
             started = true;
+            recordLlmProviderRequest();
             client.setTimeout(boundedByDeadline(executionSocketTimeoutMs));
           }
         } else {
@@ -8868,6 +8877,7 @@ async function _runClaudeCliProcess(args, timeoutMs) {
     let child;
     try {
       child = spawn(CLAUDE_CLI_BIN, args, { stdio: ['ignore', 'pipe', 'pipe'], env: claudeCliChildEnv() });
+      child.once('spawn', recordLlmProviderRequest);
     } catch (err) {
       reject(err);
       return;
@@ -8987,6 +8997,7 @@ async function _callGeminiRaw(model, messages, opts) {
 
   for (let attempt = 1; attempt <= opts.maxRetriesPerModel; attempt++) {
     _stats.calls++;
+    recordLlmProviderRequest();
     let responseReceived = false;
     try {
       const res = await fetchWithRefTimeout(endpoint, {
@@ -9641,7 +9652,7 @@ export async function callLLM(messages, opts = {}) {
     // 28611052353: a single such walk alone consumed most of a 109min run
     // before any between-call check got a chance to run. No-op unless the
     // caller opts in via opts.deadlineMs.
-    if (deadlineMs !== undefined && Date.now() > deadlineMs) {
+    if (deadlineMs !== undefined && deadlineMs <= Date.now()) {
       deadlineExpiredBeforeCascade = !providerCallStarted;
       // Wording matters: classifyExhaustionCause()'s transientRe (below) keys off
       // "timeout"/"aborted" to bucket a cascade's errors as transient (recoverable

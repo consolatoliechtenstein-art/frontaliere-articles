@@ -3,7 +3,7 @@
  *
  * Decisione del proprietario 2026-10-04 (#1084 item 2, #2054): con DeepL a
  * quota esaurita e Azure a 401001, la bonifica delle coppie en/de/fr
- * bloccanti si fa con Codex (gpt-5.6-luna, effort max) eseguito in locale con
+ * bloccanti si fa con Codex (gpt-6-luna, effort max) eseguito in locale con
  * `codex exec`. Il vincolo e' che nessuna guardia venga saltata o allentata.
  *
  * Questo test blinda i tre modi in cui il motore potrebbe tradirlo:
@@ -95,7 +95,7 @@ test('gli argomenti di codex exec: sandbox read-only, niente rete di ricerca, pr
   const args = codexExecArgs({ workdir: '/w', outputPath: '/o/last.txt', instructionsPath: '/o/i.md' });
   assert.equal(args[0], 'exec');
   assert.deepEqual(args.slice(args.indexOf('--sandbox'), args.indexOf('--sandbox') + 2), ['--sandbox', 'read-only']);
-  assert.deepEqual(args.slice(args.indexOf('--model'), args.indexOf('--model') + 2), ['--model', 'gpt-5.6-luna']);
+  assert.deepEqual(args.slice(args.indexOf('--model'), args.indexOf('--model') + 2), ['--model', 'gpt-6-luna']);
   assert.ok(args.includes('model_reasoning_effort=max'));
   assert.ok(args.includes('web_search="disabled"'));
   assert.ok(args.includes('--ephemeral'));
@@ -438,6 +438,30 @@ test('translateWithCodexEngine usa il prompt e le regole del tier Codex della ca
   // Stessa uscita unica della cascata: il marker Markdown spaiato viene
   // bilanciato come per ogni altro tier.
   assert.equal(out, balanceMarkdownMarkers('The cross-border worker pays **taxes.'));
+});
+
+test('translateWithCodexEngine: la correzione dopo un rifiuto entra nel prompt, senza correzione il prompt non cambia', async () => {
+  const capture = async (correction) => {
+    let system = '';
+    await translateWithCodexEngine({
+      text: 'Il frontaliere paga le imposte.',
+      sourceLang: 'it',
+      targetLang: 'en',
+      ...(correction === undefined ? {} : { correction }),
+      call: async (m) => { system = m.find((x) => x.role === 'system').content; return 'The cross-border worker pays taxes.'; },
+    });
+    // Il marcatore di ogni chiamata e' casuale: il resto del prompt e' fisso.
+    return system.replace(/(BEGIN|END)_TEXT_\w+/g, '$1_TEXT_X');
+  };
+  const plain = await capture(undefined);
+  assert.equal(await capture(''), plain, 'correzione vuota = prompt di sempre');
+  assert.doesNotMatch(plain, /rejected by an automatic check/);
+  const corrected = await capture('Controlla tutte le date.');
+  assert.match(corrected, /rejected by an automatic check/);
+  assert.match(corrected, /Controlla tutte le date\./);
+  // Le regole restano tutte: la correzione si aggiunge, non sostituisce.
+  assert.match(corrected, /Keep each figure in the same clause/);
+  assert.ok(corrected.indexOf('Controlla tutte le date.') < corrected.indexOf('Reply with the translated text only'));
 });
 
 test('translateWithCodexEngine: un eco della sorgente non e\' una traduzione', async () => {

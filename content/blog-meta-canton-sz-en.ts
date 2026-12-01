@@ -48,6 +48,15 @@ const blogMetaCantonSzEn: Record<string, string> = {
     'blog.article.piani-rete-ciclabile-svitto.title': 'Canton Schwyz\'s cantonal cycling plans issued',
     'blog.article.piani-rete-ciclabile-svitto.excerpt': 'The planned network amounts to 1.152 km, of which 280 km are for daily travel and 872 km for leisure.',
     'blog.article.piani-rete-ciclabile-svitto.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.gov-svitto-respinge-autorizzazione.title': 'Schwyz Government rejects authorization procedure for officials',
+    'blog.article.gov-svitto-respinge-autorizzazione.excerpt': 'Complaints against officials in Schwyz have increased since 2021, reaching a peak in 2025; the Government rejects motion M 7/26.',
+    'blog.article.gov-svitto-respinge-autorizzazione.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.svitto-microsoft-365-amministrazione.title': 'Schwyz confirms Microsoft 365 for the administration',
+    'blog.article.svitto-microsoft-365-amministrazione.excerpt': 'The Council of State sees no reason to review the choice; it will nevertheless follow the development of open-source solutions.',
+    'blog.article.svitto-microsoft-365-amministrazione.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.einsiedeln-investimenti-netti-piano.title': 'Einsiedeln reduces investments by CHF 43,4 million',
+    'blog.article.einsiedeln-investimenti-netti-piano.excerpt': 'The 2028–2030 plan reduces net investments by approximately CHF 43,4 million to CHF 70,8 million; from 2031 to 2035, a general annual limit of CHF 20 million.',
+    'blog.article.einsiedeln-investimenti-netti-piano.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonSzEn;

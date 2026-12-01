@@ -4,14 +4,14 @@
   "section": "canton-ne",
   "canton": "NE",
   "topic": "carburanti",
-  "updatedAt": "2026-11-16T18:42:30.844Z",
-  "contentHash": "3dee7cedab17865a3bb965a4eca8eba55d5f9169ce2f0b737fd699e252699ada",
+  "updatedAt": "2026-11-28T00:24:25.001Z",
+  "contentHash": "1aae224070f9ee62735fb316416090ce9820b6088ea8ec319c3ea94cd898da35",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-15T14:17:31.463Z",
+      "updatedAt": "2026-11-27T16:58:07.780Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-11-22T07:00:00.000Z"
+      "carryUntilAt": "2026-12-02T00:00:00.000Z"
     }
   ],
   "locales": {
@@ -54,23 +54,35 @@
             },
             {
               "label": "Benzina 95 — Francia",
-              "value": "2,054 EUR/l",
-              "detail": "media regionale: minimo 1,899 EUR/l, 78 stazioni rilevate",
-              "date": "2026-11-15T07:00:00.000Z"
+              "value": "2,003 EUR/l",
+              "detail": "media regionale: minimo 1,868 EUR/l, 93 stazioni rilevate",
+              "date": "2026-11-27T14:26:11.000Z"
             },
             {
               "label": "Diesel — Francia",
-              "value": "2,192 EUR/l",
-              "detail": "media regionale: minimo 2,059 EUR/l, 92 stazioni rilevate",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2,089 EUR/l",
+              "detail": "media regionale: minimo 1,969 EUR/l, 97 stazioni rilevate",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Neuchâtel finanzia 3 progetti pilota per autonomia disabili",
+          "url": "/articoli-neuchatel/neuchatel-supporto-progetti-piloti-disabili/",
+          "excerpt": "Il Cantone di Neuchâtel ha selezionato tre iniziative innovative dopo l'appello a progetti pilota «Vie, logement, carrière» lanciato nel 2024.",
+          "date": "2026-11-26T15:28:20.281Z"
+        },
+        {
+          "title": "Licenziamenti al Locle: 90 posti e piano sociale",
+          "url": "/articoli-neuchatel/tagli-lavoro-piano-sociale/",
+          "excerpt": "90 posti soppressi al Locle, 10 meno dei 100 annunciati in ottobre.",
+          "date": "2026-11-21T15:10:34.819Z"
+        },
         {
           "title": "Oltre il 71% delle imprese industriali vede vulnerabilità nella supply chain",
           "url": "/articoli-neuchatel/imprese-neuchateloise-rischio-supply-chain/",
@@ -88,18 +100,6 @@
           "url": "/articoli-neuchatel/frontalieri-aumento-pausa-2023/",
           "excerpt": "L'Osservatorio statistico dell'Arc giurassiano (Ostaj) segnala che in vent'anni i frontalieri sono più che triplicati, con quasi 75.000 al giorno, ma la dinamica è in pausa dal 2023.",
           "date": "2026-11-08T13:22:41.489Z"
-        },
-        {
-          "title": "Stagnazione frontalieri: dati Ostaj e libro sui legami transfrontalieri",
-          "url": "/articoli-neuchatel/ostaj-stagnazione-frontalieri/",
-          "excerpt": "L'Observatoire statistique de l'Arc jurassien (Ostaj) segnala stagnazione dei lavoratori frontalieri, triplicati in vent'anni.",
-          "date": "2026-11-07T11:35:41.176Z"
-        },
-        {
-          "title": "Neuchâtel: tre dossier trattati dal Consiglio di Stato",
-          "url": "/articoli-neuchatel/neuchatel-dossier-consiglio-stato/",
-          "excerpt": "Il 2 novembre 2026 il Consiglio di Stato del Canton Neuchâtel ha diffuso le informazioni brevi relative alla sua seduta.",
-          "date": "2026-11-06T03:22:02.144Z"
         }
       ],
       "links": [
@@ -112,7 +112,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     },
     "en": {
       "canton": "NE",
@@ -153,23 +153,35 @@
             },
             {
               "label": "Petrol 95 — France",
-              "value": "2.054 EUR/l",
-              "detail": "regional average: lowest 1.899 EUR/l, 78 stations surveyed",
-              "date": "2026-11-15T07:00:00.000Z"
+              "value": "2.003 EUR/l",
+              "detail": "regional average: lowest 1.868 EUR/l, 93 stations surveyed",
+              "date": "2026-11-27T14:26:11.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2.192 EUR/l",
-              "detail": "regional average: lowest 2.059 EUR/l, 92 stations surveyed",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2.089 EUR/l",
+              "detail": "regional average: lowest 1.969 EUR/l, 97 stations surveyed",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Neuchâtel funds 3 pilot projects for the autonomy of people with disabilities",
+          "url": "/en/neuchatel-articles/neuchatel-support-pilot-disability-projects/",
+          "excerpt": "The Canton of Neuchâtel selected three innovative initiatives following the call for pilot projects “Life, housing, career” launched in 2024.",
+          "date": "2026-11-26T15:28:20.281Z"
+        },
+        {
+          "title": "Layoffs in Le Locle: 90 positions and social plan",
+          "url": "/en/neuchatel-articles/le-locle-job-cuts-social-plan/",
+          "excerpt": "90 positions eliminated in Le Locle, 10 fewer than the 100 announced in October.",
+          "date": "2026-11-21T15:10:34.819Z"
+        },
         {
           "title": "Over 71% of industrial companies see vulnerabilities in the supply chain",
           "url": "/en/neuchatel-articles/neuchatel-companies-supply-chain-risk/",
@@ -187,18 +199,6 @@
           "url": "/en/neuchatel-articles/frontalieri-increase-pause-2023/",
           "excerpt": "The Statistical Observatory of the Jura Arc (Ostaj) reports that over twenty years, cross-border workers have more than tripled, reaching nearly 75.000 per day, but the trend has been on hold since 2023.",
           "date": "2026-11-08T13:22:41.489Z"
-        },
-        {
-          "title": "Stagnation of cross-border commuters: Ostaj data and book on cross-border ties",
-          "url": "/en/neuchatel-articles/ostaj-frontalier-stagnation/",
-          "excerpt": "The Statistical Observatory of the Jura Arc (Ostaj) reports stagnation among cross-border workers, who have tripled in twenty years.",
-          "date": "2026-11-07T11:35:41.176Z"
-        },
-        {
-          "title": "Neuchâtel: three dossiers handled by the Council of State",
-          "url": "/en/neuchatel-articles/neuchatel-state-council-dossiers/",
-          "excerpt": "On November 2, 2026, the Council of State of the Canton of Neuchâtel published brief information relating to its meeting.",
-          "date": "2026-11-06T03:22:02.144Z"
         }
       ],
       "links": [
@@ -211,7 +211,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     },
     "de": {
       "canton": "NE",
@@ -252,23 +252,35 @@
             },
             {
               "label": "Benzin 95 — Frankreich",
-              "value": "2.054 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.899 EUR/l, 78 erfasste Tankstellen",
-              "date": "2026-11-15T07:00:00.000Z"
+              "value": "2.003 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.868 EUR/l, 93 erfasste Tankstellen",
+              "date": "2026-11-27T14:26:11.000Z"
             },
             {
               "label": "Diesel — Frankreich",
-              "value": "2.192 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.059 EUR/l, 92 erfasste Tankstellen",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2.089 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.969 EUR/l, 97 erfasste Tankstellen",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Neuenburg finanziert 3 Pilotprojekte für Autonomie behinderter Menschen",
+          "url": "/de/neuenburg-artikel/neuenburg-unterstuetzung-pilotprojekte-behinderte/",
+          "excerpt": "Der Kanton Neuenburg hat nach dem 2024 lancierten Aufruf zu Pilotprojekten «Vie, logement, carrière» drei innovative Initiativen ausgewählt.",
+          "date": "2026-11-26T15:28:20.281Z"
+        },
+        {
+          "title": "Entlassungen in Locle: 90 Stellen und Sozialplan",
+          "url": "/de/neuenburg-artikel/le-locle-stellenabbau-sozialplan/",
+          "excerpt": "90 Stellen in Locle gestrichen, 10 weniger als die im Oktober angekündigten 100.",
+          "date": "2026-11-21T15:10:34.819Z"
+        },
         {
           "title": "Mehr als 71% der Industrieunternehmen sehen eine Anfälligkeit in der Lieferkette",
           "url": "/de/neuenburg-artikel/neuenburg-unternehmen-lieferkettenrisiko/",
@@ -286,18 +298,6 @@
           "url": "/de/neuenburg-artikel/frontalier-anstieg-pause-2023/",
           "excerpt": "Das statistische Observatorium des Jurabogens (Ostaj) weist darauf hin, dass sich die Zahl der Grenzgänger in zwanzig Jahren mehr als verdreifacht hat und fast 75.000 von ihnen täglich die Grenze überqueren, die…",
           "date": "2026-11-08T13:22:41.489Z"
-        },
-        {
-          "title": "Stagnazione frontalieri: Ostaj-Daten und Buch zu grenzüberschreitenden Verbindungen",
-          "url": "/de/neuenburg-artikel/ostaj-frontalier-stagnation/",
-          "excerpt": "Das Observatoire statistique de l 'Arc jurassien (Ostaj) berichtet von einer Stagnation der Grenzgänger, die sich in zwanzigJahren verdreifacht hat.",
-          "date": "2026-11-07T11:35:41.176Z"
-        },
-        {
-          "title": "Neuenburg: drei vom Staatsrat behandelte Dossiers",
-          "url": "/de/neuenburg-artikel/neuenburg-regierungsrat-dossiers/",
-          "excerpt": "Der Staatsrat des Kantons Neuch hat am 2.November 2026 die Kurzinformationen zu seiner Sitzung veröffentlicht.",
-          "date": "2026-11-06T03:22:02.144Z"
         }
       ],
       "links": [
@@ -310,7 +310,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     },
     "fr": {
       "canton": "NE",
@@ -351,23 +351,35 @@
             },
             {
               "label": "Essence 95 — France",
-              "value": "2,054 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,899 EUR/l, 78 stations relevées",
-              "date": "2026-11-15T07:00:00.000Z"
+              "value": "2,003 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,868 EUR/l, 93 stations relevées",
+              "date": "2026-11-27T14:26:11.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2,192 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,059 EUR/l, 92 stations relevées",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2,089 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,969 EUR/l, 97 stations relevées",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Neuchâtel finance 3 projets pilotes pour l’autonomie des personnes handicapées",
+          "url": "/fr/articles-neuchatel/neuchatel-soutient-projets-pilotes-handicap/",
+          "excerpt": "À l'issue de la procédure de sélection des projets pilotes « Vie, logement, carrière », engagée en 2024, le Canton de Neuchâtel a retenu trois initiatives innovantes.",
+          "date": "2026-11-26T15:28:20.281Z"
+        },
+        {
+          "title": "Licenciements au Locle : 90 postes et plan social",
+          "url": "/fr/articles-neuchatel/le-locle-suppressions-emplois-plan-social/",
+          "excerpt": "90 postes supprimés au Locle, 10 de moins que les 100 annoncés en octobre.",
+          "date": "2026-11-21T15:10:34.819Z"
+        },
         {
           "title": "Plus de 71 % des industriels jugent la supply chain fragile",
           "url": "/fr/articles-neuchatel/entreprises-neuchatel-defi-dependance/",
@@ -385,18 +397,6 @@
           "url": "/fr/articles-neuchatel/frontaliers-hausse-stabilisation-2023/",
           "excerpt": "L'Observatoire statistique de l'Arc jurassien (Ostaj) indique qu'en vingt ans, le nombre de frontaliers a plus que triplé, avec près de 75.000 par jour, mais que la dynamique est en pause depuis 2023.",
           "date": "2026-11-08T13:22:41.489Z"
-        },
-        {
-          "title": "Stagnazione frontalieri: dati Ostaj e libro sui legami",
-          "url": "/fr/articles-neuchatel/ostaj-stagnation-frontalier/",
-          "excerpt": "L'Observatoire statistique de l'Arc jurassien (Ostaj) signale une stagnation du nombre de travailleurs frontaliers, dont le nombre a triplé en vingt ans.",
-          "date": "2026-11-07T11:35:41.176Z"
-        },
-        {
-          "title": "Neuchâtel : trois dossiers traités par le Conseil d'État",
-          "url": "/fr/articles-neuchatel/neuchatel-dossiers-conseil-etat/",
-          "excerpt": "Le 2 novembre 2026, le Conseil d'État du canton de Neuchâtel a diffusé les informations succinctes relatives à sa séance.",
-          "date": "2026-11-06T03:22:02.144Z"
         }
       ],
       "links": [
@@ -409,7 +409,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     }
   }
 }

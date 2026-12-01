@@ -13,6 +13,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'chiusura-imbocco-dorfstrasse': { it: 'chiusura-imbocco-dorfstrasse', en: 'dorfstrasse-junction-closure', de: 'sperrung-dorfstrasse-einmuendung', fr: 'fermeture-acces-dorfstrasse' },
  'tassa-circolazione-veicoli-categoria-a': { it: 'tassa-circolazione-veicoli-categoria-a', en: 'vehicle-category-a-circulation-tax', de: 'verkehrssteuer-kategorie-a-fahrzeuge', fr: 'taxe-circulation-vehicules-categorie-a' },
  'stansstad-finanze-servizi-sociali': { it: 'stansstad-finanze-servizi-sociali', en: 'stansstad-finance-social-office', de: 'stansstad-finanzverwaltung-sozialamt', fr: 'stansstad-finances-affaires-sociales' },
+ 'vcs-riconoscimento-nidvaldo': { it: 'vcs-riconoscimento-nidvaldo', en: 'vcs-nidwalden-recognition', de: 'vcs-nidwalden-auszeichnung', fr: 'vcs-nidwald-reconnaissance' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

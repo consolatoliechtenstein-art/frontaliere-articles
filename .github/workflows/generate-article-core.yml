@@ -2,6 +2,11 @@
 # Sorgente: .github/workflows/generate-article.yml (job admit e generate, senza i commenti)
 #   + le sostituzioni dichiarate in CORE_REPLACEMENTS del generatore.
 # Le ragioni di ogni step stanno nella sorgente: si leggono e si modificano li'.
+# Variabili del repo: vars.CANTON_CHAIN_MAX_RUNS_PER_HOUR e' il tetto orario della catena
+# cantonale per sezione (default 3 run/ora; la variabile nazionale CHAIN_MAX_RUNS_PER_HOUR del sito ha default 20).
+# Il tetto conta le run che hanno tentato una generazione: non le skipped, non la run corrente.
+# Limite noto: l'elenco run non espone i job, quindi un'ammissione negata che chiude success
+# (il job generate non parte) conta nel tetto; il tetto resta cautelativo.
 # Rigenera: node scripts/ci/generate-canton-article-workflows.mjs
 # Verifica: node scripts/ci/generate-canton-article-workflows.mjs --check
 name: Generate Blog Article (core)
@@ -50,6 +55,11 @@ on:
         required: false
         default: false
         type: boolean
+      chain_scope:
+        description: 'canton-high-cadence = la catena e il dispatch dopo un articolo valgono solo per le sezioni in CANTON_HIGH_CADENCE_SECTIONS (Remote Config)'
+        required: false
+        default: ''
+        type: string
       url:
         required: false
         default: ''
@@ -115,8 +125,45 @@ jobs:
           PUSH_SHA: ${{ github.sha }}
           CHAIN_DEPTH: ${{ inputs.chain_depth }}
           PARENT_RUN_ID: ${{ inputs.parent_run_id }}
-          CHAIN_MAX_RUNS_PER_HOUR: ${{ vars.CHAIN_MAX_RUNS_PER_HOUR }}
+          CHAIN_MAX_RUNS_PER_HOUR: ${{ vars.CANTON_CHAIN_MAX_RUNS_PER_HOUR }}
           CALLER_WORKFLOW: ${{ inputs.caller_workflow }}
+          ADMISSION_RUN_SNAPSHOT: |-
+            . as $pages
+            | if (type == "array" and length > 0)
+                and all(.[];
+                  type == "object"
+                  and (.workflow_runs | type) == "array"
+                  and (.total_count | type) == "number"
+                  and (.total_count >= 0)
+                  and ((.total_count | floor) == .total_count)
+                  and all(.workflow_runs[];
+                    type == "object"
+                    and (.id | type) == "number"
+                    and (.id >= 1)
+                    and ((.id | floor) == .id)
+                    and (.created_at | type) == "string"
+                    and (.created_at | length) > 0
+                    and ((try (.created_at | fromdateiso8601) catch null) != null)
+                    and (.created_at >= $since)
+                    and (.status | type) == "string"
+                    and (.status as $status | ($known | index($status)) != null)
+                    and has("conclusion")
+                    and (
+                      (.status != "completed" and .conclusion == null)
+                      or (
+                        .status == "completed"
+                        and (.conclusion | type) == "string"
+                        and (.conclusion as $conclusion | ($known_conclusions | index($conclusion)) != null)
+                      )
+                    )
+                  ))
+                and (([$pages[].workflow_runs[].id] | unique | length)
+                  == ([$pages[].workflow_runs[]] | length))
+              then
+                [$pages[].workflow_runs[] | {id, created_at, status, conclusion, head_branch}]
+              else
+                error("generation run listing incomplete")
+              end
           BODY_MAINTENANCE_PATH_RE: '^content/blog-body(-[a-z0-9-]+)?/(it|de|en|fr)/[^/]+[.]ts$'
           DRY_RUN: ${{ inputs.dry_run }}
           SECTION_REQUESTED: ${{ inputs.section }}
@@ -375,44 +422,7 @@ jobs:
             2>/dev/null)"; then
             fail_closed_admission
           fi
-          if ! runs="$(jq -c --argjson known "$ALL_RUN_STATUSES" --argjson known_conclusions "$KNOWN_RUN_CONCLUSIONS" --arg since "$admission_since" '
-            . as $pages
-            | if (type == "array" and length > 0)
-                and all(.[];
-                  type == "object"
-                  and (.workflow_runs | type) == "array"
-                  and (.total_count | type) == "number"
-                  and (.total_count >= 0)
-                  and ((.total_count | floor) == .total_count)
-                  and all(.workflow_runs[];
-                    type == "object"
-                    and (.id | type) == "number"
-                    and (.id >= 1)
-                    and ((.id | floor) == .id)
-                    and (.created_at | type) == "string"
-                    and (.created_at | length) > 0
-                    and ((try (.created_at | fromdateiso8601) catch null) != null)
-                    and (.created_at >= $since)
-                    and (.status | type) == "string"
-                    and (.status as $status | ($known | index($status)) != null)
-                    and has("conclusion")
-                    and (
-                      (.status != "completed" and .conclusion == null)
-                      or (
-                        .status == "completed"
-                        and (.conclusion | type) == "string"
-                        and (.conclusion as $conclusion | ($known_conclusions | index($conclusion)) != null)
-                      )
-                    )
-                  ))
-                and (([$pages[].workflow_runs[].id] | unique | length)
-                  == ([$pages[].workflow_runs[]] | length))
-              then
-                [$pages[].workflow_runs[] | {id, created_at, status, conclusion, head_branch}]
-              else
-                error("generation run listing incomplete")
-              end
-          ' <<<"$runs_pages_json")"; then
+          if ! runs="$(jq -c --argjson known "$ALL_RUN_STATUSES" --argjson known_conclusions "$KNOWN_RUN_CONCLUSIONS" --arg since "$admission_since" "$ADMISSION_RUN_SNAPSHOT" <<<"$runs_pages_json")"; then
             fail_closed_admission
           fi
           if ! inflight="$(printf '%s' "$runs" \
@@ -424,10 +434,10 @@ jobs:
           if [ "$is_link" = "true" ]; then
             cap="${CHAIN_MAX_RUNS_PER_HOUR:-}"
             case "$cap" in
-              ''|*[!0-9]*) cap=20 ;;
+              ''|*[!0-9]*) cap=3 ;;
             esac
             last_hour=$(printf '%s' "$runs" \
-              | jq -er 'length' \
+              | jq -er --argjson me "$SELF_ID" '[.[] | select(.id != $me) | select(.conclusion != "skipped")] | length' \
               2>/dev/null) || fail_closed_admission
             case "${last_hour:-}" in
               ''|*[!0-9]*) last_hour=0 ;;
@@ -613,13 +623,27 @@ jobs:
           TARGET_REF: ${{ github.ref_name }}
           CANTON_GENERATION_MAX_PARALLEL: ${{ vars.CANTON_GENERATION_MAX_PARALLEL }}
           CANTON_DAILY_BUDGET_CAP: ${{ vars.CANTON_DAILY_BUDGET_CAP }}
+          RECOVERY_SLOT: ${{ inputs.recovery_slot }}
+          PARENT_RUN_ID: ${{ inputs.parent_run_id }}
           QUOTA_BEACON_PEER_REPO: valerielinc-ops/frontaliere-si-o-no
+          CANTON_GATE_RECEIPT_PATH: ${{ runner.temp }}/canton-section-gate.json
         run: node scripts/ci/canton-generation-admit.mjs
+
+      - name: Upload canton section gate receipt
+        if: steps.canton.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: canton-section-gate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/canton-section-gate.json
+          retention-days: 3
+          if-no-files-found: ignore
 
       - name: Section gate — conferma dello slot ammesso
         id: claim
-        if: inputs.dispatch_origin == 'cloud_scheduler' && steps.canton.outputs.proceed == 'true'
+        if: inputs.dispatch_origin == 'cloud_scheduler' && (steps.canton.outputs.proceed == 'true' || steps.canton.outputs.consume_slot == 'true')
         env:
+          CONSUME_SLOT: ${{ steps.canton.outputs.consume_slot }}
           SECTION: ${{ inputs.section }}
           SELF_ID: ${{ github.run_id }}
           RECOVERY_SLOT: ${{ inputs.recovery_slot }}
@@ -669,8 +693,13 @@ jobs:
             fi
           }
           if request_generation_claim admit; then
-            echo "Slot Cloud Scheduler ammesso dal registro Firestore: $RECOVERY_SLOT."
-            echo 'proceed=true' >> "$GITHUB_OUTPUT"
+            if [ "$CONSUME_SLOT" = 'true' ]; then
+              echo "Slot Cloud Scheduler consumato senza generare (fuori cadenza): $RECOVERY_SLOT."
+              echo 'proceed=false' >> "$GITHUB_OUTPUT"
+            else
+              echo "Slot Cloud Scheduler ammesso dal registro Firestore: $RECOVERY_SLOT."
+              echo 'proceed=true' >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "::warning::ammissione Firestore dello slot non confermata; il generatore resta chiuso."
             echo "GENERATION_OUTCOME kind=skipped reason=generation-slot-claim-denied section=$SECTION"
@@ -781,6 +810,33 @@ jobs:
 
       - name: Install dependencies
         run: bash scripts/lib/npm-ci-retry.sh
+
+      - name: Dedup store cache key
+        id: dedup_store_key
+        if: steps.mode.outputs.dry != 'true'
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache local embedding model (dedup)
+        if: steps.mode.outputs.dry != 'true'
+        uses: actions/cache@v6
+        with:
+          path: .cache/transformers
+          key: transformers-multilingual-e5-small-fp32-v1
+
+      - name: Cache section dedup embedding store
+        if: steps.mode.outputs.dry != 'true'
+        uses: actions/cache@v6
+        with:
+          path: |
+            data/article-embeddings.bin
+            data/article-embeddings-meta.json
+            data/swiss-article-embeddings.bin
+            data/swiss-article-embeddings-meta.json
+            data/sections/*/article-embeddings.bin
+            data/sections/*/article-embeddings-meta.json
+          key: dedup-store-v1-${{ steps.mode.outputs.section }}-${{ steps.dedup_store_key.outputs.day }}
+          restore-keys: |
+            dedup-store-v1-${{ steps.mode.outputs.section }}-
 
       - name: Prepare Firebase credentials
         env:
@@ -1062,6 +1118,7 @@ jobs:
           run_attempt="${GITHUB_RUN_ATTEMPT:-1}"
 
           for sec in "${sections[@]}"; do
+            declared_reason=""
             remaining=$(( budget_s - SECONDS ))
             if [ "$remaining" -lt "$min_attempt_s" ]; then
               echo "::warning::time budget spent — not attempting section $sec"
@@ -1071,8 +1128,8 @@ jobs:
             [ "$remaining" -lt "$cap" ] && cap="$remaining"
             tried=$(( tried + 1 ))
             echo "── attempt $tried: section=$sec cap=${cap}s"
-
             export CREATE_ARTICLE_MAX_WALL_MS=$(( (cap - 60) * 1000 ))
+            export CREATE_ARTICLE_GENERATION_ATTEMPT="$tried"
 
             attempt_report="$diag_dir/create-article-run-report-$tried.json"
             attempt_post_rebase_handoff="${RUNNER_TEMP:-/tmp}/create-article-post-rebase-run-report-$tried.json"
@@ -1289,6 +1346,9 @@ jobs:
 
             if [ "$rc" = "4" ]; then
               echo "::warning::create-article.mjs: nessun articolo sulla sezione $sec, ragione legittima DICHIARATA (exit 4)"
+              if grep -q 'DEDUP_GATE_UNAVAILABLE section=' "$stall_log"; then
+                declared_reason=dedup-unavailable; provider_blocked=true; effective="$sec"; break
+              fi
             elif [ "$rc" = "0" ]; then
               all_declared=false
               [ -n "$undeclared_why" ] || undeclared_why="create-article.mjs e' uscito 0 sulla sezione $sec senza scrivere un corpo e senza dichiarare una ragione (attesa: exit 4)"
@@ -1330,11 +1390,11 @@ jobs:
             outcome_section="$effective"
           elif [ "$provider_blocked" = "true" ]; then
             outcome_kind="no-article"
-            outcome_reason="provider-unavailable"
+            outcome_reason="${declared_reason:-provider-unavailable}"
             outcome_section="$effective"
           elif [ "$all_declared" = "true" ]; then
             outcome_kind="no-article"
-            outcome_reason="declared"
+            outcome_reason="${declared_reason:-declared}"
             outcome_section="$effective"
           fi
           echo "GENERATION_OUTCOME kind=$outcome_kind reason=$outcome_reason section=$outcome_section"
@@ -1366,7 +1426,7 @@ jobs:
             exit 1
           fi
           if [ "$all_declared" != "true" ]; then
-            echo "::error::nessun articolo in $tried tentativi, e la ragione NON e' dichiarata: ${undeclared_why}. Vedi generator/scripts/lib/exhaustion-disposition.mjs per i codici dichiarati. Un'uscita senza articolo e senza dichiarazione e' il verde silenzioso della #313 (60+ run 'success' consecutive, 06:06Z→16:30Z del 2026-08-14), e da qui in poi e' rossa."
+            echo "::error::nessun articolo in $tried tentativi, e la ragione NON e' dichiarata: ${undeclared_why}. Codici dichiarati: generator/scripts/lib/exhaustion-disposition.mjs. Senza dichiarazione e' il verde silenzioso della #313: rossa."
             exit 1
           fi
           if [ "$provider_blocked" = "true" ]; then
@@ -1446,18 +1506,33 @@ jobs:
 
       - name: Commit and push
         id: commit
-        if: ${{ !cancelled() && steps.mode.outputs.dry != 'true' && (success() || (failure() && steps.generate.outcome == 'failure' && steps.generate.outputs.article != 'true' && (steps.generate.outputs.cooperative_stop == 'true' || steps.generate.outputs.outcome_kind == 'error'))) }}
+        if: ${{ !cancelled() && steps.mode.outputs.dry != 'true' && (success() || (failure() && steps.generate.outcome == 'failure' && steps.generate.outputs.article != 'true' && (steps.generate.outputs.cooperative_stop == 'true' || steps.generate.outputs.outcome_kind == 'error' || steps.generate.outputs.outcome_kind == 'timeout'))) }}
         run: |
           set -euo pipefail
           discovery_recovery_only=false
+          pending_translation_recovery_only=false
+          recovery_only_commit=false
           if [ "${{ steps.generate.outcome }}" = "failure" ]; then
             if [ "${{ steps.generate.outputs.article }}" = "true" ]; then
               echo "::error::failed generation reported an article; refusing to publish recovery-only state"
               exit 1
             fi
-            echo "::warning::generation failed without an article; discarding unverified changes and preserving only pool-attempt counters"
+            pending_section='${{ steps.generate.outputs.section }}'
+            pending_checkpoint="${RUNNER_TEMP:-/tmp}/pending-translation-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}.json"
+            pending_count="$(node "$GITHUB_WORKSPACE/scripts/ci/pending-translation-recovery.mjs" capture all "$pending_checkpoint")"
+            case "$pending_count" in
+              ''|*[!0-9]*) echo "::error::invalid pending translation recovery count"; exit 1 ;;
+            esac
+            echo "::warning::generation failed without an article; discarding unverified changes and preserving validated recovery state"
             git reset --hard HEAD
             git clean -fd
+            pending_staged="$(node "$GITHUB_WORKSPACE/scripts/ci/pending-translation-recovery.mjs" restore all "$pending_checkpoint")"
+            case "$pending_staged" in
+              ''|*[!0-9]*) echo "::error::invalid pending translation restore count"; exit 1 ;;
+            esac
+            if [ "$pending_staged" -gt 0 ]; then
+              pending_translation_recovery_only=true
+            fi
             recovery_state='data/discovery-attempt-state.json'
             if git ls-files --error-unmatch -- "$recovery_state" >/dev/null 2>&1; then
               git restore --source=HEAD --worktree -- "$recovery_state"
@@ -1467,17 +1542,18 @@ jobs:
             shopt -s nullglob
             recovery_markers=( "${RUNNER_TEMP:-/tmp}/generate-diagnostics/discovery-attempt-"*.json )
             shopt -u nullglob
-            if [ "${#recovery_markers[@]}" -eq 0 ]; then
-              echo "no eligible discovery pool was selected; no recovery counter to commit"
+            if [ "${#recovery_markers[@]}" -gt 0 ]; then
+              node generator/scripts/record-discovery-attempt.mjs "${recovery_markers[@]}"
+              git add -- "$recovery_state"
+              if ! git diff --cached --quiet -- "$recovery_state"; then
+                discovery_recovery_only=true
+              fi
+            fi
+            if [ "$pending_translation_recovery_only" != "true" ] && [ "$discovery_recovery_only" != "true" ]; then
+              echo "no validated pending translation draft or discovery recovery counter to commit"
               exit 0
             fi
-            node generator/scripts/record-discovery-attempt.mjs "${recovery_markers[@]}"
-            git add -- "$recovery_state"
-            if git diff --cached --quiet; then
-              echo "no new discovery recovery counter to commit"
-              exit 0
-            fi
-            discovery_recovery_only=true
+            recovery_only_commit=true
           else
             git add -A
             if git diff --cached --quiet; then
@@ -1492,8 +1568,8 @@ jobs:
           RUN_REPORT="$RUNNER_TEMP/create-article-run-report.json"
           POST_REBASE_RUN_REPORT="$RUNNER_TEMP/create-article-post-rebase-run-report.json"
           has_run_report=false
-          if [ "$discovery_recovery_only" = "true" ]; then
-            echo "post-failure recovery commit contains only the validated discovery-attempt state"
+          if [ "$recovery_only_commit" = "true" ]; then
+            echo "post-failure recovery commit contains only validated generator recovery state"
           elif [ -s .tmp/create-article-run-report.json ]; then
             cp .tmp/create-article-run-report.json "$RUN_REPORT"
             has_run_report=true
@@ -1531,11 +1607,15 @@ jobs:
             echo "::error::create-article run report is missing before the push/rebase loop"
             exit 1
           fi
-          if [ -z "${GITHUB_PAT:-}" ]; then
-            echo "::error::GITHUB_PAT missing — a GITHUB_TOKEN push fires no workflow at all (anti-recursion), so the article would never reach the site via publish-api.yml AND the self-trigger chain would stop dead. Both depend on this push being PAT-authenticated."
+          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
+            echo "::error::GITHUB_PAT_NANAKO missing — a GITHUB_TOKEN push fires no workflow at all (anti-recursion), so the article would never reach the site via publish-api.yml AND the self-trigger chain would stop dead. Both depend on this push being PAT-authenticated."
             exit 1
           fi
-          if [ "$discovery_recovery_only" = "true" ]; then
+          if [ "$pending_translation_recovery_only" = "true" ] && [ "$discovery_recovery_only" = "true" ]; then
+            git commit --quiet -m "Record generator recovery state"
+          elif [ "$pending_translation_recovery_only" = "true" ]; then
+            git commit --quiet -m "Record pending translation recovery ($pending_section)"
+          elif [ "$discovery_recovery_only" = "true" ]; then
             git commit --quiet -m "Record discovery attempt recovery"
           elif [ "${{ steps.generate.outputs.article }}" = "true" ]; then
             git commit --quiet -m "Generate blog article (${{ steps.generate.outputs.section }})"
@@ -1561,7 +1641,7 @@ jobs:
           fi
 
           TARGET="${{ github.ref_name }}"
-          REMOTE="https://x-access-token:${GITHUB_PAT}@github.com/${{ github.repository }}.git"
+          REMOTE="https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${{ github.repository }}.git"
           source scripts/lib/rebase-onto-remote-status.sh
           push_target() {
             if [ "$TARGET" = 'main' ]; then
@@ -1751,6 +1831,7 @@ jobs:
           RESCUE_DEPTH: ${{ inputs.rescue_depth }}
           CHAIN_ARMED: ${{ vars.CHAIN_ARMED }}
           CHAIN_DISPATCH: ${{ inputs.chain_dispatch }}
+          CHAIN_SCOPE: ${{ inputs.chain_scope }}
           CALLER_WORKFLOW: ${{ inputs.caller_workflow }}
           PRIMARY_SECTION: ${{ inputs.section }}
           SIBLING_SECTION: ${{ inputs.sibling_section }}
@@ -1782,16 +1863,29 @@ jobs:
           [ "${DRY:-}" = "true" ] && stop "self-test dry, non e' un anello"
           [ -f .github/CHAIN_DISABLED ] && stop ".github/CHAIN_DISABLED presente (kill switch in-repo)"
           [ "${CHAIN_ARMED:-}" = "false" ] && stop "vars.CHAIN_ARMED=false (kill switch)"
-          [ "${CHAIN_DISPATCH:-}" = "true" ] || stop "catena via dispatch spenta per questo chiamante (chain_dispatch != true)"
+          chain_enabled=false
+          if [ "${CHAIN_DISPATCH:-}" = "true" ]; then
+            chain_enabled=true
+          elif [ "${CHAIN_SCOPE:-}" = "canton-high-cadence" ] \
+            && node generator/scripts/lib/canton-high-cadence.mjs has "${PRIMARY_SECTION:-}" >/dev/null 2>&1; then
+            chain_enabled=true
+          fi
+          [ "$chain_enabled" = "true" ] || stop "catena via dispatch spenta per questo chiamante (chain_dispatch != true e sezione non in CANTON_HIGH_CADENCE_SECTIONS)"
 
-          [ "${ARTICLE:-}" = "true" ] && stop "articolo prodotto — il successore lo fa gia' il push su content/**"
+          article_link=false
+          if [ "${ARTICLE:-}" = "true" ]; then
+            [ "${CHAIN_SCOPE:-}" = "canton-high-cadence" ] || stop "articolo prodotto — il successore lo fa gia' il push su content/**"
+            article_link=true
+          fi
           [ "${PROVIDER_BLOCKED:-}" = "true" ] && stop "pool AI condiviso temporaneamente indisponibile; si cede a Cloud Scheduler"
           [ "${ROSTER_BLOCKED:-}" = "true" ] && stop "roster esaurito: il prossimo tentativo troverebbe lo stesso muro, non una finestra nuova"
           [ "${COOPERATIVE_STOP:-}" = "true" ] && stop "cap cooperativo raggiunto: nessun articolo e nessun dispatch immediato; si cede a Cloud Scheduler"
 
           kind='link'
           next_rescue="$rescue"
-          if [ "${DECLARED:-}" != "true" ]; then
+          if [ "$article_link" = "true" ]; then
+            kind=article
+          elif [ "${DECLARED:-}" != "true" ]; then
             kind=rescue
             [ "$rescue" -ge "$max_rescue" ] && stop "esito NON dichiarato (kill duro, stallo, exit 3, uscita muta o guasto prima del generatore), e il soccorso di questa catena e' gia' speso ($rescue/$max_rescue) — si cede a Cloud Scheduler"
             next_rescue=$(( rescue + 1 ))
@@ -1799,6 +1893,7 @@ jobs:
 
           next_depth=$(( depth + 1 ))
           next_streak=$(( streak + 1 ))
+          [ "$kind" = "article" ] && next_streak=0
           [ "$next_streak" -ge "$max_streak" ] && stop "$next_streak anelli secchi di fila (cap $max_streak) — si cede a Cloud Scheduler"
           [ "$next_depth" -ge "$max_depth" ] && stop "profondita' $next_depth (cap $max_depth) — si cede a Cloud Scheduler"
 
@@ -1809,14 +1904,11 @@ jobs:
 
           token="${GITHUB_PAT_NANAKO:-}"
           token_name=GITHUB_PAT_NANAKO
-          if [ -z "$token" ]; then
-            token="${GITHUB_PAT:-}"
-            token_name=GITHUB_PAT
-          fi
           [ -n "$token" ] || stop "nessun PAT in ambiente (Remote Config non caricato?)"
 
           wait_s="$delay_s"
           [ "$kind" = "rescue" ] && wait_s="$rescue_delay_s"
+          [ "$kind" = "article" ] && wait_s="${CHAIN_ARTICLE_DELAY_S:-30}"
           echo "${kind}: depth ${depth}→${next_depth}, streak ${streak}→${next_streak}, soccorso ${rescue}→${next_rescue}, sezione ${base}→${next_section}, fra ${wait_s}s"
           [ "$wait_s" -gt 0 ] && sleep "$wait_s"
 
@@ -1838,12 +1930,6 @@ jobs:
           }
 
           code=$(dispatch "$token")
-          if [ "$code" != "204" ] && [ "$token_name" = "GITHUB_PAT_NANAKO" ] && [ -n "${GITHUB_PAT:-}" ]; then
-            echo "::warning::dispatch con GITHUB_PAT_NANAKO → HTTP $code, riprovo con GITHUB_PAT"
-            token_name=GITHUB_PAT
-            code=$(dispatch "${GITHUB_PAT}")
-          fi
-
           if [ "$code" = "204" ]; then
             echo "$kind dispatchato con $token_name: sezione $next_section, depth $next_depth, streak $next_streak, soccorso $next_rescue"
             exit 0

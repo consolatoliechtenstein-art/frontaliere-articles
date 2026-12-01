@@ -397,6 +397,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-vcs-riconoscimento-nidvaldo': {
+    title: 'VCS premia Canton Nidvaldo per bande ciclabili a Ennetbürgen',
+    description: 'Il Canton Nidvaldo ha ricevuto il riconoscimento «VCS-Auszeichnung für Mensch und Umwelt 2026» per le bande ciclabili larghe 1,75 metri a Ennetbürgen.',
+    keywords: 'frontalieri, ticino, svizzera, italia, premia, canton, nidvaldo, bande',
+    ogTitle: 'VCS premia Nidvaldo per bande ciclabili a Ennetbürgen',
+    ogDescription: 'Il Canton Nidvaldo ottiene il riconoscimento «VCS-Auszeichnung für Mensch und Umwelt 2026» per le nuove bande ciclabili da 1,75 metri sulla strada cantonale a Ennetbürgen.',
+    canonicalPath: '/articoli-nidvaldo/vcs-riconoscimento-nidvaldo/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "VCS premia Canton Nidvaldo per bande ciclabili a Ennetbürgen",
+      "description": "Il Canton Nidvaldo ha ricevuto il riconoscimento «VCS-Auszeichnung für Mensch und Umwelt 2026» per le bande ciclabili larghe 1,75 metri a Ennetbürgen.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-vcs-riconoscimento-nidvaldo.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T20:24:18+00:00",
+      "dateModified": "2026-11-28T20:24:18+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-nidvaldo/vcs-riconoscimento-nidvaldo/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

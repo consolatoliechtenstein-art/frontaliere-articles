@@ -139,16 +139,19 @@ test('ogni ramo che abortisce un conflitto non auto-risolvibile passa la mano', 
   assert.equal(bare.length, handed.length);
 });
 
-test('la issue salta il triage e riceve agent:fix con un evento separato', () => {
+test('autorebase crea il hand-off triaged ma non lo promuove direttamente', () => {
+  const fn = SOURCE.slice(SOURCE.indexOf('function handOffConflictToFixer('), SOURCE.indexOf('function commentConflictOnce('));
   assert.ok(SOURCE.includes("'--label', 'agent:triaged'"));
-  assert.match(SOURCE, /'issue', 'edit', issue, '--repo', REPO, '--add-label', 'agent:fix'/);
+  assert.doesNotMatch(fn, /'issue', 'edit'[\s\S]*?'--add-label', 'agent:fix'/);
+  assert.doesNotMatch(fn, /'issue', 'close'/);
+  assert.match(fn, /conflict-handoff-reconcile/);
 });
 
-test("l'hand-off e' fail-closed: merge-tree deve confermare il conflitto e il marker segue il routing", () => {
+test("l'hand-off e' fail-closed: merge-tree conferma il conflitto prima della create", () => {
   const fn = SOURCE.slice(SOURCE.indexOf('function handOffConflictToFixer('), SOURCE.indexOf('function commentConflictOnce('));
   assert.ok(fn.includes("if (verdict.state !== 'conflicted')"), 'clean/unknown non devono aprire una issue');
-  const routed = fn.indexOf("if (!ghOk(['issue', 'edit', issue, '--repo', REPO, '--add-label', 'agent:fix']))");
+  const create = fn.indexOf("'issue', 'create'");
   const marker = fn.indexOf('${marker}');
-  assert.ok(routed > 0 && marker > routed, 'il marker si scrive solo dopo agent:fix confermato dall\'exit status');
+  assert.ok(create > 0 && marker > create, 'il marker segue la create/reuse affidata al consumer schedulato');
   assert.match(fn, /'issue', 'list'[\s\S]*in:title/, 'un retry riusa la issue gia\' aperta invece di duplicarla');
 });

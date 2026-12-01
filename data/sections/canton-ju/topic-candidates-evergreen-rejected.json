@@ -4,17 +4,25 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-ju::https://www.rfj.ch/rfj/actualite/economie/20261119-ligne-directe-neuchatel-la-chaux-de-fonds-trace-definitif-connu.html": {
+    "canton-ju::https://www.estrepublicain.fr/economie/2026/11/25/nouveaux-accords-entre-l-europe-et-la-suisse-ce-que-les-frontaliers-peuvent-en-attendre": {
       "section": "canton-ju",
-      "ts": 1795171080316
+      "ts": 1795662633717
     },
-    "canton-ju::https://www.h-ju.ch/fr/a-propos/medias-presse/communiques-de-presse/la-sante-mentale-au-coeur-de-la-27eme-journee-scientifique-interjurassienne-de-la-sante.html": {
+    "canton-ju::https://www.rfj.ch/rfj/actualite/region/20261125-pas-de-hausse-des-deductions-fiscales-pour-les-primes-d-assurance-maladie.html": {
       "section": "canton-ju",
-      "ts": 1795172684939
+      "ts": 1795663443043
     },
-    "canton-ju::https://www.rfj.ch/rfj/actualite/region/20261120-la-grogne-de-syna-jura-face-aux-salaires-2027-du-personnel-soignant-jurassien.html": {
+    "canton-ju::https://www.rfj.ch/rfj/actualite/economie/20261125-nouvelle-deduction-forfaitaire-possible-pour-les-salaries-suisses.html": {
       "section": "canton-ju",
-      "ts": 1795231236024
+      "ts": 1795663939044
+    },
+    "canton-ju::https://www.rfj.ch/rfj/actualite/economie/20261126-la-penurie-de-main-d-oeuvre-qualifiee-a-poursuivi-son-repli-en-2026.html": {
+      "section": "canton-ju",
+      "ts": 1795684613005
+    },
+    "canton-ju::https://www.rfj.ch/rfj/actualite/region/20261127-un-leger-benefice-au-budget-2027-de-la-ville-de-delemont.html": {
+      "section": "canton-ju",
+      "ts": 1795792937678
     }
   }
 }

@@ -4,8 +4,8 @@
   "section": "canton-vs",
   "canton": "VS",
   "topic": "servizi",
-  "updatedAt": "2026-11-16T18:42:30.844Z",
-  "contentHash": "b6e073c0dbcc6e9dfc395ed6c5537dc2d3e98c440886f6ac801479ddb8da812b",
+  "updatedAt": "2026-11-28T17:11:28.288Z",
+  "contentHash": "c3afba3a497c529ea10197ea7bda21b53529c4229b304a65427fa9b284a23a66",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,13 +13,8 @@
       "keyFacts": 1
     },
     {
-      "id": "meteo",
-      "updatedAt": "2026-11-16T06:51:00.113Z",
-      "keyFacts": 0
-    },
-    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-15T22:07:40.362Z",
+      "updatedAt": "2026-11-27T15:38:08.536Z",
       "keyFacts": 0
     }
   ],
@@ -59,24 +54,25 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "meteo",
-          "title": "Meteo",
-          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
-          "items": [
-            {
-              "label": "Sion",
-              "value": "6 °C",
-              "detail": "oggi da 5 a 10 °C"
-            }
-          ],
-          "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Cérémonie des records en dialyse",
+              "date": "2026-11-25",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/25/ceremonie-des-records-en-dialyse"
+            },
+            {
+              "label": "Financement uniforme des prestations de l’assurance-maladie (EFAS) - Mise en consultation de l’avant-projet de modification de la législation cantonale d’application",
+              "date": "2026-11-23",
+              "url": "https://www.vs.ch/web/communication/w/financement-uniforme-des-prestations-de-l-assurance-maladie-efas-mise-en-consultation-de-l-avant-projet-de-modification-de-la-l%C3%A9gislation-cantonale-d-application"
+            },
+            {
+              "label": "Extension du Master en médecine humaine de l’Université de Fribourg",
+              "date": "2026-11-20",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/20/extension-du-master-en-medecine-humaine-de-luniversite-de-fribourg"
+            },
             {
               "label": "La maternité de Sion à la rencontre des familles au Salon de la Parentalité à Conthey",
               "date": "2026-11-04",
@@ -91,24 +87,9 @@
               "label": "Quelques foulées pour nos « prémas » : un événement ouvert à toutes et tous le dimanche 15 novembre 2026",
               "date": "2026-10-29",
               "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/29/quelques-foulees-pour-nos-premas-un-evenement-ouvert-a-toutes-et-tous-le-dimanche-15-novembre-2026"
-            },
-            {
-              "label": "Séverine Charbonnet-Lusson obtient le mérite soignant 2026",
-              "date": "2026-10-28",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/28/severine-charbonnet-lusson-obtient-le-merite-soignant-2026"
-            },
-            {
-              "label": "Reconnaître et traiter un AVC",
-              "date": "2026-10-26",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/26/reconnaitre-et-traiter-un-avc"
-            },
-            {
-              "label": "La santé de la population en Valais 2026",
-              "date": "2026-10-16",
-              "url": "https://www.vs.ch/web/communication/detail?groupId=529400&articleId=51561272"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -143,16 +124,16 @@
           "date": "2026-09-05T17:13:22.938Z"
         },
         {
-          "title": "Asilo nido e custodia bambini in Vallese: costi",
-          "url": "/articoli-svizzera/custodia-bambini-vallese-sussidi/",
-          "excerpt": "In Vallese asili nido, famiglie diurne e doposcuola: tariffe calcolate sul reddito e sussidi cantonali disponibili per la custodia dei bambini.",
-          "date": "2026-09-30T19:28:17.623Z"
-        },
-        {
           "title": "Permesso di domicilio C nel Canton Vallese: requisiti e domanda",
           "url": "/articoli-svizzera/permesso-domicilio-c-canton-vallese-requisiti-domanda/",
           "excerpt": "Scopri i requisiti e la procedura per ottenere il permesso di domicilio C nel Canton Vallese, inclusi anni richiesti, criteri di integrazione e conoscenze linguistiche.",
           "date": "2026-09-06T00:58:20.006Z"
+        },
+        {
+          "title": "Asilo nido e custodia bambini in Vallese: costi",
+          "url": "/articoli-svizzera/custodia-bambini-vallese-sussidi/",
+          "excerpt": "In Vallese asili nido, famiglie diurne e doposcuola: tariffe calcolate sul reddito e sussidi cantonali disponibili per la custodia dei bambini.",
+          "date": "2026-09-30T19:28:17.623Z"
         },
         {
           "title": "Sistema scolastico canton Vallese: iscrizione e cicli",
@@ -188,7 +169,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "en": {
       "canton": "VS",
@@ -225,24 +206,25 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "meteo",
-          "title": "Weather",
-          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
-          "items": [
-            {
-              "label": "Sion",
-              "value": "6 °C",
-              "detail": "today from 5 to 10 °C"
-            }
-          ],
-          "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Cérémonie des records en dialyse",
+              "date": "2026-11-25",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/25/ceremonie-des-records-en-dialyse"
+            },
+            {
+              "label": "Financement uniforme des prestations de l’assurance-maladie (EFAS) - Mise en consultation de l’avant-projet de modification de la législation cantonale d’application",
+              "date": "2026-11-23",
+              "url": "https://www.vs.ch/web/communication/w/financement-uniforme-des-prestations-de-l-assurance-maladie-efas-mise-en-consultation-de-l-avant-projet-de-modification-de-la-l%C3%A9gislation-cantonale-d-application"
+            },
+            {
+              "label": "Extension du Master en médecine humaine de l’Université de Fribourg",
+              "date": "2026-11-20",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/20/extension-du-master-en-medecine-humaine-de-luniversite-de-fribourg"
+            },
             {
               "label": "La maternité de Sion à la rencontre des familles au Salon de la Parentalité à Conthey",
               "date": "2026-11-04",
@@ -257,24 +239,9 @@
               "label": "Quelques foulées pour nos « prémas » : un événement ouvert à toutes et tous le dimanche 15 novembre 2026",
               "date": "2026-10-29",
               "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/29/quelques-foulees-pour-nos-premas-un-evenement-ouvert-a-toutes-et-tous-le-dimanche-15-novembre-2026"
-            },
-            {
-              "label": "Séverine Charbonnet-Lusson obtient le mérite soignant 2026",
-              "date": "2026-10-28",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/28/severine-charbonnet-lusson-obtient-le-merite-soignant-2026"
-            },
-            {
-              "label": "Reconnaître et traiter un AVC",
-              "date": "2026-10-26",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/26/reconnaitre-et-traiter-un-avc"
-            },
-            {
-              "label": "La santé de la population en Valais 2026",
-              "date": "2026-10-16",
-              "url": "https://www.vs.ch/web/communication/detail?groupId=529400&articleId=51561272"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -309,16 +276,16 @@
           "date": "2026-09-05T17:13:22.938Z"
         },
         {
-          "title": "Daycare and Childcare in Valais: Costs",
-          "url": "/en/swiss-articles/childcare-costs-valais/",
-          "excerpt": "In Valais, daycare centers, family daycare, and after-school programs: fees are based on income, and cantonal subsidies are available for child care.",
-          "date": "2026-09-30T19:28:17.623Z"
-        },
-        {
           "title": "Residence permit C in the Canton of Valais: requirements and application",
           "url": "/en/swiss-articles/permit-c-residence-canton-valais-requirements-application/",
           "excerpt": "Learn about the requirements and procedure for obtaining a residence permit C in the Canton of Valais, including the required years, integration criteria and language skills.",
           "date": "2026-09-06T00:58:20.006Z"
+        },
+        {
+          "title": "Daycare and Childcare in Valais: Costs",
+          "url": "/en/swiss-articles/childcare-costs-valais/",
+          "excerpt": "In Valais, daycare centers, family daycare, and after-school programs: fees are based on income, and cantonal subsidies are available for child care.",
+          "date": "2026-09-30T19:28:17.623Z"
         },
         {
           "title": "Valais cantonal school system: enrollment and cycles",
@@ -350,7 +317,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "de": {
       "canton": "VS",
@@ -387,24 +354,25 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "meteo",
-          "title": "Wetter",
-          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
-          "items": [
-            {
-              "label": "Sion",
-              "value": "6 °C",
-              "detail": "heute 5 bis 10 °C"
-            }
-          ],
-          "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Cérémonie des records en dialyse",
+              "date": "2026-11-25",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/25/ceremonie-des-records-en-dialyse"
+            },
+            {
+              "label": "Financement uniforme des prestations de l’assurance-maladie (EFAS) - Mise en consultation de l’avant-projet de modification de la législation cantonale d’application",
+              "date": "2026-11-23",
+              "url": "https://www.vs.ch/web/communication/w/financement-uniforme-des-prestations-de-l-assurance-maladie-efas-mise-en-consultation-de-l-avant-projet-de-modification-de-la-l%C3%A9gislation-cantonale-d-application"
+            },
+            {
+              "label": "Extension du Master en médecine humaine de l’Université de Fribourg",
+              "date": "2026-11-20",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/20/extension-du-master-en-medecine-humaine-de-luniversite-de-fribourg"
+            },
             {
               "label": "La maternité de Sion à la rencontre des familles au Salon de la Parentalité à Conthey",
               "date": "2026-11-04",
@@ -419,24 +387,9 @@
               "label": "Quelques foulées pour nos « prémas » : un événement ouvert à toutes et tous le dimanche 15 novembre 2026",
               "date": "2026-10-29",
               "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/29/quelques-foulees-pour-nos-premas-un-evenement-ouvert-a-toutes-et-tous-le-dimanche-15-novembre-2026"
-            },
-            {
-              "label": "Séverine Charbonnet-Lusson obtient le mérite soignant 2026",
-              "date": "2026-10-28",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/28/severine-charbonnet-lusson-obtient-le-merite-soignant-2026"
-            },
-            {
-              "label": "Reconnaître et traiter un AVC",
-              "date": "2026-10-26",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/26/reconnaitre-et-traiter-un-avc"
-            },
-            {
-              "label": "La santé de la population en Valais 2026",
-              "date": "2026-10-16",
-              "url": "https://www.vs.ch/web/communication/detail?groupId=529400&articleId=51561272"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -471,16 +424,16 @@
           "date": "2026-09-05T17:13:22.938Z"
         },
         {
-          "title": "Kindertagesstätte und Kinderbetreuung im Wallis: Kosten",
-          "url": "/de/schweiz-artikel/kinderbetreuung-kosten-wallis/",
-          "excerpt": "Im Wallis: Kindertagesstätten, Tagesfamilien und Nachmittagsbetreuung: einkommensabhängige Tarife und kantonale Zuschüsse für die Kinderbetreuung.",
-          "date": "2026-09-30T19:28:17.623Z"
-        },
-        {
           "title": "Niederlassungsbewilligung C im Kanton Wallis: Voraussetzungen und Antrag",
           "url": "/de/schweiz-artikel/aufenthaltsbewilligung-c-kanton-wallis-anforderungen-antrag/",
           "excerpt": "Erfahren Sie mehr über die Voraussetzungen und das Verfahren zur Erlangung der Niederlassungsbewilligung C im Kanton Wallis, einschliesslich erforderlicher Jahre, Integrationskriterien und Sprachkenntnisse.",
           "date": "2026-09-06T00:58:20.006Z"
+        },
+        {
+          "title": "Kindertagesstätte und Kinderbetreuung im Wallis: Kosten",
+          "url": "/de/schweiz-artikel/kinderbetreuung-kosten-wallis/",
+          "excerpt": "Im Wallis: Kindertagesstätten, Tagesfamilien und Nachmittagsbetreuung: einkommensabhängige Tarife und kantonale Zuschüsse für die Kinderbetreuung.",
+          "date": "2026-09-30T19:28:17.623Z"
         },
         {
           "title": "Schulsystem Kanton Wallis: Einschreibung und Zyklen",
@@ -512,7 +465,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     },
     "fr": {
       "canton": "VS",
@@ -549,24 +502,25 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
-          "id": "meteo",
-          "title": "Météo",
-          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
-          "items": [
-            {
-              "label": "Sion",
-              "value": "6 °C",
-              "detail": "aujourd’hui de 5 à 10 °C"
-            }
-          ],
-          "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-11-16T06:51:00.113Z"
-        },
-        {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Cérémonie des records en dialyse",
+              "date": "2026-11-25",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/25/ceremonie-des-records-en-dialyse"
+            },
+            {
+              "label": "Financement uniforme des prestations de l’assurance-maladie (EFAS) - Mise en consultation de l’avant-projet de modification de la législation cantonale d’application",
+              "date": "2026-11-23",
+              "url": "https://www.vs.ch/web/communication/w/financement-uniforme-des-prestations-de-l-assurance-maladie-efas-mise-en-consultation-de-l-avant-projet-de-modification-de-la-l%C3%A9gislation-cantonale-d-application"
+            },
+            {
+              "label": "Extension du Master en médecine humaine de l’Université de Fribourg",
+              "date": "2026-11-20",
+              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/11/20/extension-du-master-en-medecine-humaine-de-luniversite-de-fribourg"
+            },
             {
               "label": "La maternité de Sion à la rencontre des familles au Salon de la Parentalité à Conthey",
               "date": "2026-11-04",
@@ -581,24 +535,9 @@
               "label": "Quelques foulées pour nos « prémas » : un événement ouvert à toutes et tous le dimanche 15 novembre 2026",
               "date": "2026-10-29",
               "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/29/quelques-foulees-pour-nos-premas-un-evenement-ouvert-a-toutes-et-tous-le-dimanche-15-novembre-2026"
-            },
-            {
-              "label": "Séverine Charbonnet-Lusson obtient le mérite soignant 2026",
-              "date": "2026-10-28",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/28/severine-charbonnet-lusson-obtient-le-merite-soignant-2026"
-            },
-            {
-              "label": "Reconnaître et traiter un AVC",
-              "date": "2026-10-26",
-              "url": "https://www.hopitalduvalais.ch/lhopital-du-valais/actualites/en-detail/2026/10/26/reconnaitre-et-traiter-un-avc"
-            },
-            {
-              "label": "La santé de la population en Valais 2026",
-              "date": "2026-10-16",
-              "url": "https://www.vs.ch/web/communication/detail?groupId=529400&articleId=51561272"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T15:38:08.536Z"
         }
       ],
       "curatedArticles": [
@@ -633,16 +572,16 @@
           "date": "2026-09-05T17:13:22.938Z"
         },
         {
-          "title": "Crèche et garde d’enfants en Valais : coûts",
-          "url": "/fr/articles-suisse/garde-enfants-couts-valais/",
-          "excerpt": "Dans le Valais, crèches, familles d'accueil de jour et garderies périscolaires : tarifs calculés en fonction des revenus et aides cantonales disponibles pour la garde des enfants.",
-          "date": "2026-09-30T19:28:17.623Z"
-        },
-        {
           "title": "Permis de séjour C dans le canton du Valais : exigences et demande",
           "url": "/fr/articles-suisse/permis-c-residence-canton-valais-conditions-demande/",
           "excerpt": "Découvrez les conditions et la procédure d'obtention du permis de séjour C dans le canton du Valais, y compris les années requises, les critères d'intégration et les connaissances linguistiques.",
           "date": "2026-09-06T00:58:20.006Z"
+        },
+        {
+          "title": "Crèche et garde d’enfants en Valais : coûts",
+          "url": "/fr/articles-suisse/garde-enfants-couts-valais/",
+          "excerpt": "Dans le Valais, crèches, familles d'accueil de jour et garderies périscolaires : tarifs calculés en fonction des revenus et aides cantonales disponibles pour la garde des enfants.",
+          "date": "2026-09-30T19:28:17.623Z"
         },
         {
           "title": "Système scolaire du canton du Valais : inscription et cycles",
@@ -670,7 +609,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T17:11:28.288Z"
     }
   }
 }

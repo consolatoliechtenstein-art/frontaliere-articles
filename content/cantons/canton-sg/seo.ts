@@ -1323,6 +1323,84 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-inverno-sgallen-controlli-strade': {
+    title: 'Inverno a St.Gallen: controlli stradali tra fine ottobre e metà aprile',
+    description: 'Previsioni di neve e temperature sotto zero a St.Gallen. Controlli stradali tra fine ottobre e metà aprile con personale fino a 200 persone.',
+    keywords: 'frontalieri, ticino, svizzera, italia, inverno, gallen, controlli, stradali',
+    ogTitle: 'Inverno a St.Gallen: controlli stradali tra fine ottobre e metà aprile',
+    ogDescription: 'In vista delle condizioni invernali a St.Gallen, sono previste temperature sotto zero e nevicate. Lo sgombero segue una lista di priorità, con controlli notturni da fine ottobre a metà aprile.',
+    canonicalPath: '/articoli-san-gallo/inverno-sgallen-controlli-strade/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Inverno a St.Gallen: controlli stradali tra fine ottobre e metà aprile",
+      "description": "Previsioni di neve e temperature sotto zero a St.Gallen. Controlli stradali tra fine ottobre e metà aprile con personale fino a 200 persone.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-inverno-sgallen-controlli-strade.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T22:22:32+00:00",
+      "dateModified": "2026-11-26T22:22:32+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-san-gallo/inverno-sgallen-controlli-strade/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-sg-politica-fondiaria-attiva': {
+    title: 'San Gallo avvia consultazione legge politica fondiaria attiva',
+    description: 'Il Governo del Canton San Gallo ha avviato la consultazione su una nuova legge sulla politica fondiaria attiva, con scadenza 31 gennaio 2027.',
+    keywords: 'frontalieri, ticino, svizzera, italia, gallo, avvia, consultazione, legge',
+    ogTitle: 'San Gallo: consultazione legge politica fondiaria attiva',
+    ogDescription: 'Il Governo del Canton San Gallo ha avviato la consultazione su una nuova legge sulla politica fondiaria attiva, un passo per rendere disponibili aree di lavoro ben collegate. Scadenza 31 gennaio 2027.',
+    canonicalPath: '/articoli-san-gallo/sg-politica-fondiaria-attiva/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "San Gallo avvia consultazione legge politica fondiaria attiva",
+      "description": "Il Governo del Canton San Gallo ha avviato la consultazione su una nuova legge sulla politica fondiaria attiva, con scadenza 31 gennaio 2027.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-sg-politica-fondiaria-attiva.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T09:54:25+00:00",
+      "dateModified": "2026-11-27T09:54:25+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-san-gallo/sg-politica-fondiaria-attiva/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

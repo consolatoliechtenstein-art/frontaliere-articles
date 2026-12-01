@@ -99,6 +99,15 @@ const blogMetaCantonAgIt: Record<string, string> = {
     'blog.article.incendio-sins-linea-s26.title': 'Incendio a Sins AG: interrotta la linea S26',
     'blog.article.incendio-sins-linea-s26.excerpt': 'Un incendio in un fienile a Sins AG ha interrotto la tratta tra Rotkreuz e Lenzburg: sulla S26 circolano bus sostitutivi fino alle 16 circa.',
     'blog.article.incendio-sins-linea-s26.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.muelimaert-lenzburg-gas-evacuazione.title': 'Evacuazione Mülimärt Lenzburg per fuoriuscita di anidride carbonica',
+    'blog.article.muelimaert-lenzburg-gas-evacuazione.excerpt': 'Allarme per anidride carbonica martedì poco dopo le 11.30; 30 persone hanno riferito malessere e vertigini; liberazione verso le 13.30.',
+    'blog.article.muelimaert-lenzburg-gas-evacuazione.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.baden-energiestadt-gold-sei-volte.title': 'Baden ottiene Energiestadt Gold per la sesta volta consecutiva',
+    'blog.article.baden-energiestadt-gold-sei-volte.excerpt': 'La certificazione è stata raggiunta con l\'81% dei punti disponibili; l\'analisi Netto-Null segnala ambiti d\'intervento.',
+    'blog.article.baden-energiestadt-gold-sei-volte.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.qps-engineering-eiken-trasferimento.title': 'QPS Engineering si sposta da Stein a Eiken con investimenti',
+    'blog.article.qps-engineering-eiken-trasferimento.excerpt': 'L\'azienda prevede un investimento fino a CHF 4 milioni ad Eiken e mira a quasi raddoppiare il numero dei collaboratori.',
+    'blog.article.qps-engineering-eiken-trasferimento.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonAgIt;

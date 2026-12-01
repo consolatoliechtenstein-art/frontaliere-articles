@@ -1167,6 +1167,123 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-disoccupazione-rav-thurgau': {
+    title: 'Disoccupazione in Turgovia: guida del RAV Thurgau',
+    description: 'RAV Thurgau: primi passi, iscrizione, diritti, video sull\'indennità e consulenza BIZplus a Frauenfeld e Kreuzlingen per chi cerca lavoro.',
+    keywords: 'frontalieri, ticino, svizzera, italia, disoccupazione, turgovia, thurgau, primi',
+    ogTitle: 'RAV Thurgau e disoccupazione: primi passi',
+    ogDescription: 'Chi perde il lavoro, è stato licenziato o si è dimesso trova nella guida del RAV Thurgau le indicazioni su iscrizione, diritti e obblighi, video sull\'indennità e contatti BIZplus per formazione, lavoro e candidature.',
+    canonicalPath: '/articoli-turgovia/disoccupazione-rav-thurgau/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Disoccupazione in Turgovia: guida del RAV Thurgau",
+      "description": "RAV Thurgau: primi passi, iscrizione, diritti, video sull'indennità e consulenza BIZplus a Frauenfeld e Kreuzlingen per chi cerca lavoro.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-disoccupazione-rav-thurgau.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-25T17:16:40+00:00",
+      "dateModified": "2026-11-25T17:16:40+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-turgovia/disoccupazione-rav-thurgau/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-rav-sedi-pubblicazione-vakanze': {
+    title: 'Sedi RAV e piattaforme per datori di lavoro in Turgovia',
+    description: 'Informazioni sulle sedi RAV (Amriswil, Frauenfeld, Kreuzlingen), la pubblicazione gratuita su arbeit.swiss e il supporto su permessi e indennità.',
+    keywords: 'frontalieri, ticino, svizzera, italia, sedi, piattaforme, datori, lavoro',
+    ogTitle: 'Supporto datori di lavoro Turgovia RAV e arbeit.swiss',
+    ogDescription: 'Scopri le tre sedi RAV (Amriswil, Frauenfeld, Kreuzlingen) e come pubblicare vakanze gratuitamente su arbeit.swiss. Supporto su permessi, lavoro ridotto e intemperie in Canton Turgovia.',
+    canonicalPath: '/articoli-turgovia/rav-sedi-pubblicazione-vakanze/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Sedi RAV e piattaforme per datori di lavoro in Turgovia",
+      "description": "Informazioni sulle sedi RAV (Amriswil, Frauenfeld, Kreuzlingen), la pubblicazione gratuita su arbeit.swiss e il supporto su permessi e indennità.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-rav-sedi-pubblicazione-vakanze.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-25T23:29:48+00:00",
+      "dateModified": "2026-11-25T23:29:48+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-turgovia/rav-sedi-pubblicazione-vakanze/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-turgovia-insediamento-imprese': {
+    title: 'Turgovia sostiene l\'insediamento delle imprese',
+    description: 'Il Canton Turgovia illustra il sostegno alle imprese: immobili, direttive, autorizzazioni e contatti con uffici e autorità.',
+    keywords: 'frontalieri, ticino, svizzera, italia, turgovia, sostiene, insediamento, imprese',
+    ogTitle: 'Imprese in Turgovia: sostegno all\'insediamento',
+    ogDescription: 'La pagina Wirtschaft del Canton Turgovia si rivolge a imprenditrici e imprenditori: condizioni quadro attrattive, collaborazione con l\'amministrazione, ricerca di immobili, questioni su direttive e autorizzazioni, contatti con uffici e autorità.',
+    canonicalPath: '/articoli-turgovia/turgovia-insediamento-imprese/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Turgovia sostiene l'insediamento delle imprese",
+      "description": "Il Canton Turgovia illustra il sostegno alle imprese: immobili, direttive, autorizzazioni e contatti con uffici e autorità.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-turgovia-insediamento-imprese.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T05:17:00+00:00",
+      "dateModified": "2026-11-26T05:17:00+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-turgovia/turgovia-insediamento-imprese/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

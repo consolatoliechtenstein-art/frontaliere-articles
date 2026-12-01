@@ -2247,7 +2247,7 @@ const CODEX_TRANSLATE_BATCH_MAX_CHARS_LIMIT = 50_000;
 const CODEX_TRANSLATE_BATCH_COLLECTION_MS = 25;
 // Sotto questo residuo una chiamata non ha il tempo di finire: stesso minimo
 // che ai-models.mjs applica alla lane (CODEX_CLI_MIN_TIMEOUT_MS).
-const CODEX_TRANSLATE_MIN_CALL_MS = 15_000;
+export const CODEX_TRANSLATE_MIN_CALL_MS = 15_000;
 // Il default resta quello dei chiamanti generali. translate-pending imposta il
 // valore esplicito FREE_TRANSLATE_CODEX_CALL_TIMEOUT_MS; il clamp impedisce a
 // un override del workflow di oltrepassare il tetto del broker.
@@ -2472,7 +2472,7 @@ function _codexMarker(text) {
 const CODEX_NUMERIC_ASSOCIATION_RULE =
   '- Keep each figure in the same clause as the company, place or label it describes. Preserve the order of figures and names, and preserve the commas, semicolons and other separators that keep different facts apart. Translate one sentence at a time without merging or splitting clauses that contain figures. Repeat each proper name or unchanged label where it occurs in the source, even if a pronoun or omission would sound natural. For example, translate “Zurigo conta 12 posti; Zugo ne conta 8” as two clauses separated by a semicolon, with each place next to its own figure.';
 
-function _codexTranslateMessages(text, sourceLang, targetLang, marker) {
+function _codexTranslateMessages(text, sourceLang, targetLang, marker, correction = '') {
   const from = CODEX_LANGUAGE_NAMES[sourceLang] || sourceLang;
   const to = CODEX_LANGUAGE_NAMES[targetLang] || targetLang;
   const open = `BEGIN_TEXT_${marker}`;
@@ -2491,6 +2491,11 @@ function _codexTranslateMessages(text, sourceLang, targetLang, marker) {
         '- Copy unchanged: URLs, email addresses, link targets, non-date numbers, amounts, placeholders such as {name}, {{name}} or %s, and opaque tokens such as ZQX0XQZ, 0M00Q0 or 0NAV0.',
         CODEX_NUMERIC_ASSOCIATION_RULE,
         '- Keep the names of people, companies and brands unchanged.',
+        // Dopo un rifiuto del contratto del body: la stessa traduzione, con il
+        // difetto misurato in chiaro. Niente correzione, niente riga.
+        ...(correction
+          ? [`- A previous translation of this text was rejected by an automatic check. Fix exactly this (instruction in Italian):\n${correction}`]
+          : []),
         `- Reply with the translated text only: no quotes, labels, notes, code fences or ${open}/${close} markers.`,
       ].join('\n'),
     },
@@ -3121,9 +3126,9 @@ async function _translateGroupWithCodex(group) {
   return results;
 }
 
-async function _codexTranslateOne(call, opts, clean, sourceLang, targetLang) {
+async function _codexTranslateOne(call, opts, clean, sourceLang, targetLang, correction = '') {
   const marker = _codexMarker(clean);
-  const raw = await call(_codexTranslateMessages(clean, sourceLang, targetLang, marker), opts);
+  const raw = await call(_codexTranslateMessages(clean, sourceLang, targetLang, marker, correction), opts);
   return _cleanCodexTranslation(raw, clean, marker);
 }
 
@@ -4235,7 +4240,10 @@ export async function freeTranslateWithRetry({ text, sourceLang, targetLang, fie
  * `codex`) e stessa uscita unica (`_finalizeEngineOutput`: marker Markdown,
  * token protetti, glossario). Cambia solo chi esegue Codex: `call` ha la firma
  * di `callLLM(messages, opts)`; in CI e' la lane del broker, in locale e'
- * `codex exec` (`lib/codex-exec-call.mjs`).
+ * `codex exec` (`lib/codex-exec-call.mjs`). `correction` (opzionale) aggiunge
+ * al prompt il difetto che il contratto del body ha misurato nel tentativo
+ * precedente (seconda corsia dei body in attesa); senza, il prompt e' quello
+ * di sempre e nessun altro chiamante cambia.
  *
  * Nessun budget di chiamate o di tempo, nessuna condizione «DeepL e Azure fuori
  * gioco»: quelle regole proteggono un processo di CI con un tetto di durata e
@@ -4371,12 +4379,12 @@ function codexJsonStructureText(value, jsonKind) {
   return `__codex_json_${jsonKind}__`;
 }
 
-export async function translateWithCodexEngine({ text, sourceLang, targetLang, fieldType = 'description', call, _outcome = null }) {
+export async function translateWithCodexEngine({ text, sourceLang, targetLang, fieldType = 'description', call, correction = '', _outcome = null }) {
   if (typeof call !== 'function') throw new TypeError('translateWithCodexEngine: `call` è richiesto');
   const prepared = _prepareEngineSource(text, sourceLang, fieldType);
   if (!prepared) return '';
   if (sourceLang === targetLang) return prepared.sourceClean;
-  const out = await _codexTranslateOne(call, {}, prepared.clean, sourceLang, targetLang);
+  const out = await _codexTranslateOne(call, {}, prepared.clean, sourceLang, targetLang, correction);
   if (!out) {
     noteTranslationProviderReason(_outcome, 'codex', 'empty-output');
     noteTranslationOutcome(_outcome, 'incomplete');

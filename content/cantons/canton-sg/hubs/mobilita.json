@@ -4,22 +4,22 @@
   "section": "canton-sg",
   "canton": "SG",
   "topic": "mobilita",
-  "updatedAt": "2026-11-16T18:42:30.844Z",
-  "contentHash": "906931b9f19704305c64fa16972fa883eca2c96f9515b465929acfc14b9b276e",
+  "updatedAt": "2026-11-27T14:54:45.873Z",
+  "contentHash": "f5b1524b685bd8873fb442e91d3063da177f8246dd5ee84ac4ef714c31e5d03f",
   "blocks": [
     {
       "id": "attese-valichi",
-      "updatedAt": "2026-11-15T23:59:59.000Z",
+      "updatedAt": "2026-11-26T23:59:59.000Z",
       "keyFacts": 1
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-16T07:21:34.368Z",
+      "updatedAt": "2026-11-27T00:05:50.684Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-15T22:07:40.362Z",
+      "updatedAt": "2026-11-27T01:13:06.824Z",
       "keyFacts": 0
     }
   ],
@@ -33,77 +33,77 @@
         {
           "label": "Valico più scorrevole della settimana",
           "value": "0 min",
-          "note": "Kriessern-Mäder, settimana conclusa: 15 novembre 2026"
+          "note": "Au-Lustenau, settimana conclusa: 26 novembre 2026"
         },
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "5",
-          "note": "segnalazioni aggiornate: 16 novembre 2026"
+          "value": "3",
+          "note": "segnalazioni aggiornate: 27 novembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "14",
-          "note": "segnalazioni aggiornate: 16 novembre 2026"
+          "value": "8",
+          "note": "segnalazioni aggiornate: 27 novembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attese ai valichi",
-          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 9 novembre 2026 – 15 novembre 2026, dal più scorrevole al più lento.",
+          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 20 novembre 2026 – 26 novembre 2026, dal più scorrevole al più lento.",
           "items": [
+            {
+              "label": "Au-Lustenau",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/au-lustenau/oggi/"
+            },
+            {
+              "label": "Buchs (SG)-Schaan",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/buchs-schaan/oggi/"
+            },
+            {
+              "label": "Diepoldsau-Hohenems",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/diepoldsau-hohenems/oggi/"
+            },
+            {
+              "label": "Haag-Bendern",
+              "value": "0 min",
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/haag-bendern/oggi/"
+            },
             {
               "label": "Kriessern-Mäder",
               "value": "0 min",
-              "detail": "49 rilevazioni",
+              "detail": "47 rilevazioni",
               "url": "/traffico-dogane/kriessern-mader/oggi/"
             },
             {
               "label": "Montlingen-Koblach",
               "value": "0 min",
-              "detail": "49 rilevazioni",
+              "detail": "47 rilevazioni",
               "url": "/traffico-dogane/montlingen-koblach/oggi/"
-            },
-            {
-              "label": "Rüthi-Meiningen",
-              "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/ruthi-meiningen/oggi/"
-            },
-            {
-              "label": "Salez-Ruggell",
-              "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/salez-ruggell/oggi/"
             },
             {
               "label": "Rheineck-Gaißau",
               "value": "0 min",
-              "detail": "49 rilevazioni",
+              "detail": "47 rilevazioni",
               "url": "/traffico-dogane/rheineck-gai-au/oggi/"
             },
             {
-              "label": "Sevelen-Vaduz",
+              "label": "Rüthi-Meiningen",
               "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/sevelen-vaduz/oggi/"
-            },
-            {
-              "label": "Trübbach-Balzers",
-              "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/trubbach-balzers/oggi/"
-            },
-            {
-              "label": "Widnau-Lustenau (Wiesenrain)",
-              "value": "0 min",
-              "detail": "49 rilevazioni",
-              "url": "/traffico-dogane/widnau-lustenau/oggi/"
+              "detail": "47 rilevazioni",
+              "url": "/traffico-dogane/ruthi-meiningen/oggi/"
             }
           ],
           "sourceName": "Monitoraggio dei valichi di Frontaliere Ticino",
           "sourceUrl": "/traffico-dogane/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -123,22 +123,10 @@
               "date": "2026-01-15T14:55:00.000Z"
             },
             {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche <-> Rosenbergstrasse Svincolo autostradale St. Gallen-Kreuzbleiche Situazione: raccordo autostradale chiuso in entrata cantiere",
+              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche <-> Rosenbergstrasse Svincolo autostradale St. Gallen-Kreuzbleiche Situazione: entrato-uscito chiusa cantiere, lunghezza [km] 1.0",
               "value": "Chiusura",
-              "detail": "fine prevista: 20 novembre 2026",
-              "date": "2026-07-01T18:00:00.000Z"
-            },
-            {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche -> Rosenbergstrasse tra Svincolo autostradale St. Gallen-Kreuzbleiche E Svincolo autostradale Rosenbergstrasse Situazione: uscita…",
-              "value": "Chiusura",
-              "detail": "fine prevista: 20 novembre 2026",
-              "date": "2026-07-08T11:32:00.000Z"
-            },
-            {
-              "label": "A3 Zürich -> Chur Svincolo autostradale Murg Situazione: raccordo autostradale chiuso in entrata cantiere, lunghezza [km] 1.3 Aggiunta 1: limite temporaneo larghezza Larghezza carreggiata [m] 3.0",
-              "value": "Chiusura",
-              "detail": "fine prevista: 20 novembre 2026",
-              "date": "2026-11-06T14:29:00.000Z"
+              "detail": "fine prevista: 11 dicembre 2026",
+              "date": "2026-11-22T19:00:00.000Z"
             },
             {
               "label": "A13 Sargans <-> St. Margrethen tra Svincolo autostradale Oberriet E Svincolo autostradale Haag Situazione: problemi di traffico cantiere, lunghezza [km] 2.0 Causa: veicoli di manutenzione lenti…",
@@ -157,10 +145,22 @@
               "value": "Cantiere",
               "detail": "fine prevista: 18 dicembre 2026",
               "date": "2026-06-29T18:00:00.000Z"
+            },
+            {
+              "label": "A13 Sargans <-> St. Margrethen Svincolo autostradale Buchs Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico: nuova viabilità Aggiunta 1: limite temporaneo peso…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 29 novembre 2026",
+              "date": "2026-10-01T22:00:00.000Z"
+            },
+            {
+              "label": "A3 Zürich <-> Chur tra Svincolo autostradale Sargans E Svincolo autostradale Flums Situazione: problemi di traffico cantiere Aggiunta 1: limite temporaneo altezza Altezza veicolo [m] 4.5",
+              "value": "Cantiere",
+              "detail": "fine prevista: 30 dicembre 2027",
+              "date": "2026-11-02T11:41:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T00:05:50.684Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -168,40 +168,46 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
-              "label": "Strassengesetz: Kommission beantragt Änderungen",
-              "date": "2026-11-13",
-              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/strassengesetz--kommission-beantragt-aenderungen-.html"
+              "label": "Beginn der Wintersaison im Strassenverkehr",
+              "date": "2026-11-25",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/beginn-der-wintersaison-im-strassenverkehr.html"
             },
             {
-              "label": "Goldach / St.Gallen: Zwei Unfälle sorgen für Rückstau auf A1",
-              "date": "2026-11-12",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/goldach---st-gallen--zwei-unfaelle-sorgen-fuer-rueckstau-auf-a1.html"
+              "label": "Musikalische Adventsreise in der Bahnhofshalle",
+              "date": "2026-11-23",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/musikalische-adventsreise-in-der-bahnhofshalle.html"
             },
             {
-              "label": "Velovorzugsroute entlang der Bahn – Start zur Mitwirkung",
-              "date": "2026-11-12",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/velovorzugsroute-entlang-der-bahn---start-zur-mitwirkung.html"
+              "label": "Kanton St.Gallen: Drei Unfälle auf der A1 im Morgenverkehr",
+              "date": "2026-11-23",
+              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/kanton-st-gallen--drei-unfaelle-auf-der-a1-im-morgenverkehr.html"
             },
             {
-              "label": "Mittwoch, 11.11.2026 Stadttunnel Feldkirch: Durchschlag geschafft",
-              "date": "2026-11-11",
-              "url": "https://presse.vorarlberg.at/land/public/Stadttunnel-Feldkirch-Durchschlag-geschafft"
+              "label": "Dienstag, 17.11.2026 Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://presse.vorarlberg.at/land/public/Ersatzbau-der-Rheinbruecke-Au-Lustenau-wird-vorbereitet"
             },
             {
-              "label": "Fünf neue Kunstwerke für den Mühleggbahntunnel",
-              "date": "2026-11-09",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/fuenf-neue-kunstwerke-fuer-den-muehleggbahntunnel.html"
+              "label": "Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/ersatzbau-der-rheinbruecke-au-lustenau-wird-vorbereitet.html"
             },
             {
-              "label": "Gossau: Brand in Gastrobetrieb",
-              "date": "2026-11-04",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/gossau--brand-in-gastrobetrieb.html"
+              "label": "Regierung korrigiert die Motorfahrzeugsteuer",
+              "date": "2026-11-16",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/regierung-korrigiert-die-motorfahrzeugsteuer.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T01:13:06.824Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Corsa Frauenfeld-Wil: disagi al traffico il 15 novembre 2026",
+          "url": "/articoli-san-gallo/corsa-frauenfeld-wil-2026/",
+          "excerpt": "La corsa collega Frauenfeld e Wil passando per Matzingen, Wängi, Eschlikon e Sirnach; la polizia chiuderà temporaneamente strade specifiche a Wil.",
+          "date": "2026-11-10T13:27:36.197Z"
+        },
         {
           "title": "Controllo traffico San Gallo: 105 violazioni accertate il 24 ottobre 2026",
           "url": "/articoli-san-gallo/controllo-traffico-san-gallo-ottobre/",
@@ -209,10 +215,10 @@
           "date": "2026-10-27T00:06:31.670Z"
         },
         {
-          "title": "Corsa Frauenfeld-Wil: disagi al traffico il 15 novembre 2026",
-          "url": "/articoli-san-gallo/corsa-frauenfeld-wil-2026/",
-          "excerpt": "La corsa collega Frauenfeld e Wil passando per Matzingen, Wängi, Eschlikon e Sirnach; la polizia chiuderà temporaneamente strade specifiche a Wil.",
-          "date": "2026-11-10T13:27:36.197Z"
+          "title": "Inverno a St.Gallen: controlli stradali tra fine ottobre e metà aprile",
+          "url": "/articoli-san-gallo/inverno-sgallen-controlli-strade/",
+          "excerpt": "Neve e temperature sotto zero previste; lo sgombero segue priorità definite, con personale fino a 200 persone.",
+          "date": "2026-11-26T22:22:32.477Z"
         },
         {
           "title": "SBB chiudono gli sportelli a St.Margrethen e Uznach",
@@ -243,12 +249,6 @@
           "url": "/articoli-san-gallo/incidente-a13-widnau-2026/",
           "excerpt": "Incidente sulla A13 a Widnau il 5 ottobre 2026.",
           "date": "2026-10-07T10:36:03.789Z"
-        },
-        {
-          "title": "Due incidenti sulla A1: code a Goldach e St.Gallen",
-          "url": "/articoli-san-gallo/incidenti-a1-goldach-san-gallo/",
-          "excerpt": "L'11 novembre 2026 due incidenti sulla A1, a Goldach e St.Gallen, hanno causato forti rallentamenti e code nel traffico serale.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "latestCantonArticles": [],
@@ -286,7 +286,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-27T14:54:45.873Z"
     },
     "en": {
       "canton": "SG",
@@ -297,77 +297,77 @@
         {
           "label": "Fastest crossing of the week",
           "value": "0 min",
-          "note": "Kriessern-Mäder, week ending 15 November 2026"
+          "note": "Au-Lustenau, week ending 26 November 2026"
         },
         {
           "label": "Road closures in force or imminent",
-          "value": "5",
-          "note": "reports as of 16 November 2026"
+          "value": "3",
+          "note": "reports as of 27 November 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "14",
-          "note": "reports as of 16 November 2026"
+          "value": "8",
+          "note": "reports as of 27 November 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Border crossing waits",
-          "description": "Average waiting time at the canton’s border crossings in the week from 9 November 2026 to 15 November 2026, fastest first.",
+          "description": "Average waiting time at the canton’s border crossings in the week from 20 November 2026 to 26 November 2026, fastest first.",
           "items": [
+            {
+              "label": "Au-Lustenau",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/au-lustenau/today/"
+            },
+            {
+              "label": "Buchs (SG)-Schaan",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/buchs-schaan/today/"
+            },
+            {
+              "label": "Diepoldsau-Hohenems",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/diepoldsau-hohenems/today/"
+            },
+            {
+              "label": "Haag-Bendern",
+              "value": "0 min",
+              "detail": "47 readings",
+              "url": "/en/border-wait/haag-bendern/today/"
+            },
             {
               "label": "Kriessern-Mäder",
               "value": "0 min",
-              "detail": "49 readings",
+              "detail": "47 readings",
               "url": "/en/border-wait/kriessern-mader/today/"
             },
             {
               "label": "Montlingen-Koblach",
               "value": "0 min",
-              "detail": "49 readings",
+              "detail": "47 readings",
               "url": "/en/border-wait/montlingen-koblach/today/"
-            },
-            {
-              "label": "Rüthi-Meiningen",
-              "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/ruthi-meiningen/today/"
-            },
-            {
-              "label": "Salez-Ruggell",
-              "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/salez-ruggell/today/"
             },
             {
               "label": "Rheineck-Gaißau",
               "value": "0 min",
-              "detail": "49 readings",
+              "detail": "47 readings",
               "url": "/en/border-wait/rheineck-gai-au/today/"
             },
             {
-              "label": "Sevelen-Vaduz",
+              "label": "Rüthi-Meiningen",
               "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/sevelen-vaduz/today/"
-            },
-            {
-              "label": "Trübbach-Balzers",
-              "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/trubbach-balzers/today/"
-            },
-            {
-              "label": "Widnau-Lustenau (Wiesenrain)",
-              "value": "0 min",
-              "detail": "49 readings",
-              "url": "/en/border-wait/widnau-lustenau/today/"
+              "detail": "47 readings",
+              "url": "/en/border-wait/ruthi-meiningen/today/"
             }
           ],
           "sourceName": "Frontaliere Ticino border-crossing monitoring",
           "sourceUrl": "/en/border-wait/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -387,22 +387,10 @@
               "date": "2026-01-15T14:55:00.000Z"
             },
             {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche <-> Rosenbergstrasse Svincolo autostradale St. Gallen-Kreuzbleiche Situazione: raccordo autostradale chiuso in entrata cantiere",
+              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche <-> Rosenbergstrasse Svincolo autostradale St. Gallen-Kreuzbleiche Situazione: entrato-uscito chiusa cantiere, lunghezza [km] 1.0",
               "value": "Closure",
-              "detail": "until 20 November 2026",
-              "date": "2026-07-01T18:00:00.000Z"
-            },
-            {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche -> Rosenbergstrasse tra Svincolo autostradale St. Gallen-Kreuzbleiche E Svincolo autostradale Rosenbergstrasse Situazione: uscita…",
-              "value": "Closure",
-              "detail": "until 20 November 2026",
-              "date": "2026-07-08T11:32:00.000Z"
-            },
-            {
-              "label": "A3 Zürich -> Chur Svincolo autostradale Murg Situazione: raccordo autostradale chiuso in entrata cantiere, lunghezza [km] 1.3 Aggiunta 1: limite temporaneo larghezza Larghezza carreggiata [m] 3.0",
-              "value": "Closure",
-              "detail": "until 20 November 2026",
-              "date": "2026-11-06T14:29:00.000Z"
+              "detail": "until 11 December 2026",
+              "date": "2026-11-22T19:00:00.000Z"
             },
             {
               "label": "A13 Sargans <-> St. Margrethen tra Svincolo autostradale Oberriet E Svincolo autostradale Haag Situazione: problemi di traffico cantiere, lunghezza [km] 2.0 Causa: veicoli di manutenzione lenti…",
@@ -421,10 +409,22 @@
               "value": "Roadworks",
               "detail": "until 18 December 2026",
               "date": "2026-06-29T18:00:00.000Z"
+            },
+            {
+              "label": "A13 Sargans <-> St. Margrethen Svincolo autostradale Buchs Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico: nuova viabilità Aggiunta 1: limite temporaneo peso…",
+              "value": "Roadworks",
+              "detail": "until 29 November 2026",
+              "date": "2026-10-01T22:00:00.000Z"
+            },
+            {
+              "label": "A3 Zürich <-> Chur tra Svincolo autostradale Sargans E Svincolo autostradale Flums Situazione: problemi di traffico cantiere Aggiunta 1: limite temporaneo altezza Altezza veicolo [m] 4.5",
+              "value": "Roadworks",
+              "detail": "until 30 December 2027",
+              "date": "2026-11-02T11:41:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T00:05:50.684Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -432,40 +432,46 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
-              "label": "Strassengesetz: Kommission beantragt Änderungen",
-              "date": "2026-11-13",
-              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/strassengesetz--kommission-beantragt-aenderungen-.html"
+              "label": "Beginn der Wintersaison im Strassenverkehr",
+              "date": "2026-11-25",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/beginn-der-wintersaison-im-strassenverkehr.html"
             },
             {
-              "label": "Goldach / St.Gallen: Zwei Unfälle sorgen für Rückstau auf A1",
-              "date": "2026-11-12",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/goldach---st-gallen--zwei-unfaelle-sorgen-fuer-rueckstau-auf-a1.html"
+              "label": "Musikalische Adventsreise in der Bahnhofshalle",
+              "date": "2026-11-23",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/musikalische-adventsreise-in-der-bahnhofshalle.html"
             },
             {
-              "label": "Velovorzugsroute entlang der Bahn – Start zur Mitwirkung",
-              "date": "2026-11-12",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/velovorzugsroute-entlang-der-bahn---start-zur-mitwirkung.html"
+              "label": "Kanton St.Gallen: Drei Unfälle auf der A1 im Morgenverkehr",
+              "date": "2026-11-23",
+              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/kanton-st-gallen--drei-unfaelle-auf-der-a1-im-morgenverkehr.html"
             },
             {
-              "label": "Mittwoch, 11.11.2026 Stadttunnel Feldkirch: Durchschlag geschafft",
-              "date": "2026-11-11",
-              "url": "https://presse.vorarlberg.at/land/public/Stadttunnel-Feldkirch-Durchschlag-geschafft"
+              "label": "Dienstag, 17.11.2026 Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://presse.vorarlberg.at/land/public/Ersatzbau-der-Rheinbruecke-Au-Lustenau-wird-vorbereitet"
             },
             {
-              "label": "Fünf neue Kunstwerke für den Mühleggbahntunnel",
-              "date": "2026-11-09",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/fuenf-neue-kunstwerke-fuer-den-muehleggbahntunnel.html"
+              "label": "Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/ersatzbau-der-rheinbruecke-au-lustenau-wird-vorbereitet.html"
             },
             {
-              "label": "Gossau: Brand in Gastrobetrieb",
-              "date": "2026-11-04",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/gossau--brand-in-gastrobetrieb.html"
+              "label": "Regierung korrigiert die Motorfahrzeugsteuer",
+              "date": "2026-11-16",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/regierung-korrigiert-die-motorfahrzeugsteuer.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T01:13:06.824Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Frauenfeld-Wil race: traffic disruptions on November 15, 2026",
+          "url": "/en/st-gallen-articles/frauenfeld-wil-race-2026/",
+          "excerpt": "The race connects Frauenfeld and Wil via Matzingen, Wängi, Eschlikon and Sirnach; the police will temporarily close specific roads in Wil.",
+          "date": "2026-11-10T13:27:36.197Z"
+        },
         {
           "title": "St. Gallen traffic check: 105 violations confirmed on October 24, 2026",
           "url": "/en/st-gallen-articles/st-gallen-traffic-control-october/",
@@ -473,10 +479,10 @@
           "date": "2026-10-27T00:06:31.670Z"
         },
         {
-          "title": "Frauenfeld-Wil race: traffic disruptions on November 15, 2026",
-          "url": "/en/st-gallen-articles/frauenfeld-wil-race-2026/",
-          "excerpt": "The race connects Frauenfeld and Wil via Matzingen, Wängi, Eschlikon and Sirnach; the police will temporarily close specific roads in Wil.",
-          "date": "2026-11-10T13:27:36.197Z"
+          "title": "Winter in St.Gallen: road checks between late October and mid-April",
+          "url": "/en/st-gallen-articles/sgallen-winter-road-controls/",
+          "excerpt": "Snow and below-zero temperatures are expected; snow clearance follows defined priorities, with staff of up to 200 people.",
+          "date": "2026-11-26T22:22:32.477Z"
         },
         {
           "title": "SBB close the ticket offices in St.Margrethen and Uznach",
@@ -506,12 +512,6 @@
           "title": "A13 Widnau accident 2026: damage and impact on traffic",
           "url": "/en/st-gallen-articles/a13-widnau-accident-2026/",
           "date": "2026-10-07T10:36:03.789Z"
-        },
-        {
-          "title": "Two accidents on the A1: traffic jams in Goldach and St.Gallen",
-          "url": "/en/st-gallen-articles/a1-crashes-goldach-st-gallen/",
-          "excerpt": "On November 11, 2026, two accidents on the A1, in Goldach and St.Gallen, caused heavy delays and traffic queues during the evening commute.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "latestCantonArticles": [],
@@ -549,7 +549,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-27T14:54:45.873Z"
     },
     "de": {
       "canton": "SG",
@@ -560,77 +560,77 @@
         {
           "label": "Schnellster Grenzübergang der Woche",
           "value": "0 Min.",
-          "note": "Kriessern-Mäder, Woche bis 15. November 2026"
+          "note": "Au-Lustenau, Woche bis 26. November 2026"
         },
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "5",
-          "note": "Meldungen vom 16. November 2026"
+          "value": "3",
+          "note": "Meldungen vom 27. November 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "14",
-          "note": "Meldungen vom 16. November 2026"
+          "value": "8",
+          "note": "Meldungen vom 27. November 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Wartezeiten an den Grenzübergängen",
-          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 9. November 2026 bis 15. November 2026, vom schnellsten zum langsamsten.",
+          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 20. November 2026 bis 26. November 2026, vom schnellsten zum langsamsten.",
           "items": [
+            {
+              "label": "Au-Lustenau",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/au-lustenau/heute/"
+            },
+            {
+              "label": "Buchs (SG)-Schaan",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/buchs-schaan/heute/"
+            },
+            {
+              "label": "Diepoldsau-Hohenems",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/diepoldsau-hohenems/heute/"
+            },
+            {
+              "label": "Haag-Bendern",
+              "value": "0 Min.",
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/haag-bendern/heute/"
+            },
             {
               "label": "Kriessern-Mäder",
               "value": "0 Min.",
-              "detail": "49 Messungen",
+              "detail": "47 Messungen",
               "url": "/de/wartezeit-grenze/kriessern-mader/heute/"
             },
             {
               "label": "Montlingen-Koblach",
               "value": "0 Min.",
-              "detail": "49 Messungen",
+              "detail": "47 Messungen",
               "url": "/de/wartezeit-grenze/montlingen-koblach/heute/"
-            },
-            {
-              "label": "Rüthi-Meiningen",
-              "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/ruthi-meiningen/heute/"
-            },
-            {
-              "label": "Salez-Ruggell",
-              "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/salez-ruggell/heute/"
             },
             {
               "label": "Rheineck-Gaißau",
               "value": "0 Min.",
-              "detail": "49 Messungen",
+              "detail": "47 Messungen",
               "url": "/de/wartezeit-grenze/rheineck-gai-au/heute/"
             },
             {
-              "label": "Sevelen-Vaduz",
+              "label": "Rüthi-Meiningen",
               "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/sevelen-vaduz/heute/"
-            },
-            {
-              "label": "Trübbach-Balzers",
-              "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/trubbach-balzers/heute/"
-            },
-            {
-              "label": "Widnau-Lustenau (Wiesenrain)",
-              "value": "0 Min.",
-              "detail": "49 Messungen",
-              "url": "/de/wartezeit-grenze/widnau-lustenau/heute/"
+              "detail": "47 Messungen",
+              "url": "/de/wartezeit-grenze/ruthi-meiningen/heute/"
             }
           ],
           "sourceName": "Grenzübergangs-Monitoring von Frontaliere Ticino",
           "sourceUrl": "/de/wartezeit-grenze/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -650,22 +650,10 @@
               "date": "2026-01-15T14:55:00.000Z"
             },
             {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche <-> Rosenbergstrasse Anschluss St. Gallen-Kreuzbleiche Sachlage: Einfahrt gesperrt Baustelle",
+              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche <-> Rosenbergstrasse Anschluss St. Gallen-Kreuzbleiche Sachlage: Ein- und Ausfahrt gesperrt Baustelle, Länge [km] 1.0",
               "value": "Sperrung",
-              "detail": "bis 20. November 2026",
-              "date": "2026-07-01T18:00:00.000Z"
-            },
-            {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gallen-Kreuzbleiche -> Rosenbergstrasse zwischen Anschluss St. Gallen-Kreuzbleiche und Anschluss Rosenbergstrasse Sachlage: Ausfahrt gesperrt Baustelle…",
-              "value": "Sperrung",
-              "detail": "bis 20. November 2026",
-              "date": "2026-07-08T11:32:00.000Z"
-            },
-            {
-              "label": "A3 Zürich -> Chur Anschluss Murg Sachlage: Einfahrt gesperrt Baustelle, Länge [km] 1.3 Zusatz 1: vorübergehende Begrenzung der Breite Fahrbahnbreite [m] 3.0",
-              "value": "Sperrung",
-              "detail": "bis 20. November 2026",
-              "date": "2026-11-06T14:29:00.000Z"
+              "detail": "bis 11. Dezember 2026",
+              "date": "2026-11-22T19:00:00.000Z"
             },
             {
               "label": "A13 Sargans <-> St. Margrethen zwischen Anschluss Oberriet und Anschluss Haag Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 2.0 Ursache: Wanderbaustelle Verkehrsführung: Fahrbahnverengung auf…",
@@ -684,10 +672,22 @@
               "value": "Baustelle",
               "detail": "bis 18. Dezember 2026",
               "date": "2026-06-29T18:00:00.000Z"
+            },
+            {
+              "label": "A13 Sargans <-> St. Margrethen Anschluss Buchs Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.1 Verkehrsführung: veränderte Verkehrsführung Zusatz 1: vorübergehende Beschränkung des…",
+              "value": "Baustelle",
+              "detail": "bis 29. November 2026",
+              "date": "2026-10-01T22:00:00.000Z"
+            },
+            {
+              "label": "A3 Zürich <-> Chur zwischen Anschluss Sargans und Anschluss Flums Sachlage: Verkehrsbehinderung Baustelle Zusatz 1: vorübergehende Beschränkung der Höhe Fahrzeughöhe [m] 4.5",
+              "value": "Baustelle",
+              "detail": "bis 30. Dezember 2027",
+              "date": "2026-11-02T11:41:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T00:05:50.684Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -695,40 +695,46 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
-              "label": "Strassengesetz: Kommission beantragt Änderungen",
-              "date": "2026-11-13",
-              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/strassengesetz--kommission-beantragt-aenderungen-.html"
+              "label": "Beginn der Wintersaison im Strassenverkehr",
+              "date": "2026-11-25",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/beginn-der-wintersaison-im-strassenverkehr.html"
             },
             {
-              "label": "Goldach / St.Gallen: Zwei Unfälle sorgen für Rückstau auf A1",
-              "date": "2026-11-12",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/goldach---st-gallen--zwei-unfaelle-sorgen-fuer-rueckstau-auf-a1.html"
+              "label": "Musikalische Adventsreise in der Bahnhofshalle",
+              "date": "2026-11-23",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/musikalische-adventsreise-in-der-bahnhofshalle.html"
             },
             {
-              "label": "Velovorzugsroute entlang der Bahn – Start zur Mitwirkung",
-              "date": "2026-11-12",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/velovorzugsroute-entlang-der-bahn---start-zur-mitwirkung.html"
+              "label": "Kanton St.Gallen: Drei Unfälle auf der A1 im Morgenverkehr",
+              "date": "2026-11-23",
+              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/kanton-st-gallen--drei-unfaelle-auf-der-a1-im-morgenverkehr.html"
             },
             {
-              "label": "Mittwoch, 11.11.2026 Stadttunnel Feldkirch: Durchschlag geschafft",
-              "date": "2026-11-11",
-              "url": "https://presse.vorarlberg.at/land/public/Stadttunnel-Feldkirch-Durchschlag-geschafft"
+              "label": "Dienstag, 17.11.2026 Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://presse.vorarlberg.at/land/public/Ersatzbau-der-Rheinbruecke-Au-Lustenau-wird-vorbereitet"
             },
             {
-              "label": "Fünf neue Kunstwerke für den Mühleggbahntunnel",
-              "date": "2026-11-09",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/fuenf-neue-kunstwerke-fuer-den-muehleggbahntunnel.html"
+              "label": "Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/ersatzbau-der-rheinbruecke-au-lustenau-wird-vorbereitet.html"
             },
             {
-              "label": "Gossau: Brand in Gastrobetrieb",
-              "date": "2026-11-04",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/gossau--brand-in-gastrobetrieb.html"
+              "label": "Regierung korrigiert die Motorfahrzeugsteuer",
+              "date": "2026-11-16",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/regierung-korrigiert-die-motorfahrzeugsteuer.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T01:13:06.824Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Lauf Frauenfeld-Wil: Verkehrsbehinderungen am 15. November 2026",
+          "url": "/de/st-gallen-artikel/lauf-frauenfeld-wil-2026/",
+          "excerpt": "Der Lauf verbindet Frauenfeld und Wil und führt über Matzingen, Wängi, Eschlikon und Sirnach; die Polizei wird in Wil bestimmte Strassen vorübergehend sperren.",
+          "date": "2026-11-10T13:27:36.197Z"
+        },
         {
           "title": "Verkehrskontrolle St. Gallen: 105 Verstöße am 24. Oktober 2026 festgestellt",
           "url": "/de/st-gallen-artikel/verkehrskontrolle-st-gallen-oktober/",
@@ -736,10 +742,10 @@
           "date": "2026-10-27T00:06:31.670Z"
         },
         {
-          "title": "Lauf Frauenfeld-Wil: Verkehrsbehinderungen am 15. November 2026",
-          "url": "/de/st-gallen-artikel/lauf-frauenfeld-wil-2026/",
-          "excerpt": "Der Lauf verbindet Frauenfeld und Wil und führt über Matzingen, Wängi, Eschlikon und Sirnach; die Polizei wird in Wil bestimmte Strassen vorübergehend sperren.",
-          "date": "2026-11-10T13:27:36.197Z"
+          "title": "Winter in St.Gallen: Straßenkontrollen zwischen Ende Oktober und Mitte April",
+          "url": "/de/st-gallen-artikel/winter-sgallen-strassenkontrollen/",
+          "excerpt": "Schnee und Temperaturen unter null Grad erwartet; die Räumung folgt festgelegten Prioritäten, mit bis zu 200 Personen.",
+          "date": "2026-11-26T22:22:32.477Z"
         },
         {
           "title": "SBB schließen Schalter in St.Margrethen und Uznach",
@@ -769,12 +775,6 @@
           "title": "Unfall auf der A13 in Widnau 2026: Schäden und Auswirkungen auf den Verkehr",
           "url": "/de/st-gallen-artikel/a13-widnau-unfall-2026/",
           "date": "2026-10-07T10:36:03.789Z"
-        },
-        {
-          "title": "Zwei Unfälle auf der A1: Staus in Goldach und St.Gallen",
-          "url": "/de/st-gallen-artikel/unfaelle-a1-goldach-st-gallen/",
-          "excerpt": "Am 11. November 2026 haben zwei Unfälle auf der A1 in Goldach und St.Gallen im Abendverkehr starke Verkehrsbehinderungen und Staus verursacht.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "latestCantonArticles": [],
@@ -812,7 +812,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-27T14:54:45.873Z"
     },
     "fr": {
       "canton": "SG",
@@ -823,77 +823,77 @@
         {
           "label": "Poste-frontière le plus fluide de la semaine",
           "value": "0 min",
-          "note": "Kriessern-Mäder, semaine jusqu’au 15 novembre 2026"
+          "note": "Au-Lustenau, semaine jusqu’au 26 novembre 2026"
         },
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "5",
-          "note": "signalements au 16 novembre 2026"
+          "value": "3",
+          "note": "signalements au 27 novembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "14",
-          "note": "signalements au 16 novembre 2026"
+          "value": "8",
+          "note": "signalements au 27 novembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attente aux postes-frontières",
-          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 9 novembre 2026 au 15 novembre 2026, du plus fluide au plus lent.",
+          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 20 novembre 2026 au 26 novembre 2026, du plus fluide au plus lent.",
           "items": [
+            {
+              "label": "Au-Lustenau",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/au-lustenau/aujourd-hui/"
+            },
+            {
+              "label": "Buchs (SG)-Schaan",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/buchs-schaan/aujourd-hui/"
+            },
+            {
+              "label": "Diepoldsau-Hohenems",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/diepoldsau-hohenems/aujourd-hui/"
+            },
+            {
+              "label": "Haag-Bendern",
+              "value": "0 min",
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/haag-bendern/aujourd-hui/"
+            },
             {
               "label": "Kriessern-Mäder",
               "value": "0 min",
-              "detail": "49 relevés",
+              "detail": "47 relevés",
               "url": "/fr/temps-attente-douane/kriessern-mader/aujourd-hui/"
             },
             {
               "label": "Montlingen-Koblach",
               "value": "0 min",
-              "detail": "49 relevés",
+              "detail": "47 relevés",
               "url": "/fr/temps-attente-douane/montlingen-koblach/aujourd-hui/"
-            },
-            {
-              "label": "Rüthi-Meiningen",
-              "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/ruthi-meiningen/aujourd-hui/"
-            },
-            {
-              "label": "Salez-Ruggell",
-              "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/salez-ruggell/aujourd-hui/"
             },
             {
               "label": "Rheineck-Gaißau",
               "value": "0 min",
-              "detail": "49 relevés",
+              "detail": "47 relevés",
               "url": "/fr/temps-attente-douane/rheineck-gai-au/aujourd-hui/"
             },
             {
-              "label": "Sevelen-Vaduz",
+              "label": "Rüthi-Meiningen",
               "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/sevelen-vaduz/aujourd-hui/"
-            },
-            {
-              "label": "Trübbach-Balzers",
-              "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/trubbach-balzers/aujourd-hui/"
-            },
-            {
-              "label": "Widnau-Lustenau (Wiesenrain)",
-              "value": "0 min",
-              "detail": "49 relevés",
-              "url": "/fr/temps-attente-douane/widnau-lustenau/aujourd-hui/"
+              "detail": "47 relevés",
+              "url": "/fr/temps-attente-douane/ruthi-meiningen/aujourd-hui/"
             }
           ],
           "sourceName": "Suivi des postes-frontières de Frontaliere Ticino",
           "sourceUrl": "/fr/temps-attente-douane/",
-          "updatedAt": "2026-11-15T23:59:59.000Z"
+          "updatedAt": "2026-11-26T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -913,22 +913,10 @@
               "date": "2026-01-15T14:55:00.000Z"
             },
             {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gall-Kreuzbleiche <-> Rosenbergstrasse Jonction autoroutière St. Gall-Kreuzbleiche Situation: entrée fermée travaux",
+              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gall-Kreuzbleiche <-> Rosenbergstrasse Jonction autoroutière St. Gall-Kreuzbleiche Situation: Entrée et sortie verrouillées travaux, longueur [km] 1.0",
               "value": "Fermeture",
-              "detail": "jusqu’au 20 novembre 2026",
-              "date": "2026-07-01T18:00:00.000Z"
-            },
-            {
-              "label": "Autobahnzubringer St. Gallen-Kreuzbleiche St. Gall-Kreuzbleiche -> Rosenbergstrasse entre Jonction autoroutière St. Gall-Kreuzbleiche et Jonction autoroutière Rosenbergstrasse Situation: sortie…",
-              "value": "Fermeture",
-              "detail": "jusqu’au 20 novembre 2026",
-              "date": "2026-07-08T11:32:00.000Z"
-            },
-            {
-              "label": "A3 Zurich -> Coire Jonction autoroutière Murg Situation: entrée fermée travaux, longueur [km] 1.3 Complément 1: limitation temporaire de largeur largeur de la voie [m] 3.0",
-              "value": "Fermeture",
-              "detail": "jusqu’au 20 novembre 2026",
-              "date": "2026-11-06T14:29:00.000Z"
+              "detail": "jusqu’au 11 décembre 2026",
+              "date": "2026-11-22T19:00:00.000Z"
             },
             {
               "label": "A13 Sargans <-> St. Margrethen entre Jonction autoroutière Oberriet et Jonction autoroutière Haag Situation: trafic perturbé travaux, longueur [km] 2.0 Raison: véhicules de maintenance lents Gestion…",
@@ -947,10 +935,22 @@
               "value": "Chantier",
               "detail": "jusqu’au 18 décembre 2026",
               "date": "2026-06-29T18:00:00.000Z"
+            },
+            {
+              "label": "A13 Sargans <-> St. Margrethen Jonction autoroutière Buchs Situation: trafic perturbé travaux, longueur [km] 0.1 Gestion du trafic: nouveau plan de circulation Complément 1: limite temporaire du…",
+              "value": "Chantier",
+              "detail": "jusqu’au 29 novembre 2026",
+              "date": "2026-10-01T22:00:00.000Z"
+            },
+            {
+              "label": "A3 Zurich <-> Coire entre Jonction autoroutière Sargans et Jonction autoroutière Flums Situation: trafic perturbé travaux Complément 1: limitation temporaire de hauteur hauteur du véhicule [m] 4.5",
+              "value": "Chantier",
+              "detail": "jusqu’au 30 décembre 2027",
+              "date": "2026-11-02T11:41:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-16T07:21:34.368Z"
+          "updatedAt": "2026-11-27T00:05:50.684Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -958,40 +958,46 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
-              "label": "Strassengesetz: Kommission beantragt Änderungen",
-              "date": "2026-11-13",
-              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/strassengesetz--kommission-beantragt-aenderungen-.html"
+              "label": "Beginn der Wintersaison im Strassenverkehr",
+              "date": "2026-11-25",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/beginn-der-wintersaison-im-strassenverkehr.html"
             },
             {
-              "label": "Goldach / St.Gallen: Zwei Unfälle sorgen für Rückstau auf A1",
-              "date": "2026-11-12",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/goldach---st-gallen--zwei-unfaelle-sorgen-fuer-rueckstau-auf-a1.html"
+              "label": "Musikalische Adventsreise in der Bahnhofshalle",
+              "date": "2026-11-23",
+              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/musikalische-adventsreise-in-der-bahnhofshalle.html"
             },
             {
-              "label": "Velovorzugsroute entlang der Bahn – Start zur Mitwirkung",
-              "date": "2026-11-12",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/velovorzugsroute-entlang-der-bahn---start-zur-mitwirkung.html"
+              "label": "Kanton St.Gallen: Drei Unfälle auf der A1 im Morgenverkehr",
+              "date": "2026-11-23",
+              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/kanton-st-gallen--drei-unfaelle-auf-der-a1-im-morgenverkehr.html"
             },
             {
-              "label": "Mittwoch, 11.11.2026 Stadttunnel Feldkirch: Durchschlag geschafft",
-              "date": "2026-11-11",
-              "url": "https://presse.vorarlberg.at/land/public/Stadttunnel-Feldkirch-Durchschlag-geschafft"
+              "label": "Dienstag, 17.11.2026 Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://presse.vorarlberg.at/land/public/Ersatzbau-der-Rheinbruecke-Au-Lustenau-wird-vorbereitet"
             },
             {
-              "label": "Fünf neue Kunstwerke für den Mühleggbahntunnel",
-              "date": "2026-11-09",
-              "url": "https://www.stadt.sg.ch/news/stsg_medienmitteilungen/2026/11/fuenf-neue-kunstwerke-fuer-den-muehleggbahntunnel.html"
+              "label": "Ersatzbau der Rheinbrücke Au–Lustenau wird vorbereitet",
+              "date": "2026-11-17",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/ersatzbau-der-rheinbruecke-au-lustenau-wird-vorbereitet.html"
             },
             {
-              "label": "Gossau: Brand in Gastrobetrieb",
-              "date": "2026-11-04",
-              "url": "https://www.sg.ch/news/sgch_kantonspolizei/2026/11/gossau--brand-in-gastrobetrieb.html"
+              "label": "Regierung korrigiert die Motorfahrzeugsteuer",
+              "date": "2026-11-16",
+              "url": "https://www.sg.ch/news/sgch_allgemein/2026/11/regierung-korrigiert-die-motorfahrzeugsteuer.html"
             }
           ],
-          "updatedAt": "2026-11-15T22:07:40.362Z"
+          "updatedAt": "2026-11-27T01:13:06.824Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Course Frauenfeld-Wil : perturbations du trafic le 15 novembre 2026",
+          "url": "/fr/articles-saint-gall/course-frauenfeld-wil-2026/",
+          "excerpt": "La course relie Frauenfeld et Wil en passant par Matzingen, Wängi, Eschlikon et Sirnach ; la police fermera temporairement certaines routes à Wil.",
+          "date": "2026-11-10T13:27:36.197Z"
+        },
         {
           "title": "Contrôle du trafic à Saint-Gall : 105 infractions constatées le 24 octobre 2026",
           "url": "/fr/articles-saint-gall/controle-trafic-st-galle-octobre/",
@@ -999,10 +1005,10 @@
           "date": "2026-10-27T00:06:31.670Z"
         },
         {
-          "title": "Course Frauenfeld-Wil : perturbations du trafic le 15 novembre 2026",
-          "url": "/fr/articles-saint-gall/course-frauenfeld-wil-2026/",
-          "excerpt": "La course relie Frauenfeld et Wil en passant par Matzingen, Wängi, Eschlikon et Sirnach ; la police fermera temporairement certaines routes à Wil.",
-          "date": "2026-11-10T13:27:36.197Z"
+          "title": "Hiver à St.Gallen : contrôles routiers entre fin octobre et mi-avril",
+          "url": "/fr/articles-saint-gall/hiver-sgallen-controles-routes/",
+          "excerpt": "Neige et températures inférieures à zéro prévues ; le déneigement suit des priorités définies, avec un effectif pouvant atteindre 200 personnes.",
+          "date": "2026-11-26T22:22:32.477Z"
         },
         {
           "title": "Les SBB ferment les guichets à St.Margrethen et Uznach",
@@ -1033,12 +1039,6 @@
           "url": "/fr/articles-saint-gall/accident-a13-widnau-2026/",
           "excerpt": "Accident sur l’A13 à Widnau le 5 octobre 2026.",
           "date": "2026-10-07T10:36:03.789Z"
-        },
-        {
-          "title": "Deux accidents sur l’A1 : des embouteillages à Goldach et St.Gallen",
-          "url": "/fr/articles-saint-gall/accidents-a1-goldach-saint-gall/",
-          "excerpt": "Le 11 novembre 2026, deux accidents sur l’A1, à Goldach et St.Gallen, ont causé d’importants ralentissements et des embouteillages dans la circulation du soir.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "latestCantonArticles": [],
@@ -1076,7 +1076,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-27T14:54:45.873Z"
     }
   }
 }

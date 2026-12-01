@@ -64,6 +64,13 @@ import {
   releaseFetchWithRefTimeout,
   removeAbortListenerSafely,
 } from '../generator/scripts/lib/fetch-with-ref-timeout.mjs';
+import {
+  findHtmlClosingTag,
+  findHtmlRawTextClosingTag,
+  htmlAttributes,
+  isHtmlRawTextTag,
+  nextHtmlTagStatus,
+} from '../generator/scripts/lib/html-tag-scanner.mjs';
 
 import { IMAGE_FETCH_TIMEOUT_MS, MAX_DECLARED_IMAGE_BYTES } from './lib/declared-image-fetch.mjs';
 import { ARTICLE_SECTION_CORE_ALL } from '../engine/shared/articleSectionCore.mjs';
@@ -91,7 +98,11 @@ import {
 } from './lib/section-page-manifest.mjs';
 import {
   IMAGE_LEASE_CONTEXT_ENV,
+  acquireImageNamespaceLeases,
   imageNamespaceForKey,
+  releaseImageNamespaceLeasesWithDeadline,
+  serializeImageLeaseContext,
+  verifyImageNamespaceLease,
 } from './lib/r2-image-namespace-lock.mjs';
 import { purgeChunks } from './lib/cf-purge-variants.mjs';
 import {
@@ -162,7 +173,7 @@ function publishedMainHead() {
   return current;
 }
 
-async function assertExpectedMainHead(expected, readMainHead = publishedMainHead) {
+async function assertExpectedMainHead(expected, section, readMainHead = publishedMainHead) {
   if (!FULL_GIT_SHA_RE.test(String(expected ?? ''))) {
     throw new Error('EXPECTED_MAIN_HEAD non contiene una SHA completa');
   }
@@ -174,7 +185,9 @@ async function assertExpectedMainHead(expected, readMainHead = publishedMainHead
     // Compare exact revisions. A checkout without a provable fast-forward
     // or with changes outside the operational allowlist still stops.
     if (readMainHead === publishedMainHead) {
-      const equivalence = spawnSync('bash', [path.join(ROOT_DIR, 'scripts/ci/section-source-unaffected.sh'), expected, current], {
+      const helper = process.env.SECTION_SOURCE_UNAFFECTED_HELPER || 'scripts/ci/section-source-unaffected.sh';
+      const scope = section.startsWith('canton-') ? ['--section', section] : [];
+      const equivalence = spawnSync('bash', [path.resolve(ROOT_DIR, helper), ...scope, expected, current], {
         cwd: ROOT_DIR,
         stdio: 'ignore',
       });
@@ -437,6 +450,23 @@ function escapeHtmlAttribute(value) {
 }
 
 /** Aggiunge link autodiscovery e un link visibile alla landing; l'operazione è idempotente. */
+function isCantonRssTag(tag, name) {
+  return tag.name === name && Object.hasOwn(tag.attrs, 'data-canton-rss-feed');
+}
+
+function htmlElementRange(source, tag) {
+  if (tag.name === 'link') return { start: tag.start, end: tag.end };
+  const close = findHtmlClosingTag(source, tag.end, tag.name);
+  return close ? { start: tag.start, end: close.end } : null;
+}
+
+function insertBeforeActiveClosingTag(source, name, replacement, label) {
+  const opening = realHtmlTags(source).find((tag) => tag.name === name);
+  const close = opening && findHtmlClosingTag(source, opening.end, name);
+  if (!close) throw new Error('landing senza chiusura ' + label + ' per il link RSS');
+  return source.slice(0, close.start) + replacement + '\n' + source.slice(close.start);
+}
+
 export function addCantonRssFeedLink(html, feedUrl) {
   if (typeof html !== 'string' || !html) throw new Error('landing RSS senza HTML');
   const url = new URL(feedUrl);
@@ -444,27 +474,43 @@ export function addCantonRssFeedLink(html, feedUrl) {
     throw new Error(`URL RSS cantonale fuori dalla superficie edge: ${feedUrl}`);
   }
   const href = escapeHtmlAttribute(url.href);
-  const headLink = `<link data-canton-rss-feed rel="alternate" type="application/rss+xml" title="RSS" href="${href}">`;
-  const bodyLink = `<a data-canton-rss-feed rel="alternate" type="application/rss+xml" href="${href}">RSS</a>`;
+  const headLink = '<link data-canton-rss-feed rel="alternate" type="application/rss+xml" title="RSS" href="' + href + '">';
+  const bodyLink = '<a data-canton-rss-feed rel="alternate" type="application/rss+xml" href="' + href + '">RSS</a>';
   let output = html;
-  const replaceOrInsert = (source, marker, replacement, closingTag, label) => {
-    const existing = [...source.matchAll(marker)];
-    if (existing.length > 1) throw new Error(`landing con link RSS ${label} duplicato`);
-    if (existing.length === 1) return source.replace(existing[0][0], replacement);
-    if (!closingTag.test(source)) throw new Error(`landing senza chiusura ${label} per il link RSS`);
-    return source.replace(closingTag, `${replacement}\n$&`);
+  const replaceOrInsert = (source, name, replacement, closingName, label) => {
+    const existing = realHtmlTags(source)
+      .filter((tag) => isCantonRssTag(tag, name))
+      .map((tag) => htmlElementRange(source, tag))
+      .filter(Boolean);
+    if (existing.length > 1) throw new Error('landing con link RSS ' + label + ' duplicato');
+    if (existing.length === 1) {
+      const range = existing[0];
+      return source.slice(0, range.start) + replacement + source.slice(range.end);
+    }
+    return insertBeforeActiveClosingTag(source, closingName, replacement, label);
   };
-  output = replaceOrInsert(output, /<link\b[^>]*data-canton-rss-feed[^>]*>/giu, headLink, /<\/head\s*>/iu, '</head>');
-  output = replaceOrInsert(output, /<a\b[^>]*data-canton-rss-feed[^>]*>[\s\S]*?<\/a\s*>/giu, bodyLink, /<\/body\s*>/iu, '</body>');
+  output = replaceOrInsert(output, 'link', headLink, 'head', '</head>');
+  output = replaceOrInsert(output, 'a', bodyLink, 'body', '</body>');
   return output;
 }
 
 /** Rimuove entrambi i link RSS quando la release API non emette alcun feed. */
 export function removeCantonRssFeedLinks(html) {
   if (typeof html !== 'string') throw new Error('landing RSS senza HTML');
-  return html
-    .replace(/\s*<link\b[^>]*data-canton-rss-feed[^>]*>\s*/giu, '')
-    .replace(/\s*<a\b[^>]*data-canton-rss-feed[^>]*>[\s\S]*?<\/a\s*>\s*/giu, '');
+  const ranges = realHtmlTags(html)
+    .filter((tag) => isCantonRssTag(tag, 'link') || isCantonRssTag(tag, 'a'))
+    .map((tag) => htmlElementRange(html, tag))
+    .filter(Boolean)
+    .sort((a, b) => b.start - a.start);
+  let output = html;
+  for (const range of ranges) {
+    let start = range.start;
+    let end = range.end;
+    while (start > 0 && /\s/u.test(output[start - 1])) start--;
+    while (end < output.length && /\s/u.test(output[end])) end++;
+    output = output.slice(0, start) + output.slice(end);
+  }
+  return output;
 }
 
 /** Trasforma le righe del manifest in page entry verificati dalla stessa allowlist del publisher. */
@@ -779,11 +825,68 @@ function previousArchiveReleasePages(rootDir, section, requestedRevision) {
  * Cio' che una pagina cantonale deve avere per essere pubblicata; ritorna la
  * lista dei difetti (vuota = ok).
  */
+function realHtmlTags(html) {
+  const result = scanRealHtmlTags(html);
+  if (result.malformed) throw new Error('HTML malformato o troncato');
+  return result.tags;
+}
+
+function scanRealHtmlTags(html) {
+  const source = String(html ?? '');
+  const tags = [];
+  let cursor = 0;
+  while (true) {
+    const result = nextHtmlTagStatus(source, cursor);
+    if (result.status === 'eof') return { tags, malformed: false };
+    if (result.status === 'malformed') return { tags, malformed: true };
+    const { tag } = result;
+    cursor = tag.end;
+    if (tag.closing) continue;
+    tags.push({
+      ...tag,
+      attrs: Object.fromEntries(htmlAttributes(source.slice(tag.start, tag.end))),
+    });
+    if (isHtmlRawTextTag(tag.name)) {
+      const close = findHtmlRawTextClosingTag(source, tag.end, tag.name);
+      if (!close) return { tags, malformed: true };
+      cursor = close.end;
+      continue;
+    }
+    if (tag.name === 'template') {
+      const close = findHtmlClosingTag(source, tag.end, 'template');
+      if (!close) return { tags, malformed: true };
+      cursor = close.end;
+    }
+  }
+}
+
+function hasRouteOwnerMeta(html) {
+  const scan = scanRealHtmlTags(html);
+  return !scan.malformed && scan.tags.some((tag) => tag.name === 'meta'
+    && String(tag.attrs.name || '').toLowerCase() === 'ft-route-owner'
+    && String(tag.attrs.content || '').toLowerCase() === 'corpus');
+}
+
 function cantonRssFeedLinkDefects(html, requiredRssUrl) {
   const escapedUrl = escapeHtmlAttribute(requiredRssUrl);
-  const rssHead = /<link\b(?=[^>]*data-canton-rss-feed)(?=[^>]*rel="alternate")(?=[^>]*type="application\/rss\+xml")(?=[^>]*href="([^"]+)")[^>]*>/i.exec(String(html ?? ''))?.[1];
-  const rssAnchor = /<a\b(?=[^>]*data-canton-rss-feed)(?=[^>]*rel="alternate")(?=[^>]*type="application\/rss\+xml")(?=[^>]*href="([^"]+)")[^>]*>RSS<\/a\s*>/i.exec(String(html ?? ''))?.[1];
-  const defects = [];
+  const source = String(html ?? '');
+  const scan = scanRealHtmlTags(source);
+  const tags = scan.tags;
+  const isRssLink = (tag) => tag.name === 'link'
+    && Object.hasOwn(tag.attrs, 'data-canton-rss-feed')
+    && String(tag.attrs.rel || '').toLowerCase() === 'alternate'
+    && String(tag.attrs.type || '').toLowerCase() === 'application/rss+xml';
+  const isRssAnchor = (tag) => tag.name === 'a'
+    && Object.hasOwn(tag.attrs, 'data-canton-rss-feed')
+    && String(tag.attrs.rel || '').toLowerCase() === 'alternate'
+    && String(tag.attrs.type || '').toLowerCase() === 'application/rss+xml';
+  const rssHead = tags.find(isRssLink)?.attrs.href;
+  const rssAnchor = tags.find((tag) => {
+    if (!isRssAnchor(tag)) return false;
+    const close = findHtmlClosingTag(source, tag.end, 'a');
+    return Boolean(close && source.slice(tag.end, close.start) === 'RSS');
+  })?.attrs.href;
+  const defects = scan.malformed ? ['markup HTML malformato'] : [];
   if (rssHead !== escapedUrl) defects.push(`link RSS autodiscovery ${rssHead ?? 'assente'} diverso da ${requiredRssUrl}`);
   if (rssAnchor !== escapedUrl) defects.push(`link RSS visibile ${rssAnchor ?? 'assente'} diverso da ${requiredRssUrl}`);
   return defects;
@@ -794,21 +897,35 @@ function hasExpectedCantonRssFeedLinks(html, requiredRssUrl) {
 }
 
 export function pageDefects(page, html, { requiredRssUrl = null } = {}) {
+  const source = String(html ?? '');
+  const scan = scanRealHtmlTags(source);
+  const tags = scan.tags;
+  const metaTags = tags.filter((tag) => tag.name === 'meta');
+  const linkTags = tags.filter((tag) => tag.name === 'link');
   const defects = [];
-  if (!html || html.length < 200) defects.push('vuota o troncata');
+  if (!source || source.length < 200) defects.push('vuota o troncata');
+  if (scan.malformed) defects.push('markup HTML malformato');
   // Il router della SPA resta in staticOverlay solo su un documento che porta
   // questo meta: senza, sopra la pagina comparirebbe NotFoundSuggestions.
-  if (!html.includes(CORPUS_ROUTE_OWNER_META_TAG)) defects.push('manca il meta ft-route-owner');
-  if (page.kind !== 'article' && (/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i.test(html) || /<meta[^>]+content="[^"]*noindex[^"]*"[^>]+name="robots"/i.test(html))) {
+  if (!tags.some((tag) => tag.name === 'meta'
+    && String(tag.attrs.name || '').toLowerCase() === 'ft-route-owner'
+    && String(tag.attrs.content || '').toLowerCase() === 'corpus')) {
+    defects.push('manca il meta ft-route-owner');
+  }
+  const hasNoindex = metaTags.some((tag) => String(tag.attrs.name || '').toLowerCase() === 'robots'
+    && String(tag.attrs.content || '').toLowerCase().includes('noindex'));
+  if (page.kind !== 'article' && hasNoindex) {
     defects.push('porta un robots noindex (nessuna pagina aggregate cantonale e\' noindex)');
   }
-  if (/(?:src|href)="\/assets\//.test(html)) defects.push('riferimenti /assets/ same-origin (404 in produzione, #5270)');
-  const canonical = /<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i.exec(html)?.[1];
+  const hasSameOriginAsset = tags.some((tag) => ['src', 'href'].some((attribute) =>
+    String(tag.attrs[attribute] || '').startsWith('/assets/')));
+  if (hasSameOriginAsset) defects.push('riferimenti /assets/ same-origin (404 in produzione, #5270)');
+  const canonical = linkTags.find((tag) => String(tag.attrs.rel || '').toLowerCase() === 'canonical')?.attrs.href;
   if (canonical !== page.apexUrl) defects.push(`canonical ${canonical ?? 'assente'} diverso da ${page.apexUrl}`);
   if (page.kind === 'landing' && requiredRssUrl) {
     defects.push(...cantonRssFeedLinkDefects(html, requiredRssUrl));
   }
-  return defects;
+  return [...new Set(defects)];
 }
 
 /**
@@ -844,12 +961,18 @@ export function createRenderRoot(rootDir, tmpBase = os.tmpdir()) {
  * rifiuta. Idempotente — quando l'engine lo emettera' da se', non fa niente.
  */
 export function ensureRouteOwnerMeta(html) {
-  if (html.includes(CORPUS_ROUTE_OWNER_META_TAG)) return html;
-  const anchored = html.replace(/(<meta charset="[^"]*"\s*\/?>)/i, `$1\n${CORPUS_ROUTE_OWNER_META_TAG}`);
-  if (anchored !== html) return anchored;
-  const headed = html.replace(/(<head[^>]*>)/i, `$1\n${CORPUS_ROUTE_OWNER_META_TAG}`);
-  if (headed === html) throw new Error('pagina senza <head>: impossibile dichiarare ft-route-owner');
-  return headed;
+  const source = String(html);
+  if (hasRouteOwnerMeta(source)) return source;
+  const scan = scanRealHtmlTags(source);
+  if (scan.malformed) throw new Error('pagina HTML malformata: impossibile dichiarare ft-route-owner');
+  const tags = scan.tags;
+  const charset = tags.find((tag) => tag.name === 'meta' && Object.hasOwn(tag.attrs, 'charset'));
+  if (charset) {
+    return source.slice(0, charset.end) + '\n' + CORPUS_ROUTE_OWNER_META_TAG + source.slice(charset.end);
+  }
+  const head = tags.find((tag) => tag.name === 'head');
+  if (!head) throw new Error('pagina senza <head>: impossibile dichiarare ft-route-owner');
+  return source.slice(0, head.end) + '\n' + CORPUS_ROUTE_OWNER_META_TAG + source.slice(head.end);
 }
 
 /** Le pagine nell'ordine di upload (`UPLOAD_ORDER`), stabile dentro ogni tipo. */
@@ -1574,16 +1697,11 @@ function sha256(bytes) {
 }
 
 async function findIdenticalCantonAssetKeys({ candidateKeys, uploadByKey, assetProbeImpl }) {
-  // A CDN probe is only an observation. For an image namespace, it cannot
-  // authorize skipping the uploader's lease: another publisher may replace
-  // the object between this probe and the dependent page upload. Keep leased
-  // image keys on the normal held/upload path instead.
-  const comparableKeys = candidateKeys.filter((key) => !imageNamespaceForKey(key));
   const unchanged = new Set();
   let cursor = 0;
-  const workers = Array.from({ length: Math.min(HELD_ASSET_PROBE_CONCURRENCY, comparableKeys.length) }, async () => {
-    while (cursor < comparableKeys.length) {
-      const key = comparableKeys[cursor++];
+  const workers = Array.from({ length: Math.min(HELD_ASSET_PROBE_CONCURRENCY, candidateKeys.length) }, async () => {
+    while (cursor < candidateKeys.length) {
+      const key = candidateKeys[cursor++];
       const localBytes = localCantonAssetBytes(uploadByKey.get(key)?.local);
       if (!localBytes || !imageBytesMatchAssetKey(
         localBytes,
@@ -2164,6 +2282,11 @@ export async function publish({
   requiredPagePaths = [],
   assertMainFreshImpl = async () => {},
   imageLeaseContext = null,
+  imageLeaseOps = {
+    acquire: acquireImageNamespaceLeases,
+    verify: verifyImageNamespaceLease,
+    release: releaseImageNamespaceLeasesWithDeadline,
+  },
   signal,
 }) {
   if (imageLeaseContext) {
@@ -2176,6 +2299,7 @@ export async function publish({
   let verifiedRssFeeds = cantonRssFeeds;
   let rollbackRssPublication = null;
   let pageSnapshots = null;
+  const attemptedHtmlPuts = [];
   let pagesForUpload = pages;
   const requiredPagePathSet = new Set(requiredPagePaths);
   const rollbackRss = async ({ neutralize = false } = {}) => {
@@ -2208,7 +2332,7 @@ export async function publish({
     pageSnapshots = null;
     try {
       const result = await rollbackCantonPages({
-        pages: pagesForUpload,
+        pages: snapshotPagesBeforeUpload && !rollbackRssPublication ? attemptedHtmlPuts : pagesForUpload,
         snapshots,
         distDir,
         runImpl,
@@ -2259,8 +2383,21 @@ export async function publish({
   const immutableMismatches = [];
   let status = beforeStatus;
   console.log(`[${LOG}] preflight: sezione ${section} nel registro pubblicato = ${beforeStatus}`);
+  const heldKeysByPage = new Map();
+  const namespacesByPage = new Map();
   let heldAssetKeys = new Set();
   let unchangedAssetKeys = new Set();
+  let candidateKeys = [];
+  let uploadByKey = new Map();
+  let stagingSnapshots = null;
+  let imageLeases = [];
+  let sharedCoverContext = imageLeaseContext;
+  const releaseSharedCoverLeases = async () => {
+    if (imageLeases.length === 0) return;
+    const result = await imageLeaseOps.release(imageLeases, { perLease: true });
+    if (result.status !== 'released') throw result.error ?? new Error('rilascio lease delle copertine non confermato');
+    imageLeases = [];
+  };
   if (snapshotPagesBeforeUpload && !pageSnapshots) {
     await assertMainFreshImpl();
     try {
@@ -2299,38 +2436,23 @@ export async function publish({
           .filter(({ key }) => immutableBodies.some((body) => cantonPageReferencesAsset(body, key)))
           .map(({ key }) => key),
       );
-      const uploadByKey = new Map(cdnUploads.map((upload) => [upload.key, upload]));
-      const candidateKeys = new Set();
-      for (const page of pages) {
-        const local = path.join(distDir, page.rel);
-        if (!fs.existsSync(local)) continue;
-        const body = fs.readFileSync(local, 'utf8');
-        for (const key of heldAssetKeys) {
-          if (cantonPageReferencesAsset(body, key)) candidateKeys.add(key);
-        }
-      }
-      unchangedAssetKeys = await findIdenticalCantonAssetKeys({
-        candidateKeys: [...candidateKeys],
-        uploadByKey,
-        assetProbeImpl,
-      });
-      await publishSignalBoundary(signal);
-      for (const key of unchangedAssetKeys) heldAssetKeys.delete(key);
-      const heldPageKeys = new Set();
+      uploadByKey = new Map(cdnUploads.map((upload) => [upload.key, upload]));
       for (const page of pages) {
         const local = path.join(distDir, page.rel);
         if (!fs.existsSync(local) || heldAssetKeys.size === 0) continue;
         const body = fs.readFileSync(local, 'utf8');
-        if ([...heldAssetKeys].some((key) => cantonPageReferencesAsset(body, key))) {
-          heldPageKeys.add(page.edgeKey);
-          const reason = requiredPagePathSet.has(page.canonicalPath)
-            ? 'il target mancante resta differito finché ogni asset condiviso non è verificato sul CDN'
-            : 'il render nuovo riusa un asset trattenuto dalla superficie precedente';
-          console.log(`::notice::[${LOG}] release live differita: differisco anche ${page.edgeKey}; ${reason}`);
-        }
+        const references = [...heldAssetKeys].filter((key) => cantonPageReferencesAsset(body, key));
+        if (references.length > 0) heldKeysByPage.set(page.edgeKey, references);
       }
-      pagesForUpload = pages.filter((page) => !heldPageKeys.has(page.edgeKey));
-      pageSnapshots = new Map(uniqueCantonPages(pagesForUpload).map((page) => [page.edgeKey, snapshots.get(page.edgeKey)]));
+      candidateKeys = [...new Set([...heldKeysByPage.values()].flat())];
+      unchangedAssetKeys = await findIdenticalCantonAssetKeys({
+        candidateKeys: candidateKeys.filter((key) => !imageNamespaceForKey(key)),
+        uploadByKey,
+        assetProbeImpl,
+      });
+      // Keep the snapshots until the lease-protected comparison selects the
+      // exact set of pages whose shared assets can safely be reused.
+      stagingSnapshots = snapshots;
     } catch (error) {
       console.error(`::error::[${LOG}] snapshot della release HTML precedente fallito: ${error?.message ?? String(error)}`);
       return { failures: 1, uploaded: 0, deleted: 0, status: beforeStatus };
@@ -2356,6 +2478,46 @@ export async function publish({
     return { failures, uploaded: 0, deleted: 0, status: beforeStatus };
   }
   try {
+  // Take the lease after the regular image PUTs, which acquire it themselves.
+  // Hold it through the dependent HTML PUTs and release it before purge.
+  const leasedCandidates = candidateKeys.filter(imageNamespaceForKey);
+  const sharedNamespaces = [...new Set(leasedCandidates.map(imageNamespaceForKey))];
+  if (sharedNamespaces.length > 0 && !sharedCoverContext) {
+    try {
+      imageLeases = await imageLeaseOps.acquire(sharedNamespaces, { signal });
+      sharedCoverContext = serializeImageLeaseContext(imageLeases);
+    } catch (error) {
+      const contention = sharedNamespaces.some((namespace) =>
+        error?.message === `[r2-image-namespace-lock] timed out waiting for namespace ${namespace}`);
+      if (!contention) throw error;
+      console.log(`::notice::[${LOG}] lease delle copertine occupato: le pagine dipendenti restano differite`);
+    }
+  }
+  if (sharedNamespaces.length > 0 && sharedCoverContext) {
+    for (const namespace of sharedNamespaces) await imageLeaseOps.verify(sharedCoverContext, namespace);
+    const identical = await findIdenticalCantonAssetKeys({
+      candidateKeys: leasedCandidates, uploadByKey, assetProbeImpl,
+    });
+    for (const key of identical) unchangedAssetKeys.add(key);
+  }
+  if (heldKeysByPage.size > 0) {
+    pagesForUpload = pages.filter((page) => {
+      const references = heldKeysByPage.get(page.edgeKey) ?? [];
+      if (references.every((key) => unchangedAssetKeys.has(key))) {
+        const namespaces = [...new Set(references.map(imageNamespaceForKey).filter(Boolean))];
+        if (namespaces.length > 0) namespacesByPage.set(page.edgeKey, namespaces);
+        return true;
+      }
+      const reason = requiredPagePathSet.has(page.canonicalPath)
+        ? 'il target mancante resta differito finché ogni asset condiviso non è verificato sul CDN'
+        : 'il render nuovo riusa un asset trattenuto dalla superficie precedente';
+      console.log(`::notice::[${LOG}] release live differita: differisco anche ${page.edgeKey}; ${reason}`);
+      return false;
+    });
+  }
+  if (stagingSnapshots) {
+    pageSnapshots = new Map(pagesForUpload.map(({ edgeKey }) => [edgeKey, stagingSnapshots.get(edgeKey)]));
+  }
   if (cantonRssFeeds.length > 0 || removeStaleCantonRssFeeds) {
     const rssStatus = await publishedStatusImpl(section);
     if (rssStatus !== 'live' && !removeStaleCantonRssFeeds) {
@@ -2414,6 +2576,11 @@ export async function publish({
   for (const page of inUploadOrder(pagesForUpload)) {
     await assertMainFreshImpl();
     await publishSignalBoundary(signal);
+    for (const namespace of namespacesByPage.get(page.edgeKey) ?? []) {
+      await imageLeaseOps.verify(sharedCoverContext, namespace);
+    }
+    // Even a failed PUT may already have changed the object remotely.
+    attemptedHtmlPuts.push(page);
     const { code = 1, stdout = '' } = runImpl('bash', ['scripts/lib/upload-cdn-file.sh', path.join(distDir, page.rel), page.edgeKey, PAGE_CACHE_CONTROL]);
     if (code === 0 && stdout.includes('✅ uploaded')) uploaded.push(page);
     else {
@@ -2421,6 +2588,7 @@ export async function publish({
       console.log(`::error::[${LOG}] pagina non caricata: ${page.edgeKey}`);
     }
   }
+  await releaseSharedCoverLeases();
 
   // Non cancellare URL della release precedente finche' la nuova release non
   // e' stata caricata, purgata e letta. Durante il normale interleaving con
@@ -2460,7 +2628,7 @@ export async function publish({
     const rollbackFailures = await rollbackTransaction();
     return { failures: failures + 1 + rollbackFailures, rollbackFailures, uploaded: uploaded.length, deleted: 0, status };
   }
-  const hasMeta = (body) => String(body ?? '').includes(CORPUS_ROUTE_OWNER_META_TAG);
+  const hasMeta = (body) => hasRouteOwnerMeta(String(body ?? ''));
   for (const page of uploaded) {
     const expectedRssUrl = page.kind === 'landing' ? cantonRssFeedUrlForLocale(section, page.locale) : null;
     const requiredRssUrl = expectedRssUrl && verifiedRssFeeds.some((feed) => feed?.url === expectedRssUrl)
@@ -2566,6 +2734,8 @@ export async function publish({
     console.error(`::error::[${LOG}] pubblicazione ${section} fallita: ${error?.message ?? String(error)}`);
     const rollbackFailures = await rollbackRssAfterObsoleteMutation();
     return { failures: 1 + rollbackFailures, rollbackFailures, uploaded: uploaded.length, deleted: 0, status };
+  } finally {
+    await releaseSharedCoverLeases();
   }
 }
 
@@ -2605,7 +2775,7 @@ export async function main(
   const expectedMainHead = process.env.EXPECTED_MAIN_HEAD || publisherCommit;
   const assertMainFreshImpl = async () => {
     if (!publishing) return;
-    await assertExpectedMainHead(expectedMainHead, currentMainHeadImpl);
+    await assertExpectedMainHead(expectedMainHead, section, currentMainHeadImpl);
   };
   let releaseCommit = publisherCommit;
   let publishedManifest = { state: 'absent' };

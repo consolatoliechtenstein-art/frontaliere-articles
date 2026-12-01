@@ -4,14 +4,14 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "carburanti",
-  "updatedAt": "2026-11-16T18:42:30.844Z",
-  "contentHash": "60519d7a81d4f55e62f45512d6ef2af4acfa2bc2f7492852b793a6ec7c45e073",
+  "updatedAt": "2026-11-28T00:24:25.001Z",
+  "contentHash": "e270193437002af71c548474d5383550e83d43dd40371ca04d0cc983d7b2db3f",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-15T14:17:31.463Z",
+      "updatedAt": "2026-11-27T16:58:07.780Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-11-22T07:17:48.000Z"
+      "carryUntilAt": "2026-12-02T00:00:00.000Z"
     }
   ],
   "locales": {
@@ -54,19 +54,19 @@
             },
             {
               "label": "Benzina 95 — Francia",
-              "value": "2,033 EUR/l",
-              "detail": "media regionale: minimo 1,899 EUR/l, 189 stazioni rilevate",
-              "date": "2026-11-15T07:17:48.000Z"
+              "value": "1,968 EUR/l",
+              "detail": "media regionale: minimo 1,820 EUR/l, 202 stazioni rilevate",
+              "date": "2026-11-27T15:32:53.000Z"
             },
             {
               "label": "Diesel — Francia",
-              "value": "2,173 EUR/l",
-              "detail": "media regionale: minimo 2,035 EUR/l, 204 stazioni rilevate",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2,077 EUR/l",
+              "detail": "media regionale: minimo 1,929 EUR/l, 208 stazioni rilevate",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [
@@ -88,7 +88,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     },
     "en": {
       "canton": "VD",
@@ -129,19 +129,19 @@
             },
             {
               "label": "Petrol 95 — France",
-              "value": "2.033 EUR/l",
-              "detail": "regional average: lowest 1.899 EUR/l, 189 stations surveyed",
-              "date": "2026-11-15T07:17:48.000Z"
+              "value": "1.968 EUR/l",
+              "detail": "regional average: lowest 1.820 EUR/l, 202 stations surveyed",
+              "date": "2026-11-27T15:32:53.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2.173 EUR/l",
-              "detail": "regional average: lowest 2.035 EUR/l, 204 stations surveyed",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2.077 EUR/l",
+              "detail": "regional average: lowest 1.929 EUR/l, 208 stations surveyed",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [
@@ -163,7 +163,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     },
     "de": {
       "canton": "VD",
@@ -204,19 +204,19 @@
             },
             {
               "label": "Benzin 95 — Frankreich",
-              "value": "2.033 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.899 EUR/l, 189 erfasste Tankstellen",
-              "date": "2026-11-15T07:17:48.000Z"
+              "value": "1.968 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.820 EUR/l, 202 erfasste Tankstellen",
+              "date": "2026-11-27T15:32:53.000Z"
             },
             {
               "label": "Diesel — Frankreich",
-              "value": "2.173 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.035 EUR/l, 204 erfasste Tankstellen",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2.077 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.929 EUR/l, 208 erfasste Tankstellen",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [
@@ -238,7 +238,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     },
     "fr": {
       "canton": "VD",
@@ -279,19 +279,19 @@
             },
             {
               "label": "Essence 95 — France",
-              "value": "2,033 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,899 EUR/l, 189 stations relevées",
-              "date": "2026-11-15T07:17:48.000Z"
+              "value": "1,968 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,820 EUR/l, 202 stations relevées",
+              "date": "2026-11-27T15:32:53.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2,173 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,035 EUR/l, 204 stations relevées",
-              "date": "2026-11-15T09:12:56.000Z"
+              "value": "2,077 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,929 EUR/l, 208 stations relevées",
+              "date": "2026-11-27T15:34:05.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-15T14:17:31.463Z"
+          "updatedAt": "2026-11-27T16:58:07.780Z"
         }
       ],
       "curatedArticles": [
@@ -313,7 +313,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-16T18:42:30.844Z"
+      "updatedAt": "2026-11-28T00:24:25.001Z"
     }
   }
 }

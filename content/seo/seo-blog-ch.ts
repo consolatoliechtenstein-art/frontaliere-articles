@@ -110480,6 +110480,474 @@ const BLOG_CH_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-fiscalita-tre-livelli-svizzera': {
+    title: 'Fiscalità svizzera: tre livelli e competenze distinte',
+    description: 'La fiscalità svizzera si divide in tre livelli: federale, cantonale e comunale. AFC/ESTV gestisce IFD e IVA; i cantoni gestiscono le imposte cantonali e comunali.',
+    keywords: 'fiscalità svizzera, IFD, IVA, imposte cantonali, AFC/ESTV, amministrazioni cantonali',
+    ogTitle: 'Fiscalità svizzera: tre livelli e competenze distinte',
+    ogDescription: 'La fiscalità svizzera è strutturata su tre livelli: federale, cantonale e comunale. L\'AFC/ESTV gestisce IFD e IVA, mentre le amministrazioni cantonali si occupano delle imposte cantonali e comunali.',
+    canonicalPath: '/articoli-svizzera/fiscalita-tre-livelli-svizzera/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Fiscalità svizzera: tre livelli e competenze distinte",
+      "description": "La fiscalità svizzera si divide in tre livelli: federale, cantonale e comunale. AFC/ESTV gestisce IFD e IVA; i cantoni gestiscono le imposte cantonali e comunali.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-fiscalita-tre-livelli-svizzera.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T05:09:09+00:00",
+      "dateModified": "2026-11-26T05:09:09+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/marco-ferrari/#person",
+        "name": "Marco Ferrari",
+        "url": "https://frontaliereticino.ch/autori/marco-ferrari/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/fiscalita-tre-livelli-svizzera/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-consultazione-modifiche-oosg': {
+    title: 'Gas: aperta la consultazione sulle modifiche alla OOSG',
+    description: 'Berna, 25 novembre 2026: consultazione su costi ASIG per una grave penuria di gas e accesso selettivo al monitoraggio del gas naturale.',
+    keywords: 'frontalieri, ticino, svizzera, italia, aperta, consultazione, sulle, modifiche',
+    ogTitle: 'OOSG: costi ASIG e monitoraggio del gas',
+    ogDescription: 'La comunicazione del 25 novembre 2026 presenta due ambiti della consultazione: i costi sostenuti dall\'ASIG per preparare misure in caso di grave penuria e l\'ampliamento selettivo dell\'accesso al monitoraggio del gas naturale da parte dell\'UFAE.',
+    canonicalPath: '/articoli-svizzera/consultazione-modifiche-oosg/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Gas: aperta la consultazione sulle modifiche alla OOSG",
+      "description": "Berna, 25 novembre 2026: consultazione su costi ASIG per una grave penuria di gas e accesso selettivo al monitoraggio del gas naturale.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-consultazione-modifiche-oosg.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T10:15:54+00:00",
+      "dateModified": "2026-11-26T10:15:54+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/consultazione-modifiche-oosg/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-rimborso-imposta-secondo-pilastro-svizzero': {
+    title: 'Secondo pilastro svizzero: rimborso imposta alla fonte per residenti in Italia',
+    description: 'Informazioni sui dinieghi del 2024 sul rimborso imposta alla fonte del capitale LPP per residenti fiscali in Italia (5%).',
+    keywords: 'secondo pilastro svizzero, rimborso imposta, LPP, Italia-Svizzera, AFC, capitale LPP',
+    ogTitle: 'Rimborso imposta secondo pilastro svizzero per Italia',
+    ogDescription: 'Verifica dei dinieghi sul rimborso dell\'imposta alla fonte sul capitale LPP per residenti in Italia. Riferimento all\'art. 18 Convenzione Italia-Svizzera.',
+    canonicalPath: '/articoli-svizzera/rimborso-imposta-secondo-pilastro-svizzero/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Secondo pilastro svizzero: rimborso imposta alla fonte per residenti in Italia",
+      "description": "Informazioni sui dinieghi del 2024 sul rimborso imposta alla fonte del capitale LPP per residenti fiscali in Italia (5%).",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-rimborso-imposta-secondo-pilastro-svizzero.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-26T12:10:16+00:00",
+      "dateModified": "2026-11-26T12:10:16+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/marco-ferrari/#person",
+        "name": "Marco Ferrari",
+        "url": "https://frontaliereticino.ch/autori/marco-ferrari/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/rimborso-imposta-secondo-pilastro-svizzero/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-uri-targhe-collaudo-auto': {
+    title: 'Uri: targhe e immatricolazione, intervalli del collaudo',
+    description: 'Uri: costi e requisiti di targhe e immatricolazione vanno verificati alla fonte ufficiale cantonale; per le auto il primo collaudo è dopo cinque anni.',
+    keywords: 'frontalieri, ticino, svizzera, italia, targhe, immatricolazione, intervalli, collaudo',
+    ogTitle: 'Uri: immatricolazione e intervalli del collaudo',
+    ogDescription: 'A Uri, per le auto il primo collaudo è dopo cinque anni dalla prima messa in circolazione; poi, in genere, intervalli di tre e due anni. Tariffe e documenti non sono indicati; i dettagli vanno verificati presso la fonte ufficiale cantonale.',
+    canonicalPath: '/articoli-svizzera/uri-targhe-collaudo-auto/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Uri: targhe e immatricolazione, intervalli del collaudo",
+      "description": "Uri: costi e requisiti di targhe e immatricolazione vanno verificati alla fonte ufficiale cantonale; per le auto il primo collaudo è dopo cinque anni.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-zurigo-targhe-immatricolazione-guida.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T06:40:46+00:00",
+      "dateModified": "2026-11-27T06:40:46+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/uri-targhe-collaudo-auto/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-salario-minimo-svitto-regole': {
+    title: 'Salario minimo in Svitto: assenza federale e regole cantonali',
+    description: 'La Svizzera non ha salario minimo federale; alcuni Cantoni ne hanno uno proprio. Non sono disponibili dati specifici per Svitto.',
+    keywords: 'frontalieri, ticino, svizzera, italia, salario, minimo, svitto, assenza',
+    ogTitle: 'Salario minimo Svitto: assenza federale e regole cantonali',
+    ogDescription: 'La Svizzera non prevede un salario minimo federale, ma alcuni Cantoni hanno una propria disciplina. Non ci sono informazioni documentate su un minimo specifico per il Cantone di Svitto.',
+    canonicalPath: '/articoli-svizzera/salario-minimo-svitto-regole/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Salario minimo in Svitto: assenza federale e regole cantonali",
+      "description": "La Svizzera non ha salario minimo federale; alcuni Cantoni ne hanno uno proprio. Non sono disponibili dati specifici per Svitto.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-salario-minimo-svitto-regole.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T09:47:50+00:00",
+      "dateModified": "2026-11-27T09:47:50+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/salario-minimo-svitto-regole/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-assistenza-sociale-svitto-criterio-bisogno': {
+    title: 'Assistenza sociale Svitto: amministrazione e criterio di bisogno',
+    description: 'L\'assistenza sociale in Svizzera è amministrata da Cantoni e comuni basandosi sul bisogno. Il materiale non dettaglia requisiti specifici per Svitto.',
+    keywords: 'frontalieri, ticino, svizzera, italia, assistenza, sociale, svitto, amministrazione',
+    ogTitle: 'Assistenza sociale Svitto: amministrazione e bisogno',
+    ogDescription: 'L\'assistenza sociale è generalmente amministrata dai Cantoni e dai comuni in Svizzera secondo il criterio del bisogno. Il materiale non fornisce requisiti o procedure specifiche per il Cantone di Svitto.',
+    canonicalPath: '/articoli-svizzera/assistenza-sociale-svitto-criterio-bisogno/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Assistenza sociale Svitto: amministrazione e criterio di bisogno",
+      "description": "L'assistenza sociale in Svizzera è amministrata da Cantoni e comuni basandosi sul bisogno. Il materiale non dettaglia requisiti specifici per Svitto.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-assistenza-sociale-svitto-criterio-bisogno.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T11:11:34+00:00",
+      "dateModified": "2026-11-27T11:11:34+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/assistenza-sociale-svitto-criterio-bisogno/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-voto-federale-soglie-svitto': {
+    title: 'Quattro date di voto federale e soglie per iniziative',
+    description: 'La fonte indica quattro date di voto federale all\'anno. Per un\'iniziativa popolare: 100\'000 firme in 18 mesi.',
+    keywords: 'frontalieri, ticino, svizzera, italia, quattro, date, voto, federale',
+    ogTitle: 'Voto federale svizzero: date e soglie',
+    ogDescription: 'La fonte indica quattro date di voto federale all\'anno. Per un\'iniziativa popolare: 100\'000 firme in 18 mesi.',
+    canonicalPath: '/articoli-svizzera/voto-federale-soglie-svitto/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Quattro date di voto federale e soglie per iniziative",
+      "description": "La fonte indica quattro date di voto federale all'anno. Per un'iniziativa popolare: 100'000 firme in 18 mesi.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-voto-federale-soglie-svitto.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-27T23:01:26+00:00",
+      "dateModified": "2026-11-27T23:01:26+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/voto-federale-soglie-svitto/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-autorizzazione-edilizia-cantone-svitto': {
+    title: 'Autorizzazione edilizia Cantone Svitto: regole e uffici cantonali',
+    description: 'Le regole e gli uffici per l\'autorizzazione edilizia a Svitto sono cantonali. Requisiti, termini e importi vanno verificati sulla fonte ufficiale.',
+    keywords: 'frontalieri, ticino, svizzera, italia, autorizzazione, edilizia, cantone, svitto',
+    ogTitle: 'Autorizzazione edilizia Cantone Svitto: regole e uffici',
+    ogDescription: 'Le regole e gli uffici per l\'autorizzazione edilizia nel Cantone di Svitto sono di competenza cantonale. Requisiti, termini e importi vanno verificati sulla fonte ufficiale del cantone.',
+    canonicalPath: '/articoli-svizzera/autorizzazione-edilizia-cantone-svitto/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Autorizzazione edilizia Cantone Svitto: regole e uffici cantonali",
+      "description": "Le regole e gli uffici per l'autorizzazione edilizia a Svitto sono cantonali. Requisiti, termini e importi vanno verificati sulla fonte ufficiale.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-assistenza-sociale-svitto-criterio-bisogno.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T00:21:35+00:00",
+      "dateModified": "2026-11-28T00:21:35+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/autorizzazione-edilizia-cantone-svitto/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-voto-federale-iniziative-referendum': {
+    title: 'Voti federali: quattro date annuali e soglie di firme',
+    description: 'Il calendario federale prevede quattro date di voto all\'anno. L\'iniziativa popolare richiede 100\'000 firme in 18 mesi.',
+    keywords: 'frontalieri, ticino, svizzera, italia, voti, federali, quattro, date',
+    ogTitle: 'Voti federali svizzera: iniziative e referendum',
+    ogDescription: 'Il calendario federale prevede quattro date di voto all\'anno.',
+    canonicalPath: '/articoli-svizzera/voto-federale-iniziative-referendum/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Voti federali: quattro date annuali e soglie di firme",
+      "description": "Il calendario federale prevede quattro date di voto all'anno. L'iniziativa popolare richiede 100'000 firme in 18 mesi.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-lucerna-elezioni-calendario-voto.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T01:17:56+00:00",
+      "dateModified": "2026-11-28T01:17:56+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/voto-federale-iniziative-referendum/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-salario-minimo-ticino-compromesso': {
+    title: 'Salario minimo in Ticino circa 4\'000 franchi lordi al mese',
+    description: 'Il Gran Consiglio ha approvato il compromesso ticinese. L\'aumento è progressivo e dal 2030 segue il rincaro.',
+    keywords: 'frontalieri, ticino, svizzera, italia, salario, minimo, circa, franchi',
+    ogTitle: 'Salario minimo Ticino circa 4\'000 franchi lordi',
+    ogDescription: 'Il Gran Consiglio ha approvato il compromesso ticinese. L\'aumento è progressivo e dal 2030 segue il rincaro.',
+    canonicalPath: '/articoli-svizzera/salario-minimo-ticino-compromesso/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Salario minimo in Ticino circa 4'000 franchi lordi al mese",
+      "description": "Il Gran Consiglio ha approvato il compromesso ticinese. L'aumento è progressivo e dal 2030 segue il rincaro.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-salario-minimo-ticino-compromesso.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T09:02:02+00:00",
+      "dateModified": "2026-11-28T09:02:02+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/salario-minimo-ticino-compromesso/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-minimo-obvaldo-contratti': {
+    title: 'Obvaldo senza salario minimo cantonale generale',
+    description: 'Obvaldo non ha un salario minimo cantonale legale generale. Minimi possono essere previsti da CCL o GAV pertinenti.',
+    keywords: 'frontalieri, ticino, svizzera, italia, obvaldo, senza, salario, minimo',
+    ogTitle: 'Obvaldo senza un minimo salariale cantonale generale',
+    ogDescription: 'Obvaldo non ha un salario minimo cantonale legale generale. Minimi possono essere previsti da CCL o GAV pertinenti.',
+    canonicalPath: '/articoli-svizzera/minimo-obvaldo-contratti/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Obvaldo senza salario minimo cantonale generale",
+      "description": "Obvaldo non ha un salario minimo cantonale legale generale. Minimi possono essere previsti da CCL o GAV pertinenti.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-minimo-obvaldo-contratti.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T14:07:41+00:00",
+      "dateModified": "2026-11-28T14:07:41+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/minimo-obvaldo-contratti/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
+  'blog-sondaggio-preoccupazioni-impiego': {
+    title: 'In Svizzera, il 54% è preoccupato per l\'impiego',
+    description: 'Travail.Suisse rileva che il 54% dei lavoratori si dichiara preoccupato per l\'impiego; oltre quattro su dieci si sentono stressati.',
+    keywords: 'lavoro in Svizzera, Travail.Suisse, preoccupazioni lavoro, stress lavorativo, tempo libero, sondaggio lavoratori, mercato del lavoro',
+    ogTitle: 'Sondaggio lavoro: preoccupazione per il 54%',
+    ogDescription: 'Il dodicesimo sondaggio rappresentativo presentato da Travail.Suisse e dalla Scuola universitaria professionale di Berna ha coinvolto 1\'419 lavoratori tra 16 e 64 anni. Il 54% è preoccupato per l\'impiego, poco più di quattro su dieci si sente stressato e quasi tre su dieci hanno lavorato nel tempo libero.',
+    canonicalPath: '/articoli-svizzera/sondaggio-preoccupazioni-impiego/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "In Svizzera, il 54% è preoccupato per l'impiego",
+      "description": "Travail.Suisse rileva che il 54% dei lavoratori si dichiara preoccupato per l'impiego; oltre quattro su dieci si sentono stressati.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-assunzioni-svizzera-cautela-2026.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-11-28T23:00:50+00:00",
+      "dateModified": "2026-11-28T23:00:50+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svizzera/sondaggio-preoccupazioni-impiego/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default BLOG_CH_SEO_METADATA;

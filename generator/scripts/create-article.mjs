@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 import '../../host/cantonSectionsBootstrap.mjs';
+import {
+  FACTCHECK_MIN_ROUND_MS,
+  planFactCheckRound,
+  planFactCheckRounds,
+} from './lib/fact-check-round-plan.mjs';
 /**
  * create-article.mjs — Generate a complete blog article using the configured LLM.
  *
@@ -71,6 +76,7 @@ import { readArticleRegistry } from '../../scripts/lib/registry-image-reader.mjs
 import { readCanonicalPath } from '../../scripts/lib/seo-canonical-path.mjs';
 import { VALID_NAV_ACTIONS, sanitizeArticleMarkdownLinks } from '../../scripts/lib/article-link-contract.mjs';
 import { callLLM as _aiCallLLM, AI_MODELS, DEFAULT_CHAIN, getPreferredModel, getProviderRosterStatus, providerRosterReady, isLocalLlmEnabled, getStats as getAiStats, initScoreStore, flushScoresBeforeExit, recordModelContentFailure, recordModelContentSuccess, isQuotaExhaustedError, printRunSummary, estimateRequestTokens, getDeclaredRequestTokenLimit, getProviderForModel, applyModelsPrefer, isModelAvailable, isPerRunCallCapReached } from './lib/ai-models.mjs';
+import { getLlmProviderRequestsByStage, resetLlmProviderRequests, withLlmCallStage } from './lib/llm-call-metrics.mjs';
 import { classifyWithDecisionsApi } from './lib/decisions-api.mjs';
 import { exitAfterDrain } from './lib/drain-stdio.mjs';
 import { fetchWithRefTimeout, releaseFetchWithRefTimeout } from './lib/fetch-with-ref-timeout.mjs';
@@ -380,6 +386,7 @@ import {
   codexCallDeadlineMs,
   initialTranslationDeadlineMs,
   CODEX_TRANSLATE_TRANSPORT_RETRIES,
+  CODEX_TRANSLATE_MIN_CALL_MS,
   getCascadeStats,
 } from './lib/free-translate.mjs';
 import {
@@ -390,6 +397,7 @@ import {
 } from './lib/article-free-mt.mjs';
 import {
   createFreeMtRecoveryReport,
+  freeMtFieldKey,
   recordFreeMtUnusableOutput,
   claimFreeMtLlmFallback,
   wasFreeMtUnusable,
@@ -399,8 +407,18 @@ import {
   markBodyTranslationPending,
   isBodyTranslationPending,
   retryPendingBodyTranslations,
+  pendingBodyCorrection,
   assertNoPendingBodyTranslations,
 } from './lib/free-mt-recovery.mjs';
+import {
+  listPendingTranslationDrafts,
+  missingPendingTranslationFields,
+  clearPendingTranslationFields,
+  claimPendingTranslationDraft,
+  writePendingTranslationDraft,
+  removePendingTranslationDraft,
+  MAX_PENDING_TRANSLATION_ATTEMPTS,
+} from './lib/pending-article-translations.mjs';
 import { escapeRegExpLiteral } from './lib/escape-regexp.mjs';
 import {
   isReservedPublishedSlug,
@@ -421,6 +439,7 @@ import {
   findArticleLocalizedToponymMismatches,
   localizedToponymInstruction,
   normalizeLocalizedToponymText,
+  repairGeneratedArticleToponyms,
 } from './lib/localized-toponyms.mjs';
 import { tokenizeIt, jaccardSim, containmentSim, normalizeItWord } from './lib/it-text-similarity.mjs';
 import { countLocalNewsHits, isLocalNews } from './lib/local-news.mjs';
@@ -529,11 +548,11 @@ import { truncateSlugAtWordBoundary } from './lib/slug-truncate.mjs';
 import { hasDomainAnchor } from './lib/discovery/domainAnchor.mjs';
 import { matchesFrontaliereAnchor, matchesFrontaliereUnambiguousAnchor } from './lib/discovery/frontaliereAnchor.mjs';
 import { isNonItalianScript, nonItalianScriptRatio } from './lib/itLanguageCheck.mjs';
-import { checkSemanticNearDuplicate } from './lib/scoring/semanticDedup.mjs';
+import { checkSemanticNearDuplicate, isDedupGateUnavailableError } from './lib/scoring/semanticDedup.mjs';
 import { assertTopicNotRecentlyCovered, findRecentTopicCoverage, assertComuneTitleMatchesSlug, topicCoverageKey } from './lib/topic-coverage-guard.mjs';
 import { computeAdaptiveEvergreenThresholds } from './lib/scoring/constants.mjs';
 import { detectBodyRepetition, dedupeRepeatedParagraphs, stripDuplicateTitleFromBody } from './lib/article-body-repetition.mjs';
-import { loadEmbeddingStore, loadEmbeddingMeta } from './lib/scoring/embeddingMatcher.mjs';
+import { invalidatePreparedSectionDedupStore, prepareSectionDedupStore } from './lib/scoring/sectionEmbeddingStore.mjs';
 import {
   appendGeneratedImageRecord,
   createBlogImageRecordValidator,
@@ -588,6 +607,8 @@ import {
   resolveCantonSectionGate,
 } from './lib/canton-section-profile.mjs';
 import { loadCantonFactsBrief } from './lib/canton-facts-brief.mjs';
+import { cantonEvergreenCodes, isCantonEvergreenSection } from './lib/canton-evergreen.mjs';
+import { cantonEvergreenDossierBrief, cantonEvergreenDossierTopics } from './lib/canton-evergreen-dossier.mjs';
 import {
   CANTON_SOURCE_USER_AGENT,
   createHostThrottle,
@@ -713,6 +734,7 @@ import {
 // va data da un posto solo (AGENTS.md #6).
 import { SECTIONS as ARTICLE_SURFACES } from '../../scripts/lib/article-surfaces.mjs';
 import { reportStrippedControlChars } from './lib/control-char-write-report.mjs';
+import { createRunDeadline, parseWallMs, DEFAULT_SOFT_WALL_MS } from './lib/run-deadline.mjs';
 import {
   IRPEF_ANNO_CORRENTE,
   IRPEF_ANNO_PRECEDENTE,
@@ -750,6 +772,25 @@ import {
 // l'intestazione del modulo per la differenza fra duplicare il CONTENUTO
 // (bloccato) e coprire lo stesso TEMA con due tagli (ammesso).
 import { findCrossSectionSourceDuplicate } from './lib/cross-section-dedup.mjs';
+// Formati non-news delle sezioni cantonali (F4.2, CANTON_NONNEWS_SECTIONS):
+// pool di argomenti da pagine ufficiali del cantone, verificate a ogni run.
+import {
+  CANTON_NONNEWS_POOL_ID,
+  COVERAGE_WINDOW_DAYS as NONNEWS_COVERAGE_WINDOW_DAYS,
+  buildNonNewsSourceContent,
+  fetchSourcePage as fetchNonNewsSourcePage,
+  isNonNewsSection,
+  loadTopicPool as loadNonNewsTopicPool,
+  pickNonNewsTopic,
+  sourceCoveredWithin,
+  validateTopicPool as validateNonNewsTopicPool,
+} from './lib/canton-nonnews.mjs';
+// Selezione per domanda di ricerca nelle sezioni cantonali (F6.2): locale, senza LLM.
+import {
+  loadSectionDemandVocabulary,
+  rankCantonHeadlines,
+  sectionVocabularyFor,
+} from './lib/canton-section-demand-ranker.mjs';
 
 // ── Smarter generator inputs (Phase 3 — spec 2026-05-06) ───────
 // data/article-performance.json is produced weekly by Phase 1A.
@@ -773,6 +814,11 @@ const _winnerFingerprintMessage = _articlePerformance
 // LLM-based selectArticle path takes over (byte-identical to today).
 const _demandVocabulary = _loadDemandVocabulary();
 const _experimentalCandidates = _loadExperimentalCandidates();
+// F6.2 — vocabolario di domanda PER SEZIONE (cantoni). OPTIONAL come i due sopra:
+// se manca o non e' leggibile il ranker di sezione non scatta.
+const _sectionDemandVocabulary = loadSectionDemandVocabulary(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'section-demand-vocabulary.json'),
+);
 
 // ── Phase 2 — Cascaded scoring inputs ─────────────────────────────
 // data/evidence-index.json: GSC + GA4 + PostHog + clusterStats, produced
@@ -1295,14 +1341,14 @@ ${sourceHint ? `FONTE: ${sourceHint}\n` : ''}${summary ? `SOMMARIO: ${String(sum
 Rispondi ESATTAMENTE in questo formato (una riga):
 relevant=<yes|no>; reason=<una frase di massimo 15 parole>`;
 
-  // Per un no cantonale, 0,5 è la soglia operativa: se la confidenza è
+  // Per un no cantonale o nazionale, 0,5 è la soglia operativa: se la confidenza è
   // pari o inferiore, oppure non valida, si richiede una conferma testuale.
   let uncertainNegative = null;
   if (process.env.DECISION_API_ENABLED === '1') {
     const decision = await tryDecisionsApiClassifier(prompt, classifierCallTimeout, SECTION_NAME);
     if (decision) {
       const { confidence } = decision;
-      if (!IS_CANTON || decision.relevant
+      if ((!IS_CANTON && SECTION_NAME !== 'svizzera') || decision.relevant
         || (Number.isFinite(confidence) && confidence > 0.5 && confidence <= 1)) {
         return decision;
       }
@@ -1567,9 +1613,7 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
     // `lead`: l'attacco che alcune fonti cantonali danno insieme al titolo
     // (feed a pagamento title+lead, API json): e' l'unico sommario che hanno.
     // Le headline delle sezioni storiche non lo portano mai.
-    const summary = Array.isArray(h?.relatedHeadlines) && h.relatedHeadlines.length > 0
-      ? h.relatedHeadlines.slice(0, 2).join(' · ')
-      : (h?.lead ? String(h.lead) : '');
+    const summary = headlineSourceSummary(h);
     plan.push({ h, headlineText, urlText, summary, kind: 'classify' });
   }
 
@@ -2330,6 +2374,12 @@ export function computeMaxGenerationAttempts(
 const RUN_REPORT = {
   startedAt: new Date().toISOString(),
   endedAt: null,
+  // F3.A.5: scadenze del run. `draftPassedGates` = una bozza IT ha superato i gate
+  // deterministici (la scadenza morbida non vale piu'); `deadlineApplied` = soft|hard|sigterm|null.
+  draftPassedGates: false,
+  deadlineApplied: null,
+  softWallMs: null,
+  hardWallMs: null,
   // Identifies the run for the defect memory, whose evidence bar counts
   // DISTINCT runs (one degraded run must not be able to confirm its own
   // hallucination six times over). 'local' outside CI.
@@ -2696,6 +2746,9 @@ function resolveRunRecovery() {
 }
 
 function persistDiscoveryAttemptOutcome(status) {
+  // Dedup non eseguibile = guasto di modello/store, non un candidato fallito:
+  // niente provenAttempts/outstandingProvenFailures.
+  if (RUN_REPORT?.dedupGateUnavailable === true) return;
   if (RUN_REPORT?.poolRecoveryEligible !== true) return;
   const poolKind = RUN_REPORT.poolSlotKind;
   if (!['proven', 'discovery'].includes(poolKind)) return;
@@ -2796,7 +2849,16 @@ function finalizeRunReport(status, extra = {}) {
 
   RUN_REPORT.status = status || 'unknown';
   RUN_REPORT.endedAt = new Date().toISOString();
+  syncDeadlineReport();
   Object.assign(RUN_REPORT, extra || {});
+  RUN_REPORT.llmProviderRequestsByStage = getLlmProviderRequestsByStage();
+  const generationAttempt = Number(process.env.CREATE_ARTICLE_GENERATION_ATTEMPT);
+  console.error(`GENERATION_LLM_CALLS ${JSON.stringify({
+    schemaVersion: 1,
+    generationAttempt: Number.isInteger(generationAttempt) && generationAttempt > 0 ? generationAttempt : null,
+    section: RUN_REPORT.section || SECTION_NAME || null,
+    providerRequestsByStage: RUN_REPORT.llmProviderRequestsByStage,
+  })}`);
   try {
     persistDiscoveryAttemptOutcome(RUN_REPORT.status);
   } catch (err) {
@@ -3992,6 +4054,7 @@ export const ARTICLE_SECTION_CONFIGS = {
     sidecarDir: 'data/blog-articles',
     sourceQuotaFile: 'data/article-source-quotas.json',
     sourceUrlsFile: 'data/article-source-urls.json',
+    pendingTranslationDir: 'data/sections/frontaliere/pending-translation-drafts',
   },
   svizzera: {
     section: 'svizzera',
@@ -4018,6 +4081,7 @@ export const ARTICLE_SECTION_CONFIGS = {
     sidecarDir: 'data/swiss-articles',
     sourceQuotaFile: 'data/swiss-article-source-quotas.json',
     sourceUrlsFile: 'data/swiss-article-source-urls.json',
+    pendingTranslationDir: 'data/sections/svizzera/pending-translation-drafts',
   },
   // Le 24 sezioni cantonali (P6b, D14): una voce per ogni `kind: 'canton'` di
   // ARTICLE_SECTION_CORE_ALL — anche le INATTIVE, perche' il dedup fra sezioni
@@ -4051,6 +4115,8 @@ function buildSectionProfile(sectionName) {
       // Ammissione senza i token eventi/cultura, come frontaliere (#189): un
       // festival non e' un fatto con impatto pratico sul cantone.
       nationalAdmissionKeywords: SVIZZERA_TOPICAL_KEYWORDS.filter((k) => !FRONTALIERE_EVENTS_CULTURE_KEYWORDS.has(k)),
+      // F4.2: lista vuota (default) = evergreenPool null = exit 4 come prima.
+      cantonNonNews: isNonNewsSection(sectionName),
     });
   }
   if (kind !== 'frontaliere' && kind !== 'national') {
@@ -4085,6 +4151,20 @@ function parseSectionArg(argv) {
 
 const SECTION_NAME = parseSectionArg(process.argv.slice(2));
 const SECTION = ARTICLE_SECTION_CONFIGS[SECTION_NAME];
+// Marcatore del dedup semantico non eseguibile: volutamente NON un
+// GENERATION_OUTCOME (lo stampa solo il workflow, una volta per run).
+const DEDUP_GATE_UNAVAILABLE_MARKER = 'DEDUP_GATE_UNAVAILABLE';
+
+/**
+ * Opzioni del gate di dedup semantico per la sezione attiva, in produzione.
+ * Lo store si costruisce/aggiorna qui, PRIMA del confronto (M6: nel corpus
+ * nessuno lo materializzava e il gate girava fail-open in ogni run), e il gate
+ * e' fail-closed: store o modello non disponibili = nessuna pubblicazione.
+ */
+async function sectionDedupGateOptions(extra = {}) {
+  const { store, meta } = await prepareSectionDedupStore(SECTION);
+  return { section: SECTION_NAME, store, meta, failClosed: true, ...extra };
+}
 // Il TIPO della sezione (frontaliere | national | canton) viene dal core, non
 // dal nome. I rami di sezione leggono SECTION_PROFILE (pool, ranker, lessico e
 // ancore della cantonale) o i due flag qui sotto, derivati dal tipo: i rami
@@ -4108,6 +4188,37 @@ const CANTON_FACTS_BRIEF = IS_CANTON
     members: cantonSectionProfile(SECTION_NAME).members,
   })
   : '';
+
+// Pool evergreen di una sezione cantonale (WP3.10b): vuoto finche' la sezione
+// non e' in `CANTON_EVERGREEN_SECTIONS` (Remote Config, default vuoto = spento).
+// I temi sono SOLO i pilastri del cantone (e dei membri del gruppo) che hanno un
+// dossier di fatti ufficiali (WP3.10, generator/data/canton-evergreen-dossiers.json):
+// i pilastri generici di `svizzera` avevano una fonte da `fatti=0ch` e venivano
+// bocciati dal topic-gate e dal gate YMYL. Senza dossier il pilastro non esiste.
+// Il pre-flight di copertura/Jaccard e il registro dei rifiuti per sezione
+// evitano i doppioni, anche contro gli articoli di `svizzera`.
+function cantonEvergreenSectionCodes() {
+  return cantonEvergreenCodes({
+    canton: SECTION_PROFILE.canton,
+    members: cantonSectionProfile(SECTION_NAME).members,
+  });
+}
+
+function cantonEvergreenFallbackTopics() {
+  if (!IS_CANTON || !isCantonEvergreenSection(SECTION_NAME)) return [];
+  return cantonEvergreenDossierTopics(cantonEvergreenSectionCodes());
+}
+
+// Il dossier ufficiale del pilastro in lavorazione (stringa vuota fuori dal
+// ramo evergreen cantonale o senza dossier utilizzabile). La keyword e' quella
+// che il ramo evergreen scrive in `_EVERGREEN_KEYWORD` alla scelta del tema; lo
+// legge `evergreenFactsBriefFor`, cosi' fonte del writer e riferimento del
+// fact-checker ricevono lo stesso dossier senza nuovi parametri nei call-site.
+function evergreenDossierBriefForCurrentKeyword() {
+  const keyword = process.env._EVERGREEN_KEYWORD || '';
+  if (!IS_CANTON || !keyword) return '';
+  return cantonEvergreenDossierBrief(keyword, cantonEvergreenSectionCodes());
+}
 
 // ── --dry-run-scan ──
 // Misura una sezione senza toccarla: scansione delle fonti, recency e quota
@@ -4185,6 +4296,7 @@ const SOURCE_URLS_FILE = SECTION.sourceUrlsFile;
 // frontaliere e svizzera non hanno statePaths e i loader ricevono `{}`, cioe'
 // i path di sempre. Gli wrapper tengono i nomi dei call site storici.
 const SECTION_STATE_PATHS = SECTION.statePaths || null;
+const PENDING_TRANSLATION_DIR = SECTION.pendingTranslationDir;
 function sectionStateOpts(key) {
   return SECTION_STATE_PATHS ? { path: SECTION_STATE_PATHS[key] } : {};
 }
@@ -4218,12 +4330,19 @@ if (!IS_FRONTALIERE) {
 // articolo del corpus (run 31402084443). Le due liste NON devono tornare a
 // condividere un marcatore: le costruisce headline-selection-protocol.mjs e le
 // asserisce generator/tests/headline-selection-protocol.test.mjs.
-function HEADLINE_SELECTION_PROMPT(headlineList, recentArticles) {
+function headlineSourceSummary(headline) {
+  return Array.isArray(headline?.relatedHeadlines) && headline.relatedHeadlines.length > 0
+    ? headline.relatedHeadlines.slice(0, 2).join(' · ')
+    : String(headline?.lead || '');
+}
+
+function HEADLINE_SELECTION_PROMPT(headlineList, recentArticles, candidates = []) {
   // Sezione cantonale: stesso protocollo H<n>, criteri del cantone (profilo).
   if (IS_CANTON) {
     return cantonHeadlineSelectionPrompt(SECTION_PROFILE, {
       headlineList,
       recentArticles,
+      summaries: candidates.map(headlineSourceSummary),
       jsonQuoteSafetyRule: JSON_QUOTE_SAFETY_RULE_IT,
     });
   }
@@ -4416,7 +4535,7 @@ function normalizeSourceDomain(domain) {
 // L'import sta qui e non nel blocco in testa al file perche' e' l'unico punto
 // che lo usa e la sezione sotto e' l'unica che ne parla; e' una dichiarazione
 // top-level a tutti gli effetti, quindi resta issata come le altre.
-import { ledgerViewsForLookup, makeLedgerEntry, hasSameLedgerSourceContent, newsUrlKey, legacyNewsUrlKey, itemIdentityOf, stripItemIdentity, checkItemOnPage, pageTitleEvidence } from './lib/source-url-ledger.mjs';
+import { readLedgerEntry, ledgerViewsForLookup, makeLedgerEntry, hasSameLedgerSourceContent, newsUrlKey, legacyNewsUrlKey, itemIdentityOf, stripItemIdentity, checkItemOnPage, pageTitleEvidence } from './lib/source-url-ledger.mjs';
 
 // ── Source URL tracking: prevent re-using the same news source URL ─────
 function loadSourceUrls() {
@@ -5140,6 +5259,9 @@ function buildStructuralEvergreenTopicsSvizzera() {
   for (const c of CANTONI) {
     for (const p of PILLARS) {
       out.push({
+        // Il codice permette di restringere il pool a una sezione cantonale
+        // (cantonEvergreenFallbackTopics, WP3.10b) senza rileggere la keyword.
+        cantonCode: c.code,
         keyword: p.k.split('%c').join(`canton ${c.name}`),
         angle: p.a.split('%C').join(`nel Cantone di ${c.name}`),
       });
@@ -7095,9 +7217,16 @@ export function evergreenFactsBriefFor(sectionName, cantonFactsBrief = '') {
   // dal cantone. Nei test estratti il secondo argomento resta esplicito; nel
   // generatore reale il fallback legge la cache caricata per la sezione.
   if (String(sectionName || '').startsWith('canton-')) {
-    return facts
+    // Dossier di fatti ufficiali del pilastro in lavorazione (WP3.10), prima di
+    // tutto: e' la fonte che il topic-gate legge. `typeof` come sopra per i test
+    // estratti senza il modulo del generatore.
+    const dossier = typeof evergreenDossierBriefForCurrentKeyword === 'function'
+      ? evergreenDossierBriefForCurrentKeyword()
+      : '';
+    const base = facts
       ? `${facts}\n\n${EVERGREEN_FACTS_BRIEF_CH}`
       : EVERGREEN_FACTS_BRIEF_CH;
+    return dossier ? `${dossier}\n\n${base}` : base;
   }
   return sectionName === 'svizzera' ? EVERGREEN_FACTS_BRIEF_CH : EVERGREEN_FACTS_BRIEF;
 }
@@ -7211,6 +7340,37 @@ function buildFactCheckProofRetryPrompt(basePrompt, proofFailures) {
     + 'Prima scegli e copia i passaggi esatti dai blocchi forniti, poi formula il giudizio in base a quei passaggi.';
 }
 
+const FACTCHECK_PROMPT_PROVIDER_HEADROOM_RATIO = 0.05;
+
+/**
+ * True only when the fact-check request leaves room for estimator and
+ * tokenizer variance. Count the UTF-8 bytes of the exact serialized message as
+ * an additional penalty: `estimateRequestTokens` counts JavaScript string
+ * units, which can substantially understate non-ASCII payloads.
+ */
+function factCheckPromptFitsProviderLimit(prompt, inputTokenLimit) {
+  if (typeof prompt !== 'string' || !Number.isFinite(inputTokenLimit) || inputTokenLimit <= 0) {
+    return false;
+  }
+
+  let serializedPayload;
+  try {
+    serializedPayload = JSON.stringify([{ role: 'user', content: prompt }]);
+  } catch {
+    return false;
+  }
+  if (typeof serializedPayload !== 'string') return false;
+
+  const serializedOverhead = Math.max(
+    0,
+    Buffer.byteLength(serializedPayload, 'utf8') - prompt.length,
+  );
+  const serializedEstimate = estimateRequestTokens([{ role: 'user', content: prompt }])
+    + serializedOverhead;
+  const headroom = Math.ceil(inputTokenLimit * FACTCHECK_PROMPT_PROVIDER_HEADROOM_RATIO);
+  return serializedEstimate + headroom <= inputTokenLimit;
+}
+
 // Composizione ufficiale: https://www.admin.ch/en/members-federal-council
 const FACT_CHECK_FEDERAL_COUNCILLORS = `Baume-Schneider, Parmelin, Cassis, Keller-Sutter, Pfister, Jans, Rösti`;
 const FACT_CHECK_INVENTED_INSTITUTIONS = `"Codice federale del lavoro", "CFL", "UFOL", "UWL", "Commissione federale per i frontalieri", "Ufficio federale dell'integrazione sanitaria (UFIS)"`;
@@ -7223,7 +7383,7 @@ function verifiedCantonFactsBlock(referenceText = '') {
   return `\nFATTI ANNUALI VERIFICATI DEL CANTONE (riferimento canonico separato dalla fonte originale; confronta qui aliquote e valori annuali, senza attribuirli alla fonte):\n"""\n${referenceText.trim()}\n"""\n`;
 }
 
-async function llmFactCheck(contentIt, sourceContent = '', sourceUrl = '', verifiedReferenceText = '') {
+async function llmFactCheck(contentIt, sourceContent = '', sourceUrl = '', verifiedReferenceText = '', { preTranslationDeadlineMs = Infinity } = {}) {
   const articleText = [
     contentIt?.title || '',
     contentIt?.excerpt || '',
@@ -7379,9 +7539,9 @@ Quindi, PRIMA di scrivere una issue del tipo "non presente / non menzionato nell
 2. Se lo trovi, NON segnalarlo. Un fatto ripreso dalla fonte, anche alla lettera, è corretto per definizione.
 3. Se non lo trovi, compila "sourceQuote" con la porzione ESATTA di fonte più vicina al claim (o "" se la fonte non tratta affatto l'argomento). Le issue di questo tipo vengono verificate automaticamente contro il testo della fonte e SCARTATE se il claim risulta invece presente.
 
-Resta vero il contrario: un fatto specifico che nella fonte NON c'è e che non è nei fatti verificati (istituzioni, statistiche precise, dichiarazioni, importi, date) va segnalato come "critical" senza esitazione. La severità si misura sull'evidenza, non sul dubbio.
+Resta vero il contrario: un fatto specifico che nella fonte NON c'è e che non è nei fatti verificati (istituzioni, statistiche precise, dichiarazioni, importi, date) va segnalato come "critical" senza esitazione. La severità si misura sull'evidenza, non sul dubbio.`;
 
-${JSON_QUOTE_SAFETY_RULE_IT}
+  const proofResponseFormat = `${JSON_QUOTE_SAFETY_RULE_IT}
 
 Rispondi SOLO in JSON valido:
 {
@@ -7400,21 +7560,38 @@ Rispondi SOLO in JSON valido:
 
 Categorie valide: ${FACT_CHECK_CATEGORIES.join(', ')}`;
 
-  const prompt = `${evidencePrefix}\n\n${verificationInstructions}\n\n${relevanceInstructions}\n\n${proofSuffix}`;
-  const compactPrompt = !isEvergreenArticle && !isSyntheticDataset && /^https?:\/\//i.test(sourceUrl)
+  const prompt = `${evidencePrefix}\n\n${verificationInstructions}\n\n${relevanceInstructions}\n\n${proofSuffix}\n\n${proofResponseFormat}`;
+  const compactProofInstructions = `═══ VALUTAZIONE EDITORIALE E PROVE (OBBLIGATORIA) ═══
+Valuta body1–body3: grounded_analysis = contributo concreto, dimostrato e assente dalla fonte; source_restatement = riassunto o parafrasi; unsupported_inference = deduzione senza prova; insufficient_evidence = prove insufficienti. Usa periodi, unità e basi coerenti nei confronti e calcoli. Attribuisci i fatti; segnala angoli forzati, reportage, interviste, verifiche, cause, effetti, previsioni e consigli senza prove.
+articleQuote: unico passaggio contiguo di body1–body3, almeno 40 caratteri e 7 parole. evidenceQuotes: copia almeno 16 caratteri consecutivi dalla fonte o da un riferimento verificato. Conserva lingua, cifre e punteggiatura. Escludi titolo, sommario, traduzioni, parafrasi e puntini aggiunti. Verifica ogni citazione nel blocco originale.
+finding: in italiano, almeno 35 caratteri e 6 parole. Per grounded_analysis, spiega il contributo usando almeno ${MIN_EDITORIAL_ARTICLE_ANCHORS} termini distinti identici a quelli di articleQuote (nomi, parole di almeno cinque caratteri o cifre).
+critical: falsità, contraddizione o fatto specifico assente sia dalla fonte sia dai fatti verificati (es. ente, percentuale precisa, dichiarazione, importo o data). Per evergreen la sola assenza dalla fonte non basta: verifica i riferimenti e segnala una falsità o un sospetto concreto. major: sospetto concreto non confermabile. minor: imprecisione non fuorviante o contesto corretto. FAIL con almeno 1 critical o 3 major, altrimenti PASS.
+Prima di segnalare un fatto assente, rileggi la fonte cercando anche parafrasi. Se presente, lascia il fatto. Se assente, copia in sourceQuote il passaggio esatto più vicino o usa una stringa vuota se la fonte non tratta l’argomento. `;
+
+  const canCompact = sourceUrl.startsWith('evergreen://')
+    || (!isEvergreenArticle && !isSyntheticDataset && /^https?:\/\//i.test(sourceUrl));
+  const compactSourceInstructions = isEvergreenArticle
+    ? '- Riferimenti: confronta date, luoghi, persone, citazioni e misure con i fatti verificati. Segnala affermazioni false, contraddette o troppo specifiche senza attribuzione. Un caso presentato come reale che combina luogo o ente, ruolo, azione ed esito (anche una cifra) senza riferimento verificato è critical:fatti_inventati. La stessa gravità vale per interviste e verifiche inventate.'
+    : `- Fonte: controlla date, luoghi, persone, citazioni e misure. Date assenti: sospette. Contesto verificato: minor. Invenzioni e contraddizioni: critical.
+- Caso fabbricato = luogo/ente + ruolo + azione + esito/cifra senza riscontro nella fonte: critical:fatti_inventati.${IS_CANTON || IS_FRONTALIERE ? ' Esempi: infermiera segnala carenze igieniche a Lugano; medico denuncia pratiche non etiche a Chiasso; infermiere ORL ottiene un risarcimento; medico del Civico di Lugano denuncia frode con indagine FINMA.' : ' Verifica anche «Esempi concreti», «Casi pratici», «Casi reali», «Per esempio», «Caso 1» e «Caso 2».'}`;
+  const compactRelevanceInstructions = !IS_CANTON && !IS_FRONTALIERE
+    ? `RILEVANZA SVIZZERA (critical:rilevanza_topica): nesso reale, specifico e verificabile; FAIL se implicazioni nazionali forzate. Escludi cronaca locale senza policy/economia/lavoro, episodi isolati, cultura/festival/gastronomia, sport/gossip/intrattenimento e fatti esteri senza impatto svizzero. FAIL: commento generico su cronaca senza nesso nazionale.`
+    : relevanceInstructions;
+  const compactPrompt = canCompact
     ? `${evidencePrefix}
 
-VERIFICA SISTEMATICA — controlla tutte le categorie:
+VERIFICA SISTEMATICA:
 - Leggi: verifica sigla, numero, anno, attribuzione e fonte. Critical: sigle inventate (${FACT_CHECK_INVENTED_ACRONYMS}), ${FACT_CHECK_INVENTED_LAWS}, vigenza senza legge, falsa tassa sanitaria, accordo non firmato.
 - Istituzioni e persone: verifica enti, competenze, ruoli e citazioni. Critical: enti inventati o incompetenti. NON esistono: ${FACT_CHECK_INVENTED_INSTITUTIONS}. Consiglieri federali attuali: ${FACT_CHECK_FEDERAL_COUNCILLORS}. Abuso critical:istituzioni: ${FACT_CHECK_FINMA_SCOPE}.
 - Dati: confronta aliquote, soglie e date. Decimali: cita studio e istituto. Accetta arrotondamenti attribuiti e valori canonici.
-- Fonte: controlla date, luoghi, persone, citazioni e misure. Date assenti: sospette. Contesto verificato: minor. Invenzioni e contraddizioni: critical.
-- Casi specifici (luogo/ente, ruolo, azione, esito) senza riscontro nella fonte: critical:fatti_inventati. Esempi: infermiera segnala carenze igieniche a Lugano; medico denuncia pratiche non etiche a Chiasso; infermiere ORL ottiene un risarcimento; medico del Civico di Lugano denuncia frode con indagine FINMA.
+${compactSourceInstructions}
 - Svizzera: accordi bilaterali, fuori da UE e SEE.
 
-${relevanceInstructions}
+${compactRelevanceInstructions}
 
-${proofSuffix}`
+${compactProofInstructions}
+
+${proofResponseFormat}`
     : null;
 
   // ── Multi-model consensus: query 2 models, require agreement ──
@@ -7457,25 +7634,28 @@ ${proofSuffix}`
   // is still never published without a verifier verdict.
   const FACTCHECK_INFRA_RETRIES = 3;
   const runDeadlineMs = RUN_START_MS + RUN_WALL_BUDGET_MS;
-  // Leave time for translation and the remaining article checks after a
-  // verdict, while allowing verification to start even late in the run.
-  const postFactCheckReserveMs = Math.min(120_000, Math.floor(Math.max(0, runDeadlineMs - Date.now()) / 4));
-  const factCheckDeadlineMs = runDeadlineMs - postFactCheckReserveMs;
+  const remainingAtFactCheckMs = Math.max(0, runDeadlineMs - Date.now());
+  const postFactCheckReserveMs = Math.min(120_000, Math.floor(remainingAtFactCheckMs / 4));
+  const factCheckDeadlineMs = Math.min(runDeadlineMs - postFactCheckReserveMs, preTranslationDeadlineMs);
   // Cap on retry-after-derived backoff between outer fact-check attempts.
   // The per-model retry inside ai-models.mjs already honours the retry-after
   // header during its own loop; this cap guards the outer loop that fires when
   // ALL models have exhausted their per-model retries.
   const FACTCHECK_429_BACKOFF_CAP_MS = 30_000;
-  const FACTCHECK_MIN_ROUND_MS = 15_000;
   const initialFactCheckMs = factCheckDeadlineMs - Date.now();
-  // When two useful windows fit, keep one for the final verifier. Otherwise
-  // make one primary attempt and leave any unused time to the final verifier.
-  const finalReserveMs = initialFactCheckMs >= 2 * FACTCHECK_MIN_ROUND_MS ? FACTCHECK_MIN_ROUND_MS : 0;
-  const retryDeadlineMs = factCheckDeadlineMs - finalReserveMs;
-  const maxPrimaryRounds = Math.min(
-    FACTCHECK_INFRA_RETRIES,
-    Math.max(1, Math.floor((initialFactCheckMs - finalReserveMs) / FACTCHECK_MIN_ROUND_MS)),
+  // A first consensus round needs 15s, and a fresh Codex verification needs
+  // 30s: no final reserve below 45s. When Codex is a verifier a round is worth
+  // at least CODEX_FACTCHECK_ROUND_MS (a Codex fact-check takes 90-230s): the
+  // old 15s unit split a ~7 minute window into three rounds that each killed
+  // Codex half-way ("broker socket timed out" at the round deadline, 33% of
+  // runs on 27-28/11). See lib/fact-check-round-plan.mjs.
+  const codexIsVerifier = verificationModels.includes(AI_MODELS.CODEX_CLI_PRIMARY)
+    && isModelAvailable(AI_MODELS.CODEX_CLI_PRIMARY);
+  const { finalReserveMs, maxPrimaryRounds: initialPlannedRounds } = planFactCheckRounds(
+    initialFactCheckMs,
+    { codexVerifier: codexIsVerifier, infraRetries: FACTCHECK_INFRA_RETRIES },
   );
+  const retryDeadlineMs = factCheckDeadlineMs - finalReserveMs;
   let fcLastRejectMsgs = [];
   const fcProviderErrors = [];
   // A usable vote, an empty fulfilled response, or a duplicate vote means at
@@ -7493,14 +7673,30 @@ ${proofSuffix}`
     const limit = independentVerifier && getDeclaredRequestTokenLimit(independentVerifier);
     const fullEstimate = estimateRequestTokens([{ role: 'user', content: prompt }]);
     const compactEstimate = estimateRequestTokens([{ role: 'user', content: compactPrompt }]);
-    if (limit && fullEstimate > limit && compactEstimate <= limit) {
+    if (limit && !factCheckPromptFitsProviderLimit(prompt, limit) && factCheckPromptFitsProviderLimit(compactPrompt, limit)) {
       // Either primary request can fall through to the independent cascade.
       // Use one base prompt so the normal proof-retry path can annotate it.
       compactRetry = { fullEstimate, compactEstimate, cap: limit };
       observedInputCap = limit;
     }
   }
-  for (let fcAttempt = 1; fcAttempt <= maxPrimaryRounds && (modelResults.length === 0 || missingSecondOpinion); fcAttempt++) {
+  // Rounds planned for the roster as it stood at the start; re-planned below
+  // whenever the roster that needs Codex time changes (circuit breaker opens,
+  // or Codex has already voted).
+  let plannedRounds = initialPlannedRounds;
+  let planBasisCodex = codexIsVerifier;
+  for (let fcAttempt = 1; fcAttempt <= FACTCHECK_INFRA_RETRIES && (modelResults.length === 0 || missingSecondOpinion); fcAttempt++) {
+    // Re-plan on the roster as it is NOW: a broker outage during round 1 opens
+    // the Codex circuit breaker, and the remaining window must then be split
+    // with the short-round rule among the verifiers left.
+    const codexNeeded = verificationModels.includes(AI_MODELS.CODEX_CLI_PRIMARY)
+      && isModelAvailable(AI_MODELS.CODEX_CLI_PRIMARY)
+      && !modelResults.some((result) => result.servedBy === AI_MODELS.CODEX_CLI_PRIMARY);
+    if (codexNeeded !== planBasisCodex) {
+      plannedRounds = FACTCHECK_INFRA_RETRIES;
+      planBasisCodex = codexNeeded;
+    }
+    if (fcAttempt > plannedRounds) break;
     if (fcAttempt > 1) {
       const why = missingSecondOpinion ? 'un solo parere indipendente' : 'nessun verdetto';
       console.error(`  🔁 Fact-check: ${why} al tentativo ${fcAttempt - 1} (checker giù/JSON invalido/stesso modello) — ri-eseguo solo la verifica (${fcAttempt}/${FACTCHECK_INFRA_RETRIES})...`);
@@ -7530,7 +7726,7 @@ ${proofSuffix}`
     let verificationPrompt = activePrompt;
     if (fcAttempt > 1 && editorialProofFailures.size > 0) {
       const annotatedPrompt = buildFactCheckProofRetryPrompt(activePrompt, editorialProofFailures);
-      if (observedInputCap === 0 || estimateRequestTokens([{ role: 'user', content: annotatedPrompt }]) <= observedInputCap) {
+      if (observedInputCap === 0 || factCheckPromptFitsProviderLimit(annotatedPrompt, observedInputCap)) {
         verificationPrompt = annotatedPrompt;
       }
     }
@@ -7546,12 +7742,15 @@ ${proofSuffix}`
     // round and the final Codex-only fallback a share of the run budget.
     const now = Date.now();
     const remainingMs = retryDeadlineMs - now;
-    if (remainingMs <= 0 || (fcAttempt > 1 && remainingMs < FACTCHECK_MIN_ROUND_MS)) break;
-    const remainingRounds = Math.min(
-      maxPrimaryRounds - fcAttempt + 1,
-      Math.max(1, Math.floor(remainingMs / FACTCHECK_MIN_ROUND_MS)),
-    );
-    const deadlineMs = now + Math.floor(remainingMs / remainingRounds);
+    const roundPlan = planFactCheckRound({ remainingMs, attempt: fcAttempt, plannedRounds, codexNeeded });
+    if (roundPlan.skip) break;
+    const roundBudgetMs = roundPlan.roundBudgetMs;
+    const deadlineMs = now + roundBudgetMs;
+    // Leave a full minimum window for an independent recovery when the round
+    // can give the initially requested models at least twice that time.
+    const initialDeadlineMs = roundBudgetMs >= 3 * FACTCHECK_MIN_ROUND_MS
+      ? deadlineMs - FACTCHECK_MIN_ROUND_MS
+      : deadlineMs;
     const primaryModels = verificationModels.slice(0, 2);
     let modelsToQuery = primaryModels;
     if (priorVoters.length) {
@@ -7567,11 +7766,12 @@ ${proofSuffix}`
         : index > 0 && modelsToQuery[0] === AI_MODELS.CODEX_CLI_PRIMARY;
       return _runSingleFactCheck(model, verificationPrompt, {
         fresh: fcAttempt > 1,
-        deadlineMs,
+        deadlineMs: initialDeadlineMs,
         invalidVerdictModels,
         editorialProofFailures,
         isEvergreen: isEvergreenArticle,
         editorialContext,
+        retryInvalidVerdict: excludeCodex,
         excludeModels: [
           ...priorVoters,
           ...(excludeCodex ? [AI_MODELS.CODEX_CLI_PRIMARY] : []),
@@ -7608,9 +7808,13 @@ ${proofSuffix}`
     // Recover absent and duplicate votes through a different answering model.
     if (modelResults.length === 1 && (droppedDuplicate || modelResults[0].servedBy !== AI_MODELS.CODEX_CLI_PRIMARY)) {
       const voted = modelResults.map((r) => r.servedBy);
+      // If both primary requests fell back to the same model, use the free
+      // lane for immediate recovery and preserve the reserved Codex window.
+      const recoverThroughGroq = droppedDuplicate && !voted.includes(AI_MODELS.GROQ_GPT_OSS_120B);
       const next = priorVoters.length
         ? verificationModels.find((model) => !voted.includes(model) && !modelsToQuery.includes(model))
-        : verificationModels.slice(2).find((m) => !voted.includes(m))
+        : (recoverThroughGroq ? AI_MODELS.GROQ_GPT_OSS_120B : undefined)
+          || verificationModels.slice(2).find((m) => !voted.includes(m))
           || verificationModels.find((m) => !voted.includes(m))
           || modelsToQuery[1];
       try {
@@ -7618,7 +7822,7 @@ ${proofSuffix}`
           const extra = await _runSingleFactCheck(next, verificationPrompt, {
             isEvergreen: isEvergreenArticle,
             editorialContext,
-            excludeModels: voted,
+            excludeModels: recoverThroughGroq ? [...new Set([...voted, AI_MODELS.CODEX_CLI_PRIMARY])] : voted,
             invalidVerdictModels,
             editorialProofFailures,
             deadlineMs,
@@ -7665,7 +7869,9 @@ ${proofSuffix}`
       if (cap > 0 && compactPrompt && activePrompt === prompt) {
         const fullEstimate = estimateRequestTokens([{ role: 'user', content: prompt }]);
         const compactEstimate = estimateRequestTokens([{ role: 'user', content: compactPrompt }]);
-        if (fullEstimate > cap && compactEstimate <= cap) compactRetry = { fullEstimate, compactEstimate, cap };
+        if (!factCheckPromptFitsProviderLimit(prompt, cap) && factCheckPromptFitsProviderLimit(compactPrompt, cap)) {
+          compactRetry = { fullEstimate, compactEstimate, cap };
+        }
       }
     }
   }
@@ -8043,6 +8249,19 @@ async function _runSingleFactCheck(model, prompt, opts = {}) {
       ambiguous: 'più verdetti nella stessa risposta, nessuno scelto',
     }[error] || 'JSON non valido';
     console.error(`  ⚠️  LLM fact-check (${model}${via}): ${label} — ${safeSignalDiagnosticTextForLog(factCheckRawSnippet(raw))}`);
+    // Recover in this lane while the other verifier may still be waiting.
+    if (opts.retryInvalidVerdict && servedBy && opts.deadlineMs - Date.now() >= 10_000) {
+      try {
+        return await _runSingleFactCheck(model, prompt, {
+          ...opts,
+          fresh: true,
+          retryInvalidVerdict: false,
+          excludeModels: [...excludeModels, servedBy],
+        });
+      } catch (err) {
+        console.error(`  ⚠️  LLM fact-check (${model}): retry fallito — ${safeSignalDiagnosticTextForLog(err.message)}`);
+      }
+    }
     return null;
   }
 
@@ -10126,6 +10345,14 @@ async function fetchPageContent(url, sourceContext = null) {
   pendingCantonSourceLead = '';
   pendingCantonSourcePaywall = '';
 
+  // Ripresa di una traduzione: la fonte verificata e' nel draft, nessuna rete.
+  const resumedDraft = sourceContext?._pendingTranslationDraft;
+  if (resumedDraft) {
+    lastSourcePublishedAt = resumedDraft.sourceDate || '';
+    lastSourcePageTitle = resumedDraft.sourceTitle || '';
+    return resumedDraft.pageContent;
+  }
+
   // Handle BFS stats-update articles — no web page to scrape, build the
   // prompt from Firestore numbers written by refresh-bfs-stats.
   if (url.startsWith('stats-bfs://')) {
@@ -10171,7 +10398,9 @@ async function fetchPageContent(url, sourceContext = null) {
     // ha prosciugato la sezione.
     const domainLine = IS_FRONTALIERE
       ? 'Usa solo fatti verificati e stabili sul dominio frontalieri Ticino-Italia.'
-      : 'Usa solo fatti verificati e stabili sul dominio svizzero a scala nazionale/cantonale (fiscalità, previdenza, lavoro, alloggio, permessi, istituzioni federali). NON restringere al Ticino né al caso frontaliere.';
+      : IS_CANTON
+        ? `Usa solo fatti verificati e stabili sul dominio federale e cantonale che vale per il Canton ${SECTION_PROFILE.cantonName}: se un dato specifico del cantone non e' nei fatti verificati, descrivi la procedura e l'ufficio competente senza cifre. NON restringere al Ticino.`
+        : 'Usa solo fatti verificati e stabili sul dominio svizzero a scala nazionale/cantonale (fiscalità, previdenza, lavoro, alloggio, permessi, istituzioni federali). NON restringere al Ticino né al caso frontaliere.';
     return `[ARTICOLO EVERGREEN SEO]\nKeyword target: ${keyword}\nAngolo editoriale: ${angle}\n\nGenera un articolo approfondito e pratico ottimizzato per questa keyword long-tail. ${domainLine} Se servono esempi, presentali come scenari ipotetici, senza nomi, aziende, città o importi specifici inventati.\n\n${evergreenFactsBriefFor(SECTION_NAME)}\n\n⚠️ I FATTI VERIFICATI qui sopra DEVONO corrispondere ESATTAMENTE (lo stesso ground truth è usato dal fact-checker, che blocca l'articolo se diverghi). Per dettagli NON coperti, attieniti a nozioni stabili e generali del dominio; se un dato specifico non è certo, ometti o usa formulazioni qualitative invece di inventare cifre/date precise.`;
   }
   // Un quirk `paywall: title+lead` è un contratto di contenuto pubblico: il
@@ -11106,6 +11335,29 @@ function headlineStackHasNavigation(stack) {
   });
 }
 
+/**
+ * EasyBlog can spell its RDFa type as a bare token, a CURIE, or a full URL,
+ * and the title anchor is not required to carry the theme's optional
+ * `uk-link-reset` class. Keep the card boundary structural: an article type
+ * is still required, and an article nested in an aside is never a headline
+ * card for this source.
+ */
+function isEligibleEasyBlogCard(ancestors, anchor) {
+  const card = ancestors.findLast((node) => node.name === 'article');
+  if (!card || ancestors.some((node) => node.name === 'aside')) return false;
+  if (headlineStackHasNavigation([...ancestors, anchor])) return false;
+
+  const articleTypes = new Set(['article', 'blogposting', 'newsarticle']);
+  const hasArticleType = headlineAttributeValue(card.attrs, 'typeof')
+    .trim()
+    .split(/\s+/u)
+    .some((token) => {
+      const localType = token.toLowerCase().match(/(?:^|[:/#])(article|blogposting|newsarticle)$/u)?.[1];
+      return articleTypes.has(localType);
+    });
+  return hasArticleType;
+}
+
 function structuralHeadlineForLink(html, linkStart, anchorTag) {
   const stack = headlineAncestorStack(html, linkStart);
   if (headlineStackHasNavigation(stack)) return null;
@@ -11181,6 +11433,26 @@ function publicationDateFromCardLabel(html, card, labelClass) {
   return date;
 }
 
+function publicationDateFromEasyBlogCard(html, card) {
+  const end = headlineElementEnd(html, card).start;
+  if (end === html.length) return null;
+  const inner = html.slice(card.openEnd, end);
+  const isTime = (tag) => tag.name === 'time' && !tag.selfClosing;
+  let date = null;
+  for (let time = nextHeadlineElementForOpening(inner, isTime); time;
+    time = nextHeadlineElementForOpening(inner, isTime, time.openEnd)) {
+    const stack = headlineAncestorStack(inner, time.openEnd);
+    if (stack.some((node) => node.name === 'article' || node.name === 'aside') || headlineStackHasNavigation(stack)) continue;
+    const value = headlineAttributeValue(time.attrs, 'content').trim();
+    if (!/^\d{2}\.\d{2}\.\d{4}$/u.test(value)) continue;
+    const candidate = parseHeadlineDate(value)?.date;
+    if (!candidate) continue;
+    if (date && date.getTime() !== candidate.getTime()) return null;
+    date = candidate;
+  }
+  return date;
+}
+
 // ── Step 1b: Extract links and headlines from an HTML page ──
 function extractHeadlines(html, baseUrl) {
   const source = arguments[2] || {};
@@ -11188,10 +11460,12 @@ function extractHeadlines(html, baseUrl) {
   const results = [];
   const labelClass = source?.quirks?.dateFromCardLabel;
   const useCardLabel = labelClass === 'dxp-typo-label';
+  const useEasyBlogCard = source?.quirks?.dateFromEasyBlogCard === true;
+  const useScopedCard = useCardLabel || useEasyBlogCard;
   const useCardPathPattern = useCardLabel && source.quirks.articlePathPattern;
-  const sourceOrigin = useCardLabel ? new URL(baseUrl).origin : null;
-  const htmlDateMap = useCardLabel ? null : extractDatesFromHtml(html, baseUrl, source?.quirks);
-  const embeddedDateMap = useCardLabel ? null : extractEmbeddedHeadlineDates(metadataHtml, source?.quirks?.embeddedDateField);
+  const sourceOrigin = useScopedCard ? new URL(baseUrl).origin : null;
+  const htmlDateMap = useScopedCard ? null : extractDatesFromHtml(html, baseUrl, source?.quirks);
+  const embeddedDateMap = useScopedCard ? null : extractEmbeddedHeadlineDates(metadataHtml, source?.quirks?.embeddedDateField);
   // Match <a href="...">text</a> with the same quote-aware walker used by
   // the ancestor/date scanners; an attribute value may contain `>`.
   let anchor = nextHeadlineAnchor(html);
@@ -11201,6 +11475,13 @@ function extractHeadlines(html, baseUrl) {
     const card = useCardLabel ? ancestors.findLast((node) => node.name === 'li') : null;
     if (useCardLabel && (!card || headlineStackHasNavigation([...ancestors, anchor])
       || !headlineAttributeValue(anchor.attrs, 'class').split(/\s+/u).includes('stretched-link'))) {
+      anchor = nextAnchor;
+      continue;
+    }
+    const easyBlogCard = useEasyBlogCard
+      ? ancestors.findLast((node) => node.name === 'article')
+      : null;
+    if (useEasyBlogCard && !isEligibleEasyBlogCard(ancestors, anchor)) {
       anchor = nextAnchor;
       continue;
     }
@@ -11242,7 +11523,7 @@ function extractHeadlines(html, baseUrl) {
     // Resolve relative URLs
     try {
       const resolved = new URL(href, baseUrl);
-      if (useCardLabel && (resolved.protocol !== 'https:' || resolved.origin !== sourceOrigin)) {
+      if (useScopedCard && (resolved.protocol !== 'https:' || resolved.origin !== sourceOrigin)) {
         anchor = nextAnchor;
         continue;
       }
@@ -11265,10 +11546,12 @@ function extractHeadlines(html, baseUrl) {
     // Configured card labels are the only publication date source for this CMS.
     const date = useCardLabel
       ? publicationDateFromCardLabel(html, card, labelClass)
-      : extractDateFromUrl(href)
-        || htmlDateMap.get(href)
-        || embeddedDateMap.get(embeddedHeadlineDateKey(text))
-        || null;
+      : useEasyBlogCard
+        ? publicationDateFromEasyBlogCard(html, easyBlogCard)
+        : extractDateFromUrl(href)
+          || htmlDateMap.get(href)
+          || embeddedDateMap.get(embeddedHeadlineDateKey(text))
+          || null;
     const lead = publicCardLead(html, anchor.start, source?.quirks);
     results.push({ url: href, headline: text, date, ...(lead ? { lead } : {}) });
     anchor = nextAnchor;
@@ -12135,7 +12418,7 @@ async function selectArticle(headlines) {
     // Run LLM selection for each batch
     for (const [batchIdx, batch] of batches.entries()) {
       const headlineList = formatCandidateList(batch);
-      const prompt = HEADLINE_SELECTION_PROMPT(headlineList, recentArticles);
+      const prompt = HEADLINE_SELECTION_PROMPT(headlineList, recentArticles, batch);
       console.error(`🤖 Selezione batch ${batchIdx + 1}/${batches.length} (${batch.length} headline)...`);
       const picked = await requestHeadlineSelection(
         prompt,
@@ -12166,7 +12449,7 @@ async function selectArticle(headlines) {
     throw err;
   }
   const headlineList = formatCandidateList(trimmed);
-  const prompt = HEADLINE_SELECTION_PROMPT(headlineList, recentArticles);
+  const prompt = HEADLINE_SELECTION_PROMPT(headlineList, recentArticles, trimmed);
   console.error(`🤖 Selezione articolo finale tra ${trimmed.length} headline...`);
   const picked = await requestHeadlineSelection(
     prompt,
@@ -12828,7 +13111,7 @@ ${_isMeta ? '' : topicalRelevanceGate}
 ${!_isMeta && sourceContract ? `\n${sourceContract}\n` : ''}
 ═══ REGOLA #1 — FEDELTÀ ALLA FONTE (PRIORITÀ MASSIMA) ═══
 
-${_isMeta ? '' : `Se le prove lo consentono, collega due fatti documentati con un passaggio verificabile, come una differenza fra valori comparabili. Mostra la base del confronto. Se mancano i presupposti, resta ai fatti e ai limiti documentati.\n`}
+${_isMeta ? '' : `Prima di scrivere, cerca un contributo che aggiunga qualcosa al riassunto: un calcolo riproducibile o una relazione fra fatti documentati. Sviluppalo nel corpo, mostrando le prove. Se mancano i presupposti, esplicita i limiti documentati.\n`}
 - Usa solo SOURCE CONTENT e riferimenti verificati; attribuisci le notizie alle fonti e separa fatti, calcoli e deduzioni.
 - Per ogni confronto mostra dati, unità e periodi comparabili; non trasformarlo in previsione.
 - Ometti cause, conseguenze, sviluppi o azioni non documentati. Non inventare reportage, interviste, fonti proprie, testimonianze, verifiche umane o citazioni.
@@ -13081,7 +13364,9 @@ Rigenera "id" e "slugs" seguendo ESATTAMENTE lo schema richiesto sopra (valore r
   const buildMessages = (promptText, remediation, part = 'full') => [
     { role: 'system', content: `${systemStem} ${systemRoleQualifier} che RISCRIVE articoli basandosi FEDELMENTE sulla fonte originale.
 
-REGOLA FONDAMENTALE: Ogni fatto, dato, legge, data, cifra e istituzione nel tuo articolo DEVE provenire dal testo SOURCE CONTENT fornito. Se un'informazione NON è nella fonte, NON includerla. Mai inventare, dedurre o "completare" dati mancanti.
+REGOLA FONDAMENTALE: Ogni fatto, dato, legge, data, cifra e istituzione nel tuo articolo DEVE provenire dal testo SOURCE CONTENT fornito. ${part === 'meta'
+      ? 'Riprendi solo i valori già presenti nel corpo. Non aggiungere calcoli, relazioni o dati.'
+      : 'Puoi spiegare relazioni o calcoli ricavabili dai fatti della fonte, indicando le basi. Ometti ogni altro dato non documentato.'}
 
 DATI ASSENTI NELLA FONTE: omettili; niente placeholder (es. "non specificato") e niente dettagli inventati.
 
@@ -15738,7 +16023,8 @@ Rispondi con un JSON object (no markdown, no code fences):
 {"${field}": "..."}`;
 }
 
-function buildPendingBodyRetranslationPrompt({ langName, field, itValue, partLabel = '' }) {
+function buildPendingBodyRetranslationPrompt({ langName, field, itValue, partLabel = '', rejectionReason = '' }) {
+  const correction = pendingBodyCorrection(rejectionReason);
   return `Traduci COMPLETAMENTE in ${langName} il seguente corpo dell'articolo per il sito Frontaliere Ticino.
 
 VINCOLI OBBLIGATORI:
@@ -15751,7 +16037,7 @@ VINCOLI OBBLIGATORI:
 - se compaiono marcatori opachi <span data-frontaliere-table-column="riga-cella"></span>, copiali esattamente nella stessa cella della tabella: identificano la colonna sorgente e non sono testo da tradurre;
 - non aggiungere spiegazioni, prefissi o code fences.
 
-CONTENUTO ITALIANO DA TRADURRE:
+${correction ? `CORREZIONE RICHIESTA DOPO LA VALIDAZIONE: ${correction}\n\n` : ''}CONTENUTO ITALIANO DA TRADURRE:
 - ${field}${partLabel}: ${itValue}
 
 Rispondi con un JSON object (no markdown, no code fences):
@@ -15826,7 +16112,7 @@ async function translatePendingBodyWithCodex(
   itValue,
   locale,
   field,
-  { onCodexCall = null, callWithRetry = null, translateInChunks = null } = {},
+  { onCodexCall = null, callWithRetry = null, translateInChunks = null, rejectionReason = '', outcome = null } = {},
 ) {
   const chunkTranslator = assertChunkTranslator(translateInChunks, 'translatePendingBodyWithCodex');
   const codex = AI_MODELS.CODEX_CLI_PRIMARY;
@@ -15834,11 +16120,22 @@ async function translatePendingBodyWithCodex(
     deadlineMs,
   });
   const canFallback = typeof callWithRetry === 'function';
+  // I motivi per cui il body e' stato scartato, per chi chiama (il log della
+  // corsia e la soglia di stop distinguono un rifiuto da un guasto).
+  const noteRejection = (reason) => {
+    if (reason && outcome && Array.isArray(outcome.rejections)) outcome.rejections.push(reason);
+  };
   const remainingMs = Math.max(0, _pendingBodyCodexDeadlineMs - Date.now());
   const fallbackReserveMs = canFallback ? Math.min(60_000, Math.floor(remainingMs / 3)) : 0;
   const codexRecoveryDeadlineMs = _pendingBodyCodexDeadlineMs === null
     ? null
     : _pendingBodyCodexDeadlineMs - fallbackReserveMs;
+  const historicalChain = () => translatePendingBodyWithHistoricalChain(itValue, locale, field, {
+    callWithRetry,
+    translateInChunks: chunkTranslator,
+    rejectionReason,
+    outcome,
+  });
   return withCodexTranslationLane({
     bodyRecovery: true,
     processDeadlineMs: codexRecoveryDeadlineMs,
@@ -15854,7 +16151,7 @@ async function translatePendingBodyWithCodex(
         processDeadlineMs: codexRecoveryDeadlineMs,
       }) === null;
       if (canFallback && (!pendingBodySecondLaneAvailable() || deadlineTooClose)) {
-        return translatePendingBodyWithHistoricalChain(itValue, locale, field, { callWithRetry, translateInChunks: chunkTranslator });
+        return historicalChain();
       }
       throw new Error('lane Codex fermata senza prova di indisponibilità del modello');
     },
@@ -15868,7 +16165,7 @@ async function translatePendingBodyWithCodex(
         processDeadlineMs: codexRecoveryDeadlineMs,
       });
       if (deadlineMs === null) {
-        if (canFallback) return translatePendingBodyWithHistoricalChain(itValue, locale, field, { callWithRetry, translateInChunks: chunkTranslator });
+        if (canFallback) return historicalChain();
         throw new Error('finestra residua troppo corta per una chiamata Codex');
       }
       const codexCallOptions = {
@@ -15892,69 +16189,155 @@ async function translatePendingBodyWithCodex(
       let codexBudgetUnavailable = false;
       const markedBody = tableHeaderColumnMarkers(itValue);
       if (markedBody.collision || markedBody.ambiguous) return null;
+      // Una chiamata fisica a Codex per UN segmento, ammessa dal ledger del
+      // tier: la usano sia il primo passaggio (il body intero) sia la
+      // ritraduzione guidata (i suoi pezzi, con la correzione in prompt).
+      const translateSegmentWithCodex = async ({ text: masked, sourceLang, targetLang, fieldType }, correction = '') => {
+        if (!isModelAvailable(codex)) {
+          codexModelUnavailable = true;
+          throw new Error('modello Codex non disponibile prima della chiamata fisica');
+        }
+        const callAdmission = admitCall();
+        if (!callAdmission) {
+          codexBudgetUnavailable = true;
+          throw new Error('budget Codex esaurito prima della chiamata fisica');
+        }
+        // La prima admission e' quella gia' concessa dalla lane. Le
+        // successive sono riservate qui, davanti a ogni segmento reale, e
+        // portano una deadline ricalcolata sul residuo del ledger.
+        const callDeadlineMs = callAdmission === admission
+          ? deadlineMs
+          : callAdmission.deadlineMs;
+        onCodexCall?.();
+        try {
+          return await translateWithCodexEngine({
+            text: masked,
+            sourceLang,
+            targetLang,
+            fieldType,
+            correction,
+            call: callForDeadline(callDeadlineMs),
+          });
+        } catch (error) {
+          // Il breaker del modello può scattare tra il controllo per-segmento
+          // e il completamento del trasporto. In quel caso il wrapper di
+          // translateFieldFreeMt assorbe l'errore: ricordiamo lo stop per
+          // poter riprovare il body intero sulla catena storica.
+          if (!isModelAvailable(codex)) codexModelUnavailable = true;
+          throw error;
+        } finally {
+          callAdmission.finish();
+        }
+      };
+      const onUnusableOutput = (event) => {
+        const reason = event?.reason || 'unusable';
+        rejected.push(reason);
+        noteRejection(reason);
+      };
+      const validateTranslatedBody = (translated, label) => chunkTranslator(
+        itValue,
+        field,
+        () => '',
+        label,
+        locale,
+        {
+          pretranslatedResult: { [field]: translated },
+          onReject: (reason) => {
+            rejectionReason = [reason].concat(rejectionReason);
+            noteRejection(reason);
+          },
+        },
+      );
       const text = await translateFieldFreeMt({
         text: markedBody.markedText,
         sourceLang: 'it',
         targetLang: locale,
         fieldType: 'description',
         fieldName: field,
-        translate: async ({ text: masked, sourceLang, targetLang, fieldType }) => {
-          if (!isModelAvailable(codex)) {
-            codexModelUnavailable = true;
-            throw new Error('modello Codex non disponibile prima della chiamata fisica');
-          }
-          const callAdmission = admitCall();
-          if (!callAdmission) {
-            codexBudgetUnavailable = true;
-            throw new Error('budget Codex esaurito prima della chiamata fisica');
-          }
-          // La prima admission e' quella gia' concessa dalla lane. Le
-          // successive sono riservate qui, davanti a ogni segmento reale, e
-          // portano una deadline ricalcolata sul residuo del ledger.
-          const callDeadlineMs = callAdmission === admission
-            ? deadlineMs
-            : callAdmission.deadlineMs;
-          onCodexCall?.();
-          try {
-            return await translateWithCodexEngine({
-              text: masked,
-              sourceLang,
-              targetLang,
-              fieldType,
-              call: callForDeadline(callDeadlineMs),
-            });
-          } catch (error) {
-            // Il breaker del modello può scattare tra il controllo per-segmento
-            // e il completamento del trasporto. In quel caso il wrapper di
-            // translateFieldFreeMt assorbe l'errore: ricordiamo lo stop per
-            // poter riprovare il body intero sulla catena storica.
-            if (!isModelAvailable(codex)) codexModelUnavailable = true;
-            throw error;
-          } finally {
-            callAdmission.finish();
-          }
-        },
+        translate: (segment) => translateSegmentWithCodex(segment),
         balanceMarkdown: balanceMarkdownMarkers,
         onWarn: (msg) => console.error(`  ⚠️  [seconda corsia] ${msg}`),
-        onUnusableOutput: (event) => rejected.push(event?.reason || 'unusable'),
+        onUnusableOutput,
       });
       const validatedText = text
-        ? await chunkTranslator(
-          itValue,
-          field,
-          () => '',
-          `${locale}:${field}-pending-codex-validation`,
-          locale,
-          { pretranslatedResult: { [field]: text } },
-        )
+        ? await validateTranslatedBody(text, `${locale}:${field}-pending-codex-validation`)
         : stripTableHeaderColumnMarkers(text);
       if (validatedText) {
         const truncation = detectTruncation(validatedText, { locale, referenceText: itValue });
         if (!isRealTranslationTruncation(truncation)) return validatedText;
-        rejected.push(...truncation.map(({ code, rule }) => rule ? `${code}:${rule}` : code));
+        const truncationCodes = truncation.map(({ code, rule }) => rule ? `${code}:${rule}` : code);
+        rejected.push(...truncationCodes);
+        truncationCodes.forEach(noteRejection);
         console.error(`  ⚠️  [seconda corsia] ${locale}:${field} Codex rifiutato (${rejected.join(', ')})`);
       } else if (text && validatedText === null) {
         rejected.push('structure');
+        noteRejection('structure');
+      }
+      // Codex ha risposto, ma il contratto del body ha scartato l'uscita (numeri,
+      // scheletro, calendario, completezza), e la corsia e' ancora in piedi.
+      // Ripetere lo stesso prompt sul body intero e' un replay (e' gia'
+      // successo due volte: primo passaggio e retry mirato); la catena storica
+      // che segue ritraduce a pezzi con la correzione, ma senza Codex. Qui
+      // Codex fa la stessa cosa: pezzi da 120 parole, la correzione dei motivi
+      // misurati nel prompt, un tentativo per pezzo (ogni chiamata passa dal
+      // ledger del tier: se il budget finisce si scende alla catena storica).
+      // L'uscita ricomposta passa dallo stesso contratto source-owned: nessun
+      // controllo si abbassa.
+      const guidedChunkWords = 120;
+      const guidedMaxCalls = 8;
+      const codexStillUsable = () => !codexModelUnavailable && !codexBudgetUnavailable
+        && !(fallbackReserveMs > 0 && Date.now() >= codexRecoveryDeadlineMs)
+        && pendingBodySecondLaneAvailable();
+      const codexAnswered = Boolean(text)
+        || rejected.some((reason) => !['error', 'unusable-text', 'non-string'].includes(reason));
+      // Il tetto vale per il body intero, non per segmento: i titoli di template
+      // dividono il body in piu' segmenti e ciascuno avrebbe il suo tetto.
+      const guidedFitsTheCap = () => splitIntoTranslationChunks(markedBody.markedText, guidedChunkWords, true).length <= guidedMaxCalls;
+      let guidedCalls = 0;
+      if (codexAnswered && rejected.length > 0 && codexStillUsable() && guidedFitsTheCap()) {
+        const correction = pendingBodyCorrection(rejectionReason);
+        const guidedText = await translateFieldFreeMt({
+          text: markedBody.markedText,
+          sourceLang: 'it',
+          targetLang: locale,
+          fieldType: 'description',
+          fieldName: field,
+          translate: async (segment) => {
+            const chunks = splitIntoTranslationChunks(segment.text, guidedChunkWords, true);
+            const parts = [];
+            for (const chunk of chunks) {
+              if (pendingBodyLaneShouldStop() || guidedCalls >= guidedMaxCalls) return '';
+              guidedCalls += 1;
+              const part = await translateSegmentWithCodex({ ...segment, text: chunk }, correction);
+              if (!part) return '';
+              parts.push(part);
+            }
+            const separators = chunks.separators || [];
+            return parts.reduce(
+              (joined, part, index) => joined + (index === 0 ? '' : separators[index - 1] ?? '') + part,
+              '',
+            );
+          },
+          balanceMarkdown: balanceMarkdownMarkers,
+          onWarn: (msg) => console.error(`  ⚠️  [seconda corsia guidata] ${msg}`),
+          onUnusableOutput,
+        });
+        const guidedValidated = guidedText
+          ? await validateTranslatedBody(guidedText, `${locale}:${field}-pending-codex-guided-validation`)
+          : null;
+        if (guidedValidated) {
+          const guidedTruncation = detectTruncation(guidedValidated, { locale, referenceText: itValue });
+          if (!isRealTranslationTruncation(guidedTruncation)) {
+            console.error(`  ✅ [seconda corsia guidata] ${locale}:${field} tradotto da Codex a pezzi con la correzione (${[].concat(rejectionReason).flat(Infinity).filter(Boolean).join(', ') || 'nessun motivo'})`);
+            return guidedValidated;
+          }
+          const guidedCodes = guidedTruncation.map(({ code, rule }) => rule ? `${code}:${rule}` : code);
+          rejected.push(...guidedCodes);
+          guidedCodes.forEach(noteRejection);
+        } else if (guidedText) {
+          rejected.push('structure');
+          noteRejection('structure');
+        }
       }
       const codexDeadlineReached = fallbackReserveMs > 0 && Date.now() >= codexRecoveryDeadlineMs;
       if (canFallback && (codexModelUnavailable || codexBudgetUnavailable || codexDeadlineReached
@@ -15963,7 +16346,7 @@ async function translatePendingBodyWithCodex(
         // restituisce un campo vuoto. Se Codex ha anche prodotto un output
         // rifiutato, riprovare la stessa corsia ricreerebbe il difetto: la
         // catena storica riceve `forceLegacy` e non torna al Codex disponibile.
-        return translatePendingBodyWithHistoricalChain(itValue, locale, field, { callWithRetry, translateInChunks: chunkTranslator });
+        return historicalChain();
       }
       if (!validatedText && rejected.length > 0) {
         console.error(`  ⚠️  [seconda corsia] ${locale}:${field} rifiutato da translateFieldFreeMt (${rejected.join(', ')})`);
@@ -15984,7 +16367,7 @@ async function translatePendingBodyWithHistoricalChain(
   itValue,
   locale,
   field,
-  { callWithRetry, translateInChunks } = {},
+  { callWithRetry, translateInChunks, rejectionReason: previousRejectionReason = '', outcome = null } = {},
 ) {
   if (typeof callWithRetry !== 'function') {
     throw new TypeError('translatePendingBodyWithHistoricalChain: `callWithRetry` è richiesto');
@@ -15992,7 +16375,16 @@ async function translatePendingBodyWithHistoricalChain(
   const chunkTranslator = assertChunkTranslator(translateInChunks, 'translatePendingBodyWithHistoricalChain');
   const langName = locale === 'en' ? 'inglese' : locale === 'de' ? 'tedesco' : 'francese';
   const recoveryChunkWords = 240;
+  const shorterChunkWords = recoveryChunkWords / 2;
+  const knownStructureRejection = ['numeric-values', 'numeric-association', 'line-skeleton', 'completeness']
+    .some((reason) => [previousRejectionReason].flat(Infinity).includes(reason));
+  const initialChunkWords = knownStructureRejection ? shorterChunkWords : recoveryChunkWords;
   const rejected = [];
+  // Il motivo di ogni scarto va anche a chi ha chiamato: distingue il rifiuto
+  // del contratto (il body e' difficile) dal guasto della corsia.
+  const noteRejection = (reason) => {
+    if (reason && outcome && Array.isArray(outcome.rejections)) outcome.rejections.push(reason);
+  };
   const text = await translateFieldFreeMt({
     text: itValue,
     sourceLang: 'it',
@@ -16001,6 +16393,8 @@ async function translatePendingBodyWithHistoricalChain(
     fieldName: field,
     translate: async ({ text: masked }) => {
       const wordCount = countWords(masked || '');
+      let rejectionReason = previousRejectionReason;
+      const onReject = (reason) => { rejectionReason = [reason].concat(rejectionReason); noteRejection(reason); };
       const translateSegments = (chunkWords) => chunkTranslator(
         masked,
         field,
@@ -16009,55 +16403,76 @@ async function translatePendingBodyWithHistoricalChain(
           field,
           itValue: chunk,
           partLabel: total > 1 ? `, parte ${i + 1} di ${total}` : '',
+          rejectionReason,
         }),
         `${locale}:${field}-pending-retry`,
         locale,
-        { forceLegacy: true, chunkWords },
+        { forceLegacy: true, chunkWords, onReject },
       );
-      if (wordCount > recoveryChunkWords) return translateSegments(recoveryChunkWords);
-      // Free MT separates template headings before invoking this callback.
-      // Derive the markers for this same segment, as the validator does.
-      const markedSegment = tableHeaderColumnMarkers(masked);
-      if (markedSegment.collision || markedSegment.ambiguous) return '';
-      const parsed = await callWithRetry(
-        buildPendingBodyRetranslationPrompt({
-          langName,
-          field,
-          itValue: markedSegment.markedText,
-        }),
-        Math.max(5000, Math.ceil(countWords(masked || '') * 5)),
-        `${locale}:${field}-pending-retry`,
-        { translation: true, forceLegacy: true, expectedBodyField: field, targetLang: locale },
-      );
-      const translated = translatedStringOrNull(parsed?.[field], locale);
-      if (translated === null) {
-        rejected.push('non-string');
-        return '';
+      const retryShorter = () => initialChunkWords > shorterChunkWords && wordCount > shorterChunkWords && !pendingBodyLaneShouldStop()
+        ? translateSegments(shorterChunkWords)
+        : '';
+      let validated;
+      try {
+        if (wordCount > initialChunkWords) {
+          validated = await translateSegments(initialChunkWords);
+        } else {
+          // Free MT separates template headings before invoking this callback.
+          // Derive the markers for this same segment, as the validator does.
+          const markedSegment = tableHeaderColumnMarkers(masked);
+          if (markedSegment.collision || markedSegment.ambiguous) return '';
+          const parsed = await callWithRetry(
+            buildPendingBodyRetranslationPrompt({
+              langName,
+              field,
+              itValue: markedSegment.markedText,
+              rejectionReason,
+            }),
+            Math.max(5000, Math.ceil(countWords(masked || '') * 5)),
+            `${locale}:${field}-pending-retry`,
+            { translation: true, forceLegacy: true, expectedBodyField: field, targetLang: locale },
+          );
+          const translated = translatedStringOrNull(parsed?.[field], locale);
+          if (translated === null) {
+            rejected.push('non-string');
+            noteRejection('non-string');
+            return retryShorter();
+          }
+          // Reuse the exact same source-owned contract as the chunked path on the
+          // already translated short body. `pretranslatedResult` avoids a second
+          // provider call while still running skeleton, links, numbers, markers
+          // and completeness checks before `translateFieldFreeMt` can finalize it.
+          validated = await chunkTranslator(
+            masked,
+            field,
+            () => '',
+            `${locale}:${field}-pending-retry-validation`,
+            locale,
+            { pretranslatedResult: { [field]: translated }, onReject },
+          );
+        }
+      } catch (error) {
+        if (error?.code !== 'unusable-body-field') throw error;
+        rejected.push(error.code);
+        noteRejection(error.code);
+        return retryShorter();
       }
-      // Reuse the exact same source-owned contract as the chunked path on the
-      // already translated short body. `pretranslatedResult` avoids a second
-      // provider call while still running skeleton, links, numbers, markers
-      // and completeness checks before `translateFieldFreeMt` can finalize it.
-      const validated = await chunkTranslator(
-        masked,
-        field,
-        () => '',
-        `${locale}:${field}-pending-retry-validation`,
-        locale,
-        { pretranslatedResult: { [field]: translated } },
-      );
       if (validated === null) {
         rejected.push('structure');
+        noteRejection('structure');
         // An additional unsplit retry would ask the provider to repeat the
         // same task. Give the existing validator one segmented candidate.
-        const shorterChunkWords = recoveryChunkWords / 2;
-        return wordCount > shorterChunkWords ? translateSegments(shorterChunkWords) : '';
+        return retryShorter();
       }
       return validated;
     },
     balanceMarkdown: balanceMarkdownMarkers,
     onWarn: (msg) => console.error(`  ⚠️  [seconda corsia storica] ${msg}`),
-    onUnusableOutput: (event) => rejected.push(event?.reason || 'unusable'),
+    onUnusableOutput: (event) => {
+      const reason = event?.reason || 'unusable';
+      rejected.push(reason);
+      noteRejection(reason);
+    },
   });
   if (!text && rejected.length > 0) {
     console.error(`  ⚠️  ${locale}:${field} rifiutato dalla catena storica (${rejected.join(', ')})`);
@@ -16110,7 +16525,13 @@ function removeFaqPairsWithRejectedControls(content, locale) {
   return rejectedCount;
 }
 
+// Articoli ripresi da un draft: `translateArticle(data)` salta il batch per
+// locale e lascia al recovery per-campo solo i campi riaperti. La marca vive
+// qui e non in un secondo parametro per non cambiare la firma della funzione.
+const RESUME_ONLY_MISSING_TRANSLATIONS = new WeakSet();
+
 async function translateArticle(data) {
+  const resumeOnlyMissing = RESUME_ONLY_MISSING_TRANSLATIONS.has(data);
   // Il report di recovery è una quota PER ARTICOLO. RUN_REPORT vive più a
   // lungo del funnel: senza reset, un secondo articolo erediterebbe i campi
   // rifiutati e i claim già spesi dal primo (issue #1244).
@@ -16271,13 +16692,14 @@ async function translateArticle(data) {
     makeChunkPrompt,
     labelPrefix,
     targetLang,
-    { pretranslatedResult = null, forceLegacy = false, chunkWords } = {},
+    { pretranslatedResult = null, forceLegacy = false, chunkWords, onReject } = {},
   ) {
     // Recovery/free-MT callers may already have carried the transport markers
     // through a first provider. Normalize them before deriving the next
     // expected mapping so nested validation remains idempotent.
     bodyText = stripTableHeaderColumnMarkers(bodyText);
     const reject = (reason) => {
+      onReject?.(reason);
       console.error(`TRANSLATION_BODY_REJECT locale=${targetLang} field=${fieldKey} reason=${reason}`);
       return null;
     };
@@ -16286,21 +16708,25 @@ async function translateArticle(data) {
     const chunks = pretranslatedResult === null
       ? splitIntoTranslationChunks(tableHeaderMarkers.markedText, chunkWords, chunkWords !== undefined)
       : [tableHeaderMarkers.markedText];
-    const translated = pretranslatedResult === null
-      ? await Promise.all(
-        chunks.map((chunk, i) =>
-          callWithRetry(
-            makeChunkPrompt(chunk, i, chunks.length),
-            Math.max(5000, Math.ceil(countWords(chunk) * 5)),
-            `${labelPrefix}-p${i + 1}`,
-            {
-              translation: true,
-              ...(forceLegacy ? { forceLegacy: true, expectedBodyField: fieldKey, targetLang } : {}),
-            },
-          ),
-        ),
-      )
-      : [pretranslatedResult];
+    let translated = [pretranslatedResult];
+    if (pretranslatedResult === null) {
+      const requests = chunks.map((chunk, i) => callWithRetry(
+        makeChunkPrompt(chunk, i, chunks.length),
+        Math.max(5000, Math.ceil(countWords(chunk) * 5)),
+        `${labelPrefix}-p${i + 1}`,
+        { translation: true, ...(forceLegacy ? { forceLegacy: true, expectedBodyField: fieldKey, targetLang } : {}) },
+      ));
+      if (forceLegacy && chunkWords !== undefined) {
+        // Let this batch finish before a pending-body retry uses finer chunks.
+        const results = await Promise.allSettled(requests);
+        const failures = results.filter((result) => result.status === 'rejected');
+        const failure = failures.find(({ reason }) => reason?.code !== 'unusable-body-field') ?? failures[0];
+        if (failure) throw failure.reason;
+        translated = results.map(({ value }) => value);
+      } else {
+        translated = await Promise.all(requests);
+      }
+    }
     // `chunks` passati al join: un chunk tornato identico al suo italiano
     // rende nullo l'intero campo (`isSourcePassthrough`, #1875), come un chunk
     // non-stringa. I confini sono quelli della sorgente: una divisione dentro
@@ -17478,7 +17904,7 @@ async function translateArticle(data) {
       const placePart = `(?:${placeAbbreviation})?${placeWord}`;
       const locativePrefix = /(?:^|(?<=[\n,:;!?|])|(?<=\.)(?=\s))[^\S\n]*(?:>[^\S\n]*)*(?:(?:[-+*]|\d+[.)])[^\S\n]+)?(?<openers>(?:[("'\[“‘«‹*_][^\S\n]*)*)/.source;
       const locativePreposition = /(?:(?:[AaÀà]|[Ii]n|[Aa]t|[Aa]u|[Aa]ux|[Zz]u|[Nn]el(?:l[aeio])?|[Nn]ei|[Nn]egli|[Ii]m|[Aa]m|[Ee]n|[Aa]l(?:l[aeio])?|[Aa]gli|[Oo]n|[Dd]ans|[Ss]ur|[Aa]n|[Ss]u(?:l(?:l[aeio])?|i|gli)?)[\p{Zs}\t]+|(?:[Aa]ll|[Nn]ell|[Ss]ull)[’\x27])/.source;
-      const placeArticle = /(?:(?:di|del|della|de|du|des|la|le|der|den|dem|the)[\p{Zs}\t]+)?/.source;
+      const placeArticle = /(?:(?:di|del|della|de|du|des|la|le|der|den|dem|the)[\p{Zs}\t]+|[lL][’\x27])?/.source;
       const placeContinuation = /(?:di|de|del|della|la|le|am|im)[\p{Zs}\t]+/.source;
       const leadingLocative = new RegExp(
         `${locativePrefix}${locativePreposition}${placeArticle}(?<place>${placePart}(?:[\\p{Zs}\\t]+(?:${placeContinuation})?${placePart})*)(?:[\\p{Zs}\\t]*(?<closers>[)\\]"\x27”’»›*_]*)(?<comma>,))?`,
@@ -17631,7 +18057,11 @@ async function translateArticle(data) {
       }
       const sourceKeys = [...sourceBySpan.keys()].sort();
       const joinedKeys = [...joinedBySpan.keys()].sort();
-      if (sourceKeys.length === 0 || JSON.stringify(sourceKeys) !== JSON.stringify(joinedKeys)) return null;
+      if (sourceKeys.length === 0) return { verdict: null, reason: 'no-source-spans' };
+      if (joinedKeys.length === 0) return { verdict: null, reason: 'no-target-spans' };
+      if (JSON.stringify(sourceKeys) !== JSON.stringify(joinedKeys)) {
+        return { verdict: null, reason: 'unequal-span-sets' };
+      }
       const numericSequenceMatches = (sourceEntries, joinedEntries) => {
         if (JSON.stringify(sourceEntries.map(({ number }) => number))
           === JSON.stringify(joinedEntries.map(({ number }) => number))) return true;
@@ -17649,16 +18079,17 @@ async function translateArticle(data) {
         return JSON.stringify(semanticSequence(sourceEntries))
           === JSON.stringify(semanticSequence(joinedEntries));
       };
-      return sourceKeys.every((span) => numericSequenceMatches(sourceBySpan.get(span), joinedBySpan.get(span)));
+      const verdict = sourceKeys.every((span) => numericSequenceMatches(sourceBySpan.get(span), joinedBySpan.get(span)));
+      return { verdict, reason: verdict ? 'match' : 'value-order-mismatch' };
     };
-    const exactAssociation = compareNumericAssociations('exactSpan');
-    const anchorAssociation = exactAssociation === null && invariantAnchorTokens.size > 0
+    const { verdict: exactAssociation, reason: exactReason } = compareNumericAssociations('exactSpan');
+    const { verdict: anchorAssociation, reason: anchoredReason } = exactAssociation === null && invariantAnchorTokens.size > 0
       ? compareNumericAssociations(
         'anchorSpan',
         sourceAnchoredNumericContract,
         joinedAnchoredNumericContract,
       )
-      : null;
+      : { verdict: null, reason: 'not-evaluated' };
     // A number in fully localized prose can coexist with an anchored fact.
     // Keep empty slots and one slot per calendar group, so even identical
     // facts cannot trade anchors while components within a date may reorder.
@@ -17688,7 +18119,8 @@ async function translateArticle(data) {
     if (sourceNumericContract.values.length > 0 && numericAssociationMismatch) {
       console.error(
         `TRANSLATION_NUMBER_ASSOCIATION locale=${targetLang} field=${fieldKey}`
-        + ` exact=${exactAssociation} anchored=${anchorAssociation} invariantAnchors=${invariantAnchorTokens.size}`,
+        + ` exact=${exactAssociation} anchored=${anchorAssociation} invariantAnchors=${invariantAnchorTokens.size}`
+        + ` exactReason=${exactReason} anchoredReason=${anchoredReason}`,
       );
       return reject('numeric-association');
     }
@@ -17846,7 +18278,7 @@ async function translateArticle(data) {
   // line/opaque guard, but it cannot prove numeric associations or table-cell
   // ownership; pretranslatedResult lets this validator run without a second
   // provider call.
-  async function validatePretranslatedBody(bodyText, fieldKey, translated, targetLang, labelPrefix) {
+  async function validatePretranslatedBody(bodyText, fieldKey, translated, targetLang, labelPrefix, onReject) {
     const text = translatedStringOrNull(translated, targetLang);
     if (text === null) return null;
     return translateInChunks(
@@ -17855,7 +18287,7 @@ async function translateArticle(data) {
       () => '',
       labelPrefix,
       targetLang,
-      { pretranslatedResult: { [fieldKey]: text } },
+      { pretranslatedResult: { [fieldKey]: text }, onReject },
     );
   }
 
@@ -17873,6 +18305,10 @@ async function translateArticle(data) {
           translated,
           targetLang,
           `${targetLang}:${field.replace('body', 'b')}-free-mt-validation`,
+          (reason) => {
+            const rejections = RUN_REPORT.translation.bodyValidationRejections ??= {};
+            rejections[freeMtFieldKey(targetLang, field)] = reason;
+          },
         ),
       });
     }
@@ -18101,16 +18537,27 @@ ${localizedToponymInstruction(targetLang)}`;
       return {};
     }
   };
-  const [enContent, deContent, frContent] = await Promise.all([
-    translateLocaleSafe('en', '2/5'),
-    translateLocaleSafe('de', '3/5'),
-    translateLocaleSafe('fr', '4/5'),
-  ]);
-  console.error(`  ✅ Tutte le traduzioni completate`);
+  if (resumeOnlyMissing) {
+    // Il draft contiene già le traduzioni accettate nelle run precedenti.
+    // Saltare il batch per locale è il vincolo che rende il resume selettivo:
+    // il recovery per-campo più sotto vede solo i campi che il chiamante ha
+    // riaperto esplicitamente con `clearPendingTranslationFields`.
+    for (const locale of ['en', 'de', 'fr']) {
+      if (!data.content[locale] || typeof data.content[locale] !== 'object') data.content[locale] = {};
+    }
+    console.error('  ♻️  Ripresa traduzione: batch completo saltato, restano solo i campi pendenti');
+  } else {
+    const [enContent, deContent, frContent] = await Promise.all([
+      translateLocaleSafe('en', '2/5'),
+      translateLocaleSafe('de', '3/5'),
+      translateLocaleSafe('fr', '4/5'),
+    ]);
+    console.error(`  ✅ Tutte le traduzioni completate`);
 
-  data.content.en = enContent;
-  data.content.de = deContent;
-  data.content.fr = frContent;
+    data.content.en = enContent;
+    data.content.de = deContent;
+    data.content.fr = frContent;
+  }
 
   // Validate translated content fields. A transient AI failure (429/timeout/
   // empty completion under quota exhaustion) can leave a single field empty —
@@ -18357,6 +18804,16 @@ ${localizedToponymInstruction(targetLang)}`;
           const oversizedBody = isBodyField
             && typeof translateInChunks === 'function'
             && countWords(itValue) > TRANSLATION_CHUNK_THRESHOLD;
+          const bodyKey = isBodyField ? freeMtFieldKey(locale, field) : null;
+          const rejectionReason = bodyKey ? RUN_REPORT.translation.bodyValidationRejections?.[bodyKey] : undefined;
+          const onReject = (reason) => {
+            const rejections = RUN_REPORT.translation.bodyValidationRejections ??= {};
+            if (rejectionReason && rejectionReason !== reason) {
+              const previous = RUN_REPORT.translation.bodyValidationPreviousRejections ??= {};
+              previous[bodyKey] = rejectionReason;
+            }
+            rejections[bodyKey] = reason;
+          };
           let retried;
           if (oversizedBody) {
             // Keep the missing-field recovery under the same per-request cap
@@ -18372,9 +18829,11 @@ ${localizedToponymInstruction(targetLang)}`;
                 field,
                 itValue: chunk,
                 partLabel: total > 1 ? `, parte ${i + 1} di ${total}` : '',
+                rejectionReason,
               }),
               `${locale}:${recoveryField}-missing-retry`,
               locale,
+              { onReject },
             );
             retried = translatedStringOrNull(chunked, locale);
           } else {
@@ -18388,7 +18847,7 @@ ${localizedToponymInstruction(targetLang)}`;
             }
             const parsed = await callWithRetry(
               isBodyField
-                ? buildPendingBodyRetranslationPrompt({ langName, field, itValue: recoverySourceText })
+                ? buildPendingBodyRetranslationPrompt({ langName, field, itValue: recoverySourceText, rejectionReason })
                 : `Traduci OBBLIGATORIAMENTE in ${langName} il seguente campo per il sito Frontaliere Ticino. Rispondi SOLO con JSON (no markdown):\n\nCAMPO ITALIANO (${retryFieldLabel}):\n${recoverySourceText}\n\nFormato risposta: ${faqPart ? `{"faq": [{"${faqPart}": "..."}]}` : `{"${field}": "..."}`}`,
               1500,
               `${locale}:${recoveryField}-missing-retry`,
@@ -18404,6 +18863,7 @@ ${localizedToponymInstruction(targetLang)}`;
                 rawRetried,
                 locale,
                 `${locale}:${recoveryField}-missing-validation`,
+                onReject,
               )
               : rawRetried;
             if (isBodyField && rawRetried !== null && retried === null) {
@@ -18669,23 +19129,30 @@ ${localizedToponymInstruction(targetLang)}`;
     lane: initialPendingBodyLane,
     isLaneAvailable: () => pendingBodyRecoveryAvailable(),
     shouldStop: () => pendingBodyLaneShouldStop(),
-    translate: ({ locale, field, itValue }) => pendingBodySecondLaneAvailable()
-      ? translatePendingBodyWithCodex(
-        itValue,
-        locale,
-        field,
-        {
+    translate: ({ locale, field, itValue }) => {
+      const bodyKey = freeMtFieldKey(locale, field);
+      const rejectionReason = [
+        RUN_REPORT.translation.bodyValidationRejections?.[bodyKey],
+        RUN_REPORT.translation.bodyValidationPreviousRejections?.[bodyKey],
+      ];
+      // `outcome.rejections` raccoglie i motivi per cui il contratto del body ha
+      // scartato l'uscita: la corsia li legge per distinguere un rifiuto (il
+      // body e' difficile, gli altri si provano) da un guasto (due di fila la
+      // fermano) e li scrive nel log al posto di «risposta vuota». Un errore o
+      // un'uscita senza testo non e' un rifiuto del contratto.
+      const outcome = { rejections: [] };
+      const options = { callWithRetry, translateInChunks, rejectionReason, outcome };
+      const attempt = pendingBodySecondLaneAvailable()
+        ? translatePendingBodyWithCodex(itValue, locale, field, {
+          ...options,
           onCodexCall: () => { translationRecoveryCodexCalls += 1; },
-          callWithRetry,
-          translateInChunks,
-        },
-      )
-      : translatePendingBodyWithHistoricalChain(
-        itValue,
-        locale,
-        field,
-        { callWithRetry, translateInChunks },
-      ),
+        })
+        : translatePendingBodyWithHistoricalChain(itValue, locale, field, options);
+      return Promise.resolve(attempt).then((text) => ({
+        text,
+        rejections: outcome.rejections.filter((reason) => !['error', 'unusable-text', 'non-string'].includes(reason)),
+      }));
+    },
     rejectReason: ({ locale, field, itValue, text }) => {
       if (translatedStringOrNull(text, locale) === null) return 'testo non usabile';
       if (isSourcePassthrough(text, itValue)) return "identico all'italiano";
@@ -18736,6 +19203,13 @@ ${localizedToponymInstruction(targetLang)}`;
         console.warn(`  ⚠️ [title-cap] Retry titolo ${locale} fallito: ${safeSignalDiagnosticTextForLog(retryErr.message)} — applico hard cap`);
       }
     }
+  }
+
+  repairGeneratedArticleToponyms(data);
+
+  for (const locale of ['en', 'de', 'fr']) {
+    const localeContent = data.content[locale];
+    if (!localeContent?.title) continue;
     const finalCap = capBlogTitle(localeContent.title);
     if (finalCap.truncated) {
       console.warn(`  ✂️ [title-cap] ${locale.toUpperCase()} title truncato: ${finalCap.originalLength} → ${finalCap.value.length} chars`);
@@ -19548,6 +20022,8 @@ const INTERNAL_LINK_BLOCK = {
 function enforceStrongInternalLinks(data) {
   return enrichArticleInternalLinks(data, {
     isPending: isBodyTranslationPending, bodySections: collectBodySections,
+    // `typeof`: le funzioni vengono estratte e valutate in isolamento dai test del writer.
+    sectionName: typeof SECTION_NAME === 'string' ? SECTION_NAME : undefined,
   });
 }
 
@@ -20832,6 +21308,9 @@ function decodeSeoEntities(data) {
 
 function modifySeoService(data) {
   decodeSeoEntities(data);
+  // Validate the stored fields against the final editorial title, after
+  // generation, rewriting and entity normalization have finished.
+  repairSeoTitleFields(data.seo, data.content.it.title);
   assertPlainDescriptionFields(data.seo, {
     fieldPrefix: 'seo.',
     id: data.id,
@@ -21351,6 +21830,10 @@ const RUN_WALL_BUDGET_MS = Number.isNaN(CREATE_ARTICLE_MAX_WALL_MS_PARSED)
   ? 30 * 60_000
   : CREATE_ARTICLE_MAX_WALL_MS_PARSED;
 const RUN_START_MS = Date.now();
+// F3.A.5: due scadenze. RUN_WALL_BUDGET_MS e' la DURA (invariata); la MORBIDA
+// chiude solo l'apertura di nuovi tentativi finche' nessuna bozza IT ha superato
+// i gate deterministici (vedi generator/scripts/lib/run-deadline.mjs).
+const RUN_SOFT_WALL_MS = parseWallMs(process.env.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS);
 
 /**
  * Margine fra la scadenza del tier di traduzione Codex e il budget wall-clock.
@@ -21416,6 +21899,12 @@ function installCodexTranslateProcessDeadline() {
  * mid-attempt. No new exit path, no new invariant.
  */
 let _sigtermStopRequested = false;
+const RUN_DEADLINE = createRunDeadline({
+  startMs: RUN_START_MS,
+  hardMs: RUN_WALL_BUDGET_MS,
+  softMs: RUN_SOFT_WALL_MS,
+  stopRequested: () => _sigtermStopRequested,
+});
 
 /** Quanto la fermata cooperativa puo' durare prima dell'uscita forzata (#525). */
 const COOPERATIVE_STOP_GRACE_MS = 45_000;
@@ -21483,7 +21972,31 @@ function requestCooperativeStop(signal) {
  * attempts), or once a SIGTERM has asked for a cooperative stop (#525).
  */
 function wallBudgetExceeded() {
-  return _sigtermStopRequested || (Date.now() - RUN_START_MS) > RUN_WALL_BUDGET_MS;
+  return _sigtermStopRequested || RUN_DEADLINE.hardExceeded();
+}
+
+/**
+ * F3.A.5: scadenza MORBIDA per aprire un nuovo tentativo (altro topic o altra
+ * rigenerazione) quando nessuna bozza IT ha ancora superato i gate
+ * deterministici. Un run in convergenza ricade sulla sola scadenza dura.
+ */
+function newAttemptWallExceeded() {
+  const blocked = RUN_DEADLINE.newAttemptBlocked();
+  if (blocked) syncDeadlineReport();
+  return blocked;
+}
+
+function syncDeadlineReport() {
+  const snap = RUN_DEADLINE.snapshot();
+  RUN_REPORT.draftPassedGates = snap.draftPassedGates;
+  RUN_REPORT.deadlineApplied = snap.deadlineApplied ?? (_sigtermStopRequested ? 'sigterm' : null);
+  RUN_REPORT.softWallMs = snap.softWallMs;
+  RUN_REPORT.hardWallMs = snap.hardWallMs;
+}
+
+function markRunConverging() {
+  RUN_DEADLINE.markConverging();
+  syncDeadlineReport();
 }
 
 /**
@@ -21552,6 +22065,8 @@ const LOCAL_MIN_VIABLE_MS = 11 * 60_000;
  * time left for even one call.
  */
 const MIN_VIABLE_ATTEMPT_MS = 2 * 60_000;
+// Tentativi non-news per run (F4.2): ogni tentativo e' una generazione completa.
+const NONNEWS_MAX_ATTEMPTS = 3;
 
 /**
  * Turn a fail-closed missing consensus into a typed run-level error. Only a
@@ -21879,6 +22394,60 @@ async function main() {
         `::error::provider-input-cap-unavailable: no eligible model accepts the ${inputCapGuard.minimumInputTokens}-token prompt scaffold`,
       );
       await exitAfterFlush(EXIT_ROSTER_CANNOT_SERVE_PROMPT);
+      return;
+    }
+  }
+
+  // Preflight del dedup semantico (M6): il gate e' fail-closed e lo store si
+  // prepara solo dopo la generazione. Se modello o store non sono disponibili,
+  // lo si scopre QUI, prima di scansione, selezione e bozze (che consumano un
+  // tentativo), non dopo aver speso la generazione. Con lo store in cache la
+  // chiamata e' una lettura locale; l'errore sale a main().catch (exit 4 +
+  // DEDUP_GATE_UNAVAILABLE) e la catena si ferma.
+  if (!DRY_RUN_SCAN) {
+    await prepareSectionDedupStore(SECTION);
+  }
+
+  // A verified Italian draft has priority over a new candidate. Claim the next
+  // bounded attempt on disk BEFORE any provider call, so a hard-killed run
+  // consumes its slot instead of creating an unbounded retry loop.
+  // Con un URL esplicito (dispatch manuale) vince l'URL: la bozza resta intatta
+  // sul disco e riprende al primo run senza URL della stessa sezione.
+  if (!DRY_RUN_SCAN && PENDING_TRANSLATION_DIR && !url) {
+    const drafts = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME);
+    const exhaustedDrafts = drafts.filter((draft) => draft.attempts >= MAX_PENDING_TRANSLATION_ATTEMPTS);
+    if (exhaustedDrafts.length > 0) {
+      for (const draft of exhaustedDrafts) {
+        removePendingTranslationDraft(PENDING_TRANSLATION_DIR, draft.articleId);
+      }
+      const exhaustedIds = exhaustedDrafts.map((draft) => draft.articleId).join(', ');
+      const note =
+        `Deferred (pending translation recovery exhausted after ${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} attempts; article not published): ${exhaustedIds}`;
+      finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes, note] });
+      console.error(`TRANSLATION_EXHAUSTED section=${SECTION_NAME} attempts=${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} articles=${exhaustedIds}`);
+      await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+      return;
+    }
+    const nextDraft = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME)
+      .find((draft) => draft.attempts < MAX_PENDING_TRANSLATION_ATTEMPTS);
+    if (nextDraft) {
+      const claimedDraft = claimPendingTranslationDraft(nextDraft);
+      if (!claimedDraft) throw new Error(`could not claim pending translation draft ${nextDraft.articleId}`);
+      writePendingTranslationDraft(PENDING_TRANSLATION_DIR, SECTION_NAME, claimedDraft);
+      const retryContext = {
+        ...claimedDraft.sourceContext,
+        _pendingTranslationDraft: claimedDraft,
+      };
+      if (typeof retryContext.date === 'string') {
+        const parsedDate = new Date(retryContext.date);
+        retryContext.date = Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate;
+      }
+      console.error(
+        `TRANSLATION_RESUME section=${SECTION_NAME} article=${claimedDraft.articleId} `
+        + `attempt=${claimedDraft.attempts}/${MAX_PENDING_TRANSLATION_ATTEMPTS} `
+        + `missing=${claimedDraft.missingFields.length}`,
+      );
+      await generateAndValidateArticle(claimedDraft.sourceUrl, retryContext);
       return;
     }
   }
@@ -22318,8 +22887,8 @@ async function main() {
         for (let attempt = 1; attempt <= MAX_DUPLICATE_RETRIES; attempt++) {
           // Wall-clock budget guard: stop starting NEW topic attempts once the
           // global budget is spent (an already-started generation finished above).
-          if (wallBudgetExceeded()) {
-            console.error(`⏱️  Budget wall-clock (${Math.round(RUN_WALL_BUDGET_MS / 60000)}min) superato — interrompo i tentativi ${pool.name}; l'articolo è deferito al prossimo run.`);
+          if (newAttemptWallExceeded()) {
+            console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi ${pool.name}; l'articolo è deferito al prossimo run.`);
             break;
           }
           // Cross-headline minimum-viable-attempt reserve (2026-07-07, incident
@@ -22361,7 +22930,7 @@ async function main() {
               try {
                 console.error(`\n🎯 Ranker [${pool.name}] (tentativo ${attempt}/${MAX_DUPLICATE_RETRIES}): pool=${availableHeadlines.length} headlines mode=${_evidenceIndex ? 'cascade' : 'legacy'}`);
                 const consumed = _topicLoadConsumedTracker(SECTION_CONSUMED_PATH);
-                const picks = await _rankAndSelectHeadlines(availableHeadlines, _demandVocabulary, {
+                const picks = await withLlmCallStage('selection', () => _rankAndSelectHeadlines(availableHeadlines, _demandVocabulary, {
                   experimentalCandidates: _experimentalCandidates,
                   experimentalCounter: _experimentalCounterState.count,
                   todayPicksByCluster: _todayPicksState.picksByCluster,
@@ -22378,7 +22947,7 @@ async function main() {
                   // the GSC → embedding → cluster cascade. Legacy vocab
                   // path stays available for rollback (env=0).
                   evidence: _evidenceIndex,
-                });
+                }));
                 if (picks.length > 0) {
                   const top = picks[0];
                   rankerTier = top._selectedSource || 'stable';
@@ -22415,6 +22984,42 @@ async function main() {
                 }
               } catch {
                 console.error('RANKER_ERROR fallback=llm_selector');
+                chosen = null;
+              }
+            }
+
+            // ── Domanda di ricerca per sezione cantonale (F6.2) ──
+            // Deterministico e locale: nessuna chiamata LLM. La freschezza resta
+            // il primo criterio (la domanda decide solo dentro la fascia piu'
+            // fresca del pool); senza vocabolario sufficiente o senza match
+            // `chosen` resta null e vale la selezione LLM di sempre.
+            if (!chosen && SECTION_PROFILE.sectionDemandRanker && _sectionDemandVocabulary) {
+              try {
+                const ranked = rankCantonHeadlines(
+                  availableHeadlines,
+                  sectionVocabularyFor(_sectionDemandVocabulary, SECTION_NAME),
+                  {
+                    // Il filtro di privacy ammette solo i toponimi di questa sezione.
+                    section: SECTION_NAME,
+                    // Il nome del cantone nelle 4 lingue (dagli slug dell'hub) non e' domanda su un argomento.
+                    ignoreTerms: [
+                      SECTION_PROFILE.cantonName,
+                      SECTION_PROFILE.canton,
+                      ...Object.values(ARTICLE_SECTION_CORE_ALL[SECTION_NAME]?.indexSlug || {}).map((slug) => String(slug).replace(/-/g, ' ')),
+                    ],
+                    existingTitles: _existingItTitles,
+                  },
+                );
+                console.error(`SECTION_DEMAND section=${SECTION_NAME} reason=${ranked.reason} pool=${availableHeadlines.length} considered=${ranked.considered}`);
+                if (ranked.picks.length > 0) {
+                  chosen = ranked.picks[0];
+                  rankerTier = 'section-demand';
+                  rankerScoreObj = chosen._score;
+                  console.error(`   ✅ Ranker sezione: score=${chosen._score.score.toFixed(3)} fascia=${chosen._score.freshnessBand} query=${chosen._score.matchedQueryRefs.join(' | ')}`);
+                  console.error(`   📰 ${safeTopicSelectionLogLabel(chosen)}\n`);
+                }
+              } catch {
+                console.error('SECTION_DEMAND_ERROR fallback=llm_selector');
                 chosen = null;
               }
             }
@@ -22694,6 +23299,7 @@ async function main() {
             return; // Success — exit main
           } catch (e) {
             const isDuplicate = isDuplicateError(e);
+            if (e?.pendingTranslationIncomplete) throw e;
             if (isDuplicate && e.duplicateSourceContent) {
               RUN_REPORT.preFilterDrops.urlAlreadyUsed += 1;
               console.error('   🔗 Testo fonte già usato — provo un’altra headline (non conta come tentativo)');
@@ -22845,17 +23451,158 @@ async function main() {
       // prima del fallback evergreen; il giro successivo puo' scegliere fonti
       // e tempi diversi. Non si abbassa nessun gate e non si pubblica slop.
       await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
-    } else if (!newsSuccess && !candidateSuccess && !SECTION_PROFILE.evergreenPool) {
+    } else if (!newsSuccess && !candidateSuccess && !SECTION_PROFILE.evergreenPool && cantonEvergreenFallbackTopics().length === 0) {
       // Sezione cantonale: nessun pool evergreen generico per costruzione (i
       // suoi temi sono frontalieri/Ticino o nazionali; gli evergreen del
       // cantone sono gli hub tematici di P10). Nessuna news utilizzabile = nessun
       // articolo in questo run, dichiarato come le altre ragioni legittime.
+      // Salvo le sezioni in `CANTON_EVERGREEN_SECTIONS` (default vuoto), che
+      // arrivano al ramo evergreen sotto con il pool dei propri pilastri.
       console.error(`CANTON_EVERGREEN_POOL_DISABLED section=${SECTION_NAME} — nessuna news utilizzabile e nessun pool evergreen per le sezioni cantonali: nessun articolo in questo run.`);
       finalizeRunReport('skipped', { notes: [...RUN_REPORT.notes, `No usable news for canton section ${SECTION_NAME} (no evergreen pool by construction)`] });
       // Ragione legittima #7 di dieci — vedi EXIT_NO_ARTICLE_DECLARED. Esiste
       // solo nel corpus: lib/exhaustion-disposition.mjs e' un gemello identico
       // del sito, dove create-article non ha sezioni cantonali. Il codice 4
       // resta riservato agli esiti locali alla sezione in entrambi i repo.
+      await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+    } else if (!newsSuccess && !candidateSuccess && IS_CANTON && SECTION_PROFILE.evergreenPool === 'canton-nonnews') {
+      // ── Fase 2 cantonale (F4.2): formato non-news da pagina ufficiale ──
+      // Si arriva qui SOLO se `evergreenPool` e' valorizzato, cioe' la sezione e'
+      // in CANTON_NONNEWS_SECTIONS (altrimenti o il ramo sopra ha gia' dichiarato
+      // exit 4 o la sezione e' in CANTON_EVERGREEN_SECTIONS, WP3.10b, e passa
+      // al ramo evergreen sotto), e SOLO dopo che il pool news del run non ha prodotto un
+      // articolo: le notizie hanno sempre la precedenza. Il budget giornaliero
+      // e' applicato a monte da canton-generation-admit.mjs (skip daily-budget).
+      // Stessi gate di una notizia: la pagina ufficiale e' il SOURCE CONTENT di
+      // generateAndValidateArticle (fact-check, traduzioni e dedup invariati).
+      console.error(`📚 Fase 2 cantonale: formati non-news da fonti ufficiali (${SECTION_NAME})...\n`);
+      const nonNewsLoaded = loadNonNewsTopicPool(SECTION_NAME);
+      const nonNewsPoolErrors = nonNewsLoaded.pool
+        ? validateNonNewsTopicPool(nonNewsLoaded.pool, { section: SECTION_NAME })
+        : [nonNewsLoaded.error];
+      if (nonNewsPoolErrors.length > 0) {
+        console.error(`CANTON_NONNEWS_POOL_INVALID section=${SECTION_NAME} — ${nonNewsPoolErrors.slice(0, 3).join('; ')}: nessun articolo in questo run.`);
+        finalizeRunReport('skipped', { notes: [...RUN_REPORT.notes, `Canton non-news pool unavailable for ${SECTION_NAME}`] });
+        // Ragione legittima #7 di dieci — vedi EXIT_NO_ARTICLE_DECLARED.
+        await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+      }
+      const nonNewsPool = nonNewsLoaded.pool;
+      const nonNewsLedgerContext = {
+        section: SECTION_NAME,
+        pool: CANTON_NONNEWS_POOL_ID,
+        poolEpoch: _computeEvergreenPoolEpoch(nonNewsPool.topics, SECTION_NAME),
+        now: Date.now(),
+      };
+      let nonNewsTracker = _loadEvergreenRejectedTracker();
+      const nonNewsSourceLedger = loadSourceUrls();
+      // Articoli recenti (90 giorni) degli ALTRI cantoni, dai loro ledger URL→id:
+      // lo slug e' il titolo dell'articolo. Serve alla guardia anti-template.
+      const otherCantonRecentArticles = [];
+      for (const [name, ledger] of Object.entries(loadAllSectionSourceUrls())) {
+        if (name === SECTION_NAME || !name.startsWith('canton-')) continue;
+        for (const [key, value] of Object.entries(ledger || {})) {
+          const entry = readLedgerEntry(value);
+          if (entry?.articleId && sourceCoveredWithin({ [key]: value }, key, { windowDays: NONNEWS_COVERAGE_WINDOW_DAYS })) {
+            otherCantonRecentArticles.push({ id: entry.articleId, section: name });
+          }
+        }
+      }
+      RUN_REPORT.evergreenPool.ran = true;
+      RUN_REPORT.evergreenPool.size = nonNewsPool.topics.length;
+      const nonNewsTried = new Set();
+      for (let attempt = 1; attempt <= NONNEWS_MAX_ATTEMPTS; attempt++) {
+        if (newAttemptWallExceeded()) {
+          console.error('⏱️  Budget wall-clock superato — interrompo i tentativi non-news; deferito al prossimo run.');
+          break;
+        }
+        {
+          const remainingForNewAttemptMs = RUN_WALL_BUDGET_MS - (Date.now() - RUN_START_MS);
+          if (remainingForNewAttemptMs < MIN_VIABLE_ATTEMPT_MS) {
+            RUN_REPORT.notes.push(`Canton non-news loop stopped early: minimum-viable-attempt reserve (attempt=${attempt})`);
+            break;
+          }
+        }
+        const pick = await pickNonNewsTopic({
+          section: SECTION_NAME,
+          pool: nonNewsPool,
+          excludeIds: nonNewsTried,
+          isRejected: (topic) => _isEvergreenRejected(nonNewsTracker, topic.keyword, nonNewsLedgerContext),
+          isCovered: (topic) => sourceCoveredWithin(
+            nonNewsSourceLedger,
+            normalizeNewsUrl(topic.source.url),
+            { windowDays: NONNEWS_COVERAGE_WINDOW_DAYS },
+          ),
+          otherCantonArticles: otherCantonRecentArticles,
+          isPreflightDuplicate: (topic) => preFlightEvergreenCheck({ keyword: topic.keyword }).duplicate === true,
+          fetchPage: (pageUrl) => fetchNonNewsSourcePage(pageUrl),
+        });
+        if (!pick) {
+          // Riga propria e non `reportEvergreenPoolSaturation`: quella e' il
+          // contratto del pool evergreen nazionale (watchdog e denominatore).
+          console.error(
+            `CANTON_NONNEWS_POOL_EXHAUSTED section=${SECTION_NAME} pool=${nonNewsPool.topics.length}`
+            + ` tried=${nonNewsTried.size} attempt=${attempt}`,
+          );
+          console.error('\n⚠️  Nessun argomento non-news utilizzabile (coperti, rigettati, fonte non raggiungibile o fatti non verificati). Nessun articolo in questo run.');
+          finalizeRunReport('skipped', { notes: [...RUN_REPORT.notes, `No usable canton non-news topic for ${SECTION_NAME}`] });
+          // Ragione legittima #1 di dieci — vedi EXIT_NO_ARTICLE_DECLARED.
+          await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+        }
+        RUN_REPORT.evergreenPool.checked += pick.skipped.length + 1;
+        RUN_REPORT.evergreenPool.skippedBanned += pick.skipped.filter((x) => x.reason === 'rejected').length;
+        const { topic } = pick;
+        nonNewsTried.add(topic.id);
+        try {
+          // Etichetta `news`, non evergreen_*: l'articolo nasce da una pagina
+          // ufficiale con URL http(s) e porta la citazione Fonte, e un'etichetta
+          // evergreen_* esiste solo insieme a un URL evergreen:// (il backfill
+          // del registry legge ogni citazione generata come «nato non evergreen»).
+          // Il pool resta distinguibile da RUN_REPORT.pool/poolSource.
+          RUN_REPORT.selectedArticleType = 'news';
+          RUN_REPORT.selectedSource = 'canton-nonnews';
+          RUN_REPORT.selectedUrl = topic.source.url;
+          RUN_REPORT.discoveryAttribution = null;
+          RUN_REPORT.topicCandidateAttribution = null;
+          console.error(`📚 Non-news tentativo ${attempt}: [${topic.format}] ${topic.id} — fonte ufficiale ${topic.source.publisher}`);
+          await generateAndValidateArticle(topic.source.url, {
+            headline: topic.keyword,
+            source: 'canton-nonnews',
+            relatedHeadlines: [],
+            _cantonSourceContent: buildNonNewsSourceContent(topic, pick.pageText, pick.verified),
+          });
+          RUN_REPORT.pool = 'canton-nonnews';
+          RUN_REPORT.poolSource = 'canton-nonnews';
+          try {
+            _saveQuotaState(_incrementCounter(quotaState));
+          } catch { /* ignore */ }
+          return; // Success — exit main
+        } catch (e) {
+          const isDuplicate = isDuplicateError(e);
+          if (e?.pendingTranslationIncomplete) throw e;
+          if (isDuplicate) captureDuplicateReasons(e.message);
+          const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
+          const isQualityReject = isQualityRejectError(e);
+          if (!isDuplicate && !isQualityReject) throw e; // Infrastructure error → propagate
+          const now = Date.now();
+          if (isDuplicate || isTopicGateAbort) {
+            nonNewsTracker = _persistEvergreenRejectedTracker(
+              (tracker) => _appendEvergreenRejected(tracker, topic.keyword, {
+                context: nonNewsLedgerContext,
+                now,
+                reason: isTopicGateAbort ? 'topic-gate' : 'duplicate',
+              }),
+            );
+          } else if (e.imageQualityFailure !== true) {
+            nonNewsTracker = _persistEvergreenRejectedTracker(
+              (tracker) => _strikeEvergreenKeyword(tracker, topic.keyword, { context: nonNewsLedgerContext, now }),
+            );
+          }
+          console.error(`\n⚠️  Argomento non-news ${topic.id} rigettato (${isDuplicate ? 'duplicato' : isTopicGateAbort ? 'topic-gate' : 'qualita'}) — cerco il prossimo...\n`);
+        }
+      }
+      console.error('\n⚠️  Tentativi non-news esauriti. Nessun articolo in questo run.');
+      finalizeRunReport('skipped', { notes: [...RUN_REPORT.notes, 'Canton non-news retries exhausted'] });
+      // Ragione legittima #3 di dieci — vedi EXIT_NO_ARTICLE_DECLARED.
       await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
     } else if (!newsSuccess && !candidateSuccess) {
       console.error('📚 Fase 2: Fallback evergreen — generazione articolo SEO long-tail...\n');
@@ -22885,7 +23632,9 @@ async function main() {
       // «Tutte le keyword evergreen risultano gia' coperte dal pre-flight» —
       // due dei quattro slot cron orari sprecati e la catena self-trigger
       // interrotta a ogni anello svizzero. Vedi il commento sul builder.
-      const topicPool = IS_FRONTALIERE
+      const topicPool = IS_CANTON
+        ? cantonEvergreenFallbackTopics()
+        : IS_FRONTALIERE
         ? [...PRIORITY_EVERGREEN_TOPICS, ...buildDynamicEvergreenTopics(), ...buildStructuralEvergreenTopics()]
         : [
           ...PRIORITY_EVERGREEN_TOPICS_SVIZZERA,
@@ -22990,8 +23739,8 @@ async function main() {
         // single cron run blowing well past its intended wall-clock budget
         // (each attempt is ~60-90s plus up to 3×30s fact-check backoff)
         // instead of falling through gracefully to "prosegue senza nuovo articolo".
-        if (wallBudgetExceeded()) {
-          console.error(`⏱️  Budget wall-clock (${Math.round(RUN_WALL_BUDGET_MS / 60000)}min) superato — interrompo i tentativi evergreen; l'articolo è deferito al prossimo run.`);
+        if (newAttemptWallExceeded()) {
+          console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi evergreen; l'articolo è deferito al prossimo run.`);
           break;
         }
         // Cross-headline minimum-viable-attempt reserve: same guard as the
@@ -23010,9 +23759,11 @@ async function main() {
         }
         try {
           const topic = selectedTopic;
-          const isStaticTopic = IS_FRONTALIERE
-            ? PRIORITY_EVERGREEN_TOPICS.includes(topic)
-            : PRIORITY_EVERGREEN_TOPICS_SVIZZERA.includes(topic);
+          const isStaticTopic = IS_CANTON
+            ? false
+            : IS_FRONTALIERE
+              ? PRIORITY_EVERGREEN_TOPICS.includes(topic)
+              : PRIORITY_EVERGREEN_TOPICS_SVIZZERA.includes(topic);
           RUN_REPORT.selectedArticleType = isStaticTopic ? 'evergreen_static' : 'evergreen_dynamic';
           RUN_REPORT.selectedSource = 'evergreen';
           RUN_REPORT.selectedUrl = `evergreen://${encodeURIComponent(topic.keyword)}`;
@@ -23045,6 +23796,7 @@ async function main() {
           return; // Success — exit main
         } catch (e) {
           const isDuplicate = isDuplicateError(e);
+          if (e?.pendingTranslationIncomplete) throw e;
           if (isDuplicate) captureDuplicateReasons(e.message);
           // Fact-check / quality failures → try next keyword instead of crashing.
           // Includes REGOLA #0 topic-gate aborts — same rationale as the proven-pool
@@ -23162,6 +23914,19 @@ async function main() {
 
 /** Core article pipeline: fetch → generate IT → validate → duplicates → translate → sanitize → image → modify files → git */
 async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
+  const pendingTranslationDraft = sourceContext?._pendingTranslationDraft || null;
+  if (pendingTranslationDraft && pendingTranslationDraft.section !== SECTION_NAME) {
+    throw new Error(
+      `pending translation draft section mismatch: expected ${SECTION_NAME}, received ${pendingTranslationDraft.section}`,
+    );
+  }
+  const translationDeadlineMs = initialTranslationDeadlineMs();
+  // The shared cutoff leaves the minimum Codex call window plus the same
+  // amount for preparing the translations. The helper already accounts for
+  // body recovery and the process shutdown margin.
+  const preTranslationDeadlineMs = translationDeadlineMs == null
+    ? Infinity
+    : translationDeadlineMs - 2 * CODEX_TRANSLATE_MIN_CALL_MS;
   // Una fonte che riusa gli URL arriva con l'identita' dell'item nel frammento
   // (`#ft-item=…`, vedi lib/source-url-ledger.mjs). Quella forma serve al
   // LEDGER (in fondo, recordSourceUrl); tutto il resto — scaricare la pagina,
@@ -23270,7 +24035,15 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
 
   // Step 2: Generate Italian content + metadata (no translations yet), with aggressive min-word retries
   // Rotates through GPT-4o → GPT-4o-mini → Gemini with escalating prompts
-  let data = null;
+  let data = pendingTranslationDraft
+    ? structuredClone(pendingTranslationDraft.data)
+    : null;
+  if (pendingTranslationDraft && sourceContext?._candidateTopicKey) {
+    Object.defineProperty(data, '_candidateTopicKey', {
+      value: sourceContext._candidateTopicKey,
+      configurable: true,
+    });
+  }
   let lastWordCount = 0;
 
   // A5 headline retry budget — spec: retry once with a refined prompt, then
@@ -23365,7 +24138,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   let sourceCopyChanged = false;
   let preTranslationExcerptRepairs = [];
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+  for (let attempt = 1; !pendingTranslationDraft && attempt <= maxAttempts; attempt++) {
     // Cost accounting for the rejection ledger. Counted here — at the top of
     // the loop, before any early `continue` — because an attempt abandoned on
     // the wall-clock guard below still consumed the run's budget, and a cost
@@ -23987,7 +24760,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
         // tracker is persisted, the slot is released, and the next run starts
         // clean. A deferred article costs one slot; a hard kill costs the slot
         // AND repeats forever.
-        if (attempt < maxAttempts && wallBudgetExceeded()) {
+        if (attempt < maxAttempts && newAttemptWallExceeded()) {
           console.error(
             `  ⏱️  Budget wall-clock (${Math.round(RUN_WALL_BUDGET_MS / 60000)}min) superato dopo ${attempt}/${maxAttempts} `
             + `tentativi sui gate deterministici — interrompo invece di farmi uccidere dal timeout del workflow.`,
@@ -24011,6 +24784,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // Gates passed — clear any earlier fact-check rejection carried from a
       // previous attempt; see the headline reset above for why.
       lastFactCheckErrors = null;
+      // F3.A.5: da qui il run e' in convergenza; vale solo la scadenza dura.
+      markRunConverging();
     }
 
     // Step 3a.0b-ter: conteggio parole IT — DETERMINISTICO, GRATIS, E PRIMA
@@ -24055,7 +24830,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
 
     // Step 3a.0c: LLM fact verification — PRIMARY BLOCKING GATE
     try {
-      const factResult = await llmFactCheck(data.content.it, pageContent, url, CANTON_FACTS_BRIEF);
+      const factResult = await llmFactCheck(data.content.it, pageContent, url, CANTON_FACTS_BRIEF, { preTranslationDeadlineMs });
       if (factResult.unverified === true) {
         throw createFactCheckUnavailableError(factResult, 'article');
       }
@@ -24245,7 +25020,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
         let expandFactIssues = null;
         let expandFactSourceText = '';
         try {
-          const expandFactResult = await llmFactCheck(data.content.it, pageContent, url, CANTON_FACTS_BRIEF);
+          const expandFactResult = await llmFactCheck(data.content.it, pageContent, url, CANTON_FACTS_BRIEF, { preTranslationDeadlineMs });
           if (expandFactResult.unverified === true) {
             throw createFactCheckUnavailableError(expandFactResult, 'expansion');
           }
@@ -24363,12 +25138,10 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // vocabulary dupes the lexical Jaccard above cannot see (cosine ≥ ceiling).
   // Section-keyed embedding store so svizzera dedups against ITS OWN corpus,
   // never against frontaliere. For frontaliere these paths equal the module
-  // defaults → behavior is unchanged. Store/meta absent (e.g. svizzera not yet
-  // built) → the gate degrades to a no-op (fail-open).
-  await checkSemanticNearDuplicate(data, {
-    store: loadEmbeddingStore({ binPath: SECTION.embeddingsBinPath }),
-    meta: loadEmbeddingMeta({ metaPath: SECTION.embeddingsMetaPath }),
-  });
+  // defaults. The store is built/refreshed from the section's IT meta before
+  // the comparison and the gate is fail-closed (sectionDedupGateOptions): no
+  // store or no verifiable model = the run fails instead of publishing.
+  await checkSemanticNearDuplicate(data, await sectionDedupGateOptions());
   // Step 3a.4: «argomento già coperto» — l'unico gate che NON misura una
   // distanza lessicale. I due sopra confrontano quanto si somigliano due
   // testi; questo confronta DI COSA parlano. È la differenza che ha lasciato
@@ -24403,8 +25176,99 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     sourceDate: lastSourcePublishedAt,
   });
 
+  let pendingTranslationState = pendingTranslationDraft;
+  const pendingTranslationAttempt = pendingTranslationDraft?.attempts ?? 1;
+  const sourceContextForDraft = (() => {
+    const context = { ...(sourceContext || {}) };
+    delete context._pendingTranslationDraft;
+    try {
+      return JSON.parse(JSON.stringify(context));
+    } catch (error) {
+      throw new Error(`cannot persist verified Italian draft source context: ${error.message}`);
+    }
+  })();
+  const persistPendingTranslationState = (missingFields) => {
+    const now = new Date().toISOString();
+    const state = {
+      schema: 1,
+      section: SECTION_NAME,
+      articleId: data.id,
+      sourceUrl,
+      sourceContext: sourceContextForDraft,
+      pageContent,
+      sourceDate: lastSourcePublishedAt || '',
+      sourceTitle: lastSourcePageTitle || '',
+      data: structuredClone(data),
+      attempts: pendingTranslationAttempt,
+      missingFields,
+      createdAt: pendingTranslationState?.createdAt || now,
+      updatedAt: now,
+      verifiedAt: pendingTranslationState?.verifiedAt || now,
+    };
+    writePendingTranslationDraft(PENDING_TRANSLATION_DIR, SECTION_NAME, state);
+    pendingTranslationState = state;
+    return state;
+  };
+  const rejectIncompleteTranslation = (missingFields, cause = null) => {
+    const exhausted = pendingTranslationAttempt >= MAX_PENDING_TRANSLATION_ATTEMPTS;
+    if (exhausted) {
+      removePendingTranslationDraft(PENDING_TRANSLATION_DIR, data.id);
+    } else {
+      persistPendingTranslationState(missingFields);
+    }
+    const error = new Error(
+      `Traduzione incompleta per ${data.id}: ${missingFields.join(', ')}`,
+      cause ? { cause } : undefined,
+    );
+    error.qualityReject = true;
+    error.pendingTranslationIncomplete = true;
+    error.pendingTranslationExhausted = exhausted;
+    error.pendingTranslationAttempts = pendingTranslationAttempt;
+    error.pendingTranslationArticleId = data.id;
+    error.pendingTranslationFields = missingFields;
+    throw error;
+  };
+
+  // Ogni bozza italiana che ha superato i gate viene salvata PRIMA della
+  // prima chiamata di traduzione. In caso di arresto improvviso resta quindi
+  // una sorgente verificata da cui ripartire, senza rigenerare l'italiano.
+  if (pendingTranslationDraft) {
+    // Le traduzioni salvate sono candidati NON verificati (`translationState`):
+    // si riaprono i campi gia' mancanti piu' quelli che oggi non risultano
+    // utilizzabili, e tutti i gate dopo `translateArticle` (slug, istituzioni
+    // inventate, norme, qualita', immagini) girano sull'intero testo ripreso
+    // prima di ogni scrittura. Nulla del draft e' pubblicabile senza questo giro.
+    clearPendingTranslationFields(data, [
+      ...new Set([
+        ...pendingTranslationDraft.missingFields,
+        ...missingPendingTranslationFields(data),
+      ]),
+    ]);
+    console.error(
+      `TRANSLATION_CANDIDATES_UNVERIFIED article=${data.id} state=${pendingTranslationDraft.translationState} `
+      + `fields=${pendingTranslationDraft.unverifiedFields.length} regated=true`,
+    );
+  } else {
+    persistPendingTranslationState(missingPendingTranslationFields(data));
+  }
+
   // Step 3b: Translate to EN/DE/FR (only runs if not a duplicate)
-  await translateArticle(data);
+  if (pendingTranslationDraft) RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
+  try {
+    await translateArticle(data);
+  } catch (translationError) {
+    const missingFields = missingPendingTranslationFields(data);
+    if (missingFields.length > 0 && translationError?.pendingBodyTranslations) {
+      rejectIncompleteTranslation(missingFields, translationError);
+    }
+    throw translationError;
+  }
+  const missingTranslations = missingPendingTranslationFields(data);
+  if (missingTranslations.length > 0) rejectIncompleteTranslation(missingTranslations);
+  // Keep the full translated candidate with the verified IT source while the
+  // remaining quality gates run. The state is removed only after the
+  // publication writer completes successfully.
+  persistPendingTranslationState([]);
 
   // Step 3b.0: Rilocalizza gli slug en/de/fr (issue #191). Questo e' il primo
   // istante della pipeline in cui i titoli tradotti esistono, quindi e' il
@@ -24645,10 +25509,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     || preTranslationExcerptRepairs.length > 0 || excerptRepairs.length > 0) {
     console.error('🔍 Verifica duplicati post-riparazione:');
     checkForDuplicates(data);
-    await checkSemanticNearDuplicate(data, {
-      store: loadEmbeddingStore({ binPath: SECTION.embeddingsBinPath }),
-      meta: loadEmbeddingMeta({ metaPath: SECTION.embeddingsMetaPath }),
-    });
+    await checkSemanticNearDuplicate(data, await sectionDedupGateOptions());
   }
   // Entity decoding is the last content normalization before the write path.
   // Re-run the fiscal guard on every locale here: the earlier check ran before
@@ -24681,6 +25542,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // brief is a verified reference, never `sourceContent`: evergreen source
   // fidelity must remain disabled for generated research briefs.
   if (IS_CANTON && CANTON_FACTS_BRIEF && url.startsWith('evergreen://')) {
+    // Il dossier ufficiale del pilastro arriva da solo: llmFactCheck lo aggiunge
+    // al riferimento evergreen (evergreenBrief) per ogni sourceUrl evergreen://.
     const finalCantonFactResult = await llmFactCheck(data.content.it, '', url, CANTON_FACTS_BRIEF);
     if (finalCantonFactResult.unverified === true) {
       throw createFactCheckUnavailableError(finalCantonFactResult, 'final-canton');
@@ -24737,6 +25600,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // nessun file deve essere gia' stato scritto. Sovrascrive di proposito un
   // eventuale `articleType` arrivato dal payload del modello.
   data.articleType = registryArticleTypeForRun(RUN_REPORT.selectedArticleType, url);
+  const missingBeforePublish = missingPendingTranslationFields(data);
+  if (missingBeforePublish.length > 0) rejectIncompleteTranslation(missingBeforePublish);
+  persistPendingTranslationState([]);
   data.canton = registryCantonsOrNone(data, url);
   assertSeoEntryNotRegistered(data.id);
   // The primary path writes directly and does not pass through
@@ -24794,6 +25660,10 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // Step 5: Git add
   console.error('\n📦 Staging file:');
   gitAddAll(data);
+  // Keep the verified Italian draft through every quality check and the first
+  // staging operation. The workflow's final `git add -A` stages this deletion
+  // with the article, so the retry cannot be claimed after publication.
+  removePendingTranslationDraft(PENDING_TRANSLATION_DIR, data.id);
 
   console.error('\n✅ Articolo creato! I test verificheranno la correttezza.');
   console.error(`   Titolo: ${safeSignalTextForLog(data.content.it.title, sourceContext, '[signal title redacted]')}`);
@@ -25505,6 +26375,10 @@ export function deriveAndSanitizeArticleSlugs(data) {
   }
 
   data.slugs.it = data.id;
+  // This is the shared pre-write boundary for secondary producers. Repair the
+  // translated fields and any already-present localized slugs before deriving
+  // missing values or running the collision/factuality gates.
+  repairGeneratedArticleToponyms(data);
   for (const locale of ['en', 'de', 'fr']) {
     if (!data.slugs[locale]) {
       // Il titolo ITALIANO non e' piu' una sorgente accettabile per uno slug
@@ -25844,11 +26718,9 @@ export async function registerArticleFiles(data, opts = {}) {
     && isDailyBriefArticleId(data.id);
   console.error('🔍 Verifica duplicati post-riparazione nel writer condiviso:');
   checkForDuplicates(data, { allowRecurringDailyEdition });
-  await checkSemanticNearDuplicate(data, {
-    store: loadEmbeddingStore({ binPath: SECTION.embeddingsBinPath }),
-    meta: loadEmbeddingMeta({ metaPath: SECTION.embeddingsMetaPath }),
+  await checkSemanticNearDuplicate(data, await sectionDedupGateOptions({
     ignoreNeighbor: allowRecurringDailyEdition ? isDailyBriefArticleId : undefined,
-  });
+  }));
   // Stessa ragione, stesso percorso condiviso: i quattro produttori secondari
   // (daily-brief, events-digest, border-wait-ranking, journalist) importano
   // registerArticleFiles() direttamente e non passano mai dallo Step 3a.2 del
@@ -25906,6 +26778,10 @@ export async function registerArticleFiles(data, opts = {}) {
   // approvato il payload appena registrato; in caso contrario il marker deve
   // obbligare il run successivo a riesaminare la registrazione (#1126).
   endRegisterLock();
+  // Il processo puo' registrare altri articoli (publish-journalist-article): lo
+  // store del dedup preparato prima di questo non lo contiene. Invalidarlo qui
+  // fa rileggere al gate successivo la sorgente aggiornata (incrementale).
+  invalidatePreparedSectionDedupStore(SECTION);
   // RSS regeneration removed with #4974 item 2 — see the sibling call site
   // above. `opts.skipRss` is kept accepted-and-ignored so existing callers
   // passing it keep working; there is simply nothing left to skip.
@@ -25953,6 +26829,19 @@ const invokedDirectly = (() => {
     return false;
   }
 })();
+
+// Keep the original source bodies and call sites stable for the source-level
+// safety contracts. Replace only their runtime bindings after declarations.
+const classifyFrontaliereRelevanceWithoutStage = classifyFrontaliereRelevance;
+classifyFrontaliereRelevance = (...args) => withLlmCallStage('selection', () => classifyFrontaliereRelevanceWithoutStage(...args));
+const requestHeadlineSelectionWithoutStage = requestHeadlineSelection;
+requestHeadlineSelection = (...args) => withLlmCallStage('selection', () => requestHeadlineSelectionWithoutStage(...args));
+const llmFactCheckWithoutStage = llmFactCheck;
+llmFactCheck = (...args) => withLlmCallStage('factCheck', () => llmFactCheckWithoutStage(...args));
+const translateArticleWithoutStage = translateArticle;
+translateArticle = (...args) => withLlmCallStage('translation', () => translateArticleWithoutStage(...args));
+const generateAndValidateArticleWithoutStage = generateAndValidateArticle;
+generateAndValidateArticle = (...args) => withLlmCallStage('generation', () => generateAndValidateArticleWithoutStage(...args));
 
 if (invokedDirectly) {
   // Registered as the FIRST thing inside the CLI guard, i.e. BEFORE ai-models.mjs
@@ -26004,6 +26893,11 @@ if (invokedDirectly) {
   // ne aggiunge un altro senza che niente lo segnali. Qui la mutezza diventa un
   // esito: exit 1, con la ragione. Non copre il caso «articolo prodotto» perche'
   // li' lo status e' `generated` e si esce 0, come sempre.
+  resetLlmProviderRequests();
+  const generationAttempt = Number(process.env.CREATE_ARTICLE_GENERATION_ATTEMPT);
+  if (Number.isInteger(generationAttempt) && generationAttempt > 0) {
+    console.error(`GENERATION_ATTEMPT attempt=${generationAttempt} section=${SECTION_NAME || 'unknown'}`);
+  }
   main().then(async () => {
     if (RUN_REPORT?.status === 'generated') return;
     console.error(
@@ -26016,6 +26910,22 @@ if (invokedDirectly) {
     await exitAfterFlush(1);
   }).catch(async (e) => {
   const safeErrorMessage = safeSignalDiagnosticTextForLog(e?.message);
+  if (e?.pendingTranslationIncomplete) {
+    const state = e.pendingTranslationExhausted
+      ? `exhausted after ${e.pendingTranslationAttempts}/${MAX_PENDING_TRANSLATION_ATTEMPTS} attempts`
+      : `saved for attempt ${e.pendingTranslationAttempts}/${MAX_PENDING_TRANSLATION_ATTEMPTS}`;
+    finalizeRunReport('deferred', {
+      notes: [
+        ...RUN_REPORT.notes,
+        `Deferred (translations incomplete; article not published; ${state}): ${safeErrorMessage}`,
+      ],
+    });
+    console.error(
+      `\n⚠️  Traduzioni incomplete per ${e.pendingTranslationArticleId || 'articolo'}: ${state}. `
+      + 'L’articolo non viene pubblicato.',
+    );
+    await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+  }
   // ── IL CAMPIONE SI PRENDE PRIMA DEI RAMI, NON DENTRO UNO DI ESSI (#924) ────
   //
   // #804 / #832 / #787 — il campione, preso qui e non dedotto dal log.
@@ -26255,6 +27165,23 @@ if (invokedDirectly) {
   // EXIT_NO_ARTICLE_DECLARED: un exit 0 senza articolo non si distingue da un
   // percorso che non ha dichiarato niente, ed e' quella indistinguibilita' — non
   // questo ramo — che ha prodotto le dieci ore di verde.
+  // Dedup semantico non eseguibile (modello non scaricabile dopo i retry, store
+  // non costruibile): il gate e' fail-closed, quindi NIENTE si pubblica, ma e'
+  // un esito DICHIARATO (exit 4 + riga GENERATION_OUTCOME dedicata), non un
+  // errore non dichiarato. Il workflow la riporta come reason=dedup-unavailable
+  // leggendo DEDUP_GATE_UNAVAILABLE.
+  if (isDedupGateUnavailableError(e)) {
+    // Guasto d'infrastruttura, non un tentativo di candidato: non entra nei
+    // conteggi di recupero della pool (persistDiscoveryAttemptOutcome).
+    RUN_REPORT.dedupGateUnavailable = true;
+    finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes, `Deferred (dedup gate unavailable, fail-closed, not published): ${safeErrorMessage}`] });
+    console.error(`\n⚠️  Differito: dedup semantico non eseguibile (fail-closed), nessun articolo pubblicato. ${safeErrorMessage}`);
+    // Token DISTINTO dal marcatore di esito del workflow: quello lo stampa il
+    // workflow una volta per run, e scan-generation-health/measure-section-cadence
+    // lo contano per riga; il generatore non deve produrne un secondo.
+    console.error(`${DEDUP_GATE_UNAVAILABLE_MARKER} section=${SECTION_NAME}`);
+    await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+  }
   if (isQualityRejectError(e)) {
     finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes, `Deferred (content quality rejected, slop not published): ${safeErrorMessage}`] });
     console.error(`\n⚠️  Differito: nessun articolo conforme prodotto in questa run (rigetto qualità — slop non pubblicato). Riprovo al prossimo run. ${safeErrorMessage}`);

@@ -4,17 +4,13 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-tg::https://awa.tg.ch/arbeitgebende/arbeitnehmerschutz/arbeitnehmerschutz-am-arbeitsplatz.html/3325": {
-      "section": "canton-tg",
-      "ts": 1795184017921
-    },
     "canton-tg::https://awa.tg.ch/public/upload/assets/34935/infoblatt_was_tun_bei_ausstehendem_lohn.pdf?fp=1": {
       "section": "canton-tg",
-      "ts": 1795184340379
+      "ts": 1795561401109
     },
-    "canton-tg::https://www.20min.ch/story/frauenfeld-zoll-oeffnet-paket-und-findet-tausende-falsche-euro-103668354": {
+    "canton-tg::https://www.frauenfeld.ch/wohnen-mobilitaet/wohnen/bauen-und-umwelt/oeffentliche-auflagen.html/1009/news/12709": {
       "section": "canton-tg",
-      "ts": 1795219897422
+      "ts": 1795679374772
     }
   }
 }
