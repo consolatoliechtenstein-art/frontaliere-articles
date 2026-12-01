@@ -1662,7 +1662,7 @@
     {
       "path": ".github/workflows/issue-triage.yml",
       "mode": "adapted",
-      "reason": "Niente npm ci; ponte RC in generator/scripts/load-rc-env.mjs; token di routing GITHUB_PAT_NANAKO, esposto a triage-sweep.mjs col nome GITHUB_PAT che lo script legge (mappare qui tiene lo script byte-identico invece di forkarlo); cadenza sweep sfasata. Adattamento 2026-12-01: il routing usa il PAT del template server con federazione Google. Il token entra soltanto nella shell del passo.",
+      "reason": "Niente npm ci; ponte RC in generator/scripts/load-rc-env.mjs; token di routing GITHUB_PAT_NANAKO, esposto a triage-sweep.mjs col nome GITHUB_PAT che lo script legge (mappare qui tiene lo script byte-identico invece di forkarlo); cadenza sweep sfasata.",
       "baseline": {
         "site": "4db2678149e5807d",
         "corpus": "23aa4a343283d1dc",

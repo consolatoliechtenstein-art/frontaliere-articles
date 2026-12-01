@@ -124,7 +124,7 @@ test('gli alert token-down richiedono un loader eseguito e leggono la shell runt
   ]) {
     const yaml = source(file);
     const steps = yaml.split(/\n(?=      - name: )/);
-    const federated = file === 'issue-triage.yml' || file === 'followup-drainer.yml';
+    const federated = file === 'followup-drainer.yml';
     const loaderName = federated ? 'Authenticate corpus Remote Config' : 'Load secrets from Remote Config';
     const loaderId = federated ? 'corpus_rc_auth' : 'load_rc_env';
     const loaders = steps.filter((step) => step.includes(`      - name: ${loaderName}`));
@@ -296,10 +296,8 @@ test('gli eventi della nuova identità raggiungono fixer e decomposer solo dal s
   for (const file of ['issue-fix.yml', 'issue-decompose.yml']) {
     assert.match(source(file), /github\.event\.sender\.login == github\.repository_owner/);
   }
-  for (const file of ['issue-triage.yml', 'followup-drainer.yml']) {
-    const workflow = source(file);
-    assert.match(workflow, /^  id-token: write$/m);
-    assert.match(workflow, /shell: node scripts\/ci\/run-corpus-routing-with-pat\.mjs \{0\}/);
-    assert.doesNotMatch(workflow, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
-  }
+  const drainer = source('followup-drainer.yml');
+  assert.match(drainer, /^  id-token: write$/m);
+  assert.match(drainer, /shell: node scripts\/ci\/run-corpus-routing-with-pat\.mjs \{0\}/);
+  assert.doesNotMatch(drainer, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
 });

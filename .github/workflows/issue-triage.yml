@@ -27,8 +27,8 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '
 #
 # ── ADATTAMENTI rispetto al sito (manifest: `adapted`) ──────────────────────
 #  - Nessun `npm ci`: gli script del ciclo usano solo builtin Node.
-#  - Ponte Remote Config server: federazione Google e helper nella shell del passo.
-#  - Token di routing: `CORPUS_RUNTIME_PAT`. Viene esposto a `triage-sweep.mjs`
+#  - Ponte Remote Config: `generator/scripts/load-rc-env.mjs`.
+#  - Token di routing: `GITHUB_PAT_NANAKO`. Viene esposto a `triage-sweep.mjs`
 #    come `GITHUB_PAT`, che è il nome che lo script legge: mappare qui tiene
 #    lo script byte-identico a quello del sito invece di forkarlo.
 #  - Cadenza dello sweep sfasata (`:41` invece di `:17`).
@@ -78,7 +78,6 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  id-token: write
   contents: read
   issues: write
   # Serve allo step `Release stale agent:in-progress claims` del job `sweep`:
@@ -110,31 +109,30 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/ci/ensure-loop-labels.mjs
 
-      - name: Authenticate corpus Remote Config
-        id: corpus_rc_auth
-        if: github.ref == 'refs/heads/main'
+      - name: Prepare Firebase credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
+            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
+          else
+            echo "⚠️ Nessuna Firebase SA — GITHUB_PAT_NANAKO non caricato; L11 usa la coda fallback e il resto attende lo sweep."
+          fi
+
+      - name: Load secrets from Remote Config
+        id: load_rc_env
         continue-on-error: true
-        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
-        with:
-          project_id: frontaliere-ticino
-          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
-          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
-          create_credentials_file: false
-          export_environment_variables: false
+        run: node generator/scripts/load-rc-env.mjs
 
       - name: Alert token-down (dedup, zero-Claude)
-        if: always() && steps.corpus_rc_auth.outcome != 'skipped'
+        if: always() && steps.load_rc_env.outcome != 'skipped'
         continue-on-error: true
         env:
-          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
-          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
-          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
             echo "Token operativo runtime disponibile: nessun alert token-down."
             exit 0
           fi
@@ -142,8 +140,6 @@ jobs:
 
       - name: Classify and route (deterministic, no Claude)
         env:
-          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
-          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Le label di ROUTING devono essere applicate col PAT, non col
           # GITHUB_TOKEN: un evento `labeled` emesso dal GITHUB_TOKEN non fa
@@ -151,10 +147,9 @@ jobs:
           # sembrerebbe funzionare — la label c'è — ma non succederebbe nulla.
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           REPO: ${{ github.repository }}
-        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
           set -euo pipefail
-          routing_token="${CORPUS_RUNTIME_PAT:-}"
+          routing_token="${GITHUB_PAT_NANAKO:-}"
           issue_json=$(gh issue view "$ISSUE_NUMBER" --repo "$REPO" --json title,body,labels,state)
           labels_json=$(printf '%s' "$issue_json" | jq -c '[.labels[].name]')
           state=$(printf '%s' "$issue_json" | jq -r '.state')
@@ -279,6 +274,10 @@ jobs:
           # un claim prematuro renderebbe l'errore permanente.
           gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label "agent:triaged" || true
 
+      - name: Cleanup Firebase credentials
+        if: always()
+        run: rm -f /tmp/firebase-sa.json
+
   # Recupera le issue orfane che il percorso event-driven non vede mai. Su
   # questo repo NON è un caso limite: è il percorso normale ogni volta che il
   # PAT non è disponibile, perché tutte le issue di fallimento nascono da
@@ -306,31 +305,30 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/ci/ensure-loop-labels.mjs
 
-      - name: Authenticate corpus Remote Config
-        id: corpus_rc_auth
-        if: github.ref == 'refs/heads/main'
+      - name: Prepare Firebase credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
+            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
+          else
+            echo "⚠️ Nessuna Firebase SA — L11 usa la coda fallback; il routing PAT resta inerte."
+          fi
+
+      - name: Load secrets from Remote Config
+        id: load_rc_env
         continue-on-error: true
-        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
-        with:
-          project_id: frontaliere-ticino
-          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
-          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
-          create_credentials_file: false
-          export_environment_variables: false
+        run: node generator/scripts/load-rc-env.mjs
 
       - name: Alert token-down (dedup, zero-Claude)
-        if: always() && steps.corpus_rc_auth.outcome != 'skipped'
+        if: always() && steps.load_rc_env.outcome != 'skipped'
         continue-on-error: true
         env:
-          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
-          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
-          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
             echo "Token operativo runtime disponibile: nessun alert token-down."
             exit 0
           fi
@@ -345,14 +343,11 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         continue-on-error: true
         env:
-          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
-          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
           set -uo pipefail
-          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          runtime_pat="${GITHUB_PAT_NANAKO:-}"
           issues=$(gh issue list --repo "$GH_REPO" --state open --label operations-audit --limit 60 --json number,body 2>/dev/null || echo '[]')
           while IFS= read -r issue; do
             [ -n "$issue" ] || continue
@@ -411,8 +406,6 @@ jobs:
 
       - name: Triage sweep (recover orphaned issues, deterministic)
         env:
-          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
-          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # `triage-sweep.mjs` legge `GITHUB_PAT`. Mappare qui il nome del PAT
           # di questo account tiene lo script byte-identico a quello del sito:
@@ -421,10 +414,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           INPUT_CAP: ${{ github.event.inputs.cap || '5' }}
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
-        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
           set -uo pipefail
-          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          runtime_pat="${GITHUB_PAT_NANAKO:-}"
           ARGS=(--cap "$INPUT_CAP")
           if [ "$INPUT_DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
           GITHUB_PAT="$runtime_pat" node scripts/ci/triage-sweep.mjs "${ARGS[@]}"
@@ -486,3 +478,7 @@ jobs:
           else
             node scripts/ci/stale-claim-detector.mjs
           fi
+
+      - name: Cleanup Firebase credentials
+        if: always()
+        run: rm -f /tmp/firebase-sa.json
