@@ -942,30 +942,27 @@ jobs:
             generator/tests/faq-locale-consistency.test.mjs \
             generator/tests/cross-section-duplicate-ratchet.test.mjs
 
-      # Remote Config holds the R2 and Cloudflare credentials the edge push
-      # below needs. Without these two steps that push would find no
-      # credentials, warn, and skip — a silent no-op reported as success, which
-      # is the failure mode this migration produced three times already.
-      # Best-effort: publishing the API surface must not depend on them, so a
-      # missing service account degrades to "no edge push", not a failed run.
-      - name: Prepare Firebase credentials
-        if: env.PUBLISH_API_SKIP != 'true'
-        id: fbcreds
+      # Read the publication settings and R2/CDN credentials through the
+      # same read-only federated identity used for the site notification.
+      - name: Authenticate Remote Config for the API publisher
+        if: env.PUBLISH_API_SKIP != 'true' && github.ref == 'refs/heads/main'
+        id: publisher_rc_auth
         continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON unset — the sitemaps will reach the edge on the site's next deploy instead"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
-      - name: Load secrets from Remote Config
-        if: env.PUBLISH_API_SKIP != 'true' && steps.fbcreds.outcome == 'success'
-        continue-on-error: true
+      - name: Load publisher settings from Remote Config
+        if: env.PUBLISH_API_SKIP != 'true' && steps.publisher_rc_auth.outcome == 'success'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.publisher_rc_auth.outputs.access_token }}
         run: node generator/scripts/load-rc-env.mjs
 
       # tsx, not plain node: the corpus sources use extensionless relative
