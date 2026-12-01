@@ -167,7 +167,7 @@ const SITE_REF = process.env.SITE_REF || SITE_DEFAULT_REF;
 // `baseline.corpus` con la stessa API usata per il sito, perché il checkout
 // del workflow è `fetch-depth: 1` (vedi loop-drift-check.yml): `git log` in
 // CI non vede la storia, va chiesta a GitHub.
-const CORPUS_REPO = process.env.GITHUB_REPOSITORY || 'nanakokyobashi-rgb/frontaliere-articles';
+const CORPUS_REPO = process.env.GITHUB_REPOSITORY || 'consolatoliechtenstein-art/frontaliere-articles';
 const CORPUS_REF = process.env.GITHUB_SHA || 'main';
 const rawFetch = createRawFetcher({ userAgent: 'loop-drift-check', token: process.env.GH_TOKEN });
 // Le API di tracking hanno un verdetto diverso dalle letture raw: un 404
