@@ -2,9 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { getServiceAccountAccessToken } from './google-service-account-token.mjs';
 import { REMOTE_CONFIG_SCOPE, remoteConfigTemplateUrl } from './remote-config-template-url.mjs';
 
-const PARAMETER = 'GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART';
+export function readCorpusGitHubPat(env = process.env, dependencies) {
+  return readGitHubPat('firebase-server', 'GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART', env, dependencies);
+}
 
-export async function readCorpusGitHubPat(env = process.env, {
+export function readSitePublisherGitHubPat(env = process.env, dependencies) {
+  return readGitHubPat('firebase', 'GITHUB_PAT', env, dependencies);
+}
+
+async function readGitHubPat(namespace, parameterName, env, {
   fetchImpl = fetch,
   getAccessToken = getServiceAccountAccessToken,
 } = {}) {
@@ -21,8 +27,8 @@ export async function readCorpusGitHubPat(env = process.env, {
 
     if (typeof projectId !== 'string' || !projectId.trim()) throw new Error('firebase_project_missing');
 
-    const endpoint = new URL(remoteConfigTemplateUrl(projectId, 'firebase-server'));
-    endpoint.searchParams.set('project', `projects/${projectId}`);
+    const endpoint = new URL(remoteConfigTemplateUrl(projectId, namespace));
+    if (namespace === 'firebase-server') endpoint.searchParams.set('project', `projects/${projectId}`);
     const response = await fetchImpl(endpoint, {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: AbortSignal.timeout(30_000),
@@ -31,12 +37,14 @@ export async function readCorpusGitHubPat(env = process.env, {
 
     const template = await response.json();
     const containers = [template, ...Object.values(template.parameterGroups ?? {})];
-    const parameter = containers.find(({ parameters }) => Object.hasOwn(parameters ?? {}, PARAMETER));
-    const token = parameter?.parameters[PARAMETER]?.defaultValue?.value;
+    const parameter = containers.find(({ parameters }) => Object.hasOwn(parameters ?? {}, parameterName));
+    const token = parameter?.parameters[parameterName]?.defaultValue?.value;
     if (typeof token !== 'string' || !token.trim()) throw new Error('corpus_pat_missing');
     return token.trim();
   } catch {
     // Neither the response body nor the service account may enter diagnostics.
-    throw new Error('corpus_server_remote_config_auth_unavailable');
+    throw new Error(namespace === 'firebase-server'
+      ? 'corpus_server_remote_config_auth_unavailable'
+      : 'site_publisher_remote_config_auth_unavailable');
   }
 }
