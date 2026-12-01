@@ -5151,9 +5151,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-01.yml",
       "mode": "identical",
       "baseline": {
-        "site": "9dff5389b7664416",
-        "corpus": "9dff5389b7664416",
-        "alignedAt": "2026-11-27"
+        "site": "6df64b43b2eda57e",
+        "corpus": "6df64b43b2eda57e",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5161,9 +5161,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-02.yml",
       "mode": "identical",
       "baseline": {
-        "site": "881c0739d1e32de4",
-        "corpus": "881c0739d1e32de4",
-        "alignedAt": "2026-11-27"
+        "site": "2278e0293b179bdd",
+        "corpus": "2278e0293b179bdd",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5171,9 +5171,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-03.yml",
       "mode": "identical",
       "baseline": {
-        "site": "ec5784660e145029",
-        "corpus": "ec5784660e145029",
-        "alignedAt": "2026-11-27"
+        "site": "09594617b318a990",
+        "corpus": "09594617b318a990",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5181,9 +5181,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-04.yml",
       "mode": "identical",
       "baseline": {
-        "site": "4dbde28d41e3ee98",
-        "corpus": "4dbde28d41e3ee98",
-        "alignedAt": "2026-11-27"
+        "site": "02402d86b0216314",
+        "corpus": "02402d86b0216314",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5191,9 +5191,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-05.yml",
       "mode": "identical",
       "baseline": {
-        "site": "15d353fb0601a63d",
-        "corpus": "15d353fb0601a63d",
-        "alignedAt": "2026-11-27"
+        "site": "3272eacedd4596e5",
+        "corpus": "3272eacedd4596e5",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5201,9 +5201,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-06.yml",
       "mode": "identical",
       "baseline": {
-        "site": "3674b5ed6f6a7c0d",
-        "corpus": "3674b5ed6f6a7c0d",
-        "alignedAt": "2026-11-28"
+        "site": "893c1fecb2fbd491",
+        "corpus": "893c1fecb2fbd491",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5211,9 +5211,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-07.yml",
       "mode": "identical",
       "baseline": {
-        "site": "2725a70aa8f1ae77",
-        "corpus": "2725a70aa8f1ae77",
-        "alignedAt": "2026-11-27"
+        "site": "fbb109bedb761ba9",
+        "corpus": "fbb109bedb761ba9",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5221,9 +5221,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-08.yml",
       "mode": "identical",
       "baseline": {
-        "site": "d4936361796002ec",
-        "corpus": "d4936361796002ec",
-        "alignedAt": "2026-11-27"
+        "site": "7b72a8d13c145d22",
+        "corpus": "7b72a8d13c145d22",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5231,9 +5231,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-09.yml",
       "mode": "identical",
       "baseline": {
-        "site": "9596351aa0a1a519",
-        "corpus": "9596351aa0a1a519",
-        "alignedAt": "2026-11-27"
+        "site": "f026281ab3cb2b7a",
+        "corpus": "f026281ab3cb2b7a",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5241,9 +5241,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-10.yml",
       "mode": "identical",
       "baseline": {
-        "site": "efbdd94c1a0acffd",
-        "corpus": "efbdd94c1a0acffd",
-        "alignedAt": "2026-11-27"
+        "site": "960fc2c24a03efb6",
+        "corpus": "960fc2c24a03efb6",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5251,9 +5251,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-11.yml",
       "mode": "identical",
       "baseline": {
-        "site": "6c6b784e6d54fd57",
-        "corpus": "6c6b784e6d54fd57",
-        "alignedAt": "2026-11-27"
+        "site": "a966712d9b1deec8",
+        "corpus": "a966712d9b1deec8",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5261,9 +5261,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-12.yml",
       "mode": "identical",
       "baseline": {
-        "site": "d9520c3ef1d7150b",
-        "corpus": "d9520c3ef1d7150b",
-        "alignedAt": "2026-11-27"
+        "site": "c32ccf53798cf8e3",
+        "corpus": "c32ccf53798cf8e3",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5271,9 +5271,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-13.yml",
       "mode": "identical",
       "baseline": {
-        "site": "dc90fadddbdf4387",
-        "corpus": "dc90fadddbdf4387",
-        "alignedAt": "2026-11-27"
+        "site": "8eeabc6b88933e7b",
+        "corpus": "8eeabc6b88933e7b",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5281,9 +5281,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-14.yml",
       "mode": "identical",
       "baseline": {
-        "site": "bebc4ba1f07a7f85",
-        "corpus": "bebc4ba1f07a7f85",
-        "alignedAt": "2026-11-27"
+        "site": "480380f19b3d62f3",
+        "corpus": "480380f19b3d62f3",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5291,9 +5291,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-15.yml",
       "mode": "identical",
       "baseline": {
-        "site": "c8bb5bf5741be57f",
-        "corpus": "c8bb5bf5741be57f",
-        "alignedAt": "2026-11-27"
+        "site": "eb0cbdb15cd06dd6",
+        "corpus": "eb0cbdb15cd06dd6",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5301,9 +5301,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-16.yml",
       "mode": "identical",
       "baseline": {
-        "site": "727bc17450a641d4",
-        "corpus": "727bc17450a641d4",
-        "alignedAt": "2026-11-27"
+        "site": "fdfc305650cfb36b",
+        "corpus": "fdfc305650cfb36b",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5311,9 +5311,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-17.yml",
       "mode": "identical",
       "baseline": {
-        "site": "52316065650477ca",
-        "corpus": "52316065650477ca",
-        "alignedAt": "2026-11-27"
+        "site": "b0d089f14ea023a9",
+        "corpus": "b0d089f14ea023a9",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5321,9 +5321,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-18.yml",
       "mode": "identical",
       "baseline": {
-        "site": "adaca88b013ad85a",
-        "corpus": "adaca88b013ad85a",
-        "alignedAt": "2026-11-27"
+        "site": "4481a2f3e12a9bcb",
+        "corpus": "4481a2f3e12a9bcb",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5331,9 +5331,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-19.yml",
       "mode": "identical",
       "baseline": {
-        "site": "f9132ced32aab6d9",
-        "corpus": "f9132ced32aab6d9",
-        "alignedAt": "2026-11-27"
+        "site": "aab67a319af88d9e",
+        "corpus": "aab67a319af88d9e",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5341,9 +5341,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-20.yml",
       "mode": "identical",
       "baseline": {
-        "site": "ac5ad8cebc875a2d",
-        "corpus": "ac5ad8cebc875a2d",
-        "alignedAt": "2026-11-27"
+        "site": "2b180515a6b10d6b",
+        "corpus": "2b180515a6b10d6b",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5351,9 +5351,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-21.yml",
       "mode": "identical",
       "baseline": {
-        "site": "be9e0870640591b9",
-        "corpus": "be9e0870640591b9",
-        "alignedAt": "2026-11-27"
+        "site": "61007bad9b37552f",
+        "corpus": "61007bad9b37552f",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5361,9 +5361,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-22.yml",
       "mode": "identical",
       "baseline": {
-        "site": "28bdbe0ade3547ab",
-        "corpus": "28bdbe0ade3547ab",
-        "alignedAt": "2026-11-27"
+        "site": "8b03a1404f508510",
+        "corpus": "8b03a1404f508510",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5371,9 +5371,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-23.yml",
       "mode": "identical",
       "baseline": {
-        "site": "80c3f9806e005a55",
-        "corpus": "80c3f9806e005a55",
-        "alignedAt": "2026-11-27"
+        "site": "da261423840a9a53",
+        "corpus": "da261423840a9a53",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5393,8 +5393,8 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "729ca1409a9778d7",
-        "corpus": "729ca1409a9778d7",
+        "site": "650fd0c8bdf281db",
+        "corpus": "650fd0c8bdf281db",
         "alignedAt": "2026-12-01"
       }
     },
@@ -6347,9 +6347,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-24.yml",
       "mode": "identical",
       "baseline": {
-        "site": "250d980e80abc81a",
-        "corpus": "250d980e80abc81a",
-        "alignedAt": "2026-11-27"
+        "site": "7073db3ef89c29e1",
+        "corpus": "7073db3ef89c29e1",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -7386,9 +7386,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-25.yml",
       "mode": "identical",
       "baseline": {
-        "site": "998ee4f8d68746a9",
-        "corpus": "998ee4f8d68746a9",
-        "alignedAt": "2026-11-27"
+        "site": "9380d98543860d1a",
+        "corpus": "9380d98543860d1a",
+        "alignedAt": "2026-12-01"
       }
     },
     {
