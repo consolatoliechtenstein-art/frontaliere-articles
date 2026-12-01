@@ -29,7 +29,7 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '
 #  - Nessun `npm ci`; ponte RC in `generator/scripts/load-rc-env.mjs`.
 #  - Identità di promozione: `GITHUB_PAT_NANAKO` (niente GitHub App qui).
 #  - Il clock esterno attiva `corpus-followup-drainer` ogni 20 minuti.
-#  - Il drainer resta cron-driven per il recupero durevole, con wake-up
+#  - Il drainer resta agganciato al clock per il recupero durevole, con wake-up
 #    `issues`/`workflow_run` bounded; il mutex del job `drain` è condiviso
 #    con i writer daily prima di leggere o riservare un bucket.
 
@@ -48,7 +48,7 @@ on:
         type: choice
         options: ['0', '1']
   # Wake-up immediato quando una coda viene riempita da triage/sweep con
-  # un'identità che può emettere eventi. Il cron resta il recupero durevole
+  # un'identità che può emettere eventi. Il clock esterno resta il recupero durevole
   # per le scritture con GITHUB_TOKEN, che GitHub non ri-propaga.
   issues:
     types: [labeled]
