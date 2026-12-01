@@ -5394,9 +5394,9 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "f9a371c15504f9ee",
-        "corpus": "f9a371c15504f9ee",
-        "alignedAt": "2026-11-28"
+        "site": "306ed7d104517dc9",
+        "corpus": "306ed7d104517dc9",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5454,9 +5454,9 @@
       "sitePath": ".github/corpus-workflows/observers/scripts/crawler-generation-observer-selector.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "e7e7ded5e06643d0",
-        "corpus": "e7e7ded5e06643d0",
-        "alignedAt": "2026-10-07"
+        "site": "afda29a2cf156711",
+        "corpus": "afda29a2cf156711",
+        "alignedAt": "2026-12-01"
       }
     },
     {
