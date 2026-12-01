@@ -1,0 +1,65 @@
+name: Corpus federated read-only probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  probe:
+    if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-wif-probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: generator/scripts/lib
+      - name: Obtain read-only Firebase credential
+        id: auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Verify owner identity and eight Pages write advertisements
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readCorpusGitHubPat } from './generator/scripts/lib/corpus-github-pat.mjs';
+          try {
+            const pat = await readCorpusGitHubPat();
+            const signal = AbortSignal.timeout(30_000);
+            const identity = await fetch('https://api.github.com/user', {
+              headers: { Authorization: `Bearer ${pat}`, Accept: 'application/vnd.github+json' },
+              redirect: 'error',
+              signal,
+            });
+            if (!identity.ok || (await identity.json()).login !== 'consolatoliechtenstein-art') throw new Error();
+            const authorization = `Basic ${Buffer.from(`x-access-token:${pat}`).toString('base64')}`;
+            for (const section of ['articolifrontaliere', 'articolisvizzera']) {
+              for (const locale of ['it', 'en', 'de', 'fr']) {
+                const repository = `frontaliere-${section}-${locale}`;
+                const result = await fetch(`https://github.com/consolatoliechtenstein-art/${repository}.git/info/refs?service=git-receive-pack`, {
+                  headers: { Authorization: authorization },
+                  redirect: 'error',
+                  signal,
+                });
+                await result.body?.cancel();
+                if (result.status !== 200) throw new Error();
+                console.log(`${repository} HTTP 200`);
+              }
+            }
+          } catch {
+            console.error('Federated repository or Pages authorization probe failed');
+            process.exitCode = 1;
+          }
+          JS
