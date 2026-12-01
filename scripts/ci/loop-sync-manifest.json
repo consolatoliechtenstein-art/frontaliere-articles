@@ -159,6 +159,50 @@
   },
   "files": [
     {
+      "path": "generator/scripts/lib/corpus-github-pat.mjs",
+      "sitePath": "scripts/lib/corpus-github-pat.mjs",
+      "mode": "adapted",
+      "reason": "Il loader del corpus mantiene il PAT del proprietario nel template server e legge il PAT Valerie dal template client per la notifica. Il loader del sito espone solo il PAT del corpus.",
+      "baseline": {
+        "site": "0cc4c2d8a49d19cb",
+        "corpus": "fec9273b3249bad2",
+        "alignedAt": "2026-12-01"
+      },
+      "adaptationIssue": "https://github.com/consolatoliechtenstein-art/frontaliere-articles/issues/8"
+    },
+    {
+      "path": "generator/scripts/lib/remote-config-template-url.mjs",
+      "sitePath": "scripts/lib/remote-config-template-url.mjs",
+      "mode": "identical",
+      "reason": "URL dei namespace Remote Config usati dalla pubblicazione del corpus.",
+      "baseline": {
+        "site": "aa0eb466942e92cf",
+        "corpus": "aa0eb466942e92cf",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "scripts/lib/editorial-shard-git-credential.mjs",
+      "mode": "adapted",
+      "reason": "Il corpus usa ADC federata rinnovabile durante il fast publish; il sito usa il proprio percorso Remote Config. Entrambi limitano le credenziali agli otto shard.",
+      "adaptationIssue": "https://github.com/consolatoliechtenstein-art/frontaliere-articles/issues/8",
+      "baseline": {
+        "site": "7981ec1ccf01a340",
+        "corpus": "a3623dd575dc5d1a",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "scripts/ci/editorial-shard-pages-api.mjs",
+      "mode": "corpus-only",
+      "reason": "Il publisher del corpus interroga e riprende il build Pages e verifica il permesso di push con la stessa identità del writer.",
+      "baseline": {
+        "site": null,
+        "corpus": "34f5aa88c285dcea",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
       "path": "scripts/ci/alert-pat-down.mjs",
       "mode": "identical",
       "baseline": {

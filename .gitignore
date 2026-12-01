@@ -103,3 +103,6 @@ data/swiss-article-embeddings.bin.tmp
 data/swiss-article-embeddings-meta.json.tmp
 data/sections/*/article-embeddings.bin.tmp
 data/sections/*/article-embeddings-meta.json.tmp
+
+# Renewable GitHub Actions federation configuration
+gha-creds-*.json

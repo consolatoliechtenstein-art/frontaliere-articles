@@ -1199,11 +1199,6 @@ shard_pat_retry_delay_double() {
   }'
 }
 
-# shard_https_push_url <shard_repo>
-# Maps a GitHub SSH remote to its HTTPS equivalent (git@github.com:o/r.git →
-# https://github.com/o/r.git; the ssh:// spelling too). An https:// remote is
-# passed through unchanged. Anything else (local path, other host) returns 1:
-# a GitHub token push only makes sense against github.com.
 # The restored editorial shards use project Pages paths. Their host is
 # outside the site's Cloudflare zone and must not enter the zone purge list.
 shard_uses_editorial_project_pages() {
@@ -1211,6 +1206,25 @@ shard_uses_editorial_project_pages() {
     consolatoliechtenstein-art/articolifrontaliere|consolatoliechtenstein-art/articolisvizzera) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+shard_uses_editorial_server_auth() {
+  local url
+  url="$(shard_https_push_url "$1")" || return 1
+  [[ "$url" =~ ^https://github[.]com/consolatoliechtenstein-art/frontaliere-articoli(frontaliere|svizzera)-(it|en|de|fr)([.]git)?$ ]]
+}
+
+shard_use_editorial_https_credentials() {
+  local index="${GIT_CONFIG_COUNT:-0}"
+  EDITORIAL_CREDENTIAL_HELPER="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/editorial-shard-git-credential.mjs"
+  export EDITORIAL_CREDENTIAL_HELPER GIT_TERMINAL_PROMPT=0
+  export "GIT_CONFIG_KEY_$index=credential.helper" "GIT_CONFIG_VALUE_$index="
+  index=$((index + 1))
+  export "GIT_CONFIG_KEY_$index=credential.useHttpPath" "GIT_CONFIG_VALUE_$index=true"
+  index=$((index + 1))
+  local helper='!f() { node "$EDITORIAL_CREDENTIAL_HELPER" "$1"; }; f'
+  export "GIT_CONFIG_KEY_$index=credential.helper" "GIT_CONFIG_VALUE_$index=$helper"
+  export GIT_CONFIG_COUNT="$((index + 1))"
 }
 
 shard_article_origin_url() {
@@ -1222,6 +1236,11 @@ shard_article_origin_url() {
   fi
 }
 
+# shard_https_push_url <shard_repo>
+# Maps a GitHub SSH remote to its HTTPS equivalent (git@github.com:o/r.git →
+# https://github.com/o/r.git; the ssh:// spelling too). An https:// remote is
+# passed through unchanged. Anything else (local path, other host) returns 1:
+# a GitHub token push only makes sense against github.com.
 shard_https_push_url() {
   local repo="$1"
   case "$repo" in

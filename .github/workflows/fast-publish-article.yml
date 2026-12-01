@@ -124,6 +124,10 @@ on:
       - 'scripts/lib/safe-lease-timestamp.mjs'
       - 'scripts/lib/is-invoked-directly.mjs'
       - 'scripts/lib/push-article-shard-incremental.sh'
+      - 'scripts/lib/editorial-shard-git-credential.mjs'
+      - 'scripts/ci/editorial-shard-pages-api.mjs'
+      - 'generator/scripts/lib/corpus-github-pat.mjs'
+      - 'generator/scripts/lib/remote-config-template-url.mjs'
       # THE CHAIN LINK — a corpus push means an article was produced.
       - 'content/**'
       # An image arriving in a later commit is itself a publication event for
@@ -636,6 +640,10 @@ jobs:
 
   publish:
     name: publish (shard, ${{ matrix.target.shard }})
+    permissions:
+      contents: read
+      issues: read
+      id-token: write
     needs: resolve
     if: needs.resolve.outputs.skip != 'true'
     runs-on: ubuntu-latest
@@ -675,6 +683,7 @@ jobs:
     # that cannot leave reconciliation and these downstream gates before
     # Actions' timeout.
     env:
+      CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
       JOB_TIMEOUT_MINUTES: 180
       PAGES_BUILD_WAIT_BUDGET_SECONDS: 600
       ARTICLE_PUSH_POST_PUBLISH_RESERVE_SECONDS: 1800
@@ -780,8 +789,18 @@ jobs:
         if: needs.resolve.outputs.skip != 'true'
         run: bash scripts/lib/npm-ci-retry.sh
 
+      - name: Authenticate editorial shard publisher
+        if: needs.resolve.outputs.skip != 'true' && (matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+
       - name: Prepare Firebase credentials
-        if: needs.resolve.outputs.skip != 'true'
+        if: needs.resolve.outputs.skip != 'true' && !(matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -825,6 +844,15 @@ jobs:
           for loc in it en de fr; do
             repo="$owner/frontaliere-$shard-$loc"
             repo_remote="https://github.com/$repo.git"
+            if shard_uses_editorial_server_auth "$repo_remote"; then
+              if code="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs probe "$repo")" && [ "$code" = 200 ]; then
+                echo "  write OK   $repo"
+              else
+                echo "::error::no write access to $repo"
+                fail=1
+              fi
+              continue
+            fi
             token="$(shard_push_token_for_repo "$repo_remote")"
             if [ -z "$token" ]; then
               echo "::error::no owner-aware PAT is available for $repo"
@@ -1686,6 +1714,13 @@ jobs:
           # which falls through to the same hard failure as before.
           pages_latest() {
             local repo="$1" body token
+            if shard_uses_editorial_server_auth "https://github.com/$repo.git"; then
+              body="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs latest "$repo")" || body=''
+              PAGES_STATUS="$(printf '%s' "$body" | jq -r '.status // "unknown"' 2>/dev/null || echo unknown)"
+              PAGES_STATUS="${PAGES_STATUS:-unknown}"
+              PAGES_ERROR=''
+              return 0
+            fi
             token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
             if [ -z "$token" ]; then
               PAGES_STATUS=unknown
@@ -1751,18 +1786,22 @@ jobs:
                 fi
                 pages_rebuild_requested[$loc]=1
                 echo "── the Pages build errored; requesting one rebuild of $repo"
-                pages_token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
-                if [ -z "$pages_token" ]; then
-                  echo "::error::the Pages build for $repo is errored but no owner-aware shard PAT is available for the rebuild request"
-                  fail=1
-                  continue
+                if shard_uses_editorial_server_auth "https://github.com/$repo.git"; then
+                  rc="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs rebuild "$repo")" || rc=000
+                else
+                  pages_token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
+                  if [ -z "$pages_token" ]; then
+                    echo "::error::the Pages build for $repo is errored but no owner-aware shard PAT is available for the rebuild request"
+                    fail=1
+                    continue
+                  fi
+                  set +e
+                  rc="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
+                        -H "Authorization: Bearer $pages_token" \
+                        -H "Accept: application/vnd.github+json" \
+                        "https://api.github.com/repos/$repo/pages/builds")"
+                  set -e
                 fi
-                set +e
-                rc="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
-                      -H "Authorization: Bearer $pages_token" \
-                      -H "Accept: application/vnd.github+json" \
-                      "https://api.github.com/repos/$repo/pages/builds")"
-                set -e
                 if [ "$rc" != "201" ]; then
                   echo "::error::$u answers $POLL_CODE and the Pages build for $repo is 'errored'; the rebuild request returned HTTP $rc so it could not be retried"
                   fail=1
