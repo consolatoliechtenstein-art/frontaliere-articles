@@ -1900,10 +1900,6 @@ jobs:
           next_section="${PRIMARY_SECTION:-}"
           if [ -n "${SIBLING_SECTION:-}" ] && [ "$base" != "$SIBLING_SECTION" ]; then next_section="$SIBLING_SECTION"; fi
 
-          token="${GITHUB_PAT_NANAKO:-}"
-          token_name=GITHUB_PAT_NANAKO
-          [ -n "$token" ] || stop "nessun PAT in ambiente (Remote Config non caricato?)"
-
           wait_s="$delay_s"
           [ "$kind" = "rescue" ] && wait_s="$rescue_delay_s"
           [ "$kind" = "article" ] && wait_s="${CHAIN_ARTICLE_DELAY_S:-30}"
@@ -1917,20 +1913,11 @@ jobs:
           payload=$(printf '{"ref":"main","inputs":{"section":"%s",%s"chain_depth":"%s","no_article_streak":"%s","parent_run_id":"%s","rescue_depth":"%s"}}' \
             "$next_section" "$chain_origin_input" "$next_depth" "$next_streak" "${SELF_ID:-}" "$next_rescue")
 
-          dispatch() {
-            curl -sS -o /tmp/chain-dispatch.json -w '%{http_code}' \
-              -X POST \
-              -H "Authorization: Bearer $1" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/$REPO/actions/workflows/$CALLER_WORKFLOW/dispatches" \
-              -d "$payload" 2>/dev/null
-          }
-
-          code=$(dispatch "$token")
+          code="$(printf '%s' "$payload" | node scripts/ci/dispatch-corpus-editorial-workflow.mjs)" \
+            || stop "dispatch server non disponibile; Cloud Scheduler riprende al prossimo slot"
           if [ "$code" = "204" ]; then
-            echo "$kind dispatchato con $token_name: sezione $next_section, depth $next_depth, streak $next_streak, soccorso $next_rescue"
+            echo "$kind dispatchato: sezione $next_section, depth $next_depth, streak $next_streak, soccorso $next_rescue"
             exit 0
           fi
-          echo "::warning::dispatch ($kind) fallito (HTTP $code con $token_name): $(head -c 300 /tmp/chain-dispatch.json 2>/dev/null). La catena si ferma, Cloud Scheduler riprende al prossimo slot."
+          echo "::warning::dispatch ($kind) fallito (HTTP $code). La catena si ferma, Cloud Scheduler riprende al prossimo slot."
           exit 0

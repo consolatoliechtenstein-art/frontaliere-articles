@@ -1484,9 +1484,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: |
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
-          GH_TOKEN="${runtime_pat:-$GH_TOKEN}" node scripts/ci/ticker-shadow-alert.mjs
+        run: node scripts/ci/ticker-shadow-alert.mjs
 
       - name: Verify source before Pages publish
         if: env.PUBLISH_API_SKIP != 'true'
