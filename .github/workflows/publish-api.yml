@@ -1359,7 +1359,7 @@ jobs:
                 return 1
               fi
               echo "::warning::main advanced while updating the cover queue; rebasing attempt $attempt/3"
-              git -c "http.extraheader=AUTHORIZATION: basic $auth_header" fetch --no-tags origin main
+              git fetch --no-tags origin main
               # Capture before any other fetch can replace FETCH_HEAD. Rebase
               # and conflict recovery must use the same freshly fetched main.
               main_head="$(git rev-parse FETCH_HEAD)"
