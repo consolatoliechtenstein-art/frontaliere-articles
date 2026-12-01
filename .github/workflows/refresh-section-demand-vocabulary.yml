@@ -1,0 +1,12 @@
+name: Register disabled refresh-section-demand-vocabulary
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 0

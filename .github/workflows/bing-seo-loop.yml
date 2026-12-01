@@ -1,0 +1,12 @@
+name: Register disabled bing-seo-loop
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 0

@@ -1,0 +1,12 @@
+name: Register disabled generate-border-wait-ranking-weekly
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 0

@@ -1,0 +1,12 @@
+name: Register disabled regenerate-queued-covers
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 0
