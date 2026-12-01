@@ -1,0 +1,18 @@
+name: Corpus Actions bootstrap
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify the isolated bootstrap context
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          test "$EVENT" = workflow_dispatch
+          test "$REF" = refs/heads/codex-consolato-actions-bootstrap
+          printf 'event=%s ref=%s\n' "$EVENT" "$REF"
