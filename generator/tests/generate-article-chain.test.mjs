@@ -1222,15 +1222,16 @@ test('un push su content/** non viene scartato se il producer è ancora in volo'
 // non chaina. La prova comportamentale sta in «LA GUARDIA STRUTTURALE»; qui si
 // tiene la forma: un solo punto di dispatch, e la guardia prima di esso.
 test('il workflow dispatcha se stesso SOLO dietro un esito dichiarato', () => {
-  const hits = ACTIVE.match(/actions\/workflows\/[^\s"]*\/dispatches/g) || [];
+  const dispatcher = 'node scripts/ci/dispatch-corpus-editorial-workflow.mjs';
+  const hits = ACTIVE.split(dispatcher).length - 1;
   assert.equal(
-    hits.length,
+    hits,
     1,
     'due punti di dispatch sono due posti in cui la condizione di stop puo\' divergere: ' +
       'e\' la stessa forma del difetto delle «due definizioni di articolo prodotto»',
   );
   const declaredAt = CHAIN_RUN.indexOf('esito NON dichiarato');
-  const dispatchAt = CHAIN_RUN.indexOf('/dispatches');
+  const dispatchAt = CHAIN_RUN.indexOf(dispatcher);
   assert.ok(declaredAt !== -1, 'la guardia sulla dichiarazione e\' sparita dallo step Chain');
   assert.ok(
     declaredAt < dispatchAt,
@@ -1357,7 +1358,9 @@ test('il preflight dei body localizzati rifiuta prima del commit', () => {
   assert.notEqual(commitAt, -1);
   assert.ok(guardAt < commitAt, 'la completezza va verificata prima che il commit raggiunga main');
 
-  const block = sliceBetween(WF, `      - name: ${guardName}`, '      - name: Commit and push');
+  const guardEnd = WF.indexOf('\n      - name: ', guardAt + 1);
+  assert.ok(guardEnd > guardAt && guardEnd <= commitAt);
+  const block = WF.slice(guardAt, guardEnd);
   assert.match(block, /if: steps\.mode\.outputs\.dry != 'true' && steps\.generate\.outputs\.article == 'true'/);
   assert.ok(!/continue-on-error/.test(block), 'un preflight advisory lascia passare l\'articolo incompleto');
   assert.ok(!/if: always\(\)/.test(block), 'nessuno step successivo deve poter committare dopo il rifiuto');

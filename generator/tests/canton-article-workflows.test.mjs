@@ -567,7 +567,7 @@ test('Generate the article: un cantone tenta SOLO la propria sezione e riconosce
   }
 });
 
-/** Esegue lo step Chain con entrambi i trasporti di dispatch isolati. */
+/** Esegue lo step Chain con il dispatcher isolato. */
 function runChain(workflow, env) {
   return withBin((dir) => ({
     node: `#!/usr/bin/env bash
@@ -579,7 +579,6 @@ if [ "$1" = 'scripts/ci/dispatch-corpus-editorial-workflow.mjs' ]; then
 fi
 exec "${process.execPath}" "$@"
 `,
-    curl: `#!/usr/bin/env bash\nprintf '%s\\n' "$@" > "${dir}/curl-args"\nprintf '204'\n`,
     sleep: '#!/usr/bin/env bash\nexit 0\n',
   }), (dir, bin) => {
     writeFileSync(path.join(dir, 'step.sh'), extractRun(workflow, 'Chain — dispatch the next link'));
@@ -591,7 +590,7 @@ exec "${process.execPath}" "$@"
       env: {
         PATH: `${bin}:${process.env.PATH}`, HOME: dir,
         REPO: 'owner/repo', SELF_ID: '4242', DRY: 'false', ARTICLE: 'false', DECLARED: 'true', ROSTER_BLOCKED: 'false',
-        CHAIN_DEPTH: '2', NO_ARTICLE_STREAK: '1', RESCUE_DEPTH: '0', CHAIN_ARMED: '', GITHUB_PAT_NANAKO: 'tok',
+        CHAIN_DEPTH: '2', NO_ARTICLE_STREAK: '1', RESCUE_DEPTH: '0', CHAIN_ARMED: '', CALLER_WORKFLOW: 'generate-article.yml',
         ...env,
       },
     });
