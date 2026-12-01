@@ -712,6 +712,9 @@ jobs:
     name: ${{ needs.admit.outputs.run_mode == 'dry' && 'generate dry run' || 'generate production' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: ${{ (needs.admit.outputs.run_mode == 'production' || needs.admit.outputs.run_mode == 'unknown') && format('{0}-production', inputs.concurrency_group) || format('{0}-dry', inputs.concurrency_group) }}
       queue: max
@@ -1504,9 +1507,26 @@ jobs:
         if: steps.mode.outputs.dry != 'true'
         run: node scripts/generate-image-thumbnails.mjs
 
+      - name: Authenticate Remote Config for editorial writes
+        id: editorial_write_auth
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.mode.outputs.dry == 'false' }}
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Commit and push
         id: commit
         if: ${{ !cancelled() && steps.mode.outputs.dry != 'true' && (success() || (failure() && steps.generate.outcome == 'failure' && steps.generate.outputs.article != 'true' && (steps.generate.outputs.cooperative_stop == 'true' || steps.generate.outputs.outcome_kind == 'error' || steps.generate.outputs.outcome_kind == 'timeout'))) }}
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_write_auth.outputs.access_token }}
         run: |
           set -euo pipefail
           discovery_recovery_only=false
@@ -1814,6 +1834,8 @@ jobs:
       - name: Chain — dispatch the next link
         if: always()
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_write_auth.outputs.access_token }}
           REPO: ${{ github.repository }}
           SELF_ID: ${{ github.run_id }}
           DRY: ${{ steps.mode.outputs.dry }}

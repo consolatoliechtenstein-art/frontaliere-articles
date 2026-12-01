@@ -1169,6 +1169,20 @@ jobs:
           VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
         run: bash scripts/ci/verify-publish-api-source-current.sh
 
+      - name: Authenticate Remote Config for cover queue writes
+        id: cover_queue_auth
+        if: env.PUBLISH_API_SKIP != 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       # A site-side licence-audit replacement keeps the article URL stable but
       # changes the bytes at that URL. The corpus is a second publisher of the
       # same CDN key, so this step runs BEFORE Pages deploy and keeps a durable
@@ -1184,6 +1198,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_queue_auth.outputs.access_token }}
           VERIFY_CONTEXT: governed cover publish (inside step)
           VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
         run: |

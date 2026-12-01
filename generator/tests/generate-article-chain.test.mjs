@@ -1450,14 +1450,14 @@ test('il refresh border-wait committa anche i metadati evergreen che aggiorna', 
 // quella condizione, non un contatore, a rendere impossibile il giro a vuoto:
 // un generatore che fallisce presto non dichiara niente.
 //
-// Come sopra, il blocco `run:` vero viene estratto ed ESEGUITO, con `curl`
+// Come sopra, il blocco `run:` vero viene estratto ed ESEGUITO, con il dispatcher Node
 // stubbato. Un test a regex direbbe «c'e' un cap» anche su un cap mai valutato.
 
 const CHAIN_RUN = extractRun('Chain — dispatch the next link');
 
 /**
- * Esegue lo step «Chain» con `curl` stubbato. `codes` e' la sequenza di codici
- * HTTP che il `curl` restituisce, cosi' che l'uso del PAT owner-only sia
+ * Esegue lo step «Chain» con il dispatcher Node stubbato. `codes` e' la sequenza di codici
+ * HTTP che il dispatcher restituisce, cosi' che l'uso del PAT owner-only sia
  * osservabile invece che dedotto.
  */
 function runChainStep({
@@ -1474,7 +1474,7 @@ function runChainStep({
   rescueDepth = '0',
   armed = null,
   disabledFile = false,
-  patNanako = 'pat-nanako',
+  accessToken = 'google-fixture',
   pat = null,
   codes = ['204'],
   maxDepth = '40',
@@ -1485,25 +1485,25 @@ function runChainStep({
   try {
     const bin = path.join(dir, 'bin');
     mkdirSync(bin, { recursive: true });
-    const calls = path.join(dir, 'curl-calls');
-    const codesFile = path.join(dir, 'curl-codes');
+    const calls = path.join(dir, 'dispatch-calls');
+    const codesFile = path.join(dir, 'dispatch-codes');
     writeFileSync(codesFile, `${codes.join('\n')}\n`);
     if (disabledFile) {
       mkdirSync(path.join(dir, '.github'), { recursive: true });
       writeFileSync(path.join(dir, '.github', 'CHAIN_DISABLED'), '');
     }
-    // Registra l'INTERA riga di comando (token e payload compresi) e risponde
-    // con il codice pianificato, come fa `-w '%{http_code}'`.
-    const curlStub = `#!/usr/bin/env bash
-printf '%s\\n' "$*" >> "${calls}"
+    const nodeStub = `#!/usr/bin/env bash
+[ "$1" = scripts/ci/dispatch-corpus-editorial-workflow.mjs ] || exit 2
+[ -n "\${CORPUS_REMOTE_CONFIG_ACCESS_TOKEN:-}" ] || exit 1
+payload="$(cat)"
+printf '%s %s\\n' "$CALLER_WORKFLOW" "$payload" >> "${calls}"
 n=$(grep -c '' "${calls}")
 code="$(sed -n "\${n}p" "${codesFile}")"
 [ -z "$code" ] && code=204
 printf '%s' "$code"
-exit 0
 `;
-    const p = path.join(bin, 'curl');
-    writeFileSync(p, curlStub);
+    const p = path.join(bin, 'node');
+    writeFileSync(p, nodeStub);
     chmodSync(p, 0o755);
 
     const script = path.join(dir, 'chain.sh');
@@ -1514,7 +1514,8 @@ exit 0
       env: {
         PATH: `${bin}:${process.env.PATH}`,
         HOME: dir,
-        REPO: 'nanakokyobashi-rgb/frontaliere-articles',
+        REPO: 'consolatoliechtenstein-art/frontaliere-articles',
+        CALLER_WORKFLOW: 'generate-article.yml',
         SELF_ID: '999',
         DRY: dry,
         ARTICLE: article,
@@ -1528,9 +1529,9 @@ exit 0
         NO_ARTICLE_STREAK: streak,
         RESCUE_DEPTH: rescueDepth,
         ...(armed === null ? {} : { CHAIN_ARMED: armed }),
-        ...(patNanako === null ? {} : { GITHUB_PAT_NANAKO: patNanako }),
+        ...(accessToken === null ? {} : { CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: accessToken }),
         ...(pat === null ? {} : { GITHUB_PAT: pat }),
-        // Nessun test aspetta 90 secondi per osservare un `curl`.
+        // Nessun test aspetta 90 secondi per osservare il dispatcher.
         CHAIN_DELAY_S: '0',
         CHAIN_RESCUE_DELAY_S: '0',
         CHAIN_MAX_DEPTH: maxDepth,
@@ -1551,13 +1552,12 @@ test('un anello secco ma DICHIARATO dispatcha il successore, con la sezione alte
   const r = runChainStep({ article: 'false', declared: 'true', sectionProduced: 'svizzera', depth: '3', streak: '1' });
   assert.equal(r.dispatches.length, 1, 'il caso che il buco misurato descrive deve produrre un successore');
   const cmd = r.dispatches[0];
-  assert.match(cmd, /actions\/workflows\/generate-article\.yml\/dispatches/);
+  assert.match(cmd, /^generate-article\.yml /);
   assert.match(cmd, /"section":"frontaliere"/, 'la sezione deve alternare, come in ogni anello');
   assert.match(cmd, /"chain_depth":"4"/);
   assert.match(cmd, /"no_article_streak":"2"/);
   assert.match(cmd, /"rescue_depth":"0"/, 'un anello NON spende il gettone del soccorso');
   assert.match(cmd, /"parent_run_id":"999"/, 'senza il padre, `admit` vedrebbe sempre una generazione in volo e salterebbe l\'anello');
-  assert.match(cmd, /Authorization: Bearer pat-nanako/, 'il primario e\' il PAT del proprietario del repo');
   assert.equal(r.status, 0);
 });
 
@@ -1678,10 +1678,9 @@ test('un self-test dry non e\' un anello', () => {
 test('Chain usa solo il PAT owner-only, e senza quello non si fallisce', () => {
   const r = runChainStep({ codes: ['204'] });
   assert.equal(r.dispatches.length, 1);
-  assert.match(r.dispatches[0], /Authorization: Bearer pat-nanako/);
   assert.equal(r.status, 0);
 
-  const senza = runChainStep({ patNanako: null, pat: 'pat-fallback' });
+  const senza = runChainStep({ accessToken: null, pat: 'pat-fallback' });
   assert.equal(senza.dispatches.length, 0);
   assert.equal(senza.status, 0, 'nessun PAT non e\' un fallimento della run: e\' un giro di cron in piu\'');
 
