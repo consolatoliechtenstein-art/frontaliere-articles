@@ -27,12 +27,9 @@ name: Issue fix (Codex Luna Max → PR)
 #    legacy del bot autorizzato.
 #    Sul sito è cablato su `valerielinc-ops`; qui la label di routing viene
 #    applicata dal PAT di questo repo, che è di un altro account.
-#  - Identità di push: `GITHUB_PAT_NANAKO`, non un token di GitHub App —
-#    passato ANCHE come `github_token` al lane Codex (vedi lo step
-#    "Run Codex Luna Max fix"). Il `git remote set-url` dello step di identità copre
-#    solo i push che partono da un `run:`: l'action, all'avvio, RISCRIVE quel
-#    remote col proprio token (`replaceCheckoutCredentials()`), quindi il token
-#    che conta per il lavoro dell'agente è quello passato nel `with:`.
+#  - Identità di push: il corpus ripristinato legge il PAT del template server
+#    nel bridge host e soltanto nei processi del runner che fanno operazioni
+#    autenticate. Il repository storico mantiene il suo PAT.
 #  - Gate dei test: `node --test`, non vitest. Niente `npm ci`.
 #  - Ponte Remote Config: `generator/scripts/load-rc-env.mjs`.
 
@@ -164,6 +161,12 @@ jobs:
     # il lavoro già fatto venga ucciso a metà. Si pagano i minuti usati, non il
     # tetto.
     timeout-minutes: 360
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: write
+      issues: write
+      id-token: write
     steps:
       # Pin the runner-owned GitHub CLI before checkout: fetch-pr-files.mjs
       # executes this exact absolute binary rather than trusting PATH.
@@ -212,7 +215,39 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/ci/ensure-loop-labels.mjs
 
+      - name: Snapshot corpus authentication helpers before running an agent
+        id: corpus_auth_snapshot
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]
+          root="$(mktemp -d "$RUNNER_TEMP/corpus-agent-auth.XXXXXX")"
+          git archive "$GITHUB_SHA" -- scripts/ci scripts/lib generator/scripts/lib | tar -x -C "$root"
+          [ -s "$root/scripts/ci/run-corpus-routing-with-pat.mjs" ]
+          node_bin="$(command -v node)"
+          [[ "$node_bin" = /* && -x "$node_bin" ]]
+          printf '#!/bin/bash\nexec %q %q --agent-step "$@"\n' \
+            "$node_bin" "$root/scripts/ci/run-corpus-routing-with-pat.mjs" > "$root/corpus-routing-shell"
+          chmod 700 "$root/corpus-routing-shell"
+          printf '%s\n' "$root" >> "$GITHUB_PATH"
+          printf 'root=%s\n' "$root" >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate corpus routing before the agent
+        id: corpus_rc_before
+        if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Prepare Firebase credentials
+        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -222,20 +257,25 @@ jobs:
           fi
 
       - name: Load secrets from Remote Config
+        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
         continue-on-error: true
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Materialize trusted identical fixer set from main
         id: trusted_identical
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
           write_output() { printf '%s\n' "$1" >> "$GITHUB_OUTPUT"; }
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::warning::GITHUB_PAT_NANAKO non disponibile: set identical trusted non verificabile, retryable."
+            echo "::warning::PAT operativo del corpus non disponibile: set identical trusted non verificabile, retryable."
             write_output "available=false"
             exit 0
           fi
@@ -541,7 +581,11 @@ jobs:
         id: scope_guard
         if: steps.preflight.outputs.already_resolved != 'true' && steps.stale.outputs.stale_dispatch != 'true'
         continue-on-error: true
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -551,8 +595,8 @@ jobs:
         run: |
           set -uo pipefail
           echo "has_workflows_token=false" >> "$GITHUB_OUTPUT"
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "GITHUB_PAT_NANAKO runtime presente → capability workflows lasciata al token del fixer."
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "PAT operativo del corpus presente → capability workflows lasciata al token del fixer."
             echo "has_workflows_token=true" >> "$GITHUB_OUTPUT"
             echo "workflows_blocked=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -771,7 +815,11 @@ jobs:
         id: quota_lease
         if: steps.preflight.outputs.already_resolved != 'true' && steps.stale.outputs.stale_dispatch != 'true' && steps.scope_guard.outputs.workflows_blocked != 'true' && steps.claim.outputs.in_flight != 'true' && steps.handoff_pre.outputs.handoff_delivered != 'true'
         continue-on-error: true
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           QUOTA_LEASE_ACTION: consume
@@ -788,14 +836,19 @@ jobs:
         # Il lease è una scansione ad alto volume: preferisce il PAT runtime,
         # così non consuma il bucket REST dell'installation GITHUB_TOKEN.
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          if [ -n "$runtime_pat" ]; then
+            export GH_TOKEN="$runtime_pat"
           fi
-          node scripts/ci/check-quota-backoff.mjs
+          node "$CORPUS_AUTH_ROOT/scripts/ci/check-quota-backoff.mjs"
 
       - name: Shared Codex lane quota lease unavailable (requeue zero-agent)
         if: steps.preflight.outputs.already_resolved != 'true' && steps.stale.outputs.stale_dispatch != 'true' && steps.scope_guard.outputs.workflows_blocked != 'true' && steps.claim.outputs.in_flight != 'true' && steps.handoff_pre.outputs.handoff_delivered != 'true' && steps.quota_lease.outputs.lease_allowed != 'true'
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
@@ -804,10 +857,11 @@ jobs:
             echo "::error::Lease quota condiviso illeggibile o non verificabile → issue-fix saltato fail-closed, nessuna mutazione cieca."
             exit 1
           fi
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          if [ -n "$runtime_pat" ]; then
+            export GH_TOKEN="$runtime_pat"
           fi
-          node scripts/ci/requeue-quota-lease.mjs \
+          node "$CORPUS_AUTH_ROOT/scripts/ci/requeue-quota-lease.mjs" \
             --issue "$ISSUE_NUMBER" \
             --repo "$GH_REPO" \
             --add-label agent:fix-queued \
@@ -1100,8 +1154,9 @@ jobs:
           # La stringa vuota fa fallire la corsia primaria in modo fail-closed
           # prima dell'avvio di Codex: non deve mai trasformarsi nel token del
           # run o in una credenziale operativa con eventi soppressi.
-          github_token: ${{ env.GITHUB_PAT_NANAKO }}
           codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          codex_corpus_auth_snapshot: ${{ github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && steps.corpus_auth_snapshot.outputs.root || '' }}
+          codex_corpus_rc_access_token: ${{ steps.corpus_rc_before.outputs.access_token }}
           prompt: |
             Sei l'agent di fix autonomo per la issue #${{ github.event.issue.number }} ("${{ github.event.issue.title }}"). Tier: ${{ steps.tier.outputs.tier }}, categoria: ${{ steps.tier.outputs.category }}.
 
@@ -1195,6 +1250,20 @@ jobs:
           comment=$(printf '%s' "$result" | jq -er '.comment') || exit 0
           gh issue comment "$ISSUE" --repo "$REPO" --body "$comment" || true
 
+      - name: Refresh corpus routing credentials after the agent
+        id: corpus_rc_after
+        if: always() && steps.quota_lease.outputs.lease_consumed == 'true' && github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Salva il lavoro parziale (WIP checkpoint deterministico, zero-Claude)
         # PERCHE' ESISTE. Il checkpoint WIP c'era gia', ma come PASSO DEL PROMPT,
         # cioe' affidato alla scelta dell'agente. Un run che muore per
@@ -1219,12 +1288,17 @@ jobs:
         if: always() && steps.preflight.outputs.already_resolved != 'true' && steps.stale.outputs.stale_dispatch != 'true' && steps.scope_guard.outputs.workflows_blocked != 'true' && steps.claim.outputs.in_flight != 'true' && steps.handoff_pre.outputs.handoff_delivered != 'true' && steps.quota_lease.outputs.lease_allowed == 'true' && steps.identical_restore_wip.outputs.verified == 'true'
         continue-on-error: true
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_after.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
+          rc_token="${CORPUS_REMOTE_CONFIG_ACCESS_TOKEN:-}"
+          unset CORPUS_REMOTE_CONFIG_ACCESS_TOKEN
           BRANCH="fix/issue-$ISSUE"
 
           if ! PR_STATE=$(gh pr list --repo "$REPO" --head "$BRANCH" --state all --json state \
@@ -1266,7 +1340,7 @@ jobs:
           # porta la credenziale che l'action ha ricevuto, e l'extraheader di
           # actions/checkout ha comunque la precedenza sull'URL — stessa
           # trappola documentata nello step «Configure git identity».
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ "$REPO" != "consolatoliechtenstein-art/frontaliere-articles" ] && [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
             git config --unset-all http."https://github.com/".extraheader 2>/dev/null || true
             # Stessa rimozione dello step «Configure git identity»: con
             # actions/checkout v6+ l'header vive nel file incluso via
@@ -1283,7 +1357,15 @@ jobs:
             git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
           fi
 
-          if git push -u origin "$BRANCH" 2>&1 | tail -3; then
+          push_checkpoint() {
+            if [ "$REPO" = "consolatoliechtenstein-art/frontaliere-articles" ]; then
+              CORPUS_REMOTE_CONFIG_ACCESS_TOKEN="$rc_token" \
+                corpus-routing-shell "$CORPUS_AUTH_ROOT/scripts/ci/push-restored-fixer-head.sh"
+            else
+              git push -u origin "$BRANCH"
+            fi
+          }
+          if push_checkpoint 2>&1 | tail -3; then
             SHA=$(git rev-parse --short HEAD)
             FILES=$(git diff --name-only origin/main..HEAD | head -20)
             N=$(git diff --name-only origin/main..HEAD | wc -l | tr -d ' ')
@@ -1328,12 +1410,17 @@ jobs:
         if: always() && steps.preflight.outputs.already_resolved != 'true' && steps.stale.outputs.stale_dispatch != 'true' && steps.scope_guard.outputs.workflows_blocked != 'true' && steps.claim.outputs.in_flight != 'true' && steps.handoff_pre.outputs.handoff_delivered != 'true' && steps.quota_lease.outputs.lease_allowed == 'true' && steps.identical_restore_wip.outputs.verified == 'true'
         continue-on-error: true
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_after.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
         run: |
           set -uo pipefail
+          rc_token="${CORPUS_REMOTE_CONFIG_ACCESS_TOKEN:-}"
+          unset CORPUS_REMOTE_CONFIG_ACCESS_TOKEN
           BRANCH="fix/issue-$ISSUE"
           if ! PR_HEAD=$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json headRefOid \
             --jq '.[0].headRefOid // empty' 2>/dev/null); then
@@ -1358,7 +1445,12 @@ jobs:
             echo "::warning::finalize-head: working tree non pulito — nessun commit/push per non perdere modifiche residue."
             exit 0
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ "$REPO" = "consolatoliechtenstein-art/frontaliere-articles" ]; then
+            if [ -z "$rc_token" ]; then
+              echo "::warning::finalize-head: credenziale federata assente — finalizzazione rifiutata."
+              exit 0
+            fi
+          elif [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
             echo "::warning::finalize-head: GITHUB_PAT_NANAKO assente — finalizzazione rifiutata per non riattivare la PR con GITHUB_TOKEN."
             exit 0
           fi
@@ -1376,12 +1468,20 @@ jobs:
           # di actions/checkout ha la precedenza sull'URL del remote, quindi lo
           # toglie l'helper condiviso (niente nuova copia inline: il test
           # configure-main-push-auth ne ammette una sola per workflow).
-          if ! git show origin/main:scripts/lib/clear-checkout-git-credentials.sh 2>/dev/null | bash; then
-            echo "::warning::finalize-head: credenziali di checkout non rimovibili — nessun push, la PR resta sul checkpoint."
-            exit 0
-          fi
-          git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
-          if git push origin "HEAD:refs/heads/$BRANCH" 2>&1 | tail -3; then
+          push_final_head() {
+            if [ "$REPO" = "consolatoliechtenstein-art/frontaliere-articles" ]; then
+              CORPUS_REMOTE_CONFIG_ACCESS_TOKEN="$rc_token" \
+                corpus-routing-shell "$CORPUS_AUTH_ROOT/scripts/ci/push-restored-fixer-head.sh"
+              return
+            fi
+            if ! git show origin/main:scripts/lib/clear-checkout-git-credentials.sh 2>/dev/null | bash; then
+              echo "::warning::finalize-head: credenziali di checkout non rimovibili — nessun push, la PR resta sul checkpoint."
+              return 1
+            fi
+            git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
+            git push origin "HEAD:refs/heads/$BRANCH"
+          }
+          if push_final_head 2>&1 | tail -3; then
             echo "finalize-head: $BRANCH ora ha HEAD $(git rev-parse --short HEAD) (commit conventional, non WIP)."
           else
             echo "::warning::finalize-head: push di $BRANCH fallito — la PR resta sul checkpoint."
@@ -1798,7 +1898,11 @@ jobs:
       - name: Release shared Codex lane quota lease
         if: always() && steps.quota_lease.outputs.lease_consumed == 'true'
         continue-on-error: true
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_after.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           QUOTA_LEASE_ACTION: release
@@ -1808,10 +1912,11 @@ jobs:
           QUOTA_LEASE_TARGET: ${{ github.event.issue.number }}
           QUOTA_LEASE_TOKEN: ${{ steps.quota_lease.outputs.lease_token }}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          if [ -n "$runtime_pat" ]; then
+            export GH_TOKEN="$runtime_pat"
           fi
-          node scripts/ci/release-quota-lease.mjs
+          node "$CORPUS_AUTH_ROOT/scripts/ci/release-quota-lease.mjs"
 
       - name: Release in-progress claim (zero-Claude, mutex)
         if: always() && steps.claim.outputs.claim_acquired == 'true'

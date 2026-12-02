@@ -6,12 +6,13 @@
  * `PUSH_TOKEN: ${{ env.GITHUB_PAT_NANAKO }}` altrove restando verde.
  */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { runCorpusRoutingWithPat } from '../../scripts/ci/run-corpus-routing-with-pat.mjs';
+import { readCorpusRoutingPat, runCorpusRoutingWithPat } from '../../scripts/ci/run-corpus-routing-with-pat.mjs';
 import {
   ENV_CONTEXT_HANDOFF_RE,
   IF_ENV_TOKEN_RE,
@@ -196,11 +197,17 @@ test('i consumer del lease usano il PAT runtime per il bucket REST separato', ()
     const steps = source(file).split(/\n(?=      - name: )/).filter((step) => step.includes('QUOTA_LEASE_ACTION:'));
     assert.ok(steps.length >= 2, `${file}: consumer lease inattesi o mancanti`);
     for (const step of steps) {
-      assert.match(
-        step,
-        /if \[ -n "\$\{GITHUB_PAT_NANAKO:-\}" \]; then[\s\S]*export GH_TOKEN="\$GITHUB_PAT_NANAKO"/,
-        `${file}: il lease non passa il PAT dalla shell runtime nello stesso step`,
-      );
+      if (file === 'issue-fix.yml' || file === 'issue-decompose.yml') {
+        assert.match(step, /shell: corpus-routing-shell \{0\}/);
+        assert.match(step, /CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: \$\{\{ steps\.corpus_rc_(before|after)\.outputs\.access_token \}\}/);
+        assert.match(step, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"[\s\S]*export GH_TOKEN="\$runtime_pat"/);
+      } else {
+        assert.match(
+          step,
+          /if \[ -n "\$\{GITHUB_PAT_NANAKO:-\}" \]; then[\s\S]*export GH_TOKEN="\$GITHUB_PAT_NANAKO"/,
+          `${file}: il lease non passa il PAT dalla shell runtime nello stesso step`,
+        );
+      }
     }
   }
 });
@@ -213,7 +220,7 @@ test('issue-fix legge il set identical trusted con il PAT runtime, senza fallbac
   const step = yaml.slice(start, end < 0 ? yaml.length : end);
   const exportAt = step.indexOf('export GH_TOKEN="$runtime_pat"');
   const lookupAt = step.indexOf('trusted_sha=$(timeout --kill-after=1s 60s gh api');
-  assert.match(step, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"/);
+  assert.match(step, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   assert.match(step, /if \[ -z "\$runtime_pat" \]; then[\s\S]*available=false/);
   assert.ok(exportAt >= 0, 'il PAT operativo non viene esportato nel preflight trusted');
   assert.ok(lookupAt > exportAt, 'la lettura del ref main deve avvenire dopo il passaggio al PAT');
@@ -285,11 +292,82 @@ test('routing federato confina il PAT al figlio e conserva lo stato del comando'
   assert.equal(await runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
     env, readPat: async () => { throw new Error('fixture unavailable'); }, spawnImpl: spawnWith(''),
   }), 7);
+  assert.equal(await runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env: { ...env, GITHUB_PAT_NANAKO: 'historical-fixture', CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: '' },
+    readPat: async () => assert.fail('missing federation reached Remote Config'),
+    spawnImpl: spawnWith(''),
+  }), 7);
   await assert.rejects(runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
     env: { ...env, GITHUB_REF: 'refs/heads/other' },
     readPat: async () => assert.fail('untrusted ref read a PAT'),
     spawnImpl: () => assert.fail('untrusted ref invoked the shell'),
   }), /restored repository on main/);
+});
+
+test('il PAT del bridge viene letto soltanto per il corpus ripristinato su main', async () => {
+  const env = {
+    GITHUB_REPOSITORY: 'consolatoliechtenstein-art/frontaliere-articles',
+    GITHUB_REF: 'refs/heads/main',
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'google-fixture',
+  };
+  assert.equal(await readCorpusRoutingPat({ env, readPat: async () => 'repo-fixture' }), 'repo-fixture');
+  for (const [overrides, error] of [
+    [{ GITHUB_REPOSITORY: 'other/frontaliere-articles' }, /restored repository on main/],
+    [{ GITHUB_REF: 'refs/heads/other' }, /restored repository on main/],
+    [{ CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: '' }, /credential unavailable/],
+  ]) {
+    await assert.rejects(readCorpusRoutingPat({
+      env: { ...env, ...overrides },
+      readPat: async () => assert.fail('unexpected Remote Config read'),
+    }), error);
+  }
+});
+
+test('il push di recupero rifiuta repository, ref o issue non autorizzati senza stampare il PAT', () => {
+  const script = path.join(ROOT, 'scripts/ci/push-restored-fixer-head.sh');
+  const fixture = {
+    GITHUB_REPOSITORY: 'consolatoliechtenstein-art/frontaliere-articles',
+    GITHUB_REF: 'refs/heads/main',
+    ISSUE: '12',
+    CORPUS_RUNTIME_PAT: 'private-test-credential',
+  };
+  for (const invalid of [
+    { GITHUB_REPOSITORY: 'other/frontaliere-articles' },
+    { GITHUB_REF: 'refs/heads/fix/issue-12' },
+    { ISSUE: '12:refs/heads/main' },
+    { CORPUS_RUNTIME_PAT: '' },
+  ]) {
+    const result = spawnSync('bash', [script], {
+      cwd: ROOT,
+      env: { ...process.env, ...fixture, ...invalid },
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /No authorized credential/);
+    assert.doesNotMatch(result.stdout + result.stderr, /private-test-credential/);
+  }
+});
+
+test('fix e decompose preparano gli helper da uno SHA fidato prima del bridge', () => {
+  for (const file of ['issue-fix.yml', 'issue-decompose.yml']) {
+    const yaml = source(file);
+    const snapshotAt = yaml.indexOf('id: corpus_auth_snapshot');
+    const authAt = yaml.indexOf('id: corpus_rc_before');
+    const agentAt = yaml.indexOf('uses: ./.github/actions/claude-codex-fallback');
+    const refreshAt = yaml.indexOf('id: corpus_rc_after');
+    assert.ok(snapshotAt > 0 && snapshotAt < authAt && authAt < agentAt && agentAt < refreshAt);
+    const snapshot = yaml.slice(snapshotAt, authAt);
+    assert.match(snapshot, /git rev-parse HEAD\)" = "\$GITHUB_SHA"/);
+    assert.match(snapshot, /mktemp -d "\$RUNNER_TEMP\/corpus-agent-auth\./);
+    assert.match(snapshot, /git archive "\$GITHUB_SHA"/);
+    assert.match(snapshot, /corpus-routing-shell/);
+    const auth = yaml.slice(authAt, agentAt);
+    assert.match(auth, /github\.repository == 'consolatoliechtenstein-art\/frontaliere-articles' && github\.ref == 'refs\/heads\/main'/);
+    assert.match(auth, /create_credentials_file: false/);
+    assert.match(auth, /export_environment_variables: false/);
+    assert.match(yaml, /codex_corpus_rc_access_token: \$\{\{ steps\.corpus_rc_before\.outputs\.access_token \}\}/);
+    assert.doesNotMatch(yaml, /env\.CORPUS_RUNTIME_PAT/);
+  }
 });
 
 test('gli eventi della nuova identità raggiungono fixer e decomposer solo dal sender atteso', () => {

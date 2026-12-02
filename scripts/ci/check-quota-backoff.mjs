@@ -116,6 +116,8 @@ const QUOTA_LEASE_STATES = new Set(['reserved', 'active', 'consumed', 'released'
 const QUOTA_LEASE_LIVE_STATES = new Set(['reserved', 'active', 'consumed']);
 const QUOTA_LEASE_TARGET_TYPES = new Set(['issue', 'pr']);
 const QUOTA_LEASE_TRUSTED_ACTOR_RE = /^(?:github-actions\[bot\]|frontaliere-automation(?:\[bot\])?|claude(?:\[bot\])?|nanakokyobashi-rgb|valerielinc-ops)$/i;
+const RESTORED_CORPUS_LEASE_ACTOR = 'consolatoliechtenstein-art';
+const RESTORED_CORPUS_LEASE_ACTOR_ID = '363408394';
 const QUOTA_LEASE_RE = /<!-- CLAUDE_QUOTA_LEASE:\s*(\{[\s\S]*?\})\s*-->/;
 const REVIEW_QUOTA_DEFERRED_RE = /<!-- REVIEW_QUOTA_DEFERRED:\s*(\{[\s\S]*?\})\s*-->/;
 const QUOTA_LEASE_DEFAULT_TTL_SEC = 60 * 60;
@@ -221,7 +223,9 @@ export function parseQuotaLeaseMarker(body) {
 export function quotaLeaseEvents(comments = []) {
   return (comments || []).map((comment, index) => {
     const login = String(comment?.user?.login || comment?.author?.login || '');
-    if (login && !QUOTA_LEASE_TRUSTED_ACTOR_RE.test(login)) return null;
+    const restoredOwner = login.toLowerCase() === RESTORED_CORPUS_LEASE_ACTOR
+      && String(comment?.user?.id) === RESTORED_CORPUS_LEASE_ACTOR_ID;
+    if (login && !restoredOwner && !QUOTA_LEASE_TRUSTED_ACTOR_RE.test(login)) return null;
     const event = parseQuotaLeaseMarker(comment?.body);
     if (!event) return null;
     const at = Date.parse(comment?.created_at ?? comment?.createdAt ?? '');

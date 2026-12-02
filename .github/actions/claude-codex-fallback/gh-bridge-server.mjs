@@ -483,7 +483,8 @@ export function resolveGhScope(args, {
   // Calls without --repo operate on the current checkout (for example the
   // PR comment/review that closes the current corpus run). They retain the
   // runner token and the normal command allow-list.
-  if (!hasExplicitRepository && explicitRepository === currentRepository) {
+  const restoredCurrentCorpus = currentRepository === 'consolatoliechtenstein-art/frontaliere-articles';
+  if (explicitRepository === currentRepository && (!hasExplicitRepository || restoredCurrentCorpus)) {
     if (!currentToken) return { error: 'Codex GitHub bridge current-repository credential is unavailable' };
     return {
       kind: 'site',
