@@ -20,10 +20,12 @@ test('il job del drainer usa lo stesso mutex daily dei writer e non sfratta una 
   );
 });
 
-test('il burst di label, workflow_run e cron è recuperabile e non annulla il pending utile', () => {
-  assert.match(workflow, /schedule:/);
+test('il burst di label, workflow_run e dispatch del clock è recuperabile e non annulla il pending utile', () => {
+  assert.doesNotMatch(workflow, /^  schedule:/m);
+  assert.match(workflow, /^  workflow_dispatch:/m);
+  assert.match(workflow, /^      loop_clock:/m);
   assert.match(workflow, /issues:\n\s+types: \[labeled\]/);
   assert.match(workflow, /workflow_run:/);
   assert.match(workflow, /cancel-in-progress: false/);
-  assert.match(workflow, /il cron resta il recupero durevole/i);
+  assert.match(workflow, /il clock esterno resta il recupero durevole/i);
 });

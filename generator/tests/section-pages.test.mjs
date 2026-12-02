@@ -4304,8 +4304,9 @@ test('reconcile-section-pages.yml: dispatch per sezione, niente catena stretta',
   assert.match(wf, /\(steps\.mode\.outputs\.event_replay == 'true' \|\| steps\.mode\.outputs\.schedule_retry == 'true'\)[\s\S]*steps\.child_artifact\.outputs\.verified == 'true'[\s\S]*steps\.detect\.outputs\.pending_edge_flip == 'true'[\s\S]*steps\.detect\.outputs\.skip == 'false'[\s\S]*steps\.detect\.outputs\.dispatch == '0'[\s\S]*steps\.detect\.outputs\.leftover == '0'/);
   assert.doesNotMatch(wf, /steps\.wait_backfills\.outcome/);
   assert.doesNotMatch(wf, /contains\("nonce=reconcile-"\)/);
-  assert.match(wf, /Load producer token from Remote Config/);
-  assert.match(wf, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"[\s\S]*export GH_TOKEN="\$runtime_pat"/);
+  assert.doesNotMatch(wf, /Load producer token from Remote Config|GITHUB_PAT_NANAKO/);
+  assert.match(wf, /GH_TOKEN: \$\{\{ github\.token \}\}\n +PENDING_EDGE_FLIP:/);
+  assert.match(globalReplay, /GH_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(read('scripts/reconcile-section-pages.mjs'), /pages-registry-absent/);
   assert.match(wf, /WORKFLOW_RUN_EVENT: \$\{\{ github\.event\.workflow_run\.event \}\}/);
   assert.match(wf, /WORKFLOW_RUN_DISPLAY_TITLE: \$\{\{ github\.event\.workflow_run\.display_title \}\}/);

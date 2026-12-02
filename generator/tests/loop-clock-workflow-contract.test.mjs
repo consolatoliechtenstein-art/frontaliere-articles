@@ -31,11 +31,12 @@ function workflowDispatchBlock(source) {
   return block.join('\n');
 }
 
-test('i workflow che il loop clock del sito presuppone restano dispatchabili senza input obbligatori', () => {
+test('i workflow che il loop clock del sito presuppone restano dispatchabili senza input obbligatori e senza cron nativo', () => {
   for (const relative of WORKFLOWS) {
     const source = fs.readFileSync(path.join(ROOT, relative), 'utf8');
     const dispatch = workflowDispatchBlock(source);
     assert.doesNotMatch(dispatch, /^\s+required:\s*true\s*$/m, `${relative}: input required=true`);
+    assert.doesNotMatch(source, /^  schedule:/m, `${relative}: il clock esterno è l'unico scheduler`);
   }
 });
 
@@ -123,6 +124,95 @@ test('il controllo del marcatore riconosce un workflow che non lo porta', () => 
   assert.deepEqual(markerProblems(marked), []);
   assert.deepEqual(markerProblems(marked.replace('type: string', 'type: boolean')), [
     `input ${LOOP_CLOCK_INPUT} non di tipo string`,
+  ]);
+});
+
+test('reconcile-section-pages: il clock può riprovare il flip API senza sezioni da dispatchare', (t) => {
+  const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/reconcile-section-pages.yml'), 'utf8');
+  const dispatch = workflowDispatchBlock(workflow);
+  // Valerie invia dry_run=false e retry_pending=true su ref main. La
+  // riapertura di una coorte usa lo stesso opt-in senza il marcatore del clock.
+  assert.match(dispatchInputBlock(dispatch, 'retry_pending'), /required: false\n\s+default: false\n\s+type: boolean/);
+  assert.match(dispatchInputBlock(dispatch, 'dry_run'), /required: false\n\s+default: true\n\s+type: boolean/);
+
+  const mode = workflow.match(/^      - name: Resolve backfill mode\n(?:(?!^      - ).*\n)*/m)?.[0] ?? '';
+  assert.ok(mode);
+  assert.match(mode, /RETRY_PENDING: \$\{\{ inputs\.retry_pending \}\}/);
+  assert.match(mode, /DRY_RUN: \$\{\{ inputs\.dry_run \}\}/);
+  assert.match(mode, /PENDING_EDGE_FLIP: \$\{\{ steps\.detect\.outputs\.pending_edge_flip \}\}/);
+  const script = mode.split('        run: |\n')[1]?.replace(/^ {10}/gm, '');
+  assert.ok(script);
+  assert.doesNotMatch(script, /\$\{\{/);
+
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'loop-clock-pending-flip-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const output = path.join(dir, 'output');
+  const cases = [
+    ['clock o cohort retry', 'workflow_dispatch', 'false', 'true', 'true', 'true', 'true'],
+    ['manuale senza opt-in', 'workflow_dispatch', 'false', 'false', 'true', 'false', 'true'],
+    ['dry-run', 'workflow_dispatch', 'true', 'true', 'true', 'false', 'false'],
+    ['input dry run mancante', 'workflow_dispatch', '', 'true', 'true', 'false', 'false'],
+    ['flip non pendente', 'workflow_dispatch', 'false', 'true', 'false', 'false', 'true'],
+    ['opt-in non ricevuto', 'workflow_dispatch', 'false', '', 'true', 'false', 'true'],
+  ];
+  for (const [label, event, dry, retry, pending, scheduleRetry, allow] of cases) {
+    fs.writeFileSync(output, '');
+    execFileSync('bash', ['-e', '-c', script], {
+      env: {
+        EVENT_NAME: event,
+        DRY_RUN: dry,
+        RETRY_PENDING: retry,
+        PENDING_EDGE_FLIP: pending,
+        GITHUB_OUTPUT: output,
+      },
+    });
+    const result = fs.readFileSync(output, 'utf8');
+    assert.match(result, new RegExp(`^schedule_retry=${scheduleRetry}$`, 'm'), label);
+    assert.match(result, new RegExp(`^allow=${allow}$`, 'm'), label);
+    assert.match(result, /^event_replay=false$/m, label);
+  }
+
+  const replay = workflow.match(/^      - name: Replay API after event-driven backfill readiness\n(?:(?!^      - ).*\n)*/m)?.[0] ?? '';
+  assert.match(replay, /steps\.mode\.outputs\.event_replay == 'true' \|\| steps\.mode\.outputs\.schedule_retry == 'true'/);
+  assert.match(replay, /steps\.child_artifact\.outputs\.verified == 'true'/);
+  assert.match(replay, /steps\.detect\.outputs\.dispatch == '0'/);
+  assert.match(replay, /steps\.detect\.outputs\.head_guard == 'true'/);
+  const replayScript = replay.split('        run: |\n')[1]?.replace(/^ {10}/gm, '');
+  assert.ok(replayScript);
+  const sha = 'a'.repeat(40);
+  const repository = 'consolatoliechtenstein-art/frontaliere-articles';
+  const call = path.join(dir, 'api-call');
+  fs.mkdirSync(path.join(dir, 'scripts/ci'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'scripts/ci/read-main-head.sh'), 'printf "%s\\n" "$SOURCE_COMMIT"\n');
+  fs.writeFileSync(
+    path.join(dir, 'scripts/ci/section-source-unaffected.sh'),
+    '[[ "$1" == --bookkeeping-only && "$2" == "$SOURCE_COMMIT" && "$3" == "$SOURCE_COMMIT" ]]\n',
+  );
+
+  const probe = (report) => execFileSync('bash', ['-e', '-c', [
+    'node() { [[ "$1" == scripts/reconcile-section-pages.mjs && "$2" == --out ]]; printf "%s" "$REPORT" > "$3"; }',
+    'gh() { printf "%s\\n" "$@" > "$REPLAY_CALL"; }',
+    replayScript,
+  ].join('\n')], {
+    cwd: dir,
+    env: {
+      RUNNER_TEMP: dir,
+      SOURCE_COMMIT: sha,
+      REPOSITORY: repository,
+      CAP_INPUT: '3',
+      REPLAY_CALL: call,
+      REPORT: JSON.stringify(report),
+    },
+    encoding: 'utf8',
+  });
+  const complete = { sections: [], pendingEdgeFlip: true, counts: { dispatch: 0 } };
+  probe({ ...complete, counts: { dispatch: 0, manifestUnknown: 1 } });
+  assert.equal(fs.existsSync(call), false, 'una coorte non verificabile non avvia publish-api');
+  probe({ ...complete, pendingEdgeFlip: false });
+  assert.equal(fs.existsSync(call), false, 'il flip è già risolto');
+  probe(complete);
+  assert.deepEqual(fs.readFileSync(call, 'utf8').trim().split('\n'), [
+    'workflow', 'run', 'publish-api.yml', '--repo', repository, '--ref', 'main', '-f', `source_commit=${sha}`,
   ]);
 });
 
