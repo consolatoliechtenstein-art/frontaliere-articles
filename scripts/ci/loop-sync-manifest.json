@@ -159,6 +159,69 @@
   },
   "files": [
     {
+      "path": "scripts/ci/dispatch-corpus-editorial-workflow.mjs",
+      "mode": "corpus-only",
+      "reason": "Dispatch delle generazioni nel corpus con credenziale del proprietario caricata al momento della richiesta.",
+      "baseline": {
+        "site": null,
+        "corpus": "b7093f28848a47f3",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "scripts/ci/notify-site-of-article-publication.mjs",
+      "mode": "corpus-only",
+      "reason": "Notifica del publisher alla ricezione su Valerie, con prova del commit pubblicato.",
+      "baseline": {
+        "site": null,
+        "corpus": "002e89b9a01ec1b7",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "scripts/lib/corpus-owner-git-auth.sh",
+      "mode": "corpus-only",
+      "reason": "Configurazione in memoria del credential helper per il push dal corpus.",
+      "baseline": {
+        "site": null,
+        "corpus": "582e8a85c95b7002",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/corpus-github-pat.mjs",
+      "sitePath": "scripts/lib/corpus-github-pat.mjs",
+      "mode": "adapted",
+      "reason": "Il loader del corpus mantiene il PAT del proprietario nel template server e legge il PAT Valerie dal template client per la notifica. Il loader del sito espone solo il PAT del corpus.",
+      "baseline": {
+        "site": "0cc4c2d8a49d19cb",
+        "corpus": "fec9273b3249bad2",
+        "alignedAt": "2026-12-01"
+      },
+      "adaptationIssue": "https://github.com/consolatoliechtenstein-art/frontaliere-articles/issues/8"
+    },
+    {
+      "path": "generator/scripts/lib/corpus-owner-git-credential.mjs",
+      "mode": "corpus-only",
+      "reason": "Helper Git del corpus, limitato al repository del nuovo proprietario.",
+      "baseline": {
+        "site": null,
+        "corpus": "a800d83b0b01d06a",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/remote-config-template-url.mjs",
+      "sitePath": "scripts/lib/remote-config-template-url.mjs",
+      "mode": "identical",
+      "reason": "URL dei namespace Remote Config usati dalla pubblicazione del corpus.",
+      "baseline": {
+        "site": "aa0eb466942e92cf",
+        "corpus": "aa0eb466942e92cf",
+        "alignedAt": "2026-12-01"
+      }
+    },
+    {
       "path": "scripts/ci/alert-pat-down.mjs",
       "mode": "identical",
       "baseline": {

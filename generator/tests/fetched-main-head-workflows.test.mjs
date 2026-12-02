@@ -23,7 +23,7 @@ test('cover queue retries rebase and recover onto the commit returned by fetch',
   const workflow = readWorkflow('publish-api.yml');
   assert.match(
     workflow,
-    /git -c "http\.extraheader=AUTHORIZATION: basic \$auth_header" fetch --no-tags origin main\s+(?:#[^\n]*\n\s+)*main_head="\$\(git rev-parse FETCH_HEAD\)"[\s\S]*?git rebase "\$main_head"[\s\S]*?git reset --hard "\$main_head"/u,
+    /corpus_use_owner_git_credentials[\s\S]*?git fetch --no-tags origin main\s+(?:#[^\n]*\n\s+)*main_head="\$\(git rev-parse FETCH_HEAD\)"[\s\S]*?git rebase "\$main_head"[\s\S]*?git reset --hard "\$main_head"/u,
   );
 });
 

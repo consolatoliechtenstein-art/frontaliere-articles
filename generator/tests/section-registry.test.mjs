@@ -1751,8 +1751,8 @@ test('publish-api: osserva tutta la chiusura degli import del publisher, e pubbl
   assert.match(wf, /replay bounded superato: main=\$current_main contiene input API piu' recenti del commit delle pagine=\$SOURCE_COMMIT/);
   assert.equal(
     (wf.slice(wf.indexOf('      - name: Install the preflight parser (esbuild)')).match(/env\.PUBLISH_API_SKIP != 'true'/g) || []).length,
-    25,
-    'dopo la freshness guard ogni step deve rispettare lo skip deciso in corsa',
+    26,
+    'dopo la freshness guard anche l’autenticazione e il caricamento RC rispettano lo skip',
   );
   const preflight = wf.slice(wf.indexOf('name: Classify publish source freshness'),
     wf.indexOf('name: Verify publish source is current main'));
@@ -1916,7 +1916,7 @@ test('publish-api: osserva tutta la chiusura degli import del publisher, e pubbl
   // riconcilia quando R2 serve gia' la release nuova, e un flip obbligatorio
   // fallito (exit 1) ferma il job prima di annunciare una superficie non servita.
   const at = wf.indexOf('      - name: Publish the canton sections release to the edge\n');
-  const notify = wf.indexOf('      - name: Notify the site\n');
+  const notify = wf.indexOf('      - name: Authenticate Remote Config for the site notification\n');
   assert.ok(at > wf.indexOf('uses: actions/deploy-pages'));
   assert.ok(at > wf.indexOf('- name: Push the article sitemaps and the blog index to the edge'));
   assert.ok(notify > at, 'la notifica al sito parte dopo il flip edge');

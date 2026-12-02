@@ -601,7 +601,7 @@ test('ogni workflow corpus che pusha main usa il push con guard e lease atomica'
     },
     {
       file: 'publish-api.yml',
-      push: /node scripts\/ci\/guard-main-tree-shrink\.mjs --push-main --remote origin --target main --after HEAD --git-config "http\.extraheader=AUTHORIZATION: basic \$auth_header"/gu,
+      push: /node scripts\/ci\/guard-main-tree-shrink\.mjs --push-main --remote origin --target main --after HEAD/gu,
       pushCount: 1,
     },
     {
