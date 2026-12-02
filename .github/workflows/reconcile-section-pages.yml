@@ -26,8 +26,6 @@ on:
   workflow_run:
     workflows: [fast-publish-section]
     types: [completed]
-  schedule:
-    - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       loop_clock:
@@ -45,7 +43,7 @@ on:
         required: false
         default: '3'
       retry_pending:
-        description: 'Riapri una barriera coorte transitoria'
+        description: 'Riprova il flip API pendente (clock esterno o retry di coorte)'
         required: false
         default: false
         type: boolean
@@ -155,6 +153,7 @@ jobs:
           WORKFLOW_RUN_DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
           PENDING_EDGE_FLIP: ${{ steps.detect.outputs.pending_edge_flip }}
           RETRY_PENDING: ${{ inputs.retry_pending }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
           allow=true
@@ -163,7 +162,7 @@ jobs:
           trusted_child=false
           child_nonce=''
           child_cohort=''
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" != "false" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" != "false" ]; then
             allow=false; echo "dispatch disabilitato: dry_run manuale"
           elif [ "$EVENT_NAME" = "workflow_run" ]; then
             if [ "$WORKFLOW_RUN_EVENT" = "workflow_dispatch" ]; then
@@ -238,45 +237,15 @@ jobs:
           fi
           echo "allow=$allow" >> "$GITHUB_OUTPUT"
 
-      - name: Prepare Firebase credentials for producer dispatch
-        if: >-
-          (steps.mode.outputs.allow == 'true' || steps.mode.outputs.event_replay == 'true') &&
-          steps.arm.outputs.allow == 'true' &&
-          steps.detect.outputs.head_guard == 'true' &&
-          (steps.detect.outputs.dispatch != '0' || steps.detect.outputs.pending_edge_flip == 'true')
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON assente: dispatch producer non autorizzabile"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/reconcile-dispatch-sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/reconcile-dispatch-sa.json" >> "$GITHUB_ENV"
-
-      - name: Load producer token from Remote Config
-        if: >-
-          (steps.mode.outputs.allow == 'true' || steps.mode.outputs.event_replay == 'true') &&
-          steps.arm.outputs.allow == 'true' &&
-          steps.detect.outputs.head_guard == 'true' &&
-          (steps.detect.outputs.dispatch != '0' || steps.detect.outputs.pending_edge_flip == 'true')
-        run: node generator/scripts/load-rc-env.mjs
-
       - name: Backfill (dispatch fast-publish-section per sezione)
         if: steps.mode.outputs.allow == 'true' && steps.arm.outputs.allow == 'true' && steps.detect.outputs.dispatch != '0'
         env:
+          GH_TOKEN: ${{ github.token }}
           PENDING_EDGE_FLIP: ${{ steps.detect.outputs.pending_edge_flip }}
           API_RELEASE_COMMIT: ${{ steps.detect.outputs.api_release_commit }}
           SOURCE_COMMIT: ${{ steps.detect.outputs.source_commit }}
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
-          if [ -z "$runtime_pat" ]; then
-            echo "::error::GITHUB_PAT_NANAKO non caricato: dispatch backfill non autorizzato"
-            exit 1
-          fi
-          export GH_TOKEN="$runtime_pat"
           verifyMainHeadAtDispatch() {
             local current_main=''
             if ! [[ "${SOURCE_COMMIT:-}" =~ ^[a-f0-9]{40}$ ]]; then
@@ -480,17 +449,12 @@ jobs:
           steps.detect.outputs.manifest_unknown == '0' &&
           steps.detect.outputs.head_guard == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           SOURCE_COMMIT: ${{ steps.detect.outputs.source_commit }}
           CAP_INPUT: ${{ inputs.cap }}
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
-          if [ -z "$runtime_pat" ]; then
-            echo "::error::GITHUB_PAT_NANAKO non caricato: replay API non autorizzato"
-            exit 1
-          fi
-          export GH_TOKEN="$runtime_pat"
           if ! [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]]; then
             echo "::error::HEAD corrente non valida per il replay API bounded"
             exit 1

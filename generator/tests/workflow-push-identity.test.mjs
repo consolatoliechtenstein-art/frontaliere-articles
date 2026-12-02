@@ -104,7 +104,7 @@ function resetsPersistedHeader(line) {
 }
 
 /** Il job costruisce da se' l'identita' con cui va in rete. */
-const OWN_IDENTITY_RE = /x-access-token:|AUTHORIZATION: basic/i;
+const OWN_IDENTITY_RE = /x-access-token:|AUTHORIZATION: basic|^\s+corpus_use_owner_git_credentials\s*$/im;
 
 function pushIdentityOf(job) {
   const body = job.lines.join('\n');

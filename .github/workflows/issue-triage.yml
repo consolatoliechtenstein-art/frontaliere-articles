@@ -36,8 +36,6 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '
 on:
   issues:
     types: [opened]
-  schedule:
-    - cron: '41 */4 * * *'
   workflow_dispatch:
     inputs:
       cap:
@@ -67,8 +65,8 @@ on:
 # nessuno la ri-arma. Misurato qui il 2026-09-04: 7 `cancelled` su 32 run.
 #
 # Il fallback NON e' `github.run_id` come negli altri due, ed e' una differenza
-# VERIFICATA sui trigger di questo file e non copiata dal sito: qui i trigger
-# sono tre e per `schedule`/`workflow_dispatch` non c'e' nessuna issue nel
+# VERIFICATA sui trigger di questo file: per `workflow_dispatch`
+# non c'e' nessuna issue nel
 # payload. Con `run_id` ogni sweep avrebbe una chiave propria e due sweep
 # potrebbero girare insieme instradando la stessa coda due volte; la costante
 # `sweep` li tiene serializzati fra loro come prima, e insieme li tiene fuori

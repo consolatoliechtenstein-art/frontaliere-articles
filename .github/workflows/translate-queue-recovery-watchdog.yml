@@ -1,8 +1,8 @@
 name: Translate Queue Recovery Watchdog (observe only)
 
+# The scheduled translation queue is on Valerie. This observer is pinned to
+# historical runs on the former corpus and can be dispatched there manually.
 on:
-  schedule:
-    - cron: '37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   observe:
+    if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

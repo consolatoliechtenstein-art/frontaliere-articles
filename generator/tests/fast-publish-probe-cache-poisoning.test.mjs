@@ -168,7 +168,7 @@ test('la lista di URL è scritta una volta e RILETTA, non ricostruita', () => {
   // La costruzione degli URL di origin vive in UN solo step. Una seconda copia
   // nel ri-purge sarebbe libera di divergere, e la divergenza si vede solo come
   // un purge che logga successo su URL che non sono quelli pubblicati.
-  const costruzione = /urls\+=\("https:\/\/origin-\$shard-\$loc\.frontaliereticino\.ch\/\$rel"\)/g;
+  const costruzione = /if ! shard_uses_editorial_project_pages "\$owner" "\$shard"; then\s+urls\+=\("\$\(shard_article_origin_url "\$owner" "\$shard" "\$loc" "\$rel"\)"\)/g;
   assert.equal(
     [...purge.matchAll(costruzione)].length,
     2,

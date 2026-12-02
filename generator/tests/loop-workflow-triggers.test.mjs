@@ -49,8 +49,9 @@ const GENERATE_ARTICLE_WORKFLOW = read('.github/workflows/generate-article.yml')
 const GA = active(GENERATE_ARTICLE_WORKFLOW);
 const FOLLOWUP_DRAINER = read('.github/workflows/followup-drainer.yml');
 
-test('followup-drainer: cron durevole, wake-up reattivi bounded e fallback Codex', () => {
-  assert.match(FOLLOWUP_DRAINER, /schedule:\s*\n\s*- cron: ['"]5,30,55 \* \* \* \*['"]/);
+test('followup-drainer: clock esterno, wake-up reattivi bounded e fallback Codex', () => {
+  assert.doesNotMatch(FOLLOWUP_DRAINER, /^  schedule:/m);
+  assert.match(FOLLOWUP_DRAINER, /^      loop_clock:/m);
   assert.match(FOLLOWUP_DRAINER, /workflow_dispatch:/);
   assert.match(FOLLOWUP_DRAINER, /\n  issues:\s*\n\s*types:\s*\[labeled\]/);
   assert.match(FOLLOWUP_DRAINER, /\n  workflow_run:\s*\n\s*workflows:\s*\[['"]Issue fix \(Codex Luna Max → PR\)['"]\]\s*\n\s*types:\s*\[completed\]/);
@@ -58,7 +59,7 @@ test('followup-drainer: cron durevole, wake-up reattivi bounded e fallback Codex
   assert.match(FOLLOWUP_DRAINER, /FOLLOWUP_CODEX_FALLBACK_MODE:\s*['"]1['"]/);
 });
 
-test('followup-drainer: mutex daily condiviso e recupero cron', () => {
+test('followup-drainer: mutex daily condiviso e recupero periodico', () => {
   assert.match(FOLLOWUP_DRAINER, /group:\s*followup-daily-\$\{\{\s*github\.repository\s*\}\}/);
   assert.doesNotMatch(FOLLOWUP_DRAINER, /group:\s*followup-drainer-\$\{\{\s*github\.repository\s*\}\}/);
   assert.doesNotMatch(FOLLOWUP_DRAINER, /group:\s*followup-drainer-\$\{\{\s*github\.repository\s*\}\}-\$\{\{\s*github\.event\.issue\.number/);
