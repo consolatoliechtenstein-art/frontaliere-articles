@@ -1395,23 +1395,21 @@ jobs:
           # green on all 4 locales, origin-articolifrontaliere-it answered 200
           # with the right <title>, and the apex kept returning a cached 404.
           #
-          # BOTH cache layers have to be purged, and the origin one is the one
-          # that actually matters. locale-router.js fetches the shard origin
-          # with `cf: { cacheEverything: true, cacheTtl: ORIGIN_CACHE_TTL }`,
-          # and its own comment says it: "with cacheEverything it also
-          # negative-caches origin 404s: a page that flips 404->200 on deploy
-          # may serve a cached 404 from an already-probed colo for up to this
-          # TTL" — 2 hours. That entry is keyed on the ORIGIN url, not the apex
-          # one, so an apex-only purge reports success and changes nothing.
-          # Measured: after purging 8 apex URLs the apex still answered 404 with
-          # cf-cache-status HIT and a still-GROWING age (1262 -> 1476); adding
-          # the one origin URL flipped it to 200 age=0 immediately.
+          # Custom shard origins have two Cloudflare cache keys. The Worker
+          # can cache a 404 on the origin URL for two hours, so purging the
+          # apex alone can leave a reader seeing the cached origin response.
+          # Measured: adding the custom origin URL to the purge flipped an
+          # apex 404 with a growing cache age (1262 -> 1476) to 200 age=0.
+          #
+          # Only the restored editorial Project Pages origin bypasses the
+          # Worker's origin-fetch cache (`cache: 'no-store'`, Valerie #20885).
+          # Its GitHub host is outside this zone's purge scope.
           #
           # The origin path is the relpath verbatim, locale prefix included
           # (origin-...-de serves /de/grenzgaenger-artikel/..., not
           # /grenzgaenger-artikel/... — verified 200 vs 404).
           #
-          # EVERY path this run pushed, apex + origin.
+          # Purge the public URL for every pushed path and add custom-origin URLs.
           #
           # It used to be `paths[0]` and `paths[2]` only — the article and the
           # archive's page-1 — with deep pages "deliberately excluded" because
@@ -1543,8 +1541,8 @@ jobs:
           # is the nastier one: the 404 it parks in Fastly is served back to THIS
           # GATE'S OWN next polls, so a shard that finishes building at second 20
           # can keep reading the gate's own stale 404 for the rest of the window
-          # — and the Worker's subrequest, landing on the same Fastly, can pick
-          # it up and cache it for the full ORIGIN_CACHE_TTL. A gate that both
+          # — and for a custom origin, the Worker's subrequest can pick it up
+          # from Fastly and cache it for the full ORIGIN_CACHE_TTL. A gate that both
           # creates and then re-reads its own negative answer is not measuring
           # anything.
           #
