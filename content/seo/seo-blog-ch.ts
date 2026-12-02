@@ -110914,7 +110914,7 @@ const BLOG_CH_SEO_METADATA: Record<string, SEOMetadata> = {
     description: 'Travail.Suisse rileva che il 54% dei lavoratori si dichiara preoccupato per l\'impiego; oltre quattro su dieci si sentono stressati.',
     keywords: 'lavoro in Svizzera, Travail.Suisse, preoccupazioni lavoro, stress lavorativo, tempo libero, sondaggio lavoratori, mercato del lavoro',
     ogTitle: 'Sondaggio lavoro: preoccupazione per il 54%',
-    ogDescription: 'Il dodicesimo sondaggio rappresentativo presentato da Travail.Suisse e dalla Scuola universitaria professionale di Berna ha coinvolto 1\'419 lavoratori tra 16 e 64 anni. Il 54% è preoccupato per l\'impiego, poco più di quattro su dieci si sente stressato e quasi tre su dieci hanno lavorato nel tempo libero.',
+    ogDescription: 'Il dodicesimo sondaggio rappresentativo presentato da Travail.Suisse e dalla Scuola universitaria professionale di Berna ha coinvolto 1\'419 lavoratori tra 16 e 64 anni.',
     canonicalPath: '/articoli-svizzera/sondaggio-preoccupazioni-impiego/',
     structuredData: {
       "@context": "https://schema.org",

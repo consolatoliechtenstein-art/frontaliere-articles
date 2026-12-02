@@ -1582,8 +1582,8 @@
       "reason": "Collector F0 delle metriche di cadenza, admission, fanout, esaurimento retry, chiamate LLM e dedup per il generatore del corpus; il sito consuma l'API e non possiede le run o i registry sorgente misurati.",
       "baseline": {
         "site": null,
-        "corpus": "67594255b2924385",
-        "alignedAt": "2026-11-26"
+        "corpus": "b22410267bd9ac03",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -4776,10 +4776,9 @@
       "mode": "adapted",
       "reason": "Impronta SHA-256 dei 23 campi scalari di SiteShellContract, prodotta e verificata da host/tests/shell-contract-fingerprint.test.mjs. Il gemello del sito e' tests/articles-shell-contract-fingerprint.json, ma i digest differiscono intenzionalmente: il sito registra gli URL globali stabili e la shell host include i nomi content-addressed degli asset. La dichiarazione scalarFingerprint su host/constants.ts confronta separatamente entrambi i valori.",
       "baseline": {
-        "site": "48040f7db5f06237",
-        "corpus": "aa622530fe98c4f7",
-        "alignedAt": "2026-11-27",
-        "forcedAt": "2026-11-27T05:50:33.995Z"
+        "site": "07dff33436897cea",
+        "corpus": "3315ded6873f0829",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5152,9 +5151,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-01.yml",
       "mode": "identical",
       "baseline": {
-        "site": "9dff5389b7664416",
-        "corpus": "9dff5389b7664416",
-        "alignedAt": "2026-11-27"
+        "site": "6df64b43b2eda57e",
+        "corpus": "6df64b43b2eda57e",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5162,9 +5161,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-02.yml",
       "mode": "identical",
       "baseline": {
-        "site": "881c0739d1e32de4",
-        "corpus": "881c0739d1e32de4",
-        "alignedAt": "2026-11-27"
+        "site": "2278e0293b179bdd",
+        "corpus": "2278e0293b179bdd",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5172,9 +5171,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-03.yml",
       "mode": "identical",
       "baseline": {
-        "site": "ec5784660e145029",
-        "corpus": "ec5784660e145029",
-        "alignedAt": "2026-11-27"
+        "site": "09594617b318a990",
+        "corpus": "09594617b318a990",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5182,9 +5181,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-04.yml",
       "mode": "identical",
       "baseline": {
-        "site": "4dbde28d41e3ee98",
-        "corpus": "4dbde28d41e3ee98",
-        "alignedAt": "2026-11-27"
+        "site": "02402d86b0216314",
+        "corpus": "02402d86b0216314",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5192,9 +5191,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-05.yml",
       "mode": "identical",
       "baseline": {
-        "site": "15d353fb0601a63d",
-        "corpus": "15d353fb0601a63d",
-        "alignedAt": "2026-11-27"
+        "site": "3272eacedd4596e5",
+        "corpus": "3272eacedd4596e5",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5202,9 +5201,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-06.yml",
       "mode": "identical",
       "baseline": {
-        "site": "3674b5ed6f6a7c0d",
-        "corpus": "3674b5ed6f6a7c0d",
-        "alignedAt": "2026-11-28"
+        "site": "893c1fecb2fbd491",
+        "corpus": "893c1fecb2fbd491",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5212,9 +5211,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-07.yml",
       "mode": "identical",
       "baseline": {
-        "site": "2725a70aa8f1ae77",
-        "corpus": "2725a70aa8f1ae77",
-        "alignedAt": "2026-11-27"
+        "site": "fbb109bedb761ba9",
+        "corpus": "fbb109bedb761ba9",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5222,9 +5221,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-08.yml",
       "mode": "identical",
       "baseline": {
-        "site": "d4936361796002ec",
-        "corpus": "d4936361796002ec",
-        "alignedAt": "2026-11-27"
+        "site": "7b72a8d13c145d22",
+        "corpus": "7b72a8d13c145d22",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5232,9 +5231,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-09.yml",
       "mode": "identical",
       "baseline": {
-        "site": "9596351aa0a1a519",
-        "corpus": "9596351aa0a1a519",
-        "alignedAt": "2026-11-27"
+        "site": "f026281ab3cb2b7a",
+        "corpus": "f026281ab3cb2b7a",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5242,9 +5241,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-10.yml",
       "mode": "identical",
       "baseline": {
-        "site": "efbdd94c1a0acffd",
-        "corpus": "efbdd94c1a0acffd",
-        "alignedAt": "2026-11-27"
+        "site": "960fc2c24a03efb6",
+        "corpus": "960fc2c24a03efb6",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5252,9 +5251,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-11.yml",
       "mode": "identical",
       "baseline": {
-        "site": "6c6b784e6d54fd57",
-        "corpus": "6c6b784e6d54fd57",
-        "alignedAt": "2026-11-27"
+        "site": "a966712d9b1deec8",
+        "corpus": "a966712d9b1deec8",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5262,9 +5261,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-12.yml",
       "mode": "identical",
       "baseline": {
-        "site": "d9520c3ef1d7150b",
-        "corpus": "d9520c3ef1d7150b",
-        "alignedAt": "2026-11-27"
+        "site": "c32ccf53798cf8e3",
+        "corpus": "c32ccf53798cf8e3",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5272,9 +5271,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-13.yml",
       "mode": "identical",
       "baseline": {
-        "site": "dc90fadddbdf4387",
-        "corpus": "dc90fadddbdf4387",
-        "alignedAt": "2026-11-27"
+        "site": "8eeabc6b88933e7b",
+        "corpus": "8eeabc6b88933e7b",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5282,9 +5281,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-14.yml",
       "mode": "identical",
       "baseline": {
-        "site": "bebc4ba1f07a7f85",
-        "corpus": "bebc4ba1f07a7f85",
-        "alignedAt": "2026-11-27"
+        "site": "480380f19b3d62f3",
+        "corpus": "480380f19b3d62f3",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5292,9 +5291,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-15.yml",
       "mode": "identical",
       "baseline": {
-        "site": "c8bb5bf5741be57f",
-        "corpus": "c8bb5bf5741be57f",
-        "alignedAt": "2026-11-27"
+        "site": "eb0cbdb15cd06dd6",
+        "corpus": "eb0cbdb15cd06dd6",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5302,9 +5301,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-16.yml",
       "mode": "identical",
       "baseline": {
-        "site": "727bc17450a641d4",
-        "corpus": "727bc17450a641d4",
-        "alignedAt": "2026-11-27"
+        "site": "fdfc305650cfb36b",
+        "corpus": "fdfc305650cfb36b",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5312,9 +5311,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-17.yml",
       "mode": "identical",
       "baseline": {
-        "site": "52316065650477ca",
-        "corpus": "52316065650477ca",
-        "alignedAt": "2026-11-27"
+        "site": "b0d089f14ea023a9",
+        "corpus": "b0d089f14ea023a9",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5322,9 +5321,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-18.yml",
       "mode": "identical",
       "baseline": {
-        "site": "adaca88b013ad85a",
-        "corpus": "adaca88b013ad85a",
-        "alignedAt": "2026-11-27"
+        "site": "4481a2f3e12a9bcb",
+        "corpus": "4481a2f3e12a9bcb",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5332,9 +5331,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-19.yml",
       "mode": "identical",
       "baseline": {
-        "site": "f9132ced32aab6d9",
-        "corpus": "f9132ced32aab6d9",
-        "alignedAt": "2026-11-27"
+        "site": "aab67a319af88d9e",
+        "corpus": "aab67a319af88d9e",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5342,9 +5341,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-20.yml",
       "mode": "identical",
       "baseline": {
-        "site": "ac5ad8cebc875a2d",
-        "corpus": "ac5ad8cebc875a2d",
-        "alignedAt": "2026-11-27"
+        "site": "2b180515a6b10d6b",
+        "corpus": "2b180515a6b10d6b",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5352,9 +5351,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-21.yml",
       "mode": "identical",
       "baseline": {
-        "site": "be9e0870640591b9",
-        "corpus": "be9e0870640591b9",
-        "alignedAt": "2026-11-27"
+        "site": "61007bad9b37552f",
+        "corpus": "61007bad9b37552f",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5362,9 +5361,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-22.yml",
       "mode": "identical",
       "baseline": {
-        "site": "28bdbe0ade3547ab",
-        "corpus": "28bdbe0ade3547ab",
-        "alignedAt": "2026-11-27"
+        "site": "8b03a1404f508510",
+        "corpus": "8b03a1404f508510",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5372,9 +5371,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-23.yml",
       "mode": "identical",
       "baseline": {
-        "site": "80c3f9806e005a55",
-        "corpus": "80c3f9806e005a55",
-        "alignedAt": "2026-11-27"
+        "site": "da261423840a9a53",
+        "corpus": "da261423840a9a53",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5382,9 +5381,9 @@
       "sitePath": ".github/corpus-workflows/translate-pending.yml",
       "mode": "identical",
       "baseline": {
-        "site": "0e5346a9a2c7f5a5",
-        "corpus": "0e5346a9a2c7f5a5",
-        "alignedAt": "2026-11-27"
+        "site": "83c4952a2e7494e4",
+        "corpus": "83c4952a2e7494e4",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5394,9 +5393,9 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "f9a371c15504f9ee",
-        "corpus": "f9a371c15504f9ee",
-        "alignedAt": "2026-11-28"
+        "site": "86eeeb3a338294a0",
+        "corpus": "86eeeb3a338294a0",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5454,9 +5453,9 @@
       "sitePath": ".github/corpus-workflows/observers/scripts/crawler-generation-observer-selector.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "e7e7ded5e06643d0",
-        "corpus": "e7e7ded5e06643d0",
-        "alignedAt": "2026-10-07"
+        "site": "afda29a2cf156711",
+        "corpus": "afda29a2cf156711",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -5505,7 +5504,7 @@
       "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, non riclassifica come pending una run workflow-level ancora `in_progress` quando il job `translate` e' gia' terminale e resta attivo solo il recovery/post-processing, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
       "baseline": {
         "site": null,
-        "corpus": "6dbbd1346e133567",
+        "corpus": "6113545acbbce352",
         "alignedAt": "2026-10-23"
       }
     },
@@ -6348,9 +6347,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-24.yml",
       "mode": "identical",
       "baseline": {
-        "site": "250d980e80abc81a",
-        "corpus": "250d980e80abc81a",
-        "alignedAt": "2026-11-27"
+        "site": "7073db3ef89c29e1",
+        "corpus": "7073db3ef89c29e1",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -7387,9 +7386,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-25.yml",
       "mode": "identical",
       "baseline": {
-        "site": "998ee4f8d68746a9",
-        "corpus": "998ee4f8d68746a9",
-        "alignedAt": "2026-11-27"
+        "site": "9380d98543860d1a",
+        "corpus": "9380d98543860d1a",
+        "alignedAt": "2026-12-01"
       }
     },
     {
@@ -7398,10 +7397,9 @@
       "mode": "adapted",
       "reason": "adattato al bundle host: il fingerprint byte-exact di site-support, AdSense, Partnerize, Meta Pixel e helper canonici viaggia insieme allo snapshot adattato host/third-party-shell-assets.json e alle versioni asset in host/constants.ts. Non trasportarlo da solo; verificare host/tests/host-shell-assets.test.mjs prima della pubblicazione.",
       "baseline": {
-        "site": "9c91e991791a5aaa",
-        "corpus": "9c91e991791a5aaa",
-        "alignedAt": "2026-11-27",
-        "forcedAt": "2026-11-27T05:50:33.995Z"
+        "site": "f710ccf5d872ef97",
+        "corpus": "f710ccf5d872ef97",
+        "alignedAt": "2026-12-01"
       },
       "adaptationIssue": "https://github.com/nanakokyobashi-rgb/frontaliere-articles/issues/3078"
     },
@@ -7412,9 +7410,8 @@
       "reason": "Snapshot byte-exact di site-support, AdSense, Partnerize, Meta Pixel e guardia inline canonica, generato dall'exporter del sito. hostShellFiles verifica nomi e SHA senza import fra repository; sincronizzarlo nella stessa PR di host/third-party-shell-assets-fingerprint.json e host/constants.ts per conservare i byte e i nomi content-addressed che la pubblicazione usa.",
       "baseline": {
         "site": "2aa134c3edf47044",
-        "corpus": "b4e0bf143910bcc7",
-        "alignedAt": "2026-11-27",
-        "forcedAt": "2026-11-27T05:50:33.995Z"
+        "corpus": "1f1e17d47b6ad94d",
+        "alignedAt": "2026-12-01"
       }
     },
     {
