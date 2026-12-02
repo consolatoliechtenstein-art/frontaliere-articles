@@ -993,18 +993,18 @@ export const RC_FETCH_TIMEOUT_MS = 30_000;
  * plain env vars.
  */
 async function fetchTemplateViaRest(source) {
-  const { getServiceAccountAccessToken } = await import('./lib/google-service-account-token.mjs');
-
-  const creds = JSON.parse(readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
-  if (!creds.project_id) throw new Error('service account JSON missing project_id');
-
-  const accessToken = await getServiceAccountAccessToken(
-    creds,
-    'https://www.googleapis.com/auth/firebase.remoteconfig',
-  );
+  let accessToken = process.env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN;
+  let projectId = process.env.CORPUS_REMOTE_CONFIG_PROJECT_ID;
+  if (!accessToken) {
+    const { getServiceAccountAccessToken } = await import('./lib/google-service-account-token.mjs');
+    const creds = JSON.parse(readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
+    projectId = creds.project_id;
+    accessToken = await getServiceAccountAccessToken(creds, 'https://www.googleapis.com/auth/firebase.remoteconfig');
+  }
+  if (!projectId) throw new Error('Remote Config project ID is missing');
 
   const namespace = source === 'server' ? '/namespaces/firebase-server' : '';
-  const url = `https://firebaseremoteconfig.googleapis.com/v1/projects/${encodeURIComponent(creds.project_id)}${namespace}/remoteConfig`;
+  const url = `https://firebaseremoteconfig.googleapis.com/v1/projects/${encodeURIComponent(projectId)}${namespace}/remoteConfig`;
   let lastErr;
   for (let attempt = 1; attempt <= RC_FETCH_ATTEMPTS; attempt++) {
     let rcRes;
@@ -1067,7 +1067,8 @@ function resolveRcMode() {
 
 async function main({ operatorOnly, source }) {
   // 1. Check for GOOGLE_APPLICATION_CREDENTIALS
-  if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  const federated = Boolean(process.env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN);
+  if (!federated && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     console.warn('⚠️  GOOGLE_APPLICATION_CREDENTIALS not set — skipping RC secret loading.');
     console.warn('   Secrets must come from environment variables or GH Secrets.');
     process.exit(0);
@@ -1075,25 +1076,27 @@ async function main({ operatorOnly, source }) {
 
   // 2. Init Firebase Admin (absent on no-install fast paths — see step 3)
   let admin = null;
-  try {
-    const { applicationDefault, getApps, initializeApp } = await import('firebase-admin/app');
-    const { getRemoteConfig } = await import('firebase-admin/remote-config');
-    if (source === 'server') {
-      const creds = JSON.parse(readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
-      if (!creds.project_id) throw new Error('service account JSON missing project_id');
-      const app = getApps().find((candidate) => candidate.name === 'operator-rc')
-        || initializeApp({ credential: applicationDefault(), projectId: creds.project_id }, 'operator-rc');
-      admin = { remoteConfig: () => getRemoteConfig(app) };
-    } else {
-      if (!getApps().length) {
-        initializeApp({ credential: applicationDefault() });
+  if (!federated) {
+    try {
+      const { applicationDefault, getApps, initializeApp } = await import('firebase-admin/app');
+      const { getRemoteConfig } = await import('firebase-admin/remote-config');
+      if (source === 'server') {
+        const creds = JSON.parse(readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
+        if (!creds.project_id) throw new Error('service account JSON missing project_id');
+        const app = getApps().find((candidate) => candidate.name === 'operator-rc')
+          || initializeApp({ credential: applicationDefault(), projectId: creds.project_id }, 'operator-rc');
+        admin = { remoteConfig: () => getRemoteConfig(app) };
+      } else {
+        if (!getApps().length) {
+          initializeApp({ credential: applicationDefault() });
+        }
+        admin = { remoteConfig: getRemoteConfig };
       }
-      admin = { remoteConfig: getRemoteConfig };
+    } catch (err) {
+      const details = operatorOnly ? '' : ` (${err.message})`;
+      console.warn(`ℹ️  Firebase Admin unavailable${details} — using the dependency-free REST path.`);
+      admin = null;
     }
-  } catch (err) {
-    const details = operatorOnly ? '' : ` (${err.message})`;
-    console.warn(`ℹ️  Firebase Admin unavailable${details} — using the dependency-free REST path.`);
-    admin = null;
   }
 
   // 3. Fetch the Remote Config template: admin SDK when installed, REST

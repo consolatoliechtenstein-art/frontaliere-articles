@@ -712,6 +712,9 @@ jobs:
     name: ${{ needs.admit.outputs.run_mode == 'dry' && 'generate dry run' || 'generate production' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
     concurrency:
       group: ${{ (needs.admit.outputs.run_mode == 'production' || needs.admit.outputs.run_mode == 'unknown') && format('{0}-production', inputs.concurrency_group) || format('{0}-dry', inputs.concurrency_group) }}
       queue: max
@@ -1504,9 +1507,25 @@ jobs:
         if: steps.mode.outputs.dry != 'true'
         run: node scripts/generate-image-thumbnails.mjs
 
+      - name: Authenticate Remote Config for editorial writes
+        id: editorial_write_auth
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.mode.outputs.dry == 'false' }}
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Commit and push
         id: commit
         if: ${{ !cancelled() && steps.mode.outputs.dry != 'true' && (success() || (failure() && steps.generate.outcome == 'failure' && steps.generate.outputs.article != 'true' && (steps.generate.outputs.cooperative_stop == 'true' || steps.generate.outputs.outcome_kind == 'error' || steps.generate.outputs.outcome_kind == 'timeout'))) }}
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_write_auth.outputs.access_token }}
         run: |
           set -euo pipefail
           discovery_recovery_only=false
@@ -1607,10 +1626,6 @@ jobs:
             echo "::error::create-article run report is missing before the push/rebase loop"
             exit 1
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — a GITHUB_TOKEN push fires no workflow at all (anti-recursion), so the article would never reach the site via publish-api.yml AND the self-trigger chain would stop dead. Both depend on this push being PAT-authenticated."
-            exit 1
-          fi
           if [ "$pending_translation_recovery_only" = "true" ] && [ "$discovery_recovery_only" = "true" ]; then
             git commit --quiet -m "Record generator recovery state"
           elif [ "$pending_translation_recovery_only" = "true" ]; then
@@ -1641,7 +1656,9 @@ jobs:
           fi
 
           TARGET="${{ github.ref_name }}"
-          REMOTE="https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${{ github.repository }}.git"
+          REMOTE="https://github.com/${{ github.repository }}.git"
+          source scripts/lib/corpus-owner-git-auth.sh
+          corpus_use_owner_git_credentials
           source scripts/lib/rebase-onto-remote-status.sh
           push_target() {
             if [ "$TARGET" = 'main' ]; then
@@ -1816,6 +1833,8 @@ jobs:
       - name: Chain — dispatch the next link
         if: always()
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_write_auth.outputs.access_token }}
           REPO: ${{ github.repository }}
           SELF_ID: ${{ github.run_id }}
           DRY: ${{ steps.mode.outputs.dry }}
@@ -1902,10 +1921,6 @@ jobs:
           next_section="${PRIMARY_SECTION:-}"
           if [ -n "${SIBLING_SECTION:-}" ] && [ "$base" != "$SIBLING_SECTION" ]; then next_section="$SIBLING_SECTION"; fi
 
-          token="${GITHUB_PAT_NANAKO:-}"
-          token_name=GITHUB_PAT_NANAKO
-          [ -n "$token" ] || stop "nessun PAT in ambiente (Remote Config non caricato?)"
-
           wait_s="$delay_s"
           [ "$kind" = "rescue" ] && wait_s="$rescue_delay_s"
           [ "$kind" = "article" ] && wait_s="${CHAIN_ARTICLE_DELAY_S:-30}"
@@ -1919,20 +1934,11 @@ jobs:
           payload=$(printf '{"ref":"main","inputs":{"section":"%s",%s"chain_depth":"%s","no_article_streak":"%s","parent_run_id":"%s","rescue_depth":"%s"}}' \
             "$next_section" "$chain_origin_input" "$next_depth" "$next_streak" "${SELF_ID:-}" "$next_rescue")
 
-          dispatch() {
-            curl -sS -o /tmp/chain-dispatch.json -w '%{http_code}' \
-              -X POST \
-              -H "Authorization: Bearer $1" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/$REPO/actions/workflows/$CALLER_WORKFLOW/dispatches" \
-              -d "$payload" 2>/dev/null
-          }
-
-          code=$(dispatch "$token")
+          code="$(printf '%s' "$payload" | node scripts/ci/dispatch-corpus-editorial-workflow.mjs)" \
+            || stop "dispatch server non disponibile; Cloud Scheduler riprende al prossimo slot"
           if [ "$code" = "204" ]; then
-            echo "$kind dispatchato con $token_name: sezione $next_section, depth $next_depth, streak $next_streak, soccorso $next_rescue"
+            echo "$kind dispatchato: sezione $next_section, depth $next_depth, streak $next_streak, soccorso $next_rescue"
             exit 0
           fi
-          echo "::warning::dispatch ($kind) fallito (HTTP $code con $token_name): $(head -c 300 /tmp/chain-dispatch.json 2>/dev/null). La catena si ferma, Cloud Scheduler riprende al prossimo slot."
+          echo "::warning::dispatch ($kind) fallito (HTTP $code). La catena si ferma, Cloud Scheduler riprende al prossimo slot."
           exit 0

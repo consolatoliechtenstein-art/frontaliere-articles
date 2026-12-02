@@ -570,7 +570,8 @@ export const CORE_REPLACEMENTS = [
   {
     id: 'chain: chiamante, interruttore del dispatch e sezioni per env',
     count: 1,
-    find: '          CHAIN_ARMED: ${{ vars.CHAIN_ARMED }}\n',
+    find: '          CHAIN_ARMED: ${{ vars.CHAIN_ARMED }}\n'
+      + "          CALLER_WORKFLOW: 'generate-article.yml'\n",
     replace: '          CHAIN_ARMED: ${{ vars.CHAIN_ARMED }}\n'
       + '          CHAIN_DISPATCH: ${{ inputs.chain_dispatch }}\n'
       + '          CHAIN_SCOPE: ${{ inputs.chain_scope }}\n'
@@ -659,12 +660,6 @@ export const CORE_REPLACEMENTS = [
       '          if [ -n "${SIBLING_SECTION:-}" ] && [ "$base" != "$SIBLING_SECTION" ]; then next_section="$SIBLING_SECTION"; fi',
       '',
     ].join('\n'),
-  },
-  {
-    id: 'chain: il dispatch torna al chiamante',
-    count: 1,
-    find: '"https://api.github.com/repos/$REPO/actions/workflows/generate-article.yml/dispatches"',
-    replace: '"https://api.github.com/repos/$REPO/actions/workflows/$CALLER_WORKFLOW/dispatches"',
   },
   {
     id: 'chain: dispatch_origin per le coppie alternate',
@@ -840,6 +835,12 @@ export function buildCoreWorkflow(source) {
       // La manutenzione va riconosciuta anche quando il push tocca più sezioni.
       && !(literal === 'blog-body' && /^\s*BODY_MAINTENANCE_PATH_RE: /.test(l))
       && !(literal === 'frontaliere' && l.trim() === 'GENERATION_CLAIM_ENDPOINT: https://europe-west6-frontaliere-ticino.cloudfunctions.net/claimGenerationSlot')
+      // L'identità GCP del corpus è condivisa da tutte le sezioni.
+      && !(literal === 'frontaliere' && [
+        'project_id: frontaliere-ticino',
+        'service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com',
+        'CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino',
+      ].includes(l.trim()))
       // I messaggi di log e di errore nominano le sezioni storiche e il
       // workflow come esempi: sono testo per chi legge, non logica.
       && !/^\s*(echo |\[ -n "\$undeclared_why" \]|stop )/.test(l)

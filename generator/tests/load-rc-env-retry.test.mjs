@@ -1201,3 +1201,23 @@ test('_getGoogleCloudAccessToken in free-translate.mjs riusa il classificatore c
     'deve condividere il timeout referenziato del token exchange, non uno slegato',
   );
 });
+
+test('the publisher loads client Remote Config with its federated token and no service account key', (t) => {
+  const result = runRcCli(t, {
+    env: {
+      GOOGLE_APPLICATION_CREDENTIALS: '',
+      GITHUB_ENV: 'file',
+      CORPUS_REMOTE_CONFIG_PROJECT_ID: 'fixture-project',
+      CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'fixture-federated-token',
+    },
+    template: {
+      parameters: { R2_BUCKET: { defaultValue: { value: 'fixture-publish-bucket' } } },
+    },
+  });
+
+  assert.deepEqual(result.calls, [
+    ['fetch', 'https://firebaseremoteconfig.googleapis.com/v1/projects/fixture-project/remoteConfig', 'Bearer fixture-federated-token'],
+  ]);
+  assert.match(result.githubEnv, /R2_BUCKET<<[^\n]+\nfixture-publish-bucket\n/u);
+  assert.doesNotMatch(result.githubEnv + result.stdout + result.stderr, /fixture-federated-token/u);
+});
