@@ -1,0 +1,220 @@
+name: Issue triage sweep (deterministic classify + route)
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '' && format('Issue triage sweep (deterministic classify + route) [loop-clock {0}]', inputs.loop_clock) || 'Issue triage sweep (deterministic classify + route)' }}
+
+# Il clock di Valerie è l'unica sorgente periodica. Il PAT federato permette
+# alle etichette di routing di innescare il fixer da questo dispatch fidato.
+on:
+  workflow_dispatch:
+    inputs:
+      cap:
+        description: 'Max issue instradate a fix immediato per run (anti-burst)'
+        required: false
+        type: string
+        default: '5'
+      dry_run:
+        description: 'Solo log, nessuna modifica'
+        required: false
+        type: boolean
+        default: false
+      loop_clock:
+        description: "Impostato solo dall'orologio esterno del sito (id della voce @ slot): dà il nome alla run, nient'altro lo legge"
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: issue-triage-sweep
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+  # Serve allo step `Release stale agent:in-progress claims` del job `sweep`:
+  # un claim va rilasciato SOLO se nessuna PR aperta lo giustifica, e senza
+  # questo permesso quell'elenco sarebbe vuoto. Sola lettura.
+  pull-requests: read
+
+jobs:
+  sweep:
+    if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # Un fallimento blocca il triage prima di classificare issue senza routing
+      # affidabile. Idempotente, costa una lista.
+      - name: Ensure loop labels exist (idempotente)
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/ensure-loop-labels.mjs
+
+      - name: Authenticate corpus Remote Config
+        id: corpus_rc_auth
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Alert token-down (dedup, zero-Claude)
+        if: always() && !inputs.dry_run && steps.corpus_rc_auth.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "Token operativo runtime disponibile: nessun alert token-down."
+            exit 0
+          fi
+          node scripts/ci/alert-pat-down.mjs --workflow "${{ github.workflow }}" --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+      # Normalizza prima dello sweep generico le issue L11 già persistite dal
+      # GITHUB_TOKEN. Il loro testo contiene path di control-plane, ma il
+      # contratto registry-driven è l'unica autorizzazione per il fixer; un
+      # contratto assente/invalido resta review-only e non introduce
+      # `needs-human` per scelta.
+      - name: Normalize L11 issue contracts (bounded, fail-closed)
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          issues=$(gh issue list --repo "$GH_REPO" --state open --label operations-audit --limit 60 --json number,body 2>/dev/null || echo '[]')
+          while IFS= read -r issue; do
+            [ -n "$issue" ] || continue
+            number=$(printf '%s' "$issue" | jq -r '.number')
+            body=$(printf '%s' "$issue" | jq -r '.body // ""')
+            body_file=$(mktemp)
+            printf '%s' "$body" > "$body_file"
+            contract=$(node --input-type=module - "$body_file" <<'NODE'
+          import fs from 'node:fs';
+          const body = fs.readFileSync(process.argv[2], 'utf8');
+          const marker = /<!-- L11_ISSUE_CONTRACT:\s*(\{.*\})\s*-->/ms.exec(body);
+          if (!marker) { process.stdout.write(JSON.stringify({ present: false, valid: false, fixable: false })); process.exit(0); }
+          let c;
+          try { c = JSON.parse(marker[1]); } catch { process.stdout.write(JSON.stringify({ present: true, valid: false, fixable: false, reason: 'invalid-json' })); process.exit(0); }
+          const id = (v, p) => typeof v === 'string' && new RegExp(`^lf-${p}-[0-9a-f]{24}$`).test(v);
+          const generated = Date.parse(typeof c.generatedAt === 'string' ? c.generatedAt : '');
+          const expires = Date.parse(typeof c.expiresAt === 'string' ? c.expiresAt : '');
+          const ttl = Number.isInteger(c.candidateTtlHours) && c.candidateTtlHours > 0
+            && Number.isFinite(generated) && Number.isFinite(expires) && expires > Date.now()
+            && expires >= generated && expires <= generated + c.candidateTtlHours * 3600000
+            && c.ttl?.hours === c.candidateTtlHours && c.ttl?.expiresAt === c.expiresAt;
+          const shape = c.schemaVersion === 1 && c.loopId === 'L11' && c.mode === 'observe-report-only'
+            && id(c.candidateId, 'candidate') && id(c.sourceRecordId, 'source') && Number.isFinite(generated)
+            && c.remediationPrProofRequired === true && c.remediationPr === null
+            && (c.route === 'bounded-fix-queue' || c.route === 'review-only');
+          const parts = typeof c.actionClass === 'string' ? c.actionClass.split('+').map((v) => v.trim()) : [];
+          const fixable = shape && c.route === 'bounded-fix-queue' && parts.includes('issue') && ttl;
+          const reviewOnly = shape && c.route === 'review-only';
+          process.stdout.write(JSON.stringify({ present: true, valid: fixable || reviewOnly, fixable }));
+          NODE
+            )
+            rm -f "$body_file"
+            present=$(printf '%s' "$contract" | jq -r '.present == true')
+            valid=$(printf '%s' "$contract" | jq -r '.valid == true')
+            fixable=$(printf '%s' "$contract" | jq -r '.fixable == true')
+            [ "$present" = "true" ] || continue
+            if [ "$valid" = "true" ] && [ "$fixable" = "true" ]; then
+              echo "L11 #$number contract valido → queue + triaged"
+              gh issue edit "$number" --repo "$GH_REPO" \
+                --add-label agent:fix-queued --add-label fu-prio:low --add-label agent:triaged \
+                --remove-label operations-audit-review --remove-label automation-deferred >/dev/null 2>&1 || echo "::warning::L11 #$number queue routing fallito"
+            else
+              echo "L11 #$number contract invalido o review-only → review + triaged"
+              gh issue edit "$number" --repo "$GH_REPO" \
+                --remove-label agent:fix --remove-label agent:fix-queued \
+                --add-label operations-audit-review --add-label agent:triaged >/dev/null 2>&1 || true
+            fi
+          done < <(printf '%s' "$issues" | jq -c '.[]')
+
+      - name: Triage sweep (recover orphaned issues, deterministic)
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # `triage-sweep.mjs` legge `GITHUB_PAT`. Mappare qui il nome del PAT
+          # di questo account tiene lo script byte-identico a quello del sito:
+          # è la differenza fra un file copiabile e un fork da riallineare a
+          # mano ogni volta.
+          GH_REPO: ${{ github.repository }}
+          INPUT_CAP: ${{ inputs.cap }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          set -uo pipefail
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          ARGS=(--cap "$INPUT_CAP")
+          if [ "$INPUT_DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          GITHUB_PAT="$runtime_pat" node scripts/ci/triage-sweep.mjs "${ARGS[@]}"
+
+      # Ripulisce gli stati di doppio routing al confine con il drainer.
+      # GITHUB_TOKEN è sufficiente: la rimozione di label non avvia workflow.
+      - name: Reconcile double routing (deterministic, no Claude)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node scripts/ci/reconcile-routing-labels.mjs
+
+      # Lock `agent:in-progress` appesi. Sta QUI e non in `recycle-stale-prs.yml`
+      # perche' questo e' il janitor schedulato del lato ISSUE: lo sweep sopra
+      # recupera le issue che il triage non ha mai instradato, questo recupera
+      # quelle che il triage ha instradato ma che un lock morto tiene fuori dal
+      # fixer. Stessa cadenza, stessa superficie, stesso permesso `issues: write`.
+      #
+      # `agent:in-progress` non e' uno stato, e' mutua esclusione: `issue-fix.yml`
+      # lo mette come primo pre-flight e salta tutto se lo trova. Il claim porta
+      # anche `agent:remote` o `agent:local`, così il detector distingue il lock
+      # del fixer CI da una sessione locale; gli errori di lettura sono
+      # fail-closed e i claim locali non vengono rimossi automaticamente.
+      # Un run remoto morto senza owner release resta comunque osservabile e
+      # recuperabile dal detector stale (soglia 12h).
+      #
+      # `pull-requests: read` e' load-bearing: il detector rilascia solo i claim
+      # SENZA una PR aperta che li giustifichi. Senza quel permesso l'elenco
+      # delle PR sarebbe vuoto e rilascerebbe anche i claim VIVI, facendo
+      # ripartire un secondo fixer in parallelo — la collisione #4788/#4793 che
+      # il lock esiste per impedire. Lo script non decide niente se una delle due
+      # liste manca, ma il permesso e' comunque il primo posto dove guardare.
+      - name: Release stale agent:in-progress claims (zero-Claude, mutex)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          STALE_CLAIM_HOURS: '12'
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -uo pipefail
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            node scripts/ci/stale-claim-detector.mjs --dry-run
+          else
+            node scripts/ci/stale-claim-detector.mjs
+          fi

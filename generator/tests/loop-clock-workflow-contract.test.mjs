@@ -12,7 +12,7 @@ const RECONCILIATION_WORKFLOWS = [
   { relative: '.github/workflows/reconcile-article-shards.yml', entryId: 'corpus-article-shard-reconcile' },
 ];
 const WORKFLOWS = [
-  '.github/workflows/issue-triage.yml',
+  '.github/workflows/issue-triage-sweep.yml',
   '.github/workflows/close-recovered-failure-issues.yml',
   '.github/workflows/followup-drainer.yml',
   ...RECONCILIATION_WORKFLOWS.map(({ relative }) => relative),
