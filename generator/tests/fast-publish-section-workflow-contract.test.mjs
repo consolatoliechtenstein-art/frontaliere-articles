@@ -703,6 +703,10 @@ test('il coordinator prepara Remote Config prima del dispatch API', () => {
 
 test('reconcile evita un backfill duplicato sulla stessa revisione e conserva la coorte del flip', () => {
   const source = readFileSync(new URL('../../.github/workflows/reconcile-section-pages.yml', import.meta.url), 'utf8');
+  assert.match(source, /^  actions: write/m);
+  assert.doesNotMatch(source, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
+  assert.ok(source.includes('GH_TOKEN: ${{ github.token }}\n          PENDING_EDGE_FLIP:'));
+  assert.ok(source.includes('GH_TOKEN: ${{ github.token }}\n          REPOSITORY: ${{ github.repository }}\n          SOURCE_COMMIT:'));
   const start = source.indexOf('          set -euo pipefail', source.indexOf('- name: Backfill (dispatch'));
   const end = source.indexOf('\n      # Il workflow_run di un child', start);
   assert.ok(start >= 0 && end > start);
@@ -746,7 +750,7 @@ test('reconcile evita un backfill duplicato sulla stessa revisione e conserva la
     ].join('\n')], {
       cwd: root,
       env: {
-        ...process.env, RUNNER_TEMP: root, GITHUB_PAT_NANAKO: 'test-token', GITHUB_REPOSITORY: 'test/corpus',
+        ...process.env, RUNNER_TEMP: root, GH_TOKEN: 'test-token', GITHUB_REPOSITORY: 'test/corpus',
         GITHUB_RUN_ID: '123', PENDING_EDGE_FLIP: pendingFlip, SOURCE_COMMIT: commit, API_RELEASE_COMMIT: release,
         FAKE_MAIN: main, MAIN_AFTER_DISPATCH: afterDispatch,
         ACTIVE_RUNS: JSON.stringify([{ workflow_runs: activeRuns ?? [

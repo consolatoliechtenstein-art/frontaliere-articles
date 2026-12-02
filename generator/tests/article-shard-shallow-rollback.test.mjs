@@ -9,8 +9,11 @@ const source = readFileSync(new URL('../../scripts/lib/push-article-shard-increm
 const rollback = source.slice(source.indexOf('rollback_serialized_publications() {'), source.indexOf('\nreconcile_failed_publication() {'));
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' }).trim();
 
-for (const scenario of ['single', 'batch', 'body-header', 'foreign-head', 'merge']) {
-  test(`rollback shallow verifica i parent reali: ${scenario} (#2390)`, () => {
+const scenarios = ['single', 'batch', 'body-header', 'foreign-head', 'merge'];
+const cases = scenarios.flatMap((scenario) => [[scenario, 0], [scenario, 1]]);
+
+for (const [scenario, editorialAuth] of cases) {
+  test(`rollback shallow verifica i parent reali: ${scenario}, editorial_auth=${editorialAuth} (#2390)`, () => {
     const root = mkdtempSync(join(tmpdir(), 'shallow-rollback-'));
     try {
       git(root, 'init', '-q', '--initial-branch=main');
@@ -43,7 +46,14 @@ for (const scenario of ['single', 'batch', 'body-header', 'foreign-head', 'merge
       const program = `
         set -euo pipefail
         ${rollback}
-        shard_push_token_for_repo() { printf ''; }
+        editorial_auth=${editorialAuth}
+        shard_push_token_for_repo() {
+          if [ "$editorial_auth" = 1 ]; then
+            echo 'editorial rollback must reuse its Git options' >&2
+            return 1
+          fi
+          printf ''
+        }
         wait_for_pages_build() { return 0; }
         GIT_PAT_OPTS=()
         SHARD_REPO="$1"

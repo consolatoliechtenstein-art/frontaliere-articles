@@ -28,8 +28,6 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '
 # sulla stessa API. Zero Claude.
 
 on:
-  schedule:
-    - cron: '47 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:

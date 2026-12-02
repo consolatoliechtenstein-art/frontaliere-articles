@@ -26,22 +26,8 @@ run-name: ${{ format('[dispatch-source-key={0}] [dispatch-mode={1}] [loop-clock 
 #     POST /actions/workflows/*/dispatches ("Resource not accessible by
 #     integration" — it was read as an integration token with no Actions write).
 #
-# CORRECTION (2026-08-06): the premise was wrong, and the correction matters more
-# than the conclusion. Remote Config carries a SECOND credential, GITHUB_PAT_NANAKO,
-# a classic PAT for this account with `repo` + `workflow` — already mapped in
-# RC_TO_ENV and already loaded by every workflow here. It CAN dispatch: probed with
-# POST .../dispatches against a nonexistent ref, it answers 422 "No ref found"
-# rather than 403, which proves the authorisation without executing anything.
-#
-# SECONDA CORREZIONE (2026-08-18), e questa smentisce la riga del 403 qui sopra:
-# rimisurata la stessa sonda contro un ref inesistente, ENTRAMBI i token
-# rispondono 422 «No ref found for: refs/heads/…». Non solo GITHUB_PAT_NANAKO:
-# anche GITHUB_PAT, che questa intestazione dava per incapace. La differenza fra
-# 422 e 403 e' esattamente la differenza fra «autorizzato, ma il ref non esiste»
-# e «non autorizzato», e un token senza Actions write risponde 403 prima ancora
-# di guardare il ref — e' cosi' che il 403 di allora era stato ottenuto. Quindi
-# il 403 descriveva uno stato del token che nel frattempo e' cambiato, e la riga
-# non va ri-derivata come vera: la si legge come storia, non come vincolo.
+# Il PAT del corpus ripristinato si legge dal template Firebase server dopo
+# l'autenticazione OIDC del job di generazione.
 #
 # LA CATENA ORA E' DOPPIA, e le due meta' chainano su cose diverse:
 #   - un run che PRODUCE chaina col push (`content/**` nei paths qui sotto).
@@ -1116,6 +1102,9 @@ jobs:
     name: ${{ needs.admit.outputs.run_mode == 'dry' && 'generate dry run' || 'generate production' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
     # Never cancel: create-article.mjs registers across ~10 files and a cancelled
     # run can leave the corpus half-written. Resta come RETE dietro `admit` —
     # vedi l'intestazione sopra per perché non è più il primo strato.
@@ -1270,7 +1259,23 @@ jobs:
           restore-keys: |
             dedup-store-v1-${{ steps.mode.outputs.section }}-
 
+      # 1478953271 is the immutable ID of the restored corpus, also used by its
+      # Google OIDC provider. The historical repo still uses its JSON secret.
+      - name: Authenticate Remote Config for generation
+        id: editorial_read_auth
+        if: github.repository_id == '1478953271' && github.ref == 'refs/heads/main' && steps.mode.outputs.dry != 'true'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Prepare Firebase credentials
+        if: github.repository_id != '1478953271' && steps.mode.outputs.dry != 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -1283,7 +1288,17 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
 
       - name: Load secrets from Remote Config
-        run: node generator/scripts/load-rc-env.mjs
+        if: steps.mode.outputs.dry != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_read_auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY_ID" == '1478953271' && -z "$CORPUS_REMOTE_CONFIG_ACCESS_TOKEN" ]]; then
+            echo "::error::Production generation requires federated Remote Config credentials from main"
+            exit 1
+          fi
+          node generator/scripts/load-rc-env.mjs
 
       # Le sezioni cantonali leggono queste cache nel brief di fattualita'. Il
       # refresh e' hard-gated: generare con una cache assente o vecchia
@@ -2565,6 +2580,19 @@ jobs:
         if: steps.mode.outputs.dry != 'true'
         run: node scripts/generate-image-thumbnails.mjs
 
+      - name: Authenticate Remote Config for editorial writes
+        id: editorial_write_auth
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.mode.outputs.dry == 'false' }}
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Commit and push
         id: commit
         if: ${{ !cancelled() && steps.mode.outputs.dry != 'true' && (success() || (failure() && steps.generate.outcome == 'failure' && steps.generate.outputs.article != 'true' && (steps.generate.outputs.cooperative_stop == 'true' || steps.generate.outputs.outcome_kind == 'error' || steps.generate.outputs.outcome_kind == 'timeout'))) }}
@@ -2774,6 +2802,9 @@ jobs:
           # una garanzia non verificabile non si da' per verificata).
           # Le sezioni vengono da ARTICLE_SECTION_CORE_LIST, non da un elenco
           # qui: una sezione nuova e' coperta senza toccare questo step.
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_write_auth.outputs.access_token }}
         run: |
           set -euo pipefail
           discovery_recovery_only=false
@@ -2879,10 +2910,6 @@ jobs:
             echo "::error::create-article run report is missing before the push/rebase loop"
             exit 1
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — a GITHUB_TOKEN push fires no workflow at all (anti-recursion), so the article would never reach the site via publish-api.yml AND the self-trigger chain would stop dead. Both depend on this push being PAT-authenticated."
-            exit 1
-          fi
           if [ "$pending_translation_recovery_only" = "true" ] && [ "$discovery_recovery_only" = "true" ]; then
             git commit --quiet -m "Record generator recovery state"
           elif [ "$pending_translation_recovery_only" = "true" ]; then
@@ -2913,7 +2940,9 @@ jobs:
           fi
 
           TARGET="${{ github.ref_name }}"
-          REMOTE="https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${{ github.repository }}.git"
+          REMOTE="https://github.com/${{ github.repository }}.git"
+          source scripts/lib/corpus-owner-git-auth.sh
+          corpus_use_owner_git_credentials
           # La stessa costante e' letta dal rebase helper: un reconcile fallito
           # non puo' diventare un retry del push.
           source scripts/lib/rebase-onto-remote-status.sh
@@ -3172,16 +3201,13 @@ jobs:
       # quindi un interruttore letto da li' fallirebbe APERTO proprio quando
       # l'auth si rompe, cioe' quando spegnerlo serve di piu'.
       #
-      # Il PAT operativo e' `GITHUB_PAT_NANAKO` (nanako e' admin qui). Non usare
-      # `GITHUB_PAT` come fallback: questo workflow deve sempre chainare con la
-      # stessa identita' owner che fa scattare le pipeline successive. Il valore
-      # e' gia' in `process.env` dopo lo step «Load secrets from Remote Config».
-      #
       # Le soglie sono overridabili via env perche' generate-article-chain.test.mjs
       # esegue questo blocco davvero; nulla le imposta in CI.
       - name: Chain — dispatch the next link
         if: always()
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_write_auth.outputs.access_token }}
           REPO: ${{ github.repository }}
           SELF_ID: ${{ github.run_id }}
           DRY: ${{ steps.mode.outputs.dry }}
@@ -3196,6 +3222,7 @@ jobs:
           NO_ARTICLE_STREAK: ${{ inputs.no_article_streak }}
           RESCUE_DEPTH: ${{ inputs.rescue_depth }}
           CHAIN_ARMED: ${{ vars.CHAIN_ARMED }}
+          CALLER_WORKFLOW: 'generate-article.yml'
         run: |
           # Questo step NON puo' fallire la run: la classificazione dell'esito e'
           # gia' avvenuta nello step «Generate the article», e un errore nel
@@ -3267,10 +3294,6 @@ jobs:
           [ -n "$base" ] || base="${SECTION_REQUESTED:-frontaliere}"
           if [ "$base" = "svizzera" ]; then next_section=frontaliere; else next_section=svizzera; fi
 
-          token="${GITHUB_PAT_NANAKO:-}"
-          token_name=GITHUB_PAT_NANAKO
-          [ -n "$token" ] || stop "nessun PAT in ambiente (Remote Config non caricato?)"
-
           # Le graffe non sono stile: `$depth→` fa entrare i byte della freccia
           # nel nome della variabile, e bash muore con «unbound variable» sotto
           # `set -u`. Lo ha trovato il test che esegue questo blocco.
@@ -3282,23 +3305,14 @@ jobs:
           payload=$(printf '{"ref":"main","inputs":{"section":"%s","dispatch_origin":"chain","chain_depth":"%s","no_article_streak":"%s","parent_run_id":"%s","rescue_depth":"%s"}}' \
             "$next_section" "$next_depth" "$next_streak" "${SELF_ID:-}" "$next_rescue")
 
-          dispatch() {
-            curl -sS -o /tmp/chain-dispatch.json -w '%{http_code}' \
-              -X POST \
-              -H "Authorization: Bearer $1" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "https://api.github.com/repos/$REPO/actions/workflows/generate-article.yml/dispatches" \
-              -d "$payload" 2>/dev/null
-          }
-
-          code=$(dispatch "$token")
+          code="$(printf '%s' "$payload" | node scripts/ci/dispatch-corpus-editorial-workflow.mjs)" \
+            || stop "dispatch server non disponibile; Cloud Scheduler riprende al prossimo slot"
           if [ "$code" = "204" ]; then
-            echo "$kind dispatchato con $token_name: sezione $next_section, depth $next_depth, streak $next_streak, soccorso $next_rescue"
+            echo "$kind dispatchato: sezione $next_section, depth $next_depth, streak $next_streak, soccorso $next_rescue"
             exit 0
           fi
           # Rosso NO: un successore mancato costa un giro programmato, e far fallire
           # la run qui renderebbe illeggibile la classificazione dell'esito che
           # lo step di generazione ha appena scritto.
-          echo "::warning::dispatch ($kind) fallito (HTTP $code con $token_name): $(head -c 300 /tmp/chain-dispatch.json 2>/dev/null). La catena si ferma, Cloud Scheduler riprende al prossimo slot."
+          echo "::warning::dispatch ($kind) fallito (HTTP $code). La catena si ferma, Cloud Scheduler riprende al prossimo slot."
           exit 0
