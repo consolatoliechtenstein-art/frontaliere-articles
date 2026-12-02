@@ -28,6 +28,32 @@ test('Generate Blog Article esegue il preflight dopo il setup opzionale e prima 
   assert.match(generateBlock, /CODEX_AUTH_BROKER_SOCKET:/);
 });
 
+test('il corpus ripristinato legge Remote Config prima del preflight con credenziali federate limitate allo step', () => {
+  const readAt = WORKFLOW.indexOf('- name: Authenticate Remote Config for generation');
+  const legacyAt = WORKFLOW.indexOf('- name: Prepare Firebase credentials');
+  const loadAt = WORKFLOW.indexOf('- name: Load secrets from Remote Config');
+  const setupAt = WORKFLOW.indexOf('id: setup_claude_haiku_fallback');
+  const writeAt = WORKFLOW.indexOf('id: editorial_write_auth');
+  assert.ok(readAt >= 0 && readAt < legacyAt && legacyAt < loadAt && loadAt < setupAt && setupAt < writeAt);
+
+  const read = WORKFLOW.slice(readAt, legacyAt);
+  assert.match(read, /github\.repository_id == '1478953271' && github\.ref == 'refs\/heads\/main' && steps\.mode\.outputs\.dry != 'true'/);
+  assert.match(read, /token_format: access_token/);
+  assert.match(read, /access_token_scopes: https:\/\/www\.googleapis\.com\/auth\/firebase\.remoteconfig/);
+  assert.match(read, /create_credentials_file: false/);
+  assert.match(read, /export_environment_variables: false/);
+
+  const legacy = WORKFLOW.slice(legacyAt, loadAt);
+  assert.match(legacy, /github\.repository_id != '1478953271' && steps\.mode\.outputs\.dry != 'true'/);
+
+  const load = WORKFLOW.slice(loadAt, WORKFLOW.indexOf('- name:', loadAt + 1));
+  assert.match(load, /if: steps\.mode\.outputs\.dry != 'true'/);
+  assert.match(load, /CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino/);
+  assert.match(load, /CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: \$\{\{ steps\.editorial_read_auth\.outputs\.access_token \}\}/);
+  assert.match(load, /GITHUB_REPOSITORY_ID" == '1478953271' && -z "\$CORPUS_REMOTE_CONFIG_ACCESS_TOKEN"[\s\S]*?exit 1[\s\S]*?node generator\/scripts\/load-rc-env\.mjs/);
+  assert.equal(WORKFLOW.match(/steps\.editorial_read_auth\.outputs\.access_token/g)?.length, 1);
+});
+
 test('il generate espone la calibrazione Codex di lanes e batching della traduzione', () => {
   const generate = WORKFLOW.indexOf('- name: Generate the article');
   const nextStep = WORKFLOW.indexOf('\n      - ', generate + 1);

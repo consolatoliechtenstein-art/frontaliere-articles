@@ -1259,7 +1259,23 @@ jobs:
           restore-keys: |
             dedup-store-v1-${{ steps.mode.outputs.section }}-
 
+      # 1478953271 is the immutable ID of the restored corpus, also used by its
+      # Google OIDC provider. The historical repo still uses its JSON secret.
+      - name: Authenticate Remote Config for generation
+        id: editorial_read_auth
+        if: github.repository_id == '1478953271' && github.ref == 'refs/heads/main' && steps.mode.outputs.dry != 'true'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Prepare Firebase credentials
+        if: github.repository_id != '1478953271' && steps.mode.outputs.dry != 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -1272,7 +1288,17 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
 
       - name: Load secrets from Remote Config
-        run: node generator/scripts/load-rc-env.mjs
+        if: steps.mode.outputs.dry != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.editorial_read_auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY_ID" == '1478953271' && -z "$CORPUS_REMOTE_CONFIG_ACCESS_TOKEN" ]]; then
+            echo "::error::Production generation requires federated Remote Config credentials from main"
+            exit 1
+          fi
+          node generator/scripts/load-rc-env.mjs
 
       # Le sezioni cantonali leggono queste cache nel brief di fattualita'. Il
       # refresh e' hard-gated: generare con una cache assente o vecchia
