@@ -658,7 +658,7 @@ test('pageCarriesControlChars: pulita no, C0 grezzo si, forma escapata nel ld+js
   assert.equal(pageCarriesControlChars(null), false);
 });
 
-test("liveUrlsForCandidate usa gli slug LOCALIZZATI e gli host origin, non l'id", () => {
+test("liveUrlsForCandidate usa gli slug LOCALIZZATI e gli origin Project Pages, non l'id", () => {
   const urls = liveUrlsForCandidate({
     section: 'frontaliere',
     id: 'aggregazione-rischio-basso-mendrisiotto',
@@ -668,19 +668,19 @@ test("liveUrlsForCandidate usa gli slug LOCALIZZATI e gli host origin, non l'id"
   assert.deepEqual(urls, [
     {
       locale: 'it',
-      url: 'https://origin-articolifrontaliere-it.frontaliereticino.ch/articoli-frontaliere/aggregazione-rischio-basso-mendrisiotto/',
+      url: 'https://consolatoliechtenstein-art.github.io/frontaliere-articolifrontaliere-it/articoli-frontaliere/aggregazione-rischio-basso-mendrisiotto/',
     },
     {
       locale: 'en',
-      url: 'https://origin-articolifrontaliere-en.frontaliereticino.ch/en/cross-border-articles/merger-risk-lower-mendrisio/',
+      url: 'https://consolatoliechtenstein-art.github.io/frontaliere-articolifrontaliere-en/en/cross-border-articles/merger-risk-lower-mendrisio/',
     },
     {
       locale: 'de',
-      url: 'https://origin-articolifrontaliere-de.frontaliereticino.ch/de/grenzgaenger-artikel/fusion-risiko-unteres-mendrisio/',
+      url: 'https://consolatoliechtenstein-art.github.io/frontaliere-articolifrontaliere-de/de/grenzgaenger-artikel/fusion-risiko-unteres-mendrisio/',
     },
     {
       locale: 'fr',
-      url: 'https://origin-articolifrontaliere-fr.frontaliereticino.ch/fr/articles-frontalier/fusion-risque-bas-mendrisio/',
+      url: 'https://consolatoliechtenstein-art.github.io/frontaliere-articolifrontaliere-fr/fr/articles-frontalier/fusion-risque-bas-mendrisio/',
     },
   ]);
   // L'id italiano non compare nelle URL en/de/fr: costruire l'URL dall'id
@@ -690,7 +690,7 @@ test("liveUrlsForCandidate usa gli slug LOCALIZZATI e gli host origin, non l'id"
     assert.ok(!url.includes('aggregazione-rischio-basso-mendrisiotto'), `${locale} non deve portare l'id italiano`);
   }
   // Apex mai: li' il Worker tiene due varianti di cache e negative-cachea i 404.
-  for (const { url } of urls) assert.ok(url.startsWith('https://origin-'), url);
+  for (const { url } of urls) assert.ok(new URL(url).hostname === 'consolatoliechtenstein-art.github.io', url);
 });
 
 test('liveUrlsForCandidate: la sezione svizzera va sul proprio shard; id non annunciato -> nessuna URL', () => {
@@ -703,7 +703,7 @@ test('liveUrlsForCandidate: la sezione svizzera va sul proprio shard; id non ann
   assert.equal(urls.length, 4);
   assert.equal(
     urls[2].url,
-    'https://origin-articolisvizzera-de.frontaliereticino.ch/de/schweiz-artikel/steuer-gutschrift-grenzarbeiter-2026/',
+    'https://consolatoliechtenstein-art.github.io/frontaliere-articolisvizzera-de/de/schweiz-artikel/steuer-gutschrift-grenzarbeiter-2026/',
   );
   assert.deepEqual(
     liveUrlsForCandidate({ section: 'frontaliere', id: 'mai-annunciato', slugs: SLUGS, sectionShardSlugs: SHARD_SLUGS }),
@@ -798,6 +798,21 @@ test('sporco nel corpus E sulla pagina live -> INCLUSO, coi locali sporchi', asy
   assert.equal(kept[0].section, 'frontaliere');
   assert.deepEqual(kept[0].sources, ['content/blog-body/de/prezzi-benzina-ticino.ts']);
   assert.deepEqual(cleared.map((c) => c.id), ['aggregazione-rischio-basso-mendrisiotto']);
+});
+
+test('un 404 sul vecchio dominio non scarta una pagina sporca su Consolato', async () => {
+  const dirtyUrl = 'https://consolatoliechtenstein-art.github.io/frontaliere-articolifrontaliere-de/de/grenzgaenger-artikel/fusion-risiko-unteres-mendrisio/';
+  const { kept, cleared } = await filterCandidatesByLivePage([CANDIDATES[0]], {
+    slugs: SLUGS,
+    sectionShardSlugs: SHARD_SLUGS,
+    fetchImpl: fakeFetch({ [dirtyUrl]: RAW_DIRTY_PAGE }),
+    sleep: noSleep,
+  });
+  assert.deepEqual(kept.map(({ id, dirtyLocales }) => ({ id, dirtyLocales })), [{
+    id: 'aggregazione-rischio-basso-mendrisiotto',
+    dirtyLocales: ['de'],
+  }]);
+  assert.deepEqual(cleared, []);
 });
 
 test('solo la forma escapata sulla pagina -> INCLUSO (un byte-scan la perderebbe)', async () => {

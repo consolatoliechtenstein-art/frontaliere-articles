@@ -31,6 +31,8 @@ import {
   writeFingerprintFile,
 } from '../../scripts/ci/verify-served-fingerprint.mjs';
 
+import { articleShardOriginUrl } from '../../scripts/lib/article-shard-origin.mjs';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const script = resolve(here, '../../scripts/ci/verify-served-fingerprint.mjs');
 const workflow = readFileSync(resolve(here, '../../.github/workflows/fast-publish-article.yml'), 'utf8');
@@ -685,7 +687,7 @@ test('una probe che non risponde termina entro il budget e nomina la URL', async
   );
 });
 
-test('il TSV usa i byte finali di fast-dist e aggiunge le landing dell’hub', () => {
+test('il TSV usa i byte finali e la sonda pre-purge campiona l’origine Project Pages', async () => {
   const root = mkdtempSync(join(tmpdir(), 'served-fingerprint-'));
   try {
     const articlePath = 'articoli-ticino/demo/index.html';
@@ -716,10 +718,40 @@ test('il TSV usa i byte finali di fast-dist e aggiunge le landing dell’hub', (
       { path: articlePath, sha: RECORD.sha },
       { path: hubPath, sha: fingerprintHtml('<main>Landing aggiornata</main>\n') },
     ]);
-    assert.equal(roundTrip.find(({ path: recordPath }) => recordPath === articlePath).origin, RECORD.origin);
+    const project = 'https://consolatoliechtenstein-art.github.io/frontaliere-articolifrontaliere-it/';
+    assert.deepEqual(roundTrip.map(({ url, origin }) => ({ url, origin })), [
+      { url: RECORD.url, origin: `${project}articoli-ticino/demo/` },
+      { url: 'https://frontaliereticino.ch/it/frontaliere/', origin: `${project}it/frontaliere/` },
+    ]);
+    const probeResult = await waitForOrigin({
+      records: roundTrip,
+      async fetchImpl(url) {
+        const probe = new URL(url);
+        assert.equal(`${probe.origin}${probe.pathname}`, `${project}articoli-ticino/demo/`);
+        return response(NEW_HTML);
+      },
+    });
+    assert.equal(probeResult.checked, 1);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('le sonde Node e il publisher Bash concordano sugli origin per lingua e per owner', () => {
+  const base = resolve(here, '../..');
+  const owners = JSON.parse(readFileSync(join(base, 'scripts/lib/section-shard-owners.json'), 'utf8'));
+  const path = 'test/article/';
+  for (const shard of ['articolifrontaliere', 'articolisvizzera', 'uri']) {
+    for (const locale of ['it', 'en', 'de', 'fr']) {
+      const result = spawnSync('bash', [
+        '-c', 'source scripts/lib/shard-git-helpers.sh; shard_article_origin_url "$@"',
+        'shard-origin', owners[shard], shard, locale, path,
+      ], { cwd: base, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(articleShardOriginUrl(shard, locale, path), result.stdout.trim());
+    }
+  }
+  assert.equal(articleShardOriginUrl('uri', 'it', path), `https://origin-uri-it.frontaliereticino.ch/${path}`);
 });
 
 test('il workflow registra prima l’impronta, attende Pages prima della purge e verifica l’apex', () => {

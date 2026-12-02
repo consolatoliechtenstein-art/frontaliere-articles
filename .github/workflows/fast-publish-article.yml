@@ -48,10 +48,9 @@
 # same check every time, so a revoked or narrowed PAT fails loudly here rather
 # than half-way through a publish.
 #
-# Shards belong to nanakokyobashi-rgb (scripts/lib/section-shard-owners.json),
-# so this repo pushes to its own repos. The main repo's SHARD_*_DEPLOY_KEY
-# secrets are irrelevant here — main needed them because main pushed to repos
-# it did not own.
+# The owner map in scripts/lib/section-shard-owners.json assigns the restored
+# editorial shards to Consolato. Their writer reads the owner PAT through
+# federation. The other shards keep their owner-specific credentials.
 
 name: fast-publish-article
 run-name: cover-publish-article / ${{ inputs.section || 'auto' }} / nonce=${{ inputs.dispatch_nonce || 'none' }}
@@ -75,6 +74,8 @@ on:
       - 'scripts/publish-article-fast.mjs'
       - 'scripts/ci/fast-publish-section.mjs'
       - 'scripts/ci/verify-served-fingerprint.mjs'
+      - 'scripts/lib/article-shard-origin.mjs'
+      - 'scripts/lib/section-shard-owners.json'
       - 'scripts/ci/fast-publish-apex-verification.sh'
       - 'scripts/ci/article-image-fallbacks.mjs'
       - 'generator/scripts/lib/corpus-paths.mjs'
@@ -124,6 +125,10 @@ on:
       - 'scripts/lib/safe-lease-timestamp.mjs'
       - 'scripts/lib/is-invoked-directly.mjs'
       - 'scripts/lib/push-article-shard-incremental.sh'
+      - 'scripts/lib/editorial-shard-git-credential.mjs'
+      - 'scripts/ci/editorial-shard-pages-api.mjs'
+      - 'generator/scripts/lib/corpus-github-pat.mjs'
+      - 'generator/scripts/lib/remote-config-template-url.mjs'
       # THE CHAIN LINK — a corpus push means an article was produced.
       - 'content/**'
       # An image arriving in a later commit is itself a publication event for
@@ -636,6 +641,10 @@ jobs:
 
   publish:
     name: publish (shard, ${{ matrix.target.shard }})
+    permissions:
+      contents: read
+      issues: read
+      id-token: write
     needs: resolve
     if: needs.resolve.outputs.skip != 'true'
     runs-on: ubuntu-latest
@@ -675,6 +684,7 @@ jobs:
     # that cannot leave reconciliation and these downstream gates before
     # Actions' timeout.
     env:
+      CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
       JOB_TIMEOUT_MINUTES: 180
       PAGES_BUILD_WAIT_BUDGET_SECONDS: 600
       ARTICLE_PUSH_POST_PUBLISH_RESERVE_SECONDS: 1800
@@ -780,8 +790,18 @@ jobs:
         if: needs.resolve.outputs.skip != 'true'
         run: bash scripts/lib/npm-ci-retry.sh
 
+      - name: Authenticate editorial shard publisher
+        if: needs.resolve.outputs.skip != 'true' && (matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+
       - name: Prepare Firebase credentials
-        if: needs.resolve.outputs.skip != 'true'
+        if: needs.resolve.outputs.skip != 'true' && !(matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -825,6 +845,15 @@ jobs:
           for loc in it en de fr; do
             repo="$owner/frontaliere-$shard-$loc"
             repo_remote="https://github.com/$repo.git"
+            if shard_uses_editorial_server_auth "$repo_remote"; then
+              if code="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs probe "$repo")" && [ "$code" = 200 ]; then
+                echo "  write OK   $repo"
+              else
+                echo "::error::no write access to $repo"
+                fail=1
+              fi
+              continue
+            fi
             token="$(shard_push_token_for_repo "$repo_remote")"
             if [ -z "$token" ]; then
               echo "::error::no owner-aware PAT is available for $repo"
@@ -1358,29 +1387,29 @@ jobs:
           set -euo pipefail
           summary="$RUNNER_TEMP/fast-summary.json"
           shard="${{ matrix.target.shard }}"
+          source scripts/lib/shard-git-helpers.sh
+          owner="$(jq -r --arg s "$shard" '.[$s] // "valerielinc-ops"' scripts/lib/section-shard-owners.json)"
 
           # Without this the article stays 404 at the apex even though the shard
           # has it and the origin serves it. Measured on run 30814047357: push
           # green on all 4 locales, origin-articolifrontaliere-it answered 200
           # with the right <title>, and the apex kept returning a cached 404.
           #
-          # BOTH cache layers have to be purged, and the origin one is the one
-          # that actually matters. locale-router.js fetches the shard origin
-          # with `cf: { cacheEverything: true, cacheTtl: ORIGIN_CACHE_TTL }`,
-          # and its own comment says it: "with cacheEverything it also
-          # negative-caches origin 404s: a page that flips 404->200 on deploy
-          # may serve a cached 404 from an already-probed colo for up to this
-          # TTL" — 2 hours. That entry is keyed on the ORIGIN url, not the apex
-          # one, so an apex-only purge reports success and changes nothing.
-          # Measured: after purging 8 apex URLs the apex still answered 404 with
-          # cf-cache-status HIT and a still-GROWING age (1262 -> 1476); adding
-          # the one origin URL flipped it to 200 age=0 immediately.
+          # Custom shard origins have two Cloudflare cache keys. The Worker
+          # can cache a 404 on the origin URL for two hours, so purging the
+          # apex alone can leave a reader seeing the cached origin response.
+          # Measured: adding the custom origin URL to the purge flipped an
+          # apex 404 with a growing cache age (1262 -> 1476) to 200 age=0.
+          #
+          # Only the restored editorial Project Pages origin bypasses the
+          # Worker's origin-fetch cache (`cache: 'no-store'`, Valerie #20885).
+          # Its GitHub host is outside this zone's purge scope.
           #
           # The origin path is the relpath verbatim, locale prefix included
           # (origin-...-de serves /de/grenzgaenger-artikel/..., not
           # /grenzgaenger-artikel/... — verified 200 vs 404).
           #
-          # EVERY path this run pushed, apex + origin.
+          # Purge the public URL for every pushed path and add custom-origin URLs.
           #
           # It used to be `paths[0]` and `paths[2]` only — the article and the
           # archive's page-1 — with deep pages "deliberately excluded" because
@@ -1403,7 +1432,9 @@ jobs:
             [ -n "$rel" ] || continue
             rel="${rel%index.html}"
             urls+=("https://frontaliereticino.ch/$rel")
-            urls+=("https://origin-$shard-$loc.frontaliereticino.ch/$rel")
+            if ! shard_uses_editorial_project_pages "$owner" "$shard"; then
+              urls+=("$(shard_article_origin_url "$owner" "$shard" "$loc" "$rel")")
+            fi
           done < <(jq -r '.shards[] | .locale as $l | .paths[] | [$l, .] | @tsv' "$summary")
 
           # The landing pages too, or the grid we just refreshed sits behind a
@@ -1415,7 +1446,9 @@ jobs:
               [ -n "$rel" ] || continue
               rel="${rel%index.html}"
               urls+=("https://frontaliereticino.ch/$rel")
-              urls+=("https://origin-$shard-$loc.frontaliereticino.ch/$rel")
+              if ! shard_uses_editorial_project_pages "$owner" "$shard"; then
+                urls+=("$(shard_article_origin_url "$owner" "$shard" "$loc" "$rel")")
+              fi
             done < <(jq -r '.pages[] | [.locale, .path] | @tsv' "$hub")
           fi
 
@@ -1508,8 +1541,8 @@ jobs:
           # is the nastier one: the 404 it parks in Fastly is served back to THIS
           # GATE'S OWN next polls, so a shard that finishes building at second 20
           # can keep reading the gate's own stale 404 for the rest of the window
-          # — and the Worker's subrequest, landing on the same Fastly, can pick
-          # it up and cache it for the full ORIGIN_CACHE_TTL. A gate that both
+          # — and for a custom origin, the Worker's subrequest can pick it up
+          # from Fastly and cache it for the full ORIGIN_CACHE_TTL. A gate that both
           # creates and then re-reads its own negative answer is not measuring
           # anything.
           #
@@ -1680,6 +1713,13 @@ jobs:
           # which falls through to the same hard failure as before.
           pages_latest() {
             local repo="$1" body token
+            if shard_uses_editorial_server_auth "https://github.com/$repo.git"; then
+              body="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs latest "$repo")" || body=''
+              PAGES_STATUS="$(printf '%s' "$body" | jq -r '.status // "unknown"' 2>/dev/null || echo unknown)"
+              PAGES_STATUS="${PAGES_STATUS:-unknown}"
+              PAGES_ERROR=''
+              return 0
+            fi
             token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
             if [ -z "$token" ]; then
               PAGES_STATUS=unknown
@@ -1702,7 +1742,7 @@ jobs:
           declare -A origin_locale_gate_started=()
           PAGES_BUILD_WAIT_DEADLINE=$((SECONDS + PAGES_BUILD_WAIT_BUDGET_SECONDS))
           while IFS=$'\t' read -r loc p0; do
-            u="https://origin-$shard-$loc.frontaliereticino.ch/${p0%index.html}"
+            u="$(shard_article_origin_url "$owner" "$shard" "$loc" "${p0%index.html}")"
             repo="$owner/frontaliere-$shard-$loc"
 
             # Wait/recover once per locale until its Pages deployment is live;
@@ -1745,18 +1785,22 @@ jobs:
                 fi
                 pages_rebuild_requested[$loc]=1
                 echo "── the Pages build errored; requesting one rebuild of $repo"
-                pages_token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
-                if [ -z "$pages_token" ]; then
-                  echo "::error::the Pages build for $repo is errored but no owner-aware shard PAT is available for the rebuild request"
-                  fail=1
-                  continue
+                if shard_uses_editorial_server_auth "https://github.com/$repo.git"; then
+                  rc="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs rebuild "$repo")" || rc=000
+                else
+                  pages_token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
+                  if [ -z "$pages_token" ]; then
+                    echo "::error::the Pages build for $repo is errored but no owner-aware shard PAT is available for the rebuild request"
+                    fail=1
+                    continue
+                  fi
+                  set +e
+                  rc="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
+                        -H "Authorization: Bearer $pages_token" \
+                        -H "Accept: application/vnd.github+json" \
+                        "https://api.github.com/repos/$repo/pages/builds")"
+                  set -e
                 fi
-                set +e
-                rc="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
-                      -H "Authorization: Bearer $pages_token" \
-                      -H "Accept: application/vnd.github+json" \
-                      "https://api.github.com/repos/$repo/pages/builds")"
-                set -e
                 if [ "$rc" != "201" ]; then
                   echo "::error::$u answers $POLL_CODE and the Pages build for $repo is 'errored'; the rebuild request returned HTTP $rc so it could not be retried"
                   fail=1
