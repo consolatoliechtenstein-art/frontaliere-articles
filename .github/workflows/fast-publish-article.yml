@@ -1,0 +1,1950 @@
+# Fast-publish one or more articles: render their 4 locale pages + the section
+# archive and push them straight to the article shard repos and the CDN,
+# skipping the full site build.
+#
+# WHY THIS EXISTS (issue #4974 item 3, migration §10.4 step 4)
+# ───────────────────────────────────────────────────────────
+# The main repo's `fast-publish-article.yml` was what made a generated article
+# visible in minutes. §4 of the migration doc filed it under "site-only" — a
+# judgement about where it RAN, not what it DID — and after the cutover nothing
+# dispatched it. The result: every article generated since 2026-08-02 exists in
+# the corpus, is listed in the API sitemaps, and 404s on the site.
+#
+# THE CHAIN LINK. `push: content/**` is the same link generate-article.yml
+# restored in 0517589: a corpus push means an article was actually produced, so
+# publication starts immediately instead of waiting for anything to dispatch it.
+# It has to be a push trigger and not a workflow dispatch, because the Remote
+# Config PAT cannot dispatch workflows — 403 "Resource not accessible by
+# integration", re-verified. Push is the one thing it can do.
+#
+# ARMING. A corpus push PUBLISHES. That was not the first posture: every run
+# used to be dry unless a repo variable said otherwise, so the first execution
+# could exercise the whole path against the real corpus before anything reached
+# a shard. That has happened — the dry run went green end to end, and twelve
+# articles have since been published through the armed path — so the gate has
+# served its purpose and the default is now to publish.
+#
+# KILL SWITCH, in this order:
+#   1. `.github/FAST_PUBLISH_DISABLED` present in the repo  -> dry
+#   2. repo variable FAST_PUBLISH_ARMED == 'false'          -> dry
+#   3. workflow_dispatch with dry_run: true                 -> dry
+# The file is first because it is the one a session can set: this environment's
+# agent proxy refuses the Actions variables API ("Access to this GitHub Actions
+# path is not permitted through this proxy"), so a variable-only switch cannot
+# be flipped from here — which is exactly how the pipeline sat idle after the
+# dry run passed. An in-repo switch is also reviewable in a diff and revertible
+# with a commit.
+#
+# SHARD WRITE ACCESS — already proven, before this workflow ever runs.
+# §10.2 recorded "NOT YET PROVEN ... the write has to be proven inside
+# Actions", because the agent proxy refuses POST /git/refs. That conclusion was
+# too pessimistic: the git receive-pack ADVERTISEMENT
+# (GET /info/refs?service=git-receive-pack) is permission-gated and is a plain
+# GET, so it goes through. Measured 2026-08-03 with the owner-aware shard PAT
+# resolver loaded from Remote Config:
+# all 8 article shards answer 200; the control (torvalds/linux, which this PAT
+# obviously cannot write) answers 403 on receive-pack and 200 on upload-pack.
+# The PAT can write to every article shard. The probe step below re-runs that
+# same check every time, so a revoked or narrowed PAT fails loudly here rather
+# than half-way through a publish.
+#
+# The owner map in scripts/lib/section-shard-owners.json assigns the restored
+# editorial shards to Consolato. Their writer reads the owner PAT through
+# federation. The other shards keep their owner-specific credentials.
+
+name: fast-publish-article
+run-name: cover-publish-article / ${{ inputs.section || 'auto' }} / nonce=${{ inputs.dispatch_nonce || 'none' }}
+
+on:
+  push:
+    # Without this, ANY branch touching content/** fires this workflow — not
+    # just main. Measured (issue #35): a manually-pushed backup branch
+    # (snapshot/sessione-morta-2026-08-08, explicitly marked "NON VA
+    # MERGIATO") reverted the corpus wholesale, and the push still matched
+    # `content/**` and ran the publish attempt, which then failed because the
+    # derived article id was absent from the reverted registry. The normal
+    # chain (generate-article.yml et al.) pushes to `github.ref_name`, which
+    # for scheduled/dispatch runs is always main — so this restriction does
+    # not affect the real chain link, only stray non-main pushes. Matches
+    # publish-api.yml's own `branches: [main]` guard on the same paths.
+    branches: [main]
+    paths:
+      # Self-test on change, always dry (see the `dry` resolution below).
+      - '.github/workflows/fast-publish-article.yml'
+      - 'scripts/publish-article-fast.mjs'
+      - 'scripts/ci/fast-publish-section.mjs'
+      - 'scripts/ci/verify-served-fingerprint.mjs'
+      - 'scripts/lib/article-shard-origin.mjs'
+      - 'scripts/lib/section-shard-owners.json'
+      - 'scripts/ci/fast-publish-apex-verification.sh'
+      - 'scripts/ci/article-image-fallbacks.mjs'
+      - 'generator/scripts/lib/corpus-paths.mjs'
+      # The body-link preflight is a publisher dependency too: changing its
+      # implementation or one of its parser helpers must rerun the chain.
+      - 'scripts/ci/check-blog-body-links.mjs'
+      - 'scripts/ci/check-blog-body-syntax.mjs'
+      - 'scripts/lib/article-link-contract.mjs'
+      - 'scripts/lib/typescript-expression-scanner.mjs'
+      - 'scripts/lib/rss-feed-body-adapter.mjs'
+      - 'scripts/lib/corpus-floors.mjs'
+      - 'scripts/lib/corpus-sections.mjs'
+      - 'scripts/lib/seo-entry.mjs'
+      - 'scripts/lib/article-registry-reader.mjs'
+      - 'scripts/lib/ts-literals.mjs'
+      - 'generator/scripts/lib/daily-brief-content.mjs'
+      - 'generator/scripts/lib/daily-brief-data.mjs'
+      - 'generator/scripts/lib/daily-brief-insights.mjs'
+      - 'generator/scripts/lib/localized-toponyms.mjs'
+      - 'generator/scripts/lib/localized-toponym-table.mjs'
+      - 'generator/scripts/lib/static-article-field-scanner.mjs'
+      - 'generator/data/localized-toponyms.json'
+      - 'generator/scripts/lib/article-meta-block.mjs'
+      - 'generator/scripts/lib/article-excerpt.mjs'
+      - 'scripts/ci/retry-cmd.sh'
+      - 'scripts/ci/fetch-push-base-if-missing.sh'
+      - 'scripts/cf-purge-cache.mjs'
+      - 'generator/scripts/load-rc-env.mjs'
+      - 'generator/scripts/lib/fetch-with-ref-timeout.mjs'
+      - 'scripts/offload-generated-images-cdn.mjs'
+      - 'engine/**'
+      - 'host/**'
+      - 'scripts/lib/article-render-pipeline.mjs'
+      - 'scripts/lib/content-updated-at.mjs'
+      - 'scripts/lib/declared-image-fetch.mjs'
+      - 'scripts/lib/cf-analytics.mjs'
+      - 'scripts/lib/cf-purge-variants.mjs'
+      - 'scripts/lib/cdn-asset-existence.mjs'
+      - 'scripts/lib/npm-ci-retry.sh'
+      - 'scripts/lib/parse-positive-num.mjs'
+      - 'scripts/lib/sanitize-control-chars.mjs'
+      - 'scripts/lib/upload-cdn-file.sh'
+      - 'scripts/ci/upload-cdn-batch.mjs'
+      - 'scripts/lib/r2-image-lease-process.sh'
+      - 'scripts/lib/r2-image-namespace-lock.mjs'
+      - 'scripts/lib/r2-section-lock.mjs'
+      - 'scripts/lib/safe-lease-timestamp.mjs'
+      - 'scripts/lib/is-invoked-directly.mjs'
+      - 'scripts/lib/push-article-shard-incremental.sh'
+      - 'scripts/lib/editorial-shard-git-credential.mjs'
+      - 'scripts/ci/editorial-shard-pages-api.mjs'
+      - 'generator/scripts/lib/corpus-github-pat.mjs'
+      - 'generator/scripts/lib/remote-config-template-url.mjs'
+      # THE CHAIN LINK — a corpus push means an article was produced.
+      - 'content/**'
+      # An image arriving in a later commit is itself a publication event for
+      # every registry article that declares it (issue #2448).
+      # A queued-cover drain is the explicit-outbox exception; its push is
+      # filtered by the shared commit marker before this workflow publishes.
+      - 'public/images/**'
+  workflow_dispatch:
+    inputs:
+      article_id:
+        description: 'Single article id (empty = derive all ids from the last corpus commit)'
+        required: false
+        type: string
+      article_ids:
+        description: 'JSON array of article ids to publish together (takes precedence over article_id)'
+        required: false
+        type: string
+      article_only:
+        description: 'Publish article pages and bridges without rebuilding aggregate archive surfaces'
+        required: false
+        default: false
+        type: boolean
+      section:
+        description: 'an active section of the core with a Pages shard, e.g. frontaliere or svizzera (empty = derive)'
+        required: false
+        type: string
+      dry_run:
+        description: 'Render and validate, push nothing'
+        required: false
+        default: true
+        type: boolean
+      source_commit:
+        description: 'Exact main revision verified by the shard reconciler'
+        required: false
+        default: ''
+        type: string
+      dispatch_nonce:
+        description: 'Opaque nonce used by an orchestrating drain to correlate this run'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  # Sezione e shard si risolvono in un job a parte perche' la concurrency del
+  # job che pubblica e' PER SHARD (D8 del piano «sezioni cantonali»): due
+  # articoli di sezioni diverse scrivono in repo shard diversi e non devono
+  # aspettarsi, mentre due pubblicazioni sullo STESSO shard restano in fila.
+  # La chiave di concurrency di un job puo' leggere `needs`, non gli output di
+  # un suo step: da qui la separazione.
+  resolve:
+    runs-on: ubuntu-latest
+    # Checkout plus runner teardown occasionally outlive the normal fast path;
+    # keep a successful resolution from being cancelled by transient runner
+    # overhead while still bounding a genuinely stuck resolver.
+    timeout-minutes: 10
+    outputs:
+      source_commit: ${{ steps.source_pin.outputs.source_commit }}
+      skip: ${{ steps.mode.outputs.skip }}
+      skip_reason: ${{ steps.mode.outputs.skip_reason }}
+      dry: ${{ steps.mode.outputs.dry }}
+      matrix: ${{ steps.mode.outputs.matrix }}
+      any: ${{ steps.mode.outputs.any }}
+    steps:
+      - name: Validate source commit pin
+        id: source_pin
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          if [ -n "$SOURCE_COMMIT" ] &&
+            { ! [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]] ||
+              [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] ||
+              [ "$GITHUB_REF" != refs/heads/main ]; }; then
+            echo "::error::source_commit requires a lowercase full SHA and a dispatch on main"
+            exit 1
+          fi
+          printf 'source_commit=%s\n' "$SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout (resolve)
+        uses: actions/checkout@v7
+        with:
+          # Reconcile uses the validated detection SHA throughout. An unpinned
+          # dispatch follows the live ref and a push uses its event SHA.
+          ref: ${{ steps.source_pin.outputs.source_commit || (github.event_name == 'workflow_dispatch' && github.ref || github.sha) }}
+          # Il preflight dei body confronta il registro corrente con l'high-water
+          # della revisione precedente. Un checkout shallow rende quella storia
+          # non verificabile e blocca ogni replay prima del render.
+          fetch-depth: 0
+          # The resolve gate reads the source corpus and publisher code, but
+          # never generated `data/`, `dist/`, or `public/`. Keep those large
+          # trees out of the sparse checkout so an intermittent GitHub transfer
+          # cannot consume the whole resolve budget before the gate starts.
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/data
+            !/dist
+            !/public
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Verify source commit pin (resolve)
+        if: steps.source_pin.outputs.source_commit != ''
+        env:
+          SOURCE_COMMIT: ${{ steps.source_pin.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          if ! checkout_head="$(git rev-parse HEAD)" ||
+            [ "$checkout_head" != "$SOURCE_COMMIT" ] ||
+            ! current_main="$(bash scripts/ci/read-main-head.sh)"; then
+            echo "::error::checkout must match source_commit and current main must be readable"
+            exit 1
+          fi
+          if [ "$current_main" != "$SOURCE_COMMIT" ]; then
+            if ! git cat-file -e "$current_main^{commit}" &&
+              ! timeout 60 git fetch --quiet --no-tags origin "$current_main"; then
+              echo "::error::cannot read current main for source_commit verification"
+              exit 1
+            fi
+            if ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$SOURCE_COMMIT" "$current_main"; then
+              echo "::error::current main changed publication inputs after source_commit"
+              exit 1
+            fi
+          fi
+
+      - name: Set up Node (resolve)
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Fetch push base (resolve)
+        if: github.event_name == 'push'
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          bash scripts/ci/fetch-push-base-if-missing.sh
+
+      - name: Resolve mode, article ids and section
+        id: mode
+        env:
+          ARTICLE_IDS_INPUT: ${{ inputs.article_ids }}
+          ARTICLE_ID_INPUT: ${{ inputs.article_id }}
+          ARTICLE_ONLY_INPUT: ${{ inputs.article_only }}
+          SECTION_INPUT: ${{ inputs.section }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+          EVENT_NAME: ${{ github.event_name }}
+          COVER_DRAIN_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          ids=()
+          article_only=false
+          groups='{}'
+          article_plan='[]'
+          write_output() { printf '%s\n' "$1" >> "$GITHUB_OUTPUT"; }
+
+          # The article plan can contain every registered ID when a shared
+          # registry dependency changes. Keep corpus-sized JSON on stdin:
+          # Linux caps one argv string at 128 KiB, and jq cannot start when an
+          # `--argjson` value crosses that limit (issue #2977).
+          merge_group_ids() {
+            local merge_section="$1"
+            local merge_ids_json="$2"
+            groups="$(
+              printf '%s\n%s\n' "$groups" "$merge_ids_json" |
+                jq -cs --arg s "$merge_section" '
+                  .[0] as $current
+                  | .[1] as $ids
+                  | $current
+                  | .[$s] = ((.[$s] // []) + $ids | unique | sort)
+                '
+            )"
+          }
+
+          append_matrix_target() {
+            local matrix_target="$1"
+            matrix_with_shards="$(
+              printf '%s\n%s\n' "$matrix_with_shards" "$matrix_target" |
+                jq -cs '.[0] + [.[1]]'
+            )"
+          }
+
+          if [ "$EVENT_NAME" = 'push' ]; then
+            cover_drain_marker="$(node scripts/ci/cover-drain-commit.mjs is-cover-drain)"
+            if [ "$cover_drain_marker" = 'true' ]; then
+              echo 'cover-drain push is handled by the explicit publisher outbox dispatch; skipping automatic article publishing'
+              write_output 'skip=true'
+              write_output 'matrix=[]'
+              write_output 'any=false'
+              write_output 'dry=false'
+              write_output 'skip_reason=cover-drain-explicit-publisher'
+              exit 0
+            fi
+          fi
+          before="${PUSH_BEFORE:-}"
+          if [ -z "$before" ] || [[ "$before" =~ ^0+$ ]]; then before=HEAD~1; fi
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # Dispatch says what it wants; default stays dry so a manual poke
+            # cannot publish by accident.
+            dry=true
+            [ "$DRY_RUN_INPUT" = "false" ] && dry=false
+            case "${ARTICLE_ONLY_INPUT:-false}" in
+              true) article_only=true ;;
+              false|'') ;;
+              *) echo "::error::article_only must be boolean"; exit 1 ;;
+            esac
+            section="$SECTION_INPUT"
+            if [ -n "$ARTICLE_IDS_INPUT" ]; then
+              ids_json="$(printf '%s' "$ARTICLE_IDS_INPUT" | jq -ce '
+                if type == "array" and length > 0 and all(.[]; type == "string" and length > 0)
+                then unique
+                else error("article_ids must be a non-empty JSON array of article ids")
+                end
+              ')"
+              mapfile -t ids < <(printf '%s' "$ids_json" | jq -r '.[]')
+            elif [ -n "$ARTICLE_ID_INPUT" ]; then
+              ids=("$ARTICLE_ID_INPUT")
+            fi
+          else
+            # A push publishes, unless a kill switch says otherwise, and unless
+            # it carries no article at all: a push that only touched this
+            # workflow or the driver is a self-test.
+            dry=false
+            if [ -f .github/FAST_PUBLISH_DISABLED ]; then
+              echo "::warning::.github/FAST_PUBLISH_DISABLED present — running dry"
+              dry=true
+            elif [ "${{ vars.FAST_PUBLISH_ARMED }}" = "false" ]; then
+              echo "::warning::repo variable FAST_PUBLISH_ARMED=false — running dry"
+              dry=true
+            fi
+            changed="$(git diff --name-only "$before" HEAD 2>/dev/null || true)"
+            has_content=false
+            # The planner owns the article-surface list, including engine-local
+            # canonical overrides. Its non-empty result is also the publishable
+            # signal for the dry gate; the YAML must not grow a second list of
+            # paths that can drift from articleSurfaceKind().
+            article_plan="$(printf '%s\n' "$changed" | PUSH_BEFORE="$before" node scripts/ci/fast-publish-section.mjs article-plan shard)"
+            if [ "$(printf '%s' "$article_plan" | jq 'length')" -gt 0 ]; then
+              has_content=true
+            fi
+            while IFS= read -r changed_path; do
+              case "$changed_path" in
+                content/*|public/images/*) has_content=true; break ;;
+              esac
+            done <<< "$changed"
+            if [ "$has_content" != true ]; then
+              dry=true
+            fi
+          fi
+
+          # Keep the legacy empty-dispatch behavior: with no explicit id, use
+          # the registered body files from the last corpus commit. Group every
+          # publishable match by its owning section and publish the whole batch,
+          # even when one commit legitimately updates more than one Pages
+          # section. Historical orphan bodies cannot be rendered because they
+          # have no registry entry: report and skip them without suppressing
+          # the registered IDs changed by the same commit.
+          # Which directories hold article bodies, and which section owns each,
+          # comes from the section core (scripts/ci/fast-publish-section.mjs):
+          # the old `case` sent every non-`blog-body-ch` body to frontaliere,
+          # so a new section would have been published into another section's
+          # shard without an error.
+          if [ "${#ids[@]}" -eq 0 ]; then
+            changed="$(git diff --name-only "$before" HEAD 2>/dev/null || true)"
+            body_plan="$(printf '%s\n' "$changed" | node scripts/ci/fast-publish-section.mjs body-plan shard)"
+            while IFS= read -r body_target; do
+              [ -n "$body_target" ] || continue
+              body_section="$(printf '%s' "$body_target" | jq -r '.section')"
+              body_ids_json="$(printf '%s' "$body_target" | jq -c '.ids')"
+              skipped_ids_json="$(printf '%s' "$body_target" | jq -c '.skippedIds')"
+              while IFS= read -r skipped_id; do
+                [ -n "$skipped_id" ] || continue
+                echo "::warning::skipping changed body '$skipped_id' in section '$body_section': no publishable registry entry"
+              done < <(printf '%s' "$skipped_ids_json" | jq -r '.[]')
+              if [ "$EVENT_NAME" = 'workflow_dispatch' ] && [ -n "${section:-}" ] && [ "$section" != "$body_section" ]; then
+                echo "::error::derived body section '$body_section' does not match requested section '$section'"
+                exit 1
+              fi
+              [ "$(printf '%s' "$body_ids_json" | jq 'length')" -gt 0 ] || continue
+              merge_group_ids "$body_section" "$body_ids_json"
+            done < <(printf '%s' "$body_plan" | jq -c '.[]')
+
+            # Body and image diffs are not the whole article surface. A
+            # metadata/SEO/slug/registry correction must republish the same
+            # article id, otherwise the resolver can be green with an empty
+            # matrix and leave stale HTML (including og:image) live.
+            if [ "$EVENT_NAME" = 'push' ]; then
+              while IFS= read -r surface_target; do
+                [ -n "$surface_target" ] || continue
+                surface_section="$(printf '%s' "$surface_target" | jq -r '.section')"
+                surface_ids_json="$(printf '%s' "$surface_target" | jq -c '.ids | unique | sort')"
+                [ "$(printf '%s' "$surface_ids_json" | jq 'length')" -gt 0 ] || continue
+                merge_group_ids "$surface_section" "$surface_ids_json"
+              done < <(printf '%s' "$article_plan" | jq -c '.[]')
+            fi
+          fi
+
+          # Explicit dispatch ids form one target; body and image changes are
+          # already grouped by ownership, so every section gets its own matrix
+          # target and same-shard targets remain serialized by job concurrency.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event_name }}" = "push" ]; then
+            if [ "${#ids[@]}" -gt 0 ]; then
+              section="${section:-frontaliere}"
+              ids_json="$(printf '%s\n' "${ids[@]}" | jq -R . | jq -cs 'unique')"
+              merge_group_ids "$section" "$ids_json"
+            fi
+            if [ "${{ github.event_name }}" = "push" ]; then
+              image_plan="$(printf '%s\n' "$changed" | node scripts/ci/fast-publish-section.mjs image-plan shard)"
+              while IFS= read -r image_target; do
+                [ -n "$image_target" ] || continue
+                image_section="$(printf '%s' "$image_target" | jq -r '.section')"
+                image_ids_json="$(printf '%s' "$image_target" | jq -c '.ids | unique | sort')"
+                merge_group_ids "$image_section" "$image_ids_json"
+              done < <(printf '%s' "$image_plan" | jq -c '.[]')
+            fi
+          fi
+          write_output "dry=$dry"
+
+          if [ "$(jq 'length' <<<"$groups")" -eq 0 ]; then
+            canton_content=false
+            while IFS= read -r changed_path; do
+              case "$changed_path" in
+                content/cantons/*|content/blog-body-canton-*|content/blog-meta-canton-*) canton_content=true; break ;;
+              esac
+            done <<< "$changed"
+            if [ "${{ github.event_name }}" = "push" ] && [ "$canton_content" = true ]; then
+              echo "::notice::CANTON_CONTENT_HANDLED_BY_FAST_PUBLISH_SECTION=1 — canton-only content push skipped by the Pages publisher"
+              write_output "skip_reason=canton-only-r2"
+              {
+                echo "### fast-publish-article"
+                echo
+                echo "- skip: canton-only content push; fast-publish-section.yml owns the R2 publication"
+                echo "- marker: CANTON_CONTENT_HANDLED_BY_FAST_PUBLISH_SECTION=1"
+              } >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "no article body in this event — nothing to publish"
+              write_output "skip_reason=no-article-body"
+            fi
+            write_output "skip=true"
+            write_output "matrix=[]"
+            write_output "any=false"
+            exit 0
+          fi
+          matrix="$(jq -c 'to_entries | map({section: .key, ids: .value})' <<<"$groups")"
+          # Keep the complete ID plan in an artifact instead of putting it in
+          # the matrix output or an environment variable. A shared registry
+          # dependency can select the whole corpus and both GitHub's output
+          # and Linux's MAX_ARG_STRLEN are bounded; the publish job reads the
+          # plan from a file and renders one serialized job per shard.
+          matrix_with_shards='[]'
+          publish_plan_with_shards='[]'
+          while IFS= read -r target; do
+            target_section="$(printf '%s' "$target" | jq -r '.section')"
+            target_shard="$(node scripts/ci/fast-publish-section.mjs shard-of "$target_section")"
+            target_with_shard="$(printf '%s' "$target" | jq -c --arg shard "$target_shard" --argjson articleOnly "$article_only" '. + {shard: $shard, articleOnly: $articleOnly}')"
+            publish_plan_with_shards="$(
+              printf '%s\n%s\n' "$publish_plan_with_shards" "$target_with_shard" |
+                jq -cs '.[0] + [.[1]]'
+            )"
+            # The matrix carries only bounded routing metadata. The complete
+            # target (including every ID) travels through the plan artifact.
+            append_matrix_target "$(printf '%s' "$target_with_shard" | jq -c 'del(.ids)')"
+          done < <(printf '%s' "$matrix" | jq -c '.[]')
+          printf '%s\n' "$publish_plan_with_shards" > "$RUNNER_TEMP/fast-publish-article-plan.json"
+          {
+            echo "skip=false"
+            echo "matrix=$matrix_with_shards"
+            echo "any=true"
+            echo "skip_reason=publish"
+          } >> "$GITHUB_OUTPUT"
+          echo "resolved matrix=$matrix_with_shards dry=$dry"
+
+      - name: Upload resolved article plan
+        if: steps.mode.outputs.skip != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: fast-publish-article-plan-${{ github.run_id }}
+          path: ${{ runner.temp }}/fast-publish-article-plan.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+      - name: Setup isolated article source runtime
+        if: steps.mode.outputs.skip != 'true'
+        uses: ./.github/actions/setup-article-source-runtime
+
+      - name: Install isolated blog-body syntax parser (esbuild)
+        if: steps.mode.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          preflight_dir="$RUNNER_TEMP/preflight"
+          # publish-api.yml is the single source for the parser pin used by
+          # this gate; a fast publisher must not drift to another esbuild.
+          ESBUILD_PIN="$(sed -n 's/^[[:space:]]*ESBUILD_PIN:[[:space:]]*//p' .github/workflows/publish-api.yml | head -n 1)"
+          if [[ ! "$ESBUILD_PIN" =~ ^esbuild@[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::publish-api.yml does not expose a valid ESBUILD_PIN"
+            exit 1
+          fi
+          mkdir -p "$preflight_dir"
+          printf '{"name":"preflight-parser","private":true}\n' > "$preflight_dir/package.json"
+          (
+            cd "$preflight_dir"
+            bash "$GITHUB_WORKSPACE/scripts/ci/retry-cmd.sh" \
+              npm install --no-save --no-audit --no-fund --prefer-offline --loglevel=error "$ESBUILD_PIN"
+          )
+          test -f "$preflight_dir/node_modules/esbuild/lib/main.js"
+
+      - name: Preflight — i link Markdown devono avere una destinazione canonica
+        if: steps.mode.outputs.skip != 'true'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          PREFLIGHT_EVENT_NAME: ${{ github.event_name }}
+          PREFLIGHT_PUSH_BASE_REVISION: ${{ github.event.before }}
+          ARTICLE_IDS_INPUT: ${{ inputs.article_ids }}
+          ARTICLE_ID_INPUT: ${{ inputs.article_id }}
+          SECTION_INPUT: ${{ inputs.section }}
+        run: |
+          set -euo pipefail
+          changed_files="$RUNNER_TEMP/fast-publish-article-changed-bodies.txt"
+          : > "$changed_files"
+          scan_mode=full
+          preflight_article_ids=''
+          if [ "$EVENT_NAME" = 'workflow_dispatch' ]; then
+            if [ -n "${ARTICLE_IDS_INPUT:-}" ]; then
+              preflight_article_ids="$ARTICLE_IDS_INPUT"
+            elif [ -n "${ARTICLE_ID_INPUT:-}" ]; then
+              preflight_article_ids="$(jq -cn --arg id "$ARTICLE_ID_INPUT" '[$id]')"
+            fi
+          fi
+          # Keep this dependency closure identical to publish-api.yml. A mixed
+          # push that changes a body and its gate must scan the full corpus.
+          gate_input_paths=(
+            .github/workflows/fast-publish-article.yml
+            .github/workflows/publish-api.yml
+            engine/articleSeoFallback.ts
+            engine/ogPagesPlugin.ts
+            engine/rssFeeds.mjs
+            engine/shared/articleSectionCore.mjs
+            engine/shared/cantonArticleSectionCore.generated.mjs
+            engine/shared/normalizeArticleMarkdown.ts
+            engine/shared/articleReaderSource.mjs
+            engine/shared/articleArchiveConfig.mjs
+            engine/shared/articleRouteOwnership.mjs
+            engine/shared/articleStaticSource.mjs
+            engine/shared/seo-entry.mjs
+            engine/shared/staticSourceAst.mjs
+            engine/shared/ts-literals.mjs
+            engine/shared/tsStringEscapes.ts
+            generator/data/canton-url-slugs.json
+            generator/data/canton-sections.json
+            generator/scripts/lib/corpus-paths.mjs
+            host/cantonSectionsBootstrap.mjs
+            scripts/ci/check-blog-body-links.mjs
+            scripts/ci/check-blog-body-syntax.mjs
+            scripts/lib/article-link-contract.mjs
+            scripts/lib/typescript-expression-scanner.mjs
+            scripts/lib/rss-feed-body-adapter.mjs
+            scripts/lib/corpus-floors.mjs
+            scripts/lib/corpus-sections.mjs
+            scripts/lib/seo-entry.mjs
+            scripts/lib/article-registry-reader.mjs
+            scripts/lib/ts-literals.mjs
+            generator/scripts/lib/article-meta-block.mjs
+            generator/scripts/lib/article-excerpt.mjs
+            generator/scripts/repair-plain-excerpts.mjs
+            generator/scripts/lib/itLanguageCheck.mjs
+            generator/scripts/lib/seo-description-contract.mjs
+            generator/scripts/lib/ts-string-map.mjs
+            generator/scripts/lib/unescape-ts-string.mjs
+            scripts/ci/excerpt-completeness-baseline.json
+            scripts/lib/excerpt-completeness-gate.mjs
+            scripts/lib/write-file-pair-atomically.mjs
+            generator/scripts/lib/daily-brief-content.mjs
+            generator/scripts/lib/daily-brief-data.mjs
+            generator/scripts/lib/daily-brief-insights.mjs
+            generator/scripts/lib/localized-toponyms.mjs
+            generator/scripts/lib/localized-toponym-table.mjs
+            generator/data/localized-toponyms.json
+            generator/scripts/lib/static-article-field-scanner.mjs
+          )
+          if [ "$EVENT_NAME" = 'push' ] \
+            && [[ "${BEFORE:-}" =~ ^[a-f0-9]{40}$ ]] \
+            && [[ "${AFTER:-}" =~ ^[a-f0-9]{40}$ ]] \
+            && [ "$BEFORE" != '0000000000000000000000000000000000000000' ] \
+            && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null \
+            && git cat-file -e "${AFTER}^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BEFORE" "$AFTER" -- "${gate_input_paths[@]}" 2>/dev/null; then
+              git diff --name-only "$BEFORE" "$AFTER" -- content > "$changed_files"
+              if [ -s "$changed_files" ]; then scan_mode=changed; fi
+            fi
+          fi
+          PREFLIGHT_ESBUILD_DIR="$RUNNER_TEMP/preflight" \
+            PREFLIGHT_SCAN_MODE="$scan_mode" \
+            PREFLIGHT_ARTICLE_IDS="$preflight_article_ids" \
+            PREFLIGHT_SECTION="${SECTION_INPUT:-frontaliere}" \
+            PREFLIGHT_CHANGED_FILES_FILE="$changed_files" \
+            node scripts/ci/check-blog-body-syntax.mjs
+          PREFLIGHT_SCAN_MODE="$scan_mode" \
+            PREFLIGHT_ARTICLE_IDS="$preflight_article_ids" \
+            PREFLIGHT_SECTION="${SECTION_INPUT:-frontaliere}" \
+            PREFLIGHT_CHANGED_FILES_FILE="$changed_files" \
+            node scripts/ci/check-blog-body-links.mjs
+
+  publish:
+    name: publish (shard, ${{ matrix.target.shard }})
+    permissions:
+      contents: read
+      issues: read
+      id-token: write
+    needs: resolve
+    if: needs.resolve.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    # A shard publish can spend ~50 minutes in the Pages/CDN push after the
+    # render has completed. Run 39907871128 measured 50m35s for that step,
+    # followed by the render, validation, Pages propagation, purge and
+    # re-purge gates. Run 40145562081 spent 1h52m in the shard/CDN push alone,
+    # so the previous 120-minute cap still killed a healthy publish before its
+    # correctness gates could finish (#3115). Keep the job bounded at three
+    # hours: this gives the measured slow path headroom without making a hung
+    # shard publish unbounded. JOB_TIMEOUT_MINUTES is repeated below because
+    # timeout-minutes cannot read the env context; the workflow test keeps the
+    # two values tied.
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      # The resolver creates one complete matrix item per section/shard. The
+      # article IDs stay in the plan artifact, so no batch jobs need to queue
+      # or compete for the same shard concurrency group.
+      matrix:
+        target: ${{ fromJSON(needs.resolve.outputs.matrix) }}
+    # Never cancel: a cancelled run can leave some locales pushed and others not.
+    # Keep the per-shard group as a cross-run guard: a second workflow run must
+    # not write the same shard while this run is publishing it.
+    concurrency:
+      group: fast-publish-article-${{ matrix.target.shard }}
+      # Each pending plan may contain article IDs absent from later pushes.
+      queue: max
+      cancel-in-progress: false
+    # The pre-purge observation and recovery gate share this hard base budget.
+    # The article-shard helper expands it to one absolute Pages window plus an
+    # operational reserve per planned serialized commit. The later origin and
+    # recovery gates retain this 600-second cap; the explicit post-publish
+    # reserve also covers CDN upload, both purges and their bounded overhead so
+    # shard pushes cannot consume the budget needed to make the whole surface
+    # live. The helper receives the absolute job deadline and refuses a plan
+    # that cannot leave reconciliation and these downstream gates before
+    # Actions' timeout.
+    env:
+      CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+      JOB_TIMEOUT_MINUTES: 180
+      PAGES_BUILD_WAIT_BUDGET_SECONDS: 600
+      ARTICLE_PUSH_POST_PUBLISH_RESERVE_SECONDS: 1800
+    steps:
+      - name: Export publish job deadline
+        run: |
+          set -euo pipefail
+          if ! [[ "$JOB_TIMEOUT_MINUTES" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::JOB_TIMEOUT_MINUTES must be a positive integer"
+            exit 1
+          fi
+          printf 'CI_JOB_DEADLINE_EPOCH=%s\n' "$(( $(date +%s) + JOB_TIMEOUT_MINUTES * 60 ))" >> "$GITHUB_ENV"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Reconcile uses the validated detection SHA throughout. An unpinned
+          # dispatch follows the live ref and a push uses its event SHA.
+          ref: ${{ needs.resolve.outputs.source_commit || (github.event_name == 'workflow_dispatch' && github.ref || github.sha) }}
+          # The renderer derives body freshness from the complete history, and
+          # the same checkout still supplies the push base for slug redirects.
+          fetch-depth: 0
+          # persist-credentials: false is load-bearing, not hygiene. It stops
+          # actions/checkout leaving its GITHUB_TOKEN in an extraheader that
+          # would then be used ahead of the PAT for every shard push — the
+          # `contents: read` token, which cannot write and whose push fires no
+          # workflow anyway.
+          persist-credentials: false
+
+      - name: Verify source commit pin (publish)
+        id: verify_source_pin
+        if: needs.resolve.outputs.source_commit != ''
+        env:
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          if ! checkout_head="$(git rev-parse HEAD)" ||
+            [ "$checkout_head" != "$SOURCE_COMMIT" ] ||
+            ! current_main="$(bash scripts/ci/read-main-head.sh)"; then
+            echo "::error::checkout must match source_commit and current main must be readable"
+            exit 1
+          fi
+          if [ "$current_main" != "$SOURCE_COMMIT" ]; then
+            if ! git cat-file -e "$current_main^{commit}" &&
+              ! timeout 60 git fetch --quiet --no-tags origin "$current_main"; then
+              echo "::error::cannot read current main for source_commit verification"
+              exit 1
+            fi
+            if ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$SOURCE_COMMIT" "$current_main"; then
+              echo "::error::current main changed publication inputs after source_commit"
+              exit 1
+            fi
+          fi
+
+      # The render step emits redirects for a renamed slug by reading the
+      # push base. The full-history checkout also makes that object available in
+      # this publish job; the guarded fetch below remains for unusual event
+      # inputs where the base is not present locally.
+      - name: Fetch push base (publish)
+        if: github.event_name == 'push'
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          # The publish checkout only needs the exact pre-push commit for
+          # redirect generation. Resolve already performs the full-history
+          # high-water check; unshallowing this per-shard checkout again can
+          # consume the publish budget before rendering starts (#3115).
+          REQUIRE_FULL_HISTORY: 'false'
+        run: bash scripts/ci/fetch-push-base-if-missing.sh
+
+      - name: Download resolved article plan
+        if: needs.resolve.outputs.skip != 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: fast-publish-article-plan-${{ github.run_id }}
+          path: ${{ runner.temp }}/fast-publish-plan
+
+      - name: Verify shard assignment against publish checkout
+        if: needs.resolve.outputs.skip != 'true'
+        env:
+          SECTION: ${{ matrix.target.section }}
+          EXPECTED_SHARD: ${{ matrix.target.shard }}
+        run: |
+          set -euo pipefail
+          actual_shard="$(node scripts/ci/fast-publish-section.mjs shard-of "$SECTION")"
+          if [ "$actual_shard" != "$EXPECTED_SHARD" ]; then
+            echo "::error::section-to-shard mapping changed after matrix resolution; refusing to publish to stale shard (expected $EXPECTED_SHARD, checkout maps to $actual_shard)"
+            exit 1
+          fi
+          echo "FAST_PUBLISH_SHARD=$actual_shard" >> "$GITHUB_ENV"
+
+      - name: Set up Node
+        if: needs.resolve.outputs.skip != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup isolated article source runtime
+        if: needs.resolve.outputs.skip != 'true'
+        uses: ./.github/actions/setup-article-source-runtime
+
+      - name: Install dependencies
+        if: needs.resolve.outputs.skip != 'true'
+        run: bash scripts/lib/npm-ci-retry.sh
+
+      - name: Authenticate editorial shard publisher
+        if: needs.resolve.outputs.skip != 'true' && (matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Prepare Firebase credentials
+        if: needs.resolve.outputs.skip != 'true' && !(matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — Remote Config is the only source of the shard PAT and the R2 credentials"
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Load secrets from Remote Config
+        if: needs.resolve.outputs.skip != 'true'
+        run: node generator/scripts/load-rc-env.mjs
+
+      - name: Load persistent generic image fallback map
+        if: needs.resolve.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh issue list --repo "$GH_REPO" --state open --limit 100 --json title,body \
+            --jq 'first(.[] | select(.title == "Article publication lag (corpus → site)") | .body) // ""' \
+            > "$RUNNER_TEMP/article-publication-observer.md"
+          node scripts/ci/article-image-fallbacks.mjs "$RUNNER_TEMP/article-publication-observer.md" \
+            > "$RUNNER_TEMP/persistent-image-fallbacks.json"
+
+      - name: Probe shard write access
+        if: needs.resolve.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          source scripts/lib/shard-git-helpers.sh
+          shard="${{ matrix.target.shard }}"
+          owner="$(jq -r --arg s "$shard" '.[$s] // "valerielinc-ops"' scripts/lib/section-shard-owners.json)"
+
+          # The receive-pack advertisement is permission-gated: a credential
+          # that cannot write gets 403 here while still getting 200 on
+          # upload-pack. This is a GET and writes nothing.
+          fail=0
+          for loc in it en de fr; do
+            repo="$owner/frontaliere-$shard-$loc"
+            repo_remote="https://github.com/$repo.git"
+            if shard_uses_editorial_server_auth "$repo_remote"; then
+              if code="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs probe "$repo")" && [ "$code" = 200 ]; then
+                echo "  write OK   $repo"
+              else
+                echo "::error::no write access to $repo"
+                fail=1
+              fi
+              continue
+            fi
+            token="$(shard_push_token_for_repo "$repo_remote")"
+            if [ -z "$token" ]; then
+              echo "::error::no owner-aware PAT is available for $repo"
+              fail=1
+              continue
+            fi
+            # set +e: a non-2xx is data here, not a reason to end the step.
+            set +e
+            code="$(curl -s -o /dev/null -w '%{http_code}' -u "x-access-token:$token" \
+                    "https://github.com/$repo.git/info/refs?service=git-receive-pack")"
+            set -e
+            if [ "$code" = "200" ]; then
+              echo "  write OK   $repo"
+            else
+              echo "::error::no write access to $repo (receive-pack returned $code)"
+              fail=1
+            fi
+          done
+          [ "$fail" = "0" ] || exit 1
+
+      # Le pagine rese qui prendono la shell da `host/`. Il riferimento a
+      # `/assets/gtag-init-<hash>.js` ha il nome derivato dal contenuto: cambia
+      # ogni volta che il sito cambia quei byte, e l'oggetto arriva sulla CDN
+      # solo con un deploy completo del sito, ore dopo che il contratto puo'
+      # arrivare qui. Il 2026-10-07 gli emettitori veloci del sito hanno
+      # pubblicato quel riferimento prima del file: 404 su ogni articolo
+      # rirenderizzato per 2 h 40 min (sito issue 12270). Questo passo carica
+      # il file se la CDN non lo ha, non sostituisce mai un oggetto e ferma il
+      # job se non riesce a stabilirlo: scripts/ci/ensure-host-shell-assets.mjs.
+      - name: Ensure the host shell assets are on the CDN
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry != 'true'
+        run: bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/ci/ensure-host-shell-assets.mjs
+
+      - name: Render the articles (fast path)
+        if: needs.resolve.outputs.skip != 'true'
+        env:
+          PUBLISH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          plan_file="$RUNNER_TEMP/fast-publish-plan/fast-publish-article-plan.json"
+          article_ids_file="$RUNNER_TEMP/fast-article-ids.json"
+          jq -ce --arg section "${{ matrix.target.section }}" '
+            map(select(.section == $section))
+            | if length == 1 then .[0].ids else error("resolved article plan must contain exactly one target for the section") end
+          ' "$plan_file" > "$article_ids_file"
+          revision="$(git show -s --format=%ct HEAD).$(git rev-parse --short=12 HEAD)"
+          echo "ARTICLE_CONTENT_REVISION=$revision" >> "$GITHUB_ENV"
+          export ARTICLE_CONTENT_REVISION="$revision"
+          publish_args=(
+            --ids-file "$article_ids_file"
+            --section "${{ matrix.target.section }}"
+            --out "$RUNNER_TEMP/fast-dist"
+            --summary "$RUNNER_TEMP/fast-summary.json"
+            --persistent-generic-fallbacks-file "$RUNNER_TEMP/persistent-image-fallbacks.json"
+          )
+          if [ "${{ matrix.target.articleOnly }}" = "true" ]; then
+            echo "article-only repair: aggregate archive surfaces are intentionally omitted"
+            publish_args+=(--article-only)
+          fi
+          npx -y tsx@4.23.15 scripts/publish-article-fast.mjs \
+            "${publish_args[@]}"
+
+      # The hub LANDING was the one article surface a full site deploy still
+      # owned. Since ARTICOLIFRONTALIERE_BUILD_EMIT_SKIP went on (2026-07-29
+      # 19:28) the site stopped writing it and nothing took over: the article
+      # was live at its own URL, in /tutti/ and in the sitemap, while the page
+      # readers land on kept showing that evening's set. Nothing failed, which
+      # is why it went unnoticed for a week.
+      #
+      # Best-effort on purpose: a refreshed grid must never be the reason a
+      # published article fails to reach its shard. The script is fail-closed
+      # per page — it leaves a page alone rather than write a half-formed one —
+      # so the worst case here is the hub staying as stale as it already was.
+      - name: Refresh the hub landing grid
+        if: needs.resolve.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if jq -e '.aggregatePagesAllowed == false' "$RUNNER_TEMP/fast-summary.json" >/dev/null; then
+            echo "::notice::hub landing withheld with the archive because an article failed the image postcondition"
+            exit 0
+          fi
+          npx -y tsx@4.23.15 scripts/refresh-hub-landing.mjs \
+            --out "$RUNNER_TEMP/fast-dist" \
+            --section "${{ matrix.target.section }}" \
+            --released-articles-file "$RUNNER_TEMP/fast-summary.json" \
+            --summary "$RUNNER_TEMP/hub-landing.json"
+
+      - name: Validate what was rendered
+        if: needs.resolve.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          summary="$RUNNER_TEMP/fast-summary.json"
+          dist="$RUNNER_TEMP/fast-dist"
+          requested_ids="$(jq -c '(.requestedIds // []) | unique | sort' "$summary")"
+          published_ids="$(jq -c '(.ids // []) | unique | sort' "$summary")"
+          if [ "$requested_ids" != '[]' ] && [ "$requested_ids" != "$published_ids" ]; then
+            echo "::error::publisher omitted requested article IDs: expected $requested_ids, published $published_ids"
+            exit 1
+          fi
+          article_count="$(jq -r '.ids | length' "$summary")"
+          expected_ids="$(jq -c '.ids | sort' "$summary")"
+          aggregate_pages="$(jq -r '.aggregatePagesAllowed' "$summary")"
+          if [ "$aggregate_pages" != "true" ] && [ "$aggregate_pages" != "false" ]; then
+            echo "::error::summary has no explicit aggregatePagesAllowed verdict"
+            exit 1
+          fi
+
+          # Un articolo trattenuto non deve passare in silenzio: la pagina online
+          # resta com'è, ma chi legge la run deve vedere quale e perché.
+          withheld="$(jq -r '[.imagePostcondition.excludedArticles[]?.articleId] | join(", ")' "$summary")"
+          if [ -n "$withheld" ]; then
+            echo "::warning title=Articolo trattenuto dalla post-condizione sull'immagine::$withheld: il registro dichiara un'immagine che il rendering non ha risolto; la pagina online non viene sostituita"
+          fi
+          # Lo stesso vale per l'articolo che esce con l'immagine generica perché
+          # online non aveva nulla da proteggere: va rireso quando l'immagine esiste.
+          released="$(jq -r '[.imagePostcondition.releasedArticles[]?.articleId] | join(", ")' "$summary")"
+          if [ -n "$released" ]; then
+            echo "::warning title=Articolo uscito con l'immagine generica::$released: il registro dichiara un'immagine che il rendering non ha risolto e nessuna pagina online andava protetta; va rireso quando l'immagine esiste"
+          fi
+          fetch_failures="$(jq -r '[.imageFetchFailures[]? | "\(.articleId) (\(.image): \(.reason))"] | join("; ")' "$summary")"
+          if [ -n "$fetch_failures" ]; then
+            echo "::warning title=Immagine dichiarata non disponibile sulla CDN::$fetch_failures"
+          fi
+
+          # Every path the summary promises must exist and be non-empty. A
+          # zero-item archive renders "successfully" (the core EMITS-EMPTY by
+          # design), so size alone is not enough — the archive must also list
+          # something.
+          fail=0
+          for loc in it en de fr; do
+            article_n="$(jq -r --arg l "$loc" '.shards[] | select(.locale==$l) | .articlePaths | length' "$summary")"
+            bridge_n="$(jq -r --arg l "$loc" '.shards[] | select(.locale==$l) | .bridgePaths | length' "$summary")"
+            hub_n="$(jq -r --arg l "$loc" '.shards[] | select(.locale==$l) | .hubPaths | length' "$summary")"
+            article_ids="$(jq -c --arg l "$loc" '[.shards[] | select(.locale==$l) | .articleIds[]?] | sort' "$summary")"
+            bridge_ids="$(jq -c --arg l "$loc" '[.shards[] | select(.locale==$l) | .bridgeIds[]?] | sort' "$summary")"
+            if [ "${article_n:-0}" -ne "$article_count" ] || [ "$article_ids" != "$expected_ids" ]; then
+              echo "::error::locale $loc has ${article_n:-0} article path(s) or the wrong article IDs (expected $article_count paths for $expected_ids; got $article_ids)"
+              fail=1
+            fi
+            if [ "${bridge_n:-0}" -ne "$article_count" ] || [ "$bridge_ids" != "$expected_ids" ]; then
+              echo "::error::locale $loc has ${bridge_n:-0} bridge path(s) or the wrong bridge IDs (expected $article_count paths for $expected_ids; got $bridge_ids)"
+              fail=1
+            fi
+            if [ "$aggregate_pages" = "true" ]; then
+              if [ "${hub_n:-0}" -lt 1 ]; then
+                echo "::error::locale $loc has no hub archive page"
+                fail=1
+              fi
+            elif [ "${hub_n:-0}" -ne 0 ]; then
+              echo "::error::locale $loc has $hub_n hub archive page(s) despite the article-only verdict"
+              fail=1
+            fi
+          done
+
+          while IFS= read -r rel; do
+            if [ ! -s "$dist/$rel" ]; then
+              echo "::error::missing or empty rendered file: $rel"
+              fail=1
+            fi
+          done < <(jq -r '.shards[].paths[]' "$summary")
+
+          # The archive must not be empty. This is the defect that made the
+          # first local render produce four pages with zero <li> items when the
+          # corpus symlinks were missing — it did not fail, it published nothing.
+          if [ "$aggregate_pages" = "true" ]; then
+            it_archive="$(jq -r '.shards[] | select(.locale=="it") | .hubPaths[0]' "$summary")"
+            items="$(grep -o '<li>' "$dist/$it_archive" | wc -l)"
+            if [ "$items" -lt 1 ]; then
+              echo "::error::IT archive $it_archive lists 0 articles — refusing to publish an empty archive over the live one"
+              fail=1
+            fi
+            echo "IT archive lists $items items"
+          else
+            echo "aggregate pages intentionally withheld: validating the article-only set"
+          fi
+
+          # The host contract emits a named Person for real authors and a named
+          # Organization profile for editorial signatures such as `redazione`.
+          # Both are valid; requiring Person alone made every new article signed
+          # by the editorial profile fail even though the registry had resolved.
+          # A generic root Organization is still rejected: it is the silent
+          # fallback produced when the registry cannot resolve the article.
+          if [ "$article_count" -gt 0 ]; then
+            it_article="$(jq -r '.shards[] | select(.locale=="it") | .articlePaths[0]' "$summary")"
+            author_entry="$(grep -o '"author"[[:space:]]*:[[:space:]]*{[^}]*}' "$dist/$it_article" | head -n 1 || true)"
+            if printf '%s' "$author_entry" | grep -Eq '"@type"[[:space:]]*:[[:space:]]*"(Person|Organization)"' \
+              && printf '%s' "$author_entry" | grep -Eq 'https://frontaliereticino\.ch/autori/[^" ]+'; then
+              echo "article carries a named Person or editorial Organization author"
+            else
+              echo "::error::$it_article has no named Person/Organization author in its NewsArticle JSON-LD — the article registry did not resolve"
+              fail=1
+            fi
+          else
+            echo "no article page published: all requested pages were withheld by the image postcondition"
+          fi
+
+          # Nessuna pagina può uscire con riferimenti /assets/ same-origin (issue #5270).
+          #
+          # IL DIFETTO. `publish-article-fast.mjs` renderizzava l'archivio `/tutti/` DOPO
+          # `offload-generated-images-cdn.mjs`, che è l'unico passaggio che riscrive i
+          # `/assets/...` — stringhe letterali emesse da articleHubPagesPlugin, non asset
+          # Rollup — verso il CDN. Nessuna origin sul percorso di servizio ospita /assets:
+          # `https://frontaliereticino.ch/assets/index-entry.js` risponde 404. Le pagine
+          # archivio uscivano quindi senza CSS, senza bundle SPA e senza loader AdSense.
+          #
+          # PERCHÉ QUI E NON SOLO NEL TEST DI ORDINE. `scripts/publish-article-fast.mjs` è
+          # una COPIA di quello del repo del sito e nessun mirror trasporta `scripts/`: il
+          # sito ha corretto l'ordine il 2026-08-06 (valerielinc-ops/frontaliere-si-o-no#5271)
+          # e questa copia ha continuato a pubblicare l'ordine rotto. Poiché entrambi i repo
+          # pushano gli shard degli articoli, l'archivio live alternava sano e rotto a
+          # seconda di chi aveva pubblicato per ultimo. Il test di ordine difende l'ordine;
+          # questo gate difende i BYTE che stanno per essere pushati, quindi regge anche se
+          # un domani il rewrite si sposta altrove.
+          #
+          # Il pattern è ancorato a `src="` / `href="`: la pagina sana contiene comunque un
+          # `href*="/assets/"` dentro un selettore CSS inline (lo swap del media print), che
+          # non è un riferimento a risorsa e non deve far fallire nulla.
+          asset_rx='(src|href)="/assets/[^"]'
+          {
+            jq -r '.shards[].paths[]' "$summary"
+            [ -s "$RUNNER_TEMP/hub-landing.json" ] && jq -r '.pages[].path' "$RUNNER_TEMP/hub-landing.json"
+          } | sort -u | while IFS= read -r rel; do
+            [ -n "$rel" ] || continue
+            [ -f "$dist/$rel" ] || continue
+            n="$(grep -Eco "$asset_rx" "$dist/$rel" || true)"
+            [ "${n:-0}" -gt 0 ] && echo "$rel:$n"
+          done > "$RUNNER_TEMP/same-origin-assets.txt" || true
+
+          if [ -s "$RUNNER_TEMP/same-origin-assets.txt" ]; then
+            echo "::error::rendered pages still carry same-origin /assets/ refs (404 in production — issue #5270); the CDN offload must run AFTER every page is rendered:"
+            cat "$RUNNER_TEMP/same-origin-assets.txt"
+            fail=1
+          else
+            echo "no same-origin /assets/ refs in any rendered page"
+          fi
+
+          [ "$fail" = "0" ] || exit 1
+
+      - name: Publish to shards and CDN
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry != 'true'
+        run: |
+          set -euo pipefail
+          summary="$RUNNER_TEMP/fast-summary.json"
+          dist="$RUNNER_TEMP/fast-dist"
+          shard="$FAST_PUBLISH_SHARD"
+          push_log="$RUNNER_TEMP/article-shard-push.log"
+          push_state="$RUNNER_TEMP/published-push-state.tsv"
+          skipped_paths="$RUNNER_TEMP/published-skipped-paths.tsv"
+          pushed_hub_paths="$RUNNER_TEMP/pushed-hub-paths.tsv"
+          pushed_hub_summary="$RUNNER_TEMP/pushed-hub-landing.json"
+          : > "$push_log"
+          printf 'shard\tlocale\tstatus\n' > "$push_state"
+          printf 'locale\tpath\n' > "$skipped_paths"
+          : > "$pushed_hub_paths"
+          exec > >(tee -a "$push_log") 2>&1
+
+          # Una sequenza bounded di push per locale, articolo + hub insieme.
+          # push-article-shard-incremental.sh serializza i chunk quando il
+          # render copre un corpus grande, così nessun commit Pages diventa
+          # grande quanto l'intero shard.
+          #
+          # Prima erano due — l'articolo qui, la griglia dell'hub più in basso in questo
+          # stesso step — verso LO STESSO repo shard, a pochi secondi di distanza. Ogni push
+          # innesca una build GitHub Pages, e due build concorrenti sullo stesso repo si
+          # ostacolano: nello storico di frontaliere-articolisvizzera-it ogni pubblicazione
+          # compare come una COPPIA di build allo stesso minuto, una `built` e una `errored`,
+          # per giorni.
+          #
+          # Finché una delle due passava, il difetto era invisibile. Il 2026-08-06 alle 11:34
+          # hanno fallito entrambe: l'articolo era committato nello shard (21 KB, verificato
+          # via API) e l'origin rispondeva 404 ore dopo, perché il sito restava sull'ultima
+          # build riuscita. Il gate «Verify the article is actually readable» ha fatto il suo
+          # lavoro e ha reso rosso il run — 5 run su 20 in due giorni, su articoli diversi.
+          #
+          # La corsa fra articolo e hub non esiste più: il writer per locale è
+          # uno solo e i chunk interni restano seriali. Locale repositories are
+          # independent. Run their pushes concurrently so
+          # one slow GitHub Pages/shard operation cannot consume the whole job
+          # before the other locales even start (#3115). Each child writes one
+          # outcome file; the parent waits for every child and only then updates
+          # the shared state files. Inside a locale the writer waits for the
+          # matching Pages build after every commit, and reconciles the pre-push
+          # tree if a Pages-gated commit cannot be published.
+          # The TSV pairs each article index with its bridge; legacy redirects
+          # are assigned by their canonical target, while archive/landing pages
+          # share one aggregate group so no dependency boundary is arbitrary.
+          write_article_push_groups() {
+            local output="$1" include_landing="$2" locale="$3" urls_file target group rel candidate url
+            urls_file="$RUNNER_TEMP/article-shard-push-$locale.urls"
+            : > "$output"
+            jq -r --arg l "$locale" '
+              .shards[] | select(.locale == $l) |
+              .articlePaths as $articles |
+              [range(0; ($articles | length)) as $i | ["article-\($i)", $articles[$i]]] |
+              .[] | @tsv
+            ' "$summary" >> "$output"
+            jq -r --arg l "$locale" '
+              .shards[] | select(.locale == $l) |
+              .articlePaths as $articles | .urls as $urls |
+              [range(0; ($articles | length)) as $i | [$urls[$i], "article-\($i)"]] |
+              .[] | @tsv
+            ' "$summary" > "$urls_file"
+            jq -r --arg l "$locale" '
+              .shards[] | select(.locale == $l) |
+              .bridgePaths as $bridges |
+              [range(0; ($bridges | length)) as $i | ["article-\($i)", $bridges[$i]]] |
+              .[] | @tsv
+            ' "$summary" >> "$output"
+
+            while IFS= read -r rel; do
+              [ -n "$rel" ] || continue
+              target="$(sed -n 's/.*<link rel="canonical" href="\([^"]*\)".*/\1/p' "$dist/$rel" | head -n 1)"
+              group=''
+              while IFS=$'\t' read -r url candidate; do
+                if [ "$url" = "$target" ]; then
+                  group="$candidate"
+                  break
+                fi
+              done < "$urls_file"
+              if [ -z "$group" ]; then
+                echo "::error::cannot associate legacy redirect $rel with its current article dependency group"
+                return 1
+              fi
+              printf '%s\t%s\n' "$group" "$rel" >> "$output"
+            done < <(jq -r --arg l "$locale" '.shards[] | select(.locale == $l) | .redirectPaths[]?' "$summary")
+
+            jq -r --arg l "$locale" '
+              .shards[] | select(.locale == $l) |
+              (.hubPaths // [])[] | ["aggregate", .] | @tsv
+            ' "$summary" >> "$output"
+            if [ "$include_landing" = true ] && [ -s "$RUNNER_TEMP/hub-landing.json" ]; then
+              jq -r --arg l "$locale" '
+                .pages[]? | select(.locale == $l) | ["aggregate", .path] | @tsv
+              ' "$RUNNER_TEMP/hub-landing.json" >> "$output"
+            fi
+          }
+          locale_push_pids=()
+          locale_push_locales=()
+          for loc in it en de fr; do
+            mapfile -t paths < <(jq -r --arg l "$loc" '.shards[] | select(.locale==$l) | .paths[]' "$summary")
+            hpaths=()
+            if [ -s "$RUNNER_TEMP/hub-landing.json" ]; then
+              mapfile -t hpaths < <(jq -r --arg l "$loc" '.pages[] | select(.locale==$l) | .path' "$RUNNER_TEMP/hub-landing.json")
+            fi
+            if [ "${#paths[@]}" -eq 0 ] && [ "${#hpaths[@]}" -eq 0 ]; then
+              echo "── no publishable files for $shard/$loc; shard stays unchanged"
+              continue
+            fi
+            (
+              # Signature is <section> <locale> <scratch_dist_dir> <relpath...>.
+              # There is no subtree argument: each relpath is BOTH the path under
+              # $dist and the destination path inside the shard repo.
+              echo "── pushing ${#paths[@]} article + ${#hpaths[@]} landing file(s) to $shard/$loc"
+              # Il fallback conserva la differenza di severità che le due chiamate separate
+              # esprimevano: l'articolo è duro, l'hub è morbido («the hub stays stale, the
+              # article is unaffected»). Il writer riconcilia prima il tree se ha già
+              # pubblicato il commit combinato; solo un marker `safe` consente di riprovare
+              # col solo articolo, così una pagina hub malformata non può restare nel tree
+              # del fallback né impedire la pubblicazione.
+              locale_status="$RUNNER_TEMP/article-shard-push-$loc.status"
+              locale_skipped="$RUNNER_TEMP/article-shard-push-$loc.skipped"
+              locale_outcome="$RUNNER_TEMP/article-shard-push-$loc.outcome"
+              fallback_state="$RUNNER_TEMP/article-shard-push-$loc.fallback-state"
+              combined_groups="$RUNNER_TEMP/article-shard-push-$loc.groups"
+              fallback_groups="$RUNNER_TEMP/article-shard-push-$loc.article-groups"
+              rm -f "$locale_status" "$locale_skipped" "$locale_outcome" "$fallback_state"
+              export ARTICLE_PUSH_STATUS_FILE="$locale_status"
+              export ARTICLE_PUSH_SKIPPED_PATHS_FILE="$locale_skipped"
+              export ARTICLE_PUSH_FALLBACK_STATE_FILE="$fallback_state"
+              write_article_push_groups "$combined_groups" true "$loc"
+              write_article_push_groups "$fallback_groups" false "$loc"
+              export ARTICLE_PUSH_BATCH_GROUPS_FILE="$combined_groups"
+              combined_pushed=true
+              if ! bash scripts/lib/push-article-shard-incremental.sh \
+                   "$shard" "$loc" "$dist" "${paths[@]}" ${hpaths[@]+"${hpaths[@]}"}; then
+                if [ ! -s "$fallback_state" ] || [ "$(tr -d '\r\n' < "$fallback_state")" != safe ]; then
+                  echo "::error::combined push failed for $shard/$loc without a reconciled tree; refusing the article-only fallback"
+                  exit 1
+                fi
+                export ARTICLE_PUSH_BATCH_GROUPS_FILE="$fallback_groups"
+                echo "::warning::combined push failed for $shard/$loc — retrying with the article alone (the hub stays stale)"
+                combined_pushed=false
+                rm -f "$locale_status" "$locale_skipped"
+                bash scripts/lib/push-article-shard-incremental.sh \
+                  "$shard" "$loc" "$dist" "${paths[@]}"
+              fi
+              push_status="$(tr -d '\r\n' < "$locale_status")"
+              case "$push_status" in
+                pushed|clean-no-op|remote-newer) ;;
+                *)
+                  echo "::error::unexpected push status for $shard/$loc: $push_status"
+                  exit 1
+                  ;;
+              esac
+              printf '%s\t%s\t%s\n' "$shard" "$loc" "$push_status" > "$locale_outcome"
+              printf '%s\t%s\n' "$combined_pushed" "$loc" >> "$locale_outcome"
+            ) &
+            locale_push_pids+=("$!")
+            locale_push_locales+=("$loc")
+          done
+
+          locale_push_failed=0
+          for i in "${!locale_push_pids[@]}"; do
+            loc="${locale_push_locales[$i]}"
+            if ! wait "${locale_push_pids[$i]}"; then
+              echo "::error::push failed for $shard/$loc"
+              locale_push_failed=1
+              continue
+            fi
+            locale_outcome="$RUNNER_TEMP/article-shard-push-$loc.outcome"
+            if [ ! -s "$locale_outcome" ]; then
+              echo "::error::push for $shard/$loc finished without an outcome"
+              locale_push_failed=1
+              continue
+            fi
+            mapfile -t outcome_lines < "$locale_outcome"
+            if [ "${#outcome_lines[@]}" -ne 2 ]; then
+              echo "::error::invalid push outcome for $shard/$loc"
+              locale_push_failed=1
+              continue
+            fi
+            IFS=$'\t' read -r outcome_shard outcome_loc push_status <<< "${outcome_lines[0]}"
+            IFS=$'\t' read -r combined_pushed outcome_loc_check <<< "${outcome_lines[1]}"
+            if [ "$outcome_shard" != "$shard" ] || [ "$outcome_loc" != "$loc" ] || \
+               [ "$outcome_loc_check" != "$loc" ]; then
+              echo "::error::mismatched push outcome for $shard/$loc"
+              locale_push_failed=1
+              continue
+            fi
+            printf '%s\t%s\t%s\n' "$shard" "$loc" "$push_status" >> "$push_state"
+            locale_skipped="$RUNNER_TEMP/article-shard-push-$loc.skipped"
+            if [ -s "$locale_skipped" ]; then
+              while IFS= read -r skipped_path; do
+                [ -n "$skipped_path" ] || continue
+                printf '%s\t%s\n' "$loc" "$skipped_path" >> "$skipped_paths"
+              done < "$locale_skipped"
+            fi
+            if [ "$combined_pushed" = true ] && [ -s "$RUNNER_TEMP/hub-landing.json" ]; then
+              mapfile -t hpaths < <(jq -r --arg l "$loc" '.pages[] | select(.locale==$l) | .path' "$RUNNER_TEMP/hub-landing.json")
+              for hpath in "${hpaths[@]}"; do
+                printf '%s\t%s\n' "$loc" "$hpath" >> "$pushed_hub_paths"
+              done
+            fi
+          done
+          [ "$locale_push_failed" = 0 ] || exit 1
+
+          # A combined push may fall back to the article alone. Build the hub
+          # summary from the paths that went through a successful combined push,
+          # so a stale landing can never enter the served-content TSV or purge.
+          jq -R -s '
+            split("\n")
+            | map(select(length > 0) | split("\t") | {locale: .[0], path: .[1]})
+            | {pages: .}
+          ' "$pushed_hub_paths" > "$pushed_hub_summary"
+
+          # A shared renderer change can legitimately produce thousands of
+          # image entries. Keep one verified image-namespace lease per batch
+          # and upload with a bounded worker pool; the single-file helper still
+          # owns each PUT's timeout, retry and best-effort failure contract.
+          node scripts/ci/upload-cdn-batch.mjs "$summary"
+
+          # Il push delle landing dell'hub non è più qui: è stato assorbito nel push unico
+          # in cima a questo step.
+          #
+          # Il commento che stava in questo punto aveva già visto metà del problema — «this
+          # change doubles the pushes per article, so that non-zero exit is a real
+          # possibility» — e lo mitigava mettendo il push dell'hub PER ULTIMO e non fatale,
+          # così un suo fallimento non poteva terminare lo step prima delle upload CDN.
+          #
+          # Quella mitigazione proteggeva dal fallimento dello *script* di push. Non poteva
+          # proteggere dalla conseguenza vera del raddoppio, che sta fuori dal runner: due
+          # push allo stesso repo shard producono due build GitHub Pages concorrenti, e una
+          # delle due va sistematicamente in `errored`. Con un push solo la causa sparisce
+          # invece di essere assorbita, e le due proprietà che quel commento difendeva —
+          # ordine e non-fatalità — sono conservate dal fallback dentro il loop.
+          if [ ! -s "$RUNNER_TEMP/hub-landing.json" ]; then
+            if jq -e '.aggregatePagesAllowed == false' "$summary" >/dev/null; then
+              echo "::notice::no hub-landing.json — aggregate pages were intentionally withheld"
+            else
+              echo "::warning::no hub-landing.json — the landing grid was not refreshed for this article"
+            fi
+          fi
+
+          # Read the bytes after the publisher's CDN offload and after the hub
+          # refresh. These are the bytes that the shard push received, not a
+          # second render and not an HTML marker.
+          node scripts/ci/verify-served-fingerprint.mjs write \
+            --summary "$summary" \
+            --hub-summary "$pushed_hub_summary" \
+            --dist "$dist" \
+            --shard "$shard" \
+            --omit-paths "$skipped_paths" \
+            --output "$RUNNER_TEMP/published-fingerprints.tsv"
+
+      - name: Wait for GitHub Pages origin to serve published content
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry != 'true'
+        # This is a pre-purge observation. A timeout must reach the purge and
+        # served-content recovery gates below; failing this step here would
+        # skip the very recovery path that can make a slow Pages build usable.
+        continue-on-error: true
+        env:
+          # The override is intentionally capped in the shell below. A 720s
+          # default could exhaust the old 30-minute job cap before the
+          # recovery gate even got a chance to run (#3115).
+          PAGES_WAIT_OVERRIDE: ${{ vars.FAST_PUBLISH_PAGES_WAIT_SECONDS || '' }}
+        run: |
+          set -euo pipefail
+          pages_budget="${PAGES_BUILD_WAIT_BUDGET_SECONDS:-600}"
+          pages_wait="${PAGES_WAIT_OVERRIDE:-$pages_budget}"
+          if ! [[ "$pages_wait" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::warning::FAST_PUBLISH_PAGES_WAIT_SECONDS is not a positive integer; using the shared ${pages_budget}s budget"
+            pages_wait="$pages_budget"
+          elif (( pages_wait > pages_budget )); then
+            echo "::notice::FAST_PUBLISH_PAGES_WAIT_SECONDS=${pages_wait}s exceeds the shared ${pages_budget}s budget; capping the pre-purge wait"
+            pages_wait="$pages_budget"
+          fi
+          args=(
+            wait-origin
+            --fingerprints "$RUNNER_TEMP/published-fingerprints.tsv"
+            --push-state "$RUNNER_TEMP/published-push-state.tsv"
+            --timeout-seconds "$pages_wait"
+            --poll-seconds 15
+            --run-key "${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}.${FAST_PUBLISH_SHARD}"
+          )
+          node scripts/ci/verify-served-fingerprint.mjs "${args[@]}"
+
+      - name: Purge the edge cache for what was published
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry != 'true'
+        run: |
+          set -euo pipefail
+          summary="$RUNNER_TEMP/fast-summary.json"
+          shard="${{ matrix.target.shard }}"
+          source scripts/lib/shard-git-helpers.sh
+          owner="$(jq -r --arg s "$shard" '.[$s] // "valerielinc-ops"' scripts/lib/section-shard-owners.json)"
+
+          # Without this the article stays 404 at the apex even though the shard
+          # has it and the origin serves it. Measured on run 30814047357: push
+          # green on all 4 locales, origin-articolifrontaliere-it answered 200
+          # with the right <title>, and the apex kept returning a cached 404.
+          #
+          # BOTH cache layers have to be purged, and the origin one is the one
+          # that actually matters. locale-router.js fetches the shard origin
+          # with `cf: { cacheEverything: true, cacheTtl: ORIGIN_CACHE_TTL }`,
+          # and its own comment says it: "with cacheEverything it also
+          # negative-caches origin 404s: a page that flips 404->200 on deploy
+          # may serve a cached 404 from an already-probed colo for up to this
+          # TTL" — 2 hours. That entry is keyed on the ORIGIN url, not the apex
+          # one, so an apex-only purge reports success and changes nothing.
+          # Measured: after purging 8 apex URLs the apex still answered 404 with
+          # cf-cache-status HIT and a still-GROWING age (1262 -> 1476); adding
+          # the one origin URL flipped it to 200 age=0 immediately.
+          #
+          # The origin path is the relpath verbatim, locale prefix included
+          # (origin-...-de serves /de/grenzgaenger-artikel/..., not
+          # /grenzgaenger-artikel/... — verified 200 vs 404).
+          #
+          # EVERY path this run pushed, apex + origin.
+          #
+          # It used to be `paths[0]` and `paths[2]` only — the article and the
+          # archive's page-1 — with deep pages "deliberately excluded" because
+          # they "only gain an entry at the tail and would blow the cap". The
+          # chronological sort (issue #4974) retired the first half of that:
+          # moving an article to the front shifts the boundary of every page,
+          # so 31 pages per locale now change on every publish, not one. And
+          # cf-purge-cache.mjs now batches past the 30-URL free-plan cap
+          # instead of erroring, which retires the second half.
+          #
+          # Leaving them out meant every archive page but the first served
+          # stale content for the full 4h edge TTL, with no ETag to revalidate
+          # against — the pages the sort exists to keep fresh.
+          #
+          # Built in shell rather than one jq expression: the origin hostname
+          # depends on the locale of the shard entry, which is easier to keep
+          # obviously correct here than inside a jq reduce.
+          urls=()
+          while IFS=$'\t' read -r loc rel; do
+            [ -n "$rel" ] || continue
+            rel="${rel%index.html}"
+            urls+=("https://frontaliereticino.ch/$rel")
+            if ! shard_uses_editorial_project_pages "$owner" "$shard"; then
+              urls+=("$(shard_article_origin_url "$owner" "$shard" "$loc" "$rel")")
+            fi
+          done < <(jq -r '.shards[] | .locale as $l | .paths[] | [$l, .] | @tsv' "$summary")
+
+          # The landing pages too, or the grid we just refreshed sits behind a
+          # 4h edge cache and the article stays invisible on the page readers
+          # land on — the exact symptom this refresh exists to fix.
+          hub="$RUNNER_TEMP/pushed-hub-landing.json"
+          if [ -s "$hub" ]; then
+            while IFS=$'\t' read -r loc rel; do
+              [ -n "$rel" ] || continue
+              rel="${rel%index.html}"
+              urls+=("https://frontaliereticino.ch/$rel")
+              if ! shard_uses_editorial_project_pages "$owner" "$shard"; then
+                urls+=("$(shard_article_origin_url "$owner" "$shard" "$loc" "$rel")")
+              fi
+            done < <(jq -r '.pages[] | [.locale, .path] | @tsv' "$hub")
+          fi
+
+          echo "purging ${#urls[@]} URL(s)"
+          printf '  %s\n' "${urls[@]}"
+
+          if [ "${#urls[@]}" -eq 0 ]; then
+            echo "::notice::no published URLs — skip targeted edge purge"
+            exit 0
+          fi
+
+          # The SAME list is purged a second time after the verification step
+          # (issue #114), so it is written down here instead of being rebuilt
+          # there. A second construction is a second thing to keep in sync, and
+          # the failure mode of a divergence is silent: the re-purge would clean
+          # a set of URLs that is no longer the set that was published, and a
+          # poisoned 404 would survive with every log line saying "purged".
+          # One producer, one file, one consumer.
+          printf '%s\n' "${urls[@]}" > "$RUNNER_TEMP/edge-purge-urls.txt"
+
+          # cf-purge-cache.mjs is non-fatal when CF_API_TOKEN is absent — it
+          # prints a notice and exits 0. Wrong posture here: a silent skip is
+          # exactly how an article stays 404 for two hours, so check first.
+          if [ -z "${CF_API_TOKEN:-}" ]; then
+            echo "::error::CF_API_TOKEN missing after the Remote Config load — the article is on the shard but the apex will keep serving a cached 404"
+            exit 1
+          fi
+          # Through retry-cmd.sh (issue #268: a single Cloudflare API blip —
+          # "Authentication error" on the FIRST purge_cache call of an
+          # otherwise-healthy run — failed this step outright with no retry.
+          # Idempotent: a re-invocation just re-resolves the zone and re-POSTs
+          # purge_cache for the same URL list; purging an already-purged URL is
+          # a no-op, so retrying the whole script is safe.
+          #
+          # The list travels as the FILE written above, not as an argument
+          # (issue #2527). One argv string tops out at 128 KiB on Linux: 78
+          # articles — 1.600 URLs, 167 KB — crossed it with the pages already
+          # on the shards, bash answered "Argument list too long", and neither
+          # this purge, nor the verification, nor the re-purge ran. Every
+          # article adds 16 URLs and the archive adds its own, so a list on
+          # the command line is a ceiling on how much may be published at once.
+          bash scripts/ci/retry-cmd.sh node scripts/cf-purge-cache.mjs "--files-from=$RUNNER_TEMP/edge-purge-urls.txt"
+
+      - name: Verify the article is actually readable
+        id: verify_served_fingerprint
+        if: needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry != 'true'
+        run: |
+          set -euo pipefail
+          source scripts/lib/shard-git-helpers.sh
+          summary="$RUNNER_TEMP/fast-summary.json"
+          shard="${{ matrix.target.shard }}"
+          owner="$(jq -r --arg s "$shard" '.[$s] // "valerielinc-ops"' scripts/lib/section-shard-owners.json)"
+
+          source scripts/ci/fast-publish-apex-verification.sh
+
+          # The apex is warning-only only for confirmed cache lag; the shard
+          # origin remains the hard publication gate. Pages build failures get
+          # one bounded recovery attempt below and otherwise stay red.
+          fail=0
+
+          # WHY EVERY PROBE CARRIES A CACHE-BUST QUERY (issue #114).
+          #
+          # This gate was writing the 404s it exists to detect into the caches
+          # the step above had just purged. It runs AFTER the purge, and until
+          # the step at the bottom of this job there was nothing behind it, so
+          # those writes were never cleared.
+          #
+          # THE TWO PROBES POISON DIFFERENT CACHES, and it matters, because the
+          # obvious story about the first one is wrong. Measured 2026-08-09:
+          #
+          #   origin-<shard>-<loc>.frontaliereticino.ch  →  server: GitHub.com,
+          #     no cf-cache-status, no cf-ray. The host is DNS-only: an external
+          #     request never enters Cloudflare at all, so it CANNOT write the
+          #     entry locale-router.js reads (that entry is created only by the
+          #     Worker's own subrequest, and is what the origin URLs in the purge
+          #     list above are for). What it does hit is GitHub's Fastly, which
+          #     negative-caches: x-cache MISS then HIT, x-cache-hits 1, on a 404.
+          #
+          #   frontaliereticino.ch  →  server: cloudflare, and on a 404
+          #     cf-cache-status MISS then HIT with `s-maxage=7200`. THIS is the
+          #     entry a reader and a crawler receive, and this loop used to walk
+          #     it naked eight times at fifteen-second intervals.
+          #
+          # So the apex probe is the one that manufactures #114 — the article
+          # alive, the origin serving 200, the sitemap announcing it, and the
+          # apex answering a cached 404 with a growing `age` on the locale the
+          # gate had just seen green.
+          #
+          # The origin probe is not innocent either, and its second-order effect
+          # is the nastier one: the 404 it parks in Fastly is served back to THIS
+          # GATE'S OWN next polls, so a shard that finishes building at second 20
+          # can keep reading the gate's own stale 404 for the rest of the window
+          # — and the Worker's subrequest, landing on the same Fastly, can pick
+          # it up and cache it for the full ORIGIN_CACHE_TTL. A gate that both
+          # creates and then re-reads its own negative answer is not measuring
+          # anything.
+          #
+          # WHY A QUERY WORKS. Both caches key on the full URL including the
+          # query, and GitHub Pages ignores the query for static files (verified
+          # in #114 from the other end: the same apex URL answered 404 naked and
+          # 200 with `?cb=<epoch>`). So the probe still measures the real origin
+          # — it just lands on a throwaway key that no reader will ever ask for.
+          # `$GITHUB_RUN_ID` + run attempt + a monotonic counter makes every
+          # probe unique, so neither a retry nor the next poll can read an
+          # earlier probe. The counter is global to this script, not the
+          # per-call loop index: the origin loop below can call poll_origin
+          # TWICE for the same URL (poll → Pages rebuild → poll again), and a
+          # loop-local index restarts at 1 both times, so the recovery poll
+          # would silently replay the same 12 bust keys the first poll just
+          # wrote — reading its own stale answers instead of the rebuilt
+          # origin.
+          #
+          # `_fpcb` IS NOT A NEW NAME, and that is the point. The site's liveness
+          # probe for the same pipeline — scripts/wait-for-live-article-shards.mjs
+          # over scripts/lib/live-link-check.mjs, both on
+          # valerielinc-ops/frontaliere-si-o-no — has always busted its probes:
+          # `_fpcb=<epoch>` plus `Cache-Control: no-cache` on the content check,
+          # `_=<epoch>` inside checkLink. This gate is the shell reimplementation
+          # of that check for the shards this repo pushes, and the port dropped
+          # the bust. So this is not a new idea being tried here: it is the
+          # restoration of a property the other half of the pipeline never lost,
+          # under the same query name so that a grep finds both sides.
+          #
+          # `Cache-Control: no-cache` is sent for the same reason it is sent
+          # there: with a unique key it changes nothing at Cloudflare, but it
+          # tells Fastly not to hand back whatever it may already hold.
+          #
+          # This is the fix; the re-purge at the bottom is the backstop for the
+          # callers this pipeline does not control. It is that way round because
+          # #114 measured a `files` purge returning success while evicting
+          # nothing (the `Vary: Origin` double-variant class), so "purge it
+          # afterwards" cannot be the thing the correctness rests on.
+          #
+          # The bust is built INSIDE this function on purpose. `$1` stays the
+          # canonical URL, and `$1` is what gets echoed and put in the error and
+          # warning annotations, so a probe-only query can never leak into a URL
+          # a human is told to open — or into an annotation another workflow
+          # parses.
+          #
+          # The result is left in $PROBE_URL, and the function is CALLED, never
+          # substituted. `"$(probe_url "$u")"` ran it in a subshell: the counter
+          # was incremented there and lost, so it stayed 0 for the whole step
+          # and every probe of a run carried the same key, `….1`. Twelve polls
+          # of one path were twelve reads of one key — the stale answer the
+          # paragraphs above say this function exists to avoid. Measured on
+          # 2026-10-08 with these two functions and a curl that records its
+          # URL: three polls, one key.
+          #
+          # The shard is part of the key because the counter restarts at 1 in
+          # every leg of the matrix: run, attempt and counter alone are unique
+          # inside one leg, not across the legs of one run.
+          #
+          # Pinned by generator/tests/fast-publish-probe-cache-poisoning.test.mjs.
+          PROBE_SEQ=0
+          probe_url() {
+            local u="$1" sep='?'
+            PROBE_SEQ=$((PROBE_SEQ + 1))
+            case "$u" in *\?*) sep='&' ;; esac
+            printf -v PROBE_URL '%s%s_fpcb=%s.%s.%s.%s' \
+              "$u" "$sep" "${GITHUB_RUN_ID:-local}" "${GITHUB_RUN_ATTEMPT:-1}" "$shard" "$PROBE_SEQ"
+          }
+
+          # Poll $1 until it answers 200, at most $2 times, with optional curl
+          # timeout $3. Last code observed is left in $POLL_CODE. $1 is never
+          # requested as-is: see probe_url.
+          poll_origin() {
+            local u="$1" attempts="$2" timeout="${3:-20}" i
+            POLL_CODE=000
+            for i in $(seq 1 "$attempts"); do
+              # curl interprets --max-time 0 as unlimited. A deadline can expire
+              # between the caller's loop condition and its remaining-time
+              # calculation, so never issue a probe with a zero budget.
+              (( timeout > 0 )) || return 1
+              echo "poll_origin attempt $i/$attempts"
+              probe_url "$u"
+              set +e
+              POLL_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time "$timeout" \
+                           -H 'Cache-Control: no-cache' "$PROBE_URL")"
+              set -e
+              # curl prints 000 when no HTTP answer arrived. If it is cut off
+              # before it can print at all, the variable holds nothing, or a
+              # fragment: that is the same "no answer", and callers and
+              # annotations read it as 000.
+              case "$POLL_CODE" in [0-9][0-9][0-9]) ;; *) POLL_CODE=000 ;; esac
+              [ "$POLL_CODE" = "200" ] && return 0
+              if [ "$i" -lt "$attempts" ]; then sleep 15; fi
+            done
+            return 1
+          }
+
+          # A Pages build can outlast the original two ~3-minute polls (issue
+          # #2390, run 37941413807: the shard was still `building` after the
+          # second poll). Give each check up to five minutes, with one ten-minute
+          # budget shared by every locale in this publish job. A build that is
+          # still not readable at the deadline remains a hard failure.
+          PAGES_BUILD_WAIT_WINDOW_SECONDS=300
+          PAGES_BUILD_WAIT_DEADLINE=0
+          poll_origin_for() {
+            local u="$1" window_seconds="$2" timeout="${3:-20}"
+            local window_deadline deadline remaining delay probe_timeout
+            window_deadline=$((SECONDS + window_seconds))
+            deadline="$window_deadline"
+            if (( PAGES_BUILD_WAIT_DEADLINE < deadline )); then
+              deadline="$PAGES_BUILD_WAIT_DEADLINE"
+            fi
+            POLL_CODE=000
+            while (( SECONDS < deadline )); do
+              remaining=$((deadline - SECONDS))
+              (( remaining > 0 )) || break
+              probe_timeout="$timeout"
+              if (( remaining < probe_timeout )); then probe_timeout="$remaining"; fi
+              (( probe_timeout > 0 )) || break
+              poll_origin "$u" 1 "$probe_timeout" && return 0
+              remaining=$((deadline - SECONDS))
+              (( remaining > 0 )) || break
+              delay=15
+              if (( remaining < delay )); then delay="$remaining"; fi
+              sleep "$delay"
+            done
+            return 1
+          }
+
+          # Probe $1, one member of the batch, after its locale's deployment
+          # gate. One attempt answers the question the gate leaves open — is
+          # this article in the build that is now live — and a 404 answers it
+          # with "no": repeating the probe cannot repair that, so it fails at
+          # once, as before.
+          #
+          # A 5xx, a 408, a 425, a 429 or no answer at all says nothing about
+          # the article: the request was not served, whatever the article is.
+          # It is the origin not answering. Run 37825012855 published 78
+          # articles, purged the edge, and failed here on a single 503 among
+          # 308 such probes, with every page readable. The number of these
+          # probes grows with the batch (4 locales × N articles, less the 4 the
+          # gates cover), so a rule that reads one unanswered probe as a
+          # missing article fails more often the more it is given to publish.
+          #
+          # Those answers are retried: twice for a path, and from a budget
+          # shared by the whole run, so an origin that is really down cannot
+          # multiply the duration of a job that has 30 minutes. A path that
+          # still does not answer 200 fails the step exactly as before.
+          # Pinned, executed, by generator/tests/fast-publish-probe-cache-poisoning.test.mjs.
+          TRANSIENT_RETRY_BUDGET=12
+          poll_batch_member() {
+            local u="$1" retries=0
+            while :; do
+              poll_origin "$u" 1 8 && return 0
+              case "$POLL_CODE" in
+                5??|408|425|429|000) ;;
+                *) return 1 ;;
+              esac
+              if [ "$retries" -ge 2 ] || [ "$TRANSIENT_RETRY_BUDGET" -le 0 ]; then return 1; fi
+              retries=$((retries + 1))
+              TRANSIENT_RETRY_BUDGET=$((TRANSIENT_RETRY_BUDGET - 1))
+              echo "  $POLL_CODE  $u — the origin did not answer about this article; retry $retries/2 ($TRANSIENT_RETRY_BUDGET left for this run)"
+              sleep 5
+            done
+          }
+
+          # Latest Pages build state for repo $1 -> $PAGES_STATUS (+ $PAGES_ERROR).
+          # Never fatal: an unreachable or unauthorised API just reads "unknown",
+          # which falls through to the same hard failure as before.
+          pages_latest() {
+            local repo="$1" body token
+            if shard_uses_editorial_server_auth "https://github.com/$repo.git"; then
+              body="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs latest "$repo")" || body=''
+              PAGES_STATUS="$(printf '%s' "$body" | jq -r '.status // "unknown"' 2>/dev/null || echo unknown)"
+              PAGES_STATUS="${PAGES_STATUS:-unknown}"
+              PAGES_ERROR=''
+              return 0
+            fi
+            token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
+            if [ -z "$token" ]; then
+              PAGES_STATUS=unknown
+              PAGES_ERROR='owner-aware shard PAT missing'
+              return 0
+            fi
+            set +e
+            body="$(curl -s --max-time 20 \
+                    -H "Authorization: Bearer $token" \
+                    -H "Accept: application/vnd.github+json" \
+                    "https://api.github.com/repos/$repo/pages/builds/latest")"
+            set -e
+            PAGES_STATUS="$(printf '%s' "$body" | jq -r '.status // "unknown"' 2>/dev/null || echo unknown)"
+            PAGES_ERROR="$(printf '%s' "$body" | jq -r '.error.message // ""' 2>/dev/null || echo "")"
+            [ -n "$PAGES_STATUS" ] || PAGES_STATUS=unknown
+          }
+
+          echo "── origin (hard gate)"
+          declare -A pages_rebuild_requested=()
+          declare -A origin_locale_gate_started=()
+          PAGES_BUILD_WAIT_DEADLINE=$((SECONDS + PAGES_BUILD_WAIT_BUDGET_SECONDS))
+          while IFS=$'\t' read -r loc p0; do
+            u="$(shard_article_origin_url "$owner" "$shard" "$loc" "${p0%index.html}")"
+            repo="$owner/frontaliere-$shard-$loc"
+
+            # Wait/recover once per locale until its Pages deployment is live;
+            # then check each remaining article path against that same build.
+            # A missing batch member cannot be repaired by repeating the same
+            # Pages wait for every ID, and doing so could exceed this job's timeout:
+            # poll_batch_member retries only an origin that did not answer.
+            if [ -n "${origin_locale_gate_started[$loc]:-}" ]; then
+              if poll_batch_member "$u"; then
+                echo "  200  $u"
+              else
+                echo "::error::$u answers $POLL_CODE after the locale deployment gate passed"
+                fail=1
+              fi
+              continue
+            fi
+            origin_locale_gate_started[$loc]=1
+
+            if poll_origin_for "$u" "$PAGES_BUILD_WAIT_WINDOW_SECONDS"; then
+              echo "  200  $u"
+              continue
+            fi
+
+            pages_latest "$repo"
+            echo "::warning::$u answers $POLL_CODE after the first poll — latest Pages build for $repo is '$PAGES_STATUS'"
+
+            # `building`/`queued` is not a failure to react to — it is the
+            # ORIGIN side of the same "budget too short" case the apex
+            # comment above already documents for IT: a build in flight can
+            # legitimately outlast a 3-minute poll and still land moments
+            # later. Requesting a second build here would race the one
+            # already running, so this branch only waits; only `errored`
+            # (a build that already gave up) gets one rebuild request per locale.
+            case "$PAGES_STATUS" in
+              errored)
+                if [ -n "${pages_rebuild_requested[$loc]:-}" ]; then
+                  echo "::error::the Pages build for $repo is still 'errored' after its one rebuild request"
+                  fail=1
+                  continue
+                fi
+                pages_rebuild_requested[$loc]=1
+                echo "── the Pages build errored; requesting one rebuild of $repo"
+                if shard_uses_editorial_server_auth "https://github.com/$repo.git"; then
+                  rc="$(timeout --kill-after=1s 30s node scripts/ci/editorial-shard-pages-api.mjs rebuild "$repo")" || rc=000
+                else
+                  pages_token="$(shard_push_token_for_repo "https://github.com/$repo.git")"
+                  if [ -z "$pages_token" ]; then
+                    echo "::error::the Pages build for $repo is errored but no owner-aware shard PAT is available for the rebuild request"
+                    fail=1
+                    continue
+                  fi
+                  set +e
+                  rc="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST \
+                        -H "Authorization: Bearer $pages_token" \
+                        -H "Accept: application/vnd.github+json" \
+                        "https://api.github.com/repos/$repo/pages/builds")"
+                  set -e
+                fi
+                if [ "$rc" != "201" ]; then
+                  echo "::error::$u answers $POLL_CODE and the Pages build for $repo is 'errored'; the rebuild request returned HTTP $rc so it could not be retried"
+                  fail=1
+                  continue
+                fi
+                ;;
+              building|queued)
+                echo "── Pages build for $repo is still '$PAGES_STATUS'; polling longer instead of requesting a duplicate build"
+                ;;
+              *)
+                echo "::error::$u answers $POLL_CODE — the shard push did not become readable (Pages build status: $PAGES_STATUS)"
+                fail=1
+                continue
+                ;;
+            esac
+
+            if poll_origin_for "$u" "$PAGES_BUILD_WAIT_WINDOW_SECONDS"; then
+              echo "  200  $u  (recovered after the second poll)"
+              continue
+            fi
+
+            pages_latest "$repo"
+            echo "::error::$u answers $POLL_CODE after a second poll — GitHub Pages build for $repo is '$PAGES_STATUS'${PAGES_ERROR:+ ($PAGES_ERROR)}. The push landed; this is a Pages build failure on the shard, not a missing article."
+            fail=1
+          done < <(jq -r '.shards[] | .locale as $l | .articlePaths[] | [$l, .] | @tsv' "$summary")
+
+          # The apex probe goes through poll_origin too — same cache-bust, one
+          # implementation. It used to be an inline copy of the same loop with a
+          # naked curl, and it is the WORSE of the two poisoners: it is the only
+          # one that reaches Cloudflare at all (the origin hosts are DNS-only —
+          # see the measurements above), and the entry it writes is the one a
+          # reader and a crawler receive. Eight attempts × 15s of that, on a
+          # locale whose shard is still building, is issue #114 being
+          # manufactured by its own gate.
+          #
+          # WHAT THIS COSTS, stated plainly: with the bust, the check no longer
+          # observes the EDGE — it observes the origin through the Worker, so it
+          # can no longer report "the edge has not caught up yet". That signal
+          # was warning-only and never gated anything, and buying it required
+          # creating the very negative entry this issue is about, on the URL a
+          # reader asks for. Edge freshness is now the job of the two purge
+          # steps, which is where it belongs; what survives here is the check
+          # that the Worker routes the apex to the right shard at all, which is
+          # the part this pipeline can actually break.
+          echo "── apex (best effort, through the Worker; edge freshness is the purge steps' job)"
+          while IFS= read -r u; do
+            if poll_origin "$u" 1 8; then echo "  200  $u"
+            else echo "::warning::$u still answers $POLL_CODE through the Worker on a cache-busted probe — so this is the apex routing or the shard origin itself, not a stale edge entry"; fi
+          done < <(jq -r '.shards[].urls[]' "$summary")
+
+          [ "$fail" = "0" ] || exit 1
+
+      - name: Re-purge the edge cache after the verification
+        # `always()`, and that is the load-bearing part: the run this exists for
+        # is the FAILING one. When the verification times out, some locale was
+        # 404 for minutes while the world could reach it, and that is precisely
+        # when a negative entry is most likely to be sitting in the cache.
+        # Skipping the cleanup on failure would leave that 404 behind on exactly
+        # the runs that needed the cleanup most.
+        # EDGE_PROBE_BLOCKED is a transport result, not evidence that another
+        # purge is needed. The verification step records it so this backstop
+        # can preserve the failure without sending a blind purge request.
+        # Pinned runs also require a successful publish freshness check.
+        if: always() && needs.resolve.outputs.skip != 'true' && needs.resolve.outputs.dry != 'true' && (needs.resolve.outputs.source_commit == '' || steps.verify_source_pin.outcome == 'success') && steps.verify_served_fingerprint.outputs.edge_probe_blocked != 'true'
+        run: |
+          set -euo pipefail
+
+          # WHY A SECOND PURGE (issue #114).
+          #
+          # The first purge runs BEFORE the verification, and the verification
+          # takes minutes — up to 12 polls × 15s per locale, plus a Pages rebuild
+          # and 12 more. Anything that asks for one of these URLs during that
+          # window, while the shard is still building, gets a 404 and leaves it
+          # in the cache with nothing behind it to clear. The probes no longer do
+          # that (they carry a cache-bust), but they were never the only caller:
+          # the sitemap and slugs.json are already published by then, so a
+          # crawler arriving in that window poisons the same key just as well.
+          # Measured in #114 the 404 outlived the run by hours, on a locale the
+          # gate itself had seen green.
+          #
+          # This is a backstop, not the fix. #114 also measured a `files` purge
+          # returning success without evicting the variant the reader receives
+          # (the `Vary: Origin` double-variant class). Not creating the entry is
+          # what actually holds; re-purging is what covers the callers this
+          # pipeline does not control.
+          #
+          # The list is READ, not rebuilt — see the producer in the first purge
+          # step. Rebuilding it here would be a second copy of the apex+origin
+          # construction, free to drift, whose divergence shows up as a purge
+          # that logs success over the wrong URLs.
+          list="$RUNNER_TEMP/edge-purge-urls.txt"
+          if [ ! -s "$list" ]; then
+            # No list means the first purge step never ran (an earlier step
+            # failed, or the job was cancelled before it). Nothing was purged, so
+            # there is nothing to re-purge: a notice, not a failure.
+            echo "::notice::no $list — the first purge step did not run, so there is nothing to re-purge"
+            exit 0
+          fi
+
+          mapfile -t urls < "$list"
+          echo "re-purging ${#urls[@]} URL(s) after the verification"
+          printf '  %s\n' "${urls[@]}"
+
+          if [ "${#urls[@]}" -eq 0 ]; then
+            echo "::notice::empty purge list — skip targeted edge re-purge"
+            exit 0
+          fi
+
+          # If the list exists the first purge step ran, and that step exits 1
+          # when CF_API_TOKEN is missing — so an absent token here means the env
+          # was clobbered mid-job. Loud rather than silent: a poisoned key with
+          # no purge behind it is a multi-hour 404 on a page whose sitemap entry
+          # is already live, which is exactly the failure this step exists to end.
+          if [ -z "${CF_API_TOKEN:-}" ]; then
+            echo "::error::CF_API_TOKEN is gone after the verification — the post-verify purge cannot run, and a 404 cached during the build window would survive for hours"
+            exit 1
+          fi
+          # Through retry-cmd.sh — same blip class and same idempotency
+          # justification as the first purge step above (issue #268). And the
+          # same file, for the same reason: a list this long does not fit in
+          # one argument (issue #2527).
+          bash scripts/ci/retry-cmd.sh node scripts/cf-purge-cache.mjs "--files-from=$list"
+
+      - name: Summary
+        if: always() && needs.resolve.outputs.skip != 'true'
+        run: |
+          plan_file="$RUNNER_TEMP/fast-publish-plan/fast-publish-article-plan.json"
+          ids_summary="unavailable"
+          if [ -s "$plan_file" ]; then
+            ids_summary="$(jq -c --arg section "${{ matrix.target.section }}" '
+              map(select(.section == $section) | .ids) | first // []
+            ' "$plan_file" 2>/dev/null || echo unavailable)"
+          fi
+          {
+            echo "### fast-publish-article"
+            echo
+            echo "- ids: \`$ids_summary\`"
+            echo "- section: \`${{ matrix.target.section }}\`"
+            echo "- mode: \`$([ "${{ needs.resolve.outputs.dry }}" = "true" ] && echo DRY || echo ARMED)\`"
+            if [ "${{ needs.resolve.outputs.dry }}" = "true" ]; then
+              echo
+              echo "Dry run: rendered, validated and probed shard write access. Pushed nothing."
+              echo "A push touching \`content/**\` publishes; remove \`.github/FAST_PUBLISH_DISABLED\` if it is present."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

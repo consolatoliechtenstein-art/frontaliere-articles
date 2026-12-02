@@ -1,0 +1,1779 @@
+name: Publish article data API
+# A workflow_run event exposes the push head but not its before SHA. Keep the
+# exact event boundary in the run title so downstream publishers can recover a
+# multi-commit push even when GitHub omits the bot push from repository events.
+run-name: Publish article data API (${{ inputs.bing_seo_nonce || 'automatic' }}) / range=${{ github.event.before || 'none' }}..${{ github.event.after || github.sha }}
+
+# This repository owns the article corpus. The site that renders it lives in a
+# separate repository and consumes this data as plain JSON over HTTP — it must
+# never reach into these sources at build time. Publishing on every push to main
+# is what lets the two repos move independently: an article lands here and is
+# live for consumers without the site repo deploying anything.
+#
+# JSON is the contract on purpose. The previous coupling shipped the registry as
+# a Rollup-shaped ES module; republishing it out-of-band as a standalone esbuild
+# bundle produced a module whose generated namespace export the consumer expected
+# and did not find, and every article page on the live site sat on a loading
+# skeleton. A JSON document has no module shape to disagree about.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      # Discovery attribution sidecars feed a public, privacy-limited index.
+      # Changes to them must republish even when article content is unchanged.
+      - 'data/blog-articles/**'
+      - 'data/swiss-articles/**'
+      - 'scripts/ci/check-blog-body-links.mjs'
+      - 'scripts/lib/article-link-contract.mjs'
+      - 'generator/scripts/lib/article-meta-block.mjs'
+      - 'generator/scripts/lib/article-excerpt.mjs'
+      - 'generator/scripts/repair-plain-excerpts.mjs'
+      - 'generator/scripts/lib/itLanguageCheck.mjs'
+      - 'generator/scripts/lib/ts-string-map.mjs'
+      - 'scripts/ci/excerpt-completeness-baseline.json'
+      - 'scripts/lib/excerpt-completeness-gate.mjs'
+      - 'scripts/lib/write-file-pair-atomically.mjs'
+      - 'public/images/blog/**'
+      - 'public/images/generated/**'
+      # engine/** matters as much as the corpus: build-api.mjs is a thin caller
+      # over engine/rssFeeds.mjs and engine/newsTickerDataPlugin.ts, both of
+      # which arrive here through the mirror. Without this, a fix to the
+      # GENERATOR never republishes — the surface keeps being rebuilt from the
+      # old logic until some unrelated corpus change happens to come along.
+      # Found the hard way: the fix that unfroze a three-month-stale RSS feed
+      # landed here and changed nothing, because only content/ was watched.
+      - 'engine/**'
+      # build-api.mjs imports runtime host data (for example the archive page
+      # size); a change there changes the emitted sitemap and must republish it.
+      - 'host/**'
+      # The archive writer loads this section descriptor dynamically; it is an
+      # output dependency even though it lives at the package root.
+      - 'articleSections.ts'
+      - 'scripts/build-api.mjs'
+      - 'scripts/lib/content-updated-at.mjs'
+      # The derived floors are part of the publisher's runtime input. Without
+      # this path, changing retention or the source-count logic leaves the
+      # public API on the previous build until an unrelated input changes.
+      - 'scripts/lib/corpus-floors.mjs'
+      # The shared sitemap emitter is also a publisher input: changing its
+      # filtering or XML shape must republish the API immediately.
+      - 'scripts/lib/build-sitemap.mjs'
+      # The sitemap emitter's shared fail-closed hub-slug guard is part of the
+      # same publisher import closure and must trigger the rebuild too.
+      - 'scripts/lib/assert-hub-locale-slug.mjs'
+      # Which sections are published, under which names, and with which floor
+      # policy: build-api, build-blog-index and the floors read it (with the
+      # path mapping it depends on). A change there changes the surface.
+      - 'scripts/lib/corpus-sections.mjs'
+      # Section configuration and canonical canton slugs are publisher inputs.
+      # A change must rebuild the API before any new section is published.
+      - 'generator/data/canton-sections.json'
+      - 'generator/data/article-body-source-quarantine.json'
+      - 'generator/scripts/lib/corpus-paths.mjs'
+      - 'generator/data/canton-url-slugs.json'
+      # Il registro DICHIARATO delle sezioni cantonali (verita' del rollout, D9)
+      # e cio' che lo trasforma nei documenti pubblicati (sections.json, la
+      # copia per il Worker, sitemap-cantons.xml) e li porta su R2: un flip di
+      # stato e' un commit su sections/registry.json e deve pubblicarsi subito.
+      - 'sections/**'
+      - 'scripts/lib/section-registry.mjs'
+      - 'scripts/ci/excerpt-completeness-baseline.json'
+      - 'generator/scripts/lib/ts-string-map.mjs'
+      - 'generator/scripts/repair-plain-excerpts.mjs'
+      - 'scripts/lib/excerpt-completeness-gate.mjs'
+      - 'scripts/lib/write-file-pair-atomically.mjs'
+      - 'scripts/lib/canton-hub-data.mjs'
+      - 'scripts/lib/article-index-exclusions-check.mjs'
+      - 'scripts/lib/canton-hub-content.mjs'
+      - 'generator/scripts/lib/canton-hubs/paths.mjs'
+      - 'scripts/publish-section-edge.mjs'
+      - 'scripts/publish-section-pages.mjs'
+      - 'scripts/lib/article-render-pipeline.mjs'
+      - 'scripts/lib/declared-image-fetch.mjs'
+      - 'scripts/lib/section-bootstrap-lock.mjs'
+      - 'scripts/ci/section-bootstrap-lock.mjs'
+      - 'scripts/lib/conditional-cdn-put.sh'
+      - 'scripts/lib/delete-cdn-file.sh'
+      # Il loader di Remote Config e' un input del publisher da quando porta il
+      # kill-switch delle sezioni (CANTON_ARTICLE_SECTIONS_KILL) e il marker
+      # RC_ENV_LOADED che build-api legge: un fix al loader deve ripubblicare.
+      - 'generator/scripts/load-rc-env.mjs'
+      - 'generator/scripts/lib/corpus-github-pat.mjs'
+      - 'generator/scripts/lib/corpus-owner-git-credential.mjs'
+      - 'generator/scripts/lib/remote-config-template-url.mjs'
+      - 'scripts/lib/corpus-owner-git-auth.sh'
+      - 'scripts/ci/notify-site-of-article-publication.mjs'
+      - 'generator/scripts/lib/atomic-write-file.mjs'
+      - 'generator/scripts/lib/fetch-with-ref-timeout.mjs'
+      - 'generator/scripts/lib/seo-description-contract.mjs'
+      # Il resto della chiusura degli import del publisher (build-api,
+      # build-blog-index, verify-api-floors, publish-section-edge): ogni modulo
+      # che uno di loro importa e' un input della superficie pubblicata, e un
+      # fix a uno di questi deve ripubblicare.
+      # generator/tests/section-registry.test.mjs ricalcola la chiusura e
+      # fallisce se un import nuovo resta fuori da questo filtro.
+      - 'scripts/lib/engine-corpus-view.mjs'
+      - 'scripts/ci/verify-api-floors.mjs'
+      - 'scripts/lib/announced-surface.mjs'
+      - 'scripts/lib/registry-api-entry.mjs'
+      - 'scripts/lib/seo-entry.mjs'
+      # Gli helper che publish-section-edge.mjs ESEGUE (upload e cancellazione
+      # su R2, retry, purge) e gli import del purge: non sono import del
+      # publisher ma ne decidono l'esito, quindi un loro fix deve ripubblicare.
+      - 'scripts/lib/upload-cdn-file.sh'
+      - 'scripts/lib/r2-image-lease-process.sh'
+      - 'scripts/lib/r2-image-namespace-lock.mjs'
+      - 'scripts/lib/r2-section-lock.mjs'
+      - 'scripts/lib/safe-lease-timestamp.mjs'
+      - 'scripts/lib/is-invoked-directly.mjs'
+      - 'scripts/ci/retry-cmd.sh'
+      - 'scripts/lib/npm-ci-retry.sh'
+      - 'scripts/cf-purge-cache.mjs'
+      - 'scripts/lib/cf-analytics.mjs'
+      - 'scripts/lib/cf-purge-variants.mjs'
+      - 'scripts/lib/count-xml-tags.mjs'
+      - 'scripts/lib/rss-projector-contract.mjs'
+      - 'scripts/lib/ticker-shadow-check.mjs'
+      - 'scripts/lib/published-slug-guard.mjs'
+      - 'scripts/lib/parse-positive-num.mjs'
+      - 'scripts/lib/api-manifest.mjs'
+      - 'scripts/lib/plate-auction-editorial.mjs'
+      - 'generator/data/news-sitemap-whitelist.mjs'
+      - 'generator/scripts/lib/daily-brief-content.mjs'
+      - 'generator/scripts/lib/daily-brief-data.mjs'
+      - 'generator/scripts/lib/daily-brief-insights.mjs'
+      - 'generator/scripts/generate-daily-brief-article.mjs'
+      # Dynamic crossing localization imports these helpers and reads this
+      # committed table; each is a publisher input, including the data file.
+      - 'generator/scripts/lib/localized-toponyms.mjs'
+      - 'generator/scripts/lib/localized-toponym-table.mjs'
+      # The localized-toponym field reader is a transitive publisher input too.
+      - 'generator/scripts/lib/static-article-field-scanner.mjs'
+      - 'generator/scripts/lib/events-digest-marker.mjs'
+      - 'generator/scripts/lib/decode-html-entities.mjs'
+      - 'generator/data/localized-toponyms.json'
+      - 'generator/scripts/lib/control-char-write-report.mjs'
+      - 'generator/scripts/lib/meta-field-regex.mjs'
+      - 'generator/scripts/lib/unescape-ts-string.mjs'
+      # Same argument, one level down. build-blog-index.mjs runs in this job and
+      # emits the runtime list index; sanitize-control-chars.mjs is the output
+      # boundary both it and build-api.mjs pass every byte through. Watching the
+      # entrypoint alone repeats the RSS failure above in a new place: a fix to
+      # either lands, republishes nothing, and the served surface keeps being
+      # built by the old code until an unrelated corpus change happens along.
+      - 'scripts/build-blog-index.mjs'
+      - 'scripts/lib/discovery-articles-index.mjs'
+      - 'scripts/lib/registry-image-reader.mjs'
+      - 'scripts/lib/ts-literals.mjs'
+      - 'scripts/lib/sanitize-control-chars.mjs'
+      # The blog index and the generator share the balanced registry reader;
+      # its delimiter scanner is a publisher input when the index runs here.
+      - 'scripts/lib/article-registry-reader.mjs'
+      - 'scripts/lib/ts-literals.mjs'
+      # build-api.mjs exports the verified article-body JSON API through this
+      # helper; changing its schema or revision logic must republish it.
+      - 'scripts/lib/article-body-api.mjs'
+      # The shared TypeScript scanner bounds expressions in article-body
+      # extraction; changing it can change the published API payload.
+      - 'scripts/lib/typescript-expression-scanner.mjs'
+      - 'scripts/ci/check-blog-body-syntax.mjs'
+      - 'scripts/lib/rss-feed-body-adapter.mjs'
+      # build-blog-index.mjs also emits the cover credits
+      # (data/image-credits-<section>.json and data/image-credits-blog.json)
+      # through this module; the records
+      # themselves are under content/** and the reader under engine/**.
+      - 'scripts/lib/image-credit-records.mjs'
+      - 'generator/scripts/lib/blog-image-registry.mjs'
+      - 'generator/scripts/lib/deterministic-card-provenance.mjs'
+      - 'generator/scripts/lib/atomic-write-json.mjs'
+      - 'data/generated-image-registry.json'
+      - 'data/editorial-image-registry.json'
+      - 'data/blog-cover-cdn-sync-queue.json'
+      # The isolated parser runtime is loaded from this workflow revision.
+      # Changes to any of its files must enqueue a publish with the matching
+      # runtime instead of leaving the only run on the previous action.
+      - '.github/actions/setup-article-source-runtime/**'
+      - 'scripts/ci/article-source-runtime/**'
+      - 'scripts/ci/check-article-source-runtime.mjs'
+      - 'scripts/ci/verify-publish-api-source-current.sh'
+      - 'scripts/lib/publish-api-input-range.mjs'
+      - '.github/workflows/publish-api.yml'
+  # The editorial companion contains a weekly update even when no article or
+  # code push occurs. Rebuild it on a real weekly cadence so the HTTP surface
+  # cannot remain stale indefinitely between corpus changes.
+  workflow_dispatch:
+    inputs:
+      bing_seo_nonce:
+        description: 'Nonce per correlare un republish avviato dal loop Bing SEO'
+        required: false
+        default: ''
+        type: string
+      source_commit:
+        description: 'Commit esatto del corpus da pubblicare (solo replay bootstrap bounded)'
+        required: false
+        default: ''
+        type: string
+
+# Keep every publisher in one FIFO queue and never cancel an active run: a
+# half-written data surface is worse than a slightly stale one. `queue: max`
+# keeps up to 100 pending runs instead of replacing one; a bounded replay can
+# therefore never evict a pending main push. The preflight coalesces compatible
+# sources, skips stale pinned replays, and the in-job freshness barrier disables
+# remaining steps if main advances during a run.
+concurrency:
+  group: publish-api
+  queue: max
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+  # `issues: write` is the GITHUB_TOKEN fallback for the "Alert on shadowed
+  # ticker articles" step below — best-effort even without the PAT (see that
+  # step's comment for why the PAT path is preferred).
+  issues: write
+
+jobs:
+  source_preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # La coalescenza legge la coda delle run di publish-api.
+      actions: read
+    outputs:
+      publish: ${{ steps.classify.outputs.publish }}
+      source_commit: ${{ steps.classify.outputs.source_commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Classify with the workflow revision that GitHub started. The
+          # publisher job receives a resolved main commit only after this
+          # revision has been checked against current main.
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify publish source freshness
+        id: classify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+          EXPLICIT_REPLAY: ${{ inputs.source_commit != '' }}
+          WORKFLOW_COMMIT: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+          # Una run piu' recente in coda fa cedere questa solo se e' piu' giovane di cosi'.
+          COALESCE_MAX_AGE_SECONDS: '1800'
+        run: |
+          set -euo pipefail
+          if ! current_main="$(timeout --kill-after=1s 60s gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"; then
+            echo "::error::impossibile verificare la HEAD corrente di main nel preflight"
+            exit 1
+          fi
+          if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::HEAD corrente di main non e' una SHA completa: $current_main"
+            exit 1
+          fi
+          if ! git fetch --no-tags origin main; then
+            echo "::error::impossibile scaricare la HEAD corrente di main nel preflight"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$WORKFLOW_COMMIT" "$current_main"; then
+            echo "::error::revisione workflow=$WORKFLOW_COMMIT non riconciliabile con main=$current_main"
+            exit 1
+          fi
+          if [ -n "$SOURCE_COMMIT" ]; then
+            if ! [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]]; then
+              echo "::error::source_commit non e' una SHA completa"
+              exit 1
+            fi
+            if ! git cat-file -e "$SOURCE_COMMIT^{commit}" 2>/dev/null; then
+              if ! git fetch --no-tags origin "$SOURCE_COMMIT"; then
+                echo "::error::source_commit non e' raggiungibile per il replay bounded"
+                exit 1
+              fi
+            fi
+            if ! git merge-base --is-ancestor "$SOURCE_COMMIT" "$current_main"; then
+              echo "::error::source_commit=$SOURCE_COMMIT non e' antenato di main=$current_main"
+              exit 1
+            fi
+          else
+            SOURCE_COMMIT="$WORKFLOW_COMMIT"
+          fi
+
+          # Use the exact paths that trigger this workflow. If one advanced
+          # after this run started, its newer push run is guaranteed to be in
+          # the FIFO queue; unrelated commits must not suppress the only publish.
+          if ! trigger_inputs_differ="$(node --input-type=module -e '
+            import { apiTriggerInputsDifferBetween } from "./scripts/lib/publish-api-input-range.mjs";
+            const [before, after] = process.argv.slice(1);
+            process.stdout.write(String(apiTriggerInputsDifferBetween({ before, after })));
+          ' "$WORKFLOW_COMMIT" "$current_main")"; then
+            echo "::error::impossibile confrontare gli input trigger di publish-api con current main"
+            exit 1
+          fi
+          if [ "$trigger_inputs_differ" != true ] && [ "$trigger_inputs_differ" != false ]; then
+            echo "::error::esito non valido dal confronto degli input trigger di publish-api"
+            exit 1
+          fi
+          if [ "$trigger_inputs_differ" = true ] && [ "$EXPLICIT_REPLAY" != 'true' ]; then
+            # Run non-replay: se tra la revisione del workflow e main sono
+            # cambiati SOLO dati (content/, data/, sections/, registri, immagini)
+            # il codice e il workflow di questa run sono ancora quelli di main:
+            # si ritargetta la sorgente su main (come per api_input_changed)
+            # invece di saltare. Con commit continui, saltare farebbe superare
+            # ogni run dalla successiva e non pubblicherebbe mai nessuno.
+            if ! code_differs="$(node --input-type=module -e '
+              import { apiTriggerCodeDiffersBetween } from "./scripts/lib/publish-api-input-range.mjs";
+              const [before, after] = process.argv.slice(1);
+              process.stdout.write(String(apiTriggerCodeDiffersBetween({ before, after })));
+            ' "$WORKFLOW_COMMIT" "$current_main")"; then
+              echo "::error::impossibile classificare codice/dati degli input trigger di publish-api"
+              exit 1
+            fi
+            if [ "$code_differs" = false ]; then
+              # Coalescenza: se in coda c'e' gia' una run push PIU' RECENTE e FRESCA
+              # (creata da meno di COALESCE_MAX_AGE_SECONDS), sara' lei a pubblicare
+              # main (stessi dati, stesso codice): questa cede il posto in pochi
+              # secondi, cosi' la coda si svuota fino all'ultima, che ritargetta e
+              # pubblica. Senza, ogni run in coda farebbe una pubblicazione intera e
+              # con > 500 commit/giorno il backlog crescerebbe senza limite.
+              # Cessione revocabile: se la run piu' recente viene annullata, muore
+              # prima del flip o resta al gate di `github-pages`, a ripubblicare
+              # main ci pensa la rete di publish-api-unwedge.yml, che dopo avere
+              # annullato una run ne dispaccia una nuova su main se nessun'altra
+              # run push e' viva (scripts/ci/unwedge-pages-deploy-queue.mjs). Il
+              # limite di eta' (COALESCE_MAX_AGE_SECONDS) resta: una run vecchia di
+              # mezz'ora in coda non e' un successore affidabile e non fa cedere
+              # nessuno. Lettura non riuscita = nessuna coalescenza (fail-open:
+              # pubblicare di troppo e' sicuro, non pubblicare no).
+              newer_pending=0
+              coalesced_into=''
+              if [ "$EVENT_NAME" = 'push' ]; then
+                if ! coalesced_into="$(timeout --kill-after=1s 60s gh api "repos/$REPOSITORY/actions/workflows/publish-api.yml/runs?per_page=100" --jq '[.workflow_runs[] | select(.event == "push" and .run_number > '"$RUN_NUMBER"' and (.status == "queued" or .status == "pending" or .status == "waiting" or .status == "requested") and ((now - (.created_at | fromdateiso8601)) < '"$COALESCE_MAX_AGE_SECONDS"'))] | sort_by(.run_number) | last | if . then "\(.run_number) \(.html_url)" else "" end')"; then
+                  echo "::warning::coda publish-api non leggibile nel preflight: nessuna coalescenza, questa run pubblica"
+                  coalesced_into=''
+                fi
+                if [ -n "$coalesced_into" ]; then
+                  newer_pending=1
+                fi
+              fi
+              if [ "$newer_pending" -gt 0 ]; then
+                echo "::notice::publish-api coalesced: cede alla run push piu' recente $coalesced_into, che pubblichera' main=$current_main"
+                {
+                  echo "### publish-api: run ceduta"
+                  echo "Questa run ($RUN_NUMBER) non pubblica: ha ceduto alla run push piu' recente \`$coalesced_into\` (in coda da meno di $((COALESCE_MAX_AGE_SECONDS / 60)) minuti), che pubblica main=\`$current_main\`."
+                  echo "Se quella run viene annullata dal reaper del gate, publish-api-unwedge ne dispaccia una nuova su main; se fallisce prima del flip, il prossimo push (o un dispatch) ripubblica: controlla il suo esito."
+                } >> "$GITHUB_STEP_SUMMARY"
+              else
+                trigger_inputs_differ=false
+                echo "::notice::publish-api ritargettato: tra run=$WORKFLOW_COMMIT e main=$current_main cambiano solo dati; il codice del workflow e' invariato"
+              fi
+            elif [ "$code_differs" != true ]; then
+              echo "::error::esito non valido dalla classificazione codice/dati di publish-api"
+              exit 1
+            fi
+          fi
+          if [ "$trigger_inputs_differ" = true ]; then
+            {
+              echo "publish=false"
+              echo "source_commit=$current_main"
+            } >> "$GITHUB_OUTPUT"
+            echo "::notice::publish-api superato: gli input trigger di main=$current_main sono avanzati dopo il run=$WORKFLOW_COMMIT; il nuovo run e' preservato nella coda FIFO"
+            exit 0
+          fi
+
+          api_input_changed="$(
+            SOURCE_COMMIT="$SOURCE_COMMIT" CURRENT_MAIN="$current_main" node --input-type=module -e '
+              import { apiInputChangedInRange } from "./scripts/lib/publish-api-input-range.mjs";
+              process.stdout.write(String(apiInputChangedInRange({
+                before: process.env.SOURCE_COMMIT,
+                after: process.env.CURRENT_MAIN,
+              })));
+            '
+          )"
+          if [ "$api_input_changed" = 'true' ]; then
+            if [ "$EXPLICIT_REPLAY" = 'true' ]; then
+              {
+                echo "publish=false"
+                echo "source_commit=$current_main"
+              } >> "$GITHUB_OUTPUT"
+              echo "::notice::replay bounded superato: main=$current_main contiene input API piu' recenti del commit delle pagine=$SOURCE_COMMIT; la push corrente mantiene la pubblicazione"
+              exit 0
+            fi
+            echo "::notice::publish-api coalesced: main=$current_main contiene input API piu' recenti della sorgente=$SOURCE_COMMIT; pubblichera' la sorgente corrente"
+          else
+            echo "::notice::publish-api riallineato alla HEAD corrente $current_main: nessun input API nel delta"
+          fi
+          {
+            echo "publish=true"
+            echo "source_commit=$current_main"
+          } >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: source_preflight
+    if: needs.source_preflight.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    # Il budget copre build/deploy, la finestra bounded di readiness del bootstrap
+    # e un secondo budget bounded per acquisire i lease edge. Tenerli distinti
+    # evita che una readiness lenta lasci senza tempo la gara finale del lock.
+    # workflow e `generator-ci.yml` erano gli unici due dei
+    # 31 senza `timeout-minutes`, e qui l'assenza pesa il doppio: la concurrency
+    # `publish-api` NON cancella (`cancel-in-progress: false`), quindi
+    # un job appeso non fallisce — mette in coda ogni pubblicazione successiva
+    # dietro di se'. Il default di GitHub e' 6 ORE.
+    #
+    # Il retry aggiunto sotto rende il tetto necessario, non solo prudente:
+    # 3 tentativi con backoff lineare allungano il caso peggiore, e senza un
+    # tetto sarebbero 3 tentativi da 6 ore.
+    #
+    # 180 e' comunque un BUDGET, non una promessa di attesa infinita: se il
+    # protocollo bounded non si completa entro il limite, la run fallisce
+    # fail-closed e il replay dopo il bootstrap riconcilia la superficie.
+    #
+    # Nota: un job fermato da `timeout-minutes` risulta `cancelled`, non
+    # `failure`, quindi i reporter con `if: failure()` non lo vedono; a coprirlo
+    # e' il cron di scan-job-timeouts.mjs. Il tetto serve comunque: e' cio' che
+    # fa finire il job.
+    timeout-minutes: 180
+    # ⚠️ Il tetto qui sopra NON copre l'attesa al gate di questo `environment:`:
+    # un job parcheggiato al gate non e' in esecuzione, e GitHub non gli applica
+    # nessuna scadenza. Run 36762664618 e' rimasta in `waiting` dal
+    # 2026-09-30T19:00:51Z con `wait_timer: 0` e `reviewers: []`, tenendo il
+    # gruppo principale e facendo finire `cancelled` ogni push successivo.
+    # L'environment non si puo' togliere (actions/deploy-pages lega il
+    # deployment alla run tramite la sua identita' OIDC): la via d'uscita e'
+    # publish-api-unwedge.yml, che ogni 15 minuti cancella SOLO le run ferme in
+    # `waiting` da oltre 45 minuti (scripts/ci/unwedge-pages-deploy-queue.mjs).
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Il preflight risolve il ref dopo avere verificato la compatibilita'
+          # del workflow/runtime con la HEAD di main.
+          ref: ${{ needs.source_preflight.outputs.source_commit }}
+          # fetch-depth: 0 perche' `github.event.before` deve essere raggiungibile
+          # dal passo sotto: senza storia completa il diff sui corpi toccati non
+          # si calcola, e lo scoping del preflight deve poter ricadere su
+          # scansione piena — vedi lo step "Determine which article bodies this
+          # push touched".
+          fetch-depth: 0
+          # Il passo «Publish governed blog cover bytes» pusha la coda delle
+          # copertine su `main` con il PAT del proprietario, perche' la regola
+          # di `main` respinge il bot di Actions. Dalla v6 `actions/checkout`
+          # non scrive piu' il proprio token in `.git/config`: lo mette in un
+          # file sotto $RUNNER_TEMP incluso con `includeIf.gitdir`, dove un
+          # `git config --unset-all` non lo trova e da dove copre l'header
+          # generico passato con `-c http.extraheader`. Il push partiva quindi
+          # come bot e veniva respinto (GH013): 16 run fallite fra il 7 e l'8
+          # ottobre 2026, ognuna senza deploy dell'API e senza copertine sulla
+          # CDN. In questo job nessun altro comando git va in rete, quindi il
+          # token del checkout non serve a nessuno.
+          persist-credentials: false
+
+      - name: Checkout runtime support from workflow revision
+        uses: actions/checkout@v7
+        with:
+          # Bounded replays may check out an older content revision at the
+          # workspace root. Load the local setup action from the workflow's
+          # own revision so it exists independently of that source commit.
+          ref: ${{ github.sha }}
+          path: .article-source-runtime
+          fetch-depth: 1
+          sparse-checkout: |
+            .github/actions/setup-article-source-runtime/action.yml
+            scripts/ci/article-source-runtime/package.json
+            scripts/ci/article-source-runtime/package-lock.json
+            scripts/ci/check-article-source-runtime.mjs
+            scripts/lib/npm-ci-retry.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # La meta' strutturale della mitigazione di #98, e quella che conta di
+      # piu': il retry accorcia le probabilita', la cache toglie la richiesta.
+      # Senza questa riga NIENTE in questo job era cachato — ne' `npx -y
+      # tsx@4.23.15` (che risolve e scarica tsx dal registro a OGNI run) ne'
+      # l'install del parser qui sotto. `cache: 'npm'` conserva `~/.npm`, che
+      # include sia la cache dei tarball sia `_npx/`: a cache calda entrambi
+      # i comandi sono serviti da disco.
+      # La chiave e' l'hash di package-lock.json, che questo repo ha e che
+      # cambia di rado.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup isolated article source runtime
+        uses: ./.article-source-runtime/.github/actions/setup-article-source-runtime
+
+      # Recheck after preflight to close the race where main advances while the
+      # publisher runner is being prepared. The preflight resolved the source
+      # to main, so this automatic path may coalesce newer API inputs only when
+      # the workflow/runtime compatibility check still holds.
+      - name: Verify publish source is current main
+        id: source-current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PREFLIGHT_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          EXPLICIT_REPLAY: ${{ inputs.source_commit != '' }}
+        run: |
+          set -euo pipefail
+          if ! current_main="$(timeout --kill-after=1s 60s gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"; then
+            echo "::error::impossibile verificare la HEAD corrente di main prima della pubblicazione"
+            exit 1
+          fi
+          if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::HEAD corrente di main non e' una SHA completa: $current_main"
+            exit 1
+          fi
+          checked_out="$(git rev-parse HEAD)"
+          if [ "$checked_out" != "$PREFLIGHT_SOURCE_COMMIT" ]; then
+            echo "::error::checkout=$checked_out non corrisponde alla sorgente approvata dal preflight=$PREFLIGHT_SOURCE_COMMIT"
+            exit 1
+          fi
+
+          if [ "$checked_out" = "$current_main" ]; then
+            echo "sorgente publish confermata sulla HEAD corrente di main $current_main"
+            echo "PUBLISH_API_SOURCE_COMMIT=$current_main" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if ! git fetch --no-tags origin main; then
+            echo "::error::impossibile scaricare la HEAD corrente di main per riallineare il publish"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$checked_out" "$current_main"; then
+            echo "::error::publish non riconciliabile: checkout=$checked_out non e' antenato di main=$current_main"
+            exit 1
+          fi
+          if ! trigger_inputs_differ="$(node --input-type=module -e '
+            import { apiTriggerInputsDifferBetween } from "./scripts/lib/publish-api-input-range.mjs";
+            const [before, after] = process.argv.slice(1);
+            process.stdout.write(String(apiTriggerInputsDifferBetween({ before, after })));
+          ' "$GITHUB_SHA" "$current_main")"; then
+            echo "::error::impossibile confrontare gli input trigger di publish-api con current main"
+            exit 1
+          fi
+          if [ "$trigger_inputs_differ" != true ] && [ "$trigger_inputs_differ" != false ]; then
+            echo "::error::esito non valido dal confronto degli input trigger di publish-api"
+            exit 1
+          fi
+          if [ "$trigger_inputs_differ" = true ] && [ "$EXPLICIT_REPLAY" != 'true' ]; then
+            # Stessa regola del preflight: solo dati cambiati -> si ritargetta.
+            if ! code_differs="$(node --input-type=module -e '
+              import { apiTriggerCodeDiffersBetween } from "./scripts/lib/publish-api-input-range.mjs";
+              const [before, after] = process.argv.slice(1);
+              process.stdout.write(String(apiTriggerCodeDiffersBetween({ before, after })));
+            ' "$GITHUB_SHA" "$current_main")"; then
+              echo "::error::impossibile classificare codice/dati degli input trigger di publish-api"
+              exit 1
+            fi
+            if [ "$code_differs" = false ]; then
+              trigger_inputs_differ=false
+              echo "::notice::publish-api ritargettato: tra run=$GITHUB_SHA e main=$current_main cambiano solo dati"
+            elif [ "$code_differs" != true ]; then
+              echo "::error::esito non valido dalla classificazione codice/dati di publish-api"
+              exit 1
+            fi
+          fi
+          if [ "$trigger_inputs_differ" = true ]; then
+            echo "PUBLISH_API_SKIP=true" >> "$GITHUB_ENV"
+            echo "::notice::publish-api saltato: gli input trigger di main=$current_main sono avanzati dopo il preflight; il nuovo run e' preservato nella coda FIFO e tutte le fasi restano disattivate"
+            exit 0
+          fi
+          api_input_changed="$(
+            SOURCE_COMMIT="$checked_out" CURRENT_MAIN="$current_main" node --input-type=module -e '
+              import { apiInputChangedInRange } from "./scripts/publish-section-pages.mjs";
+              process.stdout.write(String(apiInputChangedInRange({
+                before: process.env.SOURCE_COMMIT,
+                after: process.env.CURRENT_MAIN,
+              })));
+            '
+          )"
+          if [ "$api_input_changed" = 'true' ]; then
+            if [ "$EXPLICIT_REPLAY" = 'true' ]; then
+              echo "PUBLISH_API_SKIP=true" >> "$GITHUB_ENV"
+              echo "::notice::replay bounded superato dopo il preflight: main=$current_main contiene input API piu' recenti del commit delle pagine=$checked_out; le fasi successive restano disattivate"
+              exit 0
+            fi
+            echo "::notice::publish superato coalesced: main=$current_main contiene input API piu' recenti del checkout=$checked_out; questo run pubblica la sorgente corrente"
+          else
+            echo "::notice::publish riallineato dal checkout $checked_out alla HEAD corrente $current_main: nessun input API nel delta"
+          fi
+          git checkout --detach "$current_main"
+          echo "PUBLISH_API_SOURCE_COMMIT=$current_main" >> "$GITHUB_ENV"
+
+      # ── PREFLIGHT: la sintassi dei corpi articolo ────────────────────────────
+      #
+      # Perche' QUI e non in tests.yml, con le due misure che lo decidono:
+      #
+      #  1. Fino al 2026-08-18 `tests.yml` girava su `pull_request` e
+      #     `push: branches-ignore: [main]`. Gli articoli atterrano per PUSH
+      #     DIRETTO su main. MISURATO allora: gli ultimi commit su main che
+      #     toccano content/blog-body ("Generate blog article") hanno 0 PR
+      #     associate, e delle ultime 30 run di tests.yml NESSUNA era su main —
+      #     un gate sulle PR non vedeva mai un articolo. Il `branches-ignore`
+      #     ora non c'e' piu', ma questo preflight resta dov'e': gira PRIMA
+      #     delle credenziali e ferma la pubblicazione, mentre `tests` su main
+      #     giudica DOPO che il contenuto e' gia' li'.
+      #  2. `tests.yml` e' dependency-free per progetto (nessun npm ci, commento
+      #     esplicito nel file) e questo controllo ha bisogno di un parser.
+      #
+      # E perche' un gate serve, dato che questo job non ne ha bisogno:
+      # MISURATO, `scripts/build-api.mjs` non contiene la stringa `blog-body`
+      # nemmeno una volta — carica registri, meta, router e content/seo, mai un
+      # corpo. Quindi un corpo rotto NON rompe questa superficie: nasce qui e
+      # detona sul SITO, nei quattro job build-locale. Il 2026-07-29 un apostrofo
+      # non scappato in un corpo FR svizzera ha ucciso ogni deploy del sito
+      # finche' qualcuno non l'ha trovato leggendo i log di build.
+      #
+      # Il gate sta PRIMA delle credenziali e del build apposta: se un corpo e'
+      # rotto si scopre in una decina di secondi, senza montare segreti ne'
+      # produrre un artefatto da buttare.
+      - name: Install the preflight parser (esbuild)
+        if: env.PUBLISH_API_SKIP != 'true'
+        env:
+          # Pin ESATTO, non un range. Un gate che cambia parser da solo puo'
+          # iniziare a rifiutare qualcosa senza che nessuno abbia toccato una
+          # riga, e questo gate ferma le pubblicazioni. La versione insegue
+          # quella con cui il SITO builda davvero (misurato: esbuild 0.28.2 nel
+          # suo node_modules, via vite): l'oracolo del gate deve essere il
+          # compilatore che poi si rompe, non un altro.
+          ESBUILD_PIN: esbuild@0.28.2
+        run: |
+          set -euo pipefail
+          # In una directory ISOLATA, non nella radice del repo: `npm install`
+          # qui dentro tirerebbe anche le 7 dipendenze di package.json —
+          # playwright, sharp e @huggingface/transformers comprese — cioe'
+          # esattamente il download fuori registro che #77 ha pagato caro.
+          mkdir -p "$RUNNER_TEMP/preflight"
+          cd "$RUNNER_TEMP/preflight"
+          printf '{"name":"preflight-parser","private":true}\n' > package.json
+          # --prefer-offline: a cache calda (vedi `cache: 'npm'` sopra) il
+          # tarball arriva da disco e la rete non viene toccata affatto.
+          bash "$GITHUB_WORKSPACE/scripts/ci/retry-cmd.sh" \
+            npm install --no-save --no-audit --no-fund --prefer-offline --loglevel=error "$ESBUILD_PIN"
+
+      # Calcola quali corpi QUESTO push ha toccato, cosi' il transform esbuild
+      # (la parte costosa del preflight) puo' scoparsi a quelli invece di
+      # riparsare l'intero corpus a ogni pubblicazione. I PAVIMENTI anti-falso-
+      # verde nello script restano comunque sull'intero corpus via `readdir`:
+      # non dipendono da questo diff.
+      #
+      # Fallback esplicito su scansione piena (mai su una lista vuota, che
+      # farebbe passare inosservato un corpo nuovo rotto) quando il diff non e'
+      # calcolabile in modo pulito: `workflow_dispatch` non ha un `before`,
+      # `before` puo' essere assente o irraggiungibile dopo un force-push.
+      - name: Determine which article bodies this push touched
+        if: env.PUBLISH_API_SKIP != 'true'
+        id: changed-bodies
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          scan_mode="full"
+          changed_files_path="$RUNNER_TEMP/publish-api-changed-bodies.txt"
+          : > "$changed_files_path"
+          # Le cartelle dei corpi vengono dal core delle sezioni (ATTIVE), non
+          # da una coppia scritta qui: una sezione accesa nel core ha i suoi
+          # corpi nel diff. Se l'elenco non e' derivabile si resta sulla
+          # scansione piena, mai su un diff ristretto alle cartelle storiche.
+          body_dirs=""
+          if body_dirs=$(node --input-type=module -e "await import('./host/cantonSectionsBootstrap.mjs'); const { CORPUS_SECTIONS } = await import('./scripts/lib/corpus-sections.mjs'); console.log(CORPUS_SECTIONS.map((s) => s.bodyDir).join('\n'));") \
+             && [ -n "$body_dirs" ] && \
+             [ "$EVENT_NAME" = "push" ] && [ -n "${BEFORE:-}" ] && \
+             [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && \
+             git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            mapfile -t body_dir_list <<< "$body_dirs"
+            gate_input_paths=(
+              .github/workflows/publish-api.yml
+              engine/articleSeoFallback.ts
+              engine/ogPagesPlugin.ts
+              engine/rssFeeds.mjs
+              engine/shared/articleSectionCore.mjs
+              engine/shared/cantonArticleSectionCore.generated.mjs
+              engine/shared/normalizeArticleMarkdown.ts
+              engine/shared/articleReaderSource.mjs
+              engine/shared/articleArchiveConfig.mjs
+              engine/shared/articleRouteOwnership.mjs
+              engine/shared/articleStaticSource.mjs
+              engine/shared/seo-entry.mjs
+              engine/shared/staticSourceAst.mjs
+              engine/shared/ts-literals.mjs
+              engine/shared/tsStringEscapes.ts
+              generator/data/canton-url-slugs.json
+              generator/data/canton-sections.json
+              generator/scripts/lib/corpus-paths.mjs
+              host/cantonSectionsBootstrap.mjs
+              scripts/ci/check-blog-body-links.mjs
+              scripts/ci/check-blog-body-syntax.mjs
+              scripts/lib/article-link-contract.mjs
+              scripts/lib/typescript-expression-scanner.mjs
+              scripts/lib/rss-feed-body-adapter.mjs
+              scripts/lib/corpus-floors.mjs
+              scripts/lib/corpus-sections.mjs
+              scripts/lib/seo-entry.mjs
+              scripts/lib/article-registry-reader.mjs
+              scripts/lib/ts-literals.mjs
+              generator/scripts/lib/article-meta-block.mjs
+              generator/scripts/lib/article-excerpt.mjs
+              generator/scripts/repair-plain-excerpts.mjs
+              generator/scripts/lib/itLanguageCheck.mjs
+              generator/scripts/lib/seo-description-contract.mjs
+              generator/scripts/lib/ts-string-map.mjs
+              generator/scripts/lib/unescape-ts-string.mjs
+              scripts/ci/excerpt-completeness-baseline.json
+              scripts/lib/excerpt-completeness-gate.mjs
+              scripts/lib/write-file-pair-atomically.mjs
+              generator/scripts/lib/daily-brief-content.mjs
+              generator/scripts/lib/daily-brief-data.mjs
+              generator/scripts/lib/daily-brief-insights.mjs
+              generator/scripts/lib/localized-toponyms.mjs
+              generator/scripts/lib/localized-toponym-table.mjs
+              generator/data/localized-toponyms.json
+              generator/scripts/lib/static-article-field-scanner.mjs
+            )
+            if git diff --quiet "$BEFORE" HEAD -- "${gate_input_paths[@]}" 2>/dev/null; then
+              if git diff --name-only "$BEFORE" HEAD -- "${body_dir_list[@]}" > "$changed_files_path" 2>/dev/null; then
+                scan_mode="changed"
+              fi
+            fi
+          fi
+          # A failed publisher may have left a malformed body outside this
+          # push's diff. Only a confirmed green completed run makes the cheap
+          # changed-files optimization safe.
+          if [ "$scan_mode" = "changed" ]; then
+            scan_reason="changed-push"
+          else
+            scan_reason="diff-unavailable"
+          fi
+          last_publish_conclusion=""
+          if ! last_publish_conclusion=$(gh run list \
+            --workflow publish-api.yml \
+            --branch main \
+            --limit 20 \
+            --json databaseId,status,conclusion \
+            --jq "[.[] | select(.databaseId != ${GITHUB_RUN_ID} and .status == \"completed\")][0].conclusion" 2>/dev/null); then
+            last_publish_conclusion="unavailable"
+          fi
+          if [ "$last_publish_conclusion" != "success" ]; then
+            scan_mode="full"
+            if [ "$last_publish_conclusion" = "failure" ]; then
+              scan_reason="last-publish-failed"
+              echo "::warning::l'ultima run completata di publish-api su main è fallita: preflight completo del corpus"
+            else
+              scan_reason="last-publish-status-unavailable"
+              echo "::warning::non posso confermare una run publish-api verde precedente (conclusione: $last_publish_conclusion): preflight completo del corpus"
+            fi
+          fi
+          {
+            echo "scan-mode=$scan_mode"
+            echo "scan-reason=$scan_reason"
+            echo "changed-files-path=$changed_files_path"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Preflight — i corpi articolo devono parsare come TypeScript
+        if: env.PUBLISH_API_SKIP != 'true'
+        env:
+          PREFLIGHT_ESBUILD_DIR: ${{ runner.temp }}/preflight
+          PREFLIGHT_SCAN_MODE: ${{ steps.changed-bodies.outputs.scan-mode }}
+          # Passa un path, non l'intero diff multilinea: con ~15k corpi il
+          # valore nell'env supera ARG_MAX prima ancora che Node possa partire.
+          PREFLIGHT_CHANGED_FILES_FILE: ${{ steps.changed-bodies.outputs.changed-files-path }}
+          # Il floor storico deve coprire l'intero push, non il suo ultimo
+          # commit intermedio. `workflow_dispatch` non ha una base e resta sul
+          # fallback locale esplicito del modulo.
+          PREFLIGHT_EVENT_NAME: ${{ github.event_name }}
+          PREFLIGHT_PUSH_BASE_REVISION: ${{ github.event.before }}
+        run: node scripts/ci/check-blog-body-syntax.mjs
+
+      - name: Preflight — i link Markdown devono avere una destinazione canonica
+        if: env.PUBLISH_API_SKIP != 'true'
+        env:
+          PREFLIGHT_SCAN_MODE: ${{ steps.changed-bodies.outputs.scan-mode }}
+          PREFLIGHT_CHANGED_FILES_FILE: ${{ steps.changed-bodies.outputs.changed-files-path }}
+        run: node scripts/ci/check-blog-body-links.mjs
+
+      - name: Preflight — ogni locale deve avere tutti i body dell’italiano
+        if: env.PUBLISH_API_SKIP != 'true'
+        run: node scripts/ci/check-blog-locale-completeness.mjs
+
+      # ── LA RETE DI SICUREZZA CHE MANCAVA (issue #267, #245 item 2) ──────────
+      #
+      # Fino a qui gli articoli generati non passavano da NESSUNA guardia.
+      # Misurato il 2026-08-12: `tests.yml` ha girato 0 volte su `main` nelle
+      # ultime 50 run — aveva `push: branches-ignore: [main]` — mentre `main`
+      # riceve ~111 commit/giorno, tutti su `content/**`, dal push diretto di
+      # `generate-article.yml`. Le due condizioni si annullavano a vicenda: il
+      # gate ignorava main, la generazione scrive solo su main. Dal 2026-08-18
+      # `tests.yml` non ha piu' `branches-ignore` (vedi il blocco qui sotto).
+      #
+      # Il costo di quel buco non e' teorico. Il 2026-08-11 alle 21:42 la
+      # generazione ha prodotto un corpo con una legge inventata («LTL 1995»);
+      # alle 22:38 il sync l'ha portato sul sito, alle 22:45 `main` DEL SITO e'
+      # andato rosso su `article-fabrication-guard`, e da li' ogni PR del sito
+      # e' rimasta bloccata a cascata per ~13 ore — la review gira solo
+      # su `tests` verde. Un singolo articolo su ~14.700 ha fermato il merge di
+      # un intero repo.
+      #
+      # PERCHE' QUI. Questo workflow gira GIA' su ogni push a `content/**` di
+      # main, quindi lo step costa +0 run/giorno — solo i ~5s che le due suite
+      # impiegano davvero (misurato in locale: 4,5s per 71 test sull'intero
+      # corpus). Resta il posto giusto anche ora che `tests.yml` gira su main:
+      # e' l'unico dei due che sta PRIMA della pubblicazione.
+      #
+      # AGGIORNAMENTO 2026-08-18. Questo blocco diceva anche di NON togliere
+      # `branches-ignore` da `tests.yml`, perche' `tests` e' il trigger
+      # `workflow_run` del reviewer e dell'auto-merge di allora, e 111
+      # completamenti/giorno su main sarebbero diventati ~+333 run/giorno, 111
+      # delle quali dispatch a vuoto del reviewer. Il `branches-ignore` e' stato
+      # tolto lo stesso, per una ragione che allora non era in vista: il rescue
+      # `stuck-red` di `pr-autorebase.mjs` chiede una run di `tests.yml`
+      # `completed`+`success` SU MAIN (`mainTestsRuns()`), e senza quella prova
+      # cinque PR sono rimaste bloccate in uno stato assorbente.
+      #
+      # E la stima di +333 e' stata rimisurata, perche' era la sola obiezione
+      # seria: il reviewer NON parte su una run di main, perche' il suo job ha
+      # gia' un `if` sull'evento e una run su main ha evento `push` — zero
+      # quota Claude. Il costo reale era quindi ~103 run di `tests` (~45s
+      # ciascuna in CI) piu' ~103 di auto-merge, non +333 col reviewer dentro.
+      #
+      # AGGIORNAMENTO 2026-09-03. Dal giorno in cui la review e' entrata dentro
+      # `tests.yml`, quel conto e' cambiato in meglio due volte: i due workflow
+      # `workflow_run` (reviewer e auto-merge) non esistono piu' — sono uno step
+      # e l'auto-merge nativo — e il `push:` di `tests.yml` e' scopato a `main`,
+      # quindi un push su un branch con PR aperta non produce piu' la seconda
+      # run. Resta ~103 run di `tests` al giorno su main, e nient'altro. Il
+      # guard `github.event_name == 'pull_request'` sugli step della review e'
+      # quel che tiene la quota Claude fuori da queste run: e' pinnato da
+      # `generator/tests/loop-workflow-triggers.test.mjs`.
+      #
+      # PERCHE' PROPRIO QUESTE DUE SUITE. Sono le uniche del repo che non
+      # chiedono dipendenze — `node:test` piu' l'expect-shim locale — quindi
+      # girano prima di `npm`, prima delle credenziali, senza allungare il
+      # percorso critico. E hanno gia' dentro i PAVIMENTI anti-falso-verde
+      # (>3000 corpi IT, >10.000 file body, >50.000 campi): uno scan a vuoto su
+      # zero file non puo' passare per verde, che e' il modo piu' facile di
+      # trasformare questa rete in decorazione.
+      #
+      # PERCHE' PRIMA DELLE CREDENZIALI. Un preflight rosso deve fermare la
+      # pubblicazione senza aver toccato R2, Cloudflare o il PAT del sito — e
+      # soprattutto senza raggiungere «Notify the site», cioe' senza
+      # `repository_dispatch: articles-published`. E' quello a rendere il
+      # fallimento OSSERVABILE dal lato giusto: `publish-api` non e' in
+      # `PR_GATE_WORKFLOWS` di `scan-failed-runs.mjs`, quindi `push` + `failure`
+      # e' reportable e apre una «Workflow Failure» QUI. Prima, il primo
+      # osservatore era `main` del sito che andava rosso.
+      #
+      # DELIBERATO: un corpo cattivo congela l'intera superficie dati, non solo
+      # se stesso. E' la scelta giusta nel verso in cui sbaglia — dati fermi di
+      # qualche minuto contro un articolo fabbricato pubblicato e propagato agli
+      # shard. Il rimedio e' riparare il corpo (il run successivo ripubblica
+      # tutto), non allentare il gate.
+      # AGGIUNTE 2026-08-13 (issue #280 item 3): article-fabrication-guard e
+      # prompt-placeholder-guard non erano le sole due guardie corpus-wide
+      # nate dopo il buco misurato sopra. article-slug-i18n.test.mjs (#191) e
+      # article-source-echo.test.mjs (#202) hanno lo stesso strato 3 — un
+      # ratchet/scan sul REGISTRO PUBBLICATO, non sul sorgente del generatore
+      # — e girano SOLO su `tests.yml`/`generator-ci.yml`, che fino al
+      # 2026-08-18 avevano lo stesso `branches-ignore: [main]` di prima
+      # (`generator-ci.yml` ce l'ha ancora): un articolo che reintroduce
+      # lo slug italiano o un'eco della fonte pubblica lo stesso, e viene
+      # intercettato solo alla PR successiva. Stessa ragione di sopra per il
+      # PERCHE' QUI: zero dipendenze npm (solo node:fs/path/url + le due lib
+      # pure che importano, anch'esse senza npm), ~1s sull'intero corpus.
+      #
+      # NON incluse qui: news-scan-quality.test.mjs e news-sources-svizzera
+      # .test.mjs. Sono contratti statici sul SORGENTE di create-article.mjs
+      # (le liste NEWS_SOURCES, l'estrazione date), non scan del corpus
+      # pubblicato — un push che tocca solo content/** non puo' farli
+      # divergere, e create-article.mjs arriva a main solo via merge di PR,
+      # gia' coperto da tests.yml/generator-ci.yml sul branch prima del merge.
+      # AGGIUNTE 2026-08-13 (cluster contenuto-sporco, issue #222/#220/#204):
+      # seo-digit-residue-guard e faq-locale-consistency sono lo stesso strato
+      # 3 di sopra — un ratchet/scan sul REGISTRO PUBBLICATO — applicato a due
+      # difetti che sfuggivano al detector fino a questa PR: il residuo
+      # cifra-lettera senza piu' il byte C0 ancorato (`sar0`/`3territorio`, un
+      # caso live trovato in content/blog-meta-it.ts, zero C0 nel file) e
+      # un articolo con `.faq` in un locale e non in un altro. Zero
+      # dipendenze npm in piu': entrambi importano solo `scripts/find-dirty-
+      # content-ids.mjs` (node:fs/path/url) o leggono `content/` direttamente.
+      # AGGIUNTA 2026-08-13 (issue #251): cross-section-duplicate-ratchet
+      # .test.mjs. Stesso strato 3 delle precedenti — un ratchet sul REGISTRO
+      # PUBBLICATO, qui i due ledger URL→id `data/article-source-urls.json` e
+      # `data/swiss-article-source-urls.json` — applicato al difetto che il
+      # gate di quella issue chiude: la stessa pagina di fonte che genera un
+      # articolo in ENTRAMBE le sezioni. Il PERCHE' QUI e' quello delle altre:
+      # gli articoli generati atterrano con un push diretto su `main`, dove
+      # fino al 2026-08-18 `tests.yml` non girava (`branches-ignore: [main]`;
+      # ora gira, ma DOPO la pubblicazione, non prima), e i due ledger
+      # vengono riscritti dallo STESSO commit che tocca `content/**` — quindi
+      # il trigger `paths: content/**` sopra li vede. Un sesto duplicato
+      # sarebbe altrimenti intercettato solo alla PR successiva, cioe' dopo la
+      # pubblicazione. Pavimento anti-falso-verde suo (>=50 voci per ledger) e
+      # zero dipendenze npm: legge due JSON e importa
+      # `generator/scripts/lib/cross-section-dedup.mjs`, che non importa
+      # niente. MISURATO al 2026-08-13: 5 duplicati storici in baseline datata,
+      # 0 nuovi.
+      #
+      # NON inclusa qui la meta' gemella, `cross-section-source-dedup.test.mjs`:
+      # e' un contratto sul SORGENTE di `create-article.mjs`, che non e' fra i
+      # `paths` di questo workflow. Una sua modifica arriverebbe su main senza
+      # far partire il preflight, e il primo push di contenuto successivo
+      # congelerebbe l'intera superficie dati per una ragione che col contenuto
+      # pubblicato non c'entra. Stessa distinzione gia' fatta sopra per
+      # `news-scan-quality.test.mjs`.
+      - name: Preflight — le guardie sul corpus generato (fabrication, segnaposto, slug i18n, eco della fonte, residuo cifra-lettera, coerenza FAQ, duplicati cross-sezione)
+        if: env.PUBLISH_API_SKIP != 'true'
+        run: |
+          node --test \
+            generator/tests/article-fabrication-guard.test.mjs \
+            generator/tests/prompt-placeholder-guard.test.mjs \
+            generator/tests/article-slug-i18n.test.mjs \
+            generator/tests/article-source-echo.test.mjs \
+            generator/tests/seo-digit-residue-guard.test.mjs \
+            generator/tests/faq-locale-consistency.test.mjs \
+            generator/tests/cross-section-duplicate-ratchet.test.mjs
+
+      # Read the publication settings and R2/CDN credentials through the
+      # same read-only federated identity used for the site notification.
+      - name: Authenticate Remote Config for the API publisher
+        if: env.PUBLISH_API_SKIP != 'true' && github.ref == 'refs/heads/main'
+        id: publisher_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Load publisher settings from Remote Config
+        if: env.PUBLISH_API_SKIP != 'true' && steps.publisher_rc_auth.outcome == 'success'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.publisher_rc_auth.outputs.access_token }}
+        run: node generator/scripts/load-rc-env.mjs
+
+      # tsx, not plain node: the corpus sources use extensionless relative
+      # specifiers, which plain Node ESM does not resolve.
+      #
+      # Attraverso il wrapper di retry (issue #98). `npx -y` risolve e SCARICA
+      # tsx dal registro npm; qui un ETIMEDOUT non costa un articolo, costa la
+      # pubblicazione dell'intera superficie dati — manifest, articles.json,
+      # slugs.json, le due sitemap blog, i dieci feed RSS, il ticker.
+      #
+      # Ritentare l'INTERO comando (non solo il download) e' sicuro, e non e'
+      # una deduzione: build-api.mjs fa `fs.rmSync(OUT, {recursive, force})`
+      # sulla propria cartella di output alla riga 71 prima di scrivere qualunque
+      # cosa. E' la stessa proprieta' che rende corretto ritentare `npm ci`, ed
+      # e' cio' che impedisce a un tentativo interrotto di lasciare un
+      # `dist/api/` mezzo vecchio e mezzo nuovo.
+      # Costa poco anche quando non serve: misurato, questo step dura 6s.
+      - name: Build data surface
+        if: env.PUBLISH_API_SKIP != 'true'
+        run: bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/build-api.mjs
+
+      # The runtime index the SITE's article LISTS read. Publishing an article
+      # to its shard makes its own URL live in a minute; it does not put it in
+      # the hub, the archive or the homepage, which the site renders from data
+      # compiled into its bundle. Without this an article stayed invisible in
+      # every list until the site redeployed — the last thing generation here
+      # still needed from over there.
+      - name: Build the runtime blog index
+        if: env.PUBLISH_API_SKIP != 'true'
+        run: node scripts/build-blog-index.mjs
+
+      # The builder already refuses to emit an empty registry; this is the second
+      # gate, on the artifact rather than the process, so a truncated write can
+      # never be published over a good copy.
+      - name: Verify artifact
+        if: env.PUBLISH_API_SKIP != 'true'
+        env:
+          # On a push, the previous publish is github.event.before, not HEAD^:
+          # a push may contain more than one commit. Workflow dispatch has no
+          # event.before and deliberately uses the script's local fallback.
+          API_FLOOR_BASE_REVISION: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          # I PAVIMENTI di magnitudine stanno tutti in un solo posto, e sono
+          # DERIVATI dal corpus sorgente su disco — non scritti a mano qui.
+          # Qui c'era `counts.articles -lt 100` contro 3782 articoli reali
+          # (2,6% del valore atteso: una perdita del 97% del corpus passava e
+          # andava live, e il sito non ribuilda), e `counts.swissArticles` non
+          # aveva pavimento affatto. Una costante assoluta in uno step di shell
+          # non e' testabile, quindi il suo decadimento non poteva essere visto
+          # da nessun test mentre il corpus cresceva di due ordini di
+          # grandezza: e' quella la root cause, non il numero.
+          node scripts/ci/verify-api-floors.mjs
+
+          # sections.json e' sempre emesso (il catalogo delle sezioni cantonali,
+          # anche tutte draft): la sua assenza e' un publisher rotto.
+          for f in articles.json slugs.json manifest.json sections.json; do
+            test -s "dist/api/$f" || { echo "::error::dist/api/$f missing or empty"; exit 1; }
+          done
+
+          # The plate-auction editorial companion is always emitted: it carries
+          # a durable guide even when the live catalogue is unavailable, and an
+          # explicit unavailable/insufficient-data state instead of invented
+          # weekly claims. Keep the artifact gate at the publisher boundary so
+          # the site never has to guess whether the corpus published it.
+          test -s dist/api/plate-auction-editorial.json || {
+            echo "::error::plate-auction-editorial.json missing or empty"; exit 1; }
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            const value = JSON.parse(readFileSync('dist/api/plate-auction-editorial.json', 'utf8'));
+            const locales = ['it', 'en', 'de', 'fr'];
+            if (value.schema !== 1 || !locales.every((locale) => value.evergreen?.[locale] && value.weekly?.[locale])) {
+              console.error('::error::plate-auction-editorial.json has an incomplete schema');
+              process.exit(1);
+            }
+            const forbidden = [];
+            const walk = (item) => {
+              if (Array.isArray(item)) item.forEach(walk);
+              else if (item && typeof item === 'object') Object.entries(item).forEach(([key, child]) => {
+                if (/bidder|winner/i.test(key)) forbidden.push(key);
+                walk(child);
+              });
+            };
+            walk(value);
+            if (forbidden.length > 0) {
+              console.error('::error::plate-auction-editorial.json contains a bidder/winner field');
+              process.exit(1);
+            }
+          "
+
+          # The ten feeds and the ticker payload are consumed as live SEO/UI
+          # surface, so gate them on the artifact too — not just on the builder
+          # having exited zero. An empty feed served over a good one drops a
+          # whole channel; an empty ticker leaves the homepage on its skeleton.
+          for f in rss.xml rss-it.xml rss-en.xml rss-de.xml rss-fr.xml \
+                   rss-svizzera.xml rss-svizzera-it.xml rss-svizzera-en.xml \
+                   rss-svizzera-de.xml rss-svizzera-fr.xml; do
+            # Presenza e non-vuoto qui; il numero di <item> lo confronta
+            # verify-api-floors.mjs contro min(RSS_MAX_ITEMS, corpus della
+            # sezione), che e' il solo modo di distinguere un feed corto
+            # legittimo da uno troncato.
+            test -s "dist/api/$f" || { echo "::error::dist/api/$f missing or empty"; exit 1; }
+          done
+
+          ticker=$(node -p "require('./dist/api/news-ticker-live.json').articles.length")
+          echo "news-ticker articles: $ticker"
+          if [ "$ticker" -lt 5 ]; then
+            echo "::error::news-ticker-live.json carries only $ticker articles — refusing to publish"
+            exit 1
+          fi
+
+          # Discovery attribution is published only as a minimal, localized
+          # projection. It may be empty, but its bytes and count must match the
+          # same manifest commit the site will pull.
+          test -s dist/api/data/discovery-articles.json || {
+            echo "::error::data/discovery-articles.json missing or empty"; exit 1; }
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          const artifact = 'dist/api/data/discovery-articles.json';
+          const index = JSON.parse(fs.readFileSync(artifact, 'utf8'));
+          const manifest = JSON.parse(fs.readFileSync('dist/api/manifest.json', 'utf8'));
+          const bytes = fs.statSync(artifact).size;
+          if (index.schema !== 1 || index.commit !== manifest.commit
+            || !Array.isArray(index.articles) || index.count !== index.articles.length
+            || manifest.counts?.discoveryArticles !== index.count
+            || manifest.files?.['data/discovery-articles.json'] !== bytes) {
+            console.error('::error::data/discovery-articles.json does not match its manifest contract');
+            process.exit(1);
+          }
+          console.log(`discovery articles: ${index.count}`);
+          NODE
+
+          # ── Migration artifacts (docs §7 in the site repo) ──────────────
+          #
+          # The candidates file must ALWAYS exist — the site runs its sync with
+          # --require-new and treats absence as a broken publisher. An empty
+          # <urlset> is a correct quiet day, so the gate is presence and shape,
+          # not a count floor (a floor would refuse every correct quiet day).
+          test -s dist/api/sitemap-news-candidates.xml || {
+            echo "::error::sitemap-news-candidates.xml missing or empty — refusing to publish"; exit 1; }
+          grep -q '<urlset' dist/api/sitemap-news-candidates.xml || {
+            echo "::error::sitemap-news-candidates.xml is not a sitemap document — refusing"; exit 1; }
+
+          cands=$(node --input-type=module -e "import { readFileSync } from 'node:fs'; import { countXmlTags } from './scripts/lib/count-xml-tags.mjs'; console.log(countXmlTags(readFileSync('dist/api/sitemap-news-candidates.xml', 'utf8'), 'url')); ")
+          echo "news candidates: $cands"
+
+          # Every block must carry a publication date: it is the field the whole
+          # freshness window turns on and the consumer refuses a block without one.
+          dates=$(node --input-type=module -e "import { readFileSync } from 'node:fs'; import { countXmlTags } from './scripts/lib/count-xml-tags.mjs'; console.log(countXmlTags(readFileSync('dist/api/sitemap-news-candidates.xml', 'utf8'), 'news:publication_date')); ")
+          if [ "$cands" -ne "$dates" ]; then
+            echo "::error::$cands candidate blocks but $dates publication dates — refusing"
+            exit 1
+          fi
+
+          # Ceiling, not a floor. The candidate set is the 48h slice of the corpus,
+          # one <url> per published locale page (it/en/de/fr, since 2026-10-24):
+          # a few dozen on a normal day. The ceiling is the old 200-article bound
+          # times the four locales — still far below what a broken window offers
+          # (the whole ~3.6k-article corpus x 4) and below Google News' own
+          # 1000-URL-per-sitemap limit. A broken window silently torches the news
+          # sitemap, so it stops here.
+          if [ "$cands" -gt 800 ]; then
+            echo "::error::$cands news candidates — the 48h window is not being applied; refusing"
+            exit 1
+          fi
+
+          # The image manifest is emitted ONLY when this repo holds hero images,
+          # because the consumer refuses one listing zero. So its absence is valid
+          # and only its CONTENT is gated here.
+          if [ -f dist/api/images-manifest.json ]; then
+            # Il pavimento sul NUMERO di immagini e' in verify-api-floors.mjs,
+            # contro le .webp presenti in public/images/blog e generated: `-lt 1` fermava
+            # solo il manifest completamente vuoto, mentre 1990 immagini
+            # ridotte a 3 passavano.
+            # Every listed path must have actually been copied into the artifact,
+            # or the site fetches a 404 and fails the whole sync.
+            node -e "
+              const m = require('./dist/api/images-manifest.json');
+              const fs = require('fs');
+              const missing = m.images.filter((i) => !fs.existsSync('dist/api/' + i.path));
+              if (missing.length) {
+                console.error('::error::manifest lists ' + missing.length + ' image(s) not present in dist/api: ' + missing.map(i => i.path).join(', '));
+                process.exit(1);
+              }
+            "
+          else
+            echo "images-manifest.json: not emitted (no hero images in this repo yet) — expected before cutover"
+          fi
+
+      # The build guard protects only the checkout. Every irreversible phase
+      # gets a fresh barrier because the cover queue may advance main and a
+      # queued run can spend a long time between artifact verification and
+      # publication.
+      - name: Verify source before governed cover publish
+        if: env.PUBLISH_API_SKIP != 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          VERIFY_CONTEXT: governed cover publish
+          VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: bash scripts/ci/verify-publish-api-source-current.sh
+
+      - name: Authenticate Remote Config for cover queue writes
+        id: cover_queue_auth
+        if: env.PUBLISH_API_SKIP != 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      # A site-side licence-audit replacement keeps the article URL stable but
+      # changes the bytes at that URL. The corpus is a second publisher of the
+      # same CDN key, so this step runs BEFORE Pages deploy and keeps a durable
+      # queue. A failed upload therefore blocks the deploy and leaves the exact
+      # paths for the next scheduled or manual reconciliation.
+      - name: Publish governed blog cover bytes before Pages deploy
+        if: env.PUBLISH_API_SKIP != 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ needs.source_preflight.outputs.source_commit }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_queue_auth.outputs.access_token }}
+          VERIFY_CONTEXT: governed cover publish (inside step)
+          VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: |
+          set -euo pipefail
+          bash scripts/ci/verify-publish-api-source-current.sh
+          if [ -f "$RUNNER_TEMP/publish-api-skip" ]; then exit 0; fi
+          if [ "$REF" != 'refs/heads/main' ]; then
+            echo "::error::cover CDN reconciliation is allowed only from refs/heads/main (got $REF)"
+            exit 1
+          fi
+          queue_file='data/blog-cover-cdn-sync-queue.json'
+          changed_file_list="$RUNNER_TEMP/publish-api-changed-blog-covers.txt"
+          manifest_file="$RUNNER_TEMP/publish-api-blog-covers.tsv"
+          queue_update="$RUNNER_TEMP/publish-api-blog-cover-queue.json"
+          : > "$changed_file_list"
+
+          if [ "$EVENT_NAME" = 'push' ]; then
+            if [ -n "${BEFORE:-}" ] && [[ ! "$BEFORE" =~ ^0+$ ]]; then
+              if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+                echo "::error::push base is not reachable: $BEFORE"
+                exit 1
+              fi
+              if ! git diff --name-only --diff-filter=AMRC --find-renames --find-copies "$BEFORE" "$SHA" -- \
+                  'public/images/blog/*.webp' \
+                  'public/images/blog/thumbnails/*.webp' > "$changed_file_list"; then
+                echo "::error::cannot compute changed blog covers between $BEFORE and $SHA"
+                exit 1
+              fi
+            fi
+          fi
+
+          node --input-type=module - "$queue_file" "$changed_file_list" "$manifest_file" "$queue_update" <<'NODE'
+          import crypto from 'node:crypto';
+          import fs from 'node:fs';
+
+          const [, , queuePath, changedPath, manifestPath, nextQueuePath] = process.argv;
+          const pathPattern = /^public\/images\/blog\/(?:thumbnails\/)?[a-z0-9][a-z0-9._-]{2,127}\.webp$/;
+          const current = fs.existsSync(queuePath)
+            ? JSON.parse(fs.readFileSync(queuePath, 'utf8'))
+            : { schema: 1, items: [] };
+          if (current.schema !== 1 || !Array.isArray(current.items)) {
+            throw new Error(`${queuePath}: invalid queue schema`);
+          }
+          const items = new Map();
+          const add = (value, { queued = false } = {}) => {
+            const file = String(value || '').trim();
+            if (!file) return;
+            if (!pathPattern.test(file)) {
+              if (queued) {
+                console.error(`::warning::dropping invalid queued blog cover path: ${file}`);
+                return;
+              }
+              throw new Error(`invalid blog cover path: ${file}`);
+            }
+            if (!fs.existsSync(file)) {
+              if (queued) {
+                console.error(`::warning::dropping queued blog cover no longer present: ${file}`);
+                return;
+              }
+              throw new Error(`changed blog cover is missing: ${file}`);
+            }
+            const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+            items.set(file, { path: file, sha256 });
+          };
+          for (const item of current.items) add(item?.path, { queued: true });
+          for (const file of fs.readFileSync(changedPath, 'utf8').split(/\r?\n/)) add(file);
+          const ordered = [...items.values()].sort((left, right) => left.path.localeCompare(right.path));
+          fs.writeFileSync(manifestPath, ordered.map((item) => `${item.path}\t${item.sha256}`).join('\n') + (ordered.length ? '\n' : ''));
+          fs.writeFileSync(nextQueuePath, `${JSON.stringify({ schema: 1, items: ordered }, null, 2)}\n`);
+          NODE
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          rebuild_manifest_from_queue() {
+            node --input-type=module - "$queue_file" "$manifest_file" "$queue_update" <<'NODE'
+          import crypto from 'node:crypto';
+          import fs from 'node:fs';
+
+          const [, , queuePath, manifestPath, nextQueuePath] = process.argv;
+          const pathPattern = /^public\/images\/blog\/(?:thumbnails\/)?[a-z0-9][a-z0-9._-]{2,127}\.webp$/;
+          const current = JSON.parse(fs.readFileSync(queuePath, 'utf8'));
+          if (current.schema !== 1 || !Array.isArray(current.items)) {
+            throw new Error(`${queuePath}: invalid queue schema after rebase`);
+          }
+          const items = new Map();
+          for (const item of current.items) {
+            const file = String(item?.path || '').trim();
+            if (!pathPattern.test(file)) {
+              console.error(`::warning::dropping invalid queued blog cover path after rebase: ${file}`);
+              continue;
+            }
+            if (!fs.existsSync(file)) {
+              console.error(`::warning::dropping queued blog cover no longer present after rebase: ${file}`);
+              continue;
+            }
+            const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+            items.set(file, { path: file, sha256 });
+          }
+          const ordered = [...items.values()].sort((left, right) => left.path.localeCompare(right.path));
+          const next = `${JSON.stringify({ schema: 1, items: ordered }, null, 2)}\n`;
+          fs.writeFileSync(queuePath, next);
+          fs.writeFileSync(manifestPath, ordered.map((item) => `${item.path}\t${item.sha256}`).join('\n') + (ordered.length ? '\n' : ''));
+          fs.writeFileSync(nextQueuePath, next);
+          NODE
+          }
+
+          push_queue_commit() {
+            local attempt push_log main_head
+            local_queue_backup="$RUNNER_TEMP/publish-api-blog-cover-queue-before-rebase.json"
+            push_log="$RUNNER_TEMP/publish-api-blog-cover-queue-push.log"
+            # The checkout does not persist its Actions token. Only the owner
+            # side credential can advance the protected queue ref.
+            source scripts/lib/corpus-owner-git-auth.sh
+            corpus_use_owner_git_credentials
+            for attempt in 1 2 3; do
+              if node scripts/ci/guard-main-tree-shrink.mjs --push-main --remote origin --target main --after HEAD 2>&1 | tee "$push_log"; then
+                queue_commit_paths="$(git diff-tree --no-commit-id --name-only -r HEAD)"
+                if [ "$queue_commit_paths" != "$queue_file" ]; then
+                  echo "::error::cover queue commit changed paths outside $queue_file; source freshness cannot be advanced safely"
+                  return 1
+                fi
+                local queued_head api_input_changed source_commit
+                source_commit="${PUBLISH_API_SOURCE_COMMIT:-}"
+                queued_head="$(git rev-parse HEAD)"
+                if ! [[ "$source_commit" =~ ^[a-f0-9]{40}$ ]] || ! [[ "$queued_head" =~ ^[a-f0-9]{40}$ ]]; then
+                  echo "::error::cover queue push produced an unverifiable source transition: source=$source_commit queued=$queued_head"
+                  return 1
+                fi
+                # The queue commit is [skip ci], but a rebase may also have
+                # incorporated commits that arrived on main while the queue
+                # was being pushed. Reclassify the whole transition before
+                # allowing later publish phases to adopt its new HEAD.
+                if ! api_input_changed="$(
+                  SOURCE_COMMIT="$source_commit" CURRENT_MAIN="$queued_head" node --input-type=module -e '
+                    import { apiInputChangedInRange } from "./scripts/publish-section-pages.mjs";
+                    process.stdout.write(String(apiInputChangedInRange({
+                      before: process.env.SOURCE_COMMIT,
+                      after: process.env.CURRENT_MAIN,
+                    })));
+                  '
+                )"; then
+                  echo '::error::impossibile classificare il commit della cover queue prima di aggiornare la sorgente publish'
+                  return 1
+                fi
+                if [ "$api_input_changed" = 'true' ] && [ "${VERIFY_API_ADVANCE:-skip}" = 'adopt' ]; then
+                  # Run non-replay: la sorgente A resta quella dell'artifact gia'
+                  # costruito. PUBLISH_API_SOURCE_COMMIT NON avanza (solo i commit
+                  # di sola coda cover lo fanno, sotto): la run della nuova push
+                  # pubblica il delta.
+                  echo "::notice::cover queue push ha incorporato input API tra $source_commit e $queued_head: la run prosegue sulla sorgente $source_commit e il delta lo pubblica la run successiva"
+                  return 0
+                fi
+                if [ "$api_input_changed" = 'true' ]; then
+                  echo "PUBLISH_API_SKIP=true" >> "$GITHUB_ENV"
+                  printf 'true\n' > "$RUNNER_TEMP/publish-api-skip"
+                  echo "::notice::publish-api saltato: il commit cover-queue ha incorporato input API tra $source_commit e $queued_head"
+                  return 0
+                fi
+                echo "PUBLISH_API_SOURCE_COMMIT=$queued_head" >> "$GITHUB_ENV"
+                export PUBLISH_API_SOURCE_COMMIT="$queued_head"
+                echo "::notice::cover queue push classificato come solo bookkeeping; sorgente publish aggiornata a $queued_head"
+                return 0
+              fi
+              if grep -q 'MAIN_TREE_GUARD_FATAL:' "$push_log"; then
+                echo '::error::cover queue push stopped by a fatal main-tree guard check.'
+                return 1
+              fi
+              # A rule rejection is not a race: rebasing and pushing again as
+              # the same identity gets the same answer. Name it and stop.
+              if grep -q -E 'GH013|repository rule violations' "$push_log"; then
+                echo '::error::cover queue push rejected by a repository rule on main: it did not go out as the owner PAT. Check that no checkout in this job persists its token.'
+                return 1
+              fi
+              echo "::warning::main advanced while updating the cover queue; rebasing attempt $attempt/3"
+              git fetch --no-tags origin main
+              # Capture before any other fetch can replace FETCH_HEAD. Rebase
+              # and conflict recovery must use the same freshly fetched main.
+              main_head="$(git rev-parse FETCH_HEAD)"
+              if git rebase "$main_head"; then
+                rebuild_manifest_from_queue
+                if ! git diff --quiet -- "$queue_file"; then
+                  git add "$queue_file"
+                  git commit -m 'chore(licenses): reconcile blog cover CDN queue [skip ci]'
+                fi
+                continue
+              fi
+              cp "$queue_file" "$local_queue_backup"
+              git rebase --abort || true
+              git reset --hard "$main_head"
+              node --input-type=module - "$queue_file" "$local_queue_backup" <<'NODE'
+          import fs from 'node:fs';
+
+          const [, , queuePath, localPath] = process.argv;
+          const remote = JSON.parse(fs.readFileSync(queuePath, 'utf8'));
+          const local = JSON.parse(fs.readFileSync(localPath, 'utf8'));
+          if (remote.schema !== 1 || local.schema !== 1) {
+            throw new Error('cannot merge cover queues with an invalid schema');
+          }
+          const items = new Map();
+          for (const item of remote.items || []) {
+            if (item?.path) items.set(item.path, item);
+          }
+          for (const item of local.items || []) {
+            if (item?.path) items.set(item.path, item);
+          }
+          fs.writeFileSync(queuePath, `${JSON.stringify({ schema: 1, items: [...items.values()] }, null, 2)}\n`);
+          NODE
+              rebuild_manifest_from_queue
+              if ! git diff --quiet -- "$queue_file"; then
+                git add "$queue_file"
+                git commit -m 'chore(licenses): reconcile concurrent blog cover queue [skip ci]'
+              fi
+              echo '::warning::recovered the cover queue after a rebase conflict by merging current and remote paths'
+            done
+            echo '::error::cover queue push failed after three rebase attempts'
+            return 1
+          }
+
+          queue_changed=false
+          if [ ! -f "$queue_file" ] || ! cmp -s "$queue_file" "$queue_update"; then
+            cp "$queue_update" "$queue_file"
+            queue_changed=true
+          fi
+          if [ "$queue_changed" = true ]; then
+            git add "$queue_file"
+            git commit -m 'chore(licenses): persist blog cover CDN sync queue [skip ci]'
+            push_queue_commit
+          fi
+
+          bash scripts/ci/verify-publish-api-source-current.sh
+          if [ -f "$RUNNER_TEMP/publish-api-skip" ]; then exit 0; fi
+          mapfile -t manifest_entries < "$manifest_file"
+          if [ "${#manifest_entries[@]}" -eq 0 ]; then
+            if [ "$EVENT_NAME" = 'push' ] && { [ -z "${BEFORE:-}" ] || [[ "$BEFORE" =~ ^0+$ ]]; }; then
+              echo '::error::first push has no reachable base and no queued cover set to reconcile'
+              exit 1
+            fi
+            echo 'No governed blog cover bytes require CDN reconciliation.'
+            exit 0
+          fi
+
+          for required in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_S3_ENDPOINT R2_BUCKET CF_API_TOKEN; do
+            if [ -z "${!required:-}" ]; then
+              echo "::error::$required is required before publishing governed blog cover bytes"
+              exit 1
+            fi
+          done
+
+          urls=()
+          while IFS="$(printf '\t')" read -r file sha256; do
+            [ -n "$file" ] || continue
+            key="${file#public/}"
+            output="$(bash scripts/lib/upload-cdn-file.sh "$file" "$key" "public,max-age=600")"
+            printf '%s\n' "$output"
+            printf '%s\n' "$output" | grep -q '✅ uploaded' || {
+              echo "::error::CDN upload did not succeed for $file (sha256 $sha256)"
+              exit 1
+            }
+            urls+=("https://cdn.frontaliereticino.ch/$key")
+          done < "$manifest_file"
+          # From a file, not from an argument (issue #2527): the list grows with
+          # the cover queue, and one argv string over 128 KiB does not start
+          # the process at all ("Argument list too long").
+          purge_list="$RUNNER_TEMP/publish-api-blog-cover-purge-urls.txt"
+          printf '%s\n' "${urls[@]}" > "$purge_list"
+          bash scripts/ci/retry-cmd.sh node scripts/cf-purge-cache.mjs "--files-from=$purge_list"
+
+          node --input-type=module - "$queue_file" "$manifest_file" "$RUNNER_TEMP/publish-api-blog-cover-queue-cleared.json" <<'NODE'
+          import fs from 'node:fs';
+          const [, , queuePath, manifestPath, clearedPath] = process.argv;
+          const current = JSON.parse(fs.readFileSync(queuePath, 'utf8'));
+          const uploaded = new Set(fs.readFileSync(manifestPath, 'utf8').split(/\r?\n/).filter(Boolean).map((line) => line.split('\t', 1)[0]));
+          const items = (current.items || []).filter((item) => !uploaded.has(item.path));
+          fs.writeFileSync(clearedPath, `${JSON.stringify({ schema: 1, items }, null, 2)}\n`);
+          NODE
+          if ! cmp -s "$queue_file" "$RUNNER_TEMP/publish-api-blog-cover-queue-cleared.json"; then
+            cp "$RUNNER_TEMP/publish-api-blog-cover-queue-cleared.json" "$queue_file"
+            git add "$queue_file"
+            git commit -m 'chore(licenses): acknowledge published cover sync queue [skip ci]'
+            push_queue_commit
+          fi
+
+      # ── Follow-up to #293/#166 (issue #302) ──────────────────────────────
+      #
+      # #293 made a same-day canonical-override shadowing a news-ticker article
+      # VISIBLE (`counts.tickerArticlesShadowed` above) but deliberately did
+      # not gate the publish on it: `news-ticker-live.json` stays unfiltered on
+      # purpose (see `scripts/build-api.mjs`, the comment above
+      # `findShadowedTickerArticles`) so it does not diverge from the site's
+      # own second producer of the same payload. That decision is unchanged
+      # here — this step never fails the job, it only opens/closes a
+      # low-priority tracking issue so a nonzero count stops being visible
+      # only in this build log. Best-effort by construction (see the script):
+      # it swallows its own errors and always exits 0.
+      - name: Alert on shadowed ticker articles (non-blocking, detect-only per #293)
+        if: env.PUBLISH_API_SKIP != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/ticker-shadow-alert.mjs
+
+      - name: Verify source before Pages publish
+        if: env.PUBLISH_API_SKIP != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          VERIFY_CONTEXT: Pages publish
+          VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: bash scripts/ci/verify-publish-api-source-current.sh
+
+      - uses: actions/configure-pages@v6
+        if: env.PUBLISH_API_SKIP != 'true'
+
+      - id: upload_pages
+        uses: actions/upload-pages-artifact@v5
+        if: env.PUBLISH_API_SKIP != 'true'
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: dist/api
+
+      # ListArtifacts can lag behind a successful upload. Check visibility
+      # before the freshness gate and the single deployment request.
+      # The upload step is already gated by PUBLISH_API_SKIP; requiring its
+      # successful outcome carries that skip through and avoids querying the
+      # API when no Pages artifact was created.
+      - name: Wait for the uploaded Pages artifact to be listed
+        if: steps.upload_pages.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+          ARTIFACT_ID: ${{ steps.upload_pages.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::Pages upload did not report a valid artifact ID'
+            exit 1
+          fi
+          for delay in 1 2 4 8 16 0; do
+            if listing="$(timeout 8s gh api -X GET \
+              "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              -f name="$ARTIFACT_NAME")" &&
+              jq -e --arg id "$ARTIFACT_ID" --arg name "$ARTIFACT_NAME" '
+                .artifacts | type == "array" and length == 1
+                and .[0].name == $name and (.[0].id | tostring) == $id
+                and .[0].expired == false
+              ' <<< "$listing" >/dev/null; then
+              exit 0
+            fi
+            if [ "$delay" -gt 0 ]; then
+              sleep "$delay"
+            fi
+          done
+          echo "::error::Uploaded Pages artifact $ARTIFACT_ID ($ARTIFACT_NAME) is not listed uniquely"
+          exit 1
+
+      - name: Verify source is still current before Pages deploy
+        if: env.PUBLISH_API_SKIP != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          VERIFY_CONTEXT: Pages deploy
+          VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: bash scripts/ci/verify-publish-api-source-current.sh
+
+      - id: deploy
+        if: env.PUBLISH_API_SKIP != 'true'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Verify source is still current before edge upload
+        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          VERIFY_CONTEXT: edge upload
+          VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: bash scripts/ci/verify-publish-api-source-current.sh
+
+      # Push the article sitemaps straight to the edge.
+      #
+      # The Worker's EDGE_PUSHED_FILES whitelist already lists exactly
+      # /sitemap-blog.xml and /sitemap-blog-ch.xml: for those two paths it
+      # serves a fresher copy from the pushable R2 origin when one exists, and
+      # falls open to the normal passthrough on any miss. Until now only the
+      # site repo ever PUT them there, from a copy it had pulled from this
+      # API — so a new article entered the served sitemap on the SITE's next
+      # deploy, not on this publish. With articles now rendered and pushed
+      # from here within a minute of generation, the sitemap was the last part
+      # of an article's publication still waiting on the other repo.
+      #
+      # Whoever produces the artifact publishes it: build-api.mjs generates
+      # these two files a few steps above, so this job is their owner.
+      #
+      # Best-effort, exactly like the dispatch below: the R2 PUT is a freshness
+      # optimisation over a passthrough that already works, so a missing
+      # credential or a failed upload must never fail a good publish.
+      - name: Verify source before edge document publish
+        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          VERIFY_CONTEXT: edge document publish
+          VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: bash scripts/ci/verify-publish-api-source-current.sh
+
+      - name: Push the article sitemaps and the blog index to the edge
+        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCESS_KEY_ID:-}" ] || [ -z "${CF_API_TOKEN:-}" ]; then
+            echo "::warning::R2/CF credentials absent — the edge keeps serving the passthrough copy"
+            exit 0
+          fi
+          # The R2 key is NOT the URL path. locale-router.js maps each
+          # whitelisted path to its own `cdnKey`, and for these that key is
+          # `/edge/<name>` — a PUT to a bare `<name>` would land on a key the
+          # Worker never reads, i.e. a silent no-op. Verified by reading
+          # EDGE_PUSHED_FILES rather than assuming the obvious mapping.
+          # upload-cdn-file.sh strips a leading slash, so pass it without.
+          #
+          # sitemap-articles-archive.xml joined for CORRECTNESS, not speed.
+          # EDGE_PUSHED_FILES exists because the apex passthrough origin strips
+          # hreflang alternates: measured live, sitemap-blog.xml went 15230
+          # committed → 0 served, and every sitemap on that path loses them
+          # while the ones served from here keep theirs. The archive sitemap
+          # carries 40 alternates on its page-1 entries, so served from the
+          # passthrough it would publish an alternate-less index — the same
+          # defect, freshly reintroduced. Registered in EDGE_PUSHED_FILES on
+          # the site side; this is the upload that key reads.
+          #
+          # Same explicit Cache-Control as the blog index below, for the same
+          # reason: these three are rewritten on every publish, and
+          # upload-cdn-file.sh's default is the write-once images/ class.
+          urls=()
+          for f in sitemap-blog.xml sitemap-blog-ch.xml sitemap-articles-archive.xml; do
+            if [ ! -s "dist/api/$f" ]; then
+              echo "::warning::dist/api/$f missing or empty — skipping"
+              continue
+            fi
+            bash scripts/lib/upload-cdn-file.sh "dist/api/$f" "edge/$f" "public,max-age=600"
+            urls+=("https://frontaliereticino.ch/$f")
+          done
+
+          # The blog index goes to /data/, where the site's SPA already fetches
+          # its jobs index from — NOT to /edge/, which is the Worker's
+          # whitelist-and-purge path for whole documents it serves as pages.
+          # This one is fetched by the app, so it just needs to be at the URL
+          # cdnDataUrl() builds.
+          #
+          # The explicit Cache-Control is load-bearing. upload-cdn-file.sh
+          # defaults to `public, max-age=86400`, which is the images/ class: it
+          # is correct for a hero image written once and never again, and wrong
+          # for a file this job REWRITES on every publish — roughly every half
+          # hour. The site's own deploy already syncs this exact R2 prefix with
+          # `public,max-age=600` (scripts/lib/deploy-it-pages-prep.sh, _r2_sync
+          # "$stage/data" data), so the 24h default was this publisher writing a
+          # second, 144x slacker freshness contract into a prefix that already
+          # had one. Matching it is the point — not a tuning choice.
+          #
+          # This is the SAFETY NET, not the mechanism: the purge below is what
+          # makes a publish visible immediately. The TTL decides how long a
+          # publish stays invisible when that purge does not happen — a missing
+          # CF_API_TOKEN, a Cloudflare error, a variant nobody thought of. That
+          # window was 24 hours. It is now 10 minutes.
+          #
+          # Cover credits (data/image-credits-<section>.json and
+          # data/image-credits-blog.json, P14) are fetched by article pages;
+          # the discovery index is pulled by the newsletter sync. Both are
+          # rewritten by build-blog-index.mjs on each publish, so they share
+          # the CDN data prefix, TTL and purge path.
+          for f in dist/api/data/blog-index-*.json dist/api/data/image-credits-*.json dist/api/data/discovery-articles.json; do
+            [ -s "$f" ] || continue
+            bash scripts/lib/upload-cdn-file.sh "$f" "data/$(basename "$f")" "public,max-age=600"
+            urls+=("https://cdn.frontaliereticino.ch/data/$(basename "$f")")
+          done
+          if [ ${#urls[@]} -gt 0 ]; then
+            # Through retry-cmd.sh — same blip class and idempotency
+            # justification as the fast-publish purge steps (issue #268): a
+            # re-invocation just re-issues purge_cache for the same URLs,
+            # which is a no-op for anything already purged.
+            #
+            # From a file, not from an argument (issue #2527): the list grows
+            # with the number of sections, and one argv string over 128 KiB
+            # does not start the process at all.
+            purge_list="$RUNNER_TEMP/publish-api-edge-purge-urls.txt"
+            printf '%s\n' "${urls[@]}" > "$purge_list"
+            bash scripts/ci/retry-cmd.sh node scripts/cf-purge-cache.mjs "--files-from=$purge_list"
+          fi
+
+      - name: Verify source is still current before edge flip
+        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+          VERIFY_CONTEXT: edge flip
+          VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: |
+          bash scripts/ci/verify-publish-api-source-current.sh
+
+      # La release edge delle sezioni cantonali (piano «sezioni articoli per
+      # cantone», P7). Lo stato servito (live|draft|retired) ha UNA sola fonte:
+      # `edge/sections/registry.json` su R2, che il Worker del sito applica, e
+      # che e' anche il puntatore alla release (sitemap e indice sotto
+      # `edge/sections/_releases/<commit>/`, immutabili). `sections.json` su
+      # Pages e' un catalogo senza stato.
+      #
+      # Ordine di pubblicazione: Pages deploy, documenti edge, pagine cantonali
+      # gia' disponibili e lease R2 acquisiti, poi UN PUT del puntatore. Il
+      # protocollo in scripts/publish-section-edge.mjs verifica la release
+      # immutabile sotto la sua base, attende bounded i bootstrap concorrenti,
+      # ricontrolla le pagine dopo l'handshake e solo allora fa il flip. Prima
+      # del PUT un fallimento lascia intera la release precedente; dopo, quella
+      # nuova e' servita intera. La notifica al sito resta successiva al flip.
+      #
+      # DOPO il deploy Pages e PRIMA della notifica al sito. Le superfici di
+      # famiglia (canton-articles.json, slugs.json.cantons, i feed) escono con
+      # Pages: se il puntatore girasse prima e il deploy poi fallisse, il
+      # Worker servirebbe una sezione live con Pages fermo alla release
+      # precedente. E la notifica `articles-published` fa riconciliare il sito:
+      # deve partire quando R2 serve gia' la release nuova, non prima. Quando il
+      # push e' obbligatorio (la release differisce da quella servita, o quella
+      # servita non e' dimostrabile) e un passo non e' confermato lo script esce
+      # 1: il job fallisce QUI e la notifica non parte, perche' annuncerebbe una
+      # superficie che R2 non serve; il sync schedulato del sito resta la rete.
+      # Se niente di servito cambia (oggi: tutto draft) un problema di R2 e' un
+      # warning e la notifica parte come sempre.
+      # PUBLISH_API_EDGE_ADVANCE: come le barriere, una run gia' partita pubblica
+      # il proprio snapshot anche se main avanza (la run successiva pubblica il
+      # delta); un replay bounded, che fissa un commit vecchio, resta fail-closed.
+      - name: Publish the canton sections release to the edge
+        id: publish_edge
+        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_API_EDGE_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
+        run: node scripts/publish-section-edge.mjs
+
+      # The consumer checks the triggering push SHA against immutable run
+      # metadata. A replay or an adopted main snapshot is picked up by its
+      # scheduled sync instead.
+      - name: Authenticate Remote Config for the site notification
+        id: site_notify_auth
+        if: >-
+          env.PUBLISH_API_SKIP != 'true' &&
+          steps.deploy.outcome == 'success' &&
+          steps.publish_edge.outcome == 'success' &&
+          github.event_name == 'push' &&
+          github.run_attempt == 1 &&
+          github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Notify the site
+        if: steps.site_notify_auth.outcome == 'success'
+        continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.site_notify_auth.outputs.access_token }}
+          PUBLISHED_SOURCE_COMMIT: ${{ needs.source_preflight.outputs.source_commit }}
+        run: node scripts/ci/notify-site-of-article-publication.mjs
