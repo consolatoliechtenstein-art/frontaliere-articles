@@ -16,7 +16,7 @@
 #      l'evento anche per un run morto al primo step, quindi il fallimento di
 #      stamattina avrebbe innescato la riconciliazione DOPO POCHI MINUTI, non
 #      dopo 8,5 ore di attesa di un umano.
-#   2. `schedule` ogni 2 ore come rete di sicurezza, per i casi in cui
+#   2. Dispatch del clock esterno ogni 2 ore, per i casi in cui
 #      l'evento non parte proprio (workflow rotto a livello YAML, publish-api
 #      che annuncia mentre fast-publish non parte affatto) — stessa coppia
 #      evento+cron con cui il sito consuma il repository_dispatch
@@ -61,10 +61,6 @@ on:
   workflow_run:
     workflows: [fast-publish-article]
     types: [completed]
-  schedule:
-    # :53 per stare fuori dai minuti già occupati (:9/:39 workflow-failure-issues
-    # qui; :15/:17/:20/:23 i cron del sito, che colpiscono la stessa quota API).
-    - cron: '53 */2 * * *'
   workflow_dispatch:
     inputs:
       loop_clock:

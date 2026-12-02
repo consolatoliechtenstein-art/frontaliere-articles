@@ -194,9 +194,11 @@ test("l'esclusione è il `TITLE_RE` del reconciler, importato e non ricopiato", 
   }
 });
 
-test('il reconciler gira davvero: workflow schedulato che esegue lo script', () => {
+test('il reconciler accetta il dispatch del clock ed esegue lo script', () => {
   const wf = read('.github/workflows/close-recovered-failure-issues.yml');
-  assert.match(wf, /^\s*schedule:\s*\n\s*- cron: '[^']+'/m);
+  assert.doesNotMatch(wf, /^  schedule:/m);
+  assert.match(wf, /^  workflow_dispatch:/m);
+  assert.match(wf, /^      loop_clock:/m);
   assert.match(wf, /node scripts\/ci\/close-recovered-failure-issues\.mjs/);
 });
 

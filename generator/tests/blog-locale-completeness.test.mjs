@@ -250,7 +250,8 @@ test('FU-009 scoped — una scrittura valida non eredita violazioni di altri art
 test('publish-api espone il gate di completezza prima delle credenziali', () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/publish-api.yml'), 'utf8');
   const gate = workflow.indexOf('check-blog-locale-completeness.mjs');
-  const credentials = workflow.indexOf('Prepare Firebase credentials');
+  const credentials = workflow.indexOf('Authenticate Remote Config for the API publisher');
+  assert.ok(credentials >= 0, 'publish-api non richiama l’autenticazione del publisher');
   assert.ok(gate >= 0, 'publish-api non richiama il gate FU-009');
   assert.ok(gate < credentials, 'il gate FU-009 deve precedere le credenziali di produzione');
 });

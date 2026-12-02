@@ -272,7 +272,13 @@ fi
 # Select the PAT from the same owner-aware resolver used by the fallback. The
 # direct HTTPS path must not silently fall back to the site's GITHUB_PAT for a
 # shard owned by nanakokyobashi-rgb.
-shard_push_token="$(shard_push_token_for_repo "$SHARD_REPO")"
+editorial_auth=0
+shard_push_token=''
+if shard_uses_editorial_server_auth "$SHARD_REPO"; then
+  editorial_auth=1
+else
+  shard_push_token="$(shard_push_token_for_repo "$SHARD_REPO")"
+fi
 
 # Per-section-per-locale deploy key via indirect expansion (mirrors
 # push-section-shard.sh). Missing → skip, exit 0 — the caller (the fast-path
@@ -301,7 +307,7 @@ key_val="${!key_var:-}"
 # So: no deploy key + a usable PAT => push over HTTPS instead of no-op. Only
 # when NEITHER credential exists is a skip still the right answer.
 pat_mode=0
-if [ -z "$key_val" ]; then
+if [ "$editorial_auth" = 0 ] && [ -z "$key_val" ]; then
   if [ -n "$shard_push_token" ]; then
     pat_mode=1
     echo "no $key_var secret — pushing $loc $section over HTTPS with the PAT instead"
@@ -323,7 +329,10 @@ fi
 # still treats an empty array as unset under `set -u`. Empty in deploy-key mode.
 GIT_PAT_OPTS=()
 keyfile="$RUNNER_TEMP/article-shard_${section}_${loc}_key"
-if [ "$pat_mode" = 0 ]; then
+if [ "$editorial_auth" = 1 ]; then
+  SHARD_REPO="$(shard_https_push_url "$SHARD_REPO")"
+  shard_use_editorial_https_credentials
+elif [ "$pat_mode" = 0 ]; then
   printf '%s\n' "$key_val" > "$keyfile" && chmod 600 "$keyfile"
   export GIT_SSH_COMMAND="ssh -i $keyfile -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -o TCPKeepAlive=yes"
 else
@@ -427,8 +436,8 @@ wait_for_pages_build() {
     echo "::error::cannot derive the GitHub Pages repository from $SHARD_REPO" >&2
     return 1
   fi
-  token="$(shard_push_token_for_repo "$SHARD_REPO")"
-  if [ -z "$token" ]; then
+  if [ "$editorial_auth" = 0 ]; then token="$(shard_push_token_for_repo "$SHARD_REPO")"; fi
+  if [ "$editorial_auth" = 0 ] && [ -z "$token" ]; then
     echo "::error::cannot wait for Pages build of $pages_repo: owner-aware shard PAT missing" >&2
     return 1
   fi
@@ -452,7 +461,9 @@ wait_for_pages_build() {
       request_timeout="$remaining"
     fi
     body=''
-    if ! body="$(curl -sS --max-time "$request_timeout" \
+    if [ "$editorial_auth" = 1 ]; then
+      body="$(timeout --kill-after=1s "${request_timeout}s" node "$repo_root/scripts/ci/editorial-shard-pages-api.mjs" latest "$pages_repo" "$request_timeout")" || body=''
+    elif ! body="$(curl -sS --max-time "$request_timeout" \
       -H "Authorization: Bearer $token" \
       -H 'Accept: application/vnd.github+json' \
       "https://api.github.com/repos/$pages_repo/pages/builds/latest" 2>/dev/null)"; then
@@ -828,7 +839,8 @@ rollback_serialized_publications() {
   # and use an explicit HTTPS remote for every reconciliation operation; the
   # deploy key is only the fallback when no PAT-backed GitHub remote is usable.
   rollback_repo="$SHARD_REPO"
-  rollback_pat_token="$(shard_push_token_for_repo "$SHARD_REPO")"
+  rollback_pat_token=''
+  if [ "$editorial_auth" = 0 ]; then rollback_pat_token="$(shard_push_token_for_repo "$SHARD_REPO")"; fi
   if [ -n "$rollback_pat_token" ] && rollback_repo="$(shard_https_push_url "$SHARD_REPO")"; then
     SHARD_PUSH_TOKEN="$rollback_pat_token"
     export SHARD_PUSH_TOKEN
@@ -1754,7 +1766,7 @@ if [ "$ok" != 1 ] && [ "$permanent_fail" != 1 ] && [ -n "$last_commit" ]; then
   # tip; the tree must be rebuilt on it, never overwritten).
   if ! article_push_push_deadline_available; then
     echo "::error::$section-$loc article shard: refusing the PAT fallback without a complete Pages/reconciliation budget" >&2
-  elif restore_last_commit_skipped_newer_paths && write_fallback_state unsafe && \
+  elif [ "$editorial_auth" = 0 ] && restore_last_commit_skipped_newer_paths && write_fallback_state unsafe && \
      shard_pat_push "$stage" "$SHARD_REPO" "$last_commit":main "$section-$loc article shard" 0; then
     if wait_for_pages_build "$last_commit"; then
       ok=1
