@@ -38,3 +38,26 @@ jobs:
         env:
           RESULT: ${{ steps.federation.outcome }}
         run: echo "federation=$RESULT"
+      - name: Probe Valerie lease authentication without writing
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const endpoint = 'https://europe-west6-frontaliere-ticino.cloudfunctions.net/claimDataPipelineLease';
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set('audience', endpoint);
+          const identity = await fetch(url, { headers: {
+            Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN,
+          }});
+          if (!identity.ok) throw new Error('OIDC token request failed: ' + identity.status);
+          const { value } = await identity.json();
+          const reply = await fetch(endpoint, {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + value, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'probe', scope: 'group' }),
+          });
+          const result = await reply.json();
+          console.log(JSON.stringify({ status: reply.status, reason: result.reason }));
+          if (reply.status !== 400 || result.reason !== 'invalid_lease_action') {
+            throw new Error('Valerie lease authentication was not established');
+          }
+          JS
