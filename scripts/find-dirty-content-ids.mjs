@@ -74,11 +74,11 @@
 // backslash-u-0-0-1-7, oppure backslash-b, dentro il `headline` del ld+json),
 // che un byte-scan puro NON vede.
 //
-// Le URL si verificano sugli HOST ORIGIN (origin-<shard>-<loc>.frontaliereticino.ch),
+// Le URL si verificano sugli origin Pages (Project Pages o dominio custom),
 // non all'apex: all'apex c'e' il Worker Cloudflare, che tiene due varianti di
 // cache (con e senza header `Origin`) e negative-cachea i 404 dell'origin per
-// 2 ore — letture stantie proprio dove serve la verita' fresca. Gli host origin
-// sono DNS-only (verificato: nessun header `cf-cache-status`, rispondono
+// 2 ore — letture stantie proprio dove serve la verita' fresca. I domini
+// custom degli origin sono DNS-only (verificato: nessun header `cf-cache-status`, rispondono
 // `server: GitHub.com` via il Fastly di GitHub, che GitHub stesso invalida al
 // deploy di Pages), quindi quella variante li' non esiste. La finestra da
 // `max-age=600` che resta sbaglia solo dal lato sicuro: una pagina appena
@@ -108,8 +108,7 @@
 //   node scripts/find-dirty-content-ids.mjs --out <reportJsonPath> [--cap N]
 // Env:
 //   DIRTY_API_BASE   base dell'API pubblicata da cui leggere slugs.json
-//                    (default: la radice di GitHub Pages del corpus — l'API
-//                    risponde alla radice, NON sotto /api/)
+//                    (default: il CDN editoriale usato dal sito)
 //   DIRTY_SKIP_LIVE  '1' salta il filtro live (solo per debug del pre-filtro;
 //                    in questo modo lo script torna a NON convergere)
 // Exit: 0 sempre (report vuoto = niente da fare, non e' un errore).
@@ -129,6 +128,7 @@ import { extractMetaArticleId } from './lib/article-meta-ids.mjs';
 // l'entry point di `process.argv[1]`.
 import { LOCALES, SECTIONS, expectedShardPath } from './reconcile-article-shards.mjs';
 import { CORPUS_SECTIONS } from './lib/corpus-sections.mjs';
+import { articleShardOriginUrl } from './lib/article-shard-origin.mjs';
 import {
   ANNOUNCED_SURFACE_FILES,
   ANNOUNCED_SURFACE_MAX_ATTEMPTS,
@@ -151,7 +151,7 @@ export {
   AnnouncedSurfaceIncoherentError,
 };
 
-const API_BASE_DEFAULT = 'https://nanakokyobashi-rgb.github.io/frontaliere-articles';
+const API_BASE_DEFAULT = 'https://cdn.frontaliereticino.ch/edge/articles-api';
 
 /**
  * Rifiuta una superficie pubblica troncata o composta da insiemi diversi.
@@ -889,8 +889,7 @@ export function pageCarriesControlChars(html) {
  *
  * Gli slug arrivano da `slugs.json` (l'id e' italiano, lo slug e' localizzato:
  * costruire l'URL dall'id da' 404 su en/de/fr). Il path e' quello che il
- * publisher spinge sullo shard — `expectedShardPath` — senza `index.html`,
- * esattamente come fa il purge in fast-publish-article.yml.
+ * publisher spinge sullo shard — `expectedShardPath` — senza `index.html`.
  *
  * Ritorna [] se la sezione e' sconosciuta o se l'id non e' annunciato: in quel
  * caso non c'e' niente da verificare, e il chiamante tiene il candidato invece
@@ -909,7 +908,7 @@ export function liveUrlsForCandidate({ section, id, slugs, sectionShardSlugs }) 
     const slug = perLocale[loc];
     if (!slug) continue; // locale mai annunciato: niente pagina da pretendere
     const rel = expectedShardPath(baseByLoc[loc], loc, slug).replace(/index\.html$/, '');
-    urls.push({ locale: loc, url: `https://origin-${meta.shard}-${loc}.frontaliereticino.ch/${rel}` });
+    urls.push({ locale: loc, url: articleShardOriginUrl(meta.shard, loc, rel) });
   }
   return urls;
 }

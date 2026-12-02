@@ -48,10 +48,9 @@
 # same check every time, so a revoked or narrowed PAT fails loudly here rather
 # than half-way through a publish.
 #
-# Shards belong to nanakokyobashi-rgb (scripts/lib/section-shard-owners.json),
-# so this repo pushes to its own repos. The main repo's SHARD_*_DEPLOY_KEY
-# secrets are irrelevant here — main needed them because main pushed to repos
-# it did not own.
+# The owner map in scripts/lib/section-shard-owners.json assigns the restored
+# editorial shards to Consolato. Their writer reads the owner PAT through
+# federation. The other shards keep their owner-specific credentials.
 
 name: fast-publish-article
 run-name: cover-publish-article / ${{ inputs.section || 'auto' }} / nonce=${{ inputs.dispatch_nonce || 'none' }}
@@ -75,6 +74,8 @@ on:
       - 'scripts/publish-article-fast.mjs'
       - 'scripts/ci/fast-publish-section.mjs'
       - 'scripts/ci/verify-served-fingerprint.mjs'
+      - 'scripts/lib/article-shard-origin.mjs'
+      - 'scripts/lib/section-shard-owners.json'
       - 'scripts/ci/fast-publish-apex-verification.sh'
       - 'scripts/ci/article-image-fallbacks.mjs'
       - 'generator/scripts/lib/corpus-paths.mjs'

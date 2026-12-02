@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { articleShardOriginUrl } from '../lib/article-shard-origin.mjs';
 
 const execFileAsync = promisify(execFile);
 const TSV_HEADER = ['url', 'path', 'sha', 'origin', 'locale', 'shard'].join('\t');
@@ -236,13 +237,6 @@ function apexUrl(relPath) {
   return new URL(routePath(relPath), 'https://frontaliereticino.ch/').toString();
 }
 
-function originUrl(shard, locale, relPath) {
-  return new URL(
-    routePath(relPath),
-    `https://origin-${shard}-${locale}.frontaliereticino.ch/`,
-  ).toString();
-}
-
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
@@ -283,7 +277,7 @@ export function recordsFromSummary({ summary, hubSummary = null, distDir, shard 
           : apexUrl(relPath),
         path: relPath,
         sha: fingerprintHtml(html),
-        origin: originUrl(shard, locale, relPath),
+        origin: articleShardOriginUrl(shard, locale, routePath(relPath)),
         locale,
         shard,
       });
@@ -302,7 +296,7 @@ export function recordsFromSummary({ summary, hubSummary = null, distDir, shard 
         url: apexUrl(relPath),
         path: relPath,
         sha: fingerprintHtml(html),
-        origin: originUrl(shard, locale, relPath),
+        origin: articleShardOriginUrl(shard, locale, routePath(relPath)),
         locale,
         shard,
       });
