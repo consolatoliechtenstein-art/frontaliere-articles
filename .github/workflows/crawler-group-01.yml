@@ -1,0 +1,40 @@
+name: Crawler OIDC metadata probe
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read safe identity fields
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set('audience', 'consolato-crawler-identity-probe');
+          const response = await fetch(url, { headers: {
+            Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN,
+          }});
+          if (!response.ok) throw new Error('OIDC metadata request returned ' + response.status);
+          const { value } = await response.json();
+          const claims = JSON.parse(Buffer.from(value.split('.')[1], 'base64url'));
+          const fields = ['repository_owner_id', 'repository_id', 'event_name', 'ref', 'workflow_ref', 'sub'];
+          console.log(JSON.stringify(Object.fromEntries(fields.map(field => [field, claims[field] ?? null]))));
+          JS
+      - name: Probe Google federation
+        id: federation
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Report federation result
+        env:
+          RESULT: ${{ steps.federation.outcome }}
+        run: echo "federation=$RESULT"
