@@ -43,7 +43,7 @@ on:
         required: false
         default: '3'
       retry_pending:
-        description: 'Riapri una barriera coorte transitoria'
+        description: 'Riprova il flip API pendente (clock esterno o retry di coorte)'
         required: false
         default: false
         type: boolean
@@ -153,6 +153,7 @@ jobs:
           WORKFLOW_RUN_DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
           PENDING_EDGE_FLIP: ${{ steps.detect.outputs.pending_edge_flip }}
           RETRY_PENDING: ${{ inputs.retry_pending }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
           allow=true
@@ -161,7 +162,7 @@ jobs:
           trusted_child=false
           child_nonce=''
           child_cohort=''
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" != "false" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" != "false" ]; then
             allow=false; echo "dispatch disabilitato: dry_run manuale"
           elif [ "$EVENT_NAME" = "workflow_run" ]; then
             if [ "$WORKFLOW_RUN_EVENT" = "workflow_dispatch" ]; then
