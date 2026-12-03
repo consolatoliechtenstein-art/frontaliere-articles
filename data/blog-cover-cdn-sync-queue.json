@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-lpp-prelievo-frontalieri-2026.webp",
+      "sha256": "04acb30cbcd4c7b72e593bfaea2f7e890fa698530383c6e4ec12ad8cef192769"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-lpp-prelievo-frontalieri-2026-480w.webp",
+      "sha256": "a2ff8bad0db38f6d924a1c24f00bfacff31e9881aeb5b9db0ff54e162fcd20e8"
+    }
+  ]
 }
