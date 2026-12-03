@@ -17507,6 +17507,17 @@ async function translateArticle(data) {
             numberCandidateFromToken({ index: yearStart }, yearToken, yearStart),
           ];
         }
+        // A month followed by a year and a percentage is two facts:
+        // German prose can put them together as "September 2026 15%".
+        const yearAndPercent = token.match(/^(\d{4})([ \u00a0\u202f]+)(\d+(?:[.,]\d+)?\s*%)$/u);
+        if (yearAndPercent && dateMonths.some(({ end }) => gapMatches(/^[ \t\u00a0\u202f]+$/u, end, match.index))) {
+          const [, yearToken, separator, percentToken] = yearAndPercent;
+          const percentStart = match.index + yearToken.length + separator.length;
+          return [
+            numberCandidateFromToken(match, yearToken, match.index),
+            numberCandidateFromToken({ index: percentStart }, percentToken, percentStart),
+          ];
+        }
         return [numberCandidateFromToken(match, token, match.index)];
       });
       const monthsBefore = (candidate) => dateMonths.filter(({ end }) =>

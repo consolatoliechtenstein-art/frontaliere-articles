@@ -2531,6 +2531,19 @@ test('il joiner protegge la sequenza numerica ma ammette i separatori locali', a
     'una data inglese month-first senza virgola deve separare il giorno dall’anno',
   );
 
+  const monthPercentSource = 'Il dato per la fine di settembre 2026 è del 15%.';
+  const monthPercentTarget = 'Der gemeldete Anteil beträgt Ende September 2026 15%.';
+  assert.equal(
+    await makeTranslator(() => monthPercentTarget, 500)(monthPercentSource),
+    monthPercentTarget,
+    'un anno dopo il mese e la percentuale successiva sono due valori',
+  );
+  assert.equal(
+    await makeTranslator(() => monthPercentTarget.replace('15%', '51%'), 500)(monthPercentSource),
+    null,
+    'separare anno e percentuale deve continuare a respingere un valore alterato',
+  );
+
   const italianDiDateSource = 'La misura vale dal 1° di maggio 2026 e resta valida.';
   const italianDiDateTarget = 'The measure applies from May 1, 2026 and remains valid.';
   assert.equal(
