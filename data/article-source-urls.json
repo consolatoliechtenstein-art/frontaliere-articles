@@ -1,9 +1,4 @@
 {
-  "https://www.varesenews.it/2026/09/ticino-rubano-quattro-auto-di-alta-gamma-da-rivenditori-e-carrozzerie-tre-arrestati/2688475": {
-    "articleId": "furti-auto-lusso-ticino",
-    "ts": "2026-09-25T19:58:24.784Z",
-    "keyForm": 2
-  },
   "https://www.varesenews.it/2026/09/la-multinazionale-barco-di-saronno-annuncia-tagli-il-sindacato-apre-lo-stato-di-agitazione/2689861": {
     "articleId": "barco-saronno-agitazione-sciopero-2026",
     "ts": "2026-09-25T20:56:18.877Z",
@@ -2506,5 +2501,11 @@
     "ts": "2026-11-28T20:28:58.887Z",
     "keyForm": 2,
     "sourceContentFingerprint": "8ac0719070329144f81c4e2fda184f17ab308b4e790f385cc365915f203fa329"
+  },
+  "https://cambiavalute.ch/guide/previdenza/quando-e-come-prelevare-il-secondo-pilastro-lpp-se-sei-frontaliere": {
+    "articleId": "lpp-prelievo-frontalieri-2026",
+    "ts": "2026-12-03T19:51:45.810Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "1fe7dbe168ce9322e460023a7802cccca019c6955d80e837ae00d17919f79bba"
   }
 }

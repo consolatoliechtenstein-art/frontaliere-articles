@@ -13778,6 +13778,9 @@ const blogMetaDe: Record<string, string> = {
     'blog.article.salario-non-basta-attirare-frontalieri.title': 'Ein gutes Gehalt reicht nicht mehr aus, um neue Grenzgänger ins Tessin zu locken',
     'blog.article.salario-non-basta-attirare-frontalieri.excerpt': 'Im April 2024 reichte das Gehalt allein nicht aus, um Personal anzuziehen.',
     'blog.article.salario-non-basta-attirare-frontalieri.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.lpp-prelievo-frontalieri-2026.title': 'Wie Grenzgänger die zweite Säule (BVG) beziehen können',
+    'blog.article.lpp-prelievo-frontalieri-2026.excerpt': 'Männer: Referenzalter 65 Jahre. Für Frauen ist der Übergang auf 65 Jahre bis 2028 vorgesehen.',
+    'blog.article.lpp-prelievo-frontalieri-2026.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaDe;

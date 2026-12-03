@@ -13781,6 +13781,9 @@ const blogMetaFr: Record<string, string> = {
     'blog.article.salario-non-basta-attirare-frontalieri.title': 'Un bon salaire ne suffit plus à attirer les frontaliers',
     'blog.article.salario-non-basta-attirare-frontalieri.excerpt': 'En avril 2024, le salaire à lui seul ne suffisait pas à attirer du personnel.',
     'blog.article.salario-non-basta-attirare-frontalieri.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.lpp-prelievo-frontalieri-2026.title': 'Comment retirer le deuxième pilier LPP pour les frontaliers',
+    'blog.article.lpp-prelievo-frontalieri-2026.excerpt': 'Hommes : âge de référence à 65 ans. Pour les femmes, le passage à 65 ans est prévu d’ici 2028.',
+    'blog.article.lpp-prelievo-frontalieri-2026.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaFr;
