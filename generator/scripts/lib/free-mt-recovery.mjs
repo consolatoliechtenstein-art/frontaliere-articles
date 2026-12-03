@@ -413,7 +413,7 @@ export const PENDING_BODY_RETRY_MAX_CONSECUTIVE_REJECTIONS = 4;
 // sorgente per il prompt della catena storica (create-article.mjs) e per la
 // ritraduzione guidata di Codex (stessa correzione, stessi motivi).
 export const PENDING_BODY_CORRECTIONS = Object.freeze({
-  'numeric-association': 'Controlla ogni coppia dato-etichetta separatamente. Mantieni nella stessa proposizione ogni valore e il suo nome, anche se il nome è ripetuto.',
+  'numeric-association': 'Controlla ogni coppia dato-etichetta separatamente. Mantieni nella stessa proposizione ogni valore e il suo nome, anche se il nome è ripetuto. Non inserire nuove virgole, punti o altri separatori tra il valore e la sua etichetta. Per esempio, in «Nel novembre 2026 l’IPC è diminuito» mantieni 2026 e IPC nella stessa proposizione, senza inserire una virgola dopo 2026.',
   'numeric-values': 'Confronta tutte le cifre con la fonte prima di rispondere. Riproduci ogni valore, segno, unità e percentuale nell’ordine originale.',
   'localized-calendar': 'Controlla tutte le date. Localizza il nome del mese e l’ordine per la lingua di arrivo, conservando giorno, mese, anno ed estremi di ogni intervallo.',
   'line-skeleton': 'Confronta il Markdown riga per riga. Conserva le righe vuote e la posizione di ciascun titolo, punto elenco e citazione.',
