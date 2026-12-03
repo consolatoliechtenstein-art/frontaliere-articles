@@ -17492,6 +17492,7 @@ async function translateArticle(data) {
           end: start + token.length,
         };
       };
+      const isCalendarYearDigits = (digits) => /^(?:20\d{2}|2100)$/u.test(digits);
       const numberCandidates = [...value.matchAll(numberPattern)].flatMap((match) => {
         const [token] = match;
         // A four-digit year separated by a space is not a grouped number when
@@ -17511,7 +17512,14 @@ async function translateArticle(data) {
         // The percentage suffix already passed numberPattern, including any
         // locale-specific grouping. Reuse the date gap used above for years.
         const yearAndPercent = token.match(/^(\d{4})([ \u00a0\u202f]+)(\d[\s\S]*%)$/u);
-        if (yearAndPercent && hasDateMonthAroundNumber(match.index, match.index + token.length)) {
+        // Without a month, require a plausible calendar year and a
+        // short percentage: the space before one or two digits cannot be
+        // a thousands separator. Keep longer groups on the existing path.
+        const bareYearAndShortPercent = yearAndPercent
+          && isCalendarYearDigits(yearAndPercent[1])
+          && /^\d{1,2}(?:[.,]\d+)?\s*%$/u.test(yearAndPercent[3]);
+        if (yearAndPercent && (bareYearAndShortPercent
+          || hasDateMonthAroundNumber(match.index, match.index + token.length))) {
           const [, yearToken, separator, percentToken] = yearAndPercent;
           const percentStart = match.index + yearToken.length + separator.length;
           return [
@@ -17540,8 +17548,7 @@ async function translateArticle(data) {
       const hasMonthAfter = (candidate) => monthsAfter(candidate).length > 0;
       const isCalendarYearCandidate = (candidate) => {
         const digits = candidate.unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
-        const year = Number(digits);
-        return /^\d{4}$/u.test(digits) && year >= 2000 && year <= 2100;
+        return isCalendarYearDigits(digits);
       };
       const hasDateMonthEvidence = (candidate) => hasMonthBefore(candidate) || hasMonthAfter(candidate);
       const isDateRange = (left, right) => right && !isCalendarYearCandidate(left) && !isCalendarYearCandidate(right) && (
