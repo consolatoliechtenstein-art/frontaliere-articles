@@ -1118,29 +1118,6 @@
       }
     },
     {
-      "path": "generator/scripts/lib/corpus-github-pat.mjs",
-      "sitePath": "scripts/lib/corpus-github-pat.mjs",
-      "mode": "adapted",
-      "reason": "Il loader del corpus mantiene il PAT del proprietario nel template server e legge il PAT Valerie dal template client per la notifica. Il loader del sito espone solo il PAT del corpus.",
-      "baseline": {
-        "site": "0cc4c2d8a49d19cb",
-        "corpus": "fec9273b3249bad2",
-        "alignedAt": "2026-12-01"
-      },
-      "adaptationIssue": "https://github.com/consolatoliechtenstein-art/frontaliere-articles/issues/8"
-    },
-    {
-      "path": "generator/scripts/lib/remote-config-template-url.mjs",
-      "sitePath": "scripts/lib/remote-config-template-url.mjs",
-      "mode": "identical",
-      "reason": "URL dei namespace Remote Config usati dalla pubblicazione del corpus.",
-      "baseline": {
-        "site": "aa0eb466942e92cf",
-        "corpus": "aa0eb466942e92cf",
-        "alignedAt": "2026-12-01"
-      }
-    },
-    {
       "path": "scripts/ci/run-corpus-routing-with-pat.mjs",
       "mode": "corpus-only",
       "reason": "Esegue i passi di routing del corpus su main con il PAT del template server nel solo processo shell.",
