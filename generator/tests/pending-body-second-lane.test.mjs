@@ -450,6 +450,7 @@ test('le correzioni dei motivi noti hanno una sola sorgente e saltano i motivi s
   assert.equal(pendingBodyCorrection(''), '');
   assert.equal(pendingBodyCorrection(undefined), '');
   assert.equal(pendingBodyCorrection(['structure', 'unusable-text']), '');
+  assert.match(pendingBodyCorrection('numeric-association'), /L’IPC a diminué en novembre 2026/u);
   const both = pendingBodyCorrection([['numeric-values'], 'localized-calendar', 'numeric-values']);
   assert.equal(both.split('\n').length, 2);
   assert.match(both, /cifre/);
