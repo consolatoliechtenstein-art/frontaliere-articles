@@ -593,8 +593,21 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Section gate — authenticate Remote Config
+        id: section_gate_rc_auth
+        if: inputs.section_gate == 'canton' && github.repository_id == '1478953271' && github.ref == 'refs/heads/main'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Section gate — prepare Firebase credentials
-        if: inputs.section_gate == 'canton'
+        if: inputs.section_gate == 'canton' && github.repository_id != '1478953271'
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -608,6 +621,9 @@ jobs:
 
       - name: Section gate — load secrets from Remote Config
         if: inputs.section_gate == 'canton'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.section_gate_rc_auth.outputs.access_token }}
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Section gate — ammissione del cantone (Remote Config, budget, tetto globale, beacon)

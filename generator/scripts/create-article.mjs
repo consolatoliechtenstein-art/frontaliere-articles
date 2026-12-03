@@ -17492,6 +17492,7 @@ async function translateArticle(data) {
           end: start + token.length,
         };
       };
+      const isCalendarYearDigits = (digits) => /^(?:20\d{2}|2100)$/u.test(digits);
       const numberCandidates = [...value.matchAll(numberPattern)].flatMap((match) => {
         const [token] = match;
         // A four-digit year separated by a space is not a grouped number when
@@ -17505,6 +17506,25 @@ async function translateArticle(data) {
           return [
             numberCandidateFromToken(match, dayToken, match.index),
             numberCandidateFromToken({ index: yearStart }, yearToken, yearStart),
+          ];
+        }
+        // A year and percentage beside a month are separate facts.
+        // The percentage suffix already passed numberPattern, including any
+        // locale-specific grouping. Reuse the date gap used above for years.
+        const yearAndPercent = token.match(/^(\d{4})([ \u00a0\u202f]+)(\d[\s\S]*%)$/u);
+        // Without a month, require a plausible calendar year and a
+        // short percentage: the space before one or two digits cannot be
+        // a thousands separator. Keep longer groups on the existing path.
+        const bareYearAndShortPercent = yearAndPercent
+          && isCalendarYearDigits(yearAndPercent[1])
+          && /^\d{1,2}(?:[.,]\d+)?\s*%$/u.test(yearAndPercent[3]);
+        if (yearAndPercent && (bareYearAndShortPercent
+          || hasDateMonthAroundNumber(match.index, match.index + token.length))) {
+          const [, yearToken, separator, percentToken] = yearAndPercent;
+          const percentStart = match.index + yearToken.length + separator.length;
+          return [
+            numberCandidateFromToken(match, yearToken, match.index),
+            numberCandidateFromToken({ index: percentStart }, percentToken, percentStart),
           ];
         }
         return [numberCandidateFromToken(match, token, match.index)];
@@ -17528,8 +17548,7 @@ async function translateArticle(data) {
       const hasMonthAfter = (candidate) => monthsAfter(candidate).length > 0;
       const isCalendarYearCandidate = (candidate) => {
         const digits = candidate.unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
-        const year = Number(digits);
-        return /^\d{4}$/u.test(digits) && year >= 2000 && year <= 2100;
+        return isCalendarYearDigits(digits);
       };
       const hasDateMonthEvidence = (candidate) => hasMonthBefore(candidate) || hasMonthAfter(candidate);
       const isDateRange = (left, right) => right && !isCalendarYearCandidate(left) && !isCalendarYearCandidate(right) && (
@@ -18003,6 +18022,23 @@ async function translateArticle(data) {
       return exactNumericMatch || calendarReorderedNumericMatch;
     };
     if (!numericContractsMatch(sourceNumericContract, joinedNumericContract)) {
+      const expected = numericFactSequence(sourceNumericContract);
+      const observed = numericFactSequence(joinedNumericContract);
+      let index = 0;
+      while (index < expected.length && index < observed.length
+        && JSON.stringify(expected[index]) === JSON.stringify(observed[index])) index += 1;
+      // Report only the first differing normalized fact, never provider prose
+      // or a complete copy of all the article's values.
+      console.error(
+        `TRANSLATION_NUMBER_VALUES locale=${targetLang} field=${fieldKey} `
+        + JSON.stringify({
+          position: index + 1,
+          expectedCount: expected.length,
+          observedCount: observed.length,
+          expected: JSON.stringify(expected[index] ?? null).slice(0, 160),
+          observed: JSON.stringify(observed[index] ?? null).slice(0, 160),
+        }),
+      );
       return reject('numeric-values');
     }
     // A capitalized token is only a candidate anchor. It becomes evidence of
