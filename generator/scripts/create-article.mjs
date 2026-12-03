@@ -17507,6 +17507,18 @@ async function translateArticle(data) {
             numberCandidateFromToken({ index: yearStart }, yearToken, yearStart),
           ];
         }
+        // A year and percentage beside a month are separate facts.
+        // The percentage suffix already passed numberPattern, including any
+        // locale-specific grouping. Reuse the date gap used above for years.
+        const yearAndPercent = token.match(/^(\d{4})([ \u00a0\u202f]+)(\d[\s\S]*%)$/u);
+        if (yearAndPercent && hasDateMonthAroundNumber(match.index, match.index + token.length)) {
+          const [, yearToken, separator, percentToken] = yearAndPercent;
+          const percentStart = match.index + yearToken.length + separator.length;
+          return [
+            numberCandidateFromToken(match, yearToken, match.index),
+            numberCandidateFromToken({ index: percentStart }, percentToken, percentStart),
+          ];
+        }
         return [numberCandidateFromToken(match, token, match.index)];
       });
       const monthsBefore = (candidate) => dateMonths.filter(({ end }) =>
