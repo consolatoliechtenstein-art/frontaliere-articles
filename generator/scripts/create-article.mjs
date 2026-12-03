@@ -14243,7 +14243,20 @@ Rispondi SOLO con JSON valido, senza markdown.` },
         promptPart: 'meta',
       });
     }
-    const rawMeta = await callLLM(_call2.msgs, { model: forceModel || GH_MODEL_HEAVY, temperature, maxTokens: IT_GENERATION_MAX_TOKENS, jsonMode: true, jsonSchema: _call2.schema, expectedFields: META_ONLY_FIELDS, locale: primaryLocale });
+    const metadataOptions = { model: forceModel || GH_MODEL_HEAVY, temperature, maxTokens: IT_GENERATION_MAX_TOKENS, jsonMode: true, jsonSchema: _call2.schema, expectedFields: META_ONLY_FIELDS, locale: primaryLocale };
+    let rawMeta;
+    try {
+      rawMeta = await callLLM(_call2.msgs, metadataOptions);
+    } catch (error) {
+      // A neutral metadata cascade never calls Codex unless explicitly opted in.
+      // Recover this half once before its exhausted roster can shrink the body budget.
+      const model = AI_MODELS.CODEX_CLI_PRIMARY;
+      const chain = [model];
+      if (error?.code !== 'ALL_MODELS_EXHAUSTED' || error.deadlineExpiredBeforeCascade
+        || forceModel || process.env.AI_MODELS_FORCE_CHAIN || !_preferPerBodyCall()?.includes(model)
+        || getPreferredModel({ chain }) !== model) throw error;
+      rawMeta = await callLLM(_call2.msgs, { ...metadataOptions, model, chain });
+    }
     let metaData;
     try {
       metaData = JSON.parse(repairLlmJson(rawMeta));

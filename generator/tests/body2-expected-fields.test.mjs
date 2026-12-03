@@ -669,7 +669,7 @@ test('#17 callLLM valida il body2 nella locale primaria della lane', async () =>
 
 test('#18 ogni chiamata con campi body2 attesi propaga la locale primaria', () => {
   const callSites = src.split('\n').filter((line) =>
-    (line.includes('callLLM(') || line.includes('_optsUnica'))
+    (line.includes('callLLM(') || line.includes('_optsUnica') || line.includes('const metadataOptions'))
       && /expectedFields:\s*(?:BODY_ONLY_FIELDS|META_ONLY_FIELDS|REQUIRED_IT_BODY_FIELDS)/.test(line));
   // The retired Gemini rotation branches used to double this inventory. The
   // active Codex/OpenAI-compatible paths now have four explicit body2 sites.
@@ -679,3 +679,49 @@ test('#18 ogni chiamata con campi body2 attesi propaga la locale primaria', () =
   }
 });
 
+
+test('exhausted split metadata retries just that request on the available Codex lane', async () => {
+  const start = src.indexOf('    const metadataOptions =');
+  const end = src.indexOf('    let metaData;', start);
+  assert.ok(start >= 0 && end > start);
+  const runMetadata = new Function('deps', `
+    const { callLLM, AI_MODELS, getPreferredModel, _preferPerBodyCall, forceModel } = deps;
+    const process = { env: {} };
+    const _call2 = { msgs: ['metadata'], schema: {} };
+    const GH_MODEL_HEAVY = 'neutral';
+    const META_ONLY_FIELDS = ['title', 'excerpt'];
+    const IT_GENERATION_MAX_TOKENS = 8000;
+    const temperature = 0.7;
+    const primaryLocale = 'it';
+    return (async () => {
+      ${src.slice(start, end)}
+      return rawMeta;
+    })();
+  `);
+  const codex = 'codex-cli/gpt-6-luna';
+  const exhausted = Object.assign(new Error('neutral roster exhausted'), {
+    code: 'ALL_MODELS_EXHAUSTED',
+    retryRequestTokenBudget: 2000,
+  });
+  const calls = [];
+  const deps = {
+    callLLM: async (messages, options) => {
+      calls.push({ messages, options });
+      if (options.model === 'neutral') throw exhausted;
+      return 'valid metadata';
+    },
+    AI_MODELS: { CODEX_CLI_PRIMARY: codex },
+    _preferPerBodyCall: () => [codex],
+    getPreferredModel: () => codex,
+    forceModel: null,
+  };
+  assert.equal(await runMetadata(deps), 'valid metadata');
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], {
+    messages: calls[0].messages,
+    options: { ...calls[0].options, model: codex, chain: [codex] },
+  });
+  calls.length = 0;
+  await assert.rejects(runMetadata({ ...deps, getPreferredModel: () => null }), (error) => error === exhausted);
+  assert.equal(calls.length, 1);
+});
