@@ -6,10 +6,12 @@
  * `PUSH_TOKEN: ${{ env.GITHUB_PAT_NANAKO }}` altrove restando verde.
  */
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { runCorpusRoutingWithPat } from '../../scripts/ci/run-corpus-routing-with-pat.mjs';
 import {
   ENV_CONTEXT_HANDOFF_RE,
   IF_ENV_TOKEN_RE,
@@ -122,15 +124,18 @@ test('gli alert token-down richiedono un loader eseguito e leggono la shell runt
   ]) {
     const yaml = source(file);
     const steps = yaml.split(/\n(?=      - name: )/);
-    const loaders = steps.filter((step) => /      - name: Load secrets from Remote Config/.test(step));
+    const federated = file === 'followup-drainer.yml';
+    const loaderName = federated ? 'Authenticate corpus Remote Config' : 'Load secrets from Remote Config';
+    const loaderId = federated ? 'corpus_rc_auth' : 'load_rc_env';
+    const loaders = steps.filter((step) => step.includes(`      - name: ${loaderName}`));
     const alerts = steps.filter((step) => /      - name: Alert token-down \(dedup, zero-Claude\)/.test(step));
     assert.ok(loaders.length >= alerts.length, `${file}: loader Remote Config mancanti`);
     assert.ok(alerts.length > 0, `${file}: alert token-down mancante`);
     for (const step of loaders) {
-      assert.match(step, /\n        id: load_rc_env\n/, `${file}: loader senza id osservabile`);
+      assert.ok(step.includes(`\n        id: ${loaderId}\n`), `${file}: loader senza id osservabile`);
     }
     for (const step of alerts) {
-      assert.match(step, /\n        if: always\(\) && steps\.load_rc_env\.outcome != 'skipped'\n/,
+      assert.ok(step.includes(`\n        if: always() && steps.${loaderId}.outcome != 'skipped'\n`),
         `${file}: alert token-down deve saltare se il loader è skipped`);
       assert.match(step, /Token operativo runtime disponibile/,
         `${file}: alert token-down non protetto dalla verifica runtime`);
@@ -247,7 +252,52 @@ test('la sonda del repo e le regex esportate restano allineate', () => {
   assert.match(probe, /const token = process\.env\.PUSH_TOKEN/,
     'la sonda deve continuare a rifiutare di indovinare l\'identità da GH_TOKEN');
   assert.match(PROBE_SHELL_PUSH_TOKEN_RE.source, /GITHUB_PAT_NANAKO/);
+  assert.match('PUSH_TOKEN="$CORPUS_RUNTIME_PAT"', PROBE_SHELL_PUSH_TOKEN_RE);
+  assert.match('GH_TOKEN: ${{ env.CORPUS_RUNTIME_PAT }}', ENV_CONTEXT_HANDOFF_RE);
   assert.match(IF_ENV_TOKEN_RE.source, /GITHUB_PAT/);
   assert.match(ENV_CONTEXT_HANDOFF_RE.source, /GH_TOKEN/);
   assert.match(PROBE_ENV_PUSH_TOKEN_RE.source, /PUSH_TOKEN/);
+});
+
+test('routing federato confina il PAT al figlio e conserva lo stato del comando', async () => {
+  const env = {
+    GITHUB_REPOSITORY: 'consolatoliechtenstein-art/frontaliere-articles',
+    GITHUB_REF: 'refs/heads/main',
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'google-fixture',
+    GH_TOKEN: 'installation-fixture',
+  };
+  const spawnWith = (expectedToken) => (executable, args, options) => {
+    assert.equal(executable, 'bash');
+    assert.deepEqual(args, ['--noprofile', '--norc', '-e', '/tmp/runner-fixture.sh']);
+    assert.equal(options.env.CORPUS_RUNTIME_PAT, expectedToken);
+    assert.equal(options.env.GH_TOKEN, 'installation-fixture');
+    assert.equal(options.env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN, undefined);
+    const child = new EventEmitter();
+    queueMicrotask(() => child.emit('exit', 7));
+    return child;
+  };
+  assert.equal(await runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env, readPat: async (input) => {
+      assert.equal(input.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN, 'google-fixture');
+      return 'repo-fixture';
+    }, spawnImpl: spawnWith('repo-fixture'),
+  }), 7);
+  assert.equal(await runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env, readPat: async () => { throw new Error('fixture unavailable'); }, spawnImpl: spawnWith(''),
+  }), 7);
+  await assert.rejects(runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env: { ...env, GITHUB_REF: 'refs/heads/other' },
+    readPat: async () => assert.fail('untrusted ref read a PAT'),
+    spawnImpl: () => assert.fail('untrusted ref invoked the shell'),
+  }), /restored repository on main/);
+});
+
+test('gli eventi della nuova identità raggiungono fixer e decomposer solo dal sender atteso', () => {
+  for (const file of ['issue-fix.yml', 'issue-decompose.yml']) {
+    assert.match(source(file), /github\.event\.sender\.login == github\.repository_owner/);
+  }
+  const drainer = source('followup-drainer.yml');
+  assert.match(drainer, /^  id-token: write$/m);
+  assert.match(drainer, /shell: node scripts\/ci\/run-corpus-routing-with-pat\.mjs \{0\}/);
+  assert.doesNotMatch(drainer, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
 });

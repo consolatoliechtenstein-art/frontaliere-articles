@@ -44,7 +44,7 @@ export const OPERATIONAL_TOKEN_KEYS = Object.freeze([
 ]);
 
 const KEY_ALT = OPERATIONAL_TOKEN_KEYS.join('|');
-const TOKEN_ENV_ALT = 'APP_TOKEN|GITHUB_PAT(?:_NANAKO)?';
+const TOKEN_ENV_ALT = 'APP_TOKEN|CORPUS_RUNTIME_PAT|GITHUB_PAT(?:_NANAKO|_CONSOLATOLIECHTENSTEIN_ART)?';
 
 /**
  * `if:` che decide la presenza del token dal contesto `env`.
@@ -70,7 +70,7 @@ export const PROBE_ENV_PUSH_TOKEN_RE = new RegExp(
 
 /** Forma runtime che la sonda accetta: variabile di shell, non espressione YAML. */
 export const PROBE_SHELL_PUSH_TOKEN_RE =
-  /PUSH_TOKEN="\$\{?(?:GITHUB_PAT_NANAKO|GITHUB_PAT|APP_TOKEN|runtime_pat|push_token|workflow_pat)/;
+  /PUSH_TOKEN="\$\{?(?:GITHUB_PAT_NANAKO|GITHUB_PAT|APP_TOKEN|CORPUS_RUNTIME_PAT|runtime_pat|push_token|workflow_pat)/;
 
 export const PROBE_SCRIPT = 'probe-workflow-scope.mjs';
 
