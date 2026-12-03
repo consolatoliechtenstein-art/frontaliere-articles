@@ -77,9 +77,9 @@ test('il retry per JSON malformato rispetta il flag oltre a `_preferActiveThisAt
 });
 
 test('la chiamata 2/2 meta resta neutra: la preferenza e\' riservata al body', () => {
-  const inizio = SRC.indexOf('const rawMeta =');
+  const inizio = SRC.indexOf('const metadataOptions =');
   const fine = SRC.indexOf('\n    let metaData;', inizio);
-  assert.ok(inizio > 0 && fine > inizio, 'blocco rawMeta non trovato');
+  assert.ok(inizio > 0 && fine > inizio, 'blocco del primo tentativo metadata non trovato');
   const corpo = SRC.slice(inizio, fine);
   assert.doesNotMatch(corpo, /\bprefer\s*:/);
 });
