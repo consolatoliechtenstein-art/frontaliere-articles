@@ -125,7 +125,7 @@ jobs:
             return 1
           }
 
-          for helper in corpus-github-pat google-service-account-token remote-config-template-url; do
+          for helper in corpus-github-pat google-service-account-token remote-config-template-url fetch-with-ref-timeout; do
             download_and_check "generator/scripts/lib/$helper.mjs" "$helper_dir/lib/$helper.mjs"
           done
           for spec in \
