@@ -695,6 +695,21 @@ test('il gate legge il token del runner, non un PAT interpolato dal contesto env
   assert.match(gate, /CANTON_DAILY_BUDGET_CAP: \$\{\{ vars\.CANTON_DAILY_BUDGET_CAP \}\}/);
 });
 
+test('il gate cantonale su main di Consolato legge Remote Config con OIDC', () => {
+  const gate = jobBlock('section_gate');
+  const auth = gate.indexOf('id: section_gate_rc_auth');
+  const load = gate.indexOf('name: Section gate — load secrets from Remote Config');
+  const admit = gate.indexOf('id: canton');
+  assert.ok(auth >= 0 && auth < load && load < admit);
+  assert.match(gate, /repository_id == '1478953271' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(gate, /service_account: corpus-actions-ci@frontaliere-ticino\.iam\.gserviceaccount\.com/);
+  assert.match(gate, /access_token_scopes: https:\/\/www\.googleapis\.com\/auth\/firebase\.remoteconfig/);
+  assert.match(gate, /create_credentials_file: false\n +export_environment_variables: false/);
+  assert.match(gate, /prepare Firebase credentials\n +if: .*repository_id != '1478953271'/);
+  assert.equal(gate.split('steps.section_gate_rc_auth.outputs.access_token').length - 1, 1);
+  assert.match(gate.slice(load, admit), /CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: .*section_gate_rc_auth/);
+});
+
 test('il gate carica solo la ricevuta cantonale subito dopo l’ammissione', () => {
   const gate = jobBlock('section_gate');
   const receiptPath = '${{ runner.temp }}/' + CANTON_GATE_RECEIPT_FILENAME;

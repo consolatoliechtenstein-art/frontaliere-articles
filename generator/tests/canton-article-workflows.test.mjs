@@ -260,7 +260,7 @@ test('gli step che le sostituzioni non toccano sono identici alla sorgente, comm
     '          retention-days: 3',
     '          if-no-files-found: ignore',
   ].join('\n'));
-  assert.equal(corpusOnlySteps.length, 8, `attesi sette step del gate e il suo upload: ${corpusOnlySteps.join(' | ')}`);
+  assert.equal(corpusOnlySteps.length, 9, `attesi otto step del gate e il suo upload: ${corpusOnlySteps.join(' | ')}`);
   assert.ok(gateSteps.every((s) => s.startsWith('Section gate — ')), 'gli step del gate hanno nomi propri: un omonimo di uno step della sorgente renderebbe ambiguo ogni test che estrae per nome');
 
   // Lo step INTERO (if, env, with, run), non solo il blocco run: uno step
