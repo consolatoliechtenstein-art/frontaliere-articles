@@ -18015,6 +18015,23 @@ async function translateArticle(data) {
       return exactNumericMatch || calendarReorderedNumericMatch;
     };
     if (!numericContractsMatch(sourceNumericContract, joinedNumericContract)) {
+      const expected = numericFactSequence(sourceNumericContract);
+      const observed = numericFactSequence(joinedNumericContract);
+      let index = 0;
+      while (index < expected.length && index < observed.length
+        && JSON.stringify(expected[index]) === JSON.stringify(observed[index])) index += 1;
+      // Report only the first differing normalized fact, never provider prose
+      // or a complete copy of all the article's values.
+      console.error(
+        `TRANSLATION_NUMBER_VALUES locale=${targetLang} field=${fieldKey} `
+        + JSON.stringify({
+          position: index + 1,
+          expectedCount: expected.length,
+          observedCount: observed.length,
+          expected: JSON.stringify(expected[index] ?? null).slice(0, 160),
+          observed: JSON.stringify(observed[index] ?? null).slice(0, 160),
+        }),
+      );
       return reject('numeric-values');
     }
     // A capitalized token is only a candidate anchor. It becomes evidence of
