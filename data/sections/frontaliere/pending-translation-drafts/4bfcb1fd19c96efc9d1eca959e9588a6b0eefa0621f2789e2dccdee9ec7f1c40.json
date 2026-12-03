@@ -169,12 +169,12 @@
       "linkedinUrl": "https://www.linkedin.com/in/laura-bianchi-previdenza-svizzera/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "fr.body1"
   ],
   "createdAt": "2026-12-03T19:32:54.872Z",
-  "updatedAt": "2026-12-03T19:38:25.515Z",
+  "updatedAt": "2026-12-03T19:45:09.638Z",
   "verifiedAt": "2026-12-03T19:32:54.872Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
