@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "assetCount": 1317,
+  "assetCount": 1318,
   "assets": [
     {
       "schema": 1,
@@ -54768,6 +54768,49 @@
         "is_photograph": false,
         "is_topic_relevant": true,
         "notes": "Generic synthetic scene of cars passing through a border checkpoint in a hilly Ticino-like setting; no visible people, readable text, or identifiable logos."
+      }
+    },
+    {
+      "schema": 1,
+      "assetId": "article-lpp-prelievo-frontalieri-2026",
+      "kind": "generated",
+      "provider": "openai-codex",
+      "model": "gpt-image-2",
+      "executorModel": "gpt-6-luna",
+      "promptVersion": "frontaliereticino.generated-image-policy.v1",
+      "promptHash": "60fe28629c55fda2e74c341d4c1f5e5239fbef7d42036fe6f3701103cceef88c",
+      "license": "generated-provider",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "credit": "frontaliereticino.ch",
+      "sha256": "04acb30cbcd4c7b72e593bfaea2f7e890fa698530383c6e4ec12ad8cef192769",
+      "bytes": 116440,
+      "width": 1200,
+      "height": 675,
+      "format": "webp",
+      "generatedAt": "2026-12-03T19:51:32.126Z",
+      "verifiedAt": "2026-12-03T19:51:41.252Z",
+      "restrictions": [
+        "illustrative-only",
+        "no-real-recognizable-foreground-person",
+        "no-public-figure-face",
+        "no-logo-brand-or-text",
+        "no-specific-real-event-photojournalism"
+      ],
+      "scope": "article-hero",
+      "imageUrl": "/images/blog/article-lpp-prelievo-frontalieri-2026.webp",
+      "area": "Ticino e pendolarismo transfrontaliero",
+      "season": "all seasons",
+      "variant": "article hero",
+      "vision": {
+        "ok": true,
+        "contains_text": false,
+        "contains_logo": false,
+        "contains_recognizable_face": false,
+        "contains_recognizable_foreground_person": false,
+        "looks_like_specific_real_event": false,
+        "is_photograph": false,
+        "is_topic_relevant": true,
+        "notes": "Generic synthetic sunset scene of a train by Lake Lugano, relevant to Ticino cross-border commuting."
       }
     }
   ],

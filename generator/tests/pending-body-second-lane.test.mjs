@@ -450,6 +450,7 @@ test('le correzioni dei motivi noti hanno una sola sorgente e saltano i motivi s
   assert.equal(pendingBodyCorrection(''), '');
   assert.equal(pendingBodyCorrection(undefined), '');
   assert.equal(pendingBodyCorrection(['structure', 'unusable-text']), '');
+  assert.match(pendingBodyCorrection('numeric-association'), /L’IPC a diminué en novembre 2026/u);
   const both = pendingBodyCorrection([['numeric-values'], 'localized-calendar', 'numeric-values']);
   assert.equal(both.split('\n').length, 2);
   assert.match(both, /cifre/);
@@ -2529,6 +2530,50 @@ test('il joiner protegge la sequenza numerica ma ammette i separatori locali', a
     )(englishDateWithoutCommaSource),
     englishDateWithoutCommaTarget,
     'una data inglese month-first senza virgola deve separare il giorno dall’anno',
+  );
+
+  const monthPercentSource = 'Il dato per la fine di settembre 2026 è del 15%.';
+  const monthPercentTarget = 'Der gemeldete Anteil beträgt Ende September 2026 15%.';
+  assert.equal(
+    await makeTranslator(() => monthPercentTarget, 500)(monthPercentSource),
+    monthPercentTarget,
+    'un anno dopo il mese e la percentuale successiva sono due valori',
+  );
+  assert.equal(
+    await makeTranslator(() => monthPercentTarget.replace('15%', '51%'), 500)(monthPercentSource),
+    null,
+    'separare anno e percentuale deve continuare a respingere un valore alterato',
+  );
+
+  const groupedMonthPercentSource = monthPercentSource.replace('15%', '1.500%');
+  for (const target of [
+    "Der gemeldete Anteil beträgt Ende September, 2026 1'500%.",
+    "Der gemeldete Anteil beträgt Ende September\u20092026 1'500%.",
+  ]) {
+    assert.equal(await makeTranslator(() => target, 500)(groupedMonthPercentSource), target);
+  }
+  const monthAfterPercentSource = 'Riepilogo: 2026 al 15%, settembre.';
+  const monthAfterPercentTarget = 'Summary: 2026 15%, September.';
+  assert.equal(
+    await makeTranslator(() => monthAfterPercentTarget, 500)(monthAfterPercentSource),
+    monthAfterPercentTarget,
+  );
+
+  const bareYearPercentSource = 'Nel 2025 il tasso è stato del 46%.';
+  const bareYearPercentTarget = 'Die Quote betrug im Jahr 2025 46%.';
+  assert.equal(
+    await makeTranslator(() => bareYearPercentTarget, 500)(bareYearPercentSource),
+    bareYearPercentTarget,
+  );
+  assert.equal(
+    await makeTranslator(() => bareYearPercentTarget.replace('46%', '64%'), 500)(bareYearPercentSource),
+    null,
+  );
+  const groupedPercentSource = 'La variazione corrisponde a 2025 046%.';
+  const groupedPercentTarget = 'Die Veränderung entspricht 2.025.046%.';
+  assert.equal(
+    await makeTranslator(() => groupedPercentTarget, 500)(groupedPercentSource),
+    groupedPercentTarget,
   );
 
   const italianDiDateSource = 'La misura vale dal 1° di maggio 2026 e resta valida.';
