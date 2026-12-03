@@ -86,7 +86,8 @@
             "q": "Welche Preise sind gesunken und welche gestiegen?",
             "a": "Laut der Mitteilung des UST sind die Preise im Hotelgewerbe, für Benzin und für internationale Pauschalreisen gesunken. Die Mitteilung weist auch auf Rückgänge bei Gemüse, Heizöl und Diesel hin. Gestiegen sind dagegen die Wohnungsmieten, Produkte für Haustiere und Herrenschuhe. Der Text nennt für keine der Positionen Prozentangaben."
           }
-        ]
+        ],
+        "body1": "## Kurz gefasst\n- LIK um 0,3% im Monatsvergleich im November 2026 gesunken\n- Jahresteuerung von +1,4%\n- Index bei 101,4 Punkten, Basis Dezember 2025=100\n\n## Fakten\n- Zeitraum: November 2026\n- Veröffentlichung: 2. Dezember 2026\n- Institution: BFS\n- Ort der Mitteilung: Neuchâtel\n\nIm November 2026 verzeichnete der LIK einen monatlichen Rückgang von 0,3% und lag bei 101,4 Punkten. Gegenüber November 2025 betrug die Teuerung hingegen +1,4%. Das Bundesamt für Statistik (BFS) veröffentlichte die Ergebnisse am 2. Dezember 2026.\n\n### Die vom BFS gemeldeten Veränderungen\n\nDie Mitteilung präzisiert, dass der monatliche Rückgang auf verschiedene Faktoren zurückzuführen ist. Zu den genannten Faktoren zählen niedrigere Preise im Gastgewerbe, für Benzin und für internationale Pauschalreisen; die Mitteilung weist zudem auf Rückgänge bei Gemüse, Heizöl und Diesel hin.\n\nNicht alle Positionen entwickelten sich in dieselbe Richtung: Im selben Monat stiegen die Wohnungsmieten, die Produkte für Haustiere und die Herrenschuhe. Die BFS-Mitteilung stellt diese Bewegungen neben den Gesamtwert, ohne im Text jeder Position einen Prozentsatz zuzuweisen."
       },
       "fr": {
         "title": "IPC en baisse de 0,3 % en novembre 2026",
@@ -126,13 +127,12 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "de.body1",
     "fr.body1"
   ],
   "createdAt": "2026-12-03T11:49:31.502Z",
-  "updatedAt": "2026-12-03T11:55:12.764Z",
+  "updatedAt": "2026-12-03T12:04:15.663Z",
   "verifiedAt": "2026-12-03T11:49:31.502Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -150,6 +150,7 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body1",
     "de.body2",
     "de.body3",
     "de.faq[0].q",
