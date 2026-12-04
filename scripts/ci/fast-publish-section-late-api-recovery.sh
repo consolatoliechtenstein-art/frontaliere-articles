@@ -33,7 +33,7 @@ if [ "$api_inputs_changed" = 'true' ]; then
     --push-trigger "$baseline" "$STAGED_HEAD" .github/workflows/publish-api.yml)"
   probe="$(EXPECTED_API_COMMIT="$api_commit" SECTIONS_JSON="$sections_json" \
     node scripts/ci/wait-fast-publish-api-readiness.mjs --probe-once)"
-  ready="$(jq -r '.ready // empty' <<<"$probe")"
+  ready="$(jq -r '.ready | if type == "boolean" then . else empty end' <<<"$probe")"
   case "$ready" in
     true|false) ;;
     *) echo '::error::probe readiness non valido'; exit 1 ;;
