@@ -1712,7 +1712,12 @@
     {
       "path": ".github/workflows/issue-triage-sweep.yml",
       "mode": "corpus-only",
-      "reason": "Dispatch periodico da Valerie su main. Legge il PAT dal template server per il solo processo che esegue triage-sweep.mjs, mantenuto identical. Non abilitare cron nativi."
+      "reason": "Dispatch periodico da Valerie su main. Legge il PAT dal template server per il solo processo che esegue triage-sweep.mjs, mantenuto identical. Non abilitare cron nativi.",
+      "baseline": {
+        "site": null,
+        "corpus": "b1624c448627a76e",
+        "alignedAt": "2026-12-04"
+      }
     },
     {
       "path": ".github/workflows/issue-fix.yml",
