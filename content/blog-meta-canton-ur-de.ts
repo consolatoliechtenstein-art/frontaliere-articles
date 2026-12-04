@@ -81,6 +81,9 @@ const blogMetaCantonUrDe: Record<string, string> = {
     'blog.article.radweg-altdorf-seedorf-lavori.title': 'Radweg Altdorf-Seedorf: Kein Winterdienst auf dem Byfangweg',
     'blog.article.radweg-altdorf-seedorf-lavori.excerpt': 'Die Baudirektion Uri hat besondere Regeln für den Rad- und Fussweg zwischen Altdorf und Seedorf bekannt gegeben, an dem weiterhin gearbeitet wird.',
     'blog.article.radweg-altdorf-seedorf-lavori.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.uri-portale-servizi-digitali.title': 'Uri konsultiert den Gesetzesentwurf zum gemeinsamen Portal',
+    'blog.article.uri-portale-servizi-digitali.excerpt': 'Die Urner Regierung konsultiert einen Gesetzesentwurf für ein gemeinsames Portal; die Vernehmlassung endet am 28. Februar.',
+    'blog.article.uri-portale-servizi-digitali.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonUrDe;

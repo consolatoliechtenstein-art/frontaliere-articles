@@ -51,6 +51,9 @@ const blogMetaCantonGlIt: Record<string, string> = {
     'blog.article.netstal-glarus-motion-proroga.title': 'Glarona chiede un anno in più per la mozione Netstal-Glarona',
     'blog.article.netstal-glarus-motion-proroga.excerpt': 'Il Consiglio di Stato chiede al Landrat di spostare al 20 novembre 2027 il termine della mozione sulla circonvallazione Netstal–Glarona.',
     'blog.article.netstal-glarus-motion-proroga.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.glarona-formazione-gwaerb-ruum.title': 'Landrat vuole investire nella formazione a Glarona',
+    'blog.article.glarona-formazione-gwaerb-ruum.excerpt': 'Il titolo associa 15 milioni al Glarner «Gwärb-Ruum»; il Landrat non vuole risparmiare sull\'idea governativa per la formazione, malgrado previsioni cupe.',
+    'blog.article.glarona-formazione-gwaerb-ruum.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonGlIt;

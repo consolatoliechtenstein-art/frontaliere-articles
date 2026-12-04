@@ -25,12 +25,10 @@ if [ "$next" -gt "$max_generation" ]; then
   exit 0
 fi
 
-runtime_pat="${GITHUB_PAT_NANAKO:-}"
-if [ -z "$runtime_pat" ]; then
-  echo '::error::GITHUB_PAT_NANAKO non caricato: impossibile accodare la recovery'
+if [ -z "${GH_TOKEN:-}" ]; then
+  echo '::error::GH_TOKEN non disponibile: impossibile accodare la recovery'
   exit 1
 fi
-export GH_TOKEN="$runtime_pat"
 
 nonce="readiness-recovery-g${next}-${GITHUB_RUN_ID:-0}-${SECTION}"
 title="cover-publish-section / ${SECTION} / nonce=${nonce}"

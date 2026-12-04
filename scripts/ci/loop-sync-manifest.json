@@ -1712,11 +1712,21 @@
     {
       "path": ".github/workflows/issue-triage.yml",
       "mode": "adapted",
-      "reason": "Niente npm ci; ponte RC in generator/scripts/load-rc-env.mjs; token di routing GITHUB_PAT_NANAKO, esposto a triage-sweep.mjs col nome GITHUB_PAT che lo script legge (mappare qui tiene lo script byte-identico invece di forkarlo); cadenza sweep sfasata.",
+      "reason": "Il trigger issues:opened conserva classificazione e coda L11 con il token di installazione. Le issue ordinarie instradabili restano disponibili per issue-triage-sweep.yml. Questo workflow non dispone di OIDC.",
       "baseline": {
         "site": "4db2678149e5807d",
         "corpus": "23aa4a343283d1dc",
         "alignedAt": "2026-10-25"
+      }
+    },
+    {
+      "path": ".github/workflows/issue-triage-sweep.yml",
+      "mode": "corpus-only",
+      "reason": "Dispatch periodico da Valerie su main. Legge il PAT dal template server per il solo processo che esegue triage-sweep.mjs, mantenuto identical. Non abilitare cron nativi.",
+      "baseline": {
+        "site": null,
+        "corpus": "b1624c448627a76e",
+        "alignedAt": "2026-12-04"
       }
     },
     {

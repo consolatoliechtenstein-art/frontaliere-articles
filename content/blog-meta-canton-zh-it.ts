@@ -93,6 +93,9 @@ const blogMetaCantonZhIt: Record<string, string> = {
     'blog.article.case-unifamiliari-zurigo.title': 'Nel Canton Zurigo aggiunte solo 170 case in cinque anni',
     'blog.article.case-unifamiliari-zurigo.excerpt': 'Nel Canton Zurigo sono state aggiunte solo 170 case unifamiliari in cinque anni; un acquirente su tre sceglie un cantone vicino.',
     'blog.article.case-unifamiliari-zurigo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.tetto-salari-quadri-zurigo.title': 'Zurigo, proposta di tetto a CHF 600\'000 per i quadri',
+    'blog.article.tetto-salari-quadri-zurigo.excerpt': 'Due consiglieri cantonali chiedono un limite annuo di CHF 600\'000 per i quadri degli ospedali cantonali di Zurigo, contro il milione in vigore dal 2021.',
+    'blog.article.tetto-salari-quadri-zurigo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonZhIt;

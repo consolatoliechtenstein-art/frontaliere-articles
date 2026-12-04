@@ -192,17 +192,15 @@ test('i tre workflow del ciclo sono coperti dal controllo, non solo teoricamente
   }
 });
 
-test('il fallback del triage e\' una costante condivisa, non run_id', () => {
-  // `issue-triage.yml` ha tre trigger e per `schedule`/`workflow_dispatch` non
-  // c'e' nessuna issue nel payload. Con `github.run_id` ogni sweep avrebbe una
-  // chiave propria e due sweep potrebbero girare insieme instradando la stessa
-  // coda due volte: il verso giusto del fallback dipende dai trigger, e questa
-  // e' la differenza che non va persa in un copia-incolla dagli altri due file.
-  const yaml = fs.readFileSync(path.join(WORKFLOW_DIR, 'issue-triage.yml'), 'utf8');
-  const groups = concurrencyGroup(yaml);
-  assert.equal(groups.length, 1);
-  assert.match(groups[0], PER_ISSUE_KEY, 'la chiave del triage deve essere per-issue sugli eventi issue');
-  assert.doesNotMatch(groups[0], /github\.run_id/, 'con run_id due sweep potrebbero girare insieme');
+test('eventi issue e sweep usano chiavi distinte; gli sweep restano serializzati', () => {
+  const read = (file) => fs.readFileSync(path.join(WORKFLOW_DIR, file), 'utf8');
+  const events = read('issue-triage.yml');
+  const sweep = read('issue-triage-sweep.yml');
+  assert.equal(triggersOnIssues(events), true);
+  assert.equal(triggersOnIssues(sweep), false);
+  assert.deepEqual(concurrencyGroup(events), ['issue-triage-${{ github.event.issue.number }}']);
+  assert.deepEqual(concurrencyGroup(sweep), ['issue-triage-sweep']);
+  assert.match(sweep, /cancel-in-progress: false/);
 });
 
 test('il gate rifiuta le espressioni COSTANTI per un evento issue, non solo le costanti letterali', () => {

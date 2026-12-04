@@ -370,4 +370,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'marco-ferrari',
  authorName: 'Marco Ferrari',
  },
+ {
+ id: 'vigilanza-stato-civile',
+ category: 'novita',
+ date: '2026-12-04T13:02:38.336Z',
+ image: '/images/blog/article-vigilanza-stato-civile.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['APPENZELLO', 'SG'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

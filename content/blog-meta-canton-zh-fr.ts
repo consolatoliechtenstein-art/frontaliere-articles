@@ -93,6 +93,9 @@ const blogMetaCantonZhFr: Record<string, string> = {
     'blog.article.case-unifamiliari-zurigo.title': 'Dans le canton de Zurich, seulement 170 maisons ont été ajoutées en cinq ans',
     'blog.article.case-unifamiliari-zurigo.excerpt': 'Dans le canton de Zurich, seulement 170 maisons individuelles ont été ajoutées en cinq ans ; un acheteur sur trois choisit un canton voisin.',
     'blog.article.case-unifamiliari-zurigo.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.tetto-salari-quadri-zurigo.title': 'Zurich, proposition d’un plafond à CHF 600\'000 pour les cadres',
+    'blog.article.tetto-salari-quadri-zurigo.excerpt': 'Deux conseillers cantonaux demandent une limite annuelle de CHF 600\'000 pour les cadres des hôpitaux cantonaux de Zurich, contre le million en vigueur depuis 2021.',
+    'blog.article.tetto-salari-quadri-zurigo.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonZhFr;

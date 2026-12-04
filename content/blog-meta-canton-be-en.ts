@@ -93,6 +93,12 @@ const blogMetaCantonBeEn: Record<string, string> = {
     'blog.article.risposta-petizione-fisioterapia-berna.title': 'Bern Government takes note of physiotherapy petition',
     'blog.article.risposta-petizione-fisioterapia-berna.excerpt': 'The Government of the Canton of Bern has taken note of the petition “For guaranteed physiotherapy close to home in the Canton of Bern,” considering its requests in the ongoing tariff procedures.',
     'blog.article.risposta-petizione-fisioterapia-berna.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.fdp-berna-due-seggi-2027.title': 'FDP Bern aims for two seats in the 2027 federal elections',
+    'blog.article.fdp-berna-due-seggi-2027.excerpt': 'The FDP of the Canton of Bern announces two lists and aims to return to two seats in the National Council.',
+    'blog.article.fdp-berna-due-seggi-2027.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.gran-consiglio-divieti-balneari.title': 'Grand Council refers motion on bathing bans',
+    'blog.article.gran-consiglio-divieti-balneari.excerpt': 'The Grand Council has referred the motion on temporary bathing bans; the quality complaint regarding Spital Thun remains pending.',
+    'blog.article.gran-consiglio-divieti-balneari.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonBeEn;

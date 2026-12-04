@@ -102,6 +102,9 @@ const blogMetaCantonAppenzelloFr: Record<string, string> = {
     'blog.article.appenzello-esterno-risparmio-verifica.title': 'Gouvernement d’Appenzell étudie d’autres économies',
     'blog.article.appenzello-esterno-risparmio-verifica.excerpt': 'Les mesures précédentes ont déjà généré CHF 9,5 millions d\'économies annuelles ; l\'objectif est un budget équilibré et un endettement stabilisé.',
     'blog.article.appenzello-esterno-risparmio-verifica.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.vigilanza-stato-civile.title': 'Saint-Gall assume la surveillance de l’état civil',
+    'blog.article.vigilanza-stato-civile.excerpt': 'En août 2026, le Conseil cantonal d’Appenzell Rhodes-Extérieures a modifié la loi, base indiquée pour le transfert de la surveillance à Saint-Gall.',
+    'blog.article.vigilanza-stato-civile.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonAppenzelloFr;

@@ -1401,6 +1401,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-cambio-legge-fermate-autobus-san-gallo': {
+    title: 'Nuova legge per fermate autobus: baie separate su strade cantonali',
+    description: 'Modifica legge strade cantonali: nuove fermate autobus con baie separate, eccezioni solo per motivi importanti.',
+    keywords: 'frontalieri, ticino, svizzera, italia, nuova, legge, fermate, autobus',
+    ogTitle: 'Nuova legge per fermate autobus in San Gallo',
+    ogDescription: 'Il Consiglio cantonale di San Gallo introduce nuove regole per le fermate degli autobus sulle strade cantonali: baie separate come regola, eccezioni solo per motivi importanti.',
+    canonicalPath: '/articoli-san-gallo/cambio-legge-fermate-autobus-san-gallo/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Nuova legge per fermate autobus: baie separate su strade cantonali",
+      "description": "Modifica legge strade cantonali: nuove fermate autobus con baie separate, eccezioni solo per motivi importanti.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-cambio-legge-fermate-autobus-san-gallo.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-04T03:47:06+00:00",
+      "dateModified": "2026-12-04T03:47:06+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-san-gallo/cambio-legge-fermate-autobus-san-gallo/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

@@ -102,6 +102,9 @@ const blogMetaCantonAppenzelloEn: Record<string, string> = {
     'blog.article.appenzello-esterno-risparmio-verifica.title': 'Appenzell Ausserrhoden Government examines further savings',
     'blog.article.appenzello-esterno-risparmio-verifica.excerpt': 'Previous measures have already generated CHF 9,5 million in annual savings; the objective is a balanced budget and stabilized debt.',
     'blog.article.appenzello-esterno-risparmio-verifica.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.vigilanza-stato-civile.title': 'St. Gallen takes over supervision of civil status',
+    'blog.article.vigilanza-stato-civile.excerpt': 'In August 2026, the Cantonal Council of Appenzell Ausserrhoden amended the law, the stated basis for the transfer of supervision to St. Gallen.',
+    'blog.article.vigilanza-stato-civile.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonAppenzelloEn;

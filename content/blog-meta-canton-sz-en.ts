@@ -57,6 +57,9 @@ const blogMetaCantonSzEn: Record<string, string> = {
     'blog.article.einsiedeln-investimenti-netti-piano.title': 'Einsiedeln reduces investments by CHF 43,4 million',
     'blog.article.einsiedeln-investimenti-netti-piano.excerpt': 'The 2028–2030 plan reduces net investments by approximately CHF 43,4 million to CHF 70,8 million; from 2031 to 2035, a general annual limit of CHF 20 million.',
     'blog.article.einsiedeln-investimenti-netti-piano.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.atti-riservati-carta-svitto.title': 'Schwyz: confidential files accidentally ended up in the recycling',
+    'blog.article.atti-riservati-carta-svitto.excerpt': 'Two containers with official documents were in the Kollegium storage room.',
+    'blog.article.atti-riservati-carta-svitto.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonSzEn;

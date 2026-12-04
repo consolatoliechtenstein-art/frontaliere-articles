@@ -1289,6 +1289,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-vigilanza-stato-civile': {
+    title: 'San Gallo assume vigilanza sullo stato civile | Frontaliere Ticino',
+    description: 'San Gallo assume la vigilanza sullo stato civile di Appenzello Esterno dopo la modifica di legge del Consiglio cantonale nell\'agosto 2026.',
+    keywords: 'frontalieri, ticino, svizzera, italia, gallo, assume, vigilanza, sullo',
+    ogTitle: 'San Gallo assume la vigilanza sullo stato civile',
+    ogDescription: 'Il Consiglio cantonale di Appenzello Esterno ha modificato la legge nell\'agosto 2026, base del passaggio della vigilanza sullo stato civile a San Gallo. Non sono indicate la decorrenza né modifiche alle procedure per le persone.',
+    canonicalPath: '/articoli-appenzello/vigilanza-stato-civile/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "San Gallo assume vigilanza sullo stato civile",
+      "description": "San Gallo assume la vigilanza sullo stato civile di Appenzello Esterno dopo la modifica di legge del Consiglio cantonale nell'agosto 2026.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-vigilanza-stato-civile.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-04T13:02:38+00:00",
+      "dateModified": "2026-12-04T13:02:38+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-appenzello/vigilanza-stato-civile/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

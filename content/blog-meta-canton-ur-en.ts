@@ -81,6 +81,9 @@ const blogMetaCantonUrEn: Record<string, string> = {
     'blog.article.radweg-altdorf-seedorf-lavori.title': 'Altdorf-Seedorf cycle path: No winter service on Byfangweg',
     'blog.article.radweg-altdorf-seedorf-lavori.excerpt': 'Baudirektion Uri has announced special rules for the cycle and pedestrian path between Altdorf and Seedorf, which is still affected by construction work.',
     'blog.article.radweg-altdorf-seedorf-lavori.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.uri-portale-servizi-digitali.title': 'Uri consults on a bill for a common portal',
+    'blog.article.uri-portale-servizi-digitali.excerpt': 'The Uri government is consulting on a bill for a shared portal; the consultation closes on February 28.',
+    'blog.article.uri-portale-servizi-digitali.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonUrEn;

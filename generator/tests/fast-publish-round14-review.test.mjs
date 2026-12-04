@@ -150,7 +150,7 @@ console.log(JSON.stringify({ behind: ${JSON.stringify(behind)} }));
       WORKFLOW_RUN_EVENT: event,
       WORKFLOW_RUN_HEAD_SHA: headSha,
       WORKFLOW_RUN_DISPLAY_TITLE: 'Publish article data API (automatic)',
-      GITHUB_PAT_NANAKO: 'x',
+      GH_TOKEN: 'x',
     },
   });
   const dispatchLog = path.join(root, 'dispatch.log');
@@ -262,7 +262,7 @@ esac
       PARENT_NONCE: parentNonce,
       TARGET_IDS_JSON: '[]',
       TARGET_BOOTSTRAP: 'true',
-      GITHUB_PAT_NANAKO: 'pat',
+      GH_TOKEN: 'pat',
       REPLAY_PENDING_POLL_DELAY_SECONDS: '0',
     },
   });

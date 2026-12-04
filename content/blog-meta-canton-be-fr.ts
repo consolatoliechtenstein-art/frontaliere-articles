@@ -93,6 +93,12 @@ const blogMetaCantonBeFr: Record<string, string> = {
     'blog.article.risposta-petizione-fisioterapia-berna.title': 'Le gouvernement bernois prend acte de la pétition sur la physiothérapie',
     'blog.article.risposta-petizione-fisioterapia-berna.excerpt': 'Le gouvernement du canton de Berne a pris acte de la pétition « Pour une physiothérapie garantie et proche du lieu de domicile dans le canton de Berne », en tenant compte de ses demandes dans les procédures tarifaires en cours.',
     'blog.article.risposta-petizione-fisioterapia-berna.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.fdp-berna-due-seggi-2027.title': 'Le PLR bernois vise deux sièges aux élections fédérales de 2027',
+    'blog.article.fdp-berna-due-seggi-2027.excerpt': 'Le PLR du canton de Berne annonce deux listes et vise à ramener à deux le nombre de sièges au Conseil national.',
+    'blog.article.fdp-berna-due-seggi-2027.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.gran-consiglio-divieti-balneari.title': 'Le Grand Conseil transmet une motion sur les interdictions de baignade',
+    'blog.article.gran-consiglio-divieti-balneari.excerpt': 'Le Grand Conseil a transmis la motion sur les interdictions temporaires de baignade ; la réclamation relative à la qualité concernant le Spital Thun reste en suspens.',
+    'blog.article.gran-consiglio-divieti-balneari.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonBeFr;

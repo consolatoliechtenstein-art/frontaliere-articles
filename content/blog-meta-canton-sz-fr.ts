@@ -57,6 +57,9 @@ const blogMetaCantonSzFr: Record<string, string> = {
     'blog.article.einsiedeln-investimenti-netti-piano.title': 'Einsiedeln réduit les investissements de CHF 43,4 millions',
     'blog.article.einsiedeln-investimenti-netti-piano.excerpt': 'Le plan 2028–2030 réduit les investissements nets d’environ CHF 43,4 millions à CHF 70,8 millions ; de 2031 à 2035, plafond annuel général de CHF 20 millions.',
     'blog.article.einsiedeln-investimenti-netti-piano.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.atti-riservati-carta-svitto.title': 'Schwytz : documents confidentiels finissent dans le papier',
+    'blog.article.atti-riservati-carta-svitto.excerpt': 'Deux conteneurs contenant des actes officiels se trouvaient dans le dépôt du Kollegium.',
+    'blog.article.atti-riservati-carta-svitto.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonSzFr;

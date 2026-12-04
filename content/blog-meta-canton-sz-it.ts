@@ -57,6 +57,9 @@ const blogMetaCantonSzIt: Record<string, string> = {
     'blog.article.einsiedeln-investimenti-netti-piano.title': 'Einsiedeln riduce di CHF 43,4 mln gli investimenti',
     'blog.article.einsiedeln-investimenti-netti-piano.excerpt': 'Il piano 2028–2030 riduce di circa CHF 43,4 milioni gli investimenti netti a CHF 70,8 milioni; dal 2031 al 2035 limite annuo generale di CHF 20 milioni.',
     'blog.article.einsiedeln-investimenti-netti-piano.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.atti-riservati-carta-svitto.title': 'Svitto: atti riservati finirono per errore nella carta',
+    'blog.article.atti-riservati-carta-svitto.excerpt': 'Due contenitori con atti ufficiali erano nel deposito del Kollegium.',
+    'blog.article.atti-riservati-carta-svitto.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonSzIt;

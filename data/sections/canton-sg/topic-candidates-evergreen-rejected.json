@@ -4,17 +4,9 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-sg::https://www.sg.ch/news/sgch_kantonspolizei/2026/11/kanton-st-gallen--verkehrsunfall-und-kontrollen-in-der-nacht-.html": {
+    "canton-sg::https://www.unisg.ch/de/newsroom/themenschwerpunkt-nachhaltigkeit": {
       "section": "canton-sg",
-      "ts": 1795837312534
-    },
-    "canton-sg::https://www.sg.ch/news/sgch_kantonspolizei/2026/11/altstaetten--unfall-auf-fussgaengerstreifen.html": {
-      "section": "canton-sg",
-      "ts": 1795837325239
-    },
-    "canton-sg::https://www.sg.ch/news/sgch_kantonspolizei/2026/11/kanton-st-gallen--fahrunfaehige-verkehrsteilnehmende.html": {
-      "section": "canton-sg",
-      "ts": 1795881037449
+      "ts": 1796399192516
     }
   }
 }

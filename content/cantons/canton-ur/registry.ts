@@ -292,4 +292,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'uri-portale-servizi-digitali',
+ category: 'novita',
+ date: '2026-12-04T10:39:27.182Z',
+ image: '/images/blog/article-uri-portale-servizi-digitali.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['UR'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

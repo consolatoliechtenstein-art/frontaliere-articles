@@ -4,9 +4,13 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-lu::https://www.zentralplus.ch/news/keine-hoehere-sozialhilfe-luzern-macht-vorwaerts-2914427": {
+    "canton-lu::https://www.zentralplus.ch/verkehr-mobilitaet/beschwerde-blockiert-buslinie-von-luzern-nach-kriens-2915271": {
       "section": "canton-lu",
-      "ts": 1795833372957
+      "ts": 1796394864190
+    },
+    "canton-lu::https://www.nau.ch/news/schweiz/im-kanton-luzern-ist-jede-funfte-person-im-pensionsalter-67209673": {
+      "section": "canton-lu",
+      "ts": 1796395409206
     }
   }
 }

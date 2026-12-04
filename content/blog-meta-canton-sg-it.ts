@@ -111,6 +111,9 @@ const blogMetaCantonSgIt: Record<string, string> = {
     'blog.article.sg-politica-fondiaria-attiva.title': 'San Gallo avvia consultazione legge politica fondiaria attiva',
     'blog.article.sg-politica-fondiaria-attiva.excerpt': 'La consultazione sul progetto di legge è aperta fino al 31 gennaio 2027, destinata all\'Ufficio per l\'economia e il lavoro.',
     'blog.article.sg-politica-fondiaria-attiva.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'Nuova legge per fermate autobus: baie separate su strade cantonali',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'Il Consiglio cantonale di San Gallo sostiene la modifica della legge sulle strade per rendere le fermate in baia la regola per le nuove fermate degli autobus sulle strade cantonali.',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonSgIt;

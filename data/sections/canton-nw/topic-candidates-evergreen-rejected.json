@@ -1,6 +1,31 @@
 {
   "schemaVersion": 2,
-  "bans": [],
+  "bans": [
+    {
+      "keyword": "premi cassa malati canton Nidvaldo e riduzione premi",
+      "section": "canton-nw",
+      "pool": "evergreen",
+      "poolEpoch": "canton-nw:evergreen:b404c90c04434b66",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-04T02:18:55.430Z",
+      "lastValidatedAt": "2026-12-04T02:18:55.430Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Nidvaldo importi e domanda",
+      "section": "canton-nw",
+      "pool": "evergreen",
+      "poolEpoch": "canton-nw:evergreen:b404c90c04434b66",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-04T02:18:55.656Z",
+      "lastValidatedAt": "2026-12-04T02:18:55.656Z",
+      "expiresAt": null
+    }
+  ],
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {

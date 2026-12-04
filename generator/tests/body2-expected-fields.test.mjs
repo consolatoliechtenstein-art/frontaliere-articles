@@ -60,6 +60,7 @@
  *       title/excerpt spuri della 1/2 sui META veri (issue #506)             → #14
  */
 
+import { isInputCapDeferralVeto, isLegitimateQuotaDeferral } from '../scripts/lib/exhaustion-disposition.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -669,7 +670,7 @@ test('#17 callLLM valida il body2 nella locale primaria della lane', async () =>
 
 test('#18 ogni chiamata con campi body2 attesi propaga la locale primaria', () => {
   const callSites = src.split('\n').filter((line) =>
-    (line.includes('callLLM(') || line.includes('_optsUnica'))
+    (line.includes('callLLM(') || line.includes('_optsUnica') || line.includes('const metadataOptions'))
       && /expectedFields:\s*(?:BODY_ONLY_FIELDS|META_ONLY_FIELDS|REQUIRED_IT_BODY_FIELDS)/.test(line));
   // The retired Gemini rotation branches used to double this inventory. The
   // active Codex/OpenAI-compatible paths now have four explicit body2 sites.
@@ -679,3 +680,75 @@ test('#18 ogni chiamata con campi body2 attesi propaga la locale primaria', () =
   }
 });
 
+
+test('exhausted split metadata retries just that request on the available Codex lane', async () => {
+  const start = src.indexOf('    const metadataOptions =');
+  const end = src.indexOf('    let metaData;', start);
+  assert.ok(start >= 0 && end > start);
+  const runMetadata = new Function('deps', `
+    const { callLLM, AI_MODELS, getPreferredModel, getForcedModelChain, _preferPerBodyCall, forceModel, isInputCapDeferralVeto, isLegitimateQuotaDeferral } = deps;
+    const _call2 = { msgs: ['metadata'], schema: {} };
+    const GH_MODEL_HEAVY = 'default-heavy';
+    const META_ONLY_FIELDS = ['title', 'excerpt'];
+    const IT_GENERATION_MAX_TOKENS = 8000;
+    const temperature = 0.7;
+    const primaryLocale = 'it';
+    return (async () => {
+      ${src.slice(start, end)}
+      return rawMeta;
+    })();
+  `);
+  const codex = 'codex-cli/gpt-6-luna';
+  const exhausted = Object.assign(new Error('neutral roster exhausted'), {
+    code: 'ALL_MODELS_EXHAUSTED',
+    retryRequestTokenBudget: 2000,
+  });
+  const calls = [];
+  const deps = {
+    callLLM: async (messages, options) => {
+      calls.push({ messages, options });
+      if (options.model === 'neutral') throw exhausted;
+      return 'valid metadata';
+    },
+    AI_MODELS: { CODEX_CLI_PRIMARY: codex },
+    _preferPerBodyCall: () => [codex],
+    getPreferredModel: () => codex,
+    getForcedModelChain: () => [],
+    forceModel: 'neutral',
+    isInputCapDeferralVeto,
+    isLegitimateQuotaDeferral,
+  };
+  assert.equal(await runMetadata(deps), 'valid metadata');
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], {
+    messages: calls[0].messages,
+    options: { ...calls[0].options, model: codex, chain: [codex] },
+  });
+  calls.length = 0;
+  await assert.rejects(runMetadata({ ...deps, getPreferredModel: () => null }), (error) => error === exhausted);
+  assert.equal(calls.length, 1);
+  calls.length = 0;
+  await assert.rejects(runMetadata({ ...deps, getForcedModelChain: () => ['explicit'] }), (error) => error === exhausted);
+  assert.equal(calls.length, 1);
+  await assert.rejects(runMetadata({
+    ...deps,
+    callLLM: async (_messages, options) => {
+      if (options.model === 'neutral') throw exhausted;
+      throw new Error('Codex unavailable when called');
+    },
+  }), (error) => error === exhausted && error.retryRequestTokenBudget === 2000);
+  const transient = Object.assign(new Error('neutral roster temporarily throttled'), {
+    code: 'ALL_MODELS_EXHAUSTED',
+    exhaustionBreakdown: { total: 1, transient: 1 },
+  });
+  const persistent = new Error('Codex authorization rejected');
+  assert.equal(isLegitimateQuotaDeferral(transient), true);
+  await assert.rejects(runMetadata({
+    ...deps,
+    callLLM: async (_messages, options) => {
+      if (options.model === 'neutral') throw transient;
+      throw persistent;
+    },
+  }), (error) => error === persistent);
+
+});

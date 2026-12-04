@@ -102,6 +102,9 @@ const blogMetaCantonAppenzelloIt: Record<string, string> = {
     'blog.article.appenzello-esterno-risparmio-verifica.title': 'Governo Appenzello Esterno verifica ulteriori risparmi',
     'blog.article.appenzello-esterno-risparmio-verifica.excerpt': 'Misure precedenti hanno già generato CHF 9,5 milioni di risparmio annuo; l\'obiettivo è bilancio in pareggio e indebitamento stabilizzato.',
     'blog.article.appenzello-esterno-risparmio-verifica.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.vigilanza-stato-civile.title': 'San Gallo assume vigilanza sullo stato civile',
+    'blog.article.vigilanza-stato-civile.excerpt': 'Nell\'agosto 2026 il Consiglio cantonale di Appenzello Esterno ha modificato la legge, base indicata per il passaggio della vigilanza a San Gallo.',
+    'blog.article.vigilanza-stato-civile.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonAppenzelloIt;

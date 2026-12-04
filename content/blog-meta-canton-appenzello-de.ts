@@ -102,6 +102,9 @@ const blogMetaCantonAppenzelloDe: Record<string, string> = {
     'blog.article.appenzello-esterno-risparmio-verifica.title': 'Regierung von Appenzell Ausserrhoden prüft weitere Einsparungen',
     'blog.article.appenzello-esterno-risparmio-verifica.excerpt': 'Frühere Maßnahmen haben bereits jährliche Einsparungen von CHF 9,5 Millionen erbracht; Ziel ist ein ausgeglichener Haushalt und eine stabilisierte Verschuldung.',
     'blog.article.appenzello-esterno-risparmio-verifica.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.vigilanza-stato-civile.title': 'St. Gallen übernimmt die Aufsicht über das Zivilstandswesen',
+    'blog.article.vigilanza-stato-civile.excerpt': 'Im August 2026 änderte der Kantonsrat von Appenzell Ausserrhoden das Gesetz, das als Grundlage für den Übergang der Aufsicht an St. Gallen angegeben wird.',
+    'blog.article.vigilanza-stato-civile.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonAppenzelloDe;

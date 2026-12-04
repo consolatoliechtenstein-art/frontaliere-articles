@@ -19,7 +19,7 @@ import '../../host/cantonSectionsBootstrap.mjs';
 import { ARTICLE_SECTION_CORE_ALL } from '../../engine/shared/articleSectionCore.mjs';
 import { getServiceAccountAccessToken } from '../../generator/scripts/lib/google-service-account-token.mjs';
 
-const API_BASE = process.env.SECTION_CADENCE_API_BASE || 'https://nanakokyobashi-rgb.github.io/frontaliere-articles';
+const API_BASE = process.env.SECTION_CADENCE_API_BASE || 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
 const SITE_BASE = process.env.SECTION_CADENCE_SITE_BASE || 'https://frontaliereticino.ch';
 const SITE_HOSTS = new Set(['frontaliereticino.ch', 'www.frontaliereticino.ch']);
 const GSC_SITE = 'sc-domain:frontaliereticino.ch';

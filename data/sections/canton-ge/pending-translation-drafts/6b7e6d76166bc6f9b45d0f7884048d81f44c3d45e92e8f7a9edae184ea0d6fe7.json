@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "section": "canton-ge",
+  "articleId": "minimo-orario-ginevra-importi",
+  "sourceUrl": "evergreen://salario%20minimo%20canton%20Ginevra%20requisiti%20e%20applicazione",
+  "sourceContext": {
+    "headline": "salario minimo canton Ginevra requisiti e applicazione",
+    "source": "evergreen",
+    "relatedHeadlines": [],
+    "_candidateTopicKey": {
+      "kind": "canton-theme",
+      "value": "salario-minimo:ginevra"
+    }
+  },
+  "pageContent": "[ARTICOLO EVERGREEN SEO]\nKeyword target: salario minimo canton Ginevra requisiti e applicazione\nAngolo editoriale: Salario minimo nel Cantone di Ginevra: importo orario lordo in vigore, indicizzazione annuale, minimi per agricoltura e floricoltura e rapporto con contratti individuali e collettivi.\n\nGenera un articolo approfondito e pratico ottimizzato per questa keyword long-tail. Usa solo fatti verificati e stabili sul dominio federale e cantonale che vale per il Canton Ginevra: se un dato specifico del cantone non e' nei fatti verificati, descrivi la procedura e l'ufficio competente senza cifre. NON restringere al Ticino. Se servono esempi, presentali come scenari ipotetici, senza nomi, aziende, città o importi specifici inventati.\n\nDOSSIER UFFICIALE DEL CANTONE (fatti letti su fonti ufficiali e verificati: usa questi valori, attribuiscili alla fonte indicata, non aggiungere cifre o date che non sono qui; se un dato manca, descrivi la procedura e l'ufficio competente senza cifre):\n- Dal 1° gennaio 2026 il salario minimo ginevrino e' di CHF 24.59 all'ora lordi; salira a CHF 24.73 dal 1° gennaio 2027 (era CHF 24.48 nel 2025 e CHF 24.32 nel 2024; CHF 23 all'introduzione, il 1° novembre 2020). [Fonte: Stato di Ginevra: importo e calcolo del salario minimo, verificata il 2026-11-28]\n- Dall'introduzione nel 2020 il salario minimo e' indicizzato ogni anno al costo della vita sulla base dell'indice ginevrino dei prezzi al consumo; se il salario di un contratto individuale o di un contratto collettivo e' inferiore al minimo, si applica il minimo. [Fonte: Stato di Ginevra: importo e calcolo del salario minimo, verificata il 2026-11-28]\n- Per i settori dell'agricoltura e della floricoltura il minimo e' di CHF 18.07 all'ora nel 2026 e di CHF 18.17 dal 1° gennaio 2027. [Fonte: Stato di Ginevra: importo e calcolo del salario minimo, verificata il 2026-11-28]\n\nFONTI UFFICIALI DEL DOSSIER (l'articolo non esce senza almeno un link a una di queste nel testo, in formato [etichetta](url)):\n- [Stato di Ginevra: importo e calcolo del salario minimo](https://www.ge.ch/appliquer-salaire-minimum-genevois/montant-calcul-du-salaire-minimum)\n\nFATTI ANNUALI VERIFICATI DEL CANTONE (dataset ufficiali aggiornati; usa questi valori e non ricostruire cifre a memoria):\n- Fisco GE, dataset 2026: onere totale sui redditi annui CHF 30'000, CHF 60'000, CHF 100'000, CHF 150'000, CHF 250'000 = 1.88%, 9.83%, 15.48%, 20.03%, 26.11%; imposta alla fonte A0 sui salari mensili CHF 4'000, CHF 6'000, CHF 8'000, CHF 10'000, CHF 15'000 = 5.11%, 9.87%, 12.94%, 15.56%, 20.12%. Scenario: persona sola senza figli, capoluogo cantonale, senza imposta di culto.\n- Previdenza federale, dataset 2026: rendita AVS mensile minima/massima CHF 1'260/CHF 2'520; AVS/AI/IPG dipendente 5.3%; AD dipendente 1.1% fino a CHF 148'200; LPP: soglia d'ingresso CHF 22'680, deduzione coordinamento CHF 26'460, salario massimo assicurato CHF 90'720; pilastro 3a massimo CHF 7'258/CHF 36'288 con/senza LPP.\n- Previdenza GE, dataset 2026: cassa di compensazione: Office cantonal des assurances sociales; cassa pensione pubblica: Caisse de prévoyance de l'Etat de Genève (CPEG); imposta sul capitale, dataset 2026, nel capoluogo Genève per prelievi CHF 100'000, CHF 250'000, CHF 500'000: CHF 4'125, CHF 15'551, CHF 37'051.\n\nFONTI UFFICIALI (per fisco, previdenza e tassa salute l'articolo non esce senza almeno un link a una di queste, in formato [etichetta](url)):\n- AVS, AI e IPG: [Tabella sinottica AVS 2026](https://www.ahv-iv.ch/p/2.01.i)\n- previdenza: [UFAS](https://www.bsv.admin.ch/it/telelavoro)\n\nFATTI VERIFICATI (ground truth — il fact-checker blocca l'articolo se diverghi da questi valori):\n- Fisco: 3 livelli (IFD federale + cantonale + comunale); ogni cantone ha legge/moltiplicatore propri (comuni: moltiplicatore sul cantonale).\n- Competenze (MAI confonderle): AFC/ESTV = IFD + IVA; amministrazioni CANTONALI = cantonale/comunale; UFAS/BSV = previdenza sociale (AVS/AI/LPP), NON fissa imposte; UST/BFS = statistiche, NON fissa aliquote.\n- Contributi su salario: AVS/AI/IPG 5.3% dipendente (10.6% tot. con datore), AD/AC 1.1% fino a massimale annuo, LAINF/LAA 0.7–1.5% secondo settore; LPP (salario coordinato): 7% (25–34), 10% (35–44), 15% (45–54), 18% (55+ fino a eta' di riferimento).\n- LAMal: assicurazione malattia OBBLIGATORIA per residenti, da stipulare entro 3 mesi dall'arrivo; privata a premi pro capite, NON tassa ne' contributo salariale. Franchigie adulti CHF 300/500/1000/1500/2000/2500. Premi per cantone/regione; riduzione premi (sussidio) cantonale.\n- Permessi stranieri (SEM): L breve durata (fino a 1 anno), B dimora (rinnovabile), C domicilio (di norma 10 anni residenza, 5 per UE/AELS), G frontaliere. Naturalizzazione ordinaria: permesso C + 10 anni residenza (8–18 anni contano doppio) + requisiti cantonali/comunali.\n- Locazione (CO art. 253 segg., diritto FEDERALE uguale in ogni cantone): deposito cauzionale max 3 mesi pigione, conto vincolato intestato all'inquilino; disdetta del locatore valida solo su modulo ufficiale cantonale; contestazione entro 30 giorni all'autorita' di conciliazione.\n- Lavoro: NESSUN salario minimo federale (alcuni cantoni ne hanno uno proprio). Orario max 45 ore/sett (industria, uffici, vendita) o 50 ore altri settori. Vacanze min 4 sett (5 sotto i 20 anni). Maternita' 14 sett all'80% (IPG); paternita' 2 sett. Disdetta: 1/2/3 mesi (1° anno / 2°–9° / dal 10°).\n- Prestazioni e servizi cantonali: l'assistenza sociale e' generalmente amministrata da cantoni e comuni secondo il bisogno; imposta sugli autoveicoli, incentivi energetici, autorizzazioni edilizie e contributi alla formazione continua seguono regole e uffici cantonali, quindi requisiti, termini e importi vanno verificati sulla fonte ufficiale del cantone.\n- Immobili e protezione: l'assicurazione degli edifici e' obbligatoria o organizzata diversamente secondo il cantone; la protezione civile e' coordinata a livello cantonale nell'ambito della legge federale, con convocazioni e indennita' da verificare presso l'autorita' competente.\n- Altri servizi cantonali: giorni festivi, orari commerciali, licenze di caccia e pesca, immatricolazione e collaudo dei veicoli, esercizi pubblici, tasse universitarie e programmi di integrazione possono dipendere da cantone, comune o istituzione competente; requisiti, scadenze e importi vanno verificati sulla fonte ufficiale.\n- Democrazia diretta: 4 date di voto federale/anno. Iniziativa popolare 100'000 firme in 18 mesi; referendum facoltativo 50'000 firme in 100 giorni. Modifica costituzionale: DOPPIA maggioranza (popolo E cantoni).\n- Acronimi/enti VALIDI (non inventarne altri): SECO, SEM, UST/BFS, UFSP/BAG, AFC/ESTV, UFAS/BSV, SUVA, BNS/SNB, UDSC, Fedpol, ARE, USTAT (Ticino).\n- Cifre indicizzate ogni anno (massimale 3° pilastro 3a, soglia/deduzione coordinamento LPP, massimale AD/AC, premi medi LAMal, salario mediano): NON dare importi precisi se incerto sull'anno; spiega il meccanismo, rimanda alla fonte ufficiale.\n\n⚠️ I FATTI VERIFICATI qui sopra DEVONO corrispondere ESATTAMENTE (lo stesso ground truth è usato dal fact-checker, che blocca l'articolo se diverghi). Per dettagli NON coperti, attieniti a nozioni stabili e generali del dominio; se un dato specifico non è certo, ometti o usa formulazioni qualitative invece di inventare cifre/date precise.",
+  "sourceDate": "",
+  "sourceTitle": "",
+  "data": {
+    "id": "minimo-orario-ginevra-importi",
+    "category": "novita",
+    "image": "bellinzona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "Photorealistic editorial DSLR scene in Geneva: a worker checks a payslip at a café table, with an ordinary urban street softly visible outside. Natural light, candid documentary style, no readable text, logos, or posed expressions.",
+    "imageAlt": {
+      "it": "Scena editoriale di una persona che controlla una busta paga a Ginevra.",
+      "en": "Editorial scene of a person checking a payslip in Geneva.",
+      "de": "Redaktionelle Szene mit einer Person, die in Genf eine Lohnabrechnung prüft.",
+      "fr": "Scène éditoriale d'une personne qui vérifie une fiche de paie à Genève."
+    },
+    "slugs": {
+      "it": "minimo-orario-ginevra-importi",
+      "en": "geneva-minimum-hourly-wage-rates",
+      "de": "genf-mindestlohn-stundenbetrag",
+      "fr": "geneve-salaire-minimum-horaire"
+    },
+    "content": {
+      "it": {
+        "title": "Salario minimo a Ginevra: CHF 24.59 nel 2026",
+        "excerpt": "Minimo generale 2026: CHF 24.59 lordi all’ora. Dal 1° gennaio 2027 salirà a CHF 24.73 lordi all’ora.",
+        "body1": "## In breve\n- Minimo generale 2026: CHF 24.59 lordi all’ora.\n- Dal 1° gennaio 2027 salirà a CHF 24.73 lordi all’ora.\n- Agricoltura e floricoltura: CHF 18.07 nel 2026.\n- L’indicizzazione annuale segue l’indice ginevrino dei prezzi al consumo.\n\n## Fatti chiave\n- Dove: Cantone di Ginevra\n- Importo generale 2026: CHF 24.59 lordi all’ora\n- Importo generale dal 1° gennaio 2027: CHF 24.73 lordi all’ora\n- Agricoltura e floricoltura 2026: CHF 18.07 all’ora\n- Agricoltura e floricoltura dal 1° gennaio 2027: CHF 18.17 all’ora\n- Indicizzazione: annuale, sul costo della vita\n- Contratti individuali e collettivi: se prevedono meno del minimo, si applica il minimo\n\n### Importo e criteri fissati dal Cantone\nLa pagina dello Stato di Ginevra indica che nel 2026 il minimo legale ammonta a CHF 24.59 lordi per ora e che, dal 1° gennaio 2027, salirà a CHF 24.73.\n\nIl dato è orario e lordo. La pagina cantonale riporta inoltre una serie di valori precedenti: CHF 24.48 nel 2025, CHF 24.32 nel 2024 e CHF 23 all’introduzione del salario minimo, il 1° novembre 2020. La successione consente di collocare il valore in vigore nel 2026 rispetto ai dati pubblicati per gli anni precedenti, senza confondere l’importo lordo orario con una retribuzione mensile o netta.\n\nDalla sua introduzione nel 2020, il salario minimo viene adeguato ogni anno in base al costo della vita, misurato dall’indice ginevrino dei prezzi al consumo. Le informazioni verificate non indicano una formula aggiuntiva né i valori dell’indice usati per ciascun aggiornamento.\n\nLa regola riportata per i contratti è esplicita: se la retribuzione prevista da un contratto individuale o da un contratto collettivo è inferiore al minimo, si applica il salario minimo. Il confronto documentato riguarda dunque la retribuzione contrattuale e la soglia cantonale; non modifica il fatto che il valore di riferimento è espresso in franchi lordi per ora.\n\nPer agricoltura e floricoltura sono indicati importi distinti: CHF 18.07 all’ora nel 2026 e CHF 18.17 dal 1° gennaio 2027. La fonte li presenta come minimi per questi due settori, separati dagli importi generali sopra riportati. Per leggere correttamente il dato, occorre quindi distinguere il valore generale da quello settoriale, senza estendere quest’ultimo ad attività non menzionate.\n\nIl dossier offre così tre elementi centrali per chi lavora nel Cantone: l’importo orario lordo, la sua indicizzazione annuale e la regola di prevalenza sul salario contrattuale più basso. I valori futuri qui citati si fermano al 1° gennaio 2027: non costituiscono una previsione per gli anni successivi e la fonte non ne indica altri.\n\nLa pagina cantonale permette di verificare insieme importi e metodo di calcolo. La presenza di importi settoriali distinti è rilevante nel leggere i dati, mentre il criterio sui contratti stabilisce il confronto da fare quando una clausola individuale o collettiva indica una paga inferiore alla soglia applicabile.",
+        "body2": "### Come cambiano gli importi tra un anno e l’altro\nI valori pubblicati permettono alcuni confronti aritmetici, purché si mantengano distinti importi generali e settoriali e si confrontino periodi omogenei. Per il minimo generale, il passaggio da CHF 24.32 nel 2024 a CHF 24.48 nel 2025 corrisponde a un aumento nominale di CHF 0.16 all’ora. Dal 2025 al 2026, il confronto tra CHF 24.48 e CHF 24.59 dà una differenza di CHF 0.11. Tra il valore 2026 e quello fissato dal 1° gennaio 2027, CHF 24.59 e CHF 24.73, la differenza è di CHF 0.14 all’ora.\n\nSull’intero intervallo dal 2024 al 2027, la differenza tra CHF 24.32 e CHF 24.73 è di CHF 0.41 all’ora. Si tratta di un calcolo sui valori pubblicati, non di una misura dell’aumento del costo della vita: il dossier indica l’indice ginevrino dei prezzi al consumo come base dell’indicizzazione, ma non riporta i relativi valori né quantifica l’effetto dell’indice su ogni singolo passaggio.\n\nUn confronto separato riguarda agricoltura e floricoltura. Tra CHF 18.07 nel 2026 e CHF 18.17 dal 2027 la differenza è di CHF 0.10 all’ora. Per confrontare i due livelli nello stesso anno, nel 2026 il minimo generale supera quello settoriale di CHF 6.52 all’ora; dal 2027 la differenza tra CHF 24.73 e CHF 18.17 è di CHF 6.56. Questi scarti sono ricavati sottraendo gli importi riportati dal Cantone, non sono valori aggiuntivi fissati dalla fonte.\n\nAnche il raffronto con il valore iniziale è possibile: CHF 24.59 nel 2026 meno CHF 23 all’introduzione del 1° novembre 2020 dà una differenza nominale di CHF 1.59 all’ora. Il confronto attraversa un periodo pluriennale e non descrive, da solo, l’andamento dei prezzi o il potere d’acquisto. Per farlo servirebbero dati non presenti nel dossier.\n\nLa relazione documentata tra gli aggiornamenti e il costo della vita è dunque l’indicizzazione annuale secondo l’indice ginevrino dei prezzi al consumo. Le cifre disponibili consentono di misurare le differenze in franchi tra soglie pubblicate, ma non di ricostruire il calcolo cantonale anno per anno, né di attribuire a un singolo fattore l’entità di ciascun aumento. Il confronto resta una lettura dei valori nominali indicati per date e settori precisi.\n\nQuesta distinzione è utile anche per non trasformare l’importo del 2027 in una previsione oltre la data indicata. È il valore comunicato per quella decorrenza. Il dossier non anticipa gli aggiornamenti successivi, e l’esistenza dell’indicizzazione annuale non consente di calcolarli senza i dati necessari. Sul piano pratico, i confronti verificabili sono quelli tra le soglie datate, mantenendo sempre separate le categorie cui si riferiscono.",
+        "body3": "### Importo lordo, trattenute e limiti delle informazioni\nLa soglia ginevrina è espressa come importo lordo orario: non equivale automaticamente al netto ricevuto dal dipendente. Il dossier sul salario minimo non calcola una busta paga netta e non fornisce un’equivalenza mensile, perché per ricavare quei valori servirebbero elementi ulteriori rispetto alla tariffa oraria. Non è quindi possibile dedurre dal solo minimo quanto resti dopo le trattenute individuali.\n\nI dati verificati sul salario indicano, a livello di contributi, il 5,3% a carico del dipendente per AVS/AI/IPG e l’1,1% per l’assicurazione contro la disoccupazione, fino al massimale annuo di CHF 148’200. Sono elementi distinti dalla soglia lorda cantonale: conoscere la tariffa oraria non basta per ricavare l’importo annuo o le trattenute complessive di una singola persona.\n\nAnche per la LPP/BVG il dossier specifica che le aliquote si riferiscono al salario coordinato e variano con l’età: 7% tra 25 e 34 anni, 10% tra 35 e 44, 15% tra 45 e 54 e 18% dai 55 anni fino all’età di riferimento. Questa articolazione mostra perché non si possa convertire il minimo lordo orario in una cifra netta uniforme. Le aliquote citate hanno una base e fasce d’età precise, e il dossier sul salario minimo non determina per ciascun lavoratore il salario coordinato.\n\nLa fonte cantonale chiarisce inoltre il rapporto con i contratti individuali e collettivi, ma non dettaglia nel materiale fornito le categorie di lavoratori interessate, eventuali esclusioni, modalità di controllo o sanzioni. Questi aspetti non possono essere ricostruiti a partire dai soli importi e dalla regola secondo cui il minimo si applica quando il salario contrattuale è inferiore. Il dato verificato non autorizza a estendere o restringere la platea con criteri non riportati.\n\nIl quadro è cantonale: i fatti verificati precisano che non esiste un salario minimo federale e che alcuni Cantoni ne hanno uno proprio. Per Ginevra sono documentati i valori, l’indicizzazione e il criterio contrattuale descritti sopra; non sono invece indicati nel dossier dettagli ulteriori sulla procedura per far valere una retribuzione o sull’ufficio competente per una contestazione. Resta quindi essenziale distinguere quanto stabilito dai dati disponibili dalle questioni non affrontate nella fonte, senza presentare un calcolo netto o una procedura come se fossero contenuti nella pagina.\n\nPer confrontare una retribuzione e le relative imposte o trattenute, è disponibile il [calcolatore stipendio/imposte](nav:calculator).",
+        "faq": [
+          {
+            "q": "Qual è il salario minimo generale a Ginevra nel 2026?",
+            "a": "Dal 1° gennaio 2026 il salario minimo generale nel Canton Ginevra è CHF 24.59 lordi all'ora. Il dato è orario e lordo: la fonte cantonale non lo presenta come stipendio mensile o netto. La pagina dello Stato di Ginevra riporta anche CHF 24.48 nel 2025 e CHF 24.32 nel 2024, valori precedenti utili per confrontare gli importi senza confondere unità o periodi."
+          },
+          {
+            "q": "Quale importo è indicato dal 2027 e per agricoltura e floricoltura?",
+            "a": "Dal 1° gennaio 2027 il minimo generale indicato dallo Stato di Ginevra sarà CHF 24.73 lordi all'ora. Per agricoltura e floricoltura, la fonte riporta un valore distinto: CHF 18.07 all'ora nel 2026 e CHF 18.17 dal 1° gennaio 2027. Questi importi settoriali sono presentati separatamente dal minimo generale e non vanno estesi ad attività diverse da quelle menzionate."
+          },
+          {
+            "q": "Cosa accade se il contratto prevede una paga inferiore?",
+            "a": "Secondo la regola riportata dal Cantone, se la retribuzione stabilita da un contratto individuale o collettivo è inferiore al minimo, si applica il salario minimo. La soglia di confronto è quella cantonale pertinente e l'importo è espresso in franchi lordi per ora. Il materiale disponibile non dettaglia le categorie di lavoratori interessate, eventuali esclusioni, i controlli o le sanzioni, perciò non consente di descrivere tali aspetti."
+          },
+          {
+            "q": "Come viene aggiornato il salario minimo?",
+            "a": "Dal 2020 il salario minimo è indicizzato ogni anno al costo della vita, sulla base dell'indice ginevrino dei prezzi al consumo. La fonte collega l'aggiornamento annuale a quell'indice, ma il materiale disponibile non riporta i valori usati per ogni aggiornamento né una formula ulteriore. Gli importi citati per il 2027 si fermano al 1° gennaio di quell'anno e non costituiscono una previsione per gli anni successivi."
+          }
+        ]
+      },
+      "en": {
+        "title": "Minimum wage in Geneva: CHF 24.59 in 2026",
+        "excerpt": "General minimum 2026: CHF 24.59 gross per hour. Starting January 1, 2027, it will rise to CHF 24.73 gross per hour.",
+        "body3": "### Gross amount, deductions and limits of the information\nThe Geneva threshold is expressed as a gross hourly amount: it is not automatically equivalent to the net amount received by the employee. The minimum-wage dossier does not calculate net pay and does not provide a monthly equivalent, because deriving those figures would require information beyond the hourly rate. It is therefore not possible to determine from the minimum alone how much remains after individual deductions.\n\nThe verified wage data indicate, in terms of contributions, 5,3% paid by the employee for AVS/AI/IPG and 1,1% for unemployment insurance, up to the annual ceiling of CHF 148’200. These are separate elements from the cantonal gross threshold: knowing the hourly rate is not enough to determine the annual amount or the total deductions for an individual.\n\nFor the LPP/BVG as well, the dossier specifies that the rates apply to the coordinated salary and vary with age: 7% between 25 and 34 years, 10% between 35 and 44, 15% between 45 and 54, and 18% from age 55 until the reference age. This structure shows why the gross hourly minimum cannot be converted into a uniform net figure. The rates cited have a specific basis and age brackets, and the minimum-wage dossier does not determine the coordinated salary for each worker.\n\nThe cantonal source also clarifies the relationship with individual and collective agreements, but the material provided does not detail the categories of workers concerned, any exclusions, monitoring arrangements or sanctions. These aspects cannot be reconstructed from the amounts alone and the rule that the minimum applies when the contractual wage is lower. The verified data do not authorize extending or narrowing the group covered based on criteria that are not stated.\n\nThe framework is cantonal: the verified facts specify that there is no federal minimum wage and that some cantons have their own. For Geneva, the values, indexation and contractual criterion described above are documented; the dossier does not, however, provide further details on the procedure for claiming pay or on the office responsible for handling a dispute. It is therefore essential to distinguish what is established by the available data from questions not addressed in the source, without presenting a net calculation or a procedure as if it were included on the page.\n\nTo compare a salary and the related taxes or deductions, [calcolatore stipendio/imposte](nav:calculator) is available.",
+        "faq": [
+          {
+            "q": "What is the general minimum wage in Geneva in 2026?",
+            "a": "As of January 1, 2026, the general minimum wage in the Canton of Geneva is CHF 24.59 gross per hour. The figure is hourly and gross: the cantonal source does not present it as a monthly or net salary. The State of Geneva website also lists CHF 24.48 in 2025 and CHF 24.32 in 2024, previous figures that are useful for comparing amounts without confusing units or periods."
+          },
+          {
+            "q": "What amount is indicated from 2027 and for agriculture and floriculture?",
+            "a": "As of January 1, 2027, the general minimum wage indicated by the State of Geneva will be CHF 24.73 gross per hour. For agriculture and floriculture, the source lists a separate figure: CHF 18.07 per hour in 2026 and CHF 18.17 as of January 1, 2027. These sector-specific amounts are presented separately from the general minimum wage and should not be applied to activities other than those mentioned."
+          },
+          {
+            "q": "What happens if the contract provides for lower pay?",
+            "a": "According to the rule reported by the Canton, if the remuneration set by an individual or collective contract is below the minimum, the minimum wage applies. The comparison threshold is the relevant cantonal one, and the amount is expressed in gross francs per hour. The available material does not detail the categories of workers concerned, any exclusions, checks or penalties, so it does not allow those aspects to be described."
+          },
+          {
+            "q": "How is the minimum wage updated?",
+            "a": "Since 2020, the minimum wage has been indexed annually to the cost of living, based on Geneva's consumer price index. The source links the annual update to that index, but the available material does not report the values used for each update or any additional formula. The amounts cited for 2027 apply only as of January 1 of that year and do not constitute a forecast for subsequent years."
+          }
+        ]
+      },
+      "de": {
+        "title": "Mindestlohn in Genf: CHF 24.59 im Jahr 2026",
+        "excerpt": "Allgemeiner Mindestlohn 2026: CHF 24.59 brutto pro Stunde. Ab dem 1. Januar 2027 steigt er auf CHF 24.73 brutto pro Stunde.",
+        "faq": [
+          {
+            "q": "Wie hoch ist der allgemeine Mindestlohn in Genf im Jahr 2026?",
+            "a": "Ab dem 1. Januar 2026 beträgt der allgemeine Mindestlohn im Kanton Genf CHF 24.59 brutto pro Stunde. Der Betrag gilt pro Stunde und brutto: Die kantonale Quelle weist ihn nicht als Monats- oder Nettolohn aus. Auf der Website des Kantons Genf sind auch CHF 24.48 für 2025 und CHF 24.32 für 2024 angegeben, frühere Werte, die nützlich sind, um die Beträge zu vergleichen, ohne Einheiten oder Zeiträume zu verwechseln."
+          },
+          {
+            "q": "Welcher Betrag ist ab 2027 für Landwirtschaft und Blumenzucht angegeben?",
+            "a": "Ab dem 1. Januar 2027 beträgt der vom Staat Genf angegebene allgemeine Mindestlohn CHF 24.73 brutto pro Stunde. Für Landwirtschaft und Blumenzucht gibt die Quelle einen separaten Wert an: CHF 18.07 pro Stunde im Jahr 2026 und CHF 18.17 ab dem 1. Januar 2027. Diese sektoralen Beträge werden getrennt vom allgemeinen Mindestlohn angegeben und dürfen nicht auf andere als die genannten Tätigkeiten ausgeweitet werden."
+          },
+          {
+            "q": "Was geschieht, wenn der Vertrag einen niedrigeren Lohn vorsieht?",
+            "a": "Gemäß der vom Kanton angeführten Regel gilt der Mindestlohn, wenn die in einem Einzel- oder Gesamtarbeitsvertrag festgelegte Vergütung unter dem Minimum liegt. Die Vergleichsschwelle ist die einschlägige kantonale Schwelle, und der Betrag wird in Bruttofranken pro Stunde angegeben. Das verfügbare Material führt die betroffenen Arbeitnehmerkategorien, etwaige Ausnahmen, Kontrollen oder Sanktionen nicht näher aus, weshalb sich diese Aspekte nicht beschreiben lassen."
+          },
+          {
+            "q": "Wie wird der Mindestlohn angepasst?",
+            "a": "Seit 2020 wird der Mindestlohn jährlich auf Grundlage des Genfer Verbraucherpreisindexes an die Lebenshaltungskosten angepasst. Die Quelle verknüpft die jährliche Anpassung mit diesem Index, aber das verfügbare Material nennt weder die für jede Anpassung verwendeten Werte noch eine weitere Formel. Die für 2027 genannten Beträge reichen bis zum 1. Januar dieses Jahres und stellen keine Prognose für die Folgejahre dar."
+          }
+        ]
+      },
+      "fr": {
+        "title": "Salaire minimum à Genève : CHF 24.59 en 2026",
+        "excerpt": "Minimum général 2026 : CHF 24.59 bruts de l’heure. À partir du 1er janvier 2027, il passera à CHF 24.73 bruts de l’heure.",
+        "body3": "### Montant brut, retenues et limites des informations\nLe seuil genevois est exprimé en montant brut horaire : il ne correspond pas automatiquement au montant net perçu par le salarié. Le dossier consacré au salaire minimum ne calcule pas de bulletin de salaire net et ne fournit pas d’équivalent mensuel, car des éléments supplémentaires par rapport au tarif horaire seraient nécessaires pour obtenir ces valeurs. Il n’est donc pas possible de déduire du seul minimum ce qu’il reste après les retenues individuelles.\n\nLes données vérifiées sur le salaire indiquent, au titre des cotisations, 5,3 % à la charge du salarié pour l’AVS/AI/APG et 1,1 % pour l’assurance-chômage, jusqu’au plafond annuel de CHF 148’200. Ce sont des éléments distincts du seuil brut cantonal : connaître le tarif horaire ne suffit pas pour déterminer le montant annuel ou le total des retenues d’une personne donnée.\n\nPour la LPP/BVG également, le dossier précise que les taux s’appliquent au salaire coordonné et varient selon l’âge : 7 % entre 25 et 34 ans, 10 % entre 35 et 44 ans, 15 % entre 45 et 54 ans et 18 % à partir de 55 ans jusqu’à l’âge de référence. Cette structure montre pourquoi il n’est pas possible de convertir le minimum brut horaire en un montant net uniforme. Les taux cités ont une base et des tranches d’âge précises, et le dossier consacré au salaire minimum ne détermine pas le salaire coordonné de chaque travailleur.\n\nLa source cantonale précise également le rapport avec les contrats individuels et collectifs, mais ne détaille pas, dans le matériel fourni, les catégories de travailleurs concernées, d’éventuelles exclusions, les modalités de contrôle ou les sanctions. Ces aspects ne peuvent pas être déduits des seuls montants et de la règle selon laquelle le minimum s’applique lorsque le salaire contractuel est inférieur. Le fait vérifié ne permet pas d’élargir ni de restreindre le champ des personnes concernées sur la base de critères qui ne sont pas mentionnés.\n\nLe cadre est cantonal : les faits vérifiés précisent qu’il n’existe pas de salaire minimum fédéral et que certains cantons en ont un qui leur est propre. Pour Genève, les valeurs, l’indexation et le critère contractuel décrits ci-dessus sont documentés ; le dossier n’indique en revanche aucun détail supplémentaire sur la procédure à suivre pour faire valoir une rémunération ni sur le service compétent en cas de contestation. Il reste donc essentiel de distinguer ce qui est établi par les données disponibles des questions qui ne sont pas abordées dans la source, sans présenter un calcul net ou une procédure comme s’ils figuraient dans la page.\n\nPour comparer une rémunération et les impôts ou retenues correspondants, le [calcolatore stipendio/imposte](nav:calculator) est disponible.",
+        "faq": [
+          {
+            "q": "Quel est le salaire minimum général à Genève en 2026 ?",
+            "a": "Depuis le 1er janvier 2026, le salaire minimum général dans le canton de Genève est de CHF 24.59 brut de l’heure. Le montant est horaire et brut : la source cantonale ne le présente pas comme un salaire mensuel ou net. La page de l’État de Genève indique également CHF 24.48 en 2025 et CHF 24.32 en 2024, des valeurs antérieures utiles pour comparer les montants sans confondre les unités ou les périodes."
+          },
+          {
+            "q": "Quel montant est indiqué à partir de 2027 pour l’agriculture et la floriculture ?",
+            "a": "À partir du 1er janvier 2027, le minimum général indiqué par l’État de Genève sera de CHF 24.73 brut de l’heure. Pour l’agriculture et la floriculture, la source indique une valeur distincte : CHF 18.07 de l’heure en 2026 et CHF 18.17 à partir du 1er janvier 2027. Ces montants sectoriels sont présentés séparément du minimum général et ne doivent pas être étendus à des activités autres que celles mentionnées."
+          },
+          {
+            "q": "Que se passe-t-il si le contrat prévoit un salaire inférieur ?",
+            "a": "Selon la règle indiquée par le canton, si la rémunération fixée par un contrat individuel ou collectif est inférieure au minimum, le salaire minimum s’applique. Le seuil de comparaison est celui du canton concerné et le montant est exprimé en francs bruts par heure. Les informations disponibles ne détaillent pas les catégories de travailleurs concernées, les éventuelles exclusions, les contrôles ou les sanctions, et ne permettent donc pas de décrire ces aspects."
+          },
+          {
+            "q": "Comment le salaire minimum est-il actualisé ?",
+            "a": "Depuis 2020, le salaire minimum est indexé chaque année au coût de la vie, sur la base de l’indice genevois des prix à la consommation. La source relie la mise à jour annuelle à cet indice, mais les informations disponibles n’indiquent ni les valeurs utilisées pour chaque mise à jour ni une formule supplémentaire. Les montants cités pour 2027 s’arrêtent au 1er janvier de cette année et ne constituent pas une prévision pour les années suivantes."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Salario minimo a Ginevra: CHF 24.59 nel 2026 | Frontaliere Ticino",
+      "description": "Minimo generale 2026: CHF 24.59 lordi all’ora. Dal 1° gennaio 2027 salirà a CHF 24.73 lordi all’ora.",
+      "keywords": "frontalieri, ticino, svizzera, italia, salario, minimo, ginevra, generale",
+      "ogTitle": "Ginevra: minimo orario a CHF 24.59 nel 2026",
+      "ogDescription": "Minimo generale 2026: CHF 24.59 lordi all’ora. Dal 1° gennaio 2027 salirà a CHF 24.73 lordi all’ora.",
+      "headline": "Salario minimo a Ginevra: CHF 24.59 nel 2026",
+      "breadcrumbName": "Salario minimo"
+    },
+    "author": {
+      "slug": "redazione",
+      "name": "Redazione Frontaliere Ticino",
+      "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [
+    "en.body1",
+    "en.body2",
+    "de.body1",
+    "de.body2",
+    "de.body3",
+    "fr.body1",
+    "fr.body2"
+  ],
+  "createdAt": "2026-12-04T13:25:32.166Z",
+  "updatedAt": "2026-12-04T13:37:29.405Z",
+  "verifiedAt": "2026-12-04T13:25:32.166Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body3",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "en.faq[3].q",
+    "en.faq[3].a",
+    "de.title",
+    "de.excerpt",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "de.faq[3].q",
+    "de.faq[3].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a",
+    "fr.faq[3].q",
+    "fr.faq[3].a"
+  ]
+}

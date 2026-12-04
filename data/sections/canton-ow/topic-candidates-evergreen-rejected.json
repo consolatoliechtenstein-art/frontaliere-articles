@@ -1,6 +1,31 @@
 {
   "schemaVersion": 2,
-  "bans": [],
+  "bans": [
+    {
+      "keyword": "premi cassa malati canton Obvaldo e riduzione premi",
+      "section": "canton-ow",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ow:evergreen:5576d86f8592d969",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-04T03:27:36.419Z",
+      "lastValidatedAt": "2026-12-04T03:27:36.419Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Obvaldo importi e domanda",
+      "section": "canton-ow",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ow:evergreen:5576d86f8592d969",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-04T03:30:04.840Z",
+      "lastValidatedAt": "2026-12-04T03:30:04.840Z",
+      "expiresAt": null
+    }
+  ],
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {

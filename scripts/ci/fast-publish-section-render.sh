@@ -51,7 +51,6 @@ dispatch_stale_replay() {
   local stale_source="$1"
   local current_main="$2"
   local api_release_commit="${3:-}"
-  local runtime_pat="${GITHUB_PAT_NANAKO:-}"
   local nonce_hash=''
   local dispatch_nonce=''
   local dispatch_cohort=''
@@ -61,15 +60,14 @@ dispatch_stale_replay() {
   local replay_before=''
   local replay_after=''
 
-  if [ -z "$runtime_pat" ]; then
-    echo "::error::GITHUB_PAT_NANAKO assente: impossibile redispatchare il replay stantio prima degli upload"
+  if [ -z "${GH_TOKEN:-}" ]; then
+    echo "::error::GH_TOKEN assente: impossibile redispatchare il replay stantio prima degli upload"
     return 1
   fi
   if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
     echo "::error::HEAD del replay stale non valida: $current_main"
     return 1
   fi
-  export GH_TOKEN="$runtime_pat"
   # Ogni stale-late handoff entra nella barriera event-driven: il reconcile
   # deve essere l'unico proprietario del replay API, anche se l'handoff nasce
   # da un workflow_run API non gia' marcato come recovery coordinata.

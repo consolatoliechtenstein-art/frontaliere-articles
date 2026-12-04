@@ -1011,6 +1011,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-uri-portale-servizi-digitali': {
+    title: 'Uri consulta il progetto di legge sul portale comune',
+    description: 'Uri consulta un progetto di legge per un portale digitale comune a Cantone e Comuni; la consultazione resta aperta fino al 28 febbraio.',
+    keywords: 'frontalieri, ticino, svizzera, italia, consulta, progetto, legge, portale',
+    ogTitle: 'Uri consulta il progetto di legge sul portale comune',
+    ogDescription: 'Il governo urano ha trasmesso in consultazione un disegno di legge per una piattaforma comune dei servizi digitali cantonali e comunali. La proposta prevede un ampliamento graduale e mantiene, in linea di principio, accessi non elettronici.',
+    canonicalPath: '/articoli-uri/uri-portale-servizi-digitali/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Uri consulta il progetto di legge sul portale comune",
+      "description": "Uri consulta un progetto di legge per un portale digitale comune a Cantone e Comuni; la consultazione resta aperta fino al 28 febbraio.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-uri-portale-servizi-digitali.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-04T10:39:27+00:00",
+      "dateModified": "2026-12-04T10:39:27+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-uri/uri-portale-servizi-digitali/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

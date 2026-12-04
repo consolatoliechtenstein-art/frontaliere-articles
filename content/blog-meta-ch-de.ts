@@ -8774,6 +8774,12 @@ const blogMetaChDe: Record<string, string> = {
     'blog.article.sondaggio-preoccupazioni-impiego.title': 'In der Schweiz sind 54% um ihren Arbeitsplatz besorgt',
     'blog.article.sondaggio-preoccupazioni-impiego.excerpt': '54% der befragten Arbeitnehmenden bezeichnen sich als besorgt um ihren eigenen Arbeitsplatz: Das ist der deutlichste Befund der repräsentativen Umfrage, die Travail.Suisse veröffentlicht hat.',
     'blog.article.sondaggio-preoccupazioni-impiego.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.ritiro-previdenza-casa-italia.title': 'Zweite Säule für den Hauskauf in Italien: Regeln',
+    'blog.article.ritiro-previdenza-casa-italia.excerpt': 'Die PPA kann auch in Italien die Hauptwohnung finanzieren. Der angegebene Mindestbezug beträgt 20’000 CHF.',
+    'blog.article.ritiro-previdenza-casa-italia.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.mps-notifiche-contratti-ticino.title': 'MPS schlägt Meldungen und Arbeitskontrollen im Tessin vor',
+    'blog.article.mps-notifiche-contratti-ticino.excerpt': 'Die MPS-Initiative schlägt die obligatorische Meldung von Verträgen vor.',
+    'blog.article.mps-notifiche-contratti-ticino.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaChDe;

@@ -1167,6 +1167,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-tetto-salari-quadri-zurigo': {
+    title: 'Zurigo, proposta di tetto a CHF 600\'000 per i quadri',
+    description: 'A Zurigo una PI propone un tetto di CHF 600\'000 per i quadri degli ospedali cantonali, contro il milione annuo in vigore dal 2021.',
+    keywords: 'frontalieri, ticino, svizzera, italia, zurigo, proposta, tetto, quadri',
+    ogTitle: 'Zurigo: tetto a CHF 600\'000 per i quadri ospedalieri',
+    ogDescription: 'Due consiglieri cantonali hanno presentato una PI per limitare a CHF 600\'000 annui i salari dei quadri delle quattro strutture cantonali indicate.',
+    canonicalPath: '/articoli-zurigo/tetto-salari-quadri-zurigo/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Zurigo, proposta di tetto a CHF 600'000 per i quadri",
+      "description": "A Zurigo una PI propone un tetto di CHF 600'000 per i quadri degli ospedali cantonali, contro il milione annuo in vigore dal 2021.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-100-848-firme-contro-il-controprogetto-sulle-pigioni.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-04T17:11:35+00:00",
+      "dateModified": "2026-12-04T17:11:35+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-zurigo/tetto-salari-quadri-zurigo/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

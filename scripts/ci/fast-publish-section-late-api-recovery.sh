@@ -48,13 +48,11 @@ if [ "$api_inputs_changed" = 'true' ]; then
   wait_api="$(jq -r '.waitApi' <<<"$decision")"
 
   if [ "$action" = 'dispatch' ]; then
-    runtime_pat="${GITHUB_PAT_NANAKO:-}"
-    if [ -z "$runtime_pat" ]; then
-      echo '::error::GITHUB_PAT_NANAKO non caricato: impossibile dispatchare la release API mancante'
+    if [ -z "${GH_TOKEN:-}" ]; then
+      echo '::error::GH_TOKEN non disponibile: impossibile dispatchare la release API mancante'
       exit 1
     fi
     before="$(git rev-parse "$api_commit^1")"
-    export GH_TOKEN="$runtime_pat"
     gh workflow run publish-api.yml --repo "$REPOSITORY" --ref main \
       -f "source_commit=$api_commit" \
       -f "bing_seo_nonce=fast-publish-range-${before}-${api_commit}"

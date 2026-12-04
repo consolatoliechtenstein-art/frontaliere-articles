@@ -30478,6 +30478,27 @@ const RAW_SWISS_ARTICLES: Article[] = [
     authorSlug: 'redazione',
     authorName: 'Redazione Frontaliere Ticino',
    },
+   {
+    id: 'ritiro-previdenza-casa-italia',
+    category: 'fiscale',
+    date: '2026-12-04T11:04:10.460Z',
+    image: '/images/blog/article-ritiro-previdenza-casa-italia.webp',
+    hasCalculator: true,
+    articleType: 'news',
+    authorSlug: 'laura-bianchi',
+    authorName: 'Laura Bianchi',
+   },
+   {
+    id: 'mps-notifiche-contratti-ticino',
+    category: 'novita',
+    date: '2026-12-04T15:44:02.520Z',
+    image: '/images/blog/article-mps-notifiche-contratti-ticino.webp',
+    hasCalculator: true,
+    articleType: 'news',
+    canton: ['TI'],
+    authorSlug: 'redazione',
+    authorName: 'Redazione Frontaliere Ticino',
+   },
 ];
 
 // Full blog hero images are served from jsDelivr (CDN) and deleted from the

@@ -152,7 +152,7 @@ test('il drainer riconcilia PRIMA di promuovere', () => {
 });
 
 test('lo sweep del triage riconcilia dopo aver instradato', () => {
-  const y = wf('issue-triage.yml');
+  const y = wf('issue-triage-sweep.yml');
   const iSweep = y.indexOf('scripts/ci/triage-sweep.mjs');
   const iReconcile = y.indexOf('scripts/ci/reconcile-routing-labels.mjs');
   assert.ok(iSweep > 0 && iReconcile > iSweep,
@@ -160,7 +160,7 @@ test('lo sweep del triage riconcilia dopo aver instradato', () => {
 });
 
 test('la riconciliazione non usa il PAT: rimuove una label, non deve svegliare nulla', () => {
-  for (const name of ['followup-drainer.yml', 'issue-triage.yml']) {
+  for (const name of ['followup-drainer.yml', 'issue-triage-sweep.yml']) {
     const step = wf(name).split('- name:').find((s) => s.includes('reconcile-routing-labels.mjs'));
     assert.ok(step, `${name}: step assente`);
     assert.match(step, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/, `${name}: il GITHUB_TOKEN e' deliberato`);

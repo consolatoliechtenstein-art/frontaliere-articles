@@ -103,17 +103,15 @@ if [ "$(jq -r '.skip' <<<"$decision")" = 'true' ]; then
   exit 0
 fi
 
-runtime_pat="${GITHUB_PAT_NANAKO:-}"
-if [ -z "$runtime_pat" ]; then
-  echo '::error::GITHUB_PAT_NANAKO non caricato da Remote Config'
-  exit 1
-fi
-export GH_TOKEN="$runtime_pat"
 count="$(jq 'length' <<<"$targets")"
 if [ "$count" = '0' ]; then
   echo '::notice::nessun target cantonale richiede riconciliazione API-only'
   echo 'dispatch_count=0' >> "$GITHUB_OUTPUT"
   exit 0
+fi
+if [ -z "${GH_TOKEN:-}" ]; then
+  echo '::error::GH_TOKEN non disponibile per il dispatch cantonale'
+  exit 1
 fi
 cohort="api-only-${GITHUB_RUN_ID}-n${count}"
 while IFS= read -r target; do
