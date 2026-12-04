@@ -180,7 +180,7 @@ dispatch_api_advance_recovery() {
     return 1
   fi
   if ! api_release_commit="$(CURRENT_MAIN="$current_main" STALE_API_RELEASE="$api_commit" node --input-type=module -e '
-    import { resolveStaleReplayApiReleaseCommit } from "./scripts/publish-section-pages.mjs";
+    import { resolveStaleReplayApiReleaseCommit } from "./scripts/lib/fast-publish-api-release.mjs";
     process.stdout.write(resolveStaleReplayApiReleaseCommit(
       process.env.CURRENT_MAIN,
       process.env.STALE_API_RELEASE,
@@ -232,7 +232,7 @@ if [ -n "$pinned_replay_main" ]; then
       fi
       api_release_commit="$(
         CURRENT_MAIN="$current_main" STALE_API_RELEASE="$pinned_replay_main" node --input-type=module -e '
-          import { resolveStaleReplayApiReleaseCommit } from "./scripts/publish-section-pages.mjs";
+          import { resolveStaleReplayApiReleaseCommit } from "./scripts/lib/fast-publish-api-release.mjs";
           process.stdout.write(resolveStaleReplayApiReleaseCommit(
             process.env.CURRENT_MAIN,
             process.env.STALE_API_RELEASE,

@@ -30,7 +30,7 @@ if [ -n "${STALE_HEAD:-}" ]; then
   fi
   api_release_commit="$(
     CURRENT_MAIN="$CURRENT_MAIN" STALE_API_RELEASE="$STALE_HEAD" node --input-type=module -e '
-      import { resolveStaleReplayApiReleaseCommit } from "./scripts/publish-section-pages.mjs";
+      import { resolveStaleReplayApiReleaseCommit } from "./scripts/lib/fast-publish-api-release.mjs";
       process.stdout.write(resolveStaleReplayApiReleaseCommit(
         process.env.CURRENT_MAIN,
         process.env.STALE_API_RELEASE,

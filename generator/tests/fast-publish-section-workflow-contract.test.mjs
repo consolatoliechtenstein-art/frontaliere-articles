@@ -709,7 +709,7 @@ test('il coordinator prepara Remote Config prima del dispatch API', () => {
     assert.match(publisher, /CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: .*publisher_rc_auth.outputs.access_token/u);
   }
   assert.doesNotMatch(workflow, /FIREBASE_SERVICE_ACCOUNT_JSON|GITHUB_PAT_NANAKO/u);
-  assert.ok(boundedDispatch.includes('import { resolveStaleReplayApiReleaseCommit } from "./scripts/publish-section-pages.mjs"'));
+  assert.ok(boundedDispatch.includes('import { resolveStaleReplayApiReleaseCommit } from "./scripts/lib/fast-publish-api-release.mjs"'));
 });
 
 test('reconcile evita un backfill duplicato sulla stessa revisione e conserva la coorte del flip', () => {

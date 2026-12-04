@@ -110,8 +110,13 @@ import {
   latestApiInputCommit,
   publishApiTriggerPaths,
 } from './lib/publish-api-input-range.mjs';
+import {
+  resolvePublishedReleaseCommit as resolvePublishedReleaseCommitCore,
+  resolveStaleReplayApiReleaseCommit,
+} from './lib/fast-publish-api-release.mjs';
 
 export { apiInputChangedInRange, latestApiInputCommit, publishApiTriggerPaths };
+export { resolveStaleReplayApiReleaseCommit };
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOG = 'publish-section-pages';
@@ -1263,173 +1268,14 @@ export async function publishedApiReleaseCommit({ fetchImpl = fetch } = {}) {
 }
 
 
-function gitIsAncestor(ancestor, descendant) {
-  try {
-    execFileSync('git', ['-C', ROOT_DIR, 'merge-base', '--is-ancestor', ancestor, descendant], { stdio: 'ignore' });
-    return true;
-  } catch (error) {
-    if (error?.status === 1) return false;
-    throw error;
-  }
-}
-
-/**
- * Se un replay stantio ha una release API che copre ancora tutti gli input
- * raggiungibili dalla HEAD corrente, puo' conservare quella release. Altrimenti
- * la HEAD corrente diventa il gate di readiness: il replay aspetta la
- * completion API corrente invece di pubblicare HTML nuovo sopra dati vecchi.
- */
-export function resolveStaleReplayApiReleaseCommit(
-  currentMainCommit,
-  staleApiReleaseCommit,
-  {
-    latestApiInputCommitImpl = latestApiInputCommit,
-    isAncestorImpl = gitIsAncestor,
-  } = {},
-) {
-  const currentMain = String(currentMainCommit ?? '').trim();
-  const staleRelease = String(staleApiReleaseCommit ?? '').trim();
-  if (!FULL_GIT_SHA_RE.test(currentMain)) throw new Error(`HEAD corrente di main non valida: ${currentMain}`);
-  if (!FULL_GIT_SHA_RE.test(staleRelease)) throw new Error(`release API stantia non valida: ${staleRelease}`);
-  const latestInput = latestApiInputCommitImpl(currentMain);
-  if (!latestInput) return staleRelease;
-  return isAncestorImpl(latestInput, staleRelease) ? staleRelease : currentMain;
-}
-
-export class FastPublishApiAdvancedError extends Error {
-  constructor(publisherCommit, apiCommit) {
-    super(`FAST_PUBLISH_API_ADVANCED publisher=${publisherCommit} api=${apiCommit}`);
-    this.name = 'FastPublishApiAdvancedError';
-    this.code = 'FAST_PUBLISH_API_ADVANCED';
-    this.publisherCommit = publisherCommit;
-    this.apiCommit = apiCommit;
-  }
-}
-
-/**
- * Un push che cambia solo il publisher puo' legarsi alla release API gia'
- * disponibile soltanto quando questa copre l'ultimo input API raggiungibile
- * dal publisher. Se l'ultimo input appartiene invece alla push corrente,
- * l'attesa deve usare la HEAD effettiva della push: build-api registra quella
- * HEAD nel manifest anche quando l'ultimo file API e' un commit precedente.
- * Un replay bounded puo' propagare il commit della release osservata: viene
- * verificato contro il manifest HTTP e non riclassificato rispetto ai commit
- * bookkeeping successivi. Un manifest assente o illeggibile non e' una
- * provenienza: il publisher resta bloccato invece di inventare la HEAD locale.
- */
-export async function resolvePublishedReleaseCommit(
-  publisherCommit,
-  {
-    apiReleaseCommitImpl = publishedApiReleaseCommit,
-    apiReleaseCommitOverride = null,
-    latestApiInputCommitImpl = latestApiInputCommit,
-    currentPushApiInputImpl = apiInputChangedInRange,
-    pushBefore = null,
-    pushAfter = publisherCommit,
-    isAncestorImpl = gitIsAncestor,
-    fetchImpl = fetch,
-  } = {},
-) {
-  if (!publisherCommit) return publisherCommit;
-  const override = String(apiReleaseCommitOverride ?? '').trim();
-  if (override && !/^[a-f0-9]{40,64}$/iu.test(override)) {
-    throw new Error(`commit API esplicito non valido: ${override}`);
-  }
-  const apiCommit = await apiReleaseCommitImpl({ fetchImpl });
-  // The reconciler can snapshot an older API release immediately before the
-  // API publisher flips the exact publisher HEAD. That transition is safe:
-  // the source checkout and the observed API release now agree, and the
-  // readiness gate below still verifies the served edge before any cleanup.
-  // A newer manifest is acceptable only when it descends from the propagated
-  // release. If it has also advanced past this publisher, the typed handoff
-  // below lets the runner recover on a matching source/API pair; unrelated or
-  // unverifiable revisions remain blocked.
-  if (typeof apiCommit !== 'string' || !apiCommit.trim()) {
-    throw new Error('commit API pubblicato assente o non verificabile; pubblicazione interrotta');
-  }
-  const publishedCommit = apiCommit.trim();
-  if (!FULL_GIT_SHA_RE.test(publishedCommit)) {
-    throw new Error(`commit API pubblicato non verificabile: ${publishedCommit}`);
-  }
-  if (override && publishedCommit !== override && publishedCommit !== publisherCommit) {
-    let overrideIsAncestor = false;
-    try {
-      overrideIsAncestor = await isAncestorImpl(override, publishedCommit);
-    } catch (error) {
-      throw new Error(
-        `commit API osservato ${publishedCommit} non verificabile rispetto al commit propagato ${override}: ${error?.message ?? String(error)}`,
-        { cause: error },
-      );
-    }
-    if (overrideIsAncestor !== true) {
-      throw new Error(`commit API osservato ${publishedCommit} diverso da quello propagato ${override}`);
-    }
-  }
-  if (publishedCommit === publisherCommit) return publisherCommit;
-  let isAncestor = false;
-  try {
-    isAncestor = await isAncestorImpl(publishedCommit, publisherCommit);
-  } catch (error) {
-    throw new Error(
-      `commit API ${publishedCommit} non verificabile rispetto al publisher ${publisherCommit}: ${error?.message ?? String(error)}`,
-      { cause: error },
-    );
-  }
-  if (isAncestor !== true) {
-    let publisherIsAncestor = false;
-    try {
-      publisherIsAncestor = await isAncestorImpl(publisherCommit, publishedCommit);
-    } catch (error) {
-      throw new Error(
-        `publisher ${publisherCommit} non verificabile rispetto al commit API ${publishedCommit}: ${error?.message ?? String(error)}`,
-        { cause: error },
-      );
-    }
-    if (publisherIsAncestor === true) {
-      throw new FastPublishApiAdvancedError(publisherCommit, publishedCommit);
-    }
-    throw new Error(`commit API ${publishedCommit} non e' antenato del publisher ${publisherCommit}; pubblicazione interrotta`);
-  }
-  if (!override) {
-    let latestInputCommit = null;
-    try {
-      latestInputCommit = await latestApiInputCommitImpl(publisherCommit);
-    } catch (error) {
-      throw new Error(
-        `storia degli input API non verificabile per il commit API ${apiCommit.trim()}: ${error?.message ?? String(error)}`,
-        { cause: error },
-      );
-    }
-    if (latestInputCommit) {
-      let releaseCoversLatestInput = false;
-      try {
-        releaseCoversLatestInput = await isAncestorImpl(latestInputCommit, publishedCommit);
-      } catch (error) {
-        throw new Error(
-          `ultimo input API ${latestInputCommit} non verificabile rispetto alla release ${publishedCommit}: ${error?.message ?? String(error)}`,
-          { cause: error },
-        );
-      }
-      if (releaseCoversLatestInput !== true) {
-        const base = String(pushBefore ?? '').trim();
-        if (base) {
-          const head = String(pushAfter ?? publisherCommit).trim() || publisherCommit;
-          let currentPushHasApiInput = false;
-          try {
-            currentPushHasApiInput = await currentPushApiInputImpl({ before: base, after: head });
-          } catch (error) {
-            throw new Error(
-              `intervallo della push non verificabile per gli input API ${base}..${head}: ${error?.message ?? String(error)}`,
-              { cause: error },
-            );
-          }
-          if (currentPushHasApiInput === true) return head;
-        }
-        return latestInputCommit;
-      }
-    }
-  }
-  return publishedCommit;
+/** Resolve the published API revision while preserving the publisher defaults. */
+export async function resolvePublishedReleaseCommit(publisherCommit, options = {}) {
+  return resolvePublishedReleaseCommitCore(publisherCommit, {
+    apiReleaseCommitImpl: publishedApiReleaseCommit,
+    latestApiInputCommitImpl: latestApiInputCommit,
+    currentPushApiInputImpl: apiInputChangedInRange,
+    ...options,
+  });
 }
 
 /**
