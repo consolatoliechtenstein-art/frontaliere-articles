@@ -111,6 +111,9 @@ const blogMetaCantonSgFr: Record<string, string> = {
     'blog.article.sg-politica-fondiaria-attiva.title': 'Saint-Gall consulte sur la politique foncière active',
     'blog.article.sg-politica-fondiaria-attiva.excerpt': 'La consultation sur le projet de loi est ouverte jusqu’au 31 janvier 2027 et est destinée à l’Office de l’économie et du travail.',
     'blog.article.sg-politica-fondiaria-attiva.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'Nouvelle loi pour les arrêts de bus : baies séparées sur les routes cantonales',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'Le Conseil cantonal de Saint-Gall soutient la modification de la loi sur les routes afin que les arrêts en baie deviennent la règle pour les nouveaux arrêts de bus sur les routes cantonales.',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonSgFr;

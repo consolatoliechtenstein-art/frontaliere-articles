@@ -111,6 +111,9 @@ const blogMetaCantonSgDe: Record<string, string> = {
     'blog.article.sg-politica-fondiaria-attiva.title': 'St. Gallen eröffnet Vernehmlassung zum Gesetz über aktive Bodenpolitik',
     'blog.article.sg-politica-fondiaria-attiva.excerpt': 'Die Vernehmlassung zum Gesetzesentwurf ist bis zum 31. Januar 2027 offen und an das Amt für Wirtschaft und Arbeit gerichtet.',
     'blog.article.sg-politica-fondiaria-attiva.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'Neues Gesetz für Bushaltestellen: separate Busbuchten auf Kantonsstraßen',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'Der Kantonsrat von St. Gallen unterstützt die Änderung des Straßengesetzes, um Busbuchten bei neuen Bushaltestellen an Kantonsstraßen zur Regel zu machen.',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonSgDe;

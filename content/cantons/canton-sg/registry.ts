@@ -402,4 +402,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'cambio-legge-fermate-autobus-san-gallo',
+ category: 'pratico',
+ date: '2026-12-04T03:47:05.846Z',
+ image: '/images/blog/article-cambio-legge-fermate-autobus-san-gallo.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['SG'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

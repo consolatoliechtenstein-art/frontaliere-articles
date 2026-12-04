@@ -111,6 +111,9 @@ const blogMetaCantonSgEn: Record<string, string> = {
     'blog.article.sg-politica-fondiaria-attiva.title': 'St. Gallen launches consultation on active land policy law',
     'blog.article.sg-politica-fondiaria-attiva.excerpt': 'The consultation on the draft law is open until January 31, 2027, and is intended for the Office for Economy and Labor.',
     'blog.article.sg-politica-fondiaria-attiva.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'New law for bus stops: separate bays on cantonal roads',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'The Cantonal Council of St. Gallen supports the amendment to the Roads Act to make bus bays the rule for new bus stops on cantonal roads.',
+    'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonSgEn;
