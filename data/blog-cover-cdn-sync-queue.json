@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-atti-riservati-carta-svitto.webp",
-      "sha256": "2981e04c93396518f5a2272edd940b212a5f7da0d657bf7357002ce5eb94ae58"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-atti-riservati-carta-svitto-480w.webp",
-      "sha256": "ae9fb96f47bb4e8ecd6fb7c401d211f8bb72c0e59afc0ce2950f1029bef496e9"
-    }
-  ]
+  "items": []
 }
