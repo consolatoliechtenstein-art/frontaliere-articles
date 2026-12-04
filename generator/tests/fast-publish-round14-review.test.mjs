@@ -150,7 +150,7 @@ console.log(JSON.stringify({ behind: ${JSON.stringify(behind)} }));
       WORKFLOW_RUN_EVENT: event,
       WORKFLOW_RUN_HEAD_SHA: headSha,
       WORKFLOW_RUN_DISPLAY_TITLE: 'Publish article data API (automatic)',
-      GITHUB_PAT_NANAKO: 'x',
+      GH_TOKEN: 'x',
     },
   });
   const dispatchLog = path.join(root, 'dispatch.log');

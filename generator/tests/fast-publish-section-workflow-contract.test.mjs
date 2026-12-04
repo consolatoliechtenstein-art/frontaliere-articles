@@ -188,6 +188,10 @@ test('il listener separato ascolta solo publish-api verde su main', () => {
   assert.match(run, /branches: \[main\]/u);
   assert.match(apiOnlyListenerWorkflow, /github\.event\.workflow_run\.conclusion == 'success'/u);
   assert.match(apiOnlyListenerWorkflow, /github\.event\.workflow_run\.head_branch == 'main'/u);
+  assert.match(apiOnlyListenerWorkflow, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/u);
+  assert.match(apiOnlyListenerWorkflow, /ref: refs\/heads\/main/u);
+  assert.match(apiOnlyListenerWorkflow, /actions: write/u);
+  assert.doesNotMatch(apiOnlyListenerWorkflow, /FIREBASE_SERVICE_ACCOUNT_JSON|GITHUB_PAT_NANAKO/u);
   assert.doesNotMatch(workflow, /^  workflow_run:/mu, 'la workflow Fast non deve creare run di follow-up');
 });
 
