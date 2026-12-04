@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-ritiro-previdenza-casa-italia.webp",
-      "sha256": "c13b7b2104fcc2d0ae79b8a4106f9c651443072964a7ad4ce7c80618266d4661"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-ritiro-previdenza-casa-italia-480w.webp",
-      "sha256": "f8db68484327c6488be557f1448d6694d164fee0ae8fb920cd55ca951bc03b3f"
-    }
-  ]
+  "items": []
 }
