@@ -1,0 +1,213 @@
+name: refresh-shared-renderer
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Shard da aggiornare'
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - frontaliere
+          - svizzera
+      dry_run:
+        description: 'Mostra il prossimo batch senza pubblicarlo'
+        required: false
+        default: true
+        type: boolean
+      after_cursor:
+        description: 'Riprendi dopo il cursore stampato dal run precedente'
+        required: false
+        default: ''
+        type: string
+      source_commit:
+        description: 'Commit main fissato per l’intero refresh'
+        required: false
+        default: ''
+        type: string
+
+# One refresh session at a time. The dispatched fast-publish child also holds
+# its existing per-shard concurrency group, including against ordinary articles.
+concurrency:
+  group: refresh-shared-renderer
+  queue: single
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_commit || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Verify source commit
+        env:
+          SOURCE_COMMIT_INPUT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          source_commit="${SOURCE_COMMIT_INPUT:-$GITHUB_SHA}"
+          if ! [[ "$source_commit" =~ ^[a-f0-9]{40}$ ]] || [ "$(git rev-parse HEAD)" != "$source_commit" ]; then
+            echo "::error::source_commit must be a checked-out lowercase full SHA"
+            exit 1
+          fi
+          echo "SOURCE_COMMIT=$source_commit" >> "$GITHUB_ENV"
+
+      - name: Resolve next shard batch
+        id: plan
+        env:
+          REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
+          REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+        run: |
+          set -euo pipefail
+          plan="$RUNNER_TEMP/renderer-refresh-plan.json"
+          node scripts/ci/renderer-refresh-plan.mjs \
+            --scope "$REFRESH_SCOPE" \
+            --after-cursor "$REFRESH_AFTER_CURSOR" > "$plan"
+          {
+            echo "plan=$plan" >> "$GITHUB_OUTPUT"
+            echo "selected=$(jq '.selected | length' "$plan")" >> "$GITHUB_OUTPUT"
+            echo "remaining=$(jq '.remainingCount' "$plan")" >> "$GITHUB_OUTPUT"
+            echo "next_cursor=$(jq -r '.nextCursor // empty' "$plan")" >> "$GITHUB_OUTPUT"
+            echo "section=$(jq -r '.selected[0].section // empty' "$plan")" >> "$GITHUB_OUTPUT"
+            echo "article_only=$(jq -r '(.firstForSection | not)' "$plan")" >> "$GITHUB_OUTPUT"
+          }
+          {
+            echo "### Shared renderer refresh"
+            echo
+            echo "- registered pages in scope: $(jq '.total' "$plan")"
+            echo "- next batch: $(jq '.selected | length' "$plan") article IDs in $(jq -r '.selected[0].section // "none"' "$plan")"
+            echo "- remaining after this batch: $(jq '.remainingCount' "$plan")"
+            echo "- resume cursor after success: \`$(jq -r '.nextCursor // "none"' "$plan")\`"
+            echo "- aggregate archive/landing pages: $(jq -r 'if .firstForSection then "included for this shard" else "already covered for this shard" end' "$plan")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry-run summary
+        if: inputs.dry_run != false
+        run: echo "Dry run: no article publication was dispatched."
+
+      - name: Prepare Firebase credentials
+        if: inputs.dry_run == false
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-sa.json"
+            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-sa.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Load secrets from Remote Config
+        if: inputs.dry_run == false
+        continue-on-error: true
+        run: node generator/scripts/load-rc-env.mjs
+
+      - name: Dispatch and verify one bounded batch
+        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
+        id: batch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
+          REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+          REFRESH_PLAN: ${{ steps.plan.outputs.plan }}
+          REFRESH_SECTION: ${{ steps.plan.outputs.section }}
+          REFRESH_ARTICLE_ONLY: ${{ steps.plan.outputs.article_only }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
+            echo "::error::GITHUB_PAT_NANAKO non caricato da Remote Config; nessun dispatch eseguito"
+            exit 1
+          fi
+          GH_TOKEN="$GITHUB_PAT_NANAKO"
+          export GH_TOKEN
+
+          dispatch_nonce="renderer-refresh-${GITHUB_RUN_ID}-$(date +%s%N)"
+          article_ids="$(jq -c '[.selected[].id]' "$REFRESH_PLAN")"
+          current_main="$(bash scripts/ci/read-main-head.sh)"
+          if [ "$current_main" != "$SOURCE_COMMIT" ] &&
+            ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$SOURCE_COMMIT" "$current_main"; then
+            echo "::error::main ha ricevuto modifiche alle superfici articolo dopo il piano; riparti dal commit corrente"
+            exit 1
+          fi
+
+          echo "Dispatch $REFRESH_SECTION: $(jq 'length' <<<"$article_ids") article IDs (article_only=$REFRESH_ARTICLE_ONLY)"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/dispatches" \
+            -f ref=main \
+            -f "inputs[article_ids]=$article_ids" \
+            -f "inputs[article_only]=$REFRESH_ARTICLE_ONLY" \
+            -f "inputs[dry_run]=false" \
+            -f "inputs[section]=$REFRESH_SECTION" \
+            -f "inputs[source_commit]=$SOURCE_COMMIT" \
+            -f "inputs[dispatch_nonce]=$dispatch_nonce"
+
+          child_run_id=""
+          for attempt in $(seq 1 12); do
+            sleep 10
+            runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/runs?event=workflow_dispatch&per_page=100")"
+            child_run_id="$(jq -r --arg nonce "$dispatch_nonce" '
+              [.workflow_runs[]
+                | select(((.name // "") + " " + (.display_title // "")) | contains("nonce=" + $nonce))]
+              | sort_by(.created_at) | last | .id // empty
+            ' <<<"$runs")"
+            [ -n "$child_run_id" ] && break
+            echo "dispatch lookup attempt $attempt/12"
+          done
+          if [ -z "$child_run_id" ]; then
+            echo "::error::dispatch inviato ma la run fast-publish non è comparsa; riprendi dal cursore precedente"
+            exit 1
+          fi
+
+          elapsed=0
+          conclusion=""
+          while [ "$elapsed" -lt 8400 ]; do
+            run_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$child_run_id")"
+            status="$(jq -r '.status // empty' <<<"$run_json")"
+            if [ "$status" = completed ]; then
+              conclusion="$(jq -r '.conclusion // empty' <<<"$run_json")"
+              break
+            fi
+            sleep 30
+            elapsed=$((elapsed + 30))
+          done
+          echo "child_run_id=$child_run_id" >> "$GITHUB_OUTPUT"
+          echo "conclusion=${conclusion:-timeout}" >> "$GITHUB_OUTPUT"
+          if [ "$conclusion" != success ]; then
+            echo "::error::fast-publish run $child_run_id ended with ${conclusion:-timeout}; resume from '${REFRESH_AFTER_CURSOR:-start}'"
+            exit 1
+          fi
+
+          echo "- child fast-publish: [run $child_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$child_run_id) — success" >> "$GITHUB_STEP_SUMMARY"
+          echo "- last successful cursor: \`$(jq -r '.nextCursor' "$REFRESH_PLAN")\`" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$(jq -r '.remainingCount' "$REFRESH_PLAN")" -gt 0 ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/refresh-shared-renderer.yml/dispatches" \
+              -f ref=main \
+              -f "inputs[scope]=$REFRESH_SCOPE" \
+              -f "inputs[dry_run]=false" \
+              -f "inputs[after_cursor]=$(jq -r '.nextCursor' "$REFRESH_PLAN")" \
+              -f "inputs[source_commit]=$SOURCE_COMMIT"
+            echo "- continuation: dispatchato automaticamente dal cursore precedente" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- refresh completato per tutti gli ID registrati nello scope" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Cleanup Firebase credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"

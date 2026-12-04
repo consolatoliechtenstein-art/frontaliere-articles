@@ -1,0 +1,40 @@
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const workflow = readFileSync(
+  new URL('../../.github/workflows/refresh-shared-renderer.yml', import.meta.url),
+  'utf8',
+);
+const publisher = readFileSync(
+  new URL('../../.github/workflows/fast-publish-article.yml', import.meta.url),
+  'utf8',
+);
+
+test('il refresh renderer è manuale, serializzato e riparte da un cursore esplicito', () => {
+  assert.match(workflow, /^  workflow_dispatch:/m);
+  assert.match(workflow, /^      after_cursor:[\s\S]*?type: string/m);
+  assert.match(workflow, /^      source_commit:[\s\S]*?type: string/m);
+  assert.match(workflow, /^concurrency:\n  group: refresh-shared-renderer\n  queue: single\n  cancel-in-progress: false/m);
+  assert.match(workflow, /renderer-refresh-plan\.mjs[\s\S]*?--after-cursor "\$REFRESH_AFTER_CURSOR"/);
+  assert.match(workflow, /resume cursor after success/);
+  assert.match(workflow, /resume from '\$\{REFRESH_AFTER_CURSOR:-start\}'/);
+});
+
+test('ogni batch usa il fast publisher esistente e aspetta la verifica fingerprint prima di continuare', () => {
+  assert.match(workflow, /inputs\[article_ids\]=\$article_ids/);
+  assert.match(workflow, /inputs\[article_only\]=\$REFRESH_ARTICLE_ONLY/);
+  assert.match(workflow, /inputs\[source_commit\]=\$SOURCE_COMMIT/);
+  assert.match(workflow, /inputs\[dispatch_nonce\]=\$dispatch_nonce/);
+  assert.match(workflow, /GH_TOKEN="\$GITHUB_PAT_NANAKO"/);
+  assert.match(workflow, /if \[ "\$conclusion" != success \]; then[\s\S]*?exit 1[\s\S]*?if \[ "\$\(jq -r '\.remainingCount' "\$REFRESH_PLAN"\)" -gt 0 \]; then/);
+  assert.match(publisher, /verify-served-fingerprint\.mjs write/);
+  assert.match(publisher, /node scripts\/ci\/verify-served-fingerprint\.mjs "\$\{args\[@\]\}"/);
+});
+
+test('il cursore continua automaticamente dopo un batch verificato', () => {
+  assert.match(workflow, /if \[ "\$\(jq -r '\.remainingCount' "\$REFRESH_PLAN"\)" -gt 0 \]; then[\s\S]*?workflows\/refresh-shared-renderer\.yml\/dispatches/);
+  assert.match(workflow, /inputs\[after_cursor\]=\$\(jq -r '\.nextCursor' "\$REFRESH_PLAN"\)/);
+  assert.match(workflow, /inputs\[scope\]=\$REFRESH_SCOPE/);
+  assert.match(workflow, /inputs\[dry_run\]=false/);
+});

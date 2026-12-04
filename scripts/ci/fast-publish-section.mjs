@@ -884,6 +884,15 @@ export function articlePublishPlan(
     }));
 }
 
+/**
+ * Complete page plan for a shared renderer change, using the same trigger set
+ * as ordinary fast-publish pushes. The resumable refresh workflow consumes
+ * this plan in bounded chunks instead of handing every ID to one shard job.
+ */
+export function sharedRenderRefreshPlan(coreList = activeCorpusCoreEntries(), { served = 'shard' } = {}) {
+  return articlePublishPlan([...SHARED_RENDER_REFRESH_PATHS], coreList, { served });
+}
+
 /** Piano article/shard per una revisione Git, con registry e diff storici. */
 export function articlePublishPlanForRange(before, after, coreList = activeCorpusCoreEntries(), { served } = {}) {
   for (const [label, revision] of [['before', before], ['after', after]]) {
