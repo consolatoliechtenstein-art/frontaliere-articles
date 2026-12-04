@@ -69,6 +69,9 @@ const blogMetaCantonVsDe: Record<string, string> = {
     'blog.article.grand-conseil-nuova-legge-scuola.title': 'Grand Conseil nimmt neues Walliser Schulgesetz an',
     'blog.article.grand-conseil-nuova-legge-scuola.excerpt': 'Zu Beginn der November-Sitzung hat der Grossrat die Aufnahme der Materie des neuen Walliser Schulgesetzes mit Mehrheit angenommen.',
     'blog.article.grand-conseil-nuova-legge-scuola.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.treni-sempione-visp-2027.title': 'Simplon, mehr Verbindungen und eine dreiwöchige Unterbrechung im Jahr 2027',
+    'blog.article.treni-sempione-visp-2027.excerpt': 'Der neue BLS-Fahrplan tritt am 13. Dezember in Kraft. Der morgendliche RegioExpress Domodossola-Visp wird verstärkt.',
+    'blog.article.treni-sempione-visp-2027.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonVsDe;

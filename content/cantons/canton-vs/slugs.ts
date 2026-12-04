@@ -25,6 +25,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'ferie-sciare-concentrazione-2027': { it: 'ferie-sciare-concentrazione-2027', en: 'ski-holidays-concentration-2027', de: 'skiferien-konzentration-2027', fr: 'vacances-ski-concentration-2027' },
  'vallese-tasso-disoccupazione-33': { it: 'vallese-tasso-disoccupazione-33', en: 'valais-unemployment-rate-33', de: 'wallis-arbeitslosenquote-33', fr: 'valais-taux-chomage-33' },
  'grand-conseil-nuova-legge-scuola': { it: 'grand-conseil-nuova-legge-scuola', en: 'grand-conseil-new-school-law', de: 'grand-conseil-neues-schulgesetz', fr: 'grand-conseil-nouvelle-loi-ecole' },
+ 'treni-sempione-visp-2027': { it: 'treni-sempione-visp-2027', en: 'simplon-trains-visp-2027', de: 'simplon-zuege-visp-2027', fr: 'simplon-trains-visp-2027' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

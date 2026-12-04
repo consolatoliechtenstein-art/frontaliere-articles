@@ -103,5 +103,11 @@
     "articleId": "grand-conseil-nuova-legge-scuola",
     "ts": "2026-11-10T01:33:52.530Z",
     "keyForm": 2
+  },
+  "https://www.lastampa.it/verbano-cusio-ossola/2026/12/04/news/treni_sempione_bls_nuovo_orario_frontalieri-15818414": {
+    "articleId": "treni-sempione-visp-2027",
+    "ts": "2026-12-04T23:55:22.984Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "f9c4b9c3d412e3c35344b0aaec0784a23e40957664100666c1da389f73b153fb"
   }
 }

@@ -69,6 +69,9 @@ const blogMetaCantonVsFr: Record<string, string> = {
     'blog.article.grand-conseil-nuova-legge-scuola.title': 'Grand Conseil accepte loi scolaire valaisanne',
     'blog.article.grand-conseil-nuova-legge-scuola.excerpt': 'Le projet est présenté comme une loi destinée à remplacer celle de 1962.',
     'blog.article.grand-conseil-nuova-legge-scuola.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.treni-sempione-visp-2027.title': 'Simplon, davantage de liaisons et une interruption de trois semaines en 2027',
+    'blog.article.treni-sempione-visp-2027.excerpt': 'Le nouvel horaire BLS entre en vigueur le 13 décembre. Le RegioExpress matinal Domodossola-Viège est renforcé.',
+    'blog.article.treni-sempione-visp-2027.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonVsFr;

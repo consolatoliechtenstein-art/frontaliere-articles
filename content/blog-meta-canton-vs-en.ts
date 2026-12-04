@@ -69,6 +69,9 @@ const blogMetaCantonVsEn: Record<string, string> = {
     'blog.article.grand-conseil-nuova-legge-scuola.title': 'Grand Council agrees to consider new Valais school law',
     'blog.article.grand-conseil-nuova-legge-scuola.excerpt': 'At the beginning of the November session, the Grand Conseil accepted by a majority to proceed with consideration of the new Valais school law.',
     'blog.article.grand-conseil-nuova-legge-scuola.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.treni-sempione-visp-2027.title': 'Simplon, more connections and a three-week stoppage in 2027',
+    'blog.article.treni-sempione-visp-2027.excerpt': 'The new BLS timetable comes into effect on December 13. The morning RegioExpress Domodossola-Visp has been enhanced.',
+    'blog.article.treni-sempione-visp-2027.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonVsEn;

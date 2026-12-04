@@ -249,4 +249,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'treni-sempione-visp-2027',
+ category: 'pratico',
+ date: '2026-12-04T23:55:22.369Z',
+ image: '/images/blog/article-treni-sempione-visp-2027.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['VS'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

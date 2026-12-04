@@ -69,6 +69,9 @@ const blogMetaCantonVsIt: Record<string, string> = {
     'blog.article.grand-conseil-nuova-legge-scuola.title': 'Grand Conseil accetta entrata in materia nuova legge scolastica vallesana',
     'blog.article.grand-conseil-nuova-legge-scuola.excerpt': 'All’inizio della sessione di novembre, il Grand Conseil ha accettato a maggioranza l’entrata in materia della nuova legge sulla scuola vallesana.',
     'blog.article.grand-conseil-nuova-legge-scuola.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.treni-sempione-visp-2027.title': 'Sempione, più collegamenti e stop di tre settimane nel 2027',
+    'blog.article.treni-sempione-visp-2027.excerpt': 'Il nuovo orario BLS entra in vigore il 13 dicembre. Potenziato il RegioExpress mattutino Domodossola-Visp.',
+    'blog.article.treni-sempione-visp-2027.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonVsIt;
