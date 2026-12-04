@@ -68,7 +68,7 @@ import {
   parseStrictRetryAfterValue as parseStrictRetryAfterValueShared,
 } from '../generator/scripts/lib/retry-after.mjs';
 
-export const API_BASE_DEFAULT = 'https://nanakokyobashi-rgb.github.io/frontaliere-articles';
+export const API_BASE_DEFAULT = 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
 export const CDN_BASE = 'https://cdn.frontaliereticino.ch';
 const LOCALES = ['it', 'en', 'de', 'fr'];
 // The renderer owns this contract in TypeScript. The reconciler runs under
