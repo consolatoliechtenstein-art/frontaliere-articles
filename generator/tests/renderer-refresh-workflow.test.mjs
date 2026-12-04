@@ -16,7 +16,7 @@ test('il refresh renderer è manuale, serializzato e riparte da un cursore espli
   assert.match(workflow, /^      after_cursor:[\s\S]*?type: string/m);
   assert.match(workflow, /^      source_commit:[\s\S]*?type: string/m);
   assert.match(workflow, /GITHUB_REF" != refs\/heads\/main/);
-  assert.match(workflow, /^concurrency:\n  group: refresh-shared-renderer\n  queue: single\n  cancel-in-progress: false/m);
+  assert.match(workflow, /^concurrency:\n  group: refresh-shared-renderer\n  cancel-in-progress: false/m);
   assert.match(workflow, /renderer-refresh-plan\.mjs[\s\S]*?--after-cursor "\$REFRESH_AFTER_CURSOR"/);
   assert.match(workflow, /resume cursor after success/);
   assert.match(workflow, /resume from '\$\{REFRESH_AFTER_CURSOR:-start\}'/);
@@ -27,7 +27,10 @@ test('ogni batch usa il fast publisher esistente e aspetta la verifica fingerpri
   assert.match(workflow, /inputs\[article_only\]=\$REFRESH_ARTICLE_ONLY/);
   assert.match(workflow, /inputs\[source_commit\]=\$SOURCE_COMMIT/);
   assert.match(workflow, /inputs\[dispatch_nonce\]=\$dispatch_nonce/);
-  assert.match(workflow, /GH_TOKEN="\$GITHUB_PAT_NANAKO"/);
+  assert.match(workflow, /shell: node scripts\/ci\/run-corpus-routing-with-pat\.mjs/);
+  assert.match(workflow, /CORPUS_REMOTE_CONFIG_ACCESS_TOKEN:.*steps\.corpus_rc_auth\.outputs\.access_token/);
+  assert.match(workflow, /GH_TOKEN="\$CORPUS_RUNTIME_PAT"/);
+  assert.doesNotMatch(workflow, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
   assert.match(workflow, /api_timeout_seconds=60[\s\S]*?timeout --kill-after=5s "\$\{api_timeout_seconds\}s" gh api "\$@"/);
   assert.equal((workflow.match(/\bgh api\b/g) || []).length, 1, 'tutte le chiamate API passano dal timeout');
   assert.match(workflow, /hard_deadline=\$\(\(wait_started \+ 8400\)\)/);

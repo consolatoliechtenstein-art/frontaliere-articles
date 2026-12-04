@@ -32,12 +32,12 @@ on:
 # its existing per-shard concurrency group, including against ordinary articles.
 concurrency:
   group: refresh-shared-renderer
-  queue: single
   cancel-in-progress: false
 
 permissions:
   contents: read
-  actions: write
+  actions: read
+  id-token: write
 
 jobs:
   refresh:
@@ -84,13 +84,13 @@ jobs:
             --scope "$REFRESH_SCOPE" \
             --after-cursor "$REFRESH_AFTER_CURSOR" > "$plan"
           {
-            echo "plan=$plan" >> "$GITHUB_OUTPUT"
-            echo "selected=$(jq '.selected | length' "$plan")" >> "$GITHUB_OUTPUT"
-            echo "remaining=$(jq '.remainingCount' "$plan")" >> "$GITHUB_OUTPUT"
-            echo "next_cursor=$(jq -r '.nextCursor // empty' "$plan")" >> "$GITHUB_OUTPUT"
-            echo "section=$(jq -r '.selected[0].section // empty' "$plan")" >> "$GITHUB_OUTPUT"
-            echo "article_only=$(jq -r '(.firstForSection | not)' "$plan")" >> "$GITHUB_OUTPUT"
-          }
+            echo "plan=$plan"
+            echo "selected=$(jq '.selected | length' "$plan")"
+            echo "remaining=$(jq '.remainingCount' "$plan")"
+            echo "next_cursor=$(jq -r '.nextCursor // empty' "$plan")"
+            echo "section=$(jq -r '.selected[0].section // empty' "$plan")"
+            echo "article_only=$(jq -r '(.firstForSection | not)' "$plan")"
+          } >> "$GITHUB_OUTPUT"
           {
             echo "### Shared renderer refresh"
             echo
@@ -103,42 +103,41 @@ jobs:
 
       - name: Dry-run summary
         if: inputs.dry_run != false
-        run: echo "Dry run: no article publication was dispatched."
-
-      - name: Prepare Firebase credentials
-        if: inputs.dry_run == false
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-sa.json"
-            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
+          echo "Dry run: no article publication was dispatched."
 
-      - name: Load secrets from Remote Config
-        if: inputs.dry_run == false
-        continue-on-error: true
-        run: node generator/scripts/load-rc-env.mjs
+      - name: Authenticate corpus Remote Config
+        id: corpus_rc_auth
+        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
       - name: Dispatch and verify one bounded batch
         if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
         id: batch
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
           REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
           REFRESH_PLAN: ${{ steps.plan.outputs.plan }}
           REFRESH_SECTION: ${{ steps.plan.outputs.section }}
           REFRESH_ARTICLE_ONLY: ${{ steps.plan.outputs.article_only }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
           set -euo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO non caricato da Remote Config; nessun dispatch eseguito"
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::PAT operativo del corpus non disponibile"
             exit 1
           fi
-          GH_TOKEN="$GITHUB_PAT_NANAKO"
-          export GH_TOKEN
+          export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           api_timeout_seconds=60
           gh_api_timeout() {
             timeout --kill-after=5s "${api_timeout_seconds}s" gh api "$@"
@@ -213,7 +212,3 @@ jobs:
           else
             echo "- refresh completato per tutti gli ID registrati nello scope" >> "$GITHUB_STEP_SUMMARY"
           fi
-
-      - name: Cleanup Firebase credentials
-        if: always()
-        run: rm -f "$RUNNER_TEMP/firebase-sa.json"
