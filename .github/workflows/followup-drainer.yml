@@ -1,0 +1,268 @@
+name: Follow-up drainer (queue → agent:fix, no-Claude)
+# L'orologio esterno (Cloud Scheduler, voce `corpus-followup-drainer` della tabella
+# del sito) dà un nome ai propri dispatch: il suo osservatore conta una run come
+# «dell'orologio» solo per questo marcatore. Il clock gestisce la cadenza
+# periodica del corpus.
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '' && format('Follow-up drainer (queue → agent:fix, no-Claude) [loop-clock {0}]', inputs.loop_clock) || github.event.issue.title || 'Follow-up drainer (queue → agent:fix, no-Claude)' }}
+
+# Drena la coda `agent:fix-queued` fino a 15 issue diverse in parallelo,
+# promuovendo a `agent:fix` solo entro il cap e serializzando la scansione
+# della coda con il mutex repo-scoped `followup-daily-` dei writer daily. La
+# riconciliazione degli hand-off di conflitto gira nel workflow autonomo
+# `conflict-handoff-reconcile.yml`, unico consumer che può chiuderli o
+# promuoverli: qui resta soltanto il drain generico, che riceve anche eventi
+# `issues` e deve quindi evitare qualunque mutex repo-wide.
+#
+# Il mutex globale evita che issue diverse leggano lo stesso snapshot e
+# riservino due volte il medesimo candidato; il cap e il lease Codex-primary
+# impediscono comunque un burst illimitato. Il workflow remoto usa 15 slot; il
+# default locale del modulo resta 5.
+#
+# Su questo repo il meccanismo conta ancora di più, perché il volume di issue è
+# dominato dai fallimenti di generazione articoli: senza la coda, un provider
+# LLM che cade per un'ora riempirebbe lo slot del fixer di guasti transienti e
+# affamerebbe tutto il resto.
+#
+# ZERO Claude: tutto deterministico.
+#
+# ── ADATTAMENTI (manifest: `adapted`) ───────────────────────────────────────
+#  - Nessun `npm ci`; ponte RC in `generator/scripts/load-rc-env.mjs`.
+#  - Identità di promozione: `CORPUS_RUNTIME_PAT` (niente GitHub App qui).
+#  - Il clock esterno attiva `corpus-followup-drainer` ogni 20 minuti.
+#  - Il drainer resta agganciato al clock per il recupero durevole, con wake-up
+#    `issues`/`workflow_run` bounded; il mutex del job `drain` è condiviso
+#    con i writer daily prima di leggere o riservare un bucket.
+
+on:
+  workflow_dispatch:
+    inputs:
+      loop_clock:
+        description: 'Set only by the Cloud Scheduler loop clock (entry id @ slot): it names the run, nothing else reads it'
+        required: false
+        type: string
+        default: ''
+      no_autoclose:
+        description: 'Imposta 1 solo per sospendere l autoclose verificato in un run manuale'
+        required: false
+        default: '0'
+        type: choice
+        options: ['0', '1']
+  # Wake-up immediato quando una coda viene riempita da triage/sweep con
+  # un'identità che può emettere eventi. Il clock esterno resta il recupero durevole
+  # per le scritture con GITHUB_TOKEN, che GitHub non ri-propaga.
+  issues:
+    types: [labeled]
+  # Wake-up opportunistico dopo un issue-fix: se il fixer libera uno slot o
+  # riaccoda l'issue, la coda non aspetta il prossimo cron.
+  workflow_run:
+    workflows: ['Issue fix (Codex Luna Max → PR)']
+    types: [completed]
+
+permissions:
+  id-token: write
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  drain:
+    # Un issue-fix SKIPPED (es. label diversa da agent:fix) non libera slot né
+    # riaccoda nulla: non vale un wake-up.
+    if: >-
+      (github.event_name != 'issues' ||
+       github.event.label.name == 'agent:fix-queued' ||
+       github.event.label.name == 'agent:decompose-queued') &&
+      (github.event_name != 'workflow_run' ||
+       github.event.workflow_run.conclusion != 'skipped')
+    # Il gruppo è il mutex repo-scoped condiviso con i writer daily
+    # (post-merge-followup.yml, followup-reconcile.yml, a livello di workflow):
+    # nessun wake-up può leggere lo stesso bucket mentre viene appeso o sigillato.
+    # Sta sul JOB, non sulla run: un job saltato dal suo `if:` non entra nel
+    # gruppo. È una questione di correttezza, non di costo: a livello di run
+    # ogni `issues: labeled` irrilevante e ogni `workflow_run` di un issue-fix
+    # skipped entrava nel gruppo e, con una sola pending ammessa, sostituiva la
+    # run pending utile, per poi essere skippato dall'`if:` lui stesso — il
+    # wake-up utile andava perso. cancel:false e il cron rendono recuperabile
+    # una pending sostituita durante un burst.
+    concurrency:
+      group: followup-daily-${{ github.repository }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    # Deve restare uguale a JOB_TIMEOUT_MINUTES sotto: `timeout-minutes` non
+    # accetta il context `env`, quindi il valore è ripetuto.
+    timeout-minutes: 6
+    env:
+      JOB_TIMEOUT_MINUTES: 6
+    steps:
+      # Deadline assoluta: è il riferimento che permette allo script di sapere
+      # quanto tempo gli lascia il setup (scripts/ci/lib/run-budget.mjs).
+      - name: Export job deadline
+        run: echo "CI_JOB_DEADLINE_EPOCH=$(( $(date +%s) + ${{ env.JOB_TIMEOUT_MINUTES }} * 60 ))" >> "$GITHUB_ENV"
+
+      # Cap sul Checkout separato da quello del job: sul sito un `git fetch` in
+      # coda si è preso l'intero budget di 6 minuti e il drain non è mai
+      # partito. Un cap sullo step cambia l'esito da `cancelled` a `failure`, e
+      # un job cancellato non fa scattare nessun `if: failure()` — si perde in
+      # silenzio. Questo repo è molto più piccolo del sito, quindi il margine è
+      # ampio; il cap resta perché il modo di fallire è quello che conta, non la
+      # taglia.
+      - name: Checkout
+        timeout-minutes: 5
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ (github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-canton-editorial-registration') && 'refs/heads/main' || '' }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Authenticate corpus Remote Config
+        id: corpus_rc_auth
+        if: github.ref == 'refs/heads/main' || ((github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-canton-editorial-registration') && (github.event_name == 'issues' || github.event_name == 'workflow_run'))
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Alert token-down (dedup, zero-Claude)
+        if: always() && steps.corpus_rc_auth.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "Token operativo runtime disponibile: nessun alert token-down."
+            exit 0
+          fi
+          node scripts/ci/alert-pat-down.mjs --workflow "${{ github.workflow }}" --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+      # Capacità `workflow` dell'identità con cui il FIXER pusha. Qui è la stessa
+      # con cui gira il drainer — `CORPUS_RUNTIME_PAT`, niente GitHub App su
+      # questo repo — ma va passata ESPLICITAMENTE in `PUSH_TOKEN`: la sonda
+      # deve rispondere «il fixer può pushare `.github/workflows/**`?», e
+      # indovinarlo dall'identità ambientale è ciò che sul sito leggerebbe il
+      # token sbagliato (dettagli in scripts/ci/probe-workflow-scope.mjs).
+      #
+      # PERCHÉ SERVE, misurato il 2026-08-24: il pre-flight del drainer
+      # consultava solo `APP_TOKEN_WORKFLOWS`, che su questo repo non esiste,
+      # quindi la capacità risultava assente PER COSTRUZIONE e ogni follow-up il
+      # cui fix toccasse `.github/workflows/**` veniva parcheggiata come
+      # `blocked-workflows-scope`. 8 verdetti in 7 giorni (#547 #532 #529 #464
+      # #447 #409 #405 #170), TUTTI emessi dal pre-flight e non da Claude, con un
+      # messaggio che parla di «token GitHub App» su un repo che non ne ha uno.
+      # Il PAT ha lo scope: `x-oauth-scopes: …, repo, user, workflow, …`.
+      #
+      # Finché `probe-workflow-scope.mjs` non è ancora scesa dal sito (è
+      # `mode: identical`, la porta il drift-check), questo step fallisce, non
+      # scrive nulla, e `PAT_WORKFLOWS_SCOPE` resta non impostata — cioè
+      # `!== 'true'`, cioè il comportamento di oggi. Nessuno stato intermedio.
+      - name: Probe capacità workflow del token di push (zero-Claude)
+        continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          set -uo pipefail
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::warning::Nessun CORPUS_RUNTIME_PAT runtime → probe workflow scope saltata."
+            exit 0
+          fi
+          PUSH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/probe-workflow-scope.mjs
+
+      # Prima di promuovere: collassa il doppio instradamento (#918, item 2).
+      # Una issue con `agent:fix` E `agent:fix-queued` insieme e' gia' in
+      # lavorazione, ma rientra fra i candidati di questo drainer (`listIssues(
+      # LBL_QUEUED)`) e verrebbe promossa una SECONDA volta — una run del fixer
+      # in piu' sulla quota condivisa col sito, sopra lavoro gia' in corso.
+      # E' lo stato che la chiave di concorrenza per-issue (#908) ha reso
+      # possibile fra lo sweep del triage e la run event-driven.
+      #
+      # Sta qui come passaggio separato dalla promozione. Il drainer è `mode:
+      # adapted` nel manifest e ha un guard gemello: se la vista cattura ancora
+      # entrambe le label dopo questa riconciliazione, non promuove nello stesso
+      # tick e lascia che la finestra di sicurezza si chiuda al giro seguente.
+      # Non bloccante e con GITHUB_TOKEN: rimuove una label, e nessun workflow
+      # ascolta `unlabeled`.
+      - name: Reconcile double routing (deterministic, no Claude)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/ci/reconcile-routing-labels.mjs
+
+      - name: Drain follow-up queue (deterministic, no Claude)
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          # Il PAT è obbligatorio, non preferito: il `labeled` che promuove a
+          # `agent:fix` deve far partire il fixer, e un evento emesso dal
+          # GITHUB_TOKEN non lo fa. Senza PAT il drainer esce con un warning
+          # invece di promuovere a vuoto — una promozione inerte lascerebbe la
+          # issue etichettata `agent:fix` senza che nulla la lavori, che è lo
+          # stato peggiore: sembra in corso e non lo è.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          # Pool bounded dei fixer remoti Codex-primary. Il valore coincide
+          # con il cap letto dal drainer; il workflow remoto usa 15 slot e il
+          # default locale resta separato.
+          FOLLOWUP_MAX_INFLIGHT_FIX: '15'
+          QUOTA_LEASE_MAX_INFLIGHT_FIX: '15'
+          # Il beacon di quota cross-repo vale anche qui: promuovere una issue
+          # mentre la quota condivisa è esaurita significa bruciare lo slot per
+          # una run che morirà su 429 al primo turno.
+          QUOTA_BEACON_PEER_REPO: valerielinc-ops/frontaliere-si-o-no
+          # Il drainer riserva lo slot issue-fix prima della mutazione label;
+          # il lease è durevole abbastanza da coprire la registrazione della
+          # run promossa, ma bounded e rileggibile senza store esterno.
+          FOLLOWUP_QUOTA_LEASE_TTL_SEC: '1800'
+          FOLLOWUP_QUOTA_LEASE_SCAN_MAX: '8'
+          # issue-fix usa Codex come provider primario e Claude solo come
+          # fallback: un beacon Claude non deve congelare la coda del drainer.
+          FOLLOWUP_CODEX_FALLBACK_MODE: '1'
+          # Il cron resta autoclose-on. Il kill switch e' iniettabile solo nel
+          # workflow_dispatch manuale, con default esplicito 0.
+          FOLLOWUP_NO_AUTOCLOSE: ${{ github.event_name == 'workflow_dispatch' && inputs.no_autoclose == '1' && '1' || '' }}
+          # `already-fixed` è un verdetto terminale solo dopo una prova del
+          # fixer: il default deve chiudere l'issue verificata e liberare la
+          # coda. Il codice conserva `FOLLOWUP_NO_AUTOCLOSE=1` come override
+          # d'emergenza per un run isolato, ma non lo imponiamo al cron: il
+          # kill switch permanente lasciava aperti i falsi residui già risolti.
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          if [ -z "$runtime_pat" ]; then
+            echo "::warning::Nessun PAT usabile → drainer inerte (la promozione non farebbe partire il fixer)."
+            exit 0
+          fi
+          GH_TOKEN="$runtime_pat" node scripts/ci/followup-drainer.mjs
+          rc=$?
+          unset runtime_pat
+          exit "$rc"
+
+      - name: Report rate-limit budget
+        if: always()
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          RATE_LIMIT_WORKFLOW=followup-drainer \
+            RATE_LIMIT_TOKEN_NAME=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART \
+            RATE_LIMIT_RESOURCES=core,graphql \
+            GH_TOKEN="$runtime_pat" \
+            node scripts/ci/report-rate-limit-budget.mjs
+          unset runtime_pat

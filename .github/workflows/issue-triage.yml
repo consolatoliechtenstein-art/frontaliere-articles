@@ -1,0 +1,142 @@
+name: Issue triage (deterministic classify + route)
+run-name: ${{ github.event.issue.title }}
+
+# Le issue ordinarie instradabili restano disponibili al workflow periodico.
+# L11 conserva la coda bounded e il percorso review-only col token del job.
+on:
+  issues:
+    types: [opened]
+
+concurrency:
+  group: issue-triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  triage:
+    if: ${{ github.event_name == 'issues' && !contains(github.event.issue.labels.*.name, 'agent:triaged') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ (github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-canton-editorial-registration') && 'refs/heads/main' || '' }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      # Un fallimento blocca il triage prima di classificare issue senza routing
+      # affidabile. Idempotente, costa una lista.
+      - name: Ensure loop labels exist (idempotente)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/ensure-loop-labels.mjs
+
+      - name: Classify and route (deterministic, no Claude)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          issue_json=$(gh issue view "$ISSUE_NUMBER" --repo "$REPO" --json title,body,labels,state)
+          labels_json=$(printf '%s' "$issue_json" | jq -c '[.labels[].name]')
+          state=$(printf '%s' "$issue_json" | jq -r '.state')
+          title=$(printf '%s' "$issue_json" | jq -r '.title // ""')
+          body=$(printf '%s' "$issue_json" | jq -r '.body // ""')
+          echo "Issue #$ISSUE_NUMBER state=$state labels=$labels_json title=$title"
+
+          # L11 ha un contratto prodotto dal supervisore. Validarlo prima della
+          # classificazione generica evita che la prosa dei finding (spesso in
+          # .github/workflows e scripts/ci) venga scambiata per una richiesta
+          # umana o per un'autorizzazione implicita. Un contratto assente resta
+          # sul classificatore normale; uno presente ma invalido è review-only.
+          body_file=$(mktemp)
+          trap 'rm -f "$body_file"' EXIT
+          printf '%s' "$body" > "$body_file"
+          l11_contract=$(node --input-type=module - "$body_file" <<'NODE'
+          import fs from 'node:fs';
+          const body = fs.readFileSync(process.argv[2], 'utf8');
+          const marker = /<!-- L11_ISSUE_CONTRACT:\s*(\{.*\})\s*-->/ms.exec(body);
+          if (!marker) {
+            process.stdout.write(JSON.stringify({ present: false, valid: false, fixable: false }));
+            process.exit(0);
+          }
+          let contract;
+          try { contract = JSON.parse(marker[1]); } catch {
+            process.stdout.write(JSON.stringify({ present: true, valid: false, fixable: false, reason: 'invalid-json' }));
+            process.exit(0);
+          }
+          const id = (value, prefix) => typeof value === 'string' && new RegExp(`^lf-${prefix}-[0-9a-f]{24}$`).test(value);
+          const generated = Date.parse(typeof contract.generatedAt === 'string' ? contract.generatedAt : '');
+          const expires = Date.parse(typeof contract.expiresAt === 'string' ? contract.expiresAt : '');
+          const ttl = Number.isInteger(contract.candidateTtlHours) && contract.candidateTtlHours > 0
+            && Number.isFinite(generated) && Number.isFinite(expires)
+            && expires > Date.now() && expires >= generated
+            && expires <= generated + contract.candidateTtlHours * 3600000
+            && contract.ttl?.hours === contract.candidateTtlHours
+            && contract.ttl?.expiresAt === contract.expiresAt;
+          const shape = contract.schemaVersion === 1 && contract.loopId === 'L11'
+            && contract.mode === 'observe-report-only'
+            && id(contract.candidateId, 'candidate') && id(contract.sourceRecordId, 'source')
+            && Number.isFinite(generated)
+            && contract.remediationPrProofRequired === true && contract.remediationPr === null
+            && (contract.route === 'bounded-fix-queue' || contract.route === 'review-only');
+          const actionParts = typeof contract.actionClass === 'string'
+            ? contract.actionClass.split('+').map((part) => part.trim()) : [];
+          const fixable = shape && contract.route === 'bounded-fix-queue' && actionParts.includes('issue') && ttl;
+          const reviewOnly = shape && contract.route === 'review-only';
+          process.stdout.write(JSON.stringify({ present: true, valid: fixable || reviewOnly, fixable, reason: fixable || reviewOnly ? null : 'fail-closed' }));
+          NODE
+          )
+          l11_present=$(printf '%s' "$l11_contract" | jq -r '.present == true')
+          l11_valid=$(printf '%s' "$l11_contract" | jq -r '.valid == true')
+          l11_fixable=$(printf '%s' "$l11_contract" | jq -r '.fixable == true')
+
+          if [ "$l11_present" = "true" ]; then
+            if [ "$l11_valid" != "true" ] || [ "$l11_fixable" != "true" ]; then
+              echo "L11 contract non eleggibile → review-only, nessun needs-human scelto per default."
+              gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
+                --remove-label agent:fix --remove-label agent:fix-queued \
+                --add-label operations-audit-review --add-label agent:triaged || true
+              exit 0
+            fi
+            if [ "$state" != "OPEN" ]; then
+              gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label agent:triaged || true
+              echo "Issue non OPEN ($state) → skip routing L11."; exit 0
+            fi
+            # Il drainer periodico promuove la coda L11; qui basta il token di installazione.
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
+              --add-label agent:fix-queued --add-label fu-prio:low \
+              --remove-label operations-audit-review \
+              --remove-label automation-deferred \
+              --add-label agent:triaged
+            exit 0
+          fi
+
+          decision=$(printf '%s' "$body" | node scripts/lib/classify-issue.mjs "$title" "$labels_json" --body-stdin)
+          echo "decision=$decision"
+          cat=$(node -e "process.stdout.write(JSON.parse(process.argv[1]).category)" "$decision")
+          autofix=$(node -e "process.stdout.write(String(JSON.parse(process.argv[1]).autofix===true))" "$decision")
+          route=$(node -e "process.stdout.write(JSON.parse(process.argv[1]).route||'none')" "$decision")
+          fuprio=$(node -e "process.stdout.write(JSON.parse(process.argv[1]).fuPrio||'')" "$decision")
+          echo "category=$cat autofix=$autofix route=$route fuPrio=$fuprio"
+
+          if [ "$route" = "none" ] || [ "$autofix" != "true" ]; then
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label "agent:triaged" || true
+            echo "route=$route autofix=$autofix → nessun routing."; exit 0
+          fi
+          if [ "$state" != "OPEN" ]; then
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label "agent:triaged" || true
+            echo "Issue non OPEN ($state) → skip routing."; exit 0
+          fi
+          echo "Issue instradabile: resta senza agent:triaged per il prossimo sweep."
