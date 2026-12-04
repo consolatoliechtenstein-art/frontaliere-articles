@@ -4220,6 +4220,41 @@ test('reconcile: filtra una sezione richiesta e conserva lo stato draft senza so
   await assert.rejects(() => reconcile({ sectionIds: [] }), /almeno una sezione R2 valida/u);
 });
 
+for (const [file, clockName] of [
+  ['reconcile-section-pages.yml', 'corpus-section-page-reconcile'],
+  ['reconcile-article-shards.yml', 'corpus-article-shard-reconcile'],
+]) test(`${file}: checkout per dispatch sul branch operativo`, () => {
+  const workflow = read(`.github/workflows/${file}`);
+  const step = workflow.match(/^      - name: Resolve checkout ref\n(?:(?!^      - ).*\n)*/m)?.[0] ?? '';
+  const script = step.split('        run: |\n')[1]?.replace(/^          /gm, '');
+  assert.ok(script, 'script di checkout non trovato');
+  const outputDir = mkdtempSync(path.join(tmpdir(), 'reconcile-ref-'));
+  const outputFile = path.join(outputDir, 'output');
+  const sha = '0123456789abcdef0123456789abcdef01234567';
+  const registration = 'refs/heads/codex-consolato-canton-editorial-registration';
+  const cases = [
+    ['workflow_dispatch', registration, '', 'refs/heads/main'],
+    ['workflow_dispatch', registration, `${clockName}@2026-12-04T21:05Z`, 'refs/heads/main'],
+    ['workflow_dispatch', `${registration}-other`, '', sha],
+    ['workflow_dispatch', 'refs/heads/test', '', sha],
+    ['workflow_dispatch', 'refs/heads/main', '', sha],
+    ['workflow_dispatch', 'refs/heads/main', `${clockName}@2026-12-04T21:05Z`, 'refs/heads/main'],
+    ['schedule', 'refs/heads/main', '', 'refs/heads/main'],
+    ['workflow_run', 'refs/heads/main', '', 'refs/heads/main'],
+  ];
+  try {
+    for (const [event, ref, clock, expected] of cases) {
+      writeFileSync(outputFile, '');
+      execFileSync('bash', ['-euo', 'pipefail', '-c', script], {
+        env: { ...process.env, EVENT_NAME: event, EVENT_REF: ref, EVENT_SHA: sha, LOOP_CLOCK: clock, GITHUB_OUTPUT: outputFile },
+      });
+      assert.equal(readFileSync(outputFile, 'utf8'), `ref=${expected}\n`, `${event} ${ref} ${clock}`);
+    }
+  } finally {
+    rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
 test('reconcile-section-pages.yml: il flag skip conserva false e fallisce su JSON invalido', () => {
   const workflow = read('.github/workflows/reconcile-section-pages.yml');
   const assignment = workflow.split('\n').find((line) => line.trimStart().startsWith('skip="$(jq -r '));
