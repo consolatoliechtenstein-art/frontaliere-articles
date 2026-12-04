@@ -75,7 +75,7 @@ import { fileURLToPath } from 'node:url';
 import { readArticleRegistry } from '../../scripts/lib/registry-image-reader.mjs';
 import { readCanonicalPath } from '../../scripts/lib/seo-canonical-path.mjs';
 import { VALID_NAV_ACTIONS, sanitizeArticleMarkdownLinks } from '../../scripts/lib/article-link-contract.mjs';
-import { callLLM as _aiCallLLM, AI_MODELS, DEFAULT_CHAIN, getPreferredModel, getProviderRosterStatus, providerRosterReady, isLocalLlmEnabled, getStats as getAiStats, initScoreStore, flushScoresBeforeExit, recordModelContentFailure, recordModelContentSuccess, isQuotaExhaustedError, printRunSummary, estimateRequestTokens, getDeclaredRequestTokenLimit, getProviderForModel, applyModelsPrefer, isModelAvailable, isPerRunCallCapReached } from './lib/ai-models.mjs';
+import { callLLM as _aiCallLLM, AI_MODELS, DEFAULT_CHAIN, getForcedModelChain, getPreferredModel, getProviderRosterStatus, providerRosterReady, isLocalLlmEnabled, getStats as getAiStats, initScoreStore, flushScoresBeforeExit, recordModelContentFailure, recordModelContentSuccess, isQuotaExhaustedError, printRunSummary, estimateRequestTokens, getDeclaredRequestTokenLimit, getProviderForModel, applyModelsPrefer, isModelAvailable, isPerRunCallCapReached } from './lib/ai-models.mjs';
 import { getLlmProviderRequestsByStage, resetLlmProviderRequests, withLlmCallStage } from './lib/llm-call-metrics.mjs';
 import { classifyWithDecisionsApi } from './lib/decisions-api.mjs';
 import { exitAfterDrain } from './lib/drain-stdio.mjs';
@@ -14253,9 +14253,14 @@ Rispondi SOLO con JSON valido, senza markdown.` },
       const model = AI_MODELS.CODEX_CLI_PRIMARY;
       const chain = [model];
       if (error?.code !== 'ALL_MODELS_EXHAUSTED' || error.deadlineExpiredBeforeCascade
-        || forceModel || process.env.AI_MODELS_FORCE_CHAIN || !_preferPerBodyCall()?.includes(model)
+        || forceModel || getForcedModelChain().length > 0 || !_preferPerBodyCall()?.includes(model)
         || getPreferredModel({ chain }) !== model) throw error;
-      rawMeta = await callLLM(_call2.msgs, { ...metadataOptions, model, chain });
+      try {
+        rawMeta = await callLLM(_call2.msgs, { ...metadataOptions, model, chain });
+      } catch {
+        // The neutral roster error controls the outer cap retry and outage classification.
+        throw error;
+      }
     }
     let metaData;
     try {

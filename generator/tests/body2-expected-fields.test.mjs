@@ -685,8 +685,7 @@ test('exhausted split metadata retries just that request on the available Codex 
   const end = src.indexOf('    let metaData;', start);
   assert.ok(start >= 0 && end > start);
   const runMetadata = new Function('deps', `
-    const { callLLM, AI_MODELS, getPreferredModel, _preferPerBodyCall, forceModel } = deps;
-    const process = { env: {} };
+    const { callLLM, AI_MODELS, getPreferredModel, getForcedModelChain, _preferPerBodyCall, forceModel } = deps;
     const _call2 = { msgs: ['metadata'], schema: {} };
     const GH_MODEL_HEAVY = 'neutral';
     const META_ONLY_FIELDS = ['title', 'excerpt'];
@@ -713,6 +712,7 @@ test('exhausted split metadata retries just that request on the available Codex 
     AI_MODELS: { CODEX_CLI_PRIMARY: codex },
     _preferPerBodyCall: () => [codex],
     getPreferredModel: () => codex,
+    getForcedModelChain: () => [],
     forceModel: null,
   };
   assert.equal(await runMetadata(deps), 'valid metadata');
@@ -724,4 +724,14 @@ test('exhausted split metadata retries just that request on the available Codex 
   calls.length = 0;
   await assert.rejects(runMetadata({ ...deps, getPreferredModel: () => null }), (error) => error === exhausted);
   assert.equal(calls.length, 1);
+  calls.length = 0;
+  await assert.rejects(runMetadata({ ...deps, getForcedModelChain: () => ['explicit'] }), (error) => error === exhausted);
+  assert.equal(calls.length, 1);
+  await assert.rejects(runMetadata({
+    ...deps,
+    callLLM: async (_messages, options) => {
+      if (options.model === 'neutral') throw exhausted;
+      throw new Error('Codex unavailable when called');
+    },
+  }), (error) => error === exhausted && error.retryRequestTokenBudget === 2000);
 });

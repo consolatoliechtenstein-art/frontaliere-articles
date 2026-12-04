@@ -5494,8 +5494,8 @@ export function isModelAvailable(modelId) {
 // agree on whether an override is active; otherwise the gate could reject a
 // run that callLLM() would correctly route to DEFAULT_CHAIN (for example when
 // the variable contains only commas or whitespace).
-function _forcedChainFromEnv() {
-  const raw = String(process.env.AI_MODELS_FORCE_CHAIN || '').trim();
+export function getForcedModelChain(env = process.env) {
+  const raw = String(env.AI_MODELS_FORCE_CHAIN || '').trim();
   return raw ? raw.split(',').map((model) => model.trim()).filter(Boolean) : [];
 }
 
@@ -5534,7 +5534,7 @@ export function getProviderRosterStatus(options = {}) {
   const hasCustomChain = Object.prototype.hasOwnProperty.call(options, 'chain');
   const respectForceChain = options.respectForceChain !== false;
   const checkRuntimeState = options.checkRuntimeState !== false;
-  const forcedChain = respectForceChain ? _forcedChainFromEnv() : [];
+  const forcedChain = respectForceChain ? getForcedModelChain() : [];
   const customChain = hasCustomChain ? options.chain : null;
 
   // A malformed caller contract is not allowed to fall back to the default
@@ -9557,7 +9557,7 @@ export async function callLLM(messages, opts = {}) {
   // independent verification models onto it — otherwise the model would grade its
   // own output (circular self-consensus) and a forced run could publish unchecked
   // content. With the exemption, generation=local + fact-check=real remote gate.
-  const _forcedChain = !o.bypassForceChain ? _forcedChainFromEnv() : [];
+  const _forcedChain = !o.bypassForceChain ? getForcedModelChain() : [];
   if (_forcedChain.length) {
     console.warn(`🔧 [ai-models] AI_MODELS_FORCE_CHAIN active — chain pinned to: ${_forcedChain.join(' → ')}`);
     chain = _forcedChain;
