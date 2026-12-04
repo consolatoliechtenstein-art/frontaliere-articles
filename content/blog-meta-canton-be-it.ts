@@ -96,6 +96,9 @@ const blogMetaCantonBeIt: Record<string, string> = {
     'blog.article.fdp-berna-due-seggi-2027.title': 'FDP Berna punta a due seggi alle elezioni federali 2027',
     'blog.article.fdp-berna-due-seggi-2027.excerpt': 'La FDP del Canton Berna annuncia due liste e punta a riportare a due i seggi al Consiglio nazionale.',
     'blog.article.fdp-berna-due-seggi-2027.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.gran-consiglio-divieti-balneari.title': 'Gran Consiglio trasmette mozione sui divieti balneari',
+    'blog.article.gran-consiglio-divieti-balneari.excerpt': 'Il Gran Consiglio ha trasmesso la mozione sui divieti balneari temporanei; resta pendente il reclamo qualitativo sullo Spital Thun.',
+    'blog.article.gran-consiglio-divieti-balneari.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonBeIt;

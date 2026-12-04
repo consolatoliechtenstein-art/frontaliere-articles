@@ -96,6 +96,9 @@ const blogMetaCantonBeDe: Record<string, string> = {
     'blog.article.fdp-berna-due-seggi-2027.title': 'FDP Bern strebt bei den eidgenössischen Wahlen 2027 zwei Sitze an',
     'blog.article.fdp-berna-due-seggi-2027.excerpt': 'Die FDP des Kantons Bern kündigt zwei Listen an und strebt an, die Sitze im Nationalrat wieder auf zwei zu erhöhen.',
     'blog.article.fdp-berna-due-seggi-2027.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.gran-consiglio-divieti-balneari.title': 'Grosser Rat überweist Motion zu Badeverboten',
+    'blog.article.gran-consiglio-divieti-balneari.excerpt': 'Der Grosse Rat hat die Motion zu vorübergehenden Badeverboten überwiesen; die Qualitätsbeschwerde zum Spital Thun ist weiterhin hängig.',
+    'blog.article.gran-consiglio-divieti-balneari.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonBeDe;

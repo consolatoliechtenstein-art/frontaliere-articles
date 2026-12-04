@@ -347,4 +347,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'gran-consiglio-divieti-balneari',
+ category: 'novita',
+ date: '2026-12-04T12:35:59.043Z',
+ image: '/images/blog/article-gran-consiglio-divieti-balneari.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['BE'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

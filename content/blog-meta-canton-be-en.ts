@@ -96,6 +96,9 @@ const blogMetaCantonBeEn: Record<string, string> = {
     'blog.article.fdp-berna-due-seggi-2027.title': 'FDP Bern aims for two seats in the 2027 federal elections',
     'blog.article.fdp-berna-due-seggi-2027.excerpt': 'The FDP of the Canton of Bern announces two lists and aims to return to two seats in the National Council.',
     'blog.article.fdp-berna-due-seggi-2027.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.gran-consiglio-divieti-balneari.title': 'Grand Council refers motion on bathing bans',
+    'blog.article.gran-consiglio-divieti-balneari.excerpt': 'The Grand Council has referred the motion on temporary bathing bans; the quality complaint regarding Spital Thun remains pending.',
+    'blog.article.gran-consiglio-divieti-balneari.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonBeEn;
