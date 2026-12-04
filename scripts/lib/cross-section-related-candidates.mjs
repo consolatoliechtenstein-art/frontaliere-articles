@@ -74,12 +74,6 @@ export function buildSectionCandidates(section) {
   return candidates;
 }
 
-const sleepUnref = (ms, onFire) => {
-  const timer = setTimeout(onFire, ms);
-  timer.unref?.();
-  return timer;
-};
-
 /** Semaforo minimo: al massimo `max` funzioni in esecuzione, in ordine di arrivo. */
 function createLimiter(max) {
   let active = 0;
@@ -121,7 +115,10 @@ export async function loadPublishedCrossSectionCandidates({
   const base = String(apiBase).replace(/\/+$/, '');
   const controller = new AbortController();
   let expired = false;
-  const timer = sleepUnref(timeoutMs, () => { expired = true; controller.abort(); });
+  const timer = setTimeout(() => {
+    expired = true;
+    controller.abort();
+  }, timeoutMs);
   const limit = createLimiter(Math.max(1, Math.min(MAX_CONCURRENT_FETCHES, concurrency)));
   const unlisted = [];
   const docs = new Map();
