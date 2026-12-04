@@ -538,4 +538,7 @@ test('un tree minuscolo o senza marker non è credibile', () => {
   assert.equal(treeLooksSane(['CNAME', 'index.html']), false); // troppo piccolo
   assert.equal(treeLooksSane(Array.from({ length: 200 }, (_, i) => `p${i}.html`)), false); // nessun marker
   assert.equal(treeLooksSane([...saneTree()]), true);
+  const generatedPages = Array.from({ length: 60 }, (_, i) => `article-${i}.html`);
+  assert.equal(treeLooksSane([...generatedPages, '.nojekyll', '.shard-filecount', 'sitemap.xml']), true);
+  assert.equal(treeLooksSane([...generatedPages, '.nojekyll', 'sitemap.xml']), false);
 });
