@@ -81,6 +81,9 @@ const blogMetaCantonUrIt: Record<string, string> = {
     'blog.article.radweg-altdorf-seedorf-lavori.title': 'Radweg Altdorf-Seedorf: Nessun servizio invernale su Byfangweg',
     'blog.article.radweg-altdorf-seedorf-lavori.excerpt': 'La Baudirektion Uri ha comunicato regole speciali per il percorso ciclabile e pedonale tra Altdorf e Seedorf, ancora interessato da lavori.',
     'blog.article.radweg-altdorf-seedorf-lavori.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.uri-portale-servizi-digitali.title': 'Uri consulta il progetto di legge sul portale comune',
+    'blog.article.uri-portale-servizi-digitali.excerpt': 'Il governo urano consulta un disegno di legge per un portale condiviso; la consultazione si chiude il 28 febbraio.',
+    'blog.article.uri-portale-servizi-digitali.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonUrIt;

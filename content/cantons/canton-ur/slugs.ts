@@ -29,6 +29,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'blocco-roccia-meiental': { it: 'blocco-roccia-meiental', en: 'rockfall-road-meiental', de: 'felsblock-strasse-meiental', fr: 'bloc-roche-route-meiental' },
  'uri-parere-trasporti-eccezionali': { it: 'uri-parere-trasporti-eccezionali', en: 'uri-transport-rules-consultation', de: 'uri-verkehrsregeln-vernehmlassung', fr: 'uri-regles-transport-consultation' },
  'radweg-altdorf-seedorf-lavori': { it: 'radweg-altdorf-seedorf-lavori', en: 'altdorf-seedorf-path-works', de: 'radweg-altdorf-seedorf-arbeiten', fr: 'chemin-altdorf-seedorf-travaux' },
+ 'uri-portale-servizi-digitali': { it: 'uri-portale-servizi-digitali', en: 'uri-digital-public-services-portal', de: 'uri-digitales-behoerdenportal', fr: 'uri-portail-services-publics-numeriques' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {
