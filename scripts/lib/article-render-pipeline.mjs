@@ -45,8 +45,7 @@ export { CDN_BASE, fetchDeclaredImage };
 
 const SITE_ORIGIN = 'https://frontaliereticino.ch';
 const IMAGE_FETCH_CONCURRENCY = 4;
-// Base dell'API pubblicata, la stessa che legge find-dirty-content-ids.mjs.
-const PUBLISHED_API_BASE = process.env.FRONTALIERE_API_BASE || 'https://nanakokyobashi-rgb.github.io/frontaliere-articles';
+const PUBLISHED_API_BASE = process.env.FRONTALIERE_API_BASE || 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
 
 function mergeGenericFallbacks(...groups) {
   const byImage = new Map();
@@ -200,10 +199,14 @@ async function renderSectionArticlePipelineBody({ rootDir, distDir, section, ids
   // Correlati cross-sezione (F6.3a): gli articoli delle altre sezioni arrivano
   // dall'API pubblicata, non dai sorgenti. Fail-open: senza candidati il render
   // e' quello di sempre.
-  const crossSectionCandidates = ids.length
-    ? await crossSectionCandidatesForRender({ currentSection: section, sections: PUBLISHED_API_SECTIONS, apiBase: PUBLISHED_API_BASE })
-    : [];
   try {
+    const crossSectionCandidates = ids.length
+      ? await crossSectionCandidatesForRender({
+        currentSection: section,
+        sections: PUBLISHED_API_SECTIONS,
+        apiBase: PUBLISHED_API_BASE,
+      })
+      : [];
     ({ written, entries } = ids.length
       ? await renderArticlePages({ rootDir, distDir, section, crossSectionCandidates, onlyArticleIds: ids })
       : { written: 0, entries: [] });
