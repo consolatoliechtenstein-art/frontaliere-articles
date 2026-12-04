@@ -619,12 +619,15 @@ runs:
           esac
           # The credential flows from a captured child pipe to this host
           # shell. Neither the PAT nor the Google token reaches Codex.
-          codex_github_auth="$(CORPUS_REMOTE_CONFIG_PROJECT_ID=frontaliere-ticino "$node_realpath" \
-            --input-type=module -e '
+          # Passing the module as the first positional argument of node -e
+          # makes the imported helper mistake the invocation for its own CLI.
+          codex_github_auth="$(CORPUS_REMOTE_CONFIG_PROJECT_ID=frontaliere-ticino \
+            CORPUS_AUTH_HELPER="$auth_root/scripts/ci/run-corpus-routing-with-pat.mjs" \
+            "$node_realpath" --input-type=module -e '
               import { pathToFileURL } from "node:url";
-              const { readCorpusRoutingPat } = await import(pathToFileURL(process.argv[1]));
+              const { readCorpusRoutingPat } = await import(pathToFileURL(process.env.CORPUS_AUTH_HELPER));
               process.stdout.write(await readCorpusRoutingPat());
-            ' "$auth_root/scripts/ci/run-corpus-routing-with-pat.mjs")"
+            ')"
         fi
         unset CODEX_CORPUS_AUTH_SNAPSHOT CORPUS_REMOTE_CONFIG_ACCESS_TOKEN
         if [ -z "$codex_github_auth" ]; then
