@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-vigilanza-stato-civile.webp",
-      "sha256": "8aa1a32f6444f6ff0e7fc9c45e127e6006cfc6f4bf3125936352a9cd047ddb9b"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-vigilanza-stato-civile-480w.webp",
-      "sha256": "d0c9ca8e97182fc3d5aea36e336d1739f4c6dc46e4566f80795f6bab53c3c36f"
-    }
-  ]
+  "items": []
 }
