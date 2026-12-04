@@ -70,6 +70,10 @@ jobs:
             echo "::error::run only from main with a checked-out lowercase full source_commit SHA"
             exit 1
           fi
+          if ! git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"; then
+            echo "::error::source_commit must belong to the triggering main history"
+            exit 1
+          fi
           echo "SOURCE_COMMIT=$source_commit" >> "$GITHUB_ENV"
 
       - name: Resolve next shard batch
@@ -145,10 +149,12 @@ jobs:
 
           dispatch_nonce="renderer-refresh-${GITHUB_RUN_ID}-$(date +%s%N)"
           article_ids="$(jq -c '[.selected[].id]' "$REFRESH_PLAN")"
+          # Keep the cursor tied to its original ID plan. Render each batch
+          # from the currently published history so new articles on main
+          # between batches do not invalidate the remaining plan.
           current_main="$(bash scripts/ci/read-main-head.sh)"
-          if [ "$current_main" != "$SOURCE_COMMIT" ] &&
-            ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$SOURCE_COMMIT" "$current_main"; then
-            echo "::error::main ha ricevuto modifiche alle superfici articolo dopo il piano; riparti dal commit corrente"
+          if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::could not resolve a publication commit on main"
             exit 1
           fi
 
@@ -159,7 +165,7 @@ jobs:
             -f "inputs[article_only]=$REFRESH_ARTICLE_ONLY" \
             -f "inputs[dry_run]=false" \
             -f "inputs[section]=$REFRESH_SECTION" \
-            -f "inputs[source_commit]=$SOURCE_COMMIT" \
+            -f "inputs[source_commit]=$current_main" \
             -f "inputs[dispatch_nonce]=$dispatch_nonce"
 
           child_run_id=""
@@ -195,6 +201,15 @@ jobs:
           echo "conclusion=${conclusion:-timeout}" >> "$GITHUB_OUTPUT"
           if [ "$conclusion" != success ]; then
             echo "::error::fast-publish run $child_run_id ended with ${conclusion:-timeout}; resume from '${REFRESH_AFTER_CURSOR:-start}'"
+            exit 1
+          fi
+
+          jobs="$(gh_api_timeout --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$child_run_id/jobs?per_page=100")"
+          if ! jq -e '[
+            .[].jobs[] | select(.conclusion == "success") | .steps[]
+            | select(.name == "Verify the article is actually readable" and .conclusion == "success")
+          ] | length == 1' <<<"$jobs" >/dev/null; then
+            echo "::error::fast-publish exited without verifying the batch; resume from '${REFRESH_AFTER_CURSOR:-start}'"
             exit 1
           fi
 
