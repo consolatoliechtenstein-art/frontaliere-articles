@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-gran-consiglio-divieti-balneari.webp",
-      "sha256": "989ebb75a6639d33cd66340cbffeca68ee2b949bffc65c2e4db7352dec543271"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-gran-consiglio-divieti-balneari-480w.webp",
-      "sha256": "df395f83d1bc7fabb3e0c85ec9fee325b8e5931caf6da5e60f77163d292c893f"
-    }
-  ]
+  "items": []
 }
