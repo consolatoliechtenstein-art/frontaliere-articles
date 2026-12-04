@@ -15,6 +15,7 @@ test('il refresh renderer è manuale, serializzato e riparte da un cursore espli
   assert.match(workflow, /^  workflow_dispatch:/m);
   assert.match(workflow, /^      after_cursor:[\s\S]*?type: string/m);
   assert.match(workflow, /^      source_commit:[\s\S]*?type: string/m);
+  assert.match(workflow, /GITHUB_REF" != refs\/heads\/main/);
   assert.match(workflow, /^concurrency:\n  group: refresh-shared-renderer\n  queue: single\n  cancel-in-progress: false/m);
   assert.match(workflow, /renderer-refresh-plan\.mjs[\s\S]*?--after-cursor "\$REFRESH_AFTER_CURSOR"/);
   assert.match(workflow, /resume cursor after success/);
@@ -27,6 +28,9 @@ test('ogni batch usa il fast publisher esistente e aspetta la verifica fingerpri
   assert.match(workflow, /inputs\[source_commit\]=\$SOURCE_COMMIT/);
   assert.match(workflow, /inputs\[dispatch_nonce\]=\$dispatch_nonce/);
   assert.match(workflow, /GH_TOKEN="\$GITHUB_PAT_NANAKO"/);
+  assert.match(workflow, /api_timeout_seconds=60[\s\S]*?timeout --kill-after=5s "\$\{api_timeout_seconds\}s" gh api "\$@"/);
+  assert.equal((workflow.match(/\bgh api\b/g) || []).length, 1, 'tutte le chiamate API passano dal timeout');
+  assert.match(workflow, /hard_deadline=\$\(\(wait_started \+ 8400\)\)/);
   assert.match(workflow, /if \[ "\$conclusion" != success \]; then[\s\S]*?exit 1[\s\S]*?if \[ "\$\(jq -r '\.remainingCount' "\$REFRESH_PLAN"\)" -gt 0 \]; then/);
   assert.match(publisher, /verify-served-fingerprint\.mjs write/);
   assert.match(publisher, /node scripts\/ci\/verify-served-fingerprint\.mjs "\$\{args\[@\]\}"/);
