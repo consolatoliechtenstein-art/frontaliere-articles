@@ -4220,6 +4220,26 @@ test('reconcile: filtra una sezione richiesta e conserva lo stato draft senza so
   await assert.rejects(() => reconcile({ sectionIds: [] }), /almeno una sezione R2 valida/u);
 });
 
+test('reconcile-section-pages.yml: il flag skip conserva false e fallisce su JSON invalido', () => {
+  const workflow = read('.github/workflows/reconcile-section-pages.yml');
+  const assignment = workflow.split('\n').find((line) => line.trimStart().startsWith('skip="$(jq -r '));
+  assert.ok(assignment, 'assegnazione skip non trovata');
+  const reportDir = mkdtempSync(path.join(tmpdir(), 'reconcile-skip-'));
+  const report = path.join(reportDir, 'reconcile-sections.json');
+  const env = { ...process.env, RUNNER_TEMP: reportDir };
+  const run = () => execFileSync('bash', ['-euo', 'pipefail', '-c', `${assignment}\nprintf '%s' "$skip"`], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    writeFileSync(report, '{}');
+    assert.equal(run(), 'false');
+    writeFileSync(report, JSON.stringify({ skip: { code: 'unavailable' } }));
+    assert.equal(run(), 'true');
+    writeFileSync(report, '{invalid');
+    assert.throws(run);
+  } finally {
+    rmSync(reportDir, { recursive: true, force: true });
+  }
+});
+
 test('reconcile-section-pages.yml: dispatch per sezione, niente catena stretta', () => {
   const wf = read('.github/workflows/reconcile-section-pages.yml');
   const articleWf = read('.github/workflows/reconcile-article-shards.yml');
@@ -4300,7 +4320,8 @@ test('reconcile-section-pages.yml: dispatch per sezione, niente catena stretta',
   assert.match(globalReplay, /if verifyMainHeadAtDispatch; then/);
   assert.match(wf, /gh workflow run publish-api\.yml --repo "\$REPOSITORY" --ref main -f source_commit="\$dispatch_source"/);
   assert.match(wf, /pending_edge_flip=\$\(jq -r '\.pendingEdgeFlip \/\/ false'/);
-  assert.match(wf, /skip=\$\(jq -r 'if \.skip then \\"true\\" else \\"false\\" end'/);
+  assert.match(detect, /skip="\$\(jq -r 'if \.skip then "true" else "false" end'/);
+  assert.match(detect, /echo "skip=\$skip"/);
   assert.match(wf, /\(steps\.mode\.outputs\.event_replay == 'true' \|\| steps\.mode\.outputs\.schedule_retry == 'true'\)[\s\S]*steps\.child_artifact\.outputs\.verified == 'true'[\s\S]*steps\.detect\.outputs\.pending_edge_flip == 'true'[\s\S]*steps\.detect\.outputs\.skip == 'false'[\s\S]*steps\.detect\.outputs\.dispatch == '0'[\s\S]*steps\.detect\.outputs\.leftover == '0'/);
   assert.doesNotMatch(wf, /steps\.wait_backfills\.outcome/);
   assert.doesNotMatch(wf, /contains\("nonce=reconcile-"\)/);
