@@ -1,0 +1,58 @@
+name: fast-publish-api-only-listener
+run-name: fast-publish-api-only-listener / ${{ github.event.workflow_run.head_sha || github.sha }}
+
+on:
+  workflow_run:
+    workflows: ['Publish article data API']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  dispatch_api_only_targets:
+    # Anche schedule e workflow_dispatch (replay con source_commit): il trigger
+    # workflow_run e' stato tolto da fast-publish-section, quindi senza questi
+    # eventi nessuno riconcilierebbe R2 dopo un rilascio non-push. Lo script
+    # distingue i casi: push = range del push; non-push = commit effettivamente
+    # pubblicato (registro edge) e solo le sezioni ancora indietro.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout listener and corpus planner
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Setup isolated article source runtime
+        uses: ./.github/actions/setup-article-source-runtime
+
+      - name: Install planner dependencies
+        run: bash scripts/lib/npm-ci-retry.sh
+
+      - name: Dispatch only uncovered API-only section targets
+        id: dispatch
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          WORKFLOW_RUN_EVENT: ${{ github.event.workflow_run.event }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_RUN_DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
+        run: bash scripts/ci/fast-publish-api-only-listener.sh

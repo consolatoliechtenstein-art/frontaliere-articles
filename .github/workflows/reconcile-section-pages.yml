@@ -1,0 +1,519 @@
+name: reconcile-section-pages
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '' && format('reconcile-section-pages [loop-clock {0}]', inputs.loop_clock) || 'reconcile-section-pages' }}
+
+# Riconcilia le pagine ANNUNCIATE delle sezioni cantonali `live` con cio' che
+# R2 ha davvero, osserva anche le pagine articolo ORFANE dal manifest dell'edge
+# e ripubblica le mancanti o le orfane dispatchando fast-publish-section.yml
+# (piano «sezioni articoli per cantone», P7b). Gemello di
+# reconcile-article-shards.yml per le sezioni servite dal Worker.
+#
+# fast-publish-section.yml pubblica gli articoli del commit che lo fa scattare:
+# un push con piu' commit, una run fallita a meta' o un upload non confermato
+# lasciano un articolo annunciato (slugs.json, sitemap di sezione, feed) e
+# assente su R2 — un 404 su un URL dichiarato. Un run fallito può anche lasciare
+# una pagina ritirata sull'edge: il manifest scritto dal publisher dopo una
+# release verificata rende quella chiave osservabile nel giro seguente. Qui si
+# chiudono entrambi i buchi, con un CAP PER SEZIONE (D8) cosi' che un cantone
+# con molti buchi non consumi il giro degli altri. Quando l'edge flip e'
+# pendente, le run di backfill sono staged senza replay individuale. Il
+# reconcile ritorna subito; la conclusione di ogni child riapre il controllo
+# event-driven e l'ultimo giro che dimostra la superficie completa accoda il
+# replay API globale. Nessun runner resta occupato ad aspettare altri runner.
+#
+# Finche' nessuna sezione e' live il rilevamento e' un no-op (zero sezioni).
+
+on:
+  workflow_run:
+    workflows: [fast-publish-section]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      loop_clock:
+        description: 'Marcatore del ciclo esterno'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Rileva e riporta, non dispatcha backfill'
+        required: false
+        default: true
+        type: boolean
+      cap:
+        description: 'Articoli massimi per sezione in questo run'
+        required: false
+        default: '3'
+      retry_pending:
+        description: 'Riprova il flip API pendente (clock esterno o retry di coorte)'
+        required: false
+        default: false
+        type: boolean
+
+# Keep one pending run per trigger, splitting workflow_run by parent event.
+# The shared job group serializes reconciliation across triggers.
+concurrency:
+  group: reconcile-section-pages-${{ github.event_name == 'workflow_run' && format('workflow_run-{0}', github.event.workflow_run.event) || github.event_name }}
+  queue: single
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write # dispatch di fast-publish-section.yml
+
+jobs:
+  reconcile:
+    concurrency:
+      group: reconcile-section-pages
+      queue: max
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      # Schedule, workflow_run and marked dispatches on main can wait in the
+      # queue, so resolve current main at checkout before scanning.
+      - name: Resolve checkout ref
+        id: checkout_ref
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_REF: ${{ github.ref }}
+          EVENT_SHA: ${{ github.sha }}
+          LOOP_CLOCK: ${{ inputs.loop_clock }}
+        run: |
+          checkout_ref="$EVENT_SHA"
+          clock_pattern='^corpus-section-page-reconcile@[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z$'
+          if [[ "$EVENT_NAME" == schedule || "$EVENT_NAME" == workflow_run ]]; then
+            checkout_ref='refs/heads/main'
+          elif [[ "$EVENT_NAME" == workflow_dispatch && "$EVENT_REF" == refs/heads/main && "$LOOP_CLOCK" =~ $clock_pattern ]]; then
+            checkout_ref='refs/heads/main'
+          fi
+          printf 'ref=%s\n' "$checkout_ref" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.checkout_ref.outputs.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Detect announced pages missing on R2
+        id: detect
+        env:
+          CAP_INPUT: ${{ inputs.cap }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Prima del flip serve la presenza fisica delle landing. Dopo il flip riprendono i controlli del contenuto.
+          node scripts/reconcile-section-pages.mjs \
+            --out "$RUNNER_TEMP/reconcile-sections.json" --cap "${CAP_INPUT:-3}" --defer-existing-landings-until-flip
+          source_commit="$(git rev-parse HEAD)"
+          current_main="$(bash scripts/ci/read-main-head.sh)"
+          if ! [[ "$source_commit" =~ ^[a-f0-9]{40}$ ]] || ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::HEAD del reconcile o HEAD corrente di main non valida"
+            exit 1
+          fi
+          if ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$source_commit" "$current_main"; then
+            echo "::notice::reconcile stantio: checkout $source_commit, main $current_main; nessun backfill o replay armato"
+            {
+              echo 'dispatch=0'
+              echo 'pending_edge_flip=false'
+              echo 'head_guard=false'
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "dispatch=$(jq -r '.counts.dispatch // 0' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "pending_edge_flip=$(jq -r '.pendingEdgeFlip // false' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "api_release_commit=$(jq -r '.apiCommit // empty' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "source_commit=$current_main"
+            echo "skip=$(jq -r 'if .skip then \"true\" else \"false\" end' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "leftover=$(jq -r '.counts.leftover // 0' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "unknown=$(jq -r '.counts.unknown // 0' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "manifest_unknown=$(jq -r '.counts.manifestUnknown // 0' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "landing_content_stale=$(jq -r '.counts.landingContentStale // 0' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo 'head_guard=true'
+          } >> "$GITHUB_OUTPUT"
+
+      # Niente catena stretta: solo i child con un nonce emesso da questo
+      # workflow o dalla recovery coordinata possono riaprire il controllo
+      # event-driven. Il run coordinatore che ha accettato i dispatch resta un
+      # normale producer event e non puo' armare il replay globale prima dei
+      # child. E' la stessa regola di reconcile-article-shards.yml.
+      - name: Resolve backfill mode
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WORKFLOW_RUN_EVENT: ${{ github.event.workflow_run.event }}
+          WORKFLOW_RUN_DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
+          PENDING_EDGE_FLIP: ${{ steps.detect.outputs.pending_edge_flip }}
+          RETRY_PENDING: ${{ inputs.retry_pending }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          allow=true
+          event_replay=false
+          schedule_retry=false
+          trusted_child=false
+          child_nonce=''
+          child_cohort=''
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" != "false" ]; then
+            allow=false; echo "dispatch disabilitato: dry_run manuale"
+          elif [ "$EVENT_NAME" = "workflow_run" ]; then
+            if [ "$WORKFLOW_RUN_EVENT" = "workflow_dispatch" ]; then
+              if [[ "$WORKFLOW_RUN_DISPLAY_TITLE" =~ ^cover-publish-section[[:space:]]/[[:space:]][^/]+[[:space:]]/[[:space:]]nonce=([^[:space:]]+)[[:space:]]/[[:space:]]dry=false[[:space:]]/[[:space:]]c=([^[:space:]]+)$ ]]; then
+                child_nonce="${BASH_REMATCH[1]}"
+                child_cohort="${BASH_REMATCH[2]}"
+                if [[ "$child_nonce" =~ ^reconcile-[0-9]+-[^[:space:]]+$ ]] \
+                  && [[ "$child_cohort" =~ ^reconcile-[0-9]+-n[1-9][0-9]*$ ]]; then
+                  trusted_child=true
+                elif [[ "$child_nonce" =~ ^stale-staged-[a-f0-9]{12}-[^[:space:]]+-[a-f0-9]{16}$ ]] \
+                  && [[ "$child_cohort" =~ ^stale-staged-[0-9]+-n[1-9][0-9]*$ ]]; then
+                  trusted_child=true
+                elif [[ "$child_nonce" =~ ^stale-late-[a-f0-9]{12}-[^[:space:]]+-[a-f0-9]{16}$ ]] \
+                  && [[ "$child_cohort" =~ ^stale-late-[0-9]+-[^[:space:]]+-n1$ ]]; then
+                  trusted_child=true
+                fi
+              fi
+            fi
+            if [ "$WORKFLOW_RUN_CONCLUSION" = "success" ] && [ "$trusted_child" = 'true' ]; then
+              event_replay=true
+            fi
+            if [ "$trusted_child" = 'true' ]; then
+              allow=false; echo "dispatch disabilitato: il child ha gia' eseguito il backfill; controllo event-driven"
+            fi
+          elif [ "$PENDING_EDGE_FLIP" = 'true' ] \
+            && { [ "$EVENT_NAME" = "schedule" ] || [ "$RETRY_PENDING" = 'true' ]; }; then
+            schedule_retry=true
+            echo "replay retry esplicito: flip API pendente"
+          fi
+          {
+            echo "allow=$allow"
+            echo "event_replay=$event_replay"
+            echo "schedule_retry=$schedule_retry"
+            echo "trusted_child=$trusted_child"
+            echo "child_nonce=$child_nonce"
+            echo "child_cohort=$child_cohort"
+          } >> "$GITHUB_OUTPUT"
+
+      # Un evento workflow_run con il solo titolo non dimostra che il child
+      # abbia pubblicato la revisione osservata: il coordinatore del child puo'
+      # terminare verde subito dopo aver accettato un dispatch. Il child deve
+      # quindi lasciare un artifact fresco, con nonce e source commit coerenti;
+      # in caso contrario il replay globale resta chiuso.
+      - name: Verify complete event-driven child cohort
+        id: child_artifact
+        if: steps.mode.outputs.event_replay == 'true' || steps.mode.outputs.schedule_retry == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          CHILD_NONCE: ${{ steps.mode.outputs.child_nonce }}
+          CHILD_COHORT: ${{ steps.mode.outputs.child_cohort }}
+          EXPECTED_SOURCE_COMMIT: ${{ steps.detect.outputs.source_commit }}
+          MODE: ${{ steps.mode.outputs.schedule_retry == 'true' && 'schedule' || 'event' }}
+        run: |
+          bash scripts/ci/verify-fast-publish-section-cohort.sh
+
+      # Il backfill e' un publisher a tutti gli effetti: eredita gli stessi
+      # interruttori del fast-publish, anche quando il reconcile nasce da
+      # workflow_run o dal cron. La detection resta attiva, ma non si carica
+      # una pagina live mentre il kill-switch tiene spenti gli upload.
+      - name: Resolve fast-publish kill-switch
+        id: arm
+        run: |
+          set -euo pipefail
+          allow=true
+          if [ -f .github/FAST_PUBLISH_DISABLED ]; then
+            allow=false; echo "dispatch backfill disabilitato: .github/FAST_PUBLISH_DISABLED presente"
+          elif [ "${{ vars.FAST_PUBLISH_ARMED }}" = "false" ]; then
+            allow=false; echo "dispatch backfill disabilitato: repo variable FAST_PUBLISH_ARMED=false"
+          fi
+          echo "allow=$allow" >> "$GITHUB_OUTPUT"
+
+      - name: Backfill (dispatch fast-publish-section per sezione)
+        if: steps.mode.outputs.allow == 'true' && steps.arm.outputs.allow == 'true' && steps.detect.outputs.dispatch != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PENDING_EDGE_FLIP: ${{ steps.detect.outputs.pending_edge_flip }}
+          API_RELEASE_COMMIT: ${{ steps.detect.outputs.api_release_commit }}
+          SOURCE_COMMIT: ${{ steps.detect.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          verifyMainHeadAtDispatch() {
+            local current_main=''
+            if ! [[ "${SOURCE_COMMIT:-}" =~ ^[a-f0-9]{40}$ ]]; then
+              echo "::warning::source_commit non valida per il backfill; interrompo il batch"
+              return 1
+            fi
+            if ! current_main="$(bash scripts/ci/read-main-head.sh)"; then
+              echo "::warning::impossibile verificare main immediatamente prima del dispatch; interrompo il batch"
+              return 1
+            fi
+            if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+              echo "::warning::HEAD di main non valida immediatamente prima del dispatch: $current_main; interrompo il batch"
+              return 1
+            fi
+            if ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$SOURCE_COMMIT" "$current_main"; then
+              echo "::notice::main e' avanzata dopo la detection ($SOURCE_COMMIT -> $current_main); interrompo il batch"
+              return 2
+            fi
+            dispatch_source="$current_main"
+          }
+          if verifyMainHeadAtDispatch; then
+            :
+          else
+            verify_status=$?
+            if [ "$verify_status" -eq 2 ]; then
+              echo "::notice::nessun dispatch stantio; il batch verra' ripreso dal prossimo giro"
+              exit 0
+            fi
+            exit "$verify_status"
+          fi
+          dispatch_sections="$(jq -c '[.sections[] | select(.dispatch)]' "$RUNNER_TEMP/reconcile-sections.json")"
+          # Reconcile runs serialize, but their children can outlive them.
+          run_args=(-f per_page=100)
+          if [ "$PENDING_EDGE_FLIP" != 'true' ]; then
+            since="$(date -u -d '6 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+            run_args+=(-f "created=>=$since")
+          fi
+          child_runs="$(gh api --paginate --slurp -X GET \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-section.yml/runs" \
+            -f branch=main -f event=workflow_dispatch -f head_sha="$dispatch_source" \
+            "${run_args[@]}")"
+          hash_stream() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum
+            elif command -v shasum >/dev/null 2>&1; then
+              shasum -a 256
+            else
+              echo '::error::sha256sum o shasum non disponibile per il fingerprint del piano' >&2
+              return 1
+            fi
+          }
+          plan_key=''
+          if [ "$PENDING_EDGE_FLIP" != 'true' ]; then
+            active_sections="$(jq -ce --arg sha "$dispatch_source" '
+                if length == 0 or any(.[]; (.workflow_runs | type) != "array") then
+                  error("invalid fast-publish-section run list")
+                else
+                  "^cover-publish-section / (?<section>canton-[a-z0-9-]+) / nonce=reconcile-[0-9]+-[a-z0-9-]+ / dry=false / c=reconcile-[0-9]+-n[1-9][0-9]*$" as $title_re
+                  | [.[] | .workflow_runs[] | select(.head_sha == $sha)
+                    | select(.status == "queued" or .status == "pending" or .status == "in_progress"
+                        or .status == "requested" or .status == "waiting")
+                    | (.display_title // "")
+                    | select(test($title_re))
+                    | capture($title_re).section]
+                  | unique
+                end
+              ' <<< "$child_runs")"
+            dispatch_sections="$(jq -c --argjson active "$active_sections" '
+              map(select(.section as $section | ($active | index($section)) == null))
+            ' <<< "$dispatch_sections")"
+            # Una sezione con una run viva di QUALSIASI commit o ruolo (push,
+            # recovery, replay) ha gia' un proprietario: un dispatch in piu'
+            # sostituirebbe il pending queue:single (il job stage del push
+            # cancellato dopo 8 s) e, a ogni avanzamento di main, rilancerebbe
+            # lo stesso backfill. Il 404 resta aperto: la conclusione di quella
+            # run riavvia il reconcile (workflow_run) e lo ri-rileva. Se la
+            # lettura fallisce si prosegue come prima: il costo e' un dispatch,
+            # non una pagina persa.
+            if live_sections="$(node scripts/ci/live-fast-publish-sections.mjs --repo "$GITHUB_REPOSITORY" --max-age-hours 6)"; then
+              deferred_sections="$(jq -c --argjson live "$(jq -c '.sections' <<< "$live_sections")" \
+                '[.[] | select(.section as $section | ($live | index($section)) != null) | .section]' <<< "$dispatch_sections")"
+              if [ "$deferred_sections" != '[]' ]; then
+                echo "::notice::backfill rimandato, sezioni con una run viva di fast-publish-section: $deferred_sections"
+              fi
+              unscoped_runs="$(jq -c '.unscoped // []' <<< "$live_sections")"
+              if [ "$unscoped_runs" != '[]' ]; then
+                echo "::notice::run vive di fast-publish-section non attribuibili a una sezione (non bloccano il backfill): $unscoped_runs"
+              fi
+              dispatch_sections="$(jq -c --argjson live "$(jq -c '.sections' <<< "$live_sections")" \
+                'map(select(.section as $section | ($live | index($section)) == null))' <<< "$dispatch_sections")"
+            else
+              echo '::warning::run vive di fast-publish-section non leggibili; il backfill procede senza il controllo per sezione'
+            fi
+            if [ "$dispatch_sections" = '[]' ]; then
+              echo 'Backfill già in coda o in corso (stessa revisione o run viva della sezione).'
+              exit 0
+            fi
+          else
+            # An edge flip needs a complete cohort. Its identity includes the
+            # release commit and exact recovery plan, including missing paths.
+            if ! [[ "$API_RELEASE_COMMIT" =~ ^[a-f0-9]{40}$ ]]; then
+              echo '::error::Commit della release API non valido per il backfill.'
+              exit 1
+            fi
+            plan_key="$(jq -cS 'map({section, selected, missingPagePaths, knownMissingPagePaths}) | sort_by(.section)' <<< "$dispatch_sections" | {
+              printf '%s\n' "$API_RELEASE_COMMIT"
+              cat
+              } | hash_stream | cut -c1-32)"
+            sections="$(jq -c 'map(.section) | sort' <<< "$dispatch_sections")"
+            reusable_cohort="$(jq -r --arg sha "$dispatch_source" --arg key "$plan_key" --argjson sections "$sections" '
+              if length == 0 or any(.[]; (.workflow_runs | type) != "array") then
+                error("invalid fast-publish-section run list")
+              else
+                ("^(?<id>[0-9]+)-" + $key + "-(?<section>canton-[a-z0-9-]+)$") as $nonce_re
+                | [.[].workflow_runs[] | select(.head_sha == $sha)
+                  | . as $run
+                  | (try (.display_title | capture("^cover-publish-section / (?<section>canton-[a-z0-9-]+) / nonce=reconcile-(?<nonce>[^ ]+) / dry=false / c=(?<cohort>[^ ]+)$")) catch empty) as $title
+                  | select($title.nonce | test($nonce_re))
+                  | ($title.nonce | capture($nonce_re)) as $nonce
+                  | select($title.section == $nonce.section
+                      and $title.cohort == "reconcile-\($nonce.id)-n\($sections | length)")
+                  | {section: $title.section, cohort: $title.cohort,
+                     active: ($run.status | IN("queued", "pending", "in_progress", "requested", "waiting")),
+                     success: ($run.status == "completed" and $run.conclusion == "success")}]
+                | group_by(.cohort)
+                | map(select((map(.section) | sort) == $sections
+                    and any(.[]; .active)
+                    and all(.[]; .active or .success)))
+                | .[0][0].cohort // ""
+              end
+            ' <<< "$child_runs")"
+            if [ -n "$reusable_cohort" ]; then
+              echo "Coorte equivalente già in coda o in corso per il flip API: $reusable_cohort (piano $plan_key)."
+              exit 0
+            fi
+          fi
+          dispatch_cohort_size="$(jq 'length' <<< "$dispatch_sections")"
+          if ! [[ "$dispatch_cohort_size" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::dimensione coorte reconcile non valida: $dispatch_cohort_size"
+            exit 1
+          fi
+          dispatch_cohort="reconcile-${GITHUB_RUN_ID}-n${dispatch_cohort_size}"
+          # All children in this cohort must attest to the same source.
+          if verifyMainHeadAtDispatch; then
+            :
+          else
+            verify_status=$?
+            if [ "$verify_status" -eq 2 ]; then
+              echo "::notice::nessun dispatch stantio; il batch verra' ripreso dal prossimo giro"
+              exit 0
+            fi
+            exit "$verify_status"
+          fi
+          fail=0
+          while IFS=$'\t' read -r section ids missing_page_paths known_missing_page_paths; do
+            [ -n "$section" ] || continue
+            echo "── backfill $section ids=$ids"
+            dispatch_nonce="reconcile-${GITHUB_RUN_ID}-${plan_key:+${plan_key}-}${section}"
+            args=(
+              -f "section=$section"
+              -f "article_ids=$ids"
+              -f "missing_page_paths=$missing_page_paths"
+              -f "known_missing_page_paths=$known_missing_page_paths"
+              -f 'bootstrap=false'
+              -f 'dry_run=false'
+              -f 'replay_api_after_publish=false'
+              -f 'coordinated_recovery=true'
+              -f "source_commit=$dispatch_source"
+              -f "source_main_commit=$dispatch_source"
+              -f "dispatch_nonce=$dispatch_nonce"
+              -f "dispatch_cohort=$dispatch_cohort"
+            )
+            if [ "$PENDING_EDGE_FLIP" = 'true' ]; then
+              args+=(
+                -f 'allow_deferred_live_release=true'
+                -f "api_release_commit=$API_RELEASE_COMMIT"
+              )
+            fi
+            if ! gh workflow run fast-publish-section.yml --repo "$GITHUB_REPOSITORY" --ref main "${args[@]}"; then
+              echo "::warning::dispatch fallito per $section — riprovera' il prossimo giro"
+              fail=1
+            fi
+          done < <(jq -r '.[] | [.section, (.selected | tojson), (.missingPagePaths | tojson), (.knownMissingPagePaths | tojson)] | @tsv' <<< "$dispatch_sections")
+          [ "$fail" = "0" ] || exit 1
+
+      # Il workflow_run di un child fast-publish e' il barrier event: questo
+      # passo risonda la superficie e accoda il replay solo quando tutti i
+      # child hanno realmente lasciato R2 pronto. Il run di detection che ha
+      # dispatchato i child e' gia' terminato, quindi non occupa runner.
+      - name: Replay API after event-driven backfill readiness
+        if: >-
+          (steps.mode.outputs.event_replay == 'true' || steps.mode.outputs.schedule_retry == 'true') &&
+          steps.child_artifact.outputs.verified == 'true' &&
+          steps.arm.outputs.allow == 'true' &&
+          steps.detect.outputs.pending_edge_flip == 'true' &&
+          steps.detect.outputs.skip == 'false' &&
+          steps.detect.outputs.dispatch == '0' &&
+          steps.detect.outputs.leftover == '0' &&
+          steps.detect.outputs.landing_content_stale == '0' &&
+          steps.detect.outputs.unknown == '0' &&
+          steps.detect.outputs.manifest_unknown == '0' &&
+          steps.detect.outputs.head_guard == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_COMMIT: ${{ steps.detect.outputs.source_commit }}
+          CAP_INPUT: ${{ inputs.cap }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::HEAD corrente non valida per il replay API bounded"
+            exit 1
+          fi
+          current_main="$(bash scripts/ci/read-main-head.sh)"
+          if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::HEAD corrente di main non valida per il replay API bounded"
+            exit 1
+          fi
+          if ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$SOURCE_COMMIT" "$current_main"; then
+            echo "::notice::main e' avanzata dopo la detection ($SOURCE_COMMIT -> $current_main); nessun replay API stantio"
+            exit 0
+          fi
+          verified="$RUNNER_TEMP/reconcile-sections-after-backfill.json"
+          node scripts/reconcile-section-pages.mjs --out "$verified" --cap "${CAP_INPUT:-3}" --defer-existing-landings-until-flip
+          if [ "$(jq -r 'if .skip then "true" else "false" end' "$verified")" = 'true' ] \
+            || [ "$(jq -r '.counts.missingPages // 0' "$verified")" != '0' ] \
+            || [ "$(jq -r '.counts.landingContentStale // 0' "$verified")" != '0' ] \
+            || [ "$(jq -r '.counts.unknown // 0' "$verified")" != '0' ] \
+            || [ "$(jq -r '.counts.manifestUnknown // 0' "$verified")" != '0' ]; then
+            echo "::notice::replay API rimandato: la verifica post-backfill non dimostra una superficie completa"
+            exit 0
+          fi
+          if [ "$(jq -r '.pendingEdgeFlip // false' "$verified")" != 'true' ]; then
+            echo "::notice::nessun flip API pendente dopo la verifica post-backfill"
+            exit 0
+          fi
+          verifyMainHeadAtDispatch() {
+            local current_main=''
+            if ! current_main="$(bash scripts/ci/read-main-head.sh)"; then
+              echo "::error::impossibile verificare main immediatamente prima del dispatch publish-api"
+              return 1
+            fi
+            if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+              echo "::error::HEAD di main non valida immediatamente prima del dispatch publish-api: $current_main"
+              return 1
+            fi
+            if ! bash scripts/ci/section-source-unaffected.sh --bookkeeping-only "$SOURCE_COMMIT" "$current_main"; then
+              echo "::notice::main e' avanzata dopo la verifica post-backfill ($SOURCE_COMMIT -> $current_main); replay API interrotto"
+              return 2
+            fi
+            dispatch_source="$current_main"
+          }
+          if verifyMainHeadAtDispatch; then
+            echo "::notice::backfill globalmente verificato: replay API bounded sulla HEAD $dispatch_source"
+            gh workflow run publish-api.yml --repo "$REPOSITORY" --ref main -f source_commit="$dispatch_source"
+          else
+            verify_status=$?
+            if [ "$verify_status" -eq 2 ]; then
+              echo "::notice::nessun dispatch publish-api: la superficie verra' riallineata dal percorso sulla nuova HEAD"
+              exit 0
+            fi
+            exit "$verify_status"
+          fi
+
+      - name: Report
+        if: always()
+        run: |
+          set -euo pipefail
+          r="$RUNNER_TEMP/reconcile-sections.json"
+          [ -s "$r" ] || exit 0
+          jq -r 'if .skip then "skip \(.skip.code): \(.skip.reason)" else "sezioni live \(.counts.sections), da ripubblicare \(.counts.dispatch), articoli mancanti \(.counts.missing), oltre il cap \(.counts.leftover), orfane \(.counts.orphaned), manifest non verificabili \(.counts.manifestUnknown), non verificabili \(.counts.unknown)" end' "$r"
