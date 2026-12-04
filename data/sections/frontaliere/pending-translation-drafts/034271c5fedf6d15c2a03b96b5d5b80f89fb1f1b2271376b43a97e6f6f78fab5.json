@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "section": "frontaliere",
+  "articleId": "ticino-prelievo-figli-2027",
+  "sourceUrl": "https://www.quicomo.it/economia/frontalieri-2027-tagliate-deduzioni-figli-ticino.html",
+  "sourceContext": {
+    "headline": "Batosta per i frontalieri, dal 2027 tagliate le deduzioni per i figli: chi perde e quanto - QuiComo",
+    "url": "https://www.quicomo.it/economia/frontalieri-2027-tagliate-deduzioni-figli-ticino.html",
+    "source": "news",
+    "relatedHeadlines": [
+      {
+        "headline": "Dal 2027 i frontalieri con figli a carico pagheranno più tasse in Ticino: cosa cambia davvero - ticino politica",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPRzRzaGp3X3hkODhha3hfNzdGTHI3U3VSVmVtNUtiVm5TdmVQS0xzU1FybnNfTEVZbUR3XzQzbF90VmJYVkVEcW1Ud1VFNDBSYWNnLVhuMFYxdmFiczJ1ZUY0bXlHTGlUT1ZSMTVkbjRhNzB4QldpdTIzR0VWeTl0Z2tDNlpxRUp3dnExcFlRWEd0TkwtbC1IZUJ0VTdKNWM4M2puRjk5QmI3cW5OQTBnYm130gGyAUFVX3lxTE9HNHNoandfeGQ4OGFreF83N0ZMcjdTdVJWZW01S2JWblN2ZVBLTHNTUXJuc19MRVltRHdfNDNsX3RWYlhWRURxbVR3VUU0MFJhY2ctWG4wVjF2YWJzMnVlRjRteUdMaVRPVlIxNWRuNGE3MHhCV2l1MjNHRVZ5OXRna0M2WnFFSnd2cTFwWVFYR3ROTC1sLUhlQnRVN0o1Yzgzam5GOTlCYjdxbk5BMGdibXc?oc=5"
+      },
+      {
+        "headline": "Scontro tra Svizzera e Italia sugli assegni familiari ai frontalieri - TVS tvsvizzera.it",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPOWltNU0yLURjekNkTW1vOWd4M09zbXloejdQbE1WSHAtOXU3TWY1NkR4RUxFXzZwSko2ZHdTbm1QX2pxQ19OMkVKdUlUem12ZC1sT0thSGd1UzRQUUZ1SFpKQlhYNXBLNF9PVmdrZ2ZUX2VUd0FGMzExMVN6WFY4a01pMGFoeFc3TkNKa1M0RHRycGpzekFoemFaUkRaakJIem4ySy1FN0VOVWM2ck1PVTdjeXhnMmZ4SjdBUEduYVNSU0ZkOU8zbXRuR3o?oc=5"
+      }
+    ],
+    "_discoveryId": "discovery::news::batosta per i frontalieri, dal 2027 tagliate le deduzioni per i figli: chi perde e quanto - quicomo",
+    "_discoveryCandidate": {
+      "headline": "Batosta per i frontalieri, dal 2027 tagliate le deduzioni per i figli: chi perde e quanto - QuiComo",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOSEY0eDNGTG80MnQ1a0RiT0xiSEhkS0tKYmVpckkwWG1uM2xEa1J2aXl2NW1ZNC1rNjU1RHNsd0ZsQ3p5SlJfMTlDSUctVjJyU2daVnhOX0FVa0ROTy1sSG55QzFaWlE1d1RXazBiRm82SFZTSDRaQUJtakM3WW9oamNYY052czJEOEVsQVZB?oc=5",
+      "source": "news",
+      "meta": {
+        "ageHours": 44.65817527777778,
+        "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOSEY0eDNGTG80MnQ1a0RiT0xiSEhkS0tKYmVpckkwWG1uM2xEa1J2aXl2NW1ZNC1rNjU1RHNsd0ZsQ3p5SlJfMTlDSUctVjJyU2daVnhOX0FVa0ROTy1sSG55QzFaWlE1d1RXazBiRm82SFZTSDRaQUJtakM3WW9oamNYY052czJEOEVsQVZB?oc=5",
+        "sourceName": "QuiComo",
+        "publisherHost": "quicomo.it",
+        "pubDate": "Wed, 02 Dec 2026 14:03:23 GMT",
+        "seed": "imposta alla fonte frontalieri Ticino"
+      },
+      "_scoreBreakdown": {
+        "stage": "discovery",
+        "source": "news",
+        "rawScore": 100,
+        "confidence": 0.7,
+        "freshnessFactor": 1.0208864045138888,
+        "finalScore": 71.46204831597221,
+        "cluster": "generic"
+      },
+      "_discoveryScore": 71.46204831597221
+    },
+    "_publisherHost": "quicomo.it",
+    "_needsGoogleNewsDecode": true,
+    "_batchReason": "Il taglio dal 2027 delle deduzioni per i figli può incidere direttamente sul carico fiscale delle famiglie frontaliere. È un tema concreto e distinto dagli argomenti fiscali già trattati.",
+    "_resolvedFromGoogleNewsRss": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOSEY0eDNGTG80MnQ1a0RiT0xiSEhkS0tKYmVpckkwWG1uM2xEa1J2aXl2NW1ZNC1rNjU1RHNsd0ZsQ3p5SlJfMTlDSUctVjJyU2daVnhOX0FVa0ROTy1sSG55QzFaWlE1d1RXazBiRm82SFZTSDRaQUJtakM3WW9oamNYY052czJEOEVsQVZB?oc=5"
+  },
+  "pageContent": "La riforma del Canton Ticino elimina le agevolazioni cantonali e comunali per tre categorie di lavoratori. Per chi aderisce al decreto Omnibus l'aggravio si moltiplica\n\nDal 1° gennaio 2027 migliaia di lavoratori italiani impiegati in Svizzera vedranno ridursi lo stipendio netto. Il Gran Consiglio del Canton Ticino ha approvato una modifica alla legge tributaria cantonale che elimina le deduzioni per i figli a carico nell'ambito dell'imposta alla fonte, limitando il taglio alle componenti cantonale e comunale e lasciando intatta solo la quota federale.\n\nLa riforma riguarda tre categorie di lavoratori. I nuovi frontalieri fiscali, cioè chi ha ottenuto lo statuto dopo il 17 luglio 2023, con residenza entro 20 chilometri dal confine e rientro giornaliero. I frontalieri non fiscali, che risiedono oltre quella fascia o rientrano in Italia solo nel fine settimana. E i titolari di permesso L, ovvero i lavoratori con contratti di dimora temporanea.\n\nRestano invece esclusi dalla stretta i cosiddetti vecchi frontalieri, che continueranno a beneficiare delle detrazioni su tutti i livelli. Invariata anche la deduzione per il coniuge a carico, purché i redditi di quest'ultimo non superino gli 8.100 franchi svizzeri annui.\n\nPer chi rientra nelle categorie colpite, l'aliquota alla fonte aumenterà da gennaio 2027. In linea teorica, trattandosi di lavoratori obbligati a dichiarare il reddito anche in Italia, la maggiore trattenuta svizzera dovrebbe essere compensata dal credito d'imposta in sede di conguaglio italiano. In pratica, però, ci sono due problemi concreti.\n\nIl primo è di liquidità: lo stipendio si riduce subito ogni mese, mentre l'eventuale recupero arriva solo l'anno successivo con la dichiarazione dei redditi. Il secondo è strutturale: chi ha già azzerato l'Irpef grazie ad altre detrazioni — come i bonus edilizi o le ristrutturazioni — non avrà capienza fiscale per scalare le tasse aggiuntive pagate in Svizzera, subendo così un aggravio netto definitivo.\n\nIl conto più salato rischia di arrivare per i frontalieri che hanno aderito al regime speciale del decreto Omnibus. Classificati da Bellinzona come \"non fiscali\", questi lavoratori versano in Italia un'imposta sostitutiva pari al 25% di quanto già pagato alla fonte in Svizzera. Per loro non esiste alcun meccanismo di compensazione: per ogni 100 franchi di tasse in più trattenuti dal Ticino, scatteranno automaticamente altri 25 franchi da versare al fisco italiano.\n\nLe nuove tabelle e la reazione del sindacato\n\nPer applicare le nuove regole, l'Ufficio delle imposte alla fonte del Canton Ticino ha ridisegnato le tabelle fiscali. Ai vecchi frontalieri restano le tabelle A, B, C e H; ai nuovi frontalieri le tabelle R, S, T e U, ma con aliquote ricalcolate al rialzo; ai frontalieri non fiscali debuttano quattro nuove tabelle denominate W, X, Y e Z. Le aliquote definitive saranno pubblicate entro la fine del 2026.\n\nLa reazione dell'Organizzazione Cristiano Sociale Ticinese (Ocst) è durissima. Il sindacato giudica la manovra sproporzionata rispetto al gettito che produrrà: secondo le stime della Divisione delle contribuzioni, la misura porterà circa 5 milioni di franchi nelle casse del Cantone e 4 milioni in quelle dei Comuni, un'entrata modesta per i bilanci pubblici ma pesante per le famiglie.\n\nL'Ocst punta il dito anche contro Roma, denunciando oltre dieci mesi di immobilismo nonostante un dossier dettagliato trasmesso tramite il Consiglio Sindacale Interregionale. Sul fronte ticinese, il sindacato annuncia battaglia legale: la norma sarà sottoposta a verifica giuridica per valutare un ricorso sulla base della violazione dei principi di parità di trattamento e di tassazione commisurata alla capacità contributiva.\n\nScegli QuiComo come fonte preferita su Google News\n\nVuoi navigare senza pubblicità ? Scopri come fare",
+  "sourceDate": "2026-12-02T14:03:23.000Z",
+  "sourceTitle": "Batosta per i frontalieri, dal 2027 tagliate le deduzioni per i figli: chi perde e quanto\nFrontalieri, dal 2027 tagliate le deduzioni per i figli: chi perde e quanto\nBatosta per i frontalieri, dal 2027 tagliate le deduzioni per i figli: chi perde e quanto",
+  "data": {
+    "id": "ticino-prelievo-figli-2027",
+    "category": "fiscale",
+    "image": "bellinzona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "A documentary-style DSLR photograph of Bellinzona, Ticino, in soft daylight, with realistic Swiss architecture and natural colors. No readable signs, text, or logos.",
+    "imageAlt": {
+      "it": "Veduta urbana di Bellinzona, in Ticino.",
+      "en": "Urban view of Bellinzona in Ticino.",
+      "de": "Stadtansicht von Bellinzona im Tessin.",
+      "fr": "Vue urbaine de Bellinzona, au Tessin."
+    },
+    "slugs": {
+      "it": "ticino-prelievo-figli-2027",
+      "en": "ticino-child-deduction-cuts-2027",
+      "de": "tessin-kinderabzuege-2027",
+      "fr": "tessin-deductions-enfants-2027"
+    },
+    "content": {
+      "it": {
+        "title": "Ticino: deduzioni per i figli eliminate dal 2027",
+        "excerpt": "Dal 1 gennaio 2027 stop alle deduzioni cantonali e comunali per i figli.",
+        "body1": "## In breve\n- Dal 1 gennaio 2027 stop alle deduzioni cantonali e comunali per i figli.\n- I vecchi frontalieri restano esclusi dalla stretta.\n- Per il regime Omnibus è previsto un ulteriore prelievo italiano del 25%.\n\n## Fatti chiave\n- Quando: 1 gennaio 2027\n- Chi: nuovi frontalieri fiscali, non fiscali e titolari di permesso L\n- Requisiti citati: status dopo il 17 luglio 2023, residenza entro 20 chilometri e rientro giornaliero\n- Cosa cambia: deduzioni per figli sulle componenti cantonale e comunale\n- Aliquota federale: invariata\n\n### La modifica approvata in Ticino\nIl Gran Consiglio del Canton Ticino ha dato il via libera a un intervento sulla legge tributaria cantonale: dal 1 gennaio 2027, nell’imposta alla fonte saranno eliminate le deduzioni per i figli a carico sulle componenti cantonale e comunale. QuiComo riferisce che la quota federale resta invece intatta. Il cambiamento riguarda quindi due componenti del prelievo e non la parte federale: la fonte non indica una percentuale unica o un importo fisso di aumento valido per tutti.\n\nLa riforma coinvolge tre gruppi. Il primo è quello dei nuovi frontalieri fiscali, cioè lavoratori che hanno ottenuto tale status dopo il 17 luglio 2023, risiedono entro 20 chilometri dal confine e rientrano ogni giorno in Italia. Il secondo comprende i frontalieri non fiscali: persone che abitano oltre quella fascia oppure tornano in Italia soltanto nel fine settimana. Il terzo è costituito dai titolari di permesso L, descritti come lavoratori con contratti di dimora temporanea.\n\nRestano esclusi i cosiddetti vecchi frontalieri, che secondo la fonte continueranno a beneficiare delle detrazioni a tutti i livelli. Rimane inoltre invariata la deduzione per il coniuge a carico, a condizione che i redditi di quest’ultimo non superino 8.100 franchi svizzeri annui. La distinzione tra le categorie è quindi rilevante: non tutti i lavoratori italiani impiegati in Svizzera sono inclusi nella stretta.\n\nQuiComo riferisce che per le categorie interessate l’aliquota alla fonte aumenterà da gennaio 2027. Il testo non fornisce però aliquote individuali né un esempio di busta paga che consenta di quantificare la riduzione netta per ciascun lavoratore. Il dato certo è la rimozione delle deduzioni per i figli sulle componenti cantonale e comunale, con la quota federale lasciata invariata.",
+        "body2": "### Trattenuta e credito d’imposta\nLa questione centrale per chi è tenuto a dichiarare il reddito anche in Italia è il rapporto tra l’imposta alla fonte svizzera e il successivo conguaglio italiano. Secondo QuiComo, in linea teorica la maggiore trattenuta in Svizzera dovrebbe essere compensata attraverso il credito d’imposta in Italia. La fonte precisa però che si tratta di un recupero in sede di conguaglio, non di una somma che evita la riduzione immediata dello stipendio.\n\nIl primo problema indicato è dunque temporale. La trattenuta più alta riduce il netto ogni mese, mentre l’eventuale recupero arriva l’anno successivo con la dichiarazione dei redditi. Tra il pagamento in Svizzera e il possibile riconoscimento del credito si crea così uno scarto di liquidità. È questo il meccanismo descritto dalla fonte, che non quantifica né la durata precisa per ogni contribuente né l’importo del recupero individuale.\n\nIl secondo limite riguarda la capienza fiscale italiana. Chi ha già azzerato l’Irpef usando altre detrazioni, tra cui bonus edilizi o spese di ristrutturazione, potrebbe non avere imposta residua da cui sottrarre le tasse aggiuntive pagate in Svizzera. In quel caso, secondo l’articolo, il maggior prelievo non verrebbe recuperato e diventerebbe un aggravio netto definitivo. La prospettiva di compensazione legata alla doppia imposizione non equivale quindi, per tutti, a un rimborso certo e integrale.\n\n### Il caso del decreto Omnibus\nLa fonte segnala un trattamento distinto per chi ha aderito al regime speciale del decreto Omnibus. Bellinzona classifica questi lavoratori come non fiscali; in Italia, l’imposta sostitutiva ammonta al 25% delle imposte già pagate alla fonte in Svizzera. QuiComo afferma che per loro non esiste un meccanismo di compensazione.\n\nLa base del calcolo è l’imposta svizzera già versata, non il reddito da lavoro: per ogni 100 franchi di tasse aggiuntive trattenute dal Ticino, il testo indica altri 25 franchi dovuti al fisco italiano. È un rapporto aritmetico espresso dalla fonte, non una stima di quanto pagherà un singolo frontaliere. L’articolo non riporta il totale individuale dell’imposta svizzera né la nuova aliquota applicabile a ciascun caso, quindi non permette di calcolare il conto complessivo per una famiglia.",
+        "body3": "### Tabelle e applicazione delle nuove regole\nLe nuove disposizioni sono state recepite in tabelle fiscali aggiornate dall’Ufficio delle imposte alla fonte del Canton Ticino. Secondo QuiComo, ai vecchi frontalieri restano le tabelle A, B, C e H. Per i nuovi frontalieri sono previste le tabelle R, S, T e U, con aliquote ricalcolate al rialzo. Per i frontalieri non fiscali debuttano invece quattro tabelle nuove: W, X, Y e Z.\n\nLa fonte colloca la pubblicazione delle aliquote definitive entro la fine del 2026. Fino a quella pubblicazione, il testo permette di distinguere le serie di tabelle assegnate ai gruppi, ma non di ricavare una nuova aliquota precisa o la variazione in franchi per ogni situazione. Non offre neppure simulazioni per reddito, numero di figli o composizione familiare: le cifre individuali non sono quindi deducibili dai dati riportati.\n\nLa reazione dell’Organizzazione Cristiano Sociale Ticinese, Ocst, è descritta come molto dura. Il sindacato giudica la misura sproporzionata rispetto al gettito atteso. La Divisione delle contribuzioni stima circa 5 milioni di franchi per il Cantone e 4 milioni per i Comuni. Sommando le due stime si arriva a circa 9 milioni di franchi complessivi; è un calcolo sui valori riportati, non un dato separato attribuito alla Divisione.\n\nL’Ocst contesta anche l’immobilismo di Roma per oltre dieci mesi, nonostante un dossier dettagliato trasmesso tramite il Consiglio Sindacale Interregionale. Sul versante ticinese annuncia una verifica giuridica della norma, per valutare un ricorso alla luce dell’uguaglianza di trattamento e della commisurazione della tassazione alla capacità contributiva. La fonte riferisce l’intenzione di valutare un ricorso, non l’avvenuto deposito né il suo esito. Per il quadro ufficiale italiano sul credito d’imposta è disponibile la pagina dell’[Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). Per una simulazione delle imposte, consulta il [calcolatore fiscale](nav:calculator).",
+        "faq": [
+          {
+            "q": "Da quando cambiano le deduzioni per i figli in Ticino?",
+            "a": "Secondo QuiComo, la modifica approvata dal Gran Consiglio del Canton Ticino si applica dal 1° gennaio 2027. Nell'imposta alla fonte vengono eliminate le deduzioni per i figli a carico sulle componenti cantonale e comunale, mentre la quota federale resta invariata. La fonte non indica una percentuale unica o un importo fisso di aumento valido per tutti i lavoratori interessati."
+          },
+          {
+            "q": "Quali frontalieri sono interessati dalla modifica?",
+            "a": "Secondo la ricostruzione di QuiComo, la stretta riguarda i nuovi frontalieri fiscali con status ottenuto dopo il 17 luglio 2023, residenti entro 20 chilometri dal confine e con rientro giornaliero, i frontalieri non fiscali e i titolari di permesso L. I cosiddetti vecchi frontalieri restano esclusi e continuano a beneficiare delle detrazioni a tutti i livelli."
+          },
+          {
+            "q": "L'aumento delle trattenute viene recuperato in Italia?",
+            "a": "Per chi è tenuto a dichiarare il reddito anche in Italia, QuiComo descrive in teoria una compensazione tramite credito d'imposta. Il recupero avverrebbe in sede di conguaglio con la dichiarazione dei redditi dell'anno successivo, mentre la trattenuta svizzera riduce subito il netto mensile. Inoltre, chi ha già azzerato l'Irpef con altre detrazioni potrebbe non avere capienza per il credito: il recupero non è certo e integrale per tutti."
+          },
+          {
+            "q": "Come funziona il prelievo per chi ha aderito al regime Omnibus?",
+            "a": "Per chi ha aderito al regime speciale del decreto Omnibus, Bellinzona classifica questi lavoratori come non fiscali. In Italia versano un'imposta sostitutiva pari al 25% di quanto già pagato alla fonte in Svizzera. QuiComo afferma che per loro non esiste un meccanismo di compensazione. Il calcolo si basa sull'imposta svizzera già versata, non sul reddito da lavoro; la fonte non riporta il totale individuale."
+          }
+        ]
+      },
+      "en": {
+        "title": "Ticino: child tax deductions eliminated from 2027",
+        "excerpt": "From January 1, 2027, cantonal and municipal child tax deductions will end.",
+        "body1": "## TL;DR\n- From January 1, 2027, cantonal and municipal child tax deductions will end.\n- Long-standing cross-border workers remain exempt from the stricter rules.\n- Under the Omnibus regime, an additional 25% Italian tax is planned.\n\n## Key facts\n- When: January 1, 2027\n- Who: new tax cross-border workers, non-tax cross-border workers and holders of an L permit\n- Requirements cited: status after July 17, 2023, residence within 20 kilometers and daily return\n- What changes: deductions for children on the cantonal and municipal components\n- Federal rate: unchanged\n\n### The change approved in Ticino\nThe Grand Council of the Canton of Ticino approved a change to the cantonal tax law: as of January 1, 2027, deductions for dependent children will be eliminated from the cantonal and municipal components of withholding tax. QuiComo reports that the federal share will remain unchanged. The change therefore concerns two components of the tax levy, not the federal portion: the source does not specify a single percentage or fixed increase applicable to everyone.\n\nThe reform affects three groups. The first is new tax cross-border workers, that is, workers who obtained this status after July 17, 2023, live within 20 kilometers of the border and return to Italy every day. The second comprises non-tax cross-border workers: people who live beyond that area or return to Italy only on weekends. The third consists of holders of an L permit, described as workers with temporary-residence contracts.\n\nThe so-called old cross-border workers remain excluded; according to the source, they will continue to benefit from deductions at all levels. The deduction for a dependent spouse also remains unchanged, provided that the spouse’s income does not exceed 8,100 Swiss francs per year. The distinction between the categories is therefore important: not all Italian workers employed in Switzerland are affected by the restriction.\n\nQuiComo reports that the withholding tax rate for the affected categories will increase starting in January 2027. However, the text does not provide individual rates or a payslip example that would make it possible to quantify the net reduction for each worker. The confirmed change is the removal of deductions for children from the cantonal and municipal components, while the federal share remains unchanged.",
+        "body2": "### Withholding and tax credit\nThe central issue for those required to declare their income in Italy as well is the relationship between Swiss withholding tax and the subsequent Italian tax reconciliation. According to QuiComo, in theory, the higher withholding in Switzerland should be offset through the tax credit in Italy. The source points out, however, that this is a recovery during the tax reconciliation, not an amount that prevents the immediate reduction in salary.\n\nThe first problem identified is therefore timing. The higher withholding reduces take-home pay every month, while any recovery comes the following year with the income tax return. This creates a liquidity gap between payment in Switzerland and the possible recognition of the credit. This is the mechanism described by the source, which does not quantify either the precise timing for each taxpayer or the amount of any individual recovery.\n\nThe second limitation concerns Italian tax capacity. Those who have already reduced their Irpef to zero by using other deductions, including building bonuses or renovation expenses, may have no remaining tax from which to subtract the additional taxes paid in Switzerland. In that case, according to the article, the higher tax would not be recovered and would become a definitive net burden. The prospect of an offset linked to double taxation therefore does not amount to a certain and full refund for everyone.\n\n### The case of the Omnibus decree\nThe source notes that those who have joined the special regime under the Omnibus decree receive different treatment. Bellinzona classifies these workers as non-taxable; in Italy, the substitute tax amounts to 25% of the taxes already paid at source in Switzerland. QuiComo states that there is no offset mechanism for them.\n\nThe calculation is based on the Swiss tax already paid, not on employment income: for every 100 francs of additional tax withheld by Ticino, the text indicates another 25 francs due to the Italian tax authorities. This is an arithmetic ratio stated by the source, not an estimate of how much an individual cross-border worker will pay. The article does not give the individual total of Swiss tax or the new rate applicable to each case, so it does not make it possible to calculate the overall bill for a family.",
+        "faq": [
+          {
+            "q": "When do child deductions change in Ticino?",
+            "a": "According to QuiComo, the amendment approved by the Grand Council of the Canton of Ticino applies from January 1, 2027. Deductions for dependent children are eliminated from the cantonal and municipal components of withholding tax, while the federal share remains unchanged. The source does not indicate a single percentage or fixed increase amount that applies to all affected workers."
+          },
+          {
+            "q": "Which cross-border commuters are affected by the change?",
+            "a": "According to QuiComo's account, the tightening concerns new tax-status frontier workers whose status was obtained after July 17, 2023, who reside within 20 kilometers of the border and return daily; non-tax-status frontier workers; and holders of an L permit. So-called old frontier workers remain excluded and continue to benefit from deductions at all levels."
+          },
+          {
+            "q": "Is the increase in withholdings recovered in Italy?",
+            "a": "For those who are required to declare income in Italy as well, QuiComo describes, in theory, an offset through a tax credit. The recovery would take place during the tax adjustment with the income tax return for the following year, while the Swiss withholding tax immediately reduces monthly net pay. In addition, those who have already reduced their IRPEF to zero with other deductions may not have enough tax liability to use the credit: recovery is not certain or complete for everyone."
+          },
+          {
+            "q": "How does the levy work for those who joined the Omnibus regime?",
+            "a": "For those who have opted into the special regime under the Omnibus Decree, Bellinzona classifies these workers as non-taxable. In Italy, they pay a substitute tax equal to 25% of the amount already withheld at source in Switzerland. QuiComo states that there is no offset mechanism for them. The calculation is based on the Swiss tax already paid, not on earned income; the withholding statement does not show the individual’s total amount."
+          }
+        ]
+      },
+      "de": {
+        "title": "Tessin: Kinderabzüge ab 2027 abgeschafft",
+        "excerpt": "Ab dem 1. Januar 2027 entfallen die kantonalen und kommunalen Kinderabzüge.",
+        "body2": "### Quellensteuerabzug und Steueranrechnung\nDie zentrale Frage für diejenigen, die ihr Einkommen auch in Italien deklarieren müssen, betrifft das Verhältnis zwischen der Schweizer Quellensteuer und dem anschließenden italienischen Steuerausgleich. QuiComo zufolge sollte die höhere Quellensteuer in der Schweiz theoretisch durch die Steueranrechnung in Italien ausgeglichen werden. Die Quelle präzisiert jedoch, dass es sich um eine Anrechnung im Rahmen des Steuerausgleichs handelt und nicht um einen Betrag, der die unmittelbare Kürzung des Gehalts verhindert.\n\nDas erste genannte Problem ist daher zeitlicher Natur. Der höhere Abzug mindert das Nettoeinkommen jeden Monat, während eine mögliche Anrechnung erst im Folgejahr mit der Steuererklärung erfolgt. Zwischen der Zahlung in der Schweiz und der möglichen Anerkennung der Steuergutschrift entsteht so eine Liquiditätslücke. Dies ist der von der Quelle beschriebene Mechanismus, der weder die genaue Dauer für jeden Steuerpflichtigen noch den Betrag der individuellen Anrechnung beziffert.\n\nDie zweite Einschränkung betrifft die verfügbare italienische Steuerlast. Wer die Irpef bereits mithilfe anderer Steuerabzüge, darunter Bauprämien oder Renovierungskosten, auf null gesenkt hat, könnte keine verbleibende Steuer haben, von der die zusätzlich in der Schweiz gezahlten Steuern abgezogen werden könnten. In diesem Fall würde die zusätzliche Abgabe dem Artikel zufolge nicht zurückerstattet und zu einer endgültigen Nettomehrbelastung werden. Die Aussicht auf einen Ausgleich im Zusammenhang mit der Doppelbesteuerung bedeutet daher nicht für alle eine sichere und vollständige Rückerstattung.\n\n### Der Fall des Omnibus-Dekrets\nDie Quelle weist auf eine gesonderte Behandlung für diejenigen hin, die sich für die Sonderregelung des Omnibus-Dekrets entschieden haben. Bellinzona stuft diese Arbeitnehmer als nicht steuerpflichtig ein; in Italien beträgt die Ersatzsteuer 25% der bereits an der Quelle in der Schweiz gezahlten Steuern. QuiComo erklärt, dass es für sie keinen Ausgleichsmechanismus gibt.\n\nBerechnungsgrundlage ist die bereits entrichtete Schweizer Steuer, nicht das Arbeitseinkommen: Für je 100 Franken an zusätzlichen Steuern, die vom Tessin einbehalten werden, fallen dem Text zufolge weitere 25 Franken an die italienische Steuerbehörde an. Es handelt sich um ein von der Quelle angegebenes arithmetisches Verhältnis, nicht um eine Schätzung dessen, was ein einzelner Grenzgänger zahlen wird. Der Artikel nennt weder den individuellen Gesamtbetrag der Schweizer Steuer noch den in den einzelnen Fällen geltenden neuen Steuersatz, daher lässt sich die Gesamtbelastung für eine Familie nicht berechnen.",
+        "faq": [
+          {
+            "q": "Ab wann gelten im Tessin die neuen Steuerabzüge für Kinder?",
+            "a": "Laut QuiComo gilt die vom Grossen Rat des Kantons Tessin verabschiedete Änderung ab dem 1. Januar 2027. Bei der Quellensteuer entfallen die Abzüge für unterhaltsberechtigte Kinder auf kantonaler und kommunaler Ebene, während der Bundesanteil unverändert bleibt. Die Quelle nennt keinen einheitlichen Prozentsatz oder einen festen Erhöhungsbetrag, der für alle betroffenen Arbeitnehmer gilt."
+          },
+          {
+            "q": "Welche Grenzgänger sind von der Änderung betroffen?",
+            "a": "Nach den Erkenntnissen von QuiComo betrifft die Verschärfung die neuen Steuergrenzgänger, die ihren Status nach dem 17. Juli 2023 erhalten haben, im Umkreis von 20 Kilometern zur Grenze wohnen und täglich nach Hause zurückkehren, sowie die Nicht-Steuergrenzgänger und Inhaber einer L-Aufenthaltsgenehmigung. Die sogenannten „alten Grenzgänger“ sind davon ausgenommen und kommen weiterhin in den Genuss der Steuerabzüge in vollem Umfang."
+          },
+          {
+            "q": "Wird die Erhöhung der Abzüge in Italien ausgeglichen?",
+            "a": "Für diejenigen, die ihr Einkommen auch in Italien versteuern müssen, beschreibt QuiComo theoretisch einen Ausgleich über eine Steuergutschrift. Die Rückerstattung würde im Rahmen der Nachverrechnung mit der Steuererklärung des folgenden Jahres erfolgen, während der Schweizer Steuerabzug das monatliche Nettoeinkommen sofort verringert. Zudem könnte es sein, dass diejenigen, die ihre IRPEF bereits durch andere Abzüge auf null reduziert haben, nicht über die erforderliche Kapazität für die Steuergutschrift verfügen: Die Rückerstattung ist nicht für alle sicher und in voller Höhe gewährleistet."
+          },
+          {
+            "q": "Wie funktioniert die Auszahlung für diejenigen, die sich für die Omnibus-Regelung angemeldet haben?",
+            "a": "Für diejenigen, die sich der Sonderregelung des Omnibus-Dekrets angeschlossen haben, stuft Bellinzona diese Arbeitnehmer als nicht steuerpflichtig ein. In Italien zahlen sie eine Ersatzsteuer in Höhe von 25 % des Betrags, der bereits in der Schweiz an der Quelle einbehalten wurde. QuiComo erklärt, dass es für sie keinen Ausgleichsmechanismus gibt. Die Berechnung basiert auf der bereits in der Schweiz gezahlten Steuer, nicht auf dem Arbeitseinkommen; die Quelle gibt den individuellen Gesamtbetrag nicht an."
+          }
+        ]
+      },
+      "fr": {
+        "title": "Tessin : déductions pour les enfants supprimées dès 2027",
+        "excerpt": "À partir du 1er janvier 2027, fin des déductions cantonales et communales pour les enfants.",
+        "body1": "## En bref\n- À partir du 1er janvier 2027, fin des déductions cantonales et communales pour les enfants.\n- Les anciens frontaliers restent exclus du durcissement.\n- Pour le régime Omnibus, un prélèvement italien supplémentaire de 25 % est prévu.\n\n## Faits clés\n- Quand : 1er janvier 2027\n- Qui : nouveaux frontaliers fiscaux, non fiscaux et titulaires d’un permis L\n- Conditions mentionnées : statut obtenu après le 17 juillet 2023, résidence à moins de 20 kilomètres et retour quotidien\n- Ce qui change : déductions pour enfants à charge sur les composantes cantonale et communale\n- Taux fédéral : inchangé\n\n### La modification approuvée au Tessin\nLe Grand Conseil du canton du Tessin a donné son feu vert à une modification de la loi fiscale cantonale : à partir du 1er janvier 2027, les déductions pour enfants à charge sur les composantes cantonale et communale seront supprimées de l’impôt à la source. QuiComo rapporte que la part fédérale reste en revanche intacte. Le changement concerne donc deux composantes du prélèvement et non la part fédérale : la source n’indique pas un pourcentage unique ou un montant fixe d’augmentation valable pour tout le monde.\n\nLa réforme concerne trois groupes. Le premier est celui des nouveaux frontaliers fiscaux, c’est-à-dire des travailleurs qui ont obtenu ce statut après le 17 juillet 2023, résident à moins de 20 kilomètres de la frontière et rentrent chaque jour en Italie. Le deuxième comprend les frontaliers non fiscaux : des personnes qui habitent au-delà de cette zone ou qui ne rentrent en Italie que le week-end. Le troisième est constitué des titulaires d’un permis L, décrits comme des travailleurs ayant des contrats de séjour temporaire.\n\nLes frontaliers dits « anciens » restent exclus et, selon la source, continueront à bénéficier des déductions à tous les niveaux. La déduction pour le conjoint à charge reste également inchangée, à condition que les revenus de ce dernier ne dépassent pas 8.100 francs suisses par an. La distinction entre les catégories est donc importante : tous les travailleurs italiens employés en Suisse ne sont pas concernés par ce durcissement.\n\nQuiComo rapporte que, pour les catégories concernées, le taux d’imposition à la source augmentera à partir de janvier 2027. Le texte ne fournit toutefois ni taux individuels ni exemple de fiche de paie permettant de quantifier la baisse nette pour chaque travailleur. La suppression des déductions pour enfants sur les composantes cantonale et communale est le seul élément certain, la part fédérale restant inchangée.",
+        "body2": "### Retenue à la source et crédit d’impôt\nLa question centrale pour ceux qui sont tenus de déclarer leurs revenus également en Italie est le rapport entre l’impôt suisse prélevé à la source et la régularisation fiscale italienne ultérieure. Selon QuiComo, en théorie, la retenue plus élevée en Suisse devrait être compensée par le biais du crédit d’impôt en Italie. La source précise toutefois qu’il s’agit d’une récupération lors de la régularisation, et non d’une somme qui évite la baisse immédiate du salaire.\n\nLe premier problème indiqué est donc d’ordre temporel. La retenue plus élevée réduit le salaire net chaque mois, tandis que l’éventuelle récupération intervient l’année suivante avec la déclaration de revenus. Un décalage de trésorerie se crée ainsi entre le paiement en Suisse et la possible reconnaissance du crédit. C’est le mécanisme décrit par la source, qui ne précise ni la durée exacte pour chaque contribuable ni le montant de la récupération individuelle.\n\nLa seconde limite concerne la capacité fiscale italienne. Ceux qui ont déjà ramené l’Irpef à zéro en utilisant d’autres réductions d’impôt, notamment les bonus pour travaux dans le bâtiment ou les dépenses de rénovation, pourraient ne plus avoir d’impôt résiduel sur lequel imputer les impôts supplémentaires payés en Suisse. Dans ce cas, selon l’article, le prélèvement supplémentaire ne serait pas récupéré et deviendrait une charge nette définitive. La perspective d’une compensation liée à la double imposition ne signifie donc pas, pour tout le monde, un remboursement certain et intégral.\n\n### Le cas du décret Omnibus\nLa source signale un traitement distinct pour ceux qui ont adhéré au régime spécial du décret Omnibus. Bellinzona classe ces travailleurs comme non-fiscaux ; en Italie, l’impôt de substitution s’élève à 25 % des impôts déjà payés à la source en Suisse. QuiComo affirme qu’il n’existe pour eux aucun mécanisme de compensation.\n\nLa base du calcul est l’impôt suisse déjà versé, et non le revenu du travail : pour chaque 100 francs d’impôts supplémentaires retenus par le Tessin, le texte indique 25 francs supplémentaires dus au fisc italien. Il s’agit d’un rapport arithmétique exprimé par la source, et non d’une estimation de ce que paiera un frontalier donné. L’article ne précise pas le montant total individuel de l’impôt suisse ni le nouveau taux applicable à chaque cas, et ne permet donc pas de calculer la facture totale d’une famille.",
+        "body3": "### Barèmes et application des nouvelles règles\nLes nouvelles dispositions ont été transposées dans les barèmes fiscaux mis à jour par le Service des impôts à la source du canton du Tessin. Selon QuiComo, les anciens frontaliers continuent de bénéficier des barèmes A, B, C et H. Pour les nouveaux frontaliers, les barèmes R, S, T et U sont prévus, avec des taux revus à la hausse. Pour les frontaliers non fiscaux, quatre nouveaux barèmes font leur apparition : W, X, Y et Z.\n\nLa source prévoit la publication des taux définitifs d’ici la fin de l’année 2026. Jusqu’à cette publication, le texte permet de distinguer les séries de barèmes attribuées aux différents groupes, mais ne permet pas de déterminer un nouveau taux précis ni la variation en francs pour chaque situation. Il ne propose pas non plus de simulations en fonction du revenu, du nombre d’enfants ou de la composition familiale : les chiffres individuels ne peuvent donc pas être déduits des données fournies.\n\nLa réaction de l’Organisation chrétienne-sociale tessinoise (OCST) est qualifiée de très sévère. Le syndicat juge la mesure disproportionnée par rapport aux recettes attendues. La Division des contributions estime les recettes à environ 5 millions de francs pour le canton et 4 millions pour les communes. En additionnant ces deux estimations, on arrive à un total d’environ 9 millions de francs ; il s’agit d’un calcul basé sur les valeurs indiquées, et non d’un chiffre distinct attribué à la Division.\n\nL’OCST conteste également l’inaction de Rome depuis plus de dix mois, malgré un dossier détaillé transmis par l’intermédiaire du Conseil syndical interrégional. Du côté tessinois, une vérification juridique de la norme est annoncée, afin d’évaluer la possibilité d’un recours au regard de l’égalité de traitement et de l’adéquation de l’imposition à la capacité contributive. La source fait état de l’intention d’envisager un recours, et non du dépôt effectif de celui-ci ni de son issue. Pour le cadre officiel italien relatif au crédit d’impôt, consultez la page de l’[Agence des impôts](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). Pour une simulation fiscale, consultez le [calcolatore fiscale](nav:calculator).",
+        "faq": [
+          {
+            "q": "À partir de quand les déductions pour enfants changent-elles au Tessin ?",
+            "a": "Selon QuiComo, la modification approuvée par le Grand Conseil du canton du Tessin s’applique à partir du 1er janvier 2027. Dans l’impôt à la source, les déductions pour enfants à charge sont supprimées pour les parts cantonale et communale, tandis que la part fédérale reste inchangée. La source n’indique ni pourcentage unique ni montant fixe d’augmentation valable pour tous les travailleurs concernés."
+          },
+          {
+            "q": "Quels frontaliers sont concernés par la modification ?",
+            "a": "Selon la reconstitution de QuiComo, la restriction concerne les nouveaux frontaliers fiscaux dont le statut a été obtenu après le 17 juillet 2023, qui résident à moins de 20 kilomètres de la frontière et rentrent chaque jour, les frontaliers non fiscaux et les titulaires d’un permis L. Les soi-disant anciens frontaliers restent exclus et continuent de bénéficier des déductions à tous les niveaux."
+          },
+          {
+            "q": "L’augmentation des retenues est-elle récupérée en Italie ?",
+            "a": "Pour ceux qui sont tenus de déclarer leurs revenus également en Italie, QuiComo décrit en théorie une compensation au moyen d’un crédit d’impôt. La récupération aurait lieu lors de la régularisation effectuée avec la déclaration de revenus de l’année suivante, tandis que la retenue suisse réduit immédiatement le net mensuel. En outre, ceux qui ont déjà annulé leur Irpef grâce à d’autres déductions pourraient ne pas avoir une capacité d’imputation suffisante pour le crédit : la récupération n’est ni certaine ni intégrale pour tous."
+          },
+          {
+            "q": "Comment fonctionne le prélèvement pour les personnes qui ont adhéré au régime Omnibus ?",
+            "a": "Pour ceux qui ont adhéré au régime spécial du décret Omnibus, Bellinzona classe ces travailleurs comme non fiscaux. En Italie, ils versent un impôt de substitution égal à 25 % du montant déjà payé à la source en Suisse. QuiComo affirme qu’il n’existe pour eux aucun mécanisme de compensation. Le calcul se base sur l’impôt suisse déjà versé, et non sur le revenu du travail ; la source ne rapporte pas le total individuel."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Ticino: deduzioni per i figli eliminate dal 2027",
+      "description": "Dal 1 gennaio 2027 stop alle deduzioni cantonali e comunali per i figli. I vecchi frontalieri restano esclusi dalla stretta.",
+      "keywords": "frontalieri, ticino, svizzera, italia, deduzioni, figli, eliminate, gennaio",
+      "ogTitle": "Ticino: deduzioni per i figli eliminate dal 2027",
+      "ogDescription": "Dal 1 gennaio 2027 stop alle deduzioni cantonali e comunali per i figli.",
+      "headline": "Ticino: deduzioni per i figli eliminate dal 2027",
+      "breadcrumbName": "Imposte frontalieri"
+    },
+    "author": {
+      "slug": "marco-ferrari",
+      "name": "Marco Ferrari",
+      "linkedinUrl": "https://www.linkedin.com/in/marco-ferrari-frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [
+    "en.body3",
+    "de.body1",
+    "de.body3"
+  ],
+  "createdAt": "2026-12-04T10:54:05.338Z",
+  "updatedAt": "2026-12-04T11:02:21.024Z",
+  "verifiedAt": "2026-12-04T10:54:05.338Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body1",
+    "en.body2",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "en.faq[3].q",
+    "en.faq[3].a",
+    "de.title",
+    "de.excerpt",
+    "de.body2",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "de.faq[3].q",
+    "de.faq[3].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body1",
+    "fr.body2",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a",
+    "fr.faq[3].q",
+    "fr.faq[3].a"
+  ]
+}

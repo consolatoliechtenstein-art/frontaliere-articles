@@ -8774,6 +8774,9 @@ const blogMetaChIt: Record<string, string> = {
     'blog.article.sondaggio-preoccupazioni-impiego.title': 'In Svizzera, il 54% è preoccupato per l\'impiego',
     'blog.article.sondaggio-preoccupazioni-impiego.excerpt': 'Il 54% dei lavoratori interpellati si definisce preoccupato per il proprio impiego: è il dato più netto del sondaggio rappresentativo pubblicato da Travail.Suisse.',
     'blog.article.sondaggio-preoccupazioni-impiego.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.ritiro-previdenza-casa-italia.title': 'Secondo pilastro per comprare casa in Italia: regole',
+    'blog.article.ritiro-previdenza-casa-italia.excerpt': 'La PPA può finanziare la casa principale anche in Italia. Il prelievo minimo indicato è di 20’000 CHF.',
+    'blog.article.ritiro-previdenza-casa-italia.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaChIt;

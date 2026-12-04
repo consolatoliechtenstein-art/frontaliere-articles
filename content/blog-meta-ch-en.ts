@@ -8774,6 +8774,9 @@ const blogMetaChEn: Record<string, string> = {
     'blog.article.sondaggio-preoccupazioni-impiego.title': 'In Switzerland, 54% are worried about their jobs',
     'blog.article.sondaggio-preoccupazioni-impiego.excerpt': '54% of workers surveyed say they are worried about their jobs: this is the clearest finding of the representative survey published by Travail.Suisse.',
     'blog.article.sondaggio-preoccupazioni-impiego.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.ritiro-previdenza-casa-italia.title': 'Second pillar for buying a home in Italy: rules',
+    'blog.article.ritiro-previdenza-casa-italia.excerpt': 'The PPA can also finance the primary residence in Italy. The indicated minimum withdrawal is 20’000 CHF.',
+    'blog.article.ritiro-previdenza-casa-italia.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaChEn;
