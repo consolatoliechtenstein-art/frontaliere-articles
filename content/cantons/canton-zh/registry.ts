@@ -347,4 +347,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'software-aiuti-sociali-zurigo',
+ category: 'novita',
+ date: '2026-12-04T23:17:26.342Z',
+ image: '/images/blog/article-software-aiuti-sociali-zurigo.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['ZH'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];
