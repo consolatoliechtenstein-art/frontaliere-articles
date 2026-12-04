@@ -1354,6 +1354,9 @@ export async function resolvePublishedReleaseCommit(
   try {
     isAncestor = await isAncestorImpl(publishedCommit, publisherCommit);
   } catch (error) {
+    // The full-history refresh in recovery can verify a release published
+    // after this job fetched main, even when its object is not present yet.
+    reportApiReleaseMismatch(publisherCommit, publishedCommit);
     throw new Error(
       `commit API ${publishedCommit} non verificabile rispetto al publisher ${publisherCommit}: ${error?.message ?? String(error)}`,
       { cause: error },

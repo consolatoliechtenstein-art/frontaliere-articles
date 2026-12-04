@@ -915,7 +915,8 @@ test('publisher: differisce solo il bootstrap sicuro e blocca i publish live sen
 });
 
 
-test('publisher: il fallback API copre l\'ultimo input raggiungibile dal publisher', async () => {
+test('publisher: il fallback API copre l\'ultimo input raggiungibile dal publisher', async (t) => {
+  const errors = t.mock.method(console, 'error', () => {});
   const publisherCommit = 'a'.repeat(40);
   const apiCommit = 'b'.repeat(40);
   const latestInputCommit = 'c'.repeat(40);
@@ -1026,6 +1027,10 @@ test('publisher: il fallback API copre l\'ultimo input raggiungibile dal publish
     /non e' antenato/,
     'una release API non antenata resta bloccata prima del fallback',
   );
+  assert.deepEqual(errors.mock.calls.map(({ arguments: args }) => args), [
+    [`[section-api-release-mismatch] ${apiCommit} ${'c'.repeat(40)}`],
+    ...Array.from({ length: 3 }, () => [`[section-api-release-mismatch] ${publisherCommit} ${apiCommit}`]),
+  ]);
 });
 
 test('publisher: il replay stantio cambia release attesa se main contiene input API non coperti', () => {
