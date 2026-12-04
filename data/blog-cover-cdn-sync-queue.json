@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-orario-svitto-tuggen-siebnen.webp",
-      "sha256": "9caf470c70dda3250e189db55260eeb1710c4eb4017b24cb911ec34c2a31b37a"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-orario-svitto-tuggen-siebnen-480w.webp",
-      "sha256": "b3bfb0743a5669fbc8600c4d083677dd938c75ac88a71e751c5780f7753b3b05"
-    }
-  ]
+  "items": []
 }
