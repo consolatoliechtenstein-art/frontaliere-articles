@@ -8086,10 +8086,10 @@
       "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 2,
       "firstStrikeAt": "2026-11-28T10:56:19.973Z",
-      "lastStrikeAt": "2026-11-28T10:56:19.973Z",
-      "expiresAt": "2026-12-28T10:56:19.973Z"
+      "lastStrikeAt": "2026-12-04T14:13:04.427Z",
+      "expiresAt": "2027-01-03T14:13:04.427Z"
     },
     {
       "keyword": "incentivi energetici canton Obvaldo requisiti e domanda",
@@ -16412,6 +16412,10 @@
     "svizzera::https://www.ilgiorno.it/como/cronaca/polizze-sanitarie-alle-stelle-in-f0a74e0f": {
       "section": "svizzera",
       "ts": 1796374637337
+    },
+    "svizzera::https://www.tio.ch/ticino/attualita/1966896/una-cassa-malati-pubblica-per-il-ticino": {
+      "section": "svizzera",
+      "ts": 1796392399921
     }
   }
 }
