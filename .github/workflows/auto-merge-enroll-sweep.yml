@@ -166,29 +166,32 @@ jobs:
           trap 'rm -f "$script"' EXIT
           cat > "$script" <<'SWEEP'
           set -uo pipefail
+          pages_file="${RUNNER_TEMP}/auto-merge-open-pr-pages.json"
           if [[ -n "$TARGET_PR" ]]; then
             if [[ ! "$TARGET_PR" =~ ^[1-9][0-9]*$ ]]; then
               echo "::error::Invalid PR number."
               exit 1
             fi
-            prs="$TARGET_PR"
+            if ! gh api "repos/${REPO}/pulls/$TARGET_PR" | jq -c '[[.]]' > "$pages_file"; then
+              echo "::error::Lettura della PR richiesta fallita."
+              exit 1
+            fi
           else
             # `gh pr list --limit N` TRONCA in silenzio, mentre un errore API
             # trasformato in `[]` farebbe sembrare vuota una coda che non abbiamo
             # letto. Conserviamo le pagine REST slurpate e lasciamo al policy
             # helper trusted la validazione dello shape e il filtro minimo:
             # base=main, non lockstep, non draft, auto_merge=null.
-            pages_file="${RUNNER_TEMP}/auto-merge-open-pr-pages.json"
             if ! gh api --paginate --slurp \
               "repos/${REPO}/pulls?state=open&per_page=100" > "$pages_file"; then
               echo "::error::lettura paginata delle PR aperte fallita — non considero la lista vuota e non arruolo niente."
               exit 1
             fi
-            if ! prs="$(node "$NATIVE_AUTOMERGE_HELPER_DIR/native-automerge-sweep-policy.mjs" \
-              --enroll "$pages_file")"; then
-              echo "::error::payload REST paginato delle PR aperte non valido — non considero la lista vuota."
-              exit 1
-            fi
+          fi
+          if ! prs="$(node "$NATIVE_AUTOMERGE_HELPER_DIR/native-automerge-sweep-policy.mjs" \
+            --enroll "$pages_file")"; then
+            echo "::error::payload REST paginato delle PR aperte non valido — non considero la lista vuota."
+            exit 1
           fi
           if [ -z "${prs:-}" ]; then
             echo "Nessuna PR aperta da arruolare."
