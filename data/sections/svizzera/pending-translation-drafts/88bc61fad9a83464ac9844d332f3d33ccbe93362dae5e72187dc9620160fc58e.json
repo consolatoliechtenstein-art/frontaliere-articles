@@ -154,7 +154,8 @@
             "q": "Comment l’inflation et les primes des caisses-maladie influent-elles sur les estimations ?",
             "a": "UBS estime pour 2027 une inflation de 0,8 % et une hausse réelle des salaires de 0,2 %, calculée sur la prévision nominale de 1 %. Les experts estiment en outre une hausse moyenne des primes des caisses-maladie de 5 % ; selon leur évaluation, les coûts de santé freineraient la croissance des revenus d'environ 0,3 point de pourcentage, réduisant le revenu disponible. Les pourcentages décrivent des postes différents et ne permettent pas de déterminer l'effet en francs sur une famille."
           }
-        ]
+        ],
+        "body2": "### Salaires, prix et revenu disponible\n\nLa différence entre hausse nominale et hausse réelle est centrale pour lire la prévision d’UBS. Une augmentation de 1 % sur la fiche de paie n’équivaut pas à une hausse du pouvoir d’achat d’un montant identique, car l’estimation nominale ne déduit pas l’inflation. Pour 2027, l’article compare une croissance nominale de 1 % et une inflation attendue de 0,8 % : la différence indiquée est de 0,2 % en termes réels. Ce chiffre est une prévision agrégée, et non un montant en francs attribuable à chaque travailleur.\n\nLa comparaison avec l’année en cours repose également sur des bases distinctes. La progression nominale moyenne des salaires est estimée à 1,1 %, tandis que l’augmentation attendue du pouvoir d’achat est de 0,4 %. Pour 2027, en revanche, UBS indique une hausse réelle de 0,2 %. La source signale donc un ralentissement de la croissance du pouvoir d’achat, mais ne fournit pas de rémunérations individuelles ou de montants nets permettant de convertir ces pourcentages en un gain mensuel concret.\n\nUne autre composante importante du coût de la vie est celle des primes des caisses-maladie. Les experts UBS estiment pour 2027 une hausse moyenne des primes de 5 % et relèvent que les coûts de santé freineraient la croissance des revenus d’environ 0,3 point de pourcentage. Selon leur évaluation, cet effet dépasse la hausse réelle des salaires prévue, qui s’élève à 0,2 %, et réduit le revenu disponible. Les deux pourcentages, toutefois, ne représentent pas le même type de montant : 5 % concerne l’augmentation moyenne des primes, tandis que 0,2 % concerne la croissance réelle des rémunérations. Sans valeurs de départ correspondant à chaque ménage, il n’est pas possible de déduire de ces données une variation en francs du budget de chaque foyer.\n\n### Attentes pour l’économie\n\nLes réponses des entreprises dessinent un optimisme modéré : 49 % prévoient une reprise modérée, 46 % s’attendent à une stagnation et 5 % à une récession. La part favorable à la reprise dépasse de 3 points de pourcentage celle qui prévoit une stagnation. Il s’agit d’une comparaison entre les évaluations des entreprises, et non d’une mesure des résultats économiques qui se concrétiseront.\n\nUBS n’a pas modifié ses prévisions de croissance. Pour l’année en cours, elle indique un produit intérieur brut en hausse de 1,8 %, hors événements sportifs, et pour 2027, une croissance de 1,5 %. Ces valeurs décrivent la prévision du PIB et ne sont pas des taux d’augmentation des salaires. Juxtaposées aux estimations sur les rémunérations, elles montrent deux indicateurs différents : l’un se rapporte à la production économique et l’autre aux salaires. La source ne quantifie pas de rapport direct entre les deux, ni n’attribue l’évolution salariale prévue à une cause économique spécifique. Les indications relatives au coût de la vie et au revenu disponible restent quant à elles liées aux estimations d’inflation et de primes des caisses-maladie rapportées par UBS."
       }
     },
     "seo": {
@@ -179,11 +180,10 @@
     "de.body1",
     "de.body2",
     "de.body3",
-    "fr.body1",
-    "fr.body2"
+    "fr.body1"
   ],
   "createdAt": "2026-12-04T16:51:48.419Z",
-  "updatedAt": "2026-12-04T17:57:37.606Z",
+  "updatedAt": "2026-12-04T18:00:42.592Z",
   "verifiedAt": "2026-12-04T16:51:48.419Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -207,6 +207,7 @@
     "de.faq[2].a",
     "fr.title",
     "fr.excerpt",
+    "fr.body2",
     "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",
