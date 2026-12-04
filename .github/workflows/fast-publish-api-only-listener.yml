@@ -31,7 +31,7 @@ jobs:
       - name: Checkout listener and corpus planner
         uses: actions/checkout@v7
         with:
-          ref: refs/heads/main
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: false
 
