@@ -74,6 +74,9 @@ date() {
   if [ -f "$TEST_CHILD_SEEN" ]; then echo 20000; else echo 0; fi
 }
 gh() {
+  if [[ "$*" == */dispatches* ]]; then
+    [[ "$*" == *"X-GitHub-Api-Version: 2026-03-10"* && "$*" != *"return_run_details"* ]] || return 1
+  fi
   case "$*" in
     *fast-publish-article.yml/dispatches*)
       [ "$TEST_MODE" = unconfirmed ] || echo '{"workflow_run_id":11}' ;;

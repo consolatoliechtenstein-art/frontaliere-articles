@@ -154,6 +154,8 @@ jobs:
             timeout --kill-after=5s "${api_timeout_seconds}s" gh api "$@"
           }
 
+          # REST 2026-03-10 returns HTTP 200 with workflow_run_id by default.
+          # https://docs.github.com/en/rest/actions/workflows?apiVersion=2026-03-10#create-a-workflow-dispatch-event
           dispatch_run_id() {
             local workflow="$1"
             shift
