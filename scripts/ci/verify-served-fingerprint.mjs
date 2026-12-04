@@ -109,6 +109,19 @@ export function restoreCloudflareEmails(html) {
     : result;
 }
 
+// locale-router.js prepends this exact API bootstrap to the apex HTML head.
+const APEX_ARTICLES_API_SCRIPT = '<script>window.__ARTICLES_API_BASE__=window.__ARTICLES_API_BASE__||"https://consolatoliechtenstein-art.github.io/frontaliere-articles"</script>';
+
+function stripApexArticlesApiScript(html) {
+  const head = /<head(?:\s[^>]*)?>/iu.exec(html);
+  if (!head) return html;
+  const start = head.index + head[0].length;
+  const end = start + APEX_ARTICLES_API_SCRIPT.length;
+  if (!html.startsWith(APEX_ARTICLES_API_SCRIPT, start)
+      || html.indexOf(APEX_ARTICLES_API_SCRIPT, end) !== -1) return html;
+  return html.slice(0, start) + html.slice(end);
+}
+
 export function fingerprintHtml(html) {
   return crypto.createHash('sha256').update(normalizeHtml(html), 'utf8').digest('hex');
 }
@@ -525,6 +538,7 @@ async function fetchFingerprint(record, {
   cacheBust,
   runKey,
   sequence,
+  apex = false,
   timeoutMs = DEFAULT_PROBE_TIMEOUT_MS,
 }) {
   const requestUrl = cacheBust ? probeUrl(url, runKey, sequence) : url;
@@ -549,9 +563,16 @@ async function fetchFingerprint(record, {
     });
     const body = await response.text();
     const cfCacheStatus = optionalHeader(response, 'cf-cache-status');
+    const html = restoreCloudflareEmails(stripCloudflareBotFightScript(body));
+    const exactSha = fingerprintHtml(html);
+    const isPublicApex = apex && Number(response.status) === 200
+      && new URL(url).hostname === 'frontaliereticino.ch';
+    const sha = isPublicApex && exactSha !== record.sha
+      ? fingerprintHtml(stripApexArticlesApiScript(html))
+      : exactSha;
     return {
       status: Number(response.status) || 0,
-      sha: fingerprintHtml(restoreCloudflareEmails(stripCloudflareBotFightScript(body))),
+      sha,
       cfCacheStatus: cfCacheStatus || 'unknown',
       hasCfCacheStatus: cfCacheStatus !== null,
       age: header(response, 'age'),
@@ -793,6 +814,7 @@ export async function verifyApex({
       ? await fetchFingerprint(record, {
         fetchImpl,
         url: record.url,
+        apex: true,
         cacheBust: false,
         runKey,
         sequence: checked,
@@ -809,6 +831,7 @@ export async function verifyApex({
           ? await fetchFingerprint(record, {
             fetchImpl,
             url: record.url,
+            apex: true,
             cacheBust: true,
             runKey,
             sequence: checked,

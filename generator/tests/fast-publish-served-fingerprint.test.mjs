@@ -281,6 +281,23 @@ test('il fingerprint ignora lo script Cloudflare di bot-fight in coda, anche con
   }
 });
 
+test('il fingerprint apex accetta solo il bootstrap previsto all’apertura di head', async () => {
+  const html = '<html><head><title>Nuovo articolo</title></head><body>Test</body></html>';
+  const tag = '<script>window.__ARTICLES_API_BASE__=window.__ARTICLES_API_BASE__||"https://consolatoliechtenstein-art.github.io/frontaliere-articles"</script>';
+  const record = { ...RECORD, url: 'https://frontaliereticino.ch/articoli-svizzera/test/', sha: fingerprintHtml(html) };
+  const injected = html.replace('<head>', '<head>' + tag);
+  const verify = (served, target = record) => verifyApex({
+    records: [target],
+    fetchImpl: async () => response(served, { 'cf-cache-status': 'DYNAMIC' }),
+  });
+  await assert.doesNotReject(() => verify(injected));
+  await assert.rejects(() => verify(injected.replace('github.io', 'example.com')));
+  await assert.rejects(() => verify(injected.replace('Nuovo articolo', 'Vecchio articolo')));
+  await assert.rejects(() => verify(html.replace('</head>', tag + '</head>')));
+  await assert.rejects(() => verify(html.replace('<head>', '<head>' + tag + tag)));
+  await assert.rejects(() => verify(injected, { ...record, url: 'https://other.example/test/' }));
+});
+
 test('un URL Bot Fight con query diversa da ray resta un mismatch', () => {
   const baseHtml = '<html><body><main>Nuovo articolo</main></body></html>\n';
   const unrecognizedScript = CF_BOT_FIGHT_SCRIPT_WITH_RAY.replace(
