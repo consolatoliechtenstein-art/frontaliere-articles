@@ -336,4 +336,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'tetto-salari-quadri-zurigo',
+ category: 'novita',
+ date: '2026-12-04T17:11:34.785Z',
+ image: '/images/blog/article-100-848-firme-contro-il-controprogetto-sulle-pigioni.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['ZH'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

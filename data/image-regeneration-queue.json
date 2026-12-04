@@ -136,6 +136,17 @@
       "requestedAt": "2026-11-28T23:00:52.323Z",
       "lastFailureAt": "2026-11-28T23:00:52.323Z",
       "retryHint": "no-text"
+    },
+    {
+      "articleId": "tetto-salari-quadri-zurigo",
+      "title": "Zurigo, proposta di tetto a CHF 600'000 per i quadri",
+      "fallbackImage": "/images/blog/article-100-848-firme-contro-il-controprogetto-sulle-pigioni.webp",
+      "reason": "All image providers failed for article-tetto-salari-quadri-zurigo: openai-codex (vision gate rejected image: Generic hospital scene fits the brief, but healthcare professionals are",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-12-04T17:11:35.447Z",
+      "lastFailureAt": "2026-12-04T17:11:35.447Z",
+      "retryHint": "no-text"
     }
   ]
 }

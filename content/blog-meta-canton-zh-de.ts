@@ -93,6 +93,9 @@ const blogMetaCantonZhDe: Record<string, string> = {
     'blog.article.case-unifamiliari-zurigo.title': 'Im Kanton Zürich wurden in fünf Jahren nur 170 Häuser hinzugefügt',
     'blog.article.case-unifamiliari-zurigo.excerpt': 'Im Kanton Zürich wurden in fünf Jahren nur 170 Einfamilienhäuser hinzugefügt; einer von drei Käufern entscheidet sich für einen benachbarten Kanton.',
     'blog.article.case-unifamiliari-zurigo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.tetto-salari-quadri-zurigo.title': 'Zürich, Vorschlag für eine Obergrenze von CHF 600\'000 für Führungskräfte',
+    'blog.article.tetto-salari-quadri-zurigo.excerpt': 'Zwei Kantonsräte fordern eine jährliche Obergrenze von CHF 600\'000 für die Führungskräfte der kantonalen Spitäler in Zürich, gegenüber der seit 2021 geltenden Million.',
+    'blog.article.tetto-salari-quadri-zurigo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonZhDe;

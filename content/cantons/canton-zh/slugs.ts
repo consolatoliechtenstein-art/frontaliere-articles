@@ -33,6 +33,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'lavoro-zurigo-imprese': { it: 'lavoro-zurigo-imprese', en: 'zurich-jobs-business-outlook', de: 'zuerich-arbeitsmarkt-unternehmen', fr: 'zurich-emploi-entreprises' },
  'zurigo-fondo-abitativo': { it: 'zurigo-fondo-abitativo', en: 'zurich-housing-fund', de: 'zuerich-wohnfonds', fr: 'zurich-fonds-logement' },
  'case-unifamiliari-zurigo': { it: 'case-unifamiliari-zurigo', en: 'zurich-single-family-homes', de: 'einfamilienhaeuser-zuerich', fr: 'maisons-individuelles-zurich' },
+ 'tetto-salari-quadri-zurigo': { it: 'tetto-salari-quadri-zurigo', en: 'zurich-hospital-pay-cap', de: 'lohnobergrenze-zuerich-spitaeler', fr: 'plafond-salaires-hopitaux-zurich' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {
