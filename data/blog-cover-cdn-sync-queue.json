@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-cambio-legge-fermate-autobus-san-gallo.webp",
-      "sha256": "0278aaed07e2eee4168c8cd1ff95c25c91beb7dea62449bb534b94db5884b960"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-cambio-legge-fermate-autobus-san-gallo-480w.webp",
-      "sha256": "6e23ff13344a451501b8a7066c81c8bec6f830ec8512eb3a3e9aa2f14061b76a"
-    }
-  ]
+  "items": []
 }
