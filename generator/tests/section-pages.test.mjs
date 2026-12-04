@@ -4220,8 +4220,11 @@ test('reconcile: filtra una sezione richiesta e conserva lo stato draft senza so
   await assert.rejects(() => reconcile({ sectionIds: [] }), /almeno una sezione R2 valida/u);
 });
 
-test('reconcile-section-pages.yml: checkout per dispatch sul branch operativo', () => {
-  const workflow = read('.github/workflows/reconcile-section-pages.yml');
+for (const [file, clockName] of [
+  ['reconcile-section-pages.yml', 'corpus-section-page-reconcile'],
+  ['reconcile-article-shards.yml', 'corpus-article-shard-reconcile'],
+]) test(`${file}: checkout per dispatch sul branch operativo`, () => {
+  const workflow = read(`.github/workflows/${file}`);
   const step = workflow.match(/^      - name: Resolve checkout ref\n(?:(?!^      - ).*\n)*/m)?.[0] ?? '';
   const script = step.split('        run: |\n')[1]?.replace(/^          /gm, '');
   assert.ok(script, 'script di checkout non trovato');
@@ -4231,11 +4234,11 @@ test('reconcile-section-pages.yml: checkout per dispatch sul branch operativo', 
   const registration = 'refs/heads/codex-consolato-canton-editorial-registration';
   const cases = [
     ['workflow_dispatch', registration, '', 'refs/heads/main'],
-    ['workflow_dispatch', registration, 'corpus-section-page-reconcile@2026-12-04T21:05Z', 'refs/heads/main'],
+    ['workflow_dispatch', registration, `${clockName}@2026-12-04T21:05Z`, 'refs/heads/main'],
     ['workflow_dispatch', `${registration}-other`, '', sha],
     ['workflow_dispatch', 'refs/heads/test', '', sha],
     ['workflow_dispatch', 'refs/heads/main', '', sha],
-    ['workflow_dispatch', 'refs/heads/main', 'corpus-section-page-reconcile@2026-12-04T21:05Z', 'refs/heads/main'],
+    ['workflow_dispatch', 'refs/heads/main', `${clockName}@2026-12-04T21:05Z`, 'refs/heads/main'],
     ['schedule', 'refs/heads/main', '', 'refs/heads/main'],
     ['workflow_run', 'refs/heads/main', '', 'refs/heads/main'],
   ];
