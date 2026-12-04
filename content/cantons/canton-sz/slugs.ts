@@ -22,6 +22,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'svitto-microsoft-365-amministrazione': { it: 'svitto-microsoft-365-amministrazione', en: 'schwyz-microsoft-365-administration', de: 'schwyz-microsoft-365-verwaltung', fr: 'schwyz-microsoft-365-administration' },
  'einsiedeln-investimenti-netti-piano': { it: 'einsiedeln-investimenti-netti-piano', en: 'einsiedeln-net-investment-plan', de: 'einsiedeln-nettoinvestitionen-finanzplan', fr: 'einsiedeln-plan-investissements-nets' },
  'atti-riservati-carta-svitto': { it: 'atti-riservati-carta-svitto', en: 'schwyz-confidential-records-recycling', de: 'schwyz-vertrauliche-akten-papier', fr: 'schwyz-documents-confidentiels-papier' },
+ 'orario-svitto-tuggen-siebnen': { it: 'orario-svitto-tuggen-siebnen', en: 'schwyz-morning-commuter-links', de: 'fahrplan-schwyz-morgenverbindungen', fr: 'liaisons-matinales-canton-schwyz' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

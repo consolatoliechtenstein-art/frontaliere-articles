@@ -60,6 +60,9 @@ const blogMetaCantonSzIt: Record<string, string> = {
     'blog.article.atti-riservati-carta-svitto.title': 'Svitto: atti riservati finirono per errore nella carta',
     'blog.article.atti-riservati-carta-svitto.excerpt': 'Due contenitori con atti ufficiali erano nel deposito del Kollegium.',
     'blog.article.atti-riservati-carta-svitto.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.orario-svitto-tuggen-siebnen.title': 'Svitto, nuovi collegamenti mattutini da Tuggen e Immensee',
+    'blog.article.orario-svitto-tuggen-siebnen.excerpt': 'A metà dicembre cambia l\'orario: da Tuggen si raggiunge Siebnen circa mezz\'ora prima; da Immensee è previsto un nuovo collegamento verso Küssnacht am Rigi.',
+    'blog.article.orario-svitto-tuggen-siebnen.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonSzIt;

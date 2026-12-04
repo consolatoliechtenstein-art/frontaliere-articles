@@ -60,6 +60,9 @@ const blogMetaCantonSzFr: Record<string, string> = {
     'blog.article.atti-riservati-carta-svitto.title': 'Schwytz : documents confidentiels finissent dans le papier',
     'blog.article.atti-riservati-carta-svitto.excerpt': 'Deux conteneurs contenant des actes officiels se trouvaient dans le dépôt du Kollegium.',
     'blog.article.atti-riservati-carta-svitto.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.orario-svitto-tuggen-siebnen.title': 'Schwyz, nouvelles liaisons matinales depuis Tuggen et Immensee',
+    'blog.article.orario-svitto-tuggen-siebnen.excerpt': 'À la mi-décembre, l’horaire change : depuis Tuggen, Siebnen est accessible environ une demi-heure plus tôt ; depuis Immensee, une nouvelle liaison vers Küssnacht am Rigi est prévue.',
+    'blog.article.orario-svitto-tuggen-siebnen.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonSzFr;

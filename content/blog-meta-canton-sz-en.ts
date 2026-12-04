@@ -60,6 +60,9 @@ const blogMetaCantonSzEn: Record<string, string> = {
     'blog.article.atti-riservati-carta-svitto.title': 'Schwyz: confidential files accidentally ended up in the recycling',
     'blog.article.atti-riservati-carta-svitto.excerpt': 'Two containers with official documents were in the Kollegium storage room.',
     'blog.article.atti-riservati-carta-svitto.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.orario-svitto-tuggen-siebnen.title': 'Schwyz, new morning connections from Tuggen and Immensee',
+    'blog.article.orario-svitto-tuggen-siebnen.excerpt': 'The timetable changes in mid-December: from Tuggen, you can reach Siebnen about half an hour earlier; a new connection to Küssnacht am Rigi is planned from Immensee.',
+    'blog.article.orario-svitto-tuggen-siebnen.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonSzEn;

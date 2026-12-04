@@ -743,6 +743,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-orario-svitto-tuggen-siebnen': {
+    title: 'Svitto, nuovi collegamenti mattutini da Tuggen e Immensee',
+    description: 'Nel Canton Svitto il cambio d\'orario di metà dicembre porta nuove corse mattutine: da Tuggen si raggiungerà Siebnen circa mezz\'ora prima.',
+    keywords: 'frontalieri, ticino, svizzera, italia, svitto, nuovi, collegamenti, mattutini',
+    ogTitle: 'Svitto, nuovi collegamenti mattutini da Tuggen e Immensee',
+    ogDescription: 'A metà dicembre cambia l\'orario nel Canton Svitto. Nuovi collegamenti mattutini sono segnalati da Tuggen e Immensee: da Tuggen si arriverà a Siebnen circa mezz\'ora prima. La fonte cita inoltre coincidenze ferroviarie migliorate in più regioni.',
+    canonicalPath: '/articoli-svitto/orario-svitto-tuggen-siebnen/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Svitto, nuovi collegamenti mattutini da Tuggen e Immensee",
+      "description": "Nel Canton Svitto il cambio d'orario di metà dicembre porta nuove corse mattutine: da Tuggen si raggiungerà Siebnen circa mezz'ora prima.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-orario-svitto-tuggen-siebnen.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-04T22:29:21+00:00",
+      "dateModified": "2026-12-04T22:29:21+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svitto/orario-svitto-tuggen-siebnen/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;
