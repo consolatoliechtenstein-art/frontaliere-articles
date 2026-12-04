@@ -1255,6 +1255,15 @@ async function fetchJsonAt(url, fetchImpl, signal) {
   }
 }
 
+// A failed finalize can offer a candidate to the workflow. The handoff
+// independently proves ancestry against the current main before dispatch.
+function reportApiReleaseMismatch(expectedCommit, observedCommit) {
+  if (/^[a-f0-9]{40}$/u.test(expectedCommit ?? '') && /^[a-f0-9]{40}$/u.test(observedCommit ?? '')
+      && expectedCommit !== observedCommit) {
+    console.error(`[section-api-release-mismatch] ${expectedCommit} ${observedCommit}`);
+  }
+}
+
 /** Il commit della superficie API gia' pubblicata, non quello del publisher locale. */
 export async function publishedApiReleaseCommit({ fetchImpl = fetch } = {}) {
   const manifest = await fetchJsonAt(`${API_BASE}/manifest.json`, fetchImpl);
@@ -1327,6 +1336,7 @@ export async function resolvePublishedReleaseCommit(
   }
   const apiCommit = await apiReleaseCommitImpl({ fetchImpl });
   if (override && apiCommit !== override && apiCommit !== publisherCommit) {
+    reportApiReleaseMismatch(override, apiCommit);
     throw new Error(`commit API osservato ${apiCommit ?? 'assente'} diverso da quello propagato ${override}`);
   }
   // The reconciler can snapshot an older API release immediately before the
@@ -1350,6 +1360,7 @@ export async function resolvePublishedReleaseCommit(
     );
   }
   if (isAncestor !== true) {
+    reportApiReleaseMismatch(publisherCommit, publishedCommit);
     throw new Error(`commit API ${publishedCommit} non e' antenato del publisher ${publisherCommit}; pubblicazione interrotta`);
   }
   if (!override) {
@@ -1413,7 +1424,7 @@ export async function publishedReleaseReady(expectedCommit, { fetchImpl = fetch,
     fetchJsonAt(`${CDN_BASE}/${EDGE_SECTION_REGISTRY_FILE}`, fetchImpl, signal),
   ]);
   if (!manifest || manifest.commit !== expectedCommit) {
-    return { ok: false, reason: `manifest API non ancora sul commit ${expectedCommit}` };
+    return { ok: false, observedCommit: manifest?.commit, reason: `manifest API non ancora sul commit ${expectedCommit}` };
   }
   if (!catalog || catalog.commit !== expectedCommit || !slugs || slugs.commit !== expectedCommit) {
     return { ok: false, reason: `catalogo/slugs API non ancora sul commit ${expectedCommit}` };
@@ -2038,6 +2049,7 @@ export async function publishCantonRssFeeds({
       signal,
     });
     if (!(readiness === true || readiness?.ok)) {
+      reportApiReleaseMismatch(releaseCommit, readiness?.observedCommit);
       console.error(`::error::[${LOG}] feed RSS ${section}: API/edge non pronti (${readiness?.reason ?? 'verifica fallita'})`);
       return { failures: 1, uploaded: 0, verified: 0 };
     }
@@ -2670,6 +2682,7 @@ export async function publish({
     });
     await publishSignalBoundary(signal);
     if (!(releaseReady === true || releaseReady?.ok)) {
+      reportApiReleaseMismatch(releaseCommit, releaseReady?.observedCommit);
       console.error(`::error::[${LOG}] API/edge non hanno ancora servito la release corrente: ${releaseReady?.reason ?? 'verifica fallita'}; nessuna pagina obsoleta viene cancellata`);
       const rollbackFailures = await rollbackTransaction();
       return { failures: failures + 1 + rollbackFailures, rollbackFailures, uploaded: uploaded.length, deleted: 0, status };

@@ -354,7 +354,7 @@
     {
       "path": "scripts/ci/fast-publish-section-readiness-recovery.sh",
       "mode": "corpus-only",
-      "reason": "Recovery del finalize dopo un readiness-timeout: accoda un dispatch bounded della sezione con la release API attesa. Il sito non possiede il publisher corpus-side ne' questo helper, quindi il path resta corpus-only per costruzione.",
+      "reason": "Recovery bounded della stessa sezione dopo timeout di readiness o avanzamento API verificato. Il recupero per avanzamento usa un commit sorgente e API comune e conserva i controlli contro storie divergenti. Il sito non possiede il publisher corpus-side ne' questo helper, quindi il path resta corpus-only per costruzione.",
       "baseline": {
         "site": null,
         "corpus": null,

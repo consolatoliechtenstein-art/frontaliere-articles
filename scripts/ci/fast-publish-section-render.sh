@@ -327,6 +327,17 @@ if [ "$normal_dispatch" != 'true' ]; then
   build_publish_args "$attempt_dry"
   render_log="$RUNNER_TEMP/fast-section-pinned-render.log"
   if ! bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/publish-section-pages.mjs "${args[@]}" | tee "$render_log"; then
+    if [ "$attempt_dry" != 'true' ] && [ "${RECOVER_FINALIZE_API_ADVANCE:-false}" = 'true' ]; then
+      mismatch="$(sed -nE 's/^\[section-api-release-mismatch\] ([a-f0-9]{40}) ([a-f0-9]{40})$/\1 \2/p' "$render_log" | tail -n 1)"
+      if [ -n "$mismatch" ]; then
+        read -r expected_api observed_api <<<"$mismatch"
+        {
+          echo "api_mismatch_expected=$expected_api"
+          echo "api_mismatch_observed=$observed_api"
+        } >> "$GITHUB_OUTPUT"
+        exit 1
+      fi
+    fi
     # The publisher's freshness guard has already aborted the stale upload.
     # Keep ordinary render failures visible even if main advanced concurrently.
     if [ "$attempt_dry" = 'true' ] || [ -z "$pinned_replay_main" ] \

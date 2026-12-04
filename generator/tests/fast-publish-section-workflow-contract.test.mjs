@@ -664,7 +664,7 @@ test('il replay pinned consegna la sezione se main avanza durante il render', ()
     const source = 'a'.repeat(40);
     const head = 'b'.repeat(40);
     const block = render.slice(start, end);
-    const run = (error) => execFileSync('bash', ['-c', [
+    const run = (error, recover = 'false') => execFileSync('bash', ['-c', [
       'set -euo pipefail',
       'normal_dispatch=false',
       `pinned_replay_main=${source}`,
@@ -680,12 +680,18 @@ test('il replay pinned consegna la sezione se main avanza durante il render', ()
       block,
     ].join('\n')], {
       cwd: root,
-      env: { ...process.env, DRY: 'false', RUNNER_TEMP: root, GITHUB_OUTPUT: output, PUBLISH_ERROR: error },
+      env: { ...process.env, DRY: 'false', RUNNER_TEMP: root, GITHUB_OUTPUT: output, PUBLISH_ERROR: error, RECOVER_FINALIZE_API_ADVANCE: recover },
       encoding: 'utf8',
       stdio: 'pipe',
     });
     assert.throws(() => run('HTML validation failed'), { status: 1 });
     assert.equal(existsSync(output), false);
+    const apiMismatch = `[section-api-release-mismatch] ${source} ${head}`;
+    assert.throws(() => run(apiMismatch), { status: 1 });
+    assert.equal(existsSync(output), false);
+    assert.throws(() => run(apiMismatch, 'true'), { status: 1 });
+    assert.equal(readFileSync(output, 'utf8'), `api_mismatch_expected=${source}\napi_mismatch_observed=${head}\n`);
+    rmSync(output);
     run(`main e' avanzato durante il render (${source} → ${head}); pubblicazione interrotta`);
     assert.equal(readFileSync(output, 'utf8'), [
       'stale_handoff=true', `stale_handoff_head=${head}`, 'stale_handoff_nonce=nonce', 'stale_handoff_title=title', '',

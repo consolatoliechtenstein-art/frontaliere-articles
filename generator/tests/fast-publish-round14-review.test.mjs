@@ -225,12 +225,24 @@ test('2: il finalize accoda la recovery solo dopo un readiness-timeout, con la r
 });
 
 /** `gh` finto: tiene i dispatch e li espone come run completate in `run list`. */
-function runRecovery(root, { parentNonce = '', preexisting = false, apiCommit = PUBLISHED, runId = '5150', dispatchFails = false }) {
+function runRecovery(root, { parentNonce = '', preexisting = false, apiCommit = PUBLISHED, runId = '5150', dispatchFails = false, advance = {} }) {
   const bin = path.join(root, 'bin');
   const state = path.join(root, 'state');
   mkdirSync(bin, { recursive: true });
   mkdirSync(state, { recursive: true });
   writeExec(bin, 'sleep', 'exit 0');
+  if (advance.ADVANCE_FROM) {
+    writeExec(bin, 'git', `
+case "$*" in
+  'rev-parse --is-shallow-repository') echo false ;;
+  'fetch --no-tags origin main:refs/remotes/origin/main') exit 0 ;;
+  'rev-parse refs/remotes/origin/main'|'rev-parse FETCH_HEAD') echo "$TEST_MAIN" ;;
+  "merge-base --is-ancestor $ADVANCE_FROM $API_COMMIT"|"merge-base --is-ancestor $RENDER_SOURCE $API_COMMIT"|"merge-base --is-ancestor $API_COMMIT $TEST_MAIN")
+    [ "$*" != "merge-base --is-ancestor $TEST_REJECT" ] ;;
+  *) exit 99 ;;
+esac
+`);
+  }
   writeExec(bin, 'gh', `
 state="${state}"
 case "$1 $2" in
@@ -264,6 +276,7 @@ esac
       TARGET_BOOTSTRAP: 'true',
       GH_TOKEN: 'pat',
       REPLAY_PENDING_POLL_DELAY_SECONDS: '0',
+      ...advance,
     },
   });
   const log = path.join(state, 'dispatch.log');
@@ -305,6 +318,46 @@ test('2: commit atteso non valido o token assente falliscono senza dispatch', ()
   assert.notEqual(result.status, 0);
   assert.deepEqual(dispatches, []);
 }), { timeout: 60_000 });
+
+test('API advance: dispatches the same section with source and API pinned to a verified descendant', () => withRoot('section-api-advance-', (root) => {
+  const renderer = 'c'.repeat(40);
+  const old = 'a'.repeat(40);
+  const main = 'e'.repeat(40);
+  const advance = { ADVANCE_FROM: old, RENDER_SOURCE: renderer, TEST_MAIN: main };
+  const { result, dispatches } = runRecovery(root, { advance });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.equal(dispatches.length, 1);
+  assert.match(result.stdout, /replay stale accettato dall'API/u);
+  for (const arg of ['source_commit', 'source_main_commit', 'api_release_commit']) {
+    assert.ok(dispatches[0].includes(`${arg}=${PUBLISHED}`));
+  }
+  assert.match(dispatches[0], /section=canton-ow.*bootstrap=true.*dispatch_nonce=readiness-recovery-g1-api-5150-canton-ow/u);
+}), { timeout: 60_000 });
+
+test('API advance: divergence in any ancestry check remains fail-closed', () => {
+  const renderer = 'c'.repeat(40);
+  const old = 'a'.repeat(40);
+  const main = 'e'.repeat(40);
+  for (const comparison of [`${old} ${PUBLISHED}`, `${renderer} ${PUBLISHED}`, `${PUBLISHED} ${main}`]) {
+    withRoot('section-api-divergent-', (root) => {
+      const advance = { ADVANCE_FROM: old, RENDER_SOURCE: renderer, TEST_MAIN: main, TEST_REJECT: comparison };
+      const { result, dispatches } = runRecovery(root, { advance });
+      assert.equal(result.status, 1);
+      assert.match(result.stdout, /ascendenza non verificata/u);
+      assert.deepEqual(dispatches, []);
+    });
+  }
+}, { timeout: 60_000 });
+
+test('API advance: runs only after a failed finalization reported a revision mismatch', () => {
+  const render = stepBlock('Render and finalize latest section pages');
+  const recovery = stepBlock('Queue recovery after API changed during finalization');
+  assert.match(render, /RECOVER_FINALIZE_API_ADVANCE: true/u);
+  assert.match(recovery, /failure\(\) && !cancelled\(\).*steps\.render\.outputs\.api_mismatch_observed/u);
+  assert.match(recovery, /RENDER_SOURCE: .*steps\.start_source\.outputs\.head/u);
+  assert.ok(sectionWorkflow.indexOf('- name: Release bootstrap R2 gate after finalization')
+    < sectionWorkflow.indexOf('- name: Queue recovery after API changed during finalization'));
+});
 
 // ───────── 3. nessun restage per i dispatch API-only ─────────
 

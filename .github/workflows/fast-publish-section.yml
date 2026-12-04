@@ -963,6 +963,7 @@ jobs:
           TARGET_BOOTSTRAP: ${{ matrix.target.bootstrap || false }}
           TARGET_IDS_JSON: ${{ toJSON(matrix.target.ids || fromJSON('[]')) }}
           TARGET_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.missingPagePaths || fromJSON('[]')) }}
+          DISPATCH_NONCE: ${{ inputs.dispatch_nonce }}
           PINNED_SOURCE: ${{ needs.resolve.outputs.source_commit || inputs.source_commit }}
           API_RELEASE_COMMIT_INPUT: ${{ inputs.api_release_commit }}
           DRY: ${{ needs.resolve.outputs.dry }}
@@ -1042,6 +1043,16 @@ jobs:
             pinned="$PINNED_SOURCE"
             if bash scripts/ci/section-source-unaffected.sh --section "$SECTION" "$pinned" "$observed"; then
               pinned_unaffected=true
+            elif [[ "$DISPATCH_NONCE" =~ ^readiness-recovery-g[1-3]-api- ]]; then
+              if ! git merge-base --is-ancestor "$pinned" "$observed"; then
+                echo '::error::la sorgente della recovery API non è più verificabile su main'
+                exit 1
+              fi
+              # This API release can no longer be paired with the latest
+              # section. Stage the changed section and coordinate its release.
+              stage_source="$pinned"
+              section_changed=true
+              targeted=false
             fi
           fi
           recovery_decision="$(jq -cn \
@@ -1256,6 +1267,7 @@ jobs:
           PINNED_REPLAY_MAIN: ${{ steps.start_source.outputs.head }}
           EXPECTED_MAIN_HEAD: ${{ steps.start_source.outputs.head }}
           DEFER_STALE_HANDOFF: true
+          RECOVER_FINALIZE_API_ADVANCE: true
           DISPATCH_NONCE: ${{ inputs.dispatch_nonce }}
           DISPATCH_COHORT: ${{ inputs.dispatch_cohort }}
           REF: refs/heads/main
@@ -1270,6 +1282,24 @@ jobs:
         env:
           SECTION: ${{ matrix.target.section }}
         run: bash scripts/ci/retry-cmd.sh node scripts/ci/section-bootstrap-lock.mjs release --section "$SECTION"
+
+      - name: Queue recovery after API changed during finalization
+        if: failure() && !cancelled() && needs.resolve.outputs.dry != 'true' && steps.render.outputs.api_mismatch_observed != ''
+        env:
+          SECTION: ${{ matrix.target.section }}
+          REPOSITORY: ${{ github.repository }}
+          API_COMMIT: ${{ steps.render.outputs.api_mismatch_observed }}
+          ADVANCE_FROM: ${{ steps.render.outputs.api_mismatch_expected }}
+          RENDER_SOURCE: ${{ steps.start_source.outputs.head }}
+          GH_TOKEN: ${{ github.token }}
+          PARENT_NONCE: ${{ inputs.dispatch_nonce }}
+          TARGET_IDS_JSON: ${{ steps.start_source.outputs.rebootstrap == 'true' && '[]' || toJSON(matrix.target.ids || fromJSON('[]')) }}
+          TARGET_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.missingPagePaths || fromJSON('[]')) }}
+          TARGET_KNOWN_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.knownMissingPagePaths || fromJSON('[]')) }}
+          TARGET_BOOTSTRAP: ${{ matrix.target.bootstrap || steps.start_source.outputs.rebootstrap == 'true' }}
+          TARGET_REMOVE_STALE: ${{ matrix.target.removeStaleCantonRssFeeds || false }}
+          TARGET_CLEANUP: ${{ matrix.target.cleanupInactiveSurface || false }}
+        run: bash scripts/ci/fast-publish-section-readiness-recovery.sh
 
       - name: Promote explicit bootstrap section
         if: success() && github.event_name == 'workflow_dispatch' && inputs.bootstrap == true && steps.render.outputs.rendered_head != ''

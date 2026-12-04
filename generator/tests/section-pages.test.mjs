@@ -3292,6 +3292,7 @@ test('publisher: il readiness gate rifiuta una superficie API ancora vecchia', a
     fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ commit: 'old-commit' }) }),
   });
   assert.equal(result.ok, false);
+  assert.equal(result.observedCommit, 'old-commit');
   assert.match(result.reason, /manifest API/);
 });
 
