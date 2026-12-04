@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-glarona-formazione-gwaerb-ruum.webp",
-      "sha256": "9676a131ccc74c00a0bdfae604434da0f83d5e91710496442b335ef6c58c9022"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-glarona-formazione-gwaerb-ruum-480w.webp",
-      "sha256": "f8ecfee44ea98f0d9bb860166b5c8547acf65047b8192058d2a1e88921196b98"
-    }
-  ]
+  "items": []
 }
