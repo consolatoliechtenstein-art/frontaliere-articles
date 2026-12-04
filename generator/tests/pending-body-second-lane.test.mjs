@@ -2230,9 +2230,9 @@ test('il joiner protegge anche le definizioni dentro prefissi Markdown', async (
   }
 });
 
-test('il joiner protegge la sequenza numerica ma ammette i separatori locali', async () => {
+test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti iniziali', async () => {
   const realChunker = buildChunker();
-  const makeTranslator = (mutate, chunkTarget = 3) => {
+  const makeTranslator = (mutate, chunkTarget = 3, targetLang = 'de') => {
     const splitWithSmallTarget = (bodyText) => realChunker(bodyText, chunkTarget);
     const translateInChunks = new Function(
       'splitIntoTranslationChunks', 'callWithRetry', 'countWords', 'translatedStringOrNull', 'isSourcePassthrough', 'balanceMarkdownMarkers', 'hasSameLineSkeleton', 'lineStructuralSignature', 'detectTruncation', 'opaqueSpanSignature',
@@ -2249,7 +2249,7 @@ test('il joiner protegge la sequenza numerica ma ammette i separatori locali', a
       detectTruncation,
       opaqueSpanSignature,
     );
-    return (bodyText) => translateInChunks(bodyText, 'body1', (chunk) => chunk, 'test', 'de');
+    return (bodyText) => translateInChunks(bodyText, 'body1', (chunk) => chunk, 'test', targetLang);
   };
   const source = 'Prima (12 345) dopo altre parole da spezzare ancora oggi.';
 
@@ -2268,6 +2268,35 @@ test('il joiner protegge la sequenza numerica ma ammette i separatori locali', a
   const locativeSource = 'A Zugo il contributo è di 12 franchi; Zugo rimborsa anche 18 franchi.';
   const locativeTarget = 'In Zugo, the contribution is 12 francs; Zugo also reimburses 18 francs.';
   assert.equal(await makeTranslator(() => locativeTarget, 50)(locativeSource), locativeTarget);
+
+  const ipcSource = "Nel novembre 2026 l'IPC ha registrato una flessione mensile dello 0,3%, attestandosi a 101,4 punti.";
+  const ipcFaithfulFrench = "En novembre 2026, l'IPC a enregistré une baisse mensuelle de 0,3 %, atteignant 101,4 points.";
+  assert.equal(
+    await makeTranslator(() => ipcFaithfulFrench, 50, 'fr')(ipcSource),
+    ipcFaithfulFrench,
+    'la virgola francese dopo il mese non deve separare il 2026 dal dato che la frase date',
+  );
+  assert.equal(
+    await makeTranslator(() => ipcFaithfulFrench.replace('0,3', '0,4'), 50, 'fr')(ipcSource),
+    null,
+    'la stessa traduzione deve ancora essere rifiutata se cambia il valore percentuale',
+  );
+
+  const unicodeBulletSource = '- Nel fe\u0301vrier 2026 l’IPC ha registrato una flessione mensile dello 0,3%.';
+  const unicodeBulletFrench = '- EN FE\u0301VRIER 2026, L’IPC a enregistré une baisse mensuelle de 0,3 %.';
+  assert.equal(
+    await makeTranslator(() => unicodeBulletFrench, 50, 'fr')(unicodeBulletSource),
+    unicodeBulletFrench,
+    'il comma temporale deve funzionare con maiuscole, accenti scomposti e prefisso elenco',
+  );
+
+  const swappedAssociationSource = 'IPC: 0,3 %; Indice: 101,4 points.';
+  const swappedAssociationFrench = 'Indice: 0,3 %; IPC: 101,4 points.';
+  assert.equal(
+    await makeTranslator(() => swappedAssociationFrench, 50, 'fr')(swappedAssociationSource),
+    null,
+    'il riordino dei label deve restare rifiutato anche con la stessa sequenza di valori',
+  );
 
   const frenchLocativeSource = "All'Université de Genève si contano 12 richieste; all'Université de Lausanne si contano 18 richieste.";
   for (const apostrophe of ['’', "'"]) {

@@ -17936,10 +17936,10 @@ async function translateArticle(data) {
           numericCommas.add(comma);
         }
       }
-      // A leading locative such as "In Zugo," belongs to the fact that
-      // follows it. Preserve that place as evidence even when the source
-      // has no comma. Other commas still separate independent facts.
-      const locativePunctuation = new Set();
+      // A leading place or temporal phrase belongs to the fact that follows
+      // it. Preserve its punctuation even when the source has no comma;
+      // commas elsewhere still separate independent facts.
+      const attachedPrefixPunctuation = new Set();
       const startsAssociation = (index) => spanBoundary(value[index])
         || (value[index] === '.' && /\s/u.test(value[index + 1] ?? ''));
       const placeWord = /[\p{Lu}](?:[\p{L}\p{M}]|[’'-](?=[\p{L}\p{M}]))*/.source;
@@ -17961,16 +17961,45 @@ async function translateArticle(data) {
         // Preserve the dot in a place abbreviation even in the source
         // without a final comma. Sentence-ending dots still separate facts.
         for (let dot = value.indexOf('.', start); dot !== -1 && dot < end; dot = value.indexOf('.', dot + 1)) {
-          locativePunctuation.add(dot);
+          attachedPrefixPunctuation.add(dot);
         }
         const { openers, closers } = match.groups;
         const expectedClosers = [...openers.replace(/\s/gu, '')].reverse()
           .map((opener) => closingDelimiter.get(opener) ?? opener).join('');
-        if (comma && expectedClosers.startsWith(closers)) locativePunctuation.add(comma[0]);
+        if (comma && expectedClosers.startsWith(closers)) attachedPrefixPunctuation.add(comma[0]);
+      }
+      // Some locales add a comma after an opening month-and-year phrase even
+      // when the source keeps it attached to the next fact (for example,
+      // "Nel novembre 2026 l'IPC..." → "En novembre 2026, l'IPC..."). Treat
+      // that comma like the one after a leading place, so it cannot separate
+      // the year from the number whose sentence it dates.
+      const leadingTemporalPrefix = new RegExp(
+        `${locativePrefix}${locativePreposition}${placeArticle}$`,
+        'iu',
+      );
+      for (const candidate of numberCandidates) {
+        if (!isCalendarYearCandidate(candidate)) continue;
+        const month = dateMonths
+          .filter(({ end }) => end <= candidate.start
+            && gapMatches(dateGrammar.monthToDayGap, end, candidate.start))
+          .at(-1);
+        if (!month) continue;
+        const prefixMatch = leadingTemporalPrefix.exec(value.slice(0, month.start));
+        if (!prefixMatch) continue;
+        const suffix = value.slice(candidate.end).match(
+          /^[\p{Zs}\t]*(?<closers>[)\]"\x27”’»›*_]*)(?<comma>,)/u,
+        );
+        if (!suffix) continue;
+        const { openers = '' } = prefixMatch.groups;
+        const expectedClosers = [...openers.replace(/\s/gu, '')].reverse()
+          .map((opener) => closingDelimiter.get(opener) ?? opener).join('');
+        if (expectedClosers.startsWith(suffix.groups.closers)) {
+          attachedPrefixPunctuation.add(candidate.end + suffix[0].lastIndexOf(','));
+        }
       }
       const isAssociationBoundary = (index) => startsAssociation(index)
         && !numericCommas.has(index)
-        && !locativePunctuation.has(index);
+        && !attachedPrefixPunctuation.has(index);
       const associations = numberEntries.map(({
         value: number,
         index,
