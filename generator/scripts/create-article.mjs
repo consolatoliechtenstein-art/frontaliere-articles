@@ -14258,8 +14258,13 @@ Rispondi SOLO con JSON valido, senza markdown.` },
         || getPreferredModel({ chain }) !== model) throw error;
       try {
         rawMeta = await callLLM(_call2.msgs, { ...metadataOptions, model, chain });
-      } catch {
-        // The neutral roster error controls the outer cap retry and outage classification.
+      } catch (recoveryError) {
+        // Keep the neutral roster's cap-retry signal. A deferrable outage
+        // must not hide a persistent failure from the recovery lane.
+        if (!isInputCapDeferralVeto(error) && isLegitimateQuotaDeferral(error)
+          && !recoveryError?.deadlineExpiredBeforeCascade && !isLegitimateQuotaDeferral(recoveryError)) {
+          throw recoveryError;
+        }
         throw error;
       }
     }
