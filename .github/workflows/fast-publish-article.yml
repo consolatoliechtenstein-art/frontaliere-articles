@@ -646,6 +646,8 @@ jobs:
       issues: read
       id-token: write
     needs: resolve
+    outputs:
+      refresh_verified: ${{ steps.verify_served_fingerprint.outcome == 'success' }}
     if: needs.resolve.outputs.skip != 'true'
     runs-on: ubuntu-latest
     # A shard publish can spend ~50 minutes in the Pages/CDN push after the
@@ -1946,3 +1948,219 @@ jobs:
               echo "A push touching \`content/**\` publishes; remove \`.github/FAST_PUBLISH_DISABLED\` if it is present."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  continue_renderer_refresh:
+    # The publisher owns this handoff. Its shard job can sit in queue without
+    # keeping a coordinating runner alive or losing the pinned refresh plan.
+    needs: [resolve, publish]
+    if: >-
+      github.repository == 'consolatoliechtenstein-art/frontaliere-articles' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      github.actor == 'consolatoliechtenstein-art' && github.run_attempt == '1' &&
+      inputs.dry_run == false && startsWith(inputs.dispatch_nonce, 'renderer-refresh-') &&
+      needs.publish.result == 'success' && needs.publish.outputs.refresh_verified == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    concurrency:
+      group: continue-renderer-refresh-${{ inputs.dispatch_nonce }}
+      cancel-in-progress: false
+    steps:
+      - name: Verify the refresh parent and locate its handoff
+        id: parent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HANDOFF_NONCE: ${{ inputs.dispatch_nonce }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$HANDOFF_NONCE" =~ ^renderer-refresh-([1-9][0-9]*)-1$ ]]; then
+            echo "::error::Invalid renderer refresh nonce"
+            exit 1
+          fi
+          parent_id="${BASH_REMATCH[1]}"
+          run_api="repos/$GITHUB_REPOSITORY/actions/runs/$parent_id"
+          rest() { timeout --kill-after=5s 60s gh api "$@"; }
+          parent="$(rest "$run_api/attempts/1")"
+          if ! jq -e --arg id "$parent_id" --arg repo "$GITHUB_REPOSITORY" '
+            (.id | tostring) == $id and .run_attempt == 1 and
+            .repository.full_name == $repo and .head_repository.full_name == $repo and
+            .event == "workflow_dispatch" and .head_branch == "main" and
+            (.path | IN(".github/workflows/refresh-shared-renderer.yml", ".github/workflows/refresh-shared-renderer.yml@main")) and
+            .actor.login == "consolatoliechtenstein-art" and .triggering_actor.login == .actor.login and
+            (.created_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
+          ' <<<"$parent" >/dev/null; then
+            echo "::error::Run $parent_id is not an authenticated renderer refresh parent"
+            exit 1
+          fi
+          jobs="$(rest "$run_api/attempts/1/jobs")"
+          if ! jq -e --arg id "$parent_id" '
+            [.jobs[] | select(.name == "refresh" and (.run_id | tostring) == $id)
+              | .steps[] | select(.name == "Upload renderer refresh handoff" and .conclusion == "success")]
+            | length == 1
+          ' <<<"$jobs" >/dev/null; then
+            echo "::error::Run $parent_id has no successful refresh handoff upload"
+            exit 1
+          fi
+          if ! artifact_id="$(rest -X GET "$run_api/artifacts" -f "name=$HANDOFF_NONCE" |
+            jq -er --arg name "$HANDOFF_NONCE" --arg id "$parent_id" --arg sha "$(jq -r '.head_sha' <<<"$parent")" '
+              select(.total_count == 1 and (.artifacts | length) == 1) | .artifacts[0]
+              | select(.name == $name and .expired == false and (.workflow_run.id | tostring) == $id
+                and .workflow_run.head_branch == "main" and .workflow_run.head_sha == $sha)
+              | .id | select(type == "number" and . > 0 and floor == .)
+            ')" || [ -z "$artifact_id" ]; then
+            echo "::error::Run $parent_id has no unique active handoff named $HANDOFF_NONCE"
+            exit 1
+          fi
+          {
+            echo "run_id=$parent_id"
+            echo "created_at=$(jq -er '.created_at' <<<"$parent")"
+            echo "artifact_id=$artifact_id"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download exact renderer refresh handoff
+        uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.parent.outputs.run_id }}
+          artifact-ids: ${{ steps.parent.outputs.artifact_id }}
+          path: ${{ runner.temp }}/renderer-refresh-handoff
+
+      - name: Match the published batch to its pinned plan
+        id: continuation
+        env:
+          HANDOFF_NONCE: ${{ inputs.dispatch_nonce }}
+          RESOLVED_PUBLISH_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+          PUBLISH_SECTION: ${{ inputs.section }}
+          PUBLISH_ARTICLE_IDS: ${{ inputs.article_ids }}
+          PUBLISH_ARTICLE_ONLY: ${{ inputs.article_only }}
+        run: |
+          set -euo pipefail
+          handoff="$RUNNER_TEMP/renderer-refresh-handoff/renderer-refresh-handoff.json"
+          if ! jq -e \
+            --arg nonce "$HANDOFF_NONCE" --arg commit "$RESOLVED_PUBLISH_COMMIT" \
+            --arg section "$PUBLISH_SECTION" --argjson ids "$PUBLISH_ARTICLE_IDS" \
+            --argjson articleOnly "$PUBLISH_ARTICLE_ONLY" '
+              .nonce == $nonce and .publishCommit == $commit and
+              (.publishCommit | test("^[a-f0-9]{40}$")) and
+              (.planCommit | test("^[a-f0-9]{40}$")) and
+              .section == $section and (.section | IN("frontaliere", "svizzera")) and
+              (.scope == "all" or .scope == .section) and
+              .nextCursor == ($section + "::" + (.articleIds[-1] | @json | @base64
+                | gsub("[+]"; "-") | gsub("/"; "_") | sub("=+$"; ""))) and
+              (.remainingCount | type == "number" and . >= 0 and floor == .) and
+              (.articleIds | length > 0 and length <= 128 and all(.[]; type == "string" and length > 0)) and
+              (.articleIds | sort) == ($ids | sort) and .articleOnly == $articleOnly
+            ' "$handoff" >/dev/null; then
+            echo "::error::Published batch does not match the renderer refresh handoff"
+            exit 1
+          fi
+          {
+            echo "scope=$(jq -r '.scope' "$handoff")"
+            echo "cursor=$(jq -r '.nextCursor' "$handoff")"
+            echo "source_commit=$(jq -r '.planCommit' "$handoff")"
+            echo "remaining=$(jq -r '.remainingCount' "$handoff")"
+          } >> "$GITHUB_OUTPUT"
+          {
+            printf '%s%s%s\n' '- verified batch from refresh parent with nonce `' "$HANDOFF_NONCE" '`'
+            printf '%s%s%s\n' '- last successful cursor: `' "$(jq -r '.nextCursor' "$handoff")" '`'
+            printf '%s%s%s\n' '- pinned plan commit: `' "$(jq -r '.planCommit' "$handoff")" '`'
+            echo "- remaining articles: $(jq -r '.remainingCount' "$handoff")"
+            echo "- a rerun of this publisher will not dispatch the next batch"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout the dispatch helper
+        if: steps.continuation.outputs.remaining != '0'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            scripts/ci
+            generator/scripts/lib
+          persist-credentials: false
+
+      - name: Set up Node for continuation
+        if: steps.continuation.outputs.remaining != '0'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Authenticate continuation dispatch
+        if: steps.continuation.outputs.remaining != '0'
+        id: corpus_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Continue the verified renderer refresh
+        if: steps.continuation.outputs.remaining != '0'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          HANDOFF_NONCE: ${{ inputs.dispatch_nonce }}
+          PARENT_CREATED: ${{ steps.parent.outputs.created_at }}
+          REFRESH_SCOPE: ${{ steps.continuation.outputs.scope }}
+          REFRESH_CURSOR: ${{ steps.continuation.outputs.cursor }}
+          SOURCE_COMMIT: ${{ steps.continuation.outputs.source_commit }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          set -euo pipefail
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::PAT operativo del corpus non disponibile"
+            exit 1
+          fi
+          export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+          continuation_nonce="$HANDOFF_NONCE-next"
+          workflow_api="repos/$GITHUB_REPOSITORY/actions/workflows/refresh-shared-renderer.yml"
+          rest() { timeout --kill-after=5s 60s gh api "$@"; }
+          runs="$(rest -X GET --paginate --slurp "$workflow_api/runs" \
+            -f event=workflow_dispatch -f branch=main -f "created=>=$PARENT_CREATED" -f per_page=100)"
+          matches="$(jq -cer --arg title "refresh-shared-renderer / nonce=$continuation_nonce" '
+            [.[].workflow_runs[]] as $runs
+            | select(length > 0 and (.[0].total_count == ($runs | length)))
+            | [$runs[] | select(.display_title == $title)]
+          ' <<<"$runs")"
+          if [ "$(jq 'length' <<<"$matches")" -gt 1 ]; then
+            echo "::error::Ambiguous continuation nonce=$continuation_nonce. Check all matches before resuming from '$REFRESH_CURSOR'."
+            exit 1
+          fi
+          continuation_run_id="$(jq -r '.[0].id // empty' <<<"$matches")"
+          if [ -z "$continuation_run_id" ]; then
+            # REST 2026-03-10 dispatch returns an ID with no legacy opt-in.
+            if ! continuation_run_id="$(rest -X POST -H 'X-GitHub-Api-Version: 2026-03-10' "$workflow_api/dispatches" \
+              -f ref=main -f "inputs[scope]=$REFRESH_SCOPE" -f "inputs[dry_run]=false" \
+              -f "inputs[after_cursor]=$REFRESH_CURSOR" -f "inputs[source_commit]=$SOURCE_COMMIT" \
+              -f "inputs[dispatch_nonce]=$continuation_nonce" |
+              jq -er '.workflow_run_id | select(type == "number" and . > 0 and floor == .)')" ||
+              [ -z "$continuation_run_id" ]; then
+              echo "::error::Continuation not confirmed. Find nonce=$continuation_nonce and check it before resuming from '$REFRESH_CURSOR'."
+              exit 1
+            fi
+          fi
+          if ! [[ "$continuation_run_id" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Invalid continuation run ID"
+            exit 1
+          fi
+          echo "- continuation: [run $continuation_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id)" >> "$GITHUB_STEP_SUMMARY"
+          continuation=""
+          for attempt in 1 2 3; do
+            if continuation="$(rest "repos/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id")"; then break; fi
+            if [ "$attempt" -lt 3 ]; then sleep 5; fi
+          done
+          if ! jq -e --arg title "refresh-shared-renderer / nonce=$continuation_nonce" '
+            .display_title == $title and
+            ((.status | IN("requested", "waiting", "pending", "queued", "in_progress")) or
+             (.status == "completed" and .conclusion == "success"))
+          ' <<<"$continuation" >/dev/null; then
+            echo "::error::Continuation run $continuation_run_id is not confirmed active or successful. Check it before retrying from '$REFRESH_CURSOR'."
+            exit 1
+          fi

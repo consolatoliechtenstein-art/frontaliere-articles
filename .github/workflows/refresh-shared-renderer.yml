@@ -49,7 +49,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 15
     env:
       CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
     steps:
@@ -97,8 +97,6 @@ jobs:
           {
             echo "plan=$plan"
             echo "selected=$(jq '.selected | length' "$plan")"
-            echo "remaining=$(jq '.remainingCount' "$plan")"
-            echo "next_cursor=$(jq -r '.nextCursor // empty' "$plan")"
             echo "section=$(jq -r '.selected[0].section // empty' "$plan")"
             echo "article_only=$(jq -r '(.firstForSection | not)' "$plan")"
           } >> "$GITHUB_OUTPUT"
@@ -108,6 +106,7 @@ jobs:
             echo "- registered pages in scope: $(jq '.total' "$plan")"
             echo "- next batch: $(jq '.selected | length' "$plan") article IDs in $(jq -r '.selected[0].section // "none"' "$plan")"
             echo "- remaining after this batch: $(jq '.remainingCount' "$plan")"
+            printf '%s%s%s\n' '- resume after a failed batch: `' "${REFRESH_AFTER_CURSOR:-start}" '`'
             echo "- resume cursor after success: \`$(jq -r '.nextCursor // "none"' "$plan")\`"
             echo "- aggregate archive/landing pages: $(jq -r 'if .firstForSection then "included for this shard" else "already covered for this shard" end' "$plan")"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -116,6 +115,45 @@ jobs:
         if: inputs.dry_run != false
         run: |
           echo "Dry run: no article publication was dispatched."
+
+      - name: Record renderer refresh handoff
+        id: handoff
+        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
+        env:
+          REFRESH_PLAN: ${{ steps.plan.outputs.plan }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          if [ "$ACTOR" != consolatoliechtenstein-art ] || [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            echo "::error::Use a new owner dispatch on main. Check the original child run or nonce before resuming the previous cursor."
+            exit 1
+          fi
+          publish_commit="$(bash scripts/ci/read-main-head.sh)"
+          if ! [[ "$publish_commit" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::could not resolve a publication commit on main"
+            exit 1
+          fi
+          nonce="renderer-refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          jq --arg nonce "$nonce" --arg planCommit "$SOURCE_COMMIT" --arg publishCommit "$publish_commit" '
+            {
+              $nonce, $planCommit, $publishCommit, scope, nextCursor, remainingCount,
+              section: .selected[0].section,
+              articleIds: [.selected[].id],
+              articleOnly: (.firstForSection | not)
+            }
+          ' "$REFRESH_PLAN" > "$RUNNER_TEMP/renderer-refresh-handoff.json"
+          echo "nonce=$nonce" >> "$GITHUB_OUTPUT"
+          echo "publish_commit=$publish_commit" >> "$GITHUB_OUTPUT"
+          echo "- pinned plan commit: \`$SOURCE_COMMIT\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload renderer refresh handoff
+        if: steps.handoff.outputs.nonce != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.handoff.outputs.nonce }}
+          path: ${{ runner.temp }}/renderer-refresh-handoff.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Authenticate corpus Remote Config
         id: corpus_rc_auth
@@ -130,14 +168,13 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
-      - name: Dispatch and verify one bounded batch
-        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
-        id: batch
+      - name: Dispatch one bounded batch
+        if: steps.handoff.outputs.nonce != ''
         env:
           CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
           REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+          HANDOFF_NONCE: ${{ steps.handoff.outputs.nonce }}
+          PUBLISH_COMMIT: ${{ steps.handoff.outputs.publish_commit }}
           REFRESH_PLAN: ${{ steps.plan.outputs.plan }}
           REFRESH_SECTION: ${{ steps.plan.outputs.section }}
           REFRESH_ARTICLE_ONLY: ${{ steps.plan.outputs.article_only }}
@@ -149,111 +186,23 @@ jobs:
             exit 1
           fi
           export GH_TOKEN="$CORPUS_RUNTIME_PAT"
-          api_timeout_seconds=60
-          gh_api_timeout() {
-            timeout --kill-after=5s "${api_timeout_seconds}s" gh api "$@"
-          }
-
+          article_ids="$(jq -c '[.selected[].id]' "$REFRESH_PLAN")"
           # REST 2026-03-10 returns HTTP 200 with workflow_run_id by default.
           # https://docs.github.com/en/rest/actions/workflows?apiVersion=2026-03-10#create-a-workflow-dispatch-event
-          dispatch_run_id() {
-            local workflow="$1"
-            shift
-            gh_api_timeout -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
-              "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/dispatches" -f ref=main "$@" |
-              jq -er '.workflow_run_id | select(type == "number" and . > 0 and floor == .)'
-          }
-
-          dispatch_nonce="renderer-refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          article_ids="$(jq -c '[.selected[].id]' "$REFRESH_PLAN")"
-          # Keep the cursor tied to its original ID plan. Render each batch
-          # from the currently published history so new articles on main
-          # between batches do not invalidate the remaining plan.
-          current_main="$(bash scripts/ci/read-main-head.sh)"
-          if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
-            echo "::error::could not resolve a publication commit on main"
-            exit 1
-          fi
-
-          echo "Dispatch $REFRESH_SECTION: $(jq 'length' <<<"$article_ids") article IDs (article_only=$REFRESH_ARTICLE_ONLY)"
-          if ! child_run_id="$(dispatch_run_id fast-publish-article.yml \
+          if ! child_run_id="$(timeout --kill-after=5s 60s gh api -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/dispatches" -f ref=main \
             -f "inputs[article_ids]=$article_ids" \
             -f "inputs[article_only]=$REFRESH_ARTICLE_ONLY" \
             -f "inputs[dry_run]=false" \
             -f "inputs[section]=$REFRESH_SECTION" \
-            -f "inputs[source_commit]=$current_main" \
-            -f "inputs[dispatch_nonce]=$dispatch_nonce")" || [ -z "$child_run_id" ]; then
-            echo "::error::Fast-publish dispatch not confirmed. Find nonce=$dispatch_nonce and check its outcome before retrying from '${REFRESH_AFTER_CURSOR:-start}'"
+            -f "inputs[source_commit]=$PUBLISH_COMMIT" \
+            -f "inputs[dispatch_nonce]=$HANDOFF_NONCE" |
+            jq -er '.workflow_run_id | select(type == "number" and . > 0 and floor == .)')" ||
+            [ -z "$child_run_id" ]; then
+            echo "::error::Fast-publish dispatch not confirmed. Find nonce=$HANDOFF_NONCE and check its outcome before retrying from '${REFRESH_AFTER_CURSOR:-start}'"
             exit 1
           fi
-          echo "child_run_id=$child_run_id" >> "$GITHUB_OUTPUT"
-          echo "- child fast-publish: [run $child_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$child_run_id)" >> "$GITHUB_STEP_SUMMARY"
-
-          # Resolve may run for 10 minutes and publish for 180 minutes. The
-          # 330-minute observation budget also allows for shard queueing.
-          wait_started="$(date +%s)"
-          hard_deadline=$((wait_started + 330 * 60))
-          conclusion=""
-          while [ "$(date +%s)" -lt "$hard_deadline" ]; do
-            if ! run_json="$(gh_api_timeout "repos/$GITHUB_REPOSITORY/actions/runs/$child_run_id")"; then
-              echo "::warning::Could not read fast-publish run $child_run_id; will recheck within the observation budget"
-              sleep 30
-              continue
-            fi
-            status="$(jq -r '.status // empty' <<<"$run_json")"
-            if [ "$status" = completed ]; then
-              conclusion="$(jq -r '.conclusion // empty' <<<"$run_json")"
-              break
-            fi
-            sleep 30
-          done
-          echo "conclusion=${conclusion:-observation_timeout}" >> "$GITHUB_OUTPUT"
-          if [ -z "$conclusion" ]; then
-            echo "::error::Stopped observing fast-publish run $child_run_id before a terminal result. Wait for it to finish before resuming from '${REFRESH_AFTER_CURSOR:-start}'"
-            exit 1
-          fi
-          if [ "$conclusion" != success ]; then
-            echo "::error::fast-publish run $child_run_id ended with $conclusion; resume from '${REFRESH_AFTER_CURSOR:-start}'"
-            exit 1
-          fi
-
-          jobs="$(gh_api_timeout --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$child_run_id/jobs?per_page=100")"
-          if ! jq -e '[
-            .[].jobs[] | select(.conclusion == "success") | .steps[]
-            | select(.name == "Verify the article is actually readable" and .conclusion == "success")
-          ] | length == 1' <<<"$jobs" >/dev/null; then
-            echo "::error::fast-publish exited without verifying the batch; resume from '${REFRESH_AFTER_CURSOR:-start}'"
-            exit 1
-          fi
-
-          next_cursor="$(jq -er '.nextCursor' "$REFRESH_PLAN")"
-          echo "- last successful cursor: \`$next_cursor\`" >> "$GITHUB_STEP_SUMMARY"
-
-          if [ "$(jq -r '.remainingCount' "$REFRESH_PLAN")" -gt 0 ]; then
-            continuation_nonce="$dispatch_nonce-next"
-            if ! continuation_run_id="$(dispatch_run_id refresh-shared-renderer.yml \
-              -f "inputs[scope]=$REFRESH_SCOPE" \
-              -f "inputs[dry_run]=false" \
-              -f "inputs[after_cursor]=$next_cursor" \
-              -f "inputs[source_commit]=$SOURCE_COMMIT" \
-              -f "inputs[dispatch_nonce]=$continuation_nonce")" || [ -z "$continuation_run_id" ]; then
-              echo "::error::Continuation dispatch not confirmed. Find nonce=$continuation_nonce and check its outcome before retrying from '$next_cursor'"
-              exit 1
-            fi
-            echo "continuation_run_id=$continuation_run_id" >> "$GITHUB_OUTPUT"
-            {
-              echo "- continuation: [run $continuation_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id)"
-              echo "- if GitHub cancels that run, resume from the last successful cursor with source commit \`$SOURCE_COMMIT\`."
-            } >> "$GITHUB_STEP_SUMMARY"
-            continuation=""
-            for attempt in 1 2 3; do
-              if continuation="$(gh_api_timeout "repos/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id")"; then break; fi
-              if [ "$attempt" -lt 3 ]; then sleep 5; fi
-            done
-            if ! jq -e '(.status | IN("requested", "waiting", "pending", "queued", "in_progress")) or (.status == "completed" and .conclusion == "success")' <<<"$continuation" >/dev/null; then
-              echo "::error::Continuation run $continuation_run_id is not confirmed active or successful. Check it before retrying from '$next_cursor'"
-              exit 1
-            fi
-          else
-            echo "- refresh completato per tutti gli ID registrati nello scope" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          {
+            echo "- accepted batch: [run $child_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$child_run_id)"
+            echo "- the publisher continues the refresh after verifying public HTML. This run confirms dispatch only."
+          } >> "$GITHUB_STEP_SUMMARY"
