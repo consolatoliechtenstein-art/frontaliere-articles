@@ -336,4 +336,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'fdp-berna-due-seggi-2027',
+ category: 'novita',
+ date: '2026-12-04T00:31:19.784Z',
+ image: '/images/blog/article-fdp-berna-due-seggi-2027.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['BE'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

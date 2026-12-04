@@ -93,6 +93,9 @@ const blogMetaCantonBeDe: Record<string, string> = {
     'blog.article.risposta-petizione-fisioterapia-berna.title': 'Regierung Bern nimmt Physiotherapie-Petition zur Kenntnis',
     'blog.article.risposta-petizione-fisioterapia-berna.excerpt': 'Die Regierung des Kantons Bern hat die Petition «Für eine gesicherte und wohnortnahe Physiotherapie im Kanton Bern» zur Kenntnis genommen und berücksichtigt deren Anliegen in den laufenden Tarifverfahren.',
     'blog.article.risposta-petizione-fisioterapia-berna.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.fdp-berna-due-seggi-2027.title': 'FDP Bern strebt bei den eidgenössischen Wahlen 2027 zwei Sitze an',
+    'blog.article.fdp-berna-due-seggi-2027.excerpt': 'Die FDP des Kantons Bern kündigt zwei Listen an und strebt an, die Sitze im Nationalrat wieder auf zwei zu erhöhen.',
+    'blog.article.fdp-berna-due-seggi-2027.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonBeDe;

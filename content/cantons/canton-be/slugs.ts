@@ -33,6 +33,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'bienne-corrieri-salariati-2026': { it: 'bienne-corrieri-salariati-2026', en: 'biel-salaried-couriers-2026', de: 'biel-angestellte-kuriere-2026', fr: 'bienne-coursiers-salaries-2026' },
  'priorita-traffico-cinque-tratti': { it: 'priorita-traffico-cinque-tratti', en: 'traffic-priority-five-routes', de: 'prioritaet-verkehr-fuenf-strecken', fr: 'priorite-trafic-cinq-troncons' },
  'risposta-petizione-fisioterapia-berna': { it: 'risposta-petizione-fisioterapia-berna', en: 'bern-physiotherapy-petition-response', de: 'antwort-petition-physiotherapie-bern', fr: 'reponse-petition-physiotherapie-berne' },
+ 'fdp-berna-due-seggi-2027': { it: 'fdp-berna-due-seggi-2027', en: 'bern-fdp-two-seats-2027', de: 'fdp-bern-zwei-sitze-2027', fr: 'plr-berne-deux-sieges-2027' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

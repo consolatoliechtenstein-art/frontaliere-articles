@@ -93,6 +93,9 @@ const blogMetaCantonBeIt: Record<string, string> = {
     'blog.article.risposta-petizione-fisioterapia-berna.title': 'Governo Berna prende atto petizione sulla fisioterapia',
     'blog.article.risposta-petizione-fisioterapia-berna.excerpt': 'Il Governo del Canton Berna ha preso atto della petizione «Per una fisioterapia garantita e vicina al luogo di domicilio nel Canton Berna», considerandone le richieste nelle procedure tariffarie in corso.',
     'blog.article.risposta-petizione-fisioterapia-berna.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.fdp-berna-due-seggi-2027.title': 'FDP Berna punta a due seggi alle elezioni federali 2027',
+    'blog.article.fdp-berna-due-seggi-2027.excerpt': 'La FDP del Canton Berna annuncia due liste e punta a riportare a due i seggi al Consiglio nazionale.',
+    'blog.article.fdp-berna-due-seggi-2027.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonBeIt;
