@@ -126,12 +126,13 @@ jobs:
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          skip="$(jq -r 'if .skip then "true" else "false" end' "$RUNNER_TEMP/reconcile-sections.json")"
           {
             echo "dispatch=$(jq -r '.counts.dispatch // 0' "$RUNNER_TEMP/reconcile-sections.json")"
             echo "pending_edge_flip=$(jq -r '.pendingEdgeFlip // false' "$RUNNER_TEMP/reconcile-sections.json")"
             echo "api_release_commit=$(jq -r '.apiCommit // empty' "$RUNNER_TEMP/reconcile-sections.json")"
             echo "source_commit=$current_main"
-            echo "skip=$(jq -r 'if .skip then \"true\" else \"false\" end' "$RUNNER_TEMP/reconcile-sections.json")"
+            echo "skip=$skip"
             echo "leftover=$(jq -r '.counts.leftover // 0' "$RUNNER_TEMP/reconcile-sections.json")"
             echo "unknown=$(jq -r '.counts.unknown // 0' "$RUNNER_TEMP/reconcile-sections.json")"
             echo "manifest_unknown=$(jq -r '.counts.manifestUnknown // 0' "$RUNNER_TEMP/reconcile-sections.json")"
