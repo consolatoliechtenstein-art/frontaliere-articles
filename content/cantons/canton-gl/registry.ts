@@ -182,4 +182,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'glarona-formazione-gwaerb-ruum',
+ category: 'novita',
+ date: '2026-12-04T13:21:55.011Z',
+ image: '/images/blog/article-glarona-formazione-gwaerb-ruum.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['GL'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

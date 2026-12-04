@@ -51,6 +51,9 @@ const blogMetaCantonGlFr: Record<string, string> = {
     'blog.article.netstal-glarus-motion-proroga.title': 'Glaris demande une année supplémentaire pour la motion Netstal-Glaris',
     'blog.article.netstal-glarus-motion-proroga.excerpt': 'Le Conseil d’État demande au Landrat de reporter au 20 novembre 2027 le délai de la motion sur le contournement Netstal–Glaris.',
     'blog.article.netstal-glarus-motion-proroga.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.glarona-formazione-gwaerb-ruum.title': 'Le Landrat veut investir dans la formation à Glaris',
+    'blog.article.glarona-formazione-gwaerb-ruum.excerpt': 'Le titre associe 15 millions au «Gwärb-Ruum» glaronais ; le Landrat ne veut pas faire d’économies sur le projet gouvernemental pour la formation, malgré des prévisions sombres.',
+    'blog.article.glarona-formazione-gwaerb-ruum.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonGlFr;

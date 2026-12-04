@@ -19,6 +19,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'glarona-detrazioni-energia-2029': { it: 'glarona-detrazioni-energia-2029', en: 'glarus-energy-deductions-2029', de: 'glarus-energieabzuege-2029', fr: 'glaris-deductions-energie-2029' },
  'netstal-via-secondaria': { it: 'netstal-via-secondaria', en: 'netstal-side-route', de: 'netstal-schleichweg', fr: 'netstal-route-secondaire' },
  'netstal-glarus-motion-proroga': { it: 'netstal-glarus-motion-proroga', en: 'netstal-glarus-bypass-motion-extension', de: 'netstal-glarus-umfahrung-motion-frist', fr: 'contournement-netstal-glaris-prolongation-motion' },
+ 'glarona-formazione-gwaerb-ruum': { it: 'glarona-formazione-gwaerb-ruum', en: 'glarus-vocational-training-gwaerb-ruum', de: 'glarus-berufsbildung-gwaerb-ruum', fr: 'glaris-formation-professionnelle-gwaerb-ruum' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

@@ -51,6 +51,9 @@ const blogMetaCantonGlEn: Record<string, string> = {
     'blog.article.netstal-glarus-motion-proroga.title': 'Glarus asks for one more year for the Netstal–Glarus motion',
     'blog.article.netstal-glarus-motion-proroga.excerpt': 'The Council of State asks the Landrat to move the deadline for the motion on the Netstal–Glarus bypass to November 20, 2027.',
     'blog.article.netstal-glarus-motion-proroga.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.glarona-formazione-gwaerb-ruum.title': 'Landrat wants to invest in education in Glarus',
+    'blog.article.glarona-formazione-gwaerb-ruum.excerpt': 'The headline associates 15 million with the Glarner «Gwärb-Ruum»; the Landrat does not want to scale back the government\'s idea for education, despite bleak forecasts.',
+    'blog.article.glarona-formazione-gwaerb-ruum.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonGlEn;
