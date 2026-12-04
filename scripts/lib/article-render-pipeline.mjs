@@ -34,7 +34,8 @@ import { reportStrippedControlChars } from '../../generator/scripts/lib/control-
 import { corpusPath } from '../../generator/scripts/lib/corpus-paths.mjs';
 import { STATIC_FALLBACK_IMAGE } from '../../generator/scripts/lib/blog-image-registry.mjs';
 import { ARTICLE_SECTION_CORE_ALL } from '../../engine/shared/articleSectionCore.mjs';
-import { sectionSourceSurfaces } from './corpus-sections.mjs';
+import { PUBLISHED_API_SECTIONS, sectionSourceSurfaces } from './corpus-sections.mjs';
+import { crossSectionCandidatesForRender } from './cross-section-related-candidates.mjs';
 import { deriveRegistryUpdatedAtSources } from './content-updated-at.mjs';
 import { filterEntriesByImagePostcondition } from './article-image-postcondition.mjs';
 import { heldArticlesWithoutOnlinePage, releaseArticlesWithNothingToProtect } from './article-online-image-probe.mjs';
@@ -44,6 +45,7 @@ export { CDN_BASE, fetchDeclaredImage };
 
 const SITE_ORIGIN = 'https://frontaliereticino.ch';
 const IMAGE_FETCH_CONCURRENCY = 4;
+const PUBLISHED_API_BASE = process.env.FRONTALIERE_API_BASE || 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
 
 function mergeGenericFallbacks(...groups) {
   const byImage = new Map();
@@ -194,9 +196,19 @@ async function renderSectionArticlePipelineBody({ rootDir, distDir, section, ids
   // deve mai voler dire «tutta la sezione».
   let written;
   let entries;
+  // Correlati cross-sezione (F6.3a): gli articoli delle altre sezioni arrivano
+  // dall'API pubblicata, non dai sorgenti. Fail-open: senza candidati il render
+  // e' quello di sempre.
   try {
+    const crossSectionCandidates = ids.length
+      ? await crossSectionCandidatesForRender({
+        currentSection: section,
+        sections: PUBLISHED_API_SECTIONS,
+        apiBase: PUBLISHED_API_BASE,
+      })
+      : [];
     ({ written, entries } = ids.length
-      ? await renderArticlePages({ rootDir, distDir, section, onlyArticleIds: ids })
+      ? await renderArticlePages({ rootDir, distDir, section, crossSectionCandidates, onlyArticleIds: ids })
       : { written: 0, entries: [] });
   } finally {
     removeImageView(imageStage.viewDir);
