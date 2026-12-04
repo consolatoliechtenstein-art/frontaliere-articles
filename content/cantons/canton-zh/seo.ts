@@ -1206,6 +1206,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-software-aiuti-sociali-zurigo': {
+    title: 'Zurigo: software causa quasi CHF 300\'000 di pagamenti errati',
+    description: 'A Zurigo un nuovo software è legato a pagamenti errati dell\'assistenza sociale per quasi CHF 300\'000. Il governo cittadino ha fornito le prime cifre.',
+    keywords: 'frontalieri, ticino, svizzera, italia, zurigo, software, causa, quasi',
+    ogTitle: 'Zurigo: software e pagamenti errati per quasi CHF 300\'000',
+    ogDescription: 'Secondo la sintesi pubblica della NZZ, il problema informatico legato a un nuovo software è emerso prima a Berna e poi a Zurigo. Il titolo indica quasi CHF 300\'000 di pagamenti errati per l\'assistenza sociale a Zurigo, senza dare una cifra esatta.',
+    canonicalPath: '/articoli-zurigo/software-aiuti-sociali-zurigo/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Zurigo: software causa quasi CHF 300'000 di pagamenti errati",
+      "description": "A Zurigo un nuovo software è legato a pagamenti errati dell'assistenza sociale per quasi CHF 300'000. Il governo cittadino ha fornito le prime cifre.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-software-aiuti-sociali-zurigo.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-04T23:17:26+00:00",
+      "dateModified": "2026-12-04T23:17:26+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-zurigo/software-aiuti-sociali-zurigo/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

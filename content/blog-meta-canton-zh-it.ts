@@ -96,6 +96,9 @@ const blogMetaCantonZhIt: Record<string, string> = {
     'blog.article.tetto-salari-quadri-zurigo.title': 'Zurigo, proposta di tetto a CHF 600\'000 per i quadri',
     'blog.article.tetto-salari-quadri-zurigo.excerpt': 'Due consiglieri cantonali chiedono un limite annuo di CHF 600\'000 per i quadri degli ospedali cantonali di Zurigo, contro il milione in vigore dal 2021.',
     'blog.article.tetto-salari-quadri-zurigo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.software-aiuti-sociali-zurigo.title': 'Zurigo: software causa quasi CHF 300\'000 di pagamenti errati',
+    'blog.article.software-aiuti-sociali-zurigo.excerpt': 'Il titolo parla di quasi CHF 300\'000 di pagamenti errati nell\'assistenza sociale a Zurigo; l\'NZZ attribuisce il debacle a un nuovo software.',
+    'blog.article.software-aiuti-sociali-zurigo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonZhIt;

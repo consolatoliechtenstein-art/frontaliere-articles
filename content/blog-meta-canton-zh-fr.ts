@@ -96,6 +96,9 @@ const blogMetaCantonZhFr: Record<string, string> = {
     'blog.article.tetto-salari-quadri-zurigo.title': 'Zurich, proposition d’un plafond à CHF 600\'000 pour les cadres',
     'blog.article.tetto-salari-quadri-zurigo.excerpt': 'Deux conseillers cantonaux demandent une limite annuelle de CHF 600\'000 pour les cadres des hôpitaux cantonaux de Zurich, contre le million en vigueur depuis 2021.',
     'blog.article.tetto-salari-quadri-zurigo.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.software-aiuti-sociali-zurigo.title': 'Zurich : un logiciel provoque près de CHF 300\'000 de paiements erronés',
+    'blog.article.software-aiuti-sociali-zurigo.excerpt': 'Le titre parle de près de CHF 300\'000 de paiements erronés dans l\'aide sociale à Zurich ; la NZZ attribue le fiasco à un nouveau logiciel.',
+    'blog.article.software-aiuti-sociali-zurigo.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonZhFr;

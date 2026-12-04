@@ -96,6 +96,9 @@ const blogMetaCantonZhDe: Record<string, string> = {
     'blog.article.tetto-salari-quadri-zurigo.title': 'Zürich, Vorschlag für eine Obergrenze von CHF 600\'000 für Führungskräfte',
     'blog.article.tetto-salari-quadri-zurigo.excerpt': 'Zwei Kantonsräte fordern eine jährliche Obergrenze von CHF 600\'000 für die Führungskräfte der kantonalen Spitäler in Zürich, gegenüber der seit 2021 geltenden Million.',
     'blog.article.tetto-salari-quadri-zurigo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.software-aiuti-sociali-zurigo.title': 'Zürich: Software verursacht fast CHF 300\'000 an Fehlzahlungen',
+    'blog.article.software-aiuti-sociali-zurigo.excerpt': 'Der Titel spricht von fast CHF 300\'000 an Fehlzahlungen in der Sozialhilfe in Zürich; die NZZ führt das Debakel auf eine neue Software zurück.',
+    'blog.article.software-aiuti-sociali-zurigo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonZhDe;

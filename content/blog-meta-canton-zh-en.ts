@@ -96,6 +96,9 @@ const blogMetaCantonZhEn: Record<string, string> = {
     'blog.article.tetto-salari-quadri-zurigo.title': 'Zurich, proposal for a CHF 600\'000 cap for executives',
     'blog.article.tetto-salari-quadri-zurigo.excerpt': 'Two cantonal councillors are calling for an annual limit of CHF 600\'000 for executives at Zurich\'s cantonal hospitals, compared with the CHF 1 million cap in force since 2021.',
     'blog.article.tetto-salari-quadri-zurigo.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.software-aiuti-sociali-zurigo.title': 'Zurich: software causes nearly CHF 300\'000 in erroneous payments',
+    'blog.article.software-aiuti-sociali-zurigo.excerpt': 'The headline reports nearly CHF 300\'000 in erroneous social assistance payments in Zurich; NZZ attributes the debacle to new software.',
+    'blog.article.software-aiuti-sociali-zurigo.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonZhEn;

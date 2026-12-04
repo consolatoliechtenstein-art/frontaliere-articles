@@ -215,4 +215,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'orario-svitto-tuggen-siebnen',
+ category: 'novita',
+ date: '2026-12-04T22:29:21.272Z',
+ image: '/images/blog/article-orario-svitto-tuggen-siebnen.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['SZ'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

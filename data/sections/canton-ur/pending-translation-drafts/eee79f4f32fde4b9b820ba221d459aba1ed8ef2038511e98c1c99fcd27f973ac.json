@@ -73,7 +73,8 @@
             "q": "Which inflation indices and data are cited?",
             "a": "The basis is the national consumer price index of the Federal Statistical Office (UST/BFS), which stood at 123.8 points at the end of November 2026. Compared with the previous November, the annual increase was 1.4%, equal to 1.7 index points. Separately, Uri indicates an internal index of 122.5 points for the allowance."
           }
-        ]
+        ],
+        "body1": "## In brief\n- Inflation adjustment for 2027: rounded to 1.1%.\n- The compensation does not cover all the accumulated inflation.\n- The formula combines current inflation with arrears from previous savings.\n\n## Key facts\n- Who: state personnel of the Canton of Uri\n- Adjustment: rounded to 1.1%\n- Internal index for the allowance: 122.5 points\n- National consumer price index: 123.8 points at the end of November 2026\n- Annual inflation: 1.4%, equal to 1.7 index points\n- Measures cited: 2024 package\n\n### Decision for cantonal personnel\nThe state personnel of the Canton of Uri will receive an inflation adjustment in 2027 rounded to 1.1%. The Uri government announced this on Friday: the compensation does not fully cover the accumulated inflation, because part of the shortfall linked to previous savings measures remains. The measure concerns the state personnel of the canton; the source does not extend it to other workers.\n\nThe government justified its choice by referring to the 2024 package of measures. In its assessment, the partial waiver is noticeable to employees, but also constitutes an important contribution to stabilizing the cantonal budget. The announcement therefore presents two elements: an actual adjustment, set at around 1.1%, and coverage below the full accumulated inflation. However, it does not quantify the expected financial contribution to the accounts.\n\nThe announcement was made on Friday, but the text does not indicate the calendar date of that Friday. The 1.1% figure is reported as a rounded value, and therefore does not provide a more precise measure. Nor does it indicate whether the adjustment will apply at the beginning of 2027 or at a different time of the year: the text places the measure in the coming year."
       },
       "de": {
         "title": "Uri: Teuerungsausgleich für Staatspersonal nur teilweise kompensiert",
@@ -133,20 +134,20 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "fr.body1",
     "fr.body2"
   ],
   "createdAt": "2026-12-04T16:44:29.324Z",
-  "updatedAt": "2026-12-04T16:53:28.883Z",
+  "updatedAt": "2026-12-04T22:50:14.731Z",
   "verifiedAt": "2026-12-04T16:44:29.324Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body2",
     "en.body3",
     "en.faq[0].q",

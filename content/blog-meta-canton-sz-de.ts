@@ -60,6 +60,9 @@ const blogMetaCantonSzDe: Record<string, string> = {
     'blog.article.atti-riservati-carta-svitto.title': 'Schwyz: Vertrauliche Akten landeten versehentlich im Altpapier',
     'blog.article.atti-riservati-carta-svitto.excerpt': 'Zwei Behälter mit amtlichen Akten befanden sich im Depot des Kollegiums.',
     'blog.article.atti-riservati-carta-svitto.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.orario-svitto-tuggen-siebnen.title': 'Schwyz, neue morgendliche Verbindungen ab Tuggen und Immensee',
+    'blog.article.orario-svitto-tuggen-siebnen.excerpt': 'Mitte Dezember ändert sich der Fahrplan: Von Tuggen aus erreicht man Siebnen etwa eine halbe Stunde früher; ab Immensee ist eine neue Verbindung nach Küssnacht am Rigi vorgesehen.',
+    'blog.article.orario-svitto-tuggen-siebnen.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonSzDe;
