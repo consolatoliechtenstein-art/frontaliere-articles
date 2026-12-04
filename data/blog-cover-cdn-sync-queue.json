@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-software-aiuti-sociali-zurigo.webp",
-      "sha256": "a8ff397fc352fd858044f8232a2f625b4c7f29a9fe6ec48f0e6ab807a4d04a6a"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-software-aiuti-sociali-zurigo-480w.webp",
-      "sha256": "8dd24c9a08f390493d3dbd1db5580477118a5c795c29c74189f83343ff897e9d"
-    }
-  ]
+  "items": []
 }
