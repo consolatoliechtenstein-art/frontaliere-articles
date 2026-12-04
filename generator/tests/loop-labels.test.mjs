@@ -297,6 +297,7 @@ test('ogni step "Ensure loop labels exist" dei workflow è fail-closed', () => {
     '.github/workflows/issue-decompose.yml',
     '.github/workflows/issue-fix.yml',
     '.github/workflows/issue-triage.yml',
+    '.github/workflows/issue-triage-sweep.yml',
   ];
   for (const file of files) {
     const lines = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n');

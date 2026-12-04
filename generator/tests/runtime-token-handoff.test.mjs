@@ -116,7 +116,7 @@ test('nessun workflow del repo reintroduce handoff env.* dopo load-rc-env', () =
 test('gli alert token-down richiedono un loader eseguito e leggono la shell runtime', () => {
   for (const file of [
     'followup-drainer.yml',
-    'issue-triage.yml',
+    'issue-triage-sweep.yml',
     'pr-autorebase.yml',
     'pr-redcheck-fixer.yml',
     'pr-redflag-fixer.yml',
@@ -124,7 +124,8 @@ test('gli alert token-down richiedono un loader eseguito e leggono la shell runt
   ]) {
     const yaml = source(file);
     const steps = yaml.split(/\n(?=      - name: )/);
-    const federated = file === 'followup-drainer.yml';
+    const isSweep = file === 'issue-triage-sweep.yml';
+    const federated = isSweep || file === 'followup-drainer.yml';
     const loaderName = federated ? 'Authenticate corpus Remote Config' : 'Load secrets from Remote Config';
     const loaderId = federated ? 'corpus_rc_auth' : 'load_rc_env';
     const loaders = steps.filter((step) => step.includes(`      - name: ${loaderName}`));
@@ -135,7 +136,8 @@ test('gli alert token-down richiedono un loader eseguito e leggono la shell runt
       assert.ok(step.includes(`\n        id: ${loaderId}\n`), `${file}: loader senza id osservabile`);
     }
     for (const step of alerts) {
-      assert.ok(step.includes(`\n        if: always() && steps.${loaderId}.outcome != 'skipped'\n`),
+      const dryRunGuard = isSweep ? '!inputs.dry_run && ' : '';
+      assert.ok(step.includes(`\n        if: always() && ${dryRunGuard}steps.${loaderId}.outcome != 'skipped'\n`),
         `${file}: alert token-down deve saltare se il loader è skipped`);
       assert.match(step, /Token operativo runtime disponibile/,
         `${file}: alert token-down non protetto dalla verifica runtime`);
@@ -147,7 +149,7 @@ test('ogni consumer critico re-inietta il token runtime nel comando che muta Git
   const required = {
     'followup-drainer.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/followup-drainer\.mjs/,
     'issue-fix.yml': /SITE_TOKEN="\$\{GITHUB_PAT:-\}" node scripts\/ci\/handoff-to-site\.mjs/,
-    'issue-triage.yml': /GITHUB_PAT="\$runtime_pat" node scripts\/ci\/triage-sweep\.mjs/,
+    'issue-triage-sweep.yml': /GITHUB_PAT="\$runtime_pat" node scripts\/ci\/triage-sweep\.mjs/,
     'pr-autorebase.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/pr-autorebase\.mjs/,
     'review-quota-rescuer.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs/,
     'pr-redcheck-fixer.yml': /push_token="\$\{GITHUB_PAT_NANAKO:-\}"/,
