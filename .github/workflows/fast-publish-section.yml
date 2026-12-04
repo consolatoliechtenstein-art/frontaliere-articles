@@ -464,7 +464,6 @@ jobs:
           SOURCE_COMMIT_INPUT: ${{ inputs.source_commit }}
           SOURCE_MAIN_COMMIT_INPUT: ${{ inputs.source_main_commit }}
           DISPATCH_NONCE_INPUT: ${{ inputs.dispatch_nonce }}
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           FAST_PUBLISH_ARMED: ${{ vars.FAST_PUBLISH_ARMED }}
         run: |
           bash scripts/ci/fast-publish-section-resolve.sh
@@ -530,6 +529,10 @@ jobs:
         run: echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   stage:
+    permissions:
+      contents: read
+      actions: write
+      id-token: write
     name: stage (${{ matrix.target.section }})
     needs: resolve
     if: needs.resolve.outputs.stage_any == 'true'
@@ -585,14 +588,24 @@ jobs:
       - name: Install dependencies
         run: bash scripts/lib/npm-ci-retry.sh
 
-      - name: Prepare Firebase credentials
+      - name: Authenticate Remote Config for the canton publisher
         if: needs.resolve.outputs.dry != 'true'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: bash scripts/ci/fast-publish-credentials.sh prepare
+        id: publisher_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
       - name: Load R2 and CDN credentials
         if: needs.resolve.outputs.dry != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.publisher_rc_auth.outputs.access_token }}
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Require R2 and Cloudflare credentials
@@ -699,10 +712,6 @@ jobs:
           path: ${{ runner.temp }}/fast-publish-stage-failed-${{ matrix.target.section }}.json
           if-no-files-found: ignore
 
-      - name: Cleanup Firebase credentials
-        if: always()
-        run: rm -f "$RUNNER_TEMP/sa.json"
-
   coordinate_api_release:
     needs: [resolve, stage]
     # Nessuna barriera tutto-o-niente: una gamba di stage fallita o sostituita
@@ -717,6 +726,7 @@ jobs:
     permissions:
       contents: read
       actions: write
+      id-token: write
     outputs:
       # Keep the per-section finalize jobs unmaterialized while this global
       # barrier is active. Once the coordinator completes, each target joins
@@ -810,22 +820,28 @@ jobs:
         if: steps.decision.outputs.action == 'dispatch'
         run: bash scripts/lib/npm-ci-retry.sh
 
-      - name: Prepare Firebase credentials for dispatch
+      - name: Authenticate Remote Config for dispatch
         if: steps.decision.outputs.action == 'dispatch'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: bash scripts/ci/fast-publish-credentials.sh prepare
-
-      - name: Load dispatch token from Remote Config
-        if: steps.decision.outputs.action == 'dispatch'
-        run: node generator/scripts/load-rc-env.mjs
+        id: publisher_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
       - name: Dispatch publish-api for the staged release
         if: steps.decision.outputs.action == 'dispatch'
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.publisher_rc_auth.outputs.access_token }}
           REPOSITORY: ${{ github.repository }}
           API_COMMIT: ${{ steps.decision.outputs.api_commit }}
           PUSH_BEFORE: ${{ needs.resolve.outputs.event_before }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
         run: |
           set -euo pipefail
           if ! [[ "$API_COMMIT" =~ ^[a-f0-9]{40}$ ]]; then
@@ -834,9 +850,9 @@ jobs:
           fi
           before="$PUSH_BEFORE"
           if ! [[ "$before" =~ ^[a-f0-9]{40}$ ]]; then before="$(git rev-parse "$API_COMMIT^1")"; fi
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo '::error::GITHUB_PAT_NANAKO non caricato da Remote Config'
+            echo '::error::Consolato owner PAT unavailable'
             exit 1
           fi
           export GH_TOKEN="$runtime_pat"
@@ -883,11 +899,11 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
           exit 0
 
-      - name: Cleanup Firebase credentials
-        if: always()
-        run: rm -f "$RUNNER_TEMP/sa.json"
-
   finalize:
+    permissions:
+      contents: read
+      actions: write
+      id-token: write
     name: finalize (${{ matrix.target.section }})
     needs: [resolve, stage, coordinate_api_release]
     if: >-
@@ -1060,14 +1076,24 @@ jobs:
         if: steps.start_source.outputs.fresh == 'true'
         run: bash scripts/lib/npm-ci-retry.sh
 
-      - name: Prepare Firebase credentials
+      - name: Authenticate Remote Config for the canton publisher
         if: steps.start_source.outputs.fresh == 'true' && needs.resolve.outputs.dry != 'true'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: bash "$RUNNER_TEMP/fast-publish-credentials.sh" prepare
+        id: publisher_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
       - name: Load R2 and CDN credentials
         if: steps.start_source.outputs.fresh == 'true' && needs.resolve.outputs.dry != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.publisher_rc_auth.outputs.access_token }}
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Require R2 and Cloudflare credentials
@@ -1185,6 +1211,7 @@ jobs:
           SECTION: ${{ matrix.target.section }}
           REPOSITORY: ${{ github.repository }}
           API_COMMIT: ${{ steps.late_api_recovery.outputs.api_commit || needs.coordinate_api_release.outputs.api_commit }}
+          GH_TOKEN: ${{ github.token }}
           PARENT_NONCE: ${{ inputs.dispatch_nonce }}
           TARGET_IDS_JSON: ${{ toJSON(matrix.target.ids || fromJSON('[]')) }}
           TARGET_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.missingPagePaths || fromJSON('[]')) }}
@@ -1276,7 +1303,3 @@ jobs:
           name: fast-publish-result-${{ matrix.target.section }}
           path: ${{ runner.temp }}/fast-publish-result.json
           if-no-files-found: error
-
-      - name: Cleanup Firebase credentials
-        if: always()
-        run: rm -f "$RUNNER_TEMP/sa.json"

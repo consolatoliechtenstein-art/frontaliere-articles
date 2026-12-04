@@ -50,8 +50,7 @@ test('MEDIUM 1: il replay sta dopo il dispatch API, non e bloccante e usa il dis
   assert.doesNotMatch(step, /^\s*gh workflow run/mu, 'nessun gh workflow run secco');
   assert.match(step, /nonce="replay-failed-stage-\$\{GITHUB_RUN_ID\}-\$\{section\}"/u);
   assert.match(step, /GITHUB_STEP_SUMMARY/u);
-  assert.ok(coordinator.indexOf('- name: Replay full-section for failed stage legs')
-    < coordinator.lastIndexOf('- name: Cleanup Firebase credentials'));
+  assert.doesNotMatch(coordinator, /FIREBASE_SERVICE_ACCOUNT_JSON|sa\.json/u);
 });
 
 /** Esegue lo step del workflow con un `gh` finto che tiene lo stato dei dispatch. */

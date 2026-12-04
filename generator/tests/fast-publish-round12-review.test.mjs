@@ -107,7 +107,7 @@ test('MEDIUM 2: lo stage fallito scrive un marcatore, il coordinator replay-a so
   const upload = stepBlock(stage, 'Upload failed stage marker');
   assert.match(upload, /if: failure\(\)/u);
   assert.match(upload, /name: fast-publish-stage-failed-\$\{\{ matrix\.target\.section \}\}/u);
-  assert.ok(stage.indexOf('Upload failed stage marker') < stage.indexOf('Cleanup Firebase credentials'));
+  assert.ok(stage.indexOf('Record failed stage marker') < stage.indexOf('Upload failed stage marker'));
 
   const replay = stepBlock(jobBlock('coordinate_api_release'), 'Replay full-section for failed stage legs');
   assert.match(replay, /if: \$\{\{ !cancelled\(\) && needs\.resolve\.outputs\.dry != 'true' && steps\.decision\.outputs\.failed_sections != '\[\]' \}\}/u);

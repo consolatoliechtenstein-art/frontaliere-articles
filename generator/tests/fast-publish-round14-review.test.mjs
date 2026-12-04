@@ -262,7 +262,7 @@ esac
       PARENT_NONCE: parentNonce,
       TARGET_IDS_JSON: '[]',
       TARGET_BOOTSTRAP: 'true',
-      GITHUB_PAT_NANAKO: 'pat',
+      GH_TOKEN: 'pat',
       REPLAY_PENDING_POLL_DELAY_SECONDS: '0',
     },
   });
