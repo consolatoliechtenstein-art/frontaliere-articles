@@ -1128,6 +1128,16 @@
       }
     },
     {
+      "path": "scripts/ci/run-cover-drain-with-pat.mjs",
+      "mode": "corpus-only",
+      "reason": "Consegna il PAT dal template server al processo che esegue un passo di autenticazione, dispatch o push del drain copertine. Il workflow e gli shard editoriali appartengono al corpus.",
+      "baseline": {
+        "site": null,
+        "corpus": "6beb58cd4c0df66b",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "scripts/ci/run-corpus-routing-with-pat.mjs",
       "mode": "corpus-only",
       "reason": "Legge il PAT del template server su main del corpus ripristinato. I passi deterministici lo ricevono nel solo processo shell; il bridge host lo legge separatamente da uno snapshot fidato.",

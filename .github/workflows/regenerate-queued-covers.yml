@@ -196,8 +196,14 @@ jobs:
 
   drain:
     needs: recovery_gate
-    if: needs.recovery_gate.outputs.should_drain == 'true'
+    if: >-
+      needs.recovery_gate.outputs.should_drain == 'true' &&
+      github.repository == 'consolatoliechtenstein-art/frontaliere-articles' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex-consolato-canton-editorial-registration')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     # Budget: 45m job timeout; the first step starts a 40m internal deadline,
     # so the 5m tail remains for ack, summary and cleanup even when checkout,
     # npm and Remote Config consume time. Each cover reserves 120s and the
@@ -216,6 +222,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
           persist-credentials: false
 
@@ -231,20 +238,32 @@ jobs:
       - name: Install dependencies
         run: bash scripts/lib/npm-ci-retry.sh
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — Remote Config is the only source of provider keys and the push PAT"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Authenticate Remote Config for the cover drain
+        id: cover_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
-      - name: Load secrets from Remote Config
+      - name: Load provider settings from client Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+          # The client loader skips populated variables. Do not copy a legacy PAT to GITHUB_ENV.
+          GITHUB_PAT_NANAKO: unused-by-cover-drain
         run: node generator/scripts/load-rc-env.mjs
+
+      - name: Require corpus owner PAT from server Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
+        run: 'true'
 
       - name: Initialize cover drain budget
         id: budget
@@ -284,18 +303,16 @@ jobs:
         continue-on-error: true
         if: steps.budget.outputs.initial_outbox == 'true'
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
           OUTBOX_FILE: data/image-regeneration-publish-outbox.json
           STATUS_FILE: ${{ runner.temp }}/queued-cover-prepublish-status.json
           DEADLINE_FILE: ${{ runner.temp }}/queued-cover-prepublish-deadline-ms
           REPO: ${{ github.repository }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
         run: |
           set -euo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — cannot dispatch the existing article publishers"
-            exit 1
-          fi
-          export GH_TOKEN="$GITHUB_PAT_NANAKO"
-          node scripts/ci/cover-publisher-drain.mjs \
+          GH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/cover-publisher-drain.mjs \
             --mode run \
             --outbox "$OUTBOX_FILE" \
             --status "$STATUS_FILE" \
@@ -306,8 +323,11 @@ jobs:
         id: pre_ack
         if: ${{ always() && steps.budget.outcome == 'success' && (steps.pre_republish.outcome == 'success' || steps.pre_republish.outcome == 'failure' || steps.pre_republish.outcome == 'skipped') }}
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
           OUTBOX_FILE: data/image-regeneration-publish-outbox.json
           STATUS_FILE: ${{ runner.temp }}/queued-cover-prepublish-status.json
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
         run: |
           set -euo pipefail
           if [ ! -s "$OUTBOX_FILE" ] || ! jq -e '.schema == 1 and ((.items | type) == "array") and (.items | length > 0)' "$OUTBOX_FILE" >/dev/null; then
@@ -348,7 +368,6 @@ jobs:
           NODE
           )"
           read -r publisher_complete publisher_failed publisher_deferred generation_allowed <<< "$publisher_disposition"
-          export GH_TOKEN="${GITHUB_PAT_NANAKO:-}"
           node scripts/ci/cover-publisher-drain.mjs \
             --mode ack \
             --outbox "$OUTBOX_FILE" \
@@ -380,18 +399,16 @@ jobs:
             fi
             exit 0
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — refusing an untrusted outbox acknowledgement push"
-            exit 1
-          fi
           git add -A -- "$OUTBOX_FILE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           ack_commit_message="$(node scripts/ci/cover-drain-commit.mjs ack-message)"
           git commit -m "$ack_commit_message"
           remote="https://github.com/${GITHUB_REPOSITORY}.git"
-          auth="$(printf 'x-access-token:%s' "$GITHUB_PAT_NANAKO" | base64 -w 0)"
-          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CORPUS_RUNTIME_PAT" | base64 -w 0)"
+          export GIT_CONFIG_VALUE_0
           git remote set-url origin "$remote"
           for attempt in 1 2 3 4 5; do
             push_log="$RUNNER_TEMP/pre-generation-ack-push-$attempt.log"
@@ -515,8 +532,11 @@ jobs:
         id: push
         if: steps.drain.outcome == 'success'
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
           SUMMARY_FILE: ${{ runner.temp }}/queued-cover-summary.json
           PREPUBLISH_OUTBOX_PENDING: ${{ steps.pre_ack.outputs.outbox_pending }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
         run: |
           set -euo pipefail
           echo "publish_ready=false" >> "$GITHUB_OUTPUT"
@@ -597,10 +617,6 @@ jobs:
             verify_pushed_queue
             exit 0
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — refusing a GITHUB_TOKEN push because it would not trigger publish-api.yml"
-            exit 1
-          fi
 
           drained=0
           if [ -f "$SUMMARY_FILE" ]; then drained="$(jq -r '.drained // 0' "$SUMMARY_FILE")"; fi
@@ -616,12 +632,11 @@ jobs:
           fi
           cp data/generated-image-registry.json "$registry_snapshot"
 
-          # Keep the token out of URLs and logs. The extraheader is local-only
-          # checkout state and is removed with the runner; the runtime source is
-          # explicitly the Remote Config bridge's GITHUB_PAT_NANAKO variable.
           remote="https://github.com/${GITHUB_REPOSITORY}.git"
-          auth="$(printf 'x-access-token:%s' "$GITHUB_PAT_NANAKO" | base64 -w 0)"
-          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CORPUS_RUNTIME_PAT" | base64 -w 0)"
+          export GIT_CONFIG_VALUE_0
           git remote set-url origin "$remote"
 
           for attempt in 1 2 3 4 5; do
@@ -646,8 +661,7 @@ jobs:
 
             # rebase-onto-remote.sh has the repository's proven queue merge,
             # per-section registry merge, and per-article image resolution.
-            # Pull uses the authenticated remote URL plus the local extraheader
-            # above; no credential-bearing URL is written to git config.
+            # Pull inherits the HTTPS auth header from the step environment.
             rebased=1
             bash scripts/lib/rebase-onto-remote.sh "$remote" main \
               data/generated-image-registry.json \
@@ -681,22 +695,20 @@ jobs:
         continue-on-error: true
         if: steps.push.outputs.publish_ready == 'true'
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
           OUTBOX_FILE: data/image-regeneration-publish-outbox.json
           STATUS_FILE: ${{ runner.temp }}/queued-cover-publish-status.json
           DEADLINE_FILE: ${{ runner.temp }}/queued-cover-deadline-ms
           REPO: ${{ github.repository }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
         run: |
           set -euo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — cannot dispatch the existing article publishers"
-            exit 1
-          fi
           if [ ! -s "$OUTBOX_FILE" ]; then
             echo "no pending cover publisher outbox"
             exit 0
           fi
-          export GH_TOKEN="$GITHUB_PAT_NANAKO"
-          node scripts/ci/cover-publisher-drain.mjs \
+          GH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/cover-publisher-drain.mjs \
             --mode run \
             --outbox "$OUTBOX_FILE" \
             --status "$STATUS_FILE" \
@@ -706,8 +718,11 @@ jobs:
       - name: Acknowledge cover publisher outbox
         if: ${{ always() && steps.push.outputs.publish_ready == 'true' && (steps.republish.outcome == 'success' || steps.republish.outcome == 'failure') }}
         env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
           OUTBOX_FILE: data/image-regeneration-publish-outbox.json
           STATUS_FILE: ${{ runner.temp }}/queued-cover-publish-status.json
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
         run: |
           set -euo pipefail
           if [ ! -e "$OUTBOX_FILE" ]; then
@@ -718,7 +733,6 @@ jobs:
             echo "::error::publisher status is missing; leaving the outbox durable for the next run"
             exit 1
           fi
-          export GH_TOKEN="${GITHUB_PAT_NANAKO:-}"
           node scripts/ci/cover-publisher-drain.mjs \
             --mode ack \
             --outbox "$OUTBOX_FILE" \
@@ -742,18 +756,16 @@ jobs:
             fi
             exit 0
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — refusing an untrusted outbox acknowledgement push"
-            exit 1
-          fi
           git add -A -- "$OUTBOX_FILE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           ack_commit_message="$(node scripts/ci/cover-drain-commit.mjs ack-message)"
           git commit -m "$ack_commit_message"
           remote="https://github.com/${GITHUB_REPOSITORY}.git"
-          auth="$(printf 'x-access-token:%s' "$GITHUB_PAT_NANAKO" | base64 -w 0)"
-          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CORPUS_RUNTIME_PAT" | base64 -w 0)"
+          export GIT_CONFIG_VALUE_0
           git remote set-url origin "$remote"
           for attempt in 1 2 3 4 5; do
             push_log="$RUNNER_TEMP/publisher-ack-push-$attempt.log"

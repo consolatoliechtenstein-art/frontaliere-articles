@@ -1,3 +1,5 @@
+import { EventEmitter } from 'node:events';
+import { runCoverDrainWithPat } from '../../scripts/ci/run-cover-drain-with-pat.mjs';
 import '../../host/cantonSectionsBootstrap.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -1634,7 +1636,7 @@ test('il workflow pubblica in parallelo, ha una scadenza interna e acka per sezi
   assert.doesNotMatch(workflow, /const oldest = requestedAt\.length \? Math\.min\(\.\.\.requestedAt\)/u);
   assert.match(workflow, /--retry-failed-after-hours "\$retry_after_hours"/u);
   assert.match(workflow, /COVER_QUEUE_MAX_AGE_HOURS/);
-  assert.match(workflow, /needs: recovery_gate\s*\n\s+if: needs\.recovery_gate\.outputs\.should_drain == 'true'/u);
+  assert.match(workflow, /needs: recovery_gate\s*\n\s+if: >-\n\s+needs\.recovery_gate\.outputs\.should_drain == 'true'/u);
   const clock = workflow.indexOf('name: Start cover drain clock before checkout');
   const checkout = workflow.indexOf('name: Checkout\n');
   const preDispatch = workflow.indexOf('name: Dispatch pending cover publishers before generation');
@@ -1838,4 +1840,95 @@ test('il workflow pubblica in parallelo, ha una scadenza interna e acka per sezi
   assert.match(drainScript, /displayTitle/u);
   assert.match(drainScript, /nonce=\$\{dispatchNonce\}/u);
   assert.match(drainScript, /process\.exitCode = 1/u);
+});
+
+test('il drain usa OIDC per leggere il PAT del corpus dal template server prima di modificare la coda', () => {
+  const workflow = fs.readFileSync(new URL('../../.github/workflows/regenerate-queued-covers.yml', import.meta.url), 'utf8');
+  const drainStart = workflow.indexOf('\n  drain:');
+  assert.ok(drainStart >= 0, 'job drain non trovato');
+  const drain = workflow.slice(drainStart);
+  const authenticate = drain.indexOf('name: Authenticate Remote Config for the cover drain');
+  const load = drain.indexOf('name: Load provider settings from client Remote Config');
+  const requirePat = drain.indexOf('name: Require corpus owner PAT from server Remote Config');
+  const initialize = drain.indexOf('name: Initialize cover drain budget');
+
+  assert.match(drain, /permissions:\n      contents: read\n      id-token: write/u);
+  assert.match(
+    drain.slice(authenticate, load),
+    /google-github-actions\/auth@c200f3691d83b41bf9bbd8638997a462592937ed[\s\S]*?workload_identity_provider: projects\/957502085858\/locations\/global\/workloadIdentityPools\/corpus-github-actions\/providers\/github[\s\S]*?service_account: corpus-actions-ci@frontaliere-ticino\.iam\.gserviceaccount\.com[\s\S]*?token_format: access_token[\s\S]*?access_token_scopes: https:\/\/www\.googleapis\.com\/auth\/firebase\.remoteconfig/u,
+  );
+  assert.ok(authenticate >= 0 && load > authenticate, 'Remote Config deve autenticarsi prima del caricamento');
+  assert.match(
+    drain.slice(load, requirePat),
+    /CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino[\s\S]*CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: \$\{\{ steps\.cover_rc_auth\.outputs\.access_token \}\}/u,
+  );
+  assert.ok(requirePat > load && initialize > requirePat, 'il PAT deve essere verificato prima di avviare il drain');
+  assert.match(drain.slice(load, requirePat), /GITHUB_PAT_NANAKO: unused-by-cover-drain/u);
+  const wrappedSteps = drain.split(/^      - name: /mu).slice(1)
+    .filter((step) => /shell: node scripts\/ci\/run-cover-drain-with-pat\.mjs \{0\}/u.test(step));
+  assert.deepEqual(wrappedSteps.map((step) => step.split('\n', 1)[0]), [
+    'Require corpus owner PAT from server Remote Config',
+    'Dispatch pending cover publishers before generation',
+    'Acknowledge pre-generation cover publishers',
+    'Commit and push corpus data',
+    'Dispatch and complete pending cover publishers',
+    'Acknowledge cover publisher outbox',
+  ]);
+  assert.ok(wrappedSteps.every((step) => step.includes('steps.cover_rc_auth.outputs.access_token')));
+  assert.equal((drain.match(/GIT_CONFIG_KEY_0=http\.https:\/\/github\.com\/\.extraheader/gu) || []).length, 3);
+  assert.doesNotMatch(drain, /git config --local http|\$GITHUB_PAT_NANAKO/u);
+  assert.match(drain, /name: Checkout\n[\s\S]*?with:\n          ref: main\n/u);
+  assert.match(drain.slice(0, authenticate), /github\.ref == 'refs\/heads\/codex-consolato-canton-editorial-registration'/u);
+  assert.doesNotMatch(drain, /FIREBASE_SERVICE_ACCOUNT_JSON|secrets\.FIREBASE_SERVICE_ACCOUNT_JSON/u);
+});
+
+
+test('il wrapper del drain passa il PAT soltanto alla shell dei passi abilitati', async () => {
+  const repository = 'consolatoliechtenstein-art/frontaliere-articles';
+  const registration = 'refs/heads/codex-consolato-canton-editorial-registration';
+  const workflow = `${repository}/.github/workflows/regenerate-queued-covers.yml`;
+  const env = {
+    GITHUB_REPOSITORY: repository,
+    GITHUB_REF: registration,
+    GITHUB_WORKFLOW_REF: `${workflow}@${registration}`,
+    GITHUB_EVENT_NAME: 'schedule',
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'fake-federated-access',
+  };
+  let children = 0;
+  let reads = 0;
+  const readPat = async () => {
+    reads += 1;
+    return 'fake-corpus-pat';
+  };
+  const spawnImpl = (command, args, options) => {
+    children += 1;
+    assert.equal(command, 'bash');
+    assert.deepEqual(args, ['--noprofile', '--norc', '-e', 'step.sh']);
+    assert.equal(options.env.CORPUS_RUNTIME_PAT, 'fake-corpus-pat');
+    assert.equal(options.env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN, undefined);
+    const child = new EventEmitter();
+    queueMicrotask(() => child.emit('exit', 7));
+    return child;
+  };
+
+  assert.equal(await runCoverDrainWithPat('step.sh', { env, readPat, spawnImpl }), 7);
+  const main = 'refs/heads/main';
+  assert.equal(await runCoverDrainWithPat('step.sh', {
+    env: { ...env, GITHUB_REF: main, GITHUB_WORKFLOW_REF: `${workflow}@${main}`, GITHUB_EVENT_NAME: 'workflow_dispatch' },
+    readPat,
+    spawnImpl,
+  }), 7);
+  for (const change of [
+    { GITHUB_REPOSITORY: 'owner/fork' },
+    { GITHUB_REF: 'refs/heads/feature' },
+    { GITHUB_WORKFLOW_REF: `${repository}/.github/workflows/unrelated.yml@${registration}` },
+    { GITHUB_EVENT_NAME: 'pull_request' },
+    { CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: '' },
+  ]) {
+    await assert.rejects(runCoverDrainWithPat('step.sh', { env: { ...env, ...change }, readPat, spawnImpl }), /federated/u);
+  }
+  await assert.rejects(runCoverDrainWithPat('step.sh', { env, readPat: async () => '', spawnImpl }), /PAT unavailable/u);
+  assert.equal(children, 2);
+  assert.equal(reads, 2);
+  assert.equal(env.CORPUS_RUNTIME_PAT, undefined);
 });
