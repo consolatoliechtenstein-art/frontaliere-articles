@@ -197,8 +197,10 @@ jobs:
           printf 'path=%s\n' "$gh_bin" >> "$GITHUB_OUTPUT"
 
       - name: Checkout
+        id: routing_checkout
         uses: actions/checkout@v7
         with:
+          ref: ${{ (github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-canton-editorial-registration') && 'refs/heads/main' || '' }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -217,12 +219,14 @@ jobs:
 
       - name: Snapshot corpus authentication helpers before running an agent
         id: corpus_auth_snapshot
+        env:
+          ROUTING_COMMIT: ${{ steps.routing_checkout.outputs.commit }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]
+          [[ "$ROUTING_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [ "$(git rev-parse HEAD)" = "$ROUTING_COMMIT" ]
           root="$(mktemp -d "$RUNNER_TEMP/corpus-agent-auth.XXXXXX")"
-          git archive "$GITHUB_SHA" -- scripts/ci scripts/lib generator/scripts/lib | tar -x -C "$root"
+          git archive "$ROUTING_COMMIT" -- scripts/ci scripts/lib generator/scripts/lib | tar -x -C "$root"
           [ -s "$root/scripts/ci/run-corpus-routing-with-pat.mjs" ]
           node_bin="$(command -v node)"
           [[ "$node_bin" = /* && -x "$node_bin" ]]
@@ -234,7 +238,7 @@ jobs:
 
       - name: Authenticate corpus routing before the agent
         id: corpus_rc_before
-        if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/codex-consolato-canton-editorial-registration' && github.event_name == 'issues'))
         continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
@@ -1193,7 +1197,7 @@ jobs:
             6. **Gate test pre-PR (obbligatorio):** `node --test 'generator/tests/*.test.mjs'`. **Non** usare vitest: questo repo non ce l'ha. Non usare `npm test` cieco. Il glob è necessario — `node --test <dir>` su Node 22 collassa la cartella in un unico test fallito invece di scoprire i file. Rosso → fixa la root cause e rigira. Una PR coi test rossi non riceve review e resta ferma: è un ciclo sprecato.
             7. Commit FINALE (OBBLIGATORIO, mai un no-op): l'HEAD della PR NON deve MAI essere il checkpoint `wip(issue-$ISSUE_NUMBER): checkpoint pre-test` — la guardia F7 del review gate (Re-review guard su HEAD WIP) chiude fail-closed senza modello ogni PR con HEAD WIP, e la PR resterebbe senza review. Se dopo il passo 4 ci sono cambi (es. fix ai test rossi del passo 6) committali con messaggio conventional; se non è cambiato altro crea comunque `git commit --allow-empty -m "fix(issue-$ISSUE_NUMBER): <titolo breve del fix>"`. Gate PII su diff e messaggio. Non serve squashare: la storia wip+fix sul branch va bene purché l'ULTIMO commit sia conventional. Lo step deterministico `Finalize PR HEAD` rimedia se lo dimentichi, ma tu non contarci.
             8. Push (aggiorna il branch già pushato al passo 4 col commit conventional del passo 7). Prima di aprire la PR verifica che `git log -1 --format=%s` NON inizi per `wip(`.
-            9. Apri la PR con `gh pr create`. Body OBBLIGATORIO:
+            9. Apri la PR con `gh pr create --base main`. Body OBBLIGATORIO:
                ```
                ## Implementato
                - <cosa fa il fix>
@@ -1252,7 +1256,7 @@ jobs:
 
       - name: Refresh corpus routing credentials after the agent
         id: corpus_rc_after
-        if: always() && steps.quota_lease.outputs.lease_consumed == 'true' && github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        if: always() && steps.quota_lease.outputs.lease_consumed == 'true' && github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/codex-consolato-canton-editorial-registration' && github.event_name == 'issues'))
         continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
