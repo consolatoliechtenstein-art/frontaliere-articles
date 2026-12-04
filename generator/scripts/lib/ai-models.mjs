@@ -5494,8 +5494,8 @@ export function isModelAvailable(modelId) {
 // agree on whether an override is active; otherwise the gate could reject a
 // run that callLLM() would correctly route to DEFAULT_CHAIN (for example when
 // the variable contains only commas or whitespace).
-export function getForcedModelChain(env = process.env) {
-  const raw = String(env.AI_MODELS_FORCE_CHAIN || '').trim();
+export function getForcedModelChain() {
+  const raw = String(process.env.AI_MODELS_FORCE_CHAIN || '').trim();
   return raw ? raw.split(',').map((model) => model.trim()).filter(Boolean) : [];
 }
 
