@@ -316,4 +316,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'alloggi-chaux-de-fonds-2027',
+ category: 'novita',
+ date: '2026-12-04T20:59:53.137Z',
+ image: '/images/blog/article-alloggi-chaux-de-fonds-2027.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['NE'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

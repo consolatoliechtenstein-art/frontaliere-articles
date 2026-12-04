@@ -87,6 +87,9 @@ const blogMetaCantonNeEn: Record<string, string> = {
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.title': 'Neuchâtel funds 3 pilot projects for the autonomy of people with disabilities',
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.excerpt': 'The Canton of Neuchâtel selected three innovative initiatives following the call for pilot projects “Life, housing, career” launched in 2024.',
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.alloggi-chaux-de-fonds-2027.title': 'La Chaux-de-Fonds seeks accommodation for 2027',
+    'blog.article.alloggi-chaux-de-fonds-2027.excerpt': 'In 2027 the city hopes for one million visitors: among the projects, 15 tents and a sauna, as well as a municipal inn with 11 themed rooms.',
+    'blog.article.alloggi-chaux-de-fonds-2027.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonNeEn;
