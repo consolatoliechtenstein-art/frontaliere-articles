@@ -8777,6 +8777,9 @@ const blogMetaChFr: Record<string, string> = {
     'blog.article.ritiro-previdenza-casa-italia.title': 'Deuxième pilier pour acheter un logement en Italie : règles',
     'blog.article.ritiro-previdenza-casa-italia.excerpt': 'Le PPA peut financer le logement principal également en Italie.',
     'blog.article.ritiro-previdenza-casa-italia.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.mps-notifiche-contratti-ticino.title': 'MPS propose des notifications et des contrôles du travail au Tessin',
+    'blog.article.mps-notifiche-contratti-ticino.excerpt': 'L’initiative MPS propose la notification obligatoire des contrats.',
+    'blog.article.mps-notifiche-contratti-ticino.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaChFr;

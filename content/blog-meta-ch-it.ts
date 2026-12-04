@@ -8777,6 +8777,9 @@ const blogMetaChIt: Record<string, string> = {
     'blog.article.ritiro-previdenza-casa-italia.title': 'Secondo pilastro per comprare casa in Italia: regole',
     'blog.article.ritiro-previdenza-casa-italia.excerpt': 'La PPA può finanziare la casa principale anche in Italia. Il prelievo minimo indicato è di 20’000 CHF.',
     'blog.article.ritiro-previdenza-casa-italia.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.mps-notifiche-contratti-ticino.title': 'MPS propone notifiche e controlli sul lavoro in Ticino',
+    'blog.article.mps-notifiche-contratti-ticino.excerpt': 'L’iniziativa MPS propone la notifica obbligatoria dei contratti.',
+    'blog.article.mps-notifiche-contratti-ticino.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaChIt;

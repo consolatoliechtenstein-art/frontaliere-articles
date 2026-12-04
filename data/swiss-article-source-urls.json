@@ -1,9 +1,4 @@
 {
-  "https://www.tio.ch/svizzera/attualita/1952642/prezzi-benzina-economia-carburante-sgravio": {
-    "articleId": "carburante-sgravio-berna",
-    "ts": "2026-09-26T03:41:13.498Z",
-    "keyForm": 2
-  },
   "https://www.swissinfo.ch/ita/zugo%3a-%22basta-promozione-economica%22%2c-dice-numero-uno-patriziato/92119901": {
     "articleId": "keiser-stop-promozione-zugo",
     "ts": "2026-09-26T05:15:32.168Z",
@@ -2504,5 +2499,11 @@
     "ts": "2026-12-04T11:04:12.978Z",
     "keyForm": 2,
     "sourceContentFingerprint": "22891be9a7c6e6ceacc83f42a93a27508835456b2cf80c7f3252a0177604ee89"
+  },
+  "https://www.tvsvizzera.it/tvs/lavoro-ed-economia/uniniziativa-per-blindare-i-salari-accende-il-dibattito-in-ticino/90997526": {
+    "articleId": "mps-notifiche-contratti-ticino",
+    "ts": "2026-12-04T15:44:04.282Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "89a5c40d3a725661ea86cc3a8802297ac060229dc5f070f668f72100ceab0ae3"
   }
 }

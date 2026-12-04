@@ -30488,6 +30488,17 @@ const RAW_SWISS_ARTICLES: Article[] = [
     authorSlug: 'laura-bianchi',
     authorName: 'Laura Bianchi',
    },
+   {
+    id: 'mps-notifiche-contratti-ticino',
+    category: 'novita',
+    date: '2026-12-04T15:44:02.520Z',
+    image: '/images/blog/article-mps-notifiche-contratti-ticino.webp',
+    hasCalculator: true,
+    articleType: 'news',
+    canton: ['TI'],
+    authorSlug: 'redazione',
+    authorName: 'Redazione Frontaliere Ticino',
+   },
 ];
 
 // Full blog hero images are served from jsDelivr (CDN) and deleted from the

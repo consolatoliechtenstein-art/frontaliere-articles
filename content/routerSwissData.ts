@@ -2948,6 +2948,7 @@ export const SWISS_SLUGS: Record<string, Record<ArticleLocale, string>> = {
  'minimo-obvaldo-contratti': { it: 'minimo-obvaldo-contratti', en: 'obwalden-minimum-wage-rules', de: 'mindestlohn-obwalden-regeln', fr: 'salaire-minimum-obwald-regles' },
  'sondaggio-preoccupazioni-impiego': { it: 'sondaggio-preoccupazioni-impiego', en: 'swiss-work-concerns-survey', de: 'sorgen-am-schweizer-arbeitsplatz', fr: 'inquietudes-emploi-suisse' },
  'ritiro-previdenza-casa-italia': { it: 'ritiro-previdenza-casa-italia', en: 'second-pillar-home-italy', de: 'zweite-saeule-haus-italien', fr: 'deuxieme-pilier-maison-italie' },
+ 'mps-notifiche-contratti-ticino': { it: 'mps-notifiche-contratti-ticino', en: 'mps-contract-notifications-ticino', de: 'mps-meldung-arbeitsvertraege-tessin', fr: 'mps-notification-contrats-travail-tessin' },
 };
 
 /** See BLOG_SLUG_FALLBACK_REASONS in routerBlogData.ts. */
