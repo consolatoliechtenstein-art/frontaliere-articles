@@ -5486,9 +5486,9 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "86eeeb3a338294a0",
-        "corpus": "86eeeb3a338294a0",
-        "alignedAt": "2026-12-01"
+        "site": "b74f8a6c656982e1",
+        "corpus": "b74f8a6c656982e1",
+        "alignedAt": "2026-12-04"
       }
     },
     {
