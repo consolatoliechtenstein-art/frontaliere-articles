@@ -265,7 +265,8 @@ export function normalizeTreePaths(lines) {
  */
 export function treeLooksSane(paths) {
   if (!Array.isArray(paths) || paths.length < 50) return false;
-  return paths.includes('CNAME') || paths.includes('404.html');
+  return paths.includes('CNAME') || paths.includes('404.html')
+    || ['.nojekyll', '.shard-filecount', 'sitemap.xml'].every((marker) => paths.includes(marker));
 }
 
 /**
