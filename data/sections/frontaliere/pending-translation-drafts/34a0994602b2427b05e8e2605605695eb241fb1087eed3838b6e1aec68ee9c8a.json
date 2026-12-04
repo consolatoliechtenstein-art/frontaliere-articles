@@ -180,7 +180,8 @@
             "q": "Quels tableaux fiscaux sont prévus et quand les nouvelles valeurs seront-elles disponibles ?",
             "a": "Les anciens frontaliers continueront à utiliser les tableaux A, B, C et H ; les nouveaux frontaliers conserveront les tableaux R, S, T et U, avec des taux recalculés. Pour les frontaliers non fiscaux, quatre nouveaux tableaux sont prévus : W, X, Y et Z. Le texte ne rapporte pas les nouvelles valeurs, qui n’ont pas encore été publiées ; il indique que le service compétent devrait les rendre disponibles d’ici fin 2026 et désigne la première fiche de paie de janvier 2027 comme le moment à vérifier attentivement."
           }
-        ]
+        ],
+        "body1": "## En bref\n- À partir du 1 janvier 2027, les déductions pour enfants à charge changent.\n- La mesure concerne les nouveaux frontaliers et les frontaliers non fiscaux.\n- Les anciens frontaliers conservent les déductions aux trois niveaux.\n\n## Faits clés\n- Décision : modification approuvée par le Grand Conseil du Canton Ticino\n- Entrée en vigueur : 1 janvier 2027\n- Nouveaux frontaliers fiscaux : statut acquis après le 17 juillet 2023\n- Zone de résidence : dans un rayon de 20 km de la frontière\n- Déduction pour conjoint : maintenue si le revenu annuel ne dépasse pas 8.100 francs\n- Syndicat opposé : OCST\n\nLe Grand Conseil du Canton Ticino a approuvé une modification de la loi fiscale cantonale qui a une incidence sur les déductions pour enfants à charge appliquées à l’impôt à la source. La réforme devrait entrer en vigueur le 1 janvier 2027 et concerne certaines catégories de travailleurs résidant en Italie. Pour eux, les déductions seront supprimées au niveau cantonal et communal.\n\nLa source distingue deux groupes concernés. Le premier est celui des nouveaux frontaliers fiscaux, c’est-à-dire des travailleurs qui ont acquis ce statut après le 17 juillet 2023, rentrent quotidiennement en Italie et résident dans un rayon de 20 km de la frontière. Le second comprend les frontaliers non fiscaux : ceux qui résident au-delà de la zone des 20 km ou rentrent en Italie uniquement sur une base hebdomadaire. Dans les deux cas, la nouveauté décrite concerne les composantes cantonale et communale de la retenue fiscale.\n\nLes soi-disant anciens frontaliers ne sont pas concernés par la modification. Pour eux, selon le texte, la déduction pour enfants à charge continuera d’être accordée aux trois niveaux de l’impôt à la source : fédéral, cantonal et communal. La source signale également que la déduction pour conjoint à charge reste inchangée, à condition qu’il ne perçoive pas de revenus d’activité ou d’indemnités supérieurs au seuil annuel de 8.100 francs suisses.\n\n### Une modification limitée aux déductions\nLa mesure n’est pas présentée comme une suppression généralisée des déductions pour tous les frontaliers ayant des enfants. Le critère indiqué est la catégorie fiscale : les nouveaux frontaliers fiscaux et les frontaliers non fiscaux sont concernés, tandis que les anciens frontaliers conservent le traitement antérieur pour les enfants à charge. La composante concernée est également précisée : cantonale et communale, et non l’ensemble du système de retenues.\n\nL’article indique qu’à partir de janvier 2027, le taux appliqué à l’impôt à la source augmentera pour les travailleurs concernés et que le salaire net mensuel diminuera en conséquence. Il ne précise toutefois pas les nouveaux taux et ne chiffre pas l’augmentation en francs pour les différents niveaux de revenu ou les différentes compositions familiales. L’impact monétaire individuel ne peut donc pas être déterminé à partir des données publiées dans le texte. La réforme fixe la date et identifie les catégories concernées, mais laisse encore en suspens le calcul précis de la retenue pour chaque travailleur."
       }
     },
     "seo": {
@@ -198,15 +199,14 @@
       "linkedinUrl": "https://www.linkedin.com/in/marco-ferrari-frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "de.body1",
-    "fr.body1",
     "fr.body2",
     "fr.body3"
   ],
   "createdAt": "2026-12-04T08:23:17.854Z",
-  "updatedAt": "2026-12-04T08:33:14.306Z",
+  "updatedAt": "2026-12-04T09:25:29.624Z",
   "verifiedAt": "2026-12-04T08:23:17.854Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -242,6 +242,7 @@
     "de.faq[4].a",
     "fr.title",
     "fr.excerpt",
+    "fr.body1",
     "fr.faq[0].q",
     "fr.faq[0].a",
     "fr.faq[1].q",
