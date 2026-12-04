@@ -51,6 +51,7 @@ dispatch_stale_replay() {
   local stale_source="$1"
   local current_main="$2"
   local api_release_commit="${3:-}"
+  local full_section="${4:-false}"
   local nonce_hash=''
   local dispatch_nonce=''
   local dispatch_cohort=''
@@ -59,6 +60,8 @@ dispatch_stale_replay() {
   local dispatch_title=''
   local replay_before=''
   local replay_after=''
+  local replay_article_ids="$ARTICLE_IDS_JSON"
+  local replay_bootstrap="$BOOTSTRAP"
 
   if [ -z "${GH_TOKEN:-}" ]; then
     echo "::error::GH_TOKEN assente: impossibile redispatchare il replay stantio prima degli upload"
@@ -73,6 +76,12 @@ dispatch_stale_replay() {
   # da un workflow_run API non gia' marcato come recovery coordinata.
   child_replay_api_after_publish=false
   child_coordinated_recovery=true
+  if [ "$full_section" = 'true' ]; then
+    # Il source API e' avanzato oltre il renderer di questa run: la
+    # continuazione deve rigenerare tutta la sezione sulla coppia nuova.
+    replay_article_ids='[]'
+    replay_bootstrap=true
+  fi
   if [ "$EVENT_NAME" = 'workflow_run' ]; then
     echo "::notice::replay workflow_run redispatchato prima degli upload: main e' avanzato da $stale_source a $current_main"
   else
@@ -87,10 +96,10 @@ dispatch_stale_replay() {
   fi
   local replay_args=(
     -f section="$SECTION"
-    -f article_ids="$ARTICLE_IDS_JSON"
+    -f article_ids="$replay_article_ids"
     -f missing_page_paths="$MISSING_PAGE_PATHS_JSON"
     -f known_missing_page_paths="$KNOWN_MISSING_PAGE_PATHS_JSON"
-    -f bootstrap="$BOOTSTRAP"
+    -f bootstrap="$replay_bootstrap"
     -f remove_stale_canton_rss_feeds="$REMOVE_STALE_CANTON_RSS_FEEDS"
     -f cleanup_inactive_surface="$CLEANUP_INACTIVE_SURFACE"
     -f replay_api_after_publish="$child_replay_api_after_publish"
@@ -114,6 +123,87 @@ dispatch_stale_replay() {
   fi
   stale_handoff_nonce="$dispatch_nonce"
   stale_handoff_title="$dispatch_title"
+}
+
+dispatch_api_advance_recovery() {
+  local render_log="$1"
+  local marker_line=''
+  local stale_publisher=''
+  local api_commit=''
+  local current_main=''
+  local api_release_commit=''
+  local revision=''
+
+  marker_line="$(sed -nE 's/^.*FAST_PUBLISH_API_ADVANCED publisher=([a-f0-9]{40}) api=([a-f0-9]{40}).*$/\1 \2/p' "$render_log" | tail -n 1)"
+  if [ -z "$marker_line" ]; then
+    echo '::error::marker di avanzamento API mancante o non valido'
+    return 1
+  fi
+  read -r stale_publisher api_commit <<< "$marker_line"
+  if [ "$(git rev-parse HEAD)" != "$stale_publisher" ]; then
+    echo '::error::publisher del marker API non coincide con il checkout; recovery bloccata'
+    return 1
+  fi
+  # Un solo figlio stale-late: se anche questo osserva un nuovo API commit,
+  # lascia il tentativo fallire per il normale reconciler invece di creare una
+  # catena senza limite.
+  if [[ "${DISPATCH_NONCE:-}" == stale-late-* ]]; then
+    echo "::error::avanzamento API ripetuto nella continuazione di $SECTION; tetto recovery raggiunto"
+    return 1
+  fi
+  if ! current_main="$(bash scripts/ci/read-main-head.sh)"; then
+    echo '::error::impossibile verificare main per la recovery dell avanzamento API'
+    return 1
+  fi
+  if ! [[ "$current_main" =~ ^[a-f0-9]{40}$ ]]; then
+    echo "::error::HEAD main non valida per la recovery API: $current_main"
+    return 1
+  fi
+  for revision in "$stale_publisher" "$api_commit" "$current_main"; do
+    if ! git cat-file -e "$revision^{commit}" 2>/dev/null; then
+      if ! git fetch --quiet --no-tags origin "$revision"; then
+        echo "::error::commit $revision non verificabile; recovery API bloccata"
+        return 1
+      fi
+    fi
+  done
+  if ! git merge-base --is-ancestor "$stale_publisher" "$api_commit"; then
+    echo '::error::publisher e source API divergono; recovery bloccata'
+    return 1
+  fi
+  if ! git merge-base --is-ancestor "$api_commit" "$current_main"; then
+    echo '::error::source API non verificabile come antenato della main corrente; recovery bloccata'
+    return 1
+  fi
+  if ! git merge-base --is-ancestor "$stale_publisher" "$current_main"; then
+    echo '::error::publisher non verificabile come antenato della main corrente; recovery bloccata'
+    return 1
+  fi
+  if ! api_release_commit="$(CURRENT_MAIN="$current_main" STALE_API_RELEASE="$api_commit" node --input-type=module -e '
+    import { resolveStaleReplayApiReleaseCommit } from "./scripts/publish-section-pages.mjs";
+    process.stdout.write(resolveStaleReplayApiReleaseCommit(
+      process.env.CURRENT_MAIN,
+      process.env.STALE_API_RELEASE,
+    ));
+  ')"; then
+    echo '::error::impossibile calcolare la release API coerente per la continuazione'
+    return 1
+  fi
+  if ! [[ "$api_release_commit" =~ ^[a-f0-9]{40}$ ]]; then
+    echo "::error::release API della continuazione non valida: $api_release_commit"
+    return 1
+  fi
+  if ! dispatch_stale_replay "$stale_publisher" "$current_main" "$api_release_commit" true; then
+    echo "::error::impossibile accodare la recovery API full-section per $SECTION"
+    return 1
+  fi
+  {
+    echo 'stale_handoff=true'
+    echo "stale_handoff_head=$current_main"
+    echo "stale_handoff_nonce=$stale_handoff_nonce"
+    echo "stale_handoff_title=$stale_handoff_title"
+  } >> "$GITHUB_OUTPUT"
+  echo "::notice::continuazione API full-section accodata per $SECTION: publisher=$current_main api=$api_release_commit"
 }
 
 if [ -n "$pinned_replay_main" ]; then
@@ -327,6 +417,11 @@ if [ "$normal_dispatch" != 'true' ]; then
   build_publish_args "$attempt_dry"
   render_log="$RUNNER_TEMP/fast-section-pinned-render.log"
   if ! bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/publish-section-pages.mjs "${args[@]}" | tee "$render_log"; then
+    if [ "$attempt_dry" != 'true' ] \
+      && grep -Eq 'FAST_PUBLISH_API_ADVANCED publisher=[a-f0-9]{40} api=[a-f0-9]{40}' "$render_log"; then
+      dispatch_api_advance_recovery "$render_log"
+      exit 0
+    fi
     # The publisher's freshness guard has already aborted the stale upload.
     # Keep ordinary render failures visible even if main advanced concurrently.
     if [ "$attempt_dry" = 'true' ] || [ -z "$pinned_replay_main" ] \

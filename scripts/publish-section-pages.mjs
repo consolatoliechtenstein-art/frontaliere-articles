@@ -1296,6 +1296,16 @@ export function resolveStaleReplayApiReleaseCommit(
   return isAncestorImpl(latestInput, staleRelease) ? staleRelease : currentMain;
 }
 
+export class FastPublishApiAdvancedError extends Error {
+  constructor(publisherCommit, apiCommit) {
+    super(`FAST_PUBLISH_API_ADVANCED publisher=${publisherCommit} api=${apiCommit}`);
+    this.name = 'FastPublishApiAdvancedError';
+    this.code = 'FAST_PUBLISH_API_ADVANCED';
+    this.publisherCommit = publisherCommit;
+    this.apiCommit = apiCommit;
+  }
+}
+
 /**
  * Un push che cambia solo il publisher puo' legarsi alla release API gia'
  * disponibile soltanto quando questa copre l'ultimo input API raggiungibile
@@ -1326,20 +1336,36 @@ export async function resolvePublishedReleaseCommit(
     throw new Error(`commit API esplicito non valido: ${override}`);
   }
   const apiCommit = await apiReleaseCommitImpl({ fetchImpl });
-  if (override && apiCommit !== override && apiCommit !== publisherCommit) {
-    throw new Error(`commit API osservato ${apiCommit ?? 'assente'} diverso da quello propagato ${override}`);
-  }
   // The reconciler can snapshot an older API release immediately before the
   // API publisher flips the exact publisher HEAD. That transition is safe:
   // the source checkout and the observed API release now agree, and the
   // readiness gate below still verifies the served edge before any cleanup.
-  // Keep rejecting every other override mismatch, because it could pair the
-  // page render with an unrelated API surface.
+  // A newer manifest is acceptable only when it descends from the propagated
+  // release. If it has also advanced past this publisher, the typed handoff
+  // below lets the runner recover on a matching source/API pair; unrelated or
+  // unverifiable revisions remain blocked.
   if (typeof apiCommit !== 'string' || !apiCommit.trim()) {
     throw new Error('commit API pubblicato assente o non verificabile; pubblicazione interrotta');
   }
-  if (apiCommit.trim() === publisherCommit) return publisherCommit;
   const publishedCommit = apiCommit.trim();
+  if (!FULL_GIT_SHA_RE.test(publishedCommit)) {
+    throw new Error(`commit API pubblicato non verificabile: ${publishedCommit}`);
+  }
+  if (override && publishedCommit !== override && publishedCommit !== publisherCommit) {
+    let overrideIsAncestor = false;
+    try {
+      overrideIsAncestor = await isAncestorImpl(override, publishedCommit);
+    } catch (error) {
+      throw new Error(
+        `commit API osservato ${publishedCommit} non verificabile rispetto al commit propagato ${override}: ${error?.message ?? String(error)}`,
+        { cause: error },
+      );
+    }
+    if (overrideIsAncestor !== true) {
+      throw new Error(`commit API osservato ${publishedCommit} diverso da quello propagato ${override}`);
+    }
+  }
+  if (publishedCommit === publisherCommit) return publisherCommit;
   let isAncestor = false;
   try {
     isAncestor = await isAncestorImpl(publishedCommit, publisherCommit);
@@ -1350,6 +1376,18 @@ export async function resolvePublishedReleaseCommit(
     );
   }
   if (isAncestor !== true) {
+    let publisherIsAncestor = false;
+    try {
+      publisherIsAncestor = await isAncestorImpl(publisherCommit, publishedCommit);
+    } catch (error) {
+      throw new Error(
+        `publisher ${publisherCommit} non verificabile rispetto al commit API ${publishedCommit}: ${error?.message ?? String(error)}`,
+        { cause: error },
+      );
+    }
+    if (publisherIsAncestor === true) {
+      throw new FastPublishApiAdvancedError(publisherCommit, publishedCommit);
+    }
     throw new Error(`commit API ${publishedCommit} non e' antenato del publisher ${publisherCommit}; pubblicazione interrotta`);
   }
   if (!override) {
