@@ -1,0 +1,868 @@
+name: Regenerate queued article covers
+run-name: Regenerate queued covers (${{ inputs.limit || '10' }})
+
+# La coda e' un recupero dati, non una nuova pipeline editoriale: parte ogni
+# ora; senza items[] non avvia nuova generazione, ma puo' ancora ritentare
+# l'outbox publisher. L'outbox publisher resta
+# durevole finche' ogni sezione non e' stata confermata; un publisher
+# in-progress/not-started differisce la generazione, mentre un fallimento
+# terminale con run osservato resta rosso ma non puo' rendere anziane le voci
+# estranee della coda; un fallimento di dispatch ambiguo resta invece bloccante.
+# Il cron resta il backstop per gli eventi workflow_run persi; sia il
+# generation-health-watchdog sia il completamento del generatore principale
+# possono riaprire il drain: il watchdog lo fa appena esiste un item azionabile,
+# così il suo segnale indipendente sui fallback consecutivi non resta in attesa
+# della soglia d'eta'; il generatore usa invece la soglia d'eta' anticipata. Le
+# voci failed vengono riaperte dalle run automatiche solo dopo che l'ultimo
+# tentativo ha superato la soglia del watchdog; il dispatch manuale puo' forzare
+# un retry immediato. Un fallimento in cooldown non consuma eta' azionabile: il
+# suo orologio riparte dalla scadenza del cooldown.
+# I commit prodotti dal drain stesso sono esclusi dal wake-up del generatore:
+# altrimenti il completamento del generatore riaprirebbe il drain in una catena
+# autoreferenziale. Solo gli eventi automatici sono wake-up: una dispatch
+# manuale del watchdog o del generatore, anche se riuscita, lascia lavorare il
+# cron backstop. Il dispatch manuale del drain puo' abbassare o alzare il tetto
+# e, solo con una scelta esplicita, riaprire le voci marcate failed.
+on:
+  schedule:
+    # Il drain ha un batch limitato per riservare tempo al publisher: la
+    # cadenza oraria evita che un errore transitorio faccia invecchiare una
+    # coda reale oltre la soglia del watchdog.
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Numero massimo di voci da tentare in questa run (le più vecchie prima; failed solo con retry esplicito)"
+        required: false
+        default: '10'
+        type: string
+      retry_failed:
+        description: 'Rimetti in coda le voci marcate failed e ritentale (solo dispatch manuale)'
+        required: false
+        default: false
+        type: boolean
+  workflow_run:
+    workflows: ['Generation health watchdog', 'Generate Blog Article']
+    types: [completed]
+
+# Il gruppo condiviso `generate-article` e' una politica di scarto in entrambe
+# le direzioni: GitHub conserva una sola run pending e un arrivo del drain puo'
+# sfrattare una generazione (vedi l'intestazione di generate-article.yml).
+# La mutua esclusione delle scritture su main vive gia' nel push con rebase dello
+# step «Commit and push corpus data»; due drain non devono sovrapporsi, quindi
+# resta un gruppo ma proprio.
+concurrency:
+  group: regenerate-queued-covers
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  recovery_gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_drain: ${{ steps.resolve.outputs.should_drain }}
+    steps:
+      - name: Checkout main for watchdog recovery gate
+        if: github.event_name == 'workflow_run'
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Resolve drain trigger
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          UPSTREAM_WORKFLOW: ${{ github.event.workflow_run.name }}
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          UPSTREAM_EVENT: ${{ github.event.workflow_run.event }}
+          UPSTREAM_HEAD_COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
+          QUEUE_FILE: data/image-regeneration-queue.json
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != 'workflow_run' ]; then
+            echo 'should_drain=true' >> "$GITHUB_OUTPUT"
+            echo 'regular schedule or manual dispatch: cover drain enabled'
+            exit 0
+          fi
+          if [ "${UPSTREAM_CONCLUSION:-}" != 'success' ]; then
+            echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+            echo "upstream ${UPSTREAM_WORKFLOW:-unknown} conclusion is ${UPSTREAM_CONCLUSION:-unknown}: cover drain deferred to the next backstop"
+            exit 0
+          fi
+          case "${UPSTREAM_WORKFLOW:-}" in
+            'Generation health watchdog')
+              if [ "${UPSTREAM_EVENT:-}" != 'schedule' ]; then
+                echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+                echo "watchdog event is ${UPSTREAM_EVENT:-unknown}: cover drain deferred to the next backstop"
+                exit 0
+              fi
+              ;;
+            'Generate Blog Article')
+              case "${UPSTREAM_EVENT:-}" in
+                push)
+                  export COVER_DRAIN_COMMIT_MESSAGE="${UPSTREAM_HEAD_COMMIT_MESSAGE:-}"
+                  cover_drain_marker="$(node scripts/ci/cover-drain-commit.mjs is-cover-drain)"
+                  if [ "$cover_drain_marker" = 'true' ]; then
+                    echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+                    echo 'generator push came from this cover drain: cover drain deferred to the next backstop'
+                    exit 0
+                  fi
+                  ;;
+                schedule) ;;
+                *)
+                  echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+                  echo "generator event is ${UPSTREAM_EVENT:-unknown}: cover drain deferred to the next backstop"
+                  exit 0
+                  ;;
+              esac
+              ;;
+            *)
+              echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+              echo "upstream workflow is ${UPSTREAM_WORKFLOW:-unknown}: cover drain deferred to the next backstop"
+              exit 0
+              ;;
+          esac
+          if [ ! -s "$QUEUE_FILE" ]; then
+            echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+            echo 'cover queue is absent or empty: no watchdog recovery needed'
+            exit 0
+          fi
+
+          # Keep the operational age threshold in scan-generation-health.mjs;
+          # generator completions derive an early-recovery point two hours
+          # before it so a missed scheduler slot is recovered before the queue
+          # becomes stale. A scheduled watchdog completion is itself a cover
+          # health wake-up: when an item is actionable, run the bounded drain
+          # even if its age is still below that early threshold. This keeps the
+          # independent consecutive-fallback signal from becoming a no-op.
+          # An invalid queue is fail-closed.
+          watchdog_max_age_hours="$(node --input-type=module -e "import('./scripts/ci/scan-generation-health.mjs').then(({ COVER_QUEUE_MAX_AGE_HOURS }) => process.stdout.write(String(COVER_QUEUE_MAX_AGE_HOURS)))")"
+          recovery_age_hours=$((watchdog_max_age_hours - 2))
+          if [ "$recovery_age_hours" -lt 1 ]; then
+            echo "::error::watchdog queue threshold is too small for the recovery margin: $watchdog_max_age_hours"
+            exit 1
+          fi
+          queue_measurement="$(QUEUE_FILE="$QUEUE_FILE" RETRY_AFTER_HOURS="$watchdog_max_age_hours" node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { imageRegenerationActionableAt } from './generator/scripts/lib/image-regeneration-queue.mjs';
+
+          const queue = JSON.parse(fs.readFileSync(process.env.QUEUE_FILE, 'utf8'));
+          if (queue?.schema !== 1 || !Array.isArray(queue.items)) {
+            throw new Error('invalid image regeneration queue');
+          }
+          const requestedAt = queue.items.map((item) => Date.parse(String(item?.requestedAt || '')));
+          if (requestedAt.some((timestamp) => !Number.isFinite(timestamp))) {
+            throw new Error('image regeneration queue contains an invalid requestedAt');
+          }
+          const now = Date.now();
+          const actionableAt = queue.items
+            .map((item) => imageRegenerationActionableAt(item, Number(process.env.RETRY_AFTER_HOURS)))
+            .filter((timestamp) => Number.isFinite(timestamp) && timestamp <= now);
+          const oldestActionable = actionableAt.length ? Math.min(...actionableAt) : null;
+          const ageHours = oldestActionable === null
+            ? 0
+            : Math.max(0, (now - oldestActionable) / 3_600_000);
+          process.stdout.write(`${requestedAt.length} ${actionableAt.length} ${ageHours}\n`);
+          NODE
+          )"
+          read -r queue_count actionable_count oldest_actionable_age_hours <<< "$queue_measurement"
+          if [ "$queue_count" -eq 0 ]; then
+            echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+            echo 'cover queue is empty: no watchdog recovery needed'
+            exit 0
+          fi
+          if [ "$actionable_count" -eq 0 ]; then
+            echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+            echo 'cover queue has no actionable items: recovery deferred until cooldown expiry'
+            exit 0
+          fi
+          if [ "${UPSTREAM_WORKFLOW:-}" = 'Generation health watchdog' ]; then
+            echo 'should_drain=true' >> "$GITHUB_OUTPUT"
+            echo "watchdog recovery enabled: scheduled health signal found ${actionable_count} actionable cover(s); age gate applies to generator wake-ups only"
+            exit 0
+          fi
+          if awk -v age="$oldest_actionable_age_hours" -v threshold="$recovery_age_hours" 'BEGIN { exit !(age >= threshold) }'; then
+            echo 'should_drain=true' >> "$GITHUB_OUTPUT"
+            echo "watchdog recovery enabled: oldest actionable cover is ${oldest_actionable_age_hours}h old (early threshold ${recovery_age_hours}h; watchdog threshold ${watchdog_max_age_hours}h)"
+          else
+            echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+            echo "watchdog recovery deferred: oldest actionable cover is ${oldest_actionable_age_hours}h old (early threshold ${recovery_age_hours}h)"
+          fi
+
+  drain:
+    needs: recovery_gate
+    if: >-
+      needs.recovery_gate.outputs.should_drain == 'true' &&
+      github.repository == 'consolatoliechtenstein-art/frontaliere-articles' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex-consolato-canton-editorial-registration')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    # Budget: 45m job timeout; the first step starts a 40m internal deadline,
+    # so the 5m tail remains for ack, summary and cleanup even when checkout,
+    # npm and Remote Config consume time. Each cover reserves 120s and the
+    # final publisher phase reserves 15m; the pre-generation publisher phase is
+    # capped at 15m as well. If an existing outbox cannot be acknowledged in
+    # that window, it stays durable and the next hourly run retries it instead
+    # of allowing a stuck publisher/API call to consume the whole job.
+    timeout-minutes: 45
+    steps:
+      - name: Start cover drain clock before checkout
+        run: |
+          set -euo pipefail
+          started_ms="$(node -e 'process.stdout.write(String(Date.now()))')"
+          printf '%s\n' "$started_ms" > "$RUNNER_TEMP/queued-cover-job-start-ms"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup isolated article source runtime
+        uses: ./.github/actions/setup-article-source-runtime
+
+      - name: Install dependencies
+        run: bash scripts/lib/npm-ci-retry.sh
+
+      - name: Authenticate Remote Config for the cover drain
+        id: cover_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Load provider settings from client Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+          # The client loader skips populated variables. Do not copy a legacy PAT to GITHUB_ENV.
+          GITHUB_PAT_NANAKO: unused-by-cover-drain
+        run: node generator/scripts/load-rc-env.mjs
+
+      - name: Require corpus owner PAT from server Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
+        run: 'true'
+
+      - name: Initialize cover drain budget
+        id: budget
+        env:
+          DEADLINE_FILE: ${{ runner.temp }}/queued-cover-deadline-ms
+          PREPUBLISH_DEADLINE_FILE: ${{ runner.temp }}/queued-cover-prepublish-deadline-ms
+          JOB_START_FILE: ${{ runner.temp }}/queued-cover-job-start-ms
+          OUTBOX_FILE: data/image-regeneration-publish-outbox.json
+        run: |
+          set -euo pipefail
+          if [ ! -s "$JOB_START_FILE" ]; then
+            echo "::error::cover job start clock is missing"
+            exit 1
+          fi
+          job_started_ms="$(cat "$JOB_START_FILE")"
+          now_ms="$(node -e 'process.stdout.write(String(Date.now()))')"
+          deadline_ms=$((job_started_ms + 40 * 60 * 1000))
+          prepublish_deadline_ms=$((now_ms + 15 * 60 * 1000))
+          final_publisher_start_ms=$((deadline_ms - 15 * 60 * 1000))
+          if [ "$prepublish_deadline_ms" -gt "$final_publisher_start_ms" ]; then
+            prepublish_deadline_ms="$final_publisher_start_ms"
+          fi
+          printf '%s\n' "$deadline_ms" > "$DEADLINE_FILE"
+          if [ -s "$OUTBOX_FILE" ] && jq -e '.schema == 1 and ((.items | type) == "array") and (.items | length > 0)' "$OUTBOX_FILE" >/dev/null; then
+            echo 'initial_outbox=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'initial_outbox=false' >> "$GITHUB_OUTPUT"
+          fi
+          printf '%s\n' "$prepublish_deadline_ms" > "$PREPUBLISH_DEADLINE_FILE"
+
+      - name: Dispatch pending cover publishers before generation
+        id: pre_republish
+        # A publisher that is still running at the bounded handoff deadline is
+        # an expected durable-outbox deferral. The acknowledgement step below
+        # still fails closed for malformed status; a completed failure remains
+        # durable and red, but must not starve unrelated cover generation.
+        continue-on-error: true
+        if: steps.budget.outputs.initial_outbox == 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+          OUTBOX_FILE: data/image-regeneration-publish-outbox.json
+          STATUS_FILE: ${{ runner.temp }}/queued-cover-prepublish-status.json
+          DEADLINE_FILE: ${{ runner.temp }}/queued-cover-prepublish-deadline-ms
+          REPO: ${{ github.repository }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
+        run: |
+          set -euo pipefail
+          GH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/cover-publisher-drain.mjs \
+            --mode run \
+            --outbox "$OUTBOX_FILE" \
+            --status "$STATUS_FILE" \
+            --repo "$REPO" \
+            --deadline-at "$(cat "$DEADLINE_FILE")"
+
+      - name: Acknowledge pre-generation cover publishers
+        id: pre_ack
+        if: ${{ always() && steps.budget.outcome == 'success' && (steps.pre_republish.outcome == 'success' || steps.pre_republish.outcome == 'failure' || steps.pre_republish.outcome == 'skipped') }}
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+          OUTBOX_FILE: data/image-regeneration-publish-outbox.json
+          STATUS_FILE: ${{ runner.temp }}/queued-cover-prepublish-status.json
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
+        run: |
+          set -euo pipefail
+          if [ ! -s "$OUTBOX_FILE" ] || ! jq -e '.schema == 1 and ((.items | type) == "array") and (.items | length > 0)' "$OUTBOX_FILE" >/dev/null; then
+            {
+              echo 'outbox_pending=false'
+              echo 'publisher_failed=false'
+              echo 'generation_allowed=true'
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ ! -s "$STATUS_FILE" ]; then
+            echo "::error::pre-generation publisher status is missing; keeping the outbox and skipping generation"
+            {
+              echo 'outbox_pending=true'
+              echo 'publisher_failed=false'
+              echo 'generation_allowed=false'
+            } >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          publisher_disposition="$(OUTBOX_FILE="$OUTBOX_FILE" STATUS_FILE="$STATUS_FILE" node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {
+            readPublisherOutbox,
+            publisherStatusDisposition,
+            validatePublisherStatus,
+          } from './scripts/ci/cover-publisher-drain.mjs';
+
+          const outbox = readPublisherOutbox(process.env.OUTBOX_FILE);
+          const status = JSON.parse(fs.readFileSync(process.env.STATUS_FILE, 'utf8'));
+          validatePublisherStatus(outbox, status);
+          const disposition = publisherStatusDisposition(status);
+          process.stdout.write([
+            disposition.publisherComplete,
+            disposition.publisherFailed,
+            disposition.publisherDeferred,
+            disposition.generationAllowed,
+          ].map((value) => (value ? 'true' : 'false')).join(' '));
+          NODE
+          )"
+          read -r publisher_complete publisher_failed publisher_deferred generation_allowed <<< "$publisher_disposition"
+          node scripts/ci/cover-publisher-drain.mjs \
+            --mode ack \
+            --outbox "$OUTBOX_FILE" \
+            --status "$STATUS_FILE"
+          pending='false'
+          if [ -s "$OUTBOX_FILE" ] && jq -e '.schema == 1 and ((.items | type) == "array") and (.items | length > 0)' "$OUTBOX_FILE" >/dev/null; then
+            pending='true'
+          fi
+          {
+            echo "outbox_pending=$pending"
+            echo "publisher_failed=$publisher_failed"
+            echo "generation_allowed=$generation_allowed"
+          } >> "$GITHUB_OUTPUT"
+          if git diff --quiet -- "$OUTBOX_FILE"; then
+            echo "no pre-generation publisher entries were acknowledged; outbox_pending=$pending"
+            if [ "$publisher_failed" = 'true' ]; then
+              if [ "$publisher_deferred" = 'true' ]; then
+                echo "::error::pre-generation publisher failed while another publisher is still active; keeping the outbox and deferring generation"
+                exit 1
+              fi
+              echo "::error::pre-generation publisher failed; keeping the outbox durable while allowing unrelated cover generation"
+              exit 0
+            fi
+            if [ "$publisher_deferred" = 'true' ]; then
+              echo "::notice::pre-generation publishers are still in progress; keeping the outbox and deferring generation to the next run"
+            elif [ "$publisher_complete" != 'true' ]; then
+              echo "::error::pre-generation publisher status did not reach a terminal state"
+              exit 1
+            fi
+            exit 0
+          fi
+          git add -A -- "$OUTBOX_FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ack_commit_message="$(node scripts/ci/cover-drain-commit.mjs ack-message)"
+          git commit -m "$ack_commit_message"
+          remote="https://github.com/${GITHUB_REPOSITORY}.git"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CORPUS_RUNTIME_PAT" | base64 -w 0)"
+          export GIT_CONFIG_VALUE_0
+          git remote set-url origin "$remote"
+          for attempt in 1 2 3 4 5; do
+            push_log="$RUNNER_TEMP/pre-generation-ack-push-$attempt.log"
+            if node scripts/ci/guard-main-tree-shrink.mjs --push-main --remote origin --target main --after HEAD --no-thin --no-verify --git-config pack.window=0 --git-config pack.threads=1 2>&1 | tee "$push_log"; then
+              echo "pre-generation publisher outbox acknowledgement pushed"
+              if [ "$publisher_failed" = 'true' ]; then
+                if [ "$publisher_deferred" = 'true' ]; then
+                  echo "::error::pre-generation publisher ack was committed, but another publisher is still active; generation remains deferred"
+                  exit 1
+                fi
+                echo "::error::pre-generation publisher ack was committed, but a terminal publisher failure remains; unrelated cover generation is allowed"
+                exit 0
+              fi
+              if [ "$publisher_deferred" = 'true' ]; then
+                echo "::notice::pre-generation publisher ack was committed while publishers are still in progress; generation remains deferred"
+              elif [ "$publisher_complete" != 'true' ]; then
+                echo "::error::pre-generation publisher status did not reach a terminal state"
+                exit 1
+              fi
+              exit 0
+            fi
+            if grep -q 'MAIN_TREE_GUARD_FATAL:' "$push_log"; then
+              echo "::error::pre-generation acknowledgement push failed a fatal main-tree guard check"
+              exit 1
+            fi
+            if [ "$attempt" -eq 5 ]; then break; fi
+            echo "pre-generation acknowledgement push attempt $attempt failed; rebasing"
+            sleep $((attempt * 3))
+            bash scripts/lib/rebase-onto-remote.sh "$remote" main "$OUTBOX_FILE" || {
+              git rebase --abort 2>/dev/null || true
+            }
+          done
+          echo "::error::pre-generation publisher acknowledgement could not be pushed; it remains durable on main"
+          exit 1
+
+      # The same Codex broker lane used by generate-article.yml. The engine
+      # still owns provider order and verification; this step only supplies
+      # the first provider's governed authentication path.
+      - name: Setup Codex Luna Max article lane
+        id: setup_claude_haiku_fallback
+        continue-on-error: true
+        if: steps.pre_ack.outcome == 'success' && steps.pre_ack.outputs.generation_allowed == 'true'
+        uses: ./.github/actions/setup-claude-haiku-fallback
+        with:
+          codex_auth_json: ${{ secrets.CODEX_AUTH_JSON }}
+
+      - name: Drain queued covers
+        id: drain
+        if: steps.pre_ack.outcome == 'success'
+        env:
+          CODEX_AUTH_BROKER_SOCKET: ${{ steps.setup_claude_haiku_fallback.outputs.codex_auth_broker_socket }}
+          EVENT_NAME: ${{ github.event_name }}
+          LIMIT_INPUT: ${{ inputs.limit || '10' }}
+          RETRY_FAILED: ${{ inputs.retry_failed || false }}
+          SUMMARY_FILE: ${{ runner.temp }}/queued-cover-summary.json
+          OUTBOX_FILE: data/image-regeneration-publish-outbox.json
+          QUEUE_FILE: data/image-regeneration-queue.json
+          DEADLINE_FILE: ${{ runner.temp }}/queued-cover-deadline-ms
+          PREPUBLISH_GENERATION_ALLOWED: ${{ steps.pre_ack.outputs.generation_allowed }}
+        run: |
+          set -euo pipefail
+          if [ -s "$OUTBOX_FILE" ] && jq -e '.schema == 1 and ((.items | type) == "array") and (.items | length > 0)' "$OUTBOX_FILE" >/dev/null \
+            && [ "${PREPUBLISH_GENERATION_ALLOWED:-false}" != 'true' ]; then
+            residual='0'
+            if [ -s "$QUEUE_FILE" ]; then residual="$(jq -er 'if .schema == 1 and (.items | type == "array") then (.items | length) else error("invalid queue") end' "$QUEUE_FILE")"; fi
+            jq -n --argjson residual "$residual" \
+              '{drained:0,residual:$residual,failed:0,failedIds:[],marked:[],reused:0,alreadySatisfied:0,alreadySatisfiedIds:[],requeued:[],sections:{},skippedBeforeDrain:true}' \
+              > "$SUMMARY_FILE"
+            echo "publisher outbox is still pending after the pre-generation phase; skipping new cover generation"
+            echo "summary=$SUMMARY_FILE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -s "$OUTBOX_FILE" ] && jq -e '.schema == 1 and ((.items | type) == "array") and (.items | length > 0)' "$OUTBOX_FILE" >/dev/null; then
+            echo "terminal publisher failure remains durable; generating unrelated covers while the failure stays visible"
+          fi
+          retry_args=()
+          if [ "$RETRY_FAILED" = 'true' ]; then retry_args+=(--retry-failed); fi
+          if [ "$RETRY_FAILED" != 'true' ] && { [ "$EVENT_NAME" = 'schedule' ] || [ "$EVENT_NAME" = 'workflow_run' ]; }; then
+            retry_after_hours="$(node --input-type=module -e "import('./scripts/ci/scan-generation-health.mjs').then(({ COVER_QUEUE_MAX_AGE_HOURS }) => process.stdout.write(String(COVER_QUEUE_MAX_AGE_HOURS)))")"
+            retry_args+=(--retry-failed --retry-failed-after-hours "$retry_after_hours")
+            echo "automatic stale-failure recovery enabled after ${retry_after_hours}h"
+          fi
+          case "$LIMIT_INPUT" in
+            ''|*[!0-9]*)
+              echo "::error::limit must be an integer"
+              exit 1
+              ;;
+          esac
+          now_ms="$(node -e 'process.stdout.write(String(Date.now()))')"
+          deadline_ms="$(cat "$DEADLINE_FILE")"
+          publisher_reserve_ms=$((15 * 60 * 1000))
+          per_cover_ms=$((120 * 1000))
+          # IMAGE_BUDGET_MS covers the governed image call. Keep a shared 5m
+          # margin for thumbnail generation, registry merge and outbox writes;
+          # the final publisher phase still owns its separate 15m reserve.
+          generation_overhead_ms=$((5 * 60 * 1000))
+          available_ms=$((deadline_ms - now_ms - publisher_reserve_ms - generation_overhead_ms))
+          budget_limit=$((available_ms / per_cover_ms))
+          if [ "$budget_limit" -lt 1 ]; then
+            queue_residual='0'
+            if [ -s "$QUEUE_FILE" ]; then queue_residual="$(jq -er '.items | length' "$QUEUE_FILE")"; fi
+            jq -n --argjson residual "$queue_residual" \
+              '{drained:0,residual:$residual,failed:0,failedIds:[],marked:[],reused:0,alreadySatisfied:0,alreadySatisfiedIds:[],requeued:[],sections:{},skippedForBudget:true}' \
+              > "$SUMMARY_FILE"
+            echo "not enough internal time for one cover plus the 15m publisher reserve; skipping generation"
+            echo "summary=$SUMMARY_FILE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          effective_limit="$LIMIT_INPUT"
+          if [ "$effective_limit" -gt "$budget_limit" ]; then
+            effective_limit="$budget_limit"
+            echo "reducing cover limit from $LIMIT_INPUT to $effective_limit to preserve the publisher reserve"
+          fi
+          node generator/scripts/regenerate-queued-covers.mjs \
+            --limit "$effective_limit" \
+            --summary "$SUMMARY_FILE" \
+            "${retry_args[@]}"
+          echo "summary=$SUMMARY_FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push corpus data
+        id: push
+        if: steps.drain.outcome == 'success'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+          SUMMARY_FILE: ${{ runner.temp }}/queued-cover-summary.json
+          PREPUBLISH_OUTBOX_PENDING: ${{ steps.pre_ack.outputs.outbox_pending }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
+        run: |
+          set -euo pipefail
+          echo "publish_ready=false" >> "$GITHUB_OUTPUT"
+          queue_file=data/image-regeneration-queue.json
+          expected_queue="$RUNNER_TEMP/queued-cover-expected-queue.json"
+
+          snapshot_expected_queue() {
+            local expected verified
+            if [ ! -s "$SUMMARY_FILE" ]; then
+              echo "::error::queued-cover summary is missing; cannot snapshot the expected queue"
+              return 1
+            fi
+            if [ -e "$queue_file" ]; then
+              cp "$queue_file" "$expected_queue"
+            else
+              printf '%s\n' '{"schema":1,"items":[]}' > "$expected_queue"
+            fi
+            expected="$(jq -er 'if .schema == 1 and (.items | type == "array") then (.items | length) else error("invalid expected queue") end' "$expected_queue")"
+            verified="${SUMMARY_FILE}.expected"
+            jq --argjson expected "$expected" \
+              'if has("residualDrainer") then . else .residualDrainer = .residual end
+               | .residual = $expected
+               | .residualExpected = $expected
+               | .residualSource = "expected-before-push"' \
+              "$SUMMARY_FILE" > "$verified"
+            mv "$verified" "$SUMMARY_FILE"
+          }
+
+          verify_pushed_queue() {
+            local internal expected_count actual expected_ids actual_ids missing verified pushed_queue
+            if [ ! -s "$SUMMARY_FILE" ]; then
+              echo "::error::queued-cover summary is missing; cannot verify the pushed queue"
+              return 1
+            fi
+            if [ ! -s "$expected_queue" ]; then
+              echo "::error::queued-cover expected queue snapshot is missing; cannot verify the pushed queue"
+              return 1
+            fi
+            internal="$(jq -er '.residual // error("missing residual")' "$SUMMARY_FILE")"
+            expected_count="$(jq -er 'if .schema == 1 and (.items | type == "array") then ([.items[] | .articleId | tostring] | unique | length) else error("invalid expected queue") end' "$expected_queue")"
+            expected_ids="$(jq -er 'if .schema == 1 and (.items | type == "array") then [.items[] | .articleId | tostring] | unique else error("invalid expected queue") end' "$expected_queue")"
+            if [ "$internal" -ne "$expected_count" ]; then
+              echo "::error::queued-cover summary diverged before push: drainer=$internal, snapshot=$expected_count"
+              return 1
+            fi
+            if git cat-file -e "HEAD:$queue_file" 2>/dev/null; then
+              pushed_queue="$(git show "HEAD:$queue_file")"
+            else
+              pushed_queue='{"schema":1,"items":[]}'
+            fi
+            actual="$(jq -er 'if .schema == 1 and (.items | type == "array") then ([.items[] | .articleId | tostring] | unique | length) else error("invalid queue") end' <<< "$pushed_queue")"
+            actual_ids="$(jq -er 'if .schema == 1 and (.items | type == "array") then [.items[] | .articleId | tostring] | unique else error("invalid queue") end' <<< "$pushed_queue")"
+            missing="$(jq -ner --argjson expected "$expected_ids" --argjson actual "$actual_ids" '$expected - $actual')"
+            verified="${SUMMARY_FILE}.verified"
+            jq --argjson internal "$internal" --argjson actual "$actual" --argjson missing "$missing" \
+              '.residualInternal = $internal | .residual = $actual | .residualMissing = $missing | .residualSource = "pushed-branch"' \
+              "$SUMMARY_FILE" > "$verified"
+            mv "$verified" "$SUMMARY_FILE"
+            if [ "$actual" -ne "$internal" ]; then
+              echo "::error::queued-cover queue count diverged after push: drainer=$internal, pushed branch=$actual"
+              return 1
+            fi
+            if [ "$missing" != '[]' ]; then
+              echo "::error::queued-cover queue items lost after push: $missing"
+              return 1
+            fi
+          }
+
+          git add -A
+          snapshot_expected_queue
+          if git diff --cached --quiet; then
+            if [ -s data/image-regeneration-publish-outbox.json ] && [ "${PREPUBLISH_OUTBOX_PENDING:-false}" != 'true' ]; then
+              echo "no corpus changes; retrying the durable publisher outbox"
+              echo "publish_ready=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "queued cover queue produced no changes or the pre-generation outbox is still pending"
+            fi
+            verify_pushed_queue
+            exit 0
+          fi
+
+          drained=0
+          if [ -f "$SUMMARY_FILE" ]; then drained="$(jq -r '.drained // 0' "$SUMMARY_FILE")"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          drain_commit_message="$(node scripts/ci/cover-drain-commit.mjs drain-message "$drained")"
+          git commit -m "$drain_commit_message"
+          PRODUCED="$(git rev-parse HEAD)"
+          registry_base="$RUNNER_TEMP/generated-image-registry-base.json"
+          registry_snapshot="$RUNNER_TEMP/generated-image-registry-replayed.json"
+          if ! git show "$PRODUCED^:data/generated-image-registry.json" > "$registry_base"; then
+            printf '%s\n' '{"schema":1,"assetCount":0,"assets":[]}' > "$registry_base"
+          fi
+          cp data/generated-image-registry.json "$registry_snapshot"
+
+          remote="https://github.com/${GITHUB_REPOSITORY}.git"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CORPUS_RUNTIME_PAT" | base64 -w 0)"
+          export GIT_CONFIG_VALUE_0
+          git remote set-url origin "$remote"
+
+          for attempt in 1 2 3 4 5; do
+            push_log="$RUNNER_TEMP/queued-cover-push-$attempt.log"
+            if node scripts/ci/guard-main-tree-shrink.mjs --push-main --remote origin --target main --after HEAD --no-thin --no-verify --git-config pack.window=0 --git-config pack.threads=1 2>&1 | tee "$push_log"; then
+              echo "pushed to main"
+              verify_pushed_queue
+              if [ "${PREPUBLISH_OUTBOX_PENDING:-false}" = 'true' ]; then
+                echo "pre-generation outbox remains pending; not dispatching it again in this run"
+              else
+                echo "publish_ready=true" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            fi
+            if grep -q 'MAIN_TREE_GUARD_FATAL:' "$push_log"; then
+              echo "::error::queued cover push failed a fatal main-tree guard check"
+              exit 1
+            fi
+            if [ "$attempt" -eq 5 ]; then break; fi
+            echo "push attempt $attempt failed; rebasing onto origin/main"
+            sleep $((attempt * 3))
+
+            # rebase-onto-remote.sh has the repository's proven queue merge,
+            # per-section registry merge, and per-article image resolution.
+            # Pull inherits the HTTPS auth header from the step environment.
+            rebased=1
+            bash scripts/lib/rebase-onto-remote.sh "$remote" main \
+              data/generated-image-registry.json \
+              --merge-queue "$queue_file" \
+              --section-surfaces \
+              --take-theirs public/images/blog/ || rebased=0
+            if [ "$rebased" -ne 1 ]; then
+              echo "::error::safe rebase failed; refusing to choose a side for a corpus conflict"
+              exit 1
+            fi
+            node scripts/ci/merge-generated-image-registry.mjs \
+              data/generated-image-registry.json "$registry_base" "$registry_snapshot"
+            git add data/generated-image-registry.json
+            if ! git diff --cached --quiet; then
+              if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
+                git commit -C "$PRODUCED"
+              else
+                git commit --amend --no-edit
+              fi
+            fi
+            snapshot_expected_queue
+          done
+          echo "::error::push failed after 5 attempts"
+          exit 1
+
+      - name: Dispatch and complete pending cover publishers
+        id: republish
+        # Deferred publishers are durable work, not a failed regeneration run.
+        # The acknowledgement step below remains authoritative for malformed
+        # status and terminal publisher failures.
+        continue-on-error: true
+        if: steps.push.outputs.publish_ready == 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+          OUTBOX_FILE: data/image-regeneration-publish-outbox.json
+          STATUS_FILE: ${{ runner.temp }}/queued-cover-publish-status.json
+          DEADLINE_FILE: ${{ runner.temp }}/queued-cover-deadline-ms
+          REPO: ${{ github.repository }}
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
+        run: |
+          set -euo pipefail
+          if [ ! -s "$OUTBOX_FILE" ]; then
+            echo "no pending cover publisher outbox"
+            exit 0
+          fi
+          GH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/cover-publisher-drain.mjs \
+            --mode run \
+            --outbox "$OUTBOX_FILE" \
+            --status "$STATUS_FILE" \
+            --repo "$REPO" \
+            --deadline-at "$(cat "$DEADLINE_FILE")"
+
+      - name: Acknowledge cover publisher outbox
+        if: ${{ always() && steps.push.outputs.publish_ready == 'true' && (steps.republish.outcome == 'success' || steps.republish.outcome == 'failure') }}
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
+          OUTBOX_FILE: data/image-regeneration-publish-outbox.json
+          STATUS_FILE: ${{ runner.temp }}/queued-cover-publish-status.json
+        shell: node scripts/ci/run-cover-drain-with-pat.mjs {0}
+        run: |
+          set -euo pipefail
+          if [ ! -e "$OUTBOX_FILE" ]; then
+            echo "publisher outbox already empty"
+            exit 0
+          fi
+          if [ ! -s "$STATUS_FILE" ]; then
+            echo "::error::publisher status is missing; leaving the outbox durable for the next run"
+            exit 1
+          fi
+          node scripts/ci/cover-publisher-drain.mjs \
+            --mode ack \
+            --outbox "$OUTBOX_FILE" \
+            --status "$STATUS_FILE"
+          publisher_complete='true'
+          if ! jq -e '(.sections | type) == "array" and all(.sections[]; .status == "success")' "$STATUS_FILE" >/dev/null; then
+            publisher_complete='false'
+          fi
+          publisher_failed='false'
+          if jq -e 'any(.sections[]; .status == "failed")' "$STATUS_FILE" >/dev/null; then
+            publisher_failed='true'
+          fi
+          if git diff --quiet -- "$OUTBOX_FILE"; then
+            echo "no successful publisher section to acknowledge"
+            if [ "$publisher_failed" = 'true' ]; then
+              echo "::error::publisher failed; keeping the outbox durable for the next run"
+              exit 1
+            fi
+            if [ "$publisher_complete" != 'true' ]; then
+              echo "::notice::publishers are still in progress or not started; keeping the outbox durable for the next run"
+            fi
+            exit 0
+          fi
+          git add -A -- "$OUTBOX_FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ack_commit_message="$(node scripts/ci/cover-drain-commit.mjs ack-message)"
+          git commit -m "$ack_commit_message"
+          remote="https://github.com/${GITHUB_REPOSITORY}.git"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CORPUS_RUNTIME_PAT" | base64 -w 0)"
+          export GIT_CONFIG_VALUE_0
+          git remote set-url origin "$remote"
+          for attempt in 1 2 3 4 5; do
+            push_log="$RUNNER_TEMP/publisher-ack-push-$attempt.log"
+            if node scripts/ci/guard-main-tree-shrink.mjs --push-main --remote origin --target main --after HEAD --no-thin --no-verify --git-config pack.window=0 --git-config pack.threads=1 2>&1 | tee "$push_log"; then
+              echo "publisher outbox acknowledged"
+              if [ "$publisher_failed" = 'true' ]; then
+                echo "::error::publisher ack was committed, but a publisher failed"
+                exit 1
+              fi
+              if [ "$publisher_complete" != 'true' ]; then
+                echo "::notice::publisher ack was committed while publishers are still in progress or not started"
+              fi
+              exit 0
+            fi
+            if grep -q 'MAIN_TREE_GUARD_FATAL:' "$push_log"; then
+              echo "::error::publisher acknowledgement push failed a fatal main-tree guard check"
+              exit 1
+            fi
+            if [ "$attempt" -eq 5 ]; then break; fi
+            echo "outbox acknowledgement push attempt $attempt failed; rebasing"
+            sleep $((attempt * 3))
+            bash scripts/lib/rebase-onto-remote.sh "$remote" main "$OUTBOX_FILE" || {
+              git rebase --abort 2>/dev/null || true
+            }
+          done
+          echo "::error::publisher outbox acknowledgement could not be pushed; it remains durable on main for the next run"
+          exit 1
+
+      - name: Summary
+        if: always()
+        env:
+          SUMMARY_FILE: ${{ runner.temp }}/queued-cover-summary.json
+        run: |
+          set -uo pipefail
+          {
+            echo "## Queue cover drain"
+          if [ -s "$SUMMARY_FILE" ]; then
+              drained="$(jq -r '.drained // 0' "$SUMMARY_FILE")"
+              residual="$(jq -r '.residual // 0' "$SUMMARY_FILE")"
+              failed="$(jq -r '.failed // 0' "$SUMMARY_FILE")"
+              already_satisfied="$(jq -r '.alreadySatisfied // 0' "$SUMMARY_FILE")"
+              marked="$(jq -r '(.marked // []) | length' "$SUMMARY_FILE")"
+              requeued="$(jq -r '(.requeued // []) | length' "$SUMMARY_FILE")"
+              echo "- Smaltite: **$drained**"
+              echo "- Già soddisfatte, tolte senza rigenerare: **$already_satisfied**"
+              echo "- Residue: **$residual**"
+              echo "- Fallite in questa run: **$failed**"
+              echo "- Marcate dopo almeno tre fallimenti: **$marked**"
+              echo "- Riaccodate per retry: **$requeued**"
+              if [ "$marked" -gt 0 ]; then
+                echo "- ⚠️ ID marcati: $(jq -r '(.marked // []) | join(", ")' "$SUMMARY_FILE")"
+              fi
+              if [ "$failed" -gt 0 ]; then
+                echo "- ⚠️ ID falliti in questa run: $(jq -r '(.failedIds // []) | join(", ")' "$SUMMARY_FILE")"
+              fi
+              if [ "$already_satisfied" -gt 0 ]; then
+                echo "- ID già soddisfatti: $(jq -r '(.alreadySatisfiedIds // []) | join(", ")' "$SUMMARY_FILE")"
+              fi
+              echo "- Sezioni ripubblicate: $(jq -c '.sections // {}' "$SUMMARY_FILE")"
+            else
+              echo "- Summary del drainer non disponibile: la run si è fermata prima del conteggio."
+            fi
+            for publisher_status in \
+              "$RUNNER_TEMP/queued-cover-prepublish-status.json" \
+              "$RUNNER_TEMP/queued-cover-publish-status.json"; do
+              if [ -s "$publisher_status" ] && jq -e 'type == "object" and (.sections | type == "array")' "$publisher_status" >/dev/null 2>&1; then
+                echo "- Publisher $(basename "$publisher_status" .json): $(jq -c '.counts // {}' "$publisher_status")"
+                pending_publishers="$(jq -c '[.sections[] | select(.status != "success") | {section,status,error}]' "$publisher_status")"
+                if [ "$pending_publishers" != '[]' ]; then
+                  echo "- Publisher non conclusi: $pending_publishers"
+                fi
+              elif [ -s "$publisher_status" ]; then
+                echo "- ⚠️ Publisher $(basename "$publisher_status" .json): status non valido; outbox lasciato durevole"
+              fi
+            done
+            if [ -s data/image-regeneration-publish-outbox.json ]; then
+              echo "- ⚠️ Publisher outbox ancora pendente: $(jq -c '.items // []' data/image-regeneration-publish-outbox.json)"
+            else
+              echo "- Publisher outbox: vuoto"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report terminal pre-generation publisher failure
+        if: ${{ always() && steps.pre_ack.outputs.publisher_failed == 'true' }}
+        run: |
+          echo "::error::a terminal pre-generation publisher failure remains durable; the cover queue was allowed to progress, but this run stays failed until the publisher recovers"
+          exit 1
+
+      - name: Cleanup Codex auth broker
+        if: always()
+        continue-on-error: true
+        env:
+          CODEX_AUTH_BROKER_SOCKET: ${{ steps.setup_claude_haiku_fallback.outputs.codex_auth_broker_socket }}
+        run: |
+          if [ -z "$CODEX_AUTH_BROKER_SOCKET" ] || [ ! -S "$CODEX_AUTH_BROKER_SOCKET" ]; then
+            exit 0
+          fi
+          node .github/actions/setup-claude-haiku-fallback/codex-auth-broker.mjs \
+            --cleanup --socket "$CODEX_AUTH_BROKER_SOCKET" \
+            || echo "::warning::Codex auth broker cleanup did not complete"
