@@ -87,6 +87,9 @@ const blogMetaCantonNeFr: Record<string, string> = {
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.title': 'Neuchâtel finance 3 projets pilotes pour l’autonomie des personnes handicapées',
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.excerpt': 'À l\'issue de la procédure de sélection des projets pilotes « Vie, logement, carrière », engagée en 2024, le Canton de Neuchâtel a retenu trois initiatives innovantes.',
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.alloggi-chaux-de-fonds-2027.title': 'La Chaux-de-Fonds cherche des hébergements pour 2027',
+    'blog.article.alloggi-chaux-de-fonds-2027.excerpt': 'En 2027, la ville espère un million de visiteurs : parmi les projets, 15 tentes et un sauna, ainsi qu\'une auberge municipale avec 11 chambres thématiques.',
+    'blog.article.alloggi-chaux-de-fonds-2027.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonNeFr;

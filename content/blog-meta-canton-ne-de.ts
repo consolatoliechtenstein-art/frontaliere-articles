@@ -87,6 +87,9 @@ const blogMetaCantonNeDe: Record<string, string> = {
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.title': 'Neuenburg finanziert 3 Pilotprojekte für Autonomie behinderter Menschen',
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.excerpt': 'Der Kanton Neuenburg hat nach dem 2024 lancierten Aufruf zu Pilotprojekten «Vie, logement, carrière» drei innovative Initiativen ausgewählt.',
     'blog.article.neuchatel-supporto-progetti-piloti-disabili.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.alloggi-chaux-de-fonds-2027.title': 'La Chaux-de-Fonds sucht Unterkünfte für 2027',
+    'blog.article.alloggi-chaux-de-fonds-2027.excerpt': 'Im Jahr 2027 hofft die Stadt auf eine Million Besucher: Zu den Projekten gehören 15 Zelte und eine Sauna sowie eine kommunale Herberge mit 11 Themenzimmern.',
+    'blog.article.alloggi-chaux-de-fonds-2027.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonNeDe;
