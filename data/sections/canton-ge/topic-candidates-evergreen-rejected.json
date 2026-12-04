@@ -11,6 +11,14 @@
     "canton-ge::https://www.ledauphine.com/economie/2026/12/02/une-zone-franche-pour-reequilibrer-l-economie-franco-suisse": {
       "section": "canton-ge",
       "ts": 1796368549115
+    },
+    "canton-ge::https://www.ge.ch/node/45746": {
+      "section": "canton-ge",
+      "ts": 1796390188479
+    },
+    "canton-ge::https://www.ge.ch/node/45749": {
+      "section": "canton-ge",
+      "ts": 1796390251636
     }
   }
 }
