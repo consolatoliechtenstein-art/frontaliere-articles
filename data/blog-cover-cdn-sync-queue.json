@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-fdp-berna-due-seggi-2027.webp",
+      "sha256": "d229b4fc33b6a0041592c01bbe02c7642b22b9385fcc70818366aa0c6f575954"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-fdp-berna-due-seggi-2027-480w.webp",
+      "sha256": "eadba5adfb343283745190a2bbd2c490ab2de0340263c66aa319dbaa081412c6"
+    }
+  ]
 }
