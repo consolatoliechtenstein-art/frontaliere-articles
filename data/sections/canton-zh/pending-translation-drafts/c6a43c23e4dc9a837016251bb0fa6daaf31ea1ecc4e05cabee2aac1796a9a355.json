@@ -98,7 +98,8 @@
             "q": "Wann tritt die neue Gehaltsobergrenze in Kraft?",
             "a": "Die Quelle beschreibt eine von den beiden Kantonsräten eingereichte parlamentarische Initiative, keine bereits angenommene oder umgesetzte Maßnahme. Sie gibt nicht an, wann der Kantonsrat darüber beraten wird: Der Termin der Debatte ist noch ungewiss. Die Grenze von CHF 600'000 ist somit eine geforderte Obergrenze, während die derzeitige, seit 2021 geltende Grenze CHF 1 Million pro Jahr beträgt."
           }
-        ]
+        ],
+        "body2": "### Wie stark würde der Höchstbetrag sinken\n\nDer Schritt von der aktuellen Obergrenze von CHF 1 Million auf die vorgeschlagene Schwelle von CHF 600'000 bedeutet einen Unterschied von CHF 400'000 pro Jahr. Die Rechnung ist direkt: CHF 1'000'000 minus CHF 600'000. Gemessen am geltenden Höchstbetrag entspricht die Senkung der Obergrenze 40%; die geforderte Grenze läge bei 60% des aktuellen Betrags. Dieser Prozentsatz vergleicht zwei Höchstbeträge und beschreibt keine automatische Senkung jedes einzelnen Gehalts um 40%: Die Quelle nennt keine individuellen Gehälter.\n\nDer Bericht nennt auch die Obergrenzen anderer Einrichtungen. Am Kantonsspital St. Gallen liegt die Grenze bei CHF 700'000; am Kantonsspital Freiburg bei CHF 600'000; am Universitätsspital Losanna bei CHF 550'000 jährlich für Chefärzte. In diesem Vergleich läge der Vorschlag aus Zurigo auf demselben Niveau wie jener aus Friburgo, CHF 100'000 unter der Obergrenze von San Gallo und CHF 50'000 über jener von Losanna.\n\nFür Triemli und Waid, die städtischen Krankenhäuser von Zurigo, nennt die Quelle dagegen eine Grenze von CHF 750'000 jährlich für die Kader, die nach einem Beschluss des Gemeinderats von 2022 eingeführt wurde. Das sind CHF 150'000 mehr als die Schwelle, die Garcia Nuñez und Wirth fordern. Die städtische Grenze liegt dennoch CHF 250'000 unter dem derzeit erwähnten kantonalen Höchstbetrag.\n\n### Vergleiche mit Vorsicht zu lesen\n\nDiese Beträge beschreiben die von der Quelle genannten Höchstbeträge für verschiedene Institutionen, nicht eine Rangliste der tatsächlich gezahlten Gehälter. Zudem ist bei der Vorstellung des Vorschlags für die Kantonsspitäler von Kaderangehörigen die Rede, während die Obergrenzen von San Gallo, Friburgo und Losanna für Chefärzte angegeben werden. Die Daten ermöglichen somit einen Vergleich der genannten Beträge und ihres jährlichen Zeitraums, nicht aber die Feststellung, dass Funktionen oder Regeln in jeder Einrichtung identisch sind. Sie erlauben auch nicht, abzuleiten, wie viel jede der möglicherweise betroffenen Personen verdient."
       },
       "fr": {
         "title": "Zurich, proposition d’un plafond à CHF 600'000 pour les cadres",
@@ -139,13 +140,12 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body2",
-    "de.body2"
+    "en.body2"
   ],
   "createdAt": "2026-12-04T05:13:30.576Z",
-  "updatedAt": "2026-12-04T05:23:54.047Z",
+  "updatedAt": "2026-12-04T11:13:08.626Z",
   "verifiedAt": "2026-12-04T05:13:30.576Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -163,6 +163,7 @@
     "de.title",
     "de.excerpt",
     "de.body1",
+    "de.body2",
     "de.body3",
     "de.faq[0].q",
     "de.faq[0].a",
