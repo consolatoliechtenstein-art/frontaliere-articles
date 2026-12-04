@@ -69,7 +69,8 @@
             "q": "What contribution is provided for employers in the Canton of Zug?",
             "a": "The UFAS table reports an employer contribution to the cantonal family allowance fund of 1.35%. This figure refers to the table as of December 12, 2025, and is valid from January 1, 2026. This is a percentage referring to the employer contribution, not a monthly amount."
           }
-        ]
+        ],
+        "body2": "## From the federal minimum to cantonal amounts\nThe available figures make it possible to quantify the difference between Zug’s amounts and the reported federal minimums, without adding assumptions about the requirements. For the child allowance, the calculation is CHF 330 minus CHF 215: the difference is CHF 115 per month. For the education allowance up to age 18, the comparison is CHF 330 minus CHF 268, equal to CHF 62 per month. Over age 18, CHF 385 minus CHF 268 gives a difference of CHF 117 per month.\n\n### Reading the comparisons\nEven between the two age brackets of the education allowance, the difference can be derived directly from the table: CHF 385 minus CHF 330 equals CHF 55 per month. This comparison concerns only the amounts indicated for the two ages; it adds no conditions regarding the educational path or the date on which one moves from one bracket to another, which are not specified in the verified facts.\n\nIt is also possible to annualize the monthly amounts arithmetically by multiplying them by twelve. With this operation, CHF 330 per month corresponds to CHF 3.960 over twelve monthly payments and CHF 385 to CHF 4.620. Applying the same calculation to the federal minimums, CHF 215 becomes CHF 2.580 and CHF 268 becomes CHF 3.216. The annualized differences are therefore CHF 1.380 for the comparison between CHF 330 and CHF 215, CHF 744 between CHF 330 and CHF 268 and CHF 1.404 between CHF 385 and CHF 268.\n\nThese results are calculations based exclusively on the monthly figures and the arithmetic assumption of twelve monthly payments. They do not attest that a person is entitled to the benefit for a full year, nor do they replace the monthly amount reported in the table. The source provides amounts and minimums, but not sufficient information to turn these differences into an estimate of the benefit actually due to an individual applicant. The useful datum from the comparison is therefore limited to the gap between the official figures, keeping the question of individual eligibility separate."
       },
       "de": {
         "title": "Familienzulagen Zug: CHF 330 monatlich für Kinder",
@@ -88,7 +89,8 @@
             "q": "Wie hoch ist der für Arbeitgeber im Kanton Zug vorgesehene Beitrag?",
             "a": "Die UFAS-Tabelle weist einen Arbeitgeberbeitrag an die kantonale Familienausgleichskasse in Höhe von 1,35 % aus. Diese Angabe bezieht sich auf die Tabelle mit Stand vom 12. Dezember 2025 und gilt ab dem 1. Januar 2026. Es handelt sich um einen Prozentsatz des Arbeitgeberbeitrags, nicht um einen monatlichen Betrag."
           }
-        ]
+        ],
+        "body1": "## Kurz gesagt\n- Kinderzulage: CHF 330 pro Monat im Kanton Zugo.\n- Ausbildungszulage: CHF 330 bis zum Alter von 18 Jahren, CHF 385 darüber hinaus.\n- Kantonaler Arbeitgeberbeitrag: 1,35% ab dem 1. Januar 2026.\n\n## Wichtige Fakten\n- Kanton: Zugo\n- Kinderzulage: CHF 330 monatlich\n- Ausbildungszulage bis zum Alter von 18 Jahren: CHF 330 monatlich\n- Ausbildungszulage über 18 Jahre hinaus: CHF 385 monatlich\n- Bundesrechtliche Mindestbeträge: CHF 215 und CHF 268\n- Arbeitgeberbeitrag: 1,35%\n- Gültigkeit des Beitrags: ab dem 1. Januar 2026\n- Kantonale Geburts- oder Adoptionszulage: in der Bundestabelle nicht angegeben\n\nIm Kanton Zugo beträgt die Kinderzulage CHF 330 pro Monat. Für die Ausbildungszulage weist die Bundestabelle 2026 zwei Beträge aus: CHF 330 monatlich bis zum Alter von 18 Jahren und CHF 385 monatlich über 18 Jahre hinaus. Dies sind die kantonalen Werte, die in der Übersicht des UFAS zu Art und Höhe der Familienzulagen für 2026 angegeben sind.\n\n### Die für Zugo angegebenen Beträge\nDie ausgewiesene Unterscheidung besteht zwischen Kinderzulage und Ausbildungszulage; bei der Ausbildungszulage ändert sich der Betrag entsprechend der angegebenen Altersgruppe. Die Zahl CHF 330 erscheint somit sowohl bei der Kinderzulage als auch bei der Ausbildungszulage bis zum Alter von 18 Jahren, doch handelt es sich um unterschiedliche Positionen in der Tabelle. Nach dem Alter von 18 Jahren steigt der ausgewiesene Betrag der Ausbildungszulage auf CHF 385 pro Monat.\n\nDieselbe Tabelle gibt als bundesrechtliche Mindestbeträge CHF 215 und CHF 268 an. Das Dossier ordnet diesen Altersgruppen keine weiteren kantonalen Beträge zu und nennt keine zusätzlichen Bedingungen für den Bezug der Leistungen. Deshalb beschreiben die Zahlen die für Zugo ausgewiesenen monatlichen Beträge und nicht eine individuelle Beurteilung des Anspruchs. Die Übersicht weist keine kantonale Geburts- oder Adoptionszulage aus: Dieser Datenpunkt ist als Fehlen eines Eintrags in der Tabelle zu verstehen, nicht als Rekonstruktion etwaiger nicht aufgeführter Vorschriften.\n\nDie Zahlen sind monatlich, nicht jährlich. Die verfügbaren Quellen spezifizieren weder die tatsächliche Dauer des Anspruchs noch die individuellen Voraussetzungen. Die bundesrechtlichen Mindestbeträge sind separat in den jeweiligen Kategorien der Übersicht aufgeführt."
       },
       "fr": {
         "title": "Allocations familiales à Zoug : CHF 330 par mois pour les enfants",
@@ -126,22 +128,21 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "en.body1",
-    "en.body2",
-    "de.body1",
     "de.body2",
     "fr.body1"
   ],
   "createdAt": "2026-12-04T00:09:05.657Z",
-  "updatedAt": "2026-12-04T00:25:01.555Z",
+  "updatedAt": "2026-12-04T06:13:50.361Z",
   "verifiedAt": "2026-12-04T00:09:05.657Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body2",
     "en.body3",
     "en.faq[0].q",
     "en.faq[0].a",
@@ -151,6 +152,7 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body1",
     "de.body3",
     "de.faq[0].q",
     "de.faq[0].a",
