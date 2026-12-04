@@ -75,7 +75,7 @@ import { fileURLToPath } from 'node:url';
 import { readArticleRegistry } from '../../scripts/lib/registry-image-reader.mjs';
 import { readCanonicalPath } from '../../scripts/lib/seo-canonical-path.mjs';
 import { VALID_NAV_ACTIONS, sanitizeArticleMarkdownLinks } from '../../scripts/lib/article-link-contract.mjs';
-import { callLLM as _aiCallLLM, AI_MODELS, DEFAULT_CHAIN, getPreferredModel, getProviderRosterStatus, providerRosterReady, isLocalLlmEnabled, getStats as getAiStats, initScoreStore, flushScoresBeforeExit, recordModelContentFailure, recordModelContentSuccess, isQuotaExhaustedError, printRunSummary, estimateRequestTokens, getDeclaredRequestTokenLimit, getProviderForModel, applyModelsPrefer, isModelAvailable, isPerRunCallCapReached } from './lib/ai-models.mjs';
+import { callLLM as _aiCallLLM, AI_MODELS, DEFAULT_CHAIN, getForcedModelChain, getPreferredModel, getProviderRosterStatus, providerRosterReady, isLocalLlmEnabled, getStats as getAiStats, initScoreStore, flushScoresBeforeExit, recordModelContentFailure, recordModelContentSuccess, isQuotaExhaustedError, printRunSummary, estimateRequestTokens, getDeclaredRequestTokenLimit, getProviderForModel, applyModelsPrefer, isModelAvailable, isPerRunCallCapReached } from './lib/ai-models.mjs';
 import { getLlmProviderRequestsByStage, resetLlmProviderRequests, withLlmCallStage } from './lib/llm-call-metrics.mjs';
 import { classifyWithDecisionsApi } from './lib/decisions-api.mjs';
 import { exitAfterDrain } from './lib/drain-stdio.mjs';
@@ -14243,7 +14243,25 @@ Rispondi SOLO con JSON valido, senza markdown.` },
         promptPart: 'meta',
       });
     }
-    const rawMeta = await callLLM(_call2.msgs, { model: forceModel || GH_MODEL_HEAVY, temperature, maxTokens: IT_GENERATION_MAX_TOKENS, jsonMode: true, jsonSchema: _call2.schema, expectedFields: META_ONLY_FIELDS, locale: primaryLocale });
+    const metadataOptions = { model: forceModel || GH_MODEL_HEAVY, temperature, maxTokens: IT_GENERATION_MAX_TOKENS, jsonMode: true, jsonSchema: _call2.schema, expectedFields: META_ONLY_FIELDS, locale: primaryLocale };
+    let rawMeta;
+    try {
+      rawMeta = await callLLM(_call2.msgs, metadataOptions);
+    } catch (error) {
+      // A neutral metadata cascade never calls Codex unless explicitly opted in.
+      // Recover this half once before its exhausted roster can shrink the body budget.
+      const model = AI_MODELS.CODEX_CLI_PRIMARY;
+      const chain = [model];
+      if (error?.code !== 'ALL_MODELS_EXHAUSTED' || error.deadlineExpiredBeforeCascade
+        || forceModel || getForcedModelChain().length > 0 || !_preferPerBodyCall()?.includes(model)
+        || getPreferredModel({ chain }) !== model) throw error;
+      try {
+        rawMeta = await callLLM(_call2.msgs, { ...metadataOptions, model, chain });
+      } catch {
+        // The neutral roster error controls the outer cap retry and outage classification.
+        throw error;
+      }
+    }
     let metaData;
     try {
       metaData = JSON.parse(repairLlmJson(rawMeta));
