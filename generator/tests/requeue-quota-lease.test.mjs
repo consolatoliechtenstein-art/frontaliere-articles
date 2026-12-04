@@ -114,7 +114,7 @@ test('entrambi i consumer di lease usano il writer con retry condiviso', () => {
     assert.ok(start >= 0, `${file}: step requeue mancante`);
     const end = source.indexOf('\n      - name:', start + 1);
     const step = source.slice(start, end < 0 ? source.length : end);
-    assert.match(step, /node scripts\/ci\/requeue-quota-lease\.mjs/);
+    assert.match(step, /node "\$CORPUS_AUTH_ROOT\/scripts\/ci\/requeue-quota-lease\.mjs"/);
     assert.match(step, new RegExp(`--add-label ${queued}`));
     assert.match(step, new RegExp(`--remove-label ${active}`));
     assert.doesNotMatch(step, /gh issue edit/);

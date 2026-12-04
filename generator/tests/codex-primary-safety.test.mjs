@@ -149,6 +149,26 @@ test('the fallback bridge follows the body-state variants of the canonical valid
   }
 });
 
+test('the restored corpus recognizes its explicit current repo without adding cross-repo access', () => {
+  const restored = 'consolatoliechtenstein-art/frontaliere-articles';
+  const site = 'valerielinc-ops/frontaliere-si-o-no';
+  const options = {
+    repository: restored,
+    siteRepository: site,
+    host: 'github.com',
+    currentToken: 'restored-fixture',
+  };
+  const args = ['pr', 'create', '--repo', restored];
+  const scope = resolveGhScope(args, options);
+  assert.equal(scope.repository, restored);
+  assert.equal(scope.token, 'restored-fixture');
+  assert.equal(scope.allowedCommandSet.has('pr'), true);
+  assert.match(resolveGhScope(['--repo', site, 'issue', 'create'], options).error, /credential is unavailable/);
+  assert.match(resolveGhScope(['--repo', CORPUS_REPOSITORY, 'issue', 'create'], options).error, /credential is unavailable/);
+  assert.match(resolveGhScope(['--repo', 'unrelated/frontaliere-articles', 'pr', 'create'], options).error, /restricted/);
+  assert.match(resolveGhScope(args, { ...options, repository: site }).error, /restricted/);
+});
+
 test('the corpus checkout keeps current calls on the runner and routes explicit cross-repo targets', () => {
   const corpus = resolveGhScope(
     ['--repo', CORPUS_REPOSITORY, 'issue', 'create'],

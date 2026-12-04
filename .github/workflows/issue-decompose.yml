@@ -12,9 +12,9 @@ name: Issue decompose (Codex Luna Max → sub-issues)
 #
 # ── ADATTAMENTI rispetto al sito ────────────────────────────────────────────
 #  - Gate `sender`: gli account del progetto (i due owner) + claude*.
-#  - Identità: `GITHUB_PAT_NANAKO` (niente GitHub App qui) — caricato dal ponte
-#    Remote Config; passato come `github_token` alla action e come GH_TOKEN
-#    all'agente, così le sub-issue create TRIGGERANO issue-triage.
+#  - Identità: il PAT del corpus ripristinato viene letto dal template server
+#    nel bridge host. Le issue figlie attivano il triage. Il repository storico
+#    mantiene il suo PAT.
 #  - Niente `npm ci` (gli script del ciclo sono zero-dep); ponte RC in
 #    `generator/scripts/load-rc-env.mjs`.
 #  - Beacon quota col peer: osserviamo la quota del sito; il lease locale
@@ -46,7 +46,6 @@ concurrency:
 permissions:
   contents: read
   issues: write
-  id-token: write
 
 jobs:
   decompose:
@@ -57,6 +56,10 @@ jobs:
        startsWith(github.event.sender.login, 'claude'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -74,7 +77,39 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node scripts/ci/ensure-loop-labels.mjs
 
+      - name: Snapshot corpus authentication helpers before running an agent
+        id: corpus_auth_snapshot
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]
+          root="$(mktemp -d "$RUNNER_TEMP/corpus-agent-auth.XXXXXX")"
+          git archive "$GITHUB_SHA" -- scripts/ci scripts/lib generator/scripts/lib | tar -x -C "$root"
+          [ -s "$root/scripts/ci/run-corpus-routing-with-pat.mjs" ]
+          node_bin="$(command -v node)"
+          [[ "$node_bin" = /* && -x "$node_bin" ]]
+          printf '#!/bin/bash\nexec %q %q --agent-step "$@"\n' \
+            "$node_bin" "$root/scripts/ci/run-corpus-routing-with-pat.mjs" > "$root/corpus-routing-shell"
+          chmod 700 "$root/corpus-routing-shell"
+          printf '%s\n' "$root" >> "$GITHUB_PATH"
+          printf 'root=%s\n' "$root" >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate corpus routing before the agent
+        id: corpus_rc_before
+        if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Prepare Firebase credentials
+        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -84,6 +119,7 @@ jobs:
           fi
 
       - name: Load secrets from Remote Config
+        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
         continue-on-error: true
         run: node generator/scripts/load-rc-env.mjs
 
@@ -127,7 +163,11 @@ jobs:
         id: quota_lease
         if: always()
         continue-on-error: true
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           QUOTA_LEASE_ACTION: consume
@@ -140,14 +180,19 @@ jobs:
         # Il lease è una scansione ad alto volume: preferisce il PAT runtime,
         # così non consuma il bucket REST dell'installation GITHUB_TOKEN.
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          if [ -n "$runtime_pat" ]; then
+            export GH_TOKEN="$runtime_pat"
           fi
-          node scripts/ci/check-quota-backoff.mjs
+          node "$CORPUS_AUTH_ROOT/scripts/ci/check-quota-backoff.mjs"
 
       - name: Shared Codex lane quota lease unavailable (requeue zero-agent)
         if: always() && steps.stale.outputs.stale_dispatch != 'true' && steps.quota_lease.outputs.lease_allowed != 'true'
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
@@ -156,10 +201,11 @@ jobs:
             echo "::error::Lease quota condiviso illeggibile o non verificabile → issue-decompose fermato fail-closed."
             exit 1
           fi
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          if [ -n "$runtime_pat" ]; then
+            export GH_TOKEN="$runtime_pat"
           fi
-          node scripts/ci/requeue-quota-lease.mjs \
+          node "$CORPUS_AUTH_ROOT/scripts/ci/requeue-quota-lease.mjs" \
             --issue "$ISSUE" \
             --repo "$GH_REPO" \
             --add-label agent:decompose-queued \
@@ -177,8 +223,9 @@ jobs:
           REPO: ${{ github.repository }}
         with:
           codex_auth_json: ${{ secrets.CODEX_AUTH_JSON }}
-          github_token: ${{ env.GITHUB_PAT_NANAKO }}
           codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          codex_corpus_auth_snapshot: ${{ github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && steps.corpus_auth_snapshot.outputs.root || '' }}
+          codex_corpus_rc_access_token: ${{ steps.corpus_rc_before.outputs.access_token }}
           codex_site_github_token: ${{ env.GITHUB_PAT }}
           prompt: |
             Sei l'agente di DECOMPOSIZIONE per la issue #${{ github.event.issue.number }} ("${{ github.event.issue.title }}") di questo repo (il corpus articoli: generator/, engine/, content/, scripts/ci del ciclo autonomo).
@@ -224,6 +271,20 @@ jobs:
             - Se non riesci a produrre NEMMENO una scheda valida: è un blocco tecnico di contesto, non una decisione umana. Commenta ciò che manca, applica `automation-deferred`, rimuovi `agent:decompose` e usa `<!-- DECOMPOSE_OUTCOME: automation-deferred -->` + `<!-- AUTOMATION_DEFERRED: technical -->`.
             - L'ULTIMO commento sul padre porta SEMPRE `<!-- DECOMPOSE_OUTCOME: <code> -->` con `<code>` ∈ `decomposed-K` · `atomic-requeue` · `needs-human-decision` · `automation-deferred` · `already-resolved` · `stale-dispatch`.
 
+      - name: Refresh corpus routing credentials after the agent
+        id: corpus_rc_after
+        if: always() && steps.quota_lease.outputs.lease_consumed == 'true' && github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
       - name: Emit DECOMPOSE_OUTCOME telemetry (deterministic backstop)
         if: always() && steps.stale.outputs.stale_dispatch != 'true' && steps.quota_lease.outputs.lease_allowed == 'true'
         env:
@@ -261,7 +322,11 @@ jobs:
       - name: Release shared Codex lane quota lease
         if: always() && steps.quota_lease.outputs.lease_consumed == 'true'
         continue-on-error: true
+        shell: corpus-routing-shell {0}
         env:
+          CORPUS_AUTH_ROOT: ${{ steps.corpus_auth_snapshot.outputs.root }}
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_after.outputs.access_token }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           QUOTA_LEASE_ACTION: release
@@ -272,10 +337,11 @@ jobs:
           QUOTA_LEASE_TOKEN: ${{ steps.quota_lease.outputs.lease_token }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          if [ -n "$runtime_pat" ]; then
+            export GH_TOKEN="$runtime_pat"
           fi
-          node scripts/ci/release-quota-lease.mjs
+          node "$CORPUS_AUTH_ROOT/scripts/ci/release-quota-lease.mjs"
 
       - name: Cleanup Firebase credentials
         if: always()

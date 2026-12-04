@@ -142,7 +142,10 @@ test('tutti i consumer del lease passano dal release wrapper retryable', () => {
     const end = source.indexOf('\n      - name:', start + 1);
     const step = source.slice(start, end < 0 ? source.length : end);
     assert.ok(start >= 0, `${file}: release step mancante`);
-    assert.match(step, /node scripts\/ci\/release-quota-lease\.mjs/, `${file}: wrapper release mancante`);
+    const release = file.includes('/issue-')
+      ? /node "\$CORPUS_AUTH_ROOT\/scripts\/ci\/release-quota-lease\.mjs"/
+      : /node scripts\/ci\/release-quota-lease\.mjs/;
+    assert.match(step, release, `${file}: wrapper release mancante`);
     assert.doesNotMatch(step, /node scripts\/ci\/check-quota-backoff\.mjs/, `${file}: release diretto non retryable`);
   }
 });

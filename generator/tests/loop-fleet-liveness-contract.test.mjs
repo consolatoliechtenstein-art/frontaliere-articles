@@ -83,5 +83,8 @@ test('issue-fix richiede il contratto L11 eleggibile e pubblica la prova PR dopo
   assert.match(workflow, /sourceRecordId: contract\.sourceRecordId/);
   assert.match(workflow, /c\.remediationPr === null/);
   assert.match(workflow, /--remove-label agent:fix --remove-label agent:fix-queued/);
-  assert.doesNotMatch(workflow, /id-token:\s+write/);
+  const fixAt = workflow.indexOf('\n  fix:\n');
+  assert.ok(fixAt > workflow.indexOf('  l11_contract:'));
+  assert.doesNotMatch(workflow.slice(0, fixAt), /id-token:\s+write/);
+  assert.match(workflow.slice(fixAt), /needs: l11_contract[\s\S]*?\n    permissions:\n(?:      [^\n]+\n)*?      id-token: write\n    steps:/);
 });

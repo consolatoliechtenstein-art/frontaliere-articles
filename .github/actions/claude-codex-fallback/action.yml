@@ -35,6 +35,14 @@ inputs:
     description: "Optional separate token for the exact frontaliere-articles corpus scope; host-side bridge only."
     required: false
     default: ""
+  codex_corpus_auth_snapshot:
+    description: "Optional runner-owned auth snapshot for the restored corpus, prepared before running a model."
+    required: false
+    default: ""
+  codex_corpus_rc_access_token:
+    description: "Optional Google access token for the host to obtain the restored corpus PAT in memory."
+    required: false
+    default: ""
   codex_site_github_token:
     description: "Optional separate token for the exact site scope when this action runs from the corpus checkout; host-side bridge only."
     required: false
@@ -536,6 +544,8 @@ runs:
         TRUSTED_GIT_SHA256: ${{ steps.trusted_node.outputs.git_sha256 }}
         CODEX_RUNTIME_SNAPSHOT: ${{ steps.runtime_snapshot.outputs.runtime_root }}
         CODEX_GH_AUTH: ${{ inputs.codex_github_token }}
+        CODEX_CORPUS_AUTH_SNAPSHOT: ${{ inputs.codex_corpus_auth_snapshot }}
+        CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ inputs.codex_corpus_rc_access_token }}
         CODEX_CORPUS_GH_AUTH: ${{ inputs.codex_corpus_github_token }}
         CODEX_SITE_GH_AUTH: ${{ inputs.codex_site_github_token }}
         CODEX_ACTION_PATH: ${{ github.action_path }}
@@ -601,6 +611,22 @@ runs:
         # and immediately remove their environment bindings before executing or
         # reading any action/workspace file.
         codex_github_auth="${CODEX_GH_AUTH:-}"
+        if [ -n "$CODEX_CORPUS_AUTH_SNAPSHOT" ]; then
+          auth_root="$(realpath "$CODEX_CORPUS_AUTH_SNAPSHOT")"
+          case "$auth_root" in
+            "${RUNNER_TEMP:?Runner temporary directory unavailable}"/corpus-agent-auth.*) ;;
+            *) echo '::error::Corpus credential snapshot is outside the runner temporary directory.'; exit 1 ;;
+          esac
+          # The credential flows from a captured child pipe to this host
+          # shell. Neither the PAT nor the Google token reaches Codex.
+          codex_github_auth="$(CORPUS_REMOTE_CONFIG_PROJECT_ID=frontaliere-ticino "$node_realpath" \
+            --input-type=module -e '
+              import { pathToFileURL } from "node:url";
+              const { readCorpusRoutingPat } = await import(pathToFileURL(process.argv[1]));
+              process.stdout.write(await readCorpusRoutingPat());
+            ' "$auth_root/scripts/ci/run-corpus-routing-with-pat.mjs")"
+        fi
+        unset CODEX_CORPUS_AUTH_SNAPSHOT CORPUS_REMOTE_CONFIG_ACCESS_TOKEN
         if [ -z "$codex_github_auth" ]; then
           # A caller may load APP_TOKEN/GITHUB_PAT_NANAKO through GITHUB_ENV
           # immediately before this composite action. GitHub can evaluate the

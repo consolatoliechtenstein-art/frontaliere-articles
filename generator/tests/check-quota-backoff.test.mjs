@@ -9,6 +9,7 @@ import {
   beaconCandidates,
   mergeBeaconCandidates,
   quotaLeaseDecision,
+  quotaLeaseEvents,
   quotaLeaseReservationContended,
   reviewQuotaDeferredBody,
   parseReviewQuotaDeferredMarker,
@@ -109,6 +110,22 @@ test('#8365: il lease riserva il floor issue-fix e nega il consumer concorrente'
     }).allowed,
     false,
   );
+});
+
+test('il lease rilegge il marker scritto dall’identità REST di Consolato e rifiuta altri account', () => {
+  const marker = {
+    version: 1, token: 'owner-reservation', role: 'issue-fix', targetType: 'issue',
+    target: '12', state: 'reserved', issuedAt: 1_800_000_000, expiresAt: 1_800_000_600,
+  };
+  const body = `<!-- CLAUDE_QUOTA_LEASE: ${JSON.stringify(marker)} -->`;
+  const comments = [
+    { id: 1, body, user: { login: 'consolatoliechtenstein-art', id: 363408394 } },
+    { id: 2, body, user: { login: 'consolatoliechtenstein-art', id: 37 } },
+    { id: 3, body, user: { login: 'consolatoliechtenstein-art-other', id: 363408394 } },
+    { id: 4, body, author: { login: 'consolatoliechtenstein-art' } },
+    { id: 5, body, user: { login: 'github-actions[bot]', id: 18 } },
+  ];
+  assert.deepEqual(quotaLeaseEvents(comments).map(({ commentId }) => commentId), [1, 5]);
 });
 
 test('#1360: il lease ammette sette fixer Codex-primary ma non l’ottavo', () => {
