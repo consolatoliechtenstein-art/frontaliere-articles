@@ -33,7 +33,9 @@ test('#1139: auto-merge sweep usa REST paginata e fallisce chiuso sulla lettura'
   assert.match(source, /'scripts\/ci\/native-automerge-gate\.mjs\|native-automerge-gate\.mjs'/);
   assert.match(source, /'scripts\/ci\/lib\/transport-pr\.mjs\|lib\/transport-pr\.mjs'/);
   assert.match(source, /source_path="\$\{spec%%\|\*\}"/);
-  assert.match(source, /GH_TOKEN="\$GITHUB_PAT_NANAKO" node "\$NATIVE_AUTOMERGE_HELPER_DIR\/native-automerge-gate\.mjs"/);
+  assert.match(source, /const token = await readCorpusGitHubPat\(\)/);
+  assert.match(source, /env: \{ \.\.\.env, GH_TOKEN: token \}/);
+  assert.match(source, /if node "\$NATIVE_AUTOMERGE_HELPER_DIR\/native-automerge-gate\.mjs"/);
   assert.doesNotMatch(source, /gh pr merge/, 'lo sweep non deve avere un decisore di merge separato dal gate trusted');
   assert.match(source, /echo "::error::lettura paginata/);
   assert.match(source, /echo "::error::payload REST paginato/);
@@ -57,7 +59,7 @@ test('#1139: auto-merge sweep usa REST paginata e fallisce chiuso sulla lettura'
 
 test('#1604: anche il fallback periodico ritenta il bootstrap senza aprire un percorso fail-open', () => {
   const start = source.indexOf('download_and_check() {');
-  const end = source.indexOf('\n\n          download_and_check \\\n', start);
+  const end = source.indexOf('\n\n          for helper in ', start);
   assert.ok(start >= 0 && end > start, 'helper downloader block non trovato');
   const downloader = source.slice(start, end);
   assert.match(downloader, /for attempt in 1 2 3/);
@@ -79,7 +81,8 @@ test('#1604: anche il fallback periodico ritenta il bootstrap senza aprire un pe
   assert.doesNotMatch(downloader, /gh api/);
   assert.match(downloader, /sleep "\$\(\(attempt \* 5\)\)"/);
   assert.match(downloader, /return 1\b/);
-  assert.match(source, /download_and_check \\\n\s+'generator\/scripts\/load-rc-env\.mjs' "\$helper_dir\/load-rc-env\.mjs"/);
+  assert.match(source, /for helper in corpus-github-pat google-service-account-token remote-config-template-url fetch-with-ref-timeout; do/);
+  assert.match(source, /download_and_check "generator\/scripts\/lib\/\$helper\.mjs" "\$helper_dir\/lib\/\$helper\.mjs"/);
 });
 
 test('#1604: i due ingressi dell auto-merge usano lo stesso downloader', () => {
