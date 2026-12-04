@@ -3,13 +3,14 @@
 set -euo pipefail
 
 repo=consolatoliechtenstein-art/frontaliere-articles
-if [[ "${GITHUB_REPOSITORY:-}" != "$repo" || "${GITHUB_REF:-}" != refs/heads/main
-  || ! "${ISSUE:-}" =~ ^[1-9][0-9]*$ || -z "${CORPUS_RUNTIME_PAT:-}" ]]; then
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ ! "${ISSUE:-}" =~ ^[1-9][0-9]*$ || -z "${CORPUS_RUNTIME_PAT:-}" ]] ||
+  [[ "${CORPUS_ROUTING_NODE:-}" != /* || ! -x "$CORPUS_ROUTING_NODE" ]] ||
+  ! "$CORPUS_ROUTING_NODE" "$root/ci/run-corpus-routing-with-pat.mjs" --verify-fixer-context; then
   echo "::error::No authorized credential for the restored corpus fixer branch."
   exit 1
 fi
 
-root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 /bin/bash "$root/lib/clear-checkout-git-credentials.sh"
 
 # Git receives the credential from stdin/stdout of its helper, never in its

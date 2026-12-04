@@ -62,8 +62,10 @@ jobs:
       id-token: write
     steps:
       - name: Checkout
+        id: routing_checkout
         uses: actions/checkout@v7
         with:
+          ref: ${{ (github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-canton-editorial-registration') && 'refs/heads/main' || '' }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -79,12 +81,14 @@ jobs:
 
       - name: Snapshot corpus authentication helpers before running an agent
         id: corpus_auth_snapshot
+        env:
+          ROUTING_COMMIT: ${{ steps.routing_checkout.outputs.commit }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
-          [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]
+          [[ "$ROUTING_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [ "$(git rev-parse HEAD)" = "$ROUTING_COMMIT" ]
           root="$(mktemp -d "$RUNNER_TEMP/corpus-agent-auth.XXXXXX")"
-          git archive "$GITHUB_SHA" -- scripts/ci scripts/lib generator/scripts/lib | tar -x -C "$root"
+          git archive "$ROUTING_COMMIT" -- scripts/ci scripts/lib generator/scripts/lib | tar -x -C "$root"
           [ -s "$root/scripts/ci/run-corpus-routing-with-pat.mjs" ]
           node_bin="$(command -v node)"
           [[ "$node_bin" = /* && -x "$node_bin" ]]
@@ -96,7 +100,7 @@ jobs:
 
       - name: Authenticate corpus routing before the agent
         id: corpus_rc_before
-        if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        if: github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/codex-consolato-canton-editorial-registration' && github.event_name == 'issues'))
         continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
@@ -273,7 +277,7 @@ jobs:
 
       - name: Refresh corpus routing credentials after the agent
         id: corpus_rc_after
-        if: always() && steps.quota_lease.outputs.lease_consumed == 'true' && github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/main'
+        if: always() && steps.quota_lease.outputs.lease_consumed == 'true' && github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/codex-consolato-canton-editorial-registration' && github.event_name == 'issues'))
         continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:

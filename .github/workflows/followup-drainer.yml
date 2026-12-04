@@ -110,6 +110,7 @@ jobs:
         timeout-minutes: 5
         uses: actions/checkout@v7
         with:
+          ref: ${{ (github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-canton-editorial-registration') && 'refs/heads/main' || '' }}
           fetch-depth: 1
 
       - name: Setup Node.js
@@ -119,7 +120,7 @@ jobs:
 
       - name: Authenticate corpus Remote Config
         id: corpus_rc_auth
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || ((github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && github.ref == 'refs/heads/codex-consolato-canton-editorial-registration') && (github.event_name == 'issues' || github.event_name == 'workflow_run'))
         continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:

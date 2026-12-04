@@ -280,6 +280,7 @@ test('routing federato confina il PAT al figlio e conserva lo stato del comando'
     assert.deepEqual(args, ['--noprofile', '--norc', '-e', '/tmp/runner-fixture.sh']);
     assert.equal(options.env.CORPUS_RUNTIME_PAT, expectedToken);
     assert.equal(options.env.GH_TOKEN, 'installation-fixture');
+    assert.equal(options.env.CORPUS_ROUTING_NODE, process.execPath);
     assert.equal(options.env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN, undefined);
     const child = new EventEmitter();
     queueMicrotask(() => child.emit('exit', 7));
@@ -303,19 +304,34 @@ test('routing federato confina il PAT al figlio e conserva lo stato del comando'
     env: { ...env, GITHUB_REF: 'refs/heads/other' },
     readPat: async () => assert.fail('untrusted ref read a PAT'),
     spawnImpl: () => assert.fail('untrusted ref invoked the shell'),
-  }), /restored repository on main/);
+  }), /authorized restored corpus workflow/);
 });
 
-test('il PAT del bridge viene letto soltanto per il corpus ripristinato su main', async () => {
+test('il PAT del bridge richiede un workflow autorizzato nel corpus ripristinato', async () => {
   const env = {
     GITHUB_REPOSITORY: 'consolatoliechtenstein-art/frontaliere-articles',
     GITHUB_REF: 'refs/heads/main',
     CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'google-fixture',
   };
   assert.equal(await readCorpusRoutingPat({ env, readPat: async () => 'repo-fixture' }), 'repo-fixture');
+  const registration = 'refs/heads/codex-consolato-canton-editorial-registration';
+  const native = {
+    ...env,
+    GITHUB_REF: registration,
+    GITHUB_EVENT_NAME: 'issues',
+    GITHUB_WORKFLOW_REF: `${env.GITHUB_REPOSITORY}/.github/workflows/issue-fix.yml@${registration}`,
+  };
+  assert.equal(await readCorpusRoutingPat({
+    env: native, readPat: async () => 'native-fixture',
+  }), 'native-fixture');
+  await assert.rejects(readCorpusRoutingPat({
+    env: { ...native, GITHUB_EVENT_NAME: 'workflow_dispatch' },
+    readPat: async () => assert.fail('untrusted event reached Remote Config'),
+  }), /authorized restored corpus workflow/);
+
   for (const [overrides, error] of [
-    [{ GITHUB_REPOSITORY: 'other/frontaliere-articles' }, /restored repository on main/],
-    [{ GITHUB_REF: 'refs/heads/other' }, /restored repository on main/],
+    [{ GITHUB_REPOSITORY: 'other/frontaliere-articles' }, /authorized restored corpus workflow/],
+    [{ GITHUB_REF: 'refs/heads/other' }, /authorized restored corpus workflow/],
     [{ CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: '' }, /credential unavailable/],
   ]) {
     await assert.rejects(readCorpusRoutingPat({
@@ -332,6 +348,7 @@ test('il push di recupero rifiuta repository, ref o issue non autorizzati senza 
     GITHUB_REF: 'refs/heads/main',
     ISSUE: '12',
     CORPUS_RUNTIME_PAT: 'private-test-credential',
+    CORPUS_ROUTING_NODE: process.execPath,
   };
   for (const invalid of [
     { GITHUB_REPOSITORY: 'other/frontaliere-articles' },
@@ -359,12 +376,12 @@ test('fix e decompose preparano gli helper da uno SHA fidato prima del bridge', 
     const refreshAt = yaml.indexOf('id: corpus_rc_after');
     assert.ok(snapshotAt > 0 && snapshotAt < authAt && authAt < agentAt && agentAt < refreshAt);
     const snapshot = yaml.slice(snapshotAt, authAt);
-    assert.match(snapshot, /git rev-parse HEAD\)" = "\$GITHUB_SHA"/);
+    assert.match(snapshot, /git rev-parse HEAD\)" = "\$ROUTING_COMMIT"/);
     assert.match(snapshot, /mktemp -d "\$RUNNER_TEMP\/corpus-agent-auth\./);
-    assert.match(snapshot, /git archive "\$GITHUB_SHA"/);
+    assert.match(snapshot, /git archive "\$ROUTING_COMMIT"/);
     assert.match(snapshot, /corpus-routing-shell/);
     const auth = yaml.slice(authAt, agentAt);
-    assert.match(auth, /github\.repository == 'consolatoliechtenstein-art\/frontaliere-articles' && github\.ref == 'refs\/heads\/main'/);
+    assert.match(auth, /github\.repository == 'consolatoliechtenstein-art\/frontaliere-articles' && \(github\.ref == 'refs\/heads\/main'/);
     assert.match(auth, /create_credentials_file: false/);
     assert.match(auth, /export_environment_variables: false/);
     assert.match(yaml, /codex_corpus_rc_access_token: \$\{\{ steps\.corpus_rc_before\.outputs\.access_token \}\}/);
