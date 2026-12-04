@@ -4,13 +4,13 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-tg::https://awa.tg.ch/public/upload/assets/34935/infoblatt_was_tun_bei_ausstehendem_lohn.pdf?fp=1": {
+    "canton-tg::https://www.nau.ch/ort/frauenfeld/kantonspolizei-thurgau-mehrere-verkehrsunfalle-mit-sachschaden-65828947": {
       "section": "canton-tg",
-      "ts": 1795561401109
+      "ts": 1796425457613
     },
-    "canton-tg::https://www.frauenfeld.ch/wohnen-mobilitaet/wohnen/bauen-und-umwelt/oeffentliche-auflagen.html/1009/news/12709": {
+    "canton-tg::https://www.nau.ch/impressum": {
       "section": "canton-tg",
-      "ts": 1795679374772
+      "ts": 1796425473991
     }
   }
 }
