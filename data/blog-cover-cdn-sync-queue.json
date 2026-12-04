@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-alloggi-chaux-de-fonds-2027.webp",
+      "sha256": "1c3468d7d1c88d7bd9f9ad5d9faf4fe8817fd3905d18ff90b11713436a87f8f7"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-alloggi-chaux-de-fonds-2027-480w.webp",
+      "sha256": "4cb4f9755429164a4841d3fef6388e7f6399b003d0ed2b597c13aca7948c8d1d"
+    }
+  ]
 }
