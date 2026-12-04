@@ -57,6 +57,9 @@ const blogMetaCantonSzDe: Record<string, string> = {
     'blog.article.einsiedeln-investimenti-netti-piano.title': 'Einsiedeln senkt die Investitionen um CHF 43,4 Mio.',
     'blog.article.einsiedeln-investimenti-netti-piano.excerpt': 'Der Plan 2028–2030 senkt die Nettoinvestitionen um rund CHF 43,4 Millionen auf CHF 70,8 Millionen; von 2031 bis 2035 gilt eine allgemeine jährliche Obergrenze von CHF 20 Millionen.',
     'blog.article.einsiedeln-investimenti-netti-piano.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.atti-riservati-carta-svitto.title': 'Schwyz: Vertrauliche Akten landeten versehentlich im Altpapier',
+    'blog.article.atti-riservati-carta-svitto.excerpt': 'Zwei Behälter mit amtlichen Akten befanden sich im Depot des Kollegiums.',
+    'blog.article.atti-riservati-carta-svitto.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonSzDe;
