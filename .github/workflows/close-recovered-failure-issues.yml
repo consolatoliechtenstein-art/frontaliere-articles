@@ -1,0 +1,99 @@
+name: Close Recovered Failure Issues
+# L'orologio esterno del sito (Cloud Scheduler, `dispatchLoopClock`) dà un nome
+# ai propri dispatch: il suo osservatore conta una run come «dell'orologio»
+# solo per questo marcatore. Ogni altra run conserva il titolo che GitHub le
+# darebbe. Contratto fissato da generator/tests/loop-clock-workflow-contract.test.mjs.
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '' && format('Close Recovered Failure Issues [loop-clock {0}]', inputs.loop_clock) || 'Close Recovered Failure Issues' }}
+
+# La metà che chiude di ciò che `workflow-failure-issues.yml` apre: quando un
+# workflow torna verde, la sua issue `Workflow Failure: <nome>` si chiude da
+# sola. Senza questo, la coda di triage accumulerebbe guasti già rientrati e
+# smetterebbe di significare qualcosa.
+#
+# Portato dal sito (manifest: `adapted` — solo la cadenza cambia). Lo script
+# `scripts/ci/close-recovered-failure-issues.mjs` è dichiarato `adapted` nel
+# manifest: la logica è comune, ma il registro della prova di recovery segue il
+# publisher locale (`publish-api.yml` e il suo job `publish`). Il manifest tiene
+# gli hash separati proprio per rendere visibile questa divergenza intenzionale.
+# Prima di cambiare il modulo, verifica il contratto del publisher locale:
+#
+#   shasum -a 256 scripts/ci/close-recovered-failure-issues.mjs | cut -c1-16
+#
+# e confrontala con `baseline.site` nel manifest del corpus. Lo script riconosce
+# i titoli `Workflow|Crawler|CI Failure: <nome>` ed è per costruzione la
+# controparte del creator, quindi ogni modifica va comunque spedita da entrambi
+# i lati nello stesso giro.
+#
+# Cadenza: :47 di ogni ora, sfasata dal :17 del sito per non sommare i picchi
+# sulla stessa API. Zero Claude.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Elenca cosa chiuderebbe senza mutare niente'
+        required: false
+        type: boolean
+        default: false
+      loop_clock:
+        description: "Impostato solo dall'orologio esterno del sito (id della voce @ slot): dà il nome alla run, nient'altro lo legge"
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: close-recovered-failure-issues
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          # checkout sparse: il reconciler non legge i dati generati e non deve
+          # pagare il costo del corpus completo prima di una lettura GitHub API.
+          sparse-checkout: |
+            /*
+            !/public/images/
+            !/data/jobs/
+            !/data/seo-404-compat/
+            !/data/translation-cache/
+            !/packages/articles/content/
+            !/data/all-known-job-slugs/
+            !/data/orphan-enriched-data/
+            !/public/data/
+            !/data/related-search-candidates.json
+            !/data/cf-hot-404s.json
+            !/data/jobs-ai-cache.json
+            !/data/dist-size-history.jsonl
+            !/data/jobs-stats-history.json
+            !/data/url-first-seen.json
+            !/data/jobs-snapshots-history/
+            !/data/slug-registry.json
+            !/data/evidence-index.json
+            !/data/health-premiums/
+            !/data/jobs-crawler-summaries/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Close recovered failure issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="--dry-run"; fi
+          node scripts/ci/close-recovered-failure-issues.mjs $ARGS
