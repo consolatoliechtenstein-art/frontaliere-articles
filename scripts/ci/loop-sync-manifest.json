@@ -302,6 +302,16 @@
       }
     },
     {
+      "path": "scripts/ci/renderer-refresh-plan.mjs",
+      "mode": "corpus-only",
+      "reason": "Pianifica e riprende a lotti il refresh degli shard editoriali pubblicati dal corpus. Il sito non possiede questo publisher ne' il relativo workflow.",
+      "baseline": {
+        "site": null,
+        "corpus": "f06e98217d4029c4",
+        "alignedAt": "2026-12-04"
+      }
+    },
+    {
       "path": "scripts/ci/fast-publish-section.mjs",
       "mode": "corpus-only",
       "reason": "Sezione e shard Pages di un fast-publish derivati da ARTICLE_SECTION_CORE (lista attiva): regex dei corpi, sezione di un corpo, shard di una sezione e mapping image-only dal registry agli id, con errore esplicito per le sezioni servite da R2 (shardKey null). Esiste solo qui perche' fast-publish-article.yml e publish-article-fast.mjs che lo usano pubblicano dal corpus; il sito non ha un fast-publish che derivi la sezione dal path di un corpo.",
