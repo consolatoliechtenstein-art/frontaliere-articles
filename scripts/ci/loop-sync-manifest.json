@@ -307,7 +307,7 @@
       "reason": "Pianifica e riprende a lotti il refresh degli shard editoriali pubblicati dal corpus. Il sito non possiede questo publisher ne' il relativo workflow.",
       "baseline": {
         "site": null,
-        "corpus": "f06e98217d4029c4",
+        "corpus": "ccf603b24167fa36",
         "alignedAt": "2026-12-04"
       }
     },

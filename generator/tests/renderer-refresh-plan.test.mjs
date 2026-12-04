@@ -79,3 +79,20 @@ test('il planner rifiuta cursori assenti, ID duplicati e batch sopra il limite',
     /batchSize must be an integer/,
   );
 });
+
+test('il cursore fa round-trip con separatori, percentuali e Unicode senza salti', () => {
+  const section = 'frontaliere';
+  const articleIds = ['aa::bb', 'café/50%', '🦊'];
+  const sourcePlan = [{ section, ids: articleIds }];
+  let afterCursor = '';
+  for (const id of articleIds) {
+    const plan = planRendererRefresh({ sourcePlan, afterCursor, batchSize: 1 });
+    assert.deepEqual(plan.selected, [{ section, id }]);
+    assert.match(plan.nextCursor, /^frontaliere::[a-zA-Z0-9_-]+$/u);
+    afterCursor = plan.nextCursor;
+  }
+  assert.deepEqual(planRendererRefresh({ sourcePlan, afterCursor }).selected, []);
+  for (const invalid of ['frontaliere::?', 'frontaliere::YQ==', `${afterCursor}::extra`]) {
+    assert.throws(() => planRendererRefresh({ sourcePlan, afterCursor: invalid }), /invalid renderer refresh cursor/);
+  }
+});

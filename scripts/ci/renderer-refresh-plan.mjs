@@ -17,19 +17,24 @@ export function rendererRefreshCursor({ section, id }) {
   if (!SECTIONS.has(section) || typeof id !== 'string' || !id) {
     throw new Error('renderer refresh cursor requires a known section and article id');
   }
-  return `${section}${CURSOR_SEPARATOR}${id}`;
+  return `${section}${CURSOR_SEPARATOR}${Buffer.from(JSON.stringify(id)).toString('base64url')}`;
 }
 
 function parseCursor(cursor) {
   if (cursor === '' || cursor == null) return null;
   const value = String(cursor);
   const separator = value.indexOf(CURSOR_SEPARATOR);
-  if (separator < 1 || value.indexOf(CURSOR_SEPARATOR, separator + CURSOR_SEPARATOR.length) !== -1) {
+  try {
+    if (separator < 1) throw new Error('missing separator');
+    const section = value.slice(0, separator);
+    const encodedId = value.slice(separator + CURSOR_SEPARATOR.length);
+    const id = JSON.parse(Buffer.from(encodedId, 'base64url').toString('utf8'));
+    const parsed = { section, id };
+    if (rendererRefreshCursor(parsed) !== value) throw new Error('non-canonical encoding');
+    return parsed;
+  } catch {
     throw new Error(`invalid renderer refresh cursor: ${value}`);
   }
-  const parsed = { section: value.slice(0, separator), id: value.slice(separator + CURSOR_SEPARATOR.length) };
-  rendererRefreshCursor(parsed);
-  return parsed;
 }
 
 /**

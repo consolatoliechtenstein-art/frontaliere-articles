@@ -1,4 +1,5 @@
 name: refresh-shared-renderer
+run-name: refresh-shared-renderer / nonce=${{ inputs.dispatch_nonce || 'manual' }}
 
 on:
   workflow_dispatch:
@@ -22,16 +23,22 @@ on:
         required: false
         default: ''
         type: string
+      dispatch_nonce:
+        description: 'Identificatore per il tracciamento della continuazione'
+        required: false
+        default: ''
+        type: string
       source_commit:
         description: 'Commit main fissato per l’intero refresh'
         required: false
         default: ''
         type: string
 
-# One refresh session at a time. The dispatched fast-publish child also holds
-# its existing per-shard concurrency group, including against ordinary articles.
+# Serialize refresh runs without replacing queued continuations. The
+# fast-publish child also shares its per-shard lock with ordinary publishes.
 concurrency:
   group: refresh-shared-renderer
+  queue: max
   cancel-in-progress: false
 
 permissions:
@@ -42,7 +49,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     env:
       CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
     steps:
@@ -147,7 +154,15 @@ jobs:
             timeout --kill-after=5s "${api_timeout_seconds}s" gh api "$@"
           }
 
-          dispatch_nonce="renderer-refresh-${GITHUB_RUN_ID}-$(date +%s%N)"
+          dispatch_run_id() {
+            local workflow="$1"
+            shift
+            gh_api_timeout -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/dispatches" -f ref=main "$@" |
+              jq -er '.workflow_run_id | select(type == "number" and . > 0 and floor == .)'
+          }
+
+          dispatch_nonce="renderer-refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           article_ids="$(jq -c '[.selected[].id]' "$REFRESH_PLAN")"
           # Keep the cursor tied to its original ID plan. Render each batch
           # from the currently published history so new articles on main
@@ -159,37 +174,30 @@ jobs:
           fi
 
           echo "Dispatch $REFRESH_SECTION: $(jq 'length' <<<"$article_ids") article IDs (article_only=$REFRESH_ARTICLE_ONLY)"
-          gh_api_timeout -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/dispatches" \
-            -f ref=main \
+          if ! child_run_id="$(dispatch_run_id fast-publish-article.yml \
             -f "inputs[article_ids]=$article_ids" \
             -f "inputs[article_only]=$REFRESH_ARTICLE_ONLY" \
             -f "inputs[dry_run]=false" \
             -f "inputs[section]=$REFRESH_SECTION" \
             -f "inputs[source_commit]=$current_main" \
-            -f "inputs[dispatch_nonce]=$dispatch_nonce"
-
-          child_run_id=""
-          for attempt in $(seq 1 12); do
-            sleep 10
-            runs="$(gh_api_timeout "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/runs?event=workflow_dispatch&per_page=100")"
-            child_run_id="$(jq -r --arg nonce "$dispatch_nonce" '
-              [.workflow_runs[]
-                | select(((.name // "") + " " + (.display_title // "")) | contains("nonce=" + $nonce))]
-              | sort_by(.created_at) | last | .id // empty
-            ' <<<"$runs")"
-            [ -n "$child_run_id" ] && break
-            echo "dispatch lookup attempt $attempt/12"
-          done
-          if [ -z "$child_run_id" ]; then
-            echo "::error::dispatch inviato ma la run fast-publish non è comparsa; riprendi dal cursore precedente"
+            -f "inputs[dispatch_nonce]=$dispatch_nonce")" || [ -z "$child_run_id" ]; then
+            echo "::error::Fast-publish dispatch not confirmed. Find nonce=$dispatch_nonce and check its outcome before retrying from '${REFRESH_AFTER_CURSOR:-start}'"
             exit 1
           fi
+          echo "child_run_id=$child_run_id" >> "$GITHUB_OUTPUT"
+          echo "- child fast-publish: [run $child_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$child_run_id)" >> "$GITHUB_STEP_SUMMARY"
 
+          # Resolve may run for 10 minutes and publish for 180 minutes. The
+          # 330-minute observation budget also allows for shard queueing.
           wait_started="$(date +%s)"
-          hard_deadline=$((wait_started + 8400))
+          hard_deadline=$((wait_started + 330 * 60))
           conclusion=""
           while [ "$(date +%s)" -lt "$hard_deadline" ]; do
-            run_json="$(gh_api_timeout "repos/$GITHUB_REPOSITORY/actions/runs/$child_run_id")"
+            if ! run_json="$(gh_api_timeout "repos/$GITHUB_REPOSITORY/actions/runs/$child_run_id")"; then
+              echo "::warning::Could not read fast-publish run $child_run_id; will recheck within the observation budget"
+              sleep 30
+              continue
+            fi
             status="$(jq -r '.status // empty' <<<"$run_json")"
             if [ "$status" = completed ]; then
               conclusion="$(jq -r '.conclusion // empty' <<<"$run_json")"
@@ -197,10 +205,13 @@ jobs:
             fi
             sleep 30
           done
-          echo "child_run_id=$child_run_id" >> "$GITHUB_OUTPUT"
-          echo "conclusion=${conclusion:-timeout}" >> "$GITHUB_OUTPUT"
+          echo "conclusion=${conclusion:-observation_timeout}" >> "$GITHUB_OUTPUT"
+          if [ -z "$conclusion" ]; then
+            echo "::error::Stopped observing fast-publish run $child_run_id before a terminal result. Wait for it to finish before resuming from '${REFRESH_AFTER_CURSOR:-start}'"
+            exit 1
+          fi
           if [ "$conclusion" != success ]; then
-            echo "::error::fast-publish run $child_run_id ended with ${conclusion:-timeout}; resume from '${REFRESH_AFTER_CURSOR:-start}'"
+            echo "::error::fast-publish run $child_run_id ended with $conclusion; resume from '${REFRESH_AFTER_CURSOR:-start}'"
             exit 1
           fi
 
@@ -213,17 +224,34 @@ jobs:
             exit 1
           fi
 
-          echo "- child fast-publish: [run $child_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$child_run_id) — success" >> "$GITHUB_STEP_SUMMARY"
-          echo "- last successful cursor: \`$(jq -r '.nextCursor' "$REFRESH_PLAN")\`" >> "$GITHUB_STEP_SUMMARY"
+          next_cursor="$(jq -er '.nextCursor' "$REFRESH_PLAN")"
+          echo "- last successful cursor: \`$next_cursor\`" >> "$GITHUB_STEP_SUMMARY"
 
           if [ "$(jq -r '.remainingCount' "$REFRESH_PLAN")" -gt 0 ]; then
-            gh_api_timeout -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/refresh-shared-renderer.yml/dispatches" \
-              -f ref=main \
+            continuation_nonce="$dispatch_nonce-next"
+            if ! continuation_run_id="$(dispatch_run_id refresh-shared-renderer.yml \
               -f "inputs[scope]=$REFRESH_SCOPE" \
               -f "inputs[dry_run]=false" \
-              -f "inputs[after_cursor]=$(jq -r '.nextCursor' "$REFRESH_PLAN")" \
-              -f "inputs[source_commit]=$SOURCE_COMMIT"
-            echo "- continuation: dispatchato automaticamente dal cursore precedente" >> "$GITHUB_STEP_SUMMARY"
+              -f "inputs[after_cursor]=$next_cursor" \
+              -f "inputs[source_commit]=$SOURCE_COMMIT" \
+              -f "inputs[dispatch_nonce]=$continuation_nonce")" || [ -z "$continuation_run_id" ]; then
+              echo "::error::Continuation dispatch not confirmed. Find nonce=$continuation_nonce and check its outcome before retrying from '$next_cursor'"
+              exit 1
+            fi
+            echo "continuation_run_id=$continuation_run_id" >> "$GITHUB_OUTPUT"
+            {
+              echo "- continuation: [run $continuation_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id)"
+              echo "- if GitHub cancels that run, resume from the last successful cursor with source commit \`$SOURCE_COMMIT\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            continuation=""
+            for attempt in 1 2 3; do
+              if continuation="$(gh_api_timeout "repos/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id")"; then break; fi
+              if [ "$attempt" -lt 3 ]; then sleep 5; fi
+            done
+            if ! jq -e '(.status | IN("requested", "waiting", "pending", "queued", "in_progress")) or (.status == "completed" and .conclusion == "success")' <<<"$continuation" >/dev/null; then
+              echo "::error::Continuation run $continuation_run_id is not confirmed active or successful. Check it before retrying from '$next_cursor'"
+              exit 1
+            fi
           else
             echo "- refresh completato per tutti gli ID registrati nello scope" >> "$GITHUB_STEP_SUMMARY"
           fi
