@@ -35,7 +35,7 @@ const GH_FRONTALIERE = (() => {
   }
 })();
 const GH_REPO = 'nanakokyobashi-rgb/frontaliere-articles';
-const API_BASE = process.env.SECTION_CADENCE_API_BASE || 'https://nanakokyobashi-rgb.github.io/frontaliere-articles';
+const API_BASE = process.env.SECTION_CADENCE_API_BASE || 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
 const SITE_BASE = process.env.SECTION_CADENCE_SITE_BASE || 'https://frontaliereticino.ch';
 const TIME_ZONE = 'Europe/Zurich';
 const PAGE_USER_AGENT = 'Mozilla/5.0 (compatible; SectionCadence/1.0; +https://frontaliereticino.ch)';
