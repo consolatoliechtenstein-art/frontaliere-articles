@@ -14250,10 +14250,11 @@ Rispondi SOLO con JSON valido, senza markdown.` },
     } catch (error) {
       // A neutral metadata cascade never calls Codex unless explicitly opted in.
       // Recover this half once before its exhausted roster can shrink the body budget.
+      // forceModel is the normal retry rotation seed, not a forced provider chain.
       const model = AI_MODELS.CODEX_CLI_PRIMARY;
       const chain = [model];
       if (error?.code !== 'ALL_MODELS_EXHAUSTED' || error.deadlineExpiredBeforeCascade
-        || forceModel || getForcedModelChain().length > 0 || !_preferPerBodyCall()?.includes(model)
+        || getForcedModelChain().length > 0 || !_preferPerBodyCall()?.includes(model)
         || getPreferredModel({ chain }) !== model) throw error;
       try {
         rawMeta = await callLLM(_call2.msgs, { ...metadataOptions, model, chain });

@@ -687,7 +687,7 @@ test('exhausted split metadata retries just that request on the available Codex 
   const runMetadata = new Function('deps', `
     const { callLLM, AI_MODELS, getPreferredModel, getForcedModelChain, _preferPerBodyCall, forceModel } = deps;
     const _call2 = { msgs: ['metadata'], schema: {} };
-    const GH_MODEL_HEAVY = 'neutral';
+    const GH_MODEL_HEAVY = 'default-heavy';
     const META_ONLY_FIELDS = ['title', 'excerpt'];
     const IT_GENERATION_MAX_TOKENS = 8000;
     const temperature = 0.7;
@@ -713,7 +713,7 @@ test('exhausted split metadata retries just that request on the available Codex 
     _preferPerBodyCall: () => [codex],
     getPreferredModel: () => codex,
     getForcedModelChain: () => [],
-    forceModel: null,
+    forceModel: 'neutral',
   };
   assert.equal(await runMetadata(deps), 'valid metadata');
   assert.equal(calls.length, 2);
