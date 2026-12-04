@@ -341,6 +341,33 @@ test('il PAT del bridge richiede un workflow autorizzato nel corpus ripristinato
   }
 });
 
+test('il bridge importa gli helper senza innescare il percorso CLI', () => {
+  const action = readFileSync(new URL('../../.github/actions/claude-codex-fallback/action.yml', import.meta.url), 'utf8');
+  assert.match(action, /pathToFileURL\(process\.env\.CORPUS_AUTH_HELPER\)/);
+  assert.match(action, /CORPUS_AUTH_HELPER="\$auth_root\/scripts\/ci\/run-corpus-routing-with-pat\.mjs"/);
+  const helper = path.join(ROOT, 'scripts/ci/run-corpus-routing-with-pat.mjs');
+  const program = `
+    import { pathToFileURL } from 'node:url';
+    const { readCorpusRoutingPat } = await import(pathToFileURL(process.env.CORPUS_AUTH_HELPER));
+    const env = {
+      GITHUB_REPOSITORY: 'consolatoliechtenstein-art/frontaliere-articles',
+      GITHUB_REF: 'refs/heads/main',
+      CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'google-fixture',
+    };
+    process.stdout.write(await readCorpusRoutingPat({ env, readPat: async () => 'repo-fixture' }));
+  `;
+  const run = (args) => spawnSync(process.execPath, ['--input-type=module', '-e', program, ...args], {
+    env: { ...process.env, CORPUS_AUTH_HELPER: helper },
+    encoding: 'utf8',
+  });
+
+  assert.equal(run([helper]).status, 1, 'a matching argv[1] starts the CLI by mistake');
+  const result = run([]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'repo-fixture');
+  assert.equal(result.stderr, '');
+});
+
 test('il push di recupero rifiuta repository, ref o issue non autorizzati senza stampare il PAT', () => {
   const script = path.join(ROOT, 'scripts/ci/push-restored-fixer-head.sh');
   const fixture = {
