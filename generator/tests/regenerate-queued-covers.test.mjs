@@ -1839,3 +1839,29 @@ test('il workflow pubblica in parallelo, ha una scadenza interna e acka per sezi
   assert.match(drainScript, /nonce=\$\{dispatchNonce\}/u);
   assert.match(drainScript, /process\.exitCode = 1/u);
 });
+
+test('il drain usa OIDC per leggere il PAT del corpus dal template server prima di modificare la coda', () => {
+  const workflow = fs.readFileSync(new URL('../../.github/workflows/regenerate-queued-covers.yml', import.meta.url), 'utf8');
+  const drainStart = workflow.indexOf('\n  drain:');
+  assert.ok(drainStart >= 0, 'job drain non trovato');
+  const drain = workflow.slice(drainStart);
+  const authenticate = drain.indexOf('name: Authenticate Remote Config for the cover drain');
+  const load = drain.indexOf('name: Load secrets from Remote Config');
+  const requirePat = drain.indexOf('name: Require corpus owner PAT from server Remote Config');
+  const initialize = drain.indexOf('name: Initialize cover drain budget');
+
+  assert.match(drain, /permissions:\n      contents: read\n      id-token: write/u);
+  assert.match(
+    drain.slice(authenticate, load),
+    /google-github-actions\/auth@c200f3691d83b41bf9bbd8638997a462592937ed[\s\S]*?workload_identity_provider: projects\/957502085858\/locations\/global\/workloadIdentityPools\/corpus-github-actions\/providers\/github[\s\S]*?service_account: corpus-actions-ci@frontaliere-ticino\.iam\.gserviceaccount\.com[\s\S]*?token_format: access_token[\s\S]*?access_token_scopes: https:\/\/www\.googleapis\.com\/auth\/firebase\.remoteconfig/u,
+  );
+  assert.ok(authenticate >= 0 && load > authenticate, 'Remote Config deve autenticarsi prima del caricamento');
+  assert.match(
+    drain.slice(load, requirePat),
+    /CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino[\s\S]*CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: \$\{\{ steps\.cover_rc_auth\.outputs\.access_token \}\}/u,
+  );
+  assert.ok(requirePat > load && initialize > requirePat, 'il PAT deve essere verificato prima di avviare il drain');
+  assert.match(drain.slice(requirePat, initialize), /GITHUB_PAT_NANAKO/u);
+  assert.match(drain.slice(requirePat, initialize), /firebase-server Remote Config/u);
+  assert.doesNotMatch(drain, /FIREBASE_SERVICE_ACCOUNT_JSON|secrets\.FIREBASE_SERVICE_ACCOUNT_JSON/u);
+});

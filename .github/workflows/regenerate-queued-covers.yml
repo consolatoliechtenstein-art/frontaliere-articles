@@ -198,6 +198,9 @@ jobs:
     needs: recovery_gate
     if: needs.recovery_gate.outputs.should_drain == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     # Budget: 45m job timeout; the first step starts a 40m internal deadline,
     # so the 5m tail remains for ack, summary and cleanup even when checkout,
     # npm and Remote Config consume time. Each cover reserves 120s and the
@@ -231,20 +234,31 @@ jobs:
       - name: Install dependencies
         run: bash scripts/lib/npm-ci-retry.sh
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — Remote Config is the only source of provider keys and the push PAT"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Authenticate Remote Config for the cover drain
+        id: cover_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
       - name: Load secrets from Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
         run: node generator/scripts/load-rc-env.mjs
+
+      - name: Require corpus owner PAT from server Remote Config
+        run: |
+          set -euo pipefail
+          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
+            echo '::error::GITHUB_PAT_NANAKO was not loaded from firebase-server Remote Config'
+            exit 1
+          fi
 
       - name: Initialize cover drain budget
         id: budget
