@@ -4,13 +4,9 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-zg::https://www.zugerwoche.ch/zuger-news/detail/fabian-unteregger-nimmt-den-fachkraeftemangel-aufs-korn": {
+    "canton-zg::https://zg.ch/de/zuger-polizei-news/2026/december/fahrfaehigkeit-sicher-unterwegs-im-strassenverkehr": {
       "section": "canton-zg",
-      "ts": 1795891365892
-    },
-    "canton-zg::https://www.zugerwoche.ch/zuger-news/detail/kanton-17": {
-      "section": "canton-zg",
-      "ts": 1795891383328
+      "ts": 1796342645558
     }
   }
 }

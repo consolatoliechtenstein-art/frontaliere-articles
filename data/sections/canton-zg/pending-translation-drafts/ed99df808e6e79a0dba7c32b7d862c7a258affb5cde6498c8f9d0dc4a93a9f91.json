@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "section": "canton-zg",
+  "articleId": "assegni-familiari-zugo-2026",
+  "sourceUrl": "evergreen://assegni%20familiari%20canton%20Zugo%20importi%20e%20domanda",
+  "sourceContext": {
+    "headline": "assegni familiari canton Zugo importi e domanda",
+    "source": "evergreen",
+    "relatedHeadlines": [],
+    "_candidateTopicKey": null
+  },
+  "pageContent": "[ARTICOLO EVERGREEN SEO]\nKeyword target: assegni familiari canton Zugo importi e domanda\nAngolo editoriale: Assegni familiari e di formazione nel Cantone di Zugo: importi mensili per figlio, condizioni di diritto, contributo dei datori di lavoro e procedura di domanda, con i valori della tabella federale 2026.\n\nGenera un articolo approfondito e pratico ottimizzato per questa keyword long-tail. Usa solo fatti verificati e stabili sul dominio federale e cantonale che vale per il Canton Zugo: se un dato specifico del cantone non e' nei fatti verificati, descrivi la procedura e l'ufficio competente senza cifre. NON restringere al Ticino. Se servono esempi, presentali come scenari ipotetici, senza nomi, aziende, città o importi specifici inventati.\n\nDOSSIER UFFICIALE DEL CANTONE (fatti letti su fonti ufficiali e verificati: usa questi valori, attribuiscili alla fonte indicata, non aggiungere cifre o date che non sono qui; se un dato manca, descrivi la procedura e l'ufficio competente senza cifre):\n- Nel Canton Zugo l'assegno per figlio e' di CHF 330 al mese; l'assegno di formazione e' di CHF 330 fino ai 18 anni e di CHF 385 oltre i 18 anni (il minimo federale e' CHF 215 e CHF 268); la tabella federale non indica un assegno cantonale di nascita o di adozione. [Fonte: UFAS: genere e importi degli assegni familiari 2026, verificata il 2026-11-28]\n- Nel Canton Zugo il contributo dei datori di lavoro alla cassa cantonale degli assegni familiari e' dell'1,35% (tabella UFAS, stato 12.12.2025, valida dal 1° gennaio 2026). [Fonte: UFAS: genere e importi degli assegni familiari 2026, verificata il 2026-11-28]\n\nFONTI UFFICIALI DEL DOSSIER (l'articolo non esce senza almeno un link a una di queste nel testo, in formato [etichetta](url)):\n- [UFAS: genere e importi degli assegni familiari 2026](https://www.bsv.admin.ch/dam/fr/sd-web/acU7RgJgeisY/Arten%20und%20Ans%C3%A4tze%20der%20Familienzulagen_2026.pdf)\n\nFATTI ANNUALI VERIFICATI DEL CANTONE (dataset ufficiali aggiornati; usa questi valori e non ricostruire cifre a memoria):\n- Fisco ZG, dataset 2026: onere totale sui redditi annui CHF 30'000, CHF 60'000, CHF 100'000, CHF 150'000, CHF 250'000 = 0.72%, 2.89%, 5.32%, 8.56%, 13.43%; imposta alla fonte A0 sui salari mensili CHF 4'000, CHF 6'000, CHF 8'000, CHF 10'000, CHF 15'000 = 1.66%, 3.06%, 4.25%, 5.6%, 9.31%. Scenario: persona sola senza figli, capoluogo cantonale, senza imposta di culto.\n- Previdenza federale, dataset 2026: rendita AVS mensile minima/massima CHF 1'260/CHF 2'520; AVS/AI/IPG dipendente 5.3%; AD dipendente 1.1% fino a CHF 148'200; LPP: soglia d'ingresso CHF 22'680, deduzione coordinamento CHF 26'460, salario massimo assicurato CHF 90'720; pilastro 3a massimo CHF 7'258/CHF 36'288 con/senza LPP.\n- Previdenza ZG, dataset 2026: cassa di compensazione: Ausgleichskasse Zug; cassa pensione pubblica: Zuger Pensionskasse; imposta sul capitale, dataset 2026, nel capoluogo Zug per prelievi CHF 100'000, CHF 250'000, CHF 500'000: CHF 2'734, CHF 11'253, CHF 28'253.\n\nFONTI UFFICIALI (per fisco, previdenza e tassa salute l'articolo non esce senza almeno un link a una di queste, in formato [etichetta](url)):\n- AVS, AI e IPG: [Tabella sinottica AVS 2026](https://www.ahv-iv.ch/p/2.01.i)\n- previdenza: [UFAS](https://www.bsv.admin.ch/it/telelavoro)\n\nFATTI VERIFICATI (ground truth — il fact-checker blocca l'articolo se diverghi da questi valori):\n- Fisco: 3 livelli (IFD federale + cantonale + comunale); ogni cantone ha legge/moltiplicatore propri (comuni: moltiplicatore sul cantonale).\n- Competenze (MAI confonderle): AFC/ESTV = IFD + IVA; amministrazioni CANTONALI = cantonale/comunale; UFAS/BSV = previdenza sociale (AVS/AI/LPP), NON fissa imposte; UST/BFS = statistiche, NON fissa aliquote.\n- Contributi su salario: AVS/AI/IPG 5.3% dipendente (10.6% tot. con datore), AD/AC 1.1% fino a massimale annuo, LAINF/LAA 0.7–1.5% secondo settore; LPP (salario coordinato): 7% (25–34), 10% (35–44), 15% (45–54), 18% (55+ fino a eta' di riferimento).\n- LAMal: assicurazione malattia OBBLIGATORIA per residenti, da stipulare entro 3 mesi dall'arrivo; privata a premi pro capite, NON tassa ne' contributo salariale. Franchigie adulti CHF 300/500/1000/1500/2000/2500. Premi per cantone/regione; riduzione premi (sussidio) cantonale.\n- Permessi stranieri (SEM): L breve durata (fino a 1 anno), B dimora (rinnovabile), C domicilio (di norma 10 anni residenza, 5 per UE/AELS), G frontaliere. Naturalizzazione ordinaria: permesso C + 10 anni residenza (8–18 anni contano doppio) + requisiti cantonali/comunali.\n- Locazione (CO art. 253 segg., diritto FEDERALE uguale in ogni cantone): deposito cauzionale max 3 mesi pigione, conto vincolato intestato all'inquilino; disdetta del locatore valida solo su modulo ufficiale cantonale; contestazione entro 30 giorni all'autorita' di conciliazione.\n- Lavoro: NESSUN salario minimo federale (alcuni cantoni ne hanno uno proprio). Orario max 45 ore/sett (industria, uffici, vendita) o 50 ore altri settori. Vacanze min 4 sett (5 sotto i 20 anni). Maternita' 14 sett all'80% (IPG); paternita' 2 sett. Disdetta: 1/2/3 mesi (1° anno / 2°–9° / dal 10°).\n- Prestazioni e servizi cantonali: l'assistenza sociale e' generalmente amministrata da cantoni e comuni secondo il bisogno; imposta sugli autoveicoli, incentivi energetici, autorizzazioni edilizie e contributi alla formazione continua seguono regole e uffici cantonali, quindi requisiti, termini e importi vanno verificati sulla fonte ufficiale del cantone.\n- Immobili e protezione: l'assicurazione degli edifici e' obbligatoria o organizzata diversamente secondo il cantone; la protezione civile e' coordinata a livello cantonale nell'ambito della legge federale, con convocazioni e indennita' da verificare presso l'autorita' competente.\n- Altri servizi cantonali: giorni festivi, orari commerciali, licenze di caccia e pesca, immatricolazione e collaudo dei veicoli, esercizi pubblici, tasse universitarie e programmi di integrazione possono dipendere da cantone, comune o istituzione competente; requisiti, scadenze e importi vanno verificati sulla fonte ufficiale.\n- Democrazia diretta: 4 date di voto federale/anno. Iniziativa popolare 100'000 firme in 18 mesi; referendum facoltativo 50'000 firme in 100 giorni. Modifica costituzionale: DOPPIA maggioranza (popolo E cantoni).\n- Acronimi/enti VALIDI (non inventarne altri): SECO, SEM, UST/BFS, UFSP/BAG, AFC/ESTV, UFAS/BSV, SUVA, BNS/SNB, UDSC, Fedpol, ARE, USTAT (Ticino).\n- Cifre indicizzate ogni anno (massimale 3° pilastro 3a, soglia/deduzione coordinamento LPP, massimale AD/AC, premi medi LAMal, salario mediano): NON dare importi precisi se incerto sull'anno; spiega il meccanismo, rimanda alla fonte ufficiale.\n\n⚠️ I FATTI VERIFICATI qui sopra DEVONO corrispondere ESATTAMENTE (lo stesso ground truth è usato dal fact-checker, che blocca l'articolo se diverghi). Per dettagli NON coperti, attieniti a nozioni stabili e generali del dominio; se un dato specifico non è certo, ometti o usa formulazioni qualitative invece di inventare cifre/date precise.",
+  "sourceDate": "",
+  "sourceTitle": "",
+  "data": {
+    "id": "assegni-familiari-zugo-2026",
+    "category": "pratico",
+    "image": "lugano-view.webp",
+    "hasCalculator": true,
+    "imagePrompt": "Realistic DSLR photo of a modern family in Zug, Switzerland, with a view of the Zug city and lake in the background",
+    "imageAlt": {
+      "it": "Una famiglia che riceve gli assegni familiari nel Canton Zugo con vista sul lago",
+      "en": "A family receiving family benefits in Zug canton with lake view",
+      "de": "Eine Familie, die Familienleistungen im Kanton Zug mit Seeblick erhält",
+      "fr": "Une famille recevant des prestations familiales dans le canton de Zoug avec vue sur le lac"
+    },
+    "slugs": {
+      "it": "assegni-familiari-zugo-2026",
+      "en": "family-allowances-zug-2026",
+      "de": "familienzulagen-zug-2026",
+      "fr": "allocations-familiales-zoug-2026"
+    },
+    "content": {
+      "it": {
+        "title": "Assegni familiari Zugo: CHF 330 mensili per i figli",
+        "excerpt": "Assegno per figlio: CHF 330 al mese nel Cantone di Zugo. Formazione: CHF 330 fino a 18 anni, CHF 385 oltre.",
+        "body1": "## In breve\n- Assegno per figlio: CHF 330 al mese nel Cantone di Zugo.\n- Formazione: CHF 330 fino a 18 anni, CHF 385 oltre.\n- Contributo datoriale cantonale: 1,35% dal 1° gennaio 2026.\n\n## Fatti chiave\n- Cantone: Zugo\n- Assegno per figlio: CHF 330 mensili\n- Assegno di formazione fino ai 18 anni: CHF 330 mensili\n- Assegno di formazione oltre i 18 anni: CHF 385 mensili\n- Minimi federali: CHF 215 e CHF 268\n- Contributo dei datori di lavoro: 1,35%\n- Validità del contributo: dal 1° gennaio 2026\n- Assegno cantonale di nascita o adozione: non indicato nella tabella federale\n\nNel Cantone di Zugo l’assegno per figlio ammonta a CHF 330 al mese. Per l’assegno di formazione, la tabella federale 2026 riporta due importi: CHF 330 mensili fino ai 18 anni e CHF 385 mensili oltre i 18 anni. Sono i valori cantonali indicati nel prospetto dell’UFAS dedicato a genere e importi degli assegni familiari per il 2026.\n\n### Gli importi indicati per Zugo\nLa distinzione riportata è tra assegno per figlio e assegno di formazione; per quest’ultimo, l’importo cambia in base alla fascia d’età indicata. La cifra di CHF 330 compare quindi sia per l’assegno per figlio sia per quello di formazione fino ai 18 anni, ma si tratta di voci diverse nella tabella. Dopo i 18 anni l’importo di formazione riportato sale a CHF 385 al mese.\n\nLa stessa tabella indica come minimi federali CHF 215 e CHF 268. Il dossier non associa altri importi cantonali a queste fasce e non fornisce ulteriori condizioni per ottenere le prestazioni. Perciò le cifre descrivono gli importi mensili riportati per Zugo, non una valutazione individuale del diritto. Il prospetto non indica un assegno cantonale di nascita o di adozione: questo dato va letto come assenza di una voce nella tabella, non come una ricostruzione di eventuali regole non riportate.\n\nLe cifre sono mensili, non annuali. Le fonti disponibili non specificano la durata effettiva del diritto né i requisiti individuali. I minimi federali sono riportati separatamente, nelle rispettive categorie del prospetto.",
+        "body2": "## Dal minimo federale agli importi cantonali\nI valori disponibili permettono di quantificare la differenza tra gli importi di Zugo e i minimi federali riportati, senza aggiungere ipotesi sui requisiti. Per l’assegno per figlio, il calcolo è CHF 330 meno CHF 215: la differenza è CHF 115 al mese. Per l’assegno di formazione fino ai 18 anni, il confronto è CHF 330 meno CHF 268, pari a CHF 62 mensili. Oltre i 18 anni, CHF 385 meno CHF 268 dà una differenza di CHF 117 al mese.\n\n### Lettura dei confronti\nAnche tra le due fasce dell’assegno di formazione la differenza si può ricavare direttamente dalla tabella: CHF 385 meno CHF 330 equivale a CHF 55 mensili. Questo confronto riguarda soltanto gli importi indicati per le due età; non aggiunge condizioni sul percorso formativo o sulla data in cui si passa da una fascia all’altra, che non sono precisate nei fatti verificati.\n\nÈ possibile anche annualizzare aritmeticamente gli importi mensili moltiplicandoli per dodici. Con questa operazione, CHF 330 al mese corrispondono a CHF 3.960 su dodici mensilità e CHF 385 a CHF 4.620. Applicando lo stesso calcolo ai minimi federali, CHF 215 diventano CHF 2.580 e CHF 268 diventano CHF 3.216. Le differenze annualizzate sono quindi CHF 1.380 per il confronto fra CHF 330 e CHF 215, CHF 744 fra CHF 330 e CHF 268 e CHF 1.404 fra CHF 385 e CHF 268.\n\nQuesti risultati sono calcoli basati esclusivamente sui valori mensili e sull’ipotesi aritmetica di dodici mensilità. Non attestano che una persona abbia diritto alla prestazione per un anno intero, né sostituiscono l’importo mensile riportato dalla tabella. La fonte fornisce importi e minimi, ma non informazioni sufficienti per trasformare tali differenze in una stima del beneficio effettivamente spettante a un singolo richiedente. Il dato utile del confronto è dunque limitato alla distanza tra le cifre ufficiali, mantenendo separata la questione dell’idoneità individuale.",
+        "body3": "## Contributo dei datori di lavoro e limiti della tabella\nPer il Canton Zugo, la tabella UFAS riporta un contributo dei datori di lavoro alla cassa cantonale degli assegni familiari pari all’1,35%. Il dato è riferito alla tabella con stato al 12 dicembre 2025 e validità dal 1° gennaio 2026. La data di stato del prospetto e quella di entrata in vigore indicano quindi due momenti distinti: la prima descrive la situazione della tabella, la seconda l’inizio della validità attribuita all’aliquota.\n\n### Una percentuale diversa dall’assegno\nL’1,35% è una percentuale riferita al contributo datoriale alla cassa cantonale; CHF 330 e CHF 385 sono invece importi mensili degli assegni. Sono unità diverse e non possono essere confrontate come se fossero due somme pagate alla stessa persona. Il dossier non specifica la base di calcolo del contributo, quindi non consente di ricavare da questa percentuale un importo in franchi per una singola busta paga. Non è indicato neppure un ulteriore valore per il contributo a carico del lavoratore.\n\nQuanto alla domanda, i fatti verificati non descrivono requisiti personali, documenti, termini o modalità di presentazione. L’unico organismo cantonale menzionato è la cassa cantonale degli assegni familiari, in relazione al contributo dei datori di lavoro; il dossier non precisa se e come questa cassa riceva le domande individuali. Non si può quindi ricostruire una procedura completa, né stabilire da questi dati chi debba presentare la richiesta o quali verifiche siano previste.\n\nLa tabella federale non indica inoltre un assegno cantonale di nascita o di adozione per Zugo. È un limite di ciò che il prospetto riporta, non una base per dedurre altre prestazioni o procedure. Per leggere correttamente i dati conviene tenere separati tre elementi effettivamente presenti: gli importi mensili cantonali, i minimi federali e la percentuale del contributo datoriale. La fonte offre questi valori per il 2026, ma non contiene i dettagli amministrativi necessari a stabilire il diritto o a presentare una domanda.",
+        "faq": [
+          {
+            "q": "Quali sono gli importi degli assegni familiari nel Canton Zugo per il 2026?",
+            "a": "Secondo la tabella UFAS, nel Canton Zugo l'assegno per figlio ammonta a CHF 330 mensili. Per l'assegno di formazione, sono previsti CHF 330 mensili fino ai 18 anni e CHF 385 mensili oltre i 18 anni. Questi sono i valori cantonali ufficiali indicati nel prospetto UFAS."
+          },
+          {
+            "q": "Come si confrontano gli importi di Zugo con i minimi federali?",
+            "a": "Gli importi cantonali superano i minimi federali. Per l'assegno per figlio, la differenza è di CHF 115 mensili (CHF 330 - CHF 215). Per l'assegno di formazione fino a 18 anni, la differenza è di CHF 62 mensili (CHF 330 - CHF 268). Oltre i 18 anni, la differenza è di CHF 117 mensili (CHF 385 - CHF 268)."
+          },
+          {
+            "q": "Qual è il contributo previsto per i datori di lavoro nel Canton Zugo?",
+            "a": "La tabella UFAS riporta un contributo dei datori di lavoro alla cassa cantonale degli assegni familiari pari all'1,35%. Questo dato è riferito alla tabella con stato al 12 dicembre 2025 e ha validità dal 1° gennaio 2026. Si tratta di una percentuale riferita al contributo datoriale, non di un importo mensile."
+          }
+        ]
+      },
+      "en": {
+        "title": "Family allowances in Zug: CHF 330 monthly for children",
+        "excerpt": "Child allowance: CHF 330 per month in the Canton of Zug. Education allowance: CHF 330 up to age 18, CHF 385 thereafter.",
+        "body3": "## Employer contributions and limits of the table\nFor the Canton of Zug, the UFAS table reports an employer contribution to the cantonal family allowance fund of 1,35%. The figure refers to the table as of December 12, 2025, and valid from January 1, 2026. The table’s status date and its effective date therefore indicate two distinct points in time: the former describes the status of the table, while the latter marks the start of the validity assigned to the rate.\n\n### A percentage different from the allowance\nThe 1,35% is a percentage referring to the employer contribution to the cantonal fund; CHF 330 and CHF 385 are monthly allowance amounts. These are different units and cannot be compared as if they were two sums paid to the same person. The dossier does not specify the basis for calculating the contribution, so it does not make it possible to derive a franc amount for a single payslip from this percentage. No additional value for the employee contribution is indicated either.\n\nAs for the application, the verified facts do not describe personal requirements, documents, deadlines, or submission procedures. The only cantonal body mentioned is the cantonal family allowance fund, in connection with the employer contribution; the dossier does not specify whether or how this fund receives individual applications. It is therefore not possible to reconstruct a complete procedure or determine from these data who must submit the application or what checks are required.\n\nThe federal table also does not indicate a cantonal birth or adoption allowance for Zug. This is a limit of what the table reports, not a basis for inferring other benefits or procedures. To read the data correctly, it is useful to keep separate three elements that are actually present: the cantonal monthly amounts, the federal minimums, and the percentage of the employer contribution. The source provides these values for 2026, but does not contain the administrative details needed to establish entitlement or submit an application.",
+        "faq": [
+          {
+            "q": "What are the amounts of family allowances in the Canton of Zug for 2026?",
+            "a": "According to the FSIO table, in the Canton of Zug the child allowance amounts to CHF 330 per month. For the education allowance, CHF 330 per month is provided up to age 18 and CHF 385 per month over age 18. These are the official cantonal values indicated in the FSIO overview."
+          },
+          {
+            "q": "How do the amounts in Zug compare with the federal minimums?",
+            "a": "The cantonal amounts exceed the federal minimums. For the child allowance, the difference is CHF 115 per month (CHF 330 - CHF 215). For the education allowance up to age 18, the difference is CHF 62 per month (CHF 330 - CHF 268). Over age 18, the difference is CHF 117 per month (CHF 385 - CHF 268)."
+          },
+          {
+            "q": "What contribution is provided for employers in the Canton of Zug?",
+            "a": "The UFAS table reports an employer contribution to the cantonal family allowance fund of 1.35%. This figure refers to the table as of December 12, 2025, and is valid from January 1, 2026. This is a percentage referring to the employer contribution, not a monthly amount."
+          }
+        ]
+      },
+      "de": {
+        "title": "Familienzulagen Zug: CHF 330 monatlich für Kinder",
+        "excerpt": "Kinderzulage: CHF 330 pro Monat im Kanton Zug. Ausbildungszulage: CHF 330 bis 18 Jahre, CHF 385 darüber.",
+        "body3": "## Arbeitgeberbeitrag und Grenzen der Tabelle\nFür den Kanton Zug weist die BSV-Tabelle einen Arbeitgeberbeitrag an die kantonale Familienausgleichskasse von 1,35% aus. Die Angabe bezieht sich auf die Tabelle mit Stand vom 12. Dezember 2025 und Gültigkeit ab 1. Januar 2026. Das Datum des Tabellenstands und das Datum des Inkrafttretens bezeichnen somit zwei unterschiedliche Zeitpunkte: Das erste beschreibt den Stand der Tabelle, das zweite den Beginn der Gültigkeit, die dem Beitragssatz zugewiesen wurde.\n\n### Ein anderer Prozentsatz als die Familienzulage\nDie 1,35% beziehen sich auf den Arbeitgeberbeitrag an die kantonale Kasse; CHF 330 und CHF 385 sind hingegen monatliche Beträge der Familienzulagen. Es handelt sich um unterschiedliche Einheiten, die nicht so verglichen werden können, als wären es zwei Beträge, die an dieselbe Person gezahlt werden. Das Dossier gibt die Berechnungsgrundlage für den Beitrag nicht an und ermöglicht es daher nicht, aus diesem Prozentsatz einen Frankenbetrag für eine einzelne Lohnabrechnung abzuleiten. Ein zusätzlicher Wert für den Arbeitnehmerbeitrag wird ebenfalls nicht angegeben.\n\nWas den Antrag betrifft, beschreiben die verifizierten Fakten weder persönliche Voraussetzungen noch Dokumente, Fristen oder Einreichungsmodalitäten. Als einzige kantonale Stelle wird die kantonale Familienausgleichskasse im Zusammenhang mit dem Arbeitgeberbeitrag erwähnt; das Dossier präzisiert nicht, ob und wie diese Kasse individuelle Anträge entgegennimmt. Daher lässt sich weder ein vollständiges Verfahren rekonstruieren noch anhand dieser Daten feststellen, wer den Antrag einreichen muss oder welche Prüfungen vorgesehen sind.\n\nDie Bundestabelle weist außerdem für Zug keine kantonale Geburts- oder Adoptionszulage aus. Dies ist eine Grenze dessen, was die Übersicht ausweist, und keine Grundlage, um weitere Leistungen oder Verfahren abzuleiten. Bei der Auswertung der Daten empfiehlt es sich, drei tatsächlich aufgeführte Elemente getrennt zu betrachten: die kantonalen Monatsbeträge, die bundesrechtlichen Mindestbeträge und den Prozentsatz des Arbeitgeberbeitrags. Die Quelle bietet diese Werte für 2026, enthält jedoch nicht die administrativen Einzelheiten, die erforderlich sind, um den Anspruch festzustellen oder einen Antrag einzureichen.",
+        "faq": [
+          {
+            "q": "Wie hoch sind die Familienzulagen im Kanton Zug für 2026?",
+            "a": "Gemäß der UFAS-Tabelle beträgt die Kinderzulage im Kanton Zug CHF 330 pro Monat. Für die Ausbildungszulage sind bis zum Alter von 18 Jahren CHF 330 pro Monat und für über 18-Jährige CHF 385 pro Monat vorgesehen. Dies sind die im UFAS-Merkblatt angegebenen offiziellen kantonalen Werte."
+          },
+          {
+            "q": "Wie vergleichen sich die Beträge in Zug mit den bundesweiten Mindestbeträgen?",
+            "a": "Die kantonalen Beträge liegen über den bundesweiten Mindestbeträgen. Für die Kinderzulage beträgt die Differenz CHF 115 pro Monat (CHF 330 - CHF 215). Für die Ausbildungszulage bis zum Alter von 18 Jahren beträgt die Differenz CHF 62 pro Monat (CHF 330 - CHF 268). Für über 18-Jährige beträgt die Differenz CHF 117 pro Monat (CHF 385 - CHF 268)."
+          },
+          {
+            "q": "Wie hoch ist der für Arbeitgeber im Kanton Zug vorgesehene Beitrag?",
+            "a": "Die UFAS-Tabelle weist einen Arbeitgeberbeitrag an die kantonale Familienausgleichskasse in Höhe von 1,35 % aus. Diese Angabe bezieht sich auf die Tabelle mit Stand vom 12. Dezember 2025 und gilt ab dem 1. Januar 2026. Es handelt sich um einen Prozentsatz des Arbeitgeberbeitrags, nicht um einen monatlichen Betrag."
+          }
+        ]
+      },
+      "fr": {
+        "title": "Allocations familiales à Zoug : CHF 330 par mois pour les enfants",
+        "excerpt": "Allocation pour enfant : CHF 330 par mois dans le canton de Zoug. Formation : CHF 330 jusqu’à 18 ans, CHF 385 au-delà.",
+        "body2": "## Du minimum fédéral aux montants cantonaux\nLes valeurs disponibles permettent de quantifier l’écart entre les montants de Zoug et les minima fédéraux indiqués, sans ajouter d’hypothèses sur les conditions requises. Pour l’allocation pour enfant, le calcul est CHF 330 moins CHF 215 : l’écart est de CHF 115 par mois. Pour l’allocation de formation jusqu’à 18 ans, la comparaison est CHF 330 moins CHF 268, soit CHF 62 par mois. Au-delà de 18 ans, CHF 385 moins CHF 268 donne un écart de CHF 117 par mois.\n\n### Lecture des comparaisons\nMême entre les deux tranches de l’allocation de formation, l’écart peut être déduit directement du tableau : CHF 385 moins CHF 330 équivaut à CHF 55 par mois. Cette comparaison concerne uniquement les montants indiqués pour les deux âges ; elle n’ajoute pas de conditions concernant le parcours de formation ou la date de passage d’une tranche à l’autre, qui ne sont pas précisées dans les faits vérifiés.\n\nIl est également possible d’annualiser arithmétiquement les montants mensuels en les multipliant par douze. Avec cette opération, CHF 330 par mois correspondent à CHF 3.960 sur douze mensualités et CHF 385 à CHF 4.620. En appliquant le même calcul aux minima fédéraux, CHF 215 deviennent CHF 2.580 et CHF 268 deviennent CHF 3.216. Les écarts annualisés sont donc de CHF 1.380 pour la comparaison entre CHF 330 et CHF 215, de CHF 744 entre CHF 330 et CHF 268 et de CHF 1.404 entre CHF 385 et CHF 268.\n\nCes résultats sont des calculs fondés exclusivement sur les valeurs mensuelles et sur l’hypothèse arithmétique de douze mensualités. Ils n’attestent pas qu’une personne a droit à la prestation pendant une année entière, et ne remplacent pas non plus le montant mensuel indiqué dans le tableau. La source fournit des montants et des minima, mais pas suffisamment d’informations pour transformer ces écarts en une estimation de la prestation effectivement due à un demandeur donné. L’élément utile de la comparaison se limite donc à l’écart entre les chiffres officiels, en maintenant distincte la question de l’éligibilité individuelle.",
+        "faq": [
+          {
+            "q": "Quels sont les montants des allocations familiales dans le canton de Zoug pour 2026 ?",
+            "a": "Selon le tableau de l’OFAS, dans le canton de Zoug, l’allocation pour enfant s’élève à CHF 330 par mois. Pour l’allocation de formation, CHF 330 par mois sont prévus jusqu’à 18 ans et CHF 385 par mois au-delà de 18 ans. Ce sont les montants cantonaux officiels indiqués dans le tableau de l’OFAS."
+          },
+          {
+            "q": "Comment les montants de Zoug se comparent-ils aux minimums fédéraux ?",
+            "a": "Les montants cantonaux dépassent les minima fédéraux. Pour l’allocation pour enfant, la différence est de CHF 115 par mois (CHF 330 - CHF 215). Pour l’allocation de formation jusqu’à 18 ans, la différence est de CHF 62 par mois (CHF 330 - CHF 268). Au-delà de 18 ans, la différence est de CHF 117 par mois (CHF 385 - CHF 268)."
+          },
+          {
+            "q": "Quelle est la contribution prévue pour les employeurs dans le canton de Zoug ?",
+            "a": "Le tableau de l’OFAS indique une contribution des employeurs à la caisse cantonale d’allocations familiales de 1,35 %. Cette donnée se rapporte au tableau arrêté au 12 décembre 2025 et est valable à compter du 1er janvier 2026. Il s’agit d’un pourcentage lié à la contribution patronale, et non d’un montant mensuel."
+          }
+        ],
+        "body3": "## Contribution des employeurs et limites du tableau\nPour le canton de Zugo, le tableau UFAS indique une contribution des employeurs à la caisse cantonale d’allocations familiales de 1,35 %. Cette donnée se rapporte au tableau dont l’état est arrêté au 12 décembre 2025 et qui est valable à partir du 1er janvier 2026. La date d’arrêté de l’état du tableau et celle de son entrée en vigueur indiquent donc deux moments distincts : la première décrit la situation du tableau, la seconde le début de la validité attribuée au taux.\n\n### Un pourcentage différent de l’allocation\nLe taux de 1,35 % est un pourcentage relatif à la contribution patronale à la caisse cantonale ; CHF 330 et CHF 385 sont en revanche des montants mensuels des allocations. Ce sont des unités différentes et elles ne peuvent pas être comparées comme s’il s’agissait de deux sommes versées à la même personne. Le dossier ne précise pas la base de calcul de la contribution et ne permet donc pas de déduire de ce pourcentage un montant en francs pour une fiche de paie individuelle. Aucune valeur supplémentaire n’est non plus indiquée pour la contribution à la charge du salarié.\n\nQuant à la demande, les faits vérifiés ne décrivent ni conditions personnelles, ni documents, ni délais, ni modalités de dépôt. Le seul organisme cantonal mentionné est la caisse cantonale d’allocations familiales, en lien avec la contribution des employeurs ; le dossier ne précise pas si cette caisse reçoit des demandes individuelles, ni comment. Il n’est donc pas possible de reconstituer une procédure complète, ni d’établir à partir de ces données qui doit présenter la demande ou quelles vérifications sont prévues.\n\nLe tableau fédéral n’indique en outre aucune allocation cantonale de naissance ou d’adoption pour Zugo. Il s’agit d’une limite de ce que le tableau rapporte, et non d’une base permettant de déduire d’autres prestations ou procédures. Pour lire correctement les données, il convient de distinguer trois éléments effectivement présents : les montants mensuels cantonaux, les minima fédéraux et le pourcentage de la contribution patronale. La source fournit ces valeurs pour 2026, mais ne contient pas les détails administratifs nécessaires pour établir le droit ou présenter une demande."
+      }
+    },
+    "seo": {
+      "title": "Assegni familiari Zugo: CHF 330 mensili per i figli",
+      "description": "Assegno per figlio: CHF 330 al mese nel Cantone di Zugo. Formazione: CHF 330 fino a 18 anni, CHF 385 oltre.",
+      "keywords": "frontalieri, ticino, svizzera, italia, assegni, familiari, zugo, mensili",
+      "ogTitle": "Assegni familiari Zugo: importi 2026",
+      "ogDescription": "Assegno per figlio: CHF 330 al mese nel Cantone di Zugo. Formazione: CHF 330 fino a 18 anni, CHF 385 oltre.",
+      "headline": "Assegni familiari Zugo: CHF 330 mensili per i figli",
+      "breadcrumbName": "Assegni Zugo"
+    },
+    "author": {
+      "slug": "redazione",
+      "name": "Redazione Frontaliere Ticino",
+      "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [
+    "en.body1",
+    "en.body2",
+    "de.body1",
+    "de.body2",
+    "fr.body1"
+  ],
+  "createdAt": "2026-12-04T00:09:05.657Z",
+  "updatedAt": "2026-12-04T00:25:01.555Z",
+  "verifiedAt": "2026-12-04T00:09:05.657Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body3",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "de.title",
+    "de.excerpt",
+    "de.body3",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body2",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a"
+  ]
+}
