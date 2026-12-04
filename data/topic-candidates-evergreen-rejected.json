@@ -8086,10 +8086,10 @@
       "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 2,
+      "count": 3,
       "firstStrikeAt": "2026-11-28T10:56:19.973Z",
-      "lastStrikeAt": "2026-12-04T14:13:04.427Z",
-      "expiresAt": "2027-01-03T14:13:04.427Z"
+      "lastStrikeAt": "2026-12-04T16:25:46.592Z",
+      "expiresAt": "2027-01-03T16:25:46.592Z"
     },
     {
       "keyword": "incentivi energetici canton Obvaldo requisiti e domanda",
