@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-mps-notifiche-contratti-ticino.webp",
+      "sha256": "466c378804eaaa16ec6753db6bcb20b056314c9900a2bc98cb3826b14801ff5a"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-mps-notifiche-contratti-ticino-480w.webp",
+      "sha256": "38ac05fa1fa51d54c833143bdcb231fe7795a50b3e37c66da6d2fe2578260705"
+    }
+  ]
 }
