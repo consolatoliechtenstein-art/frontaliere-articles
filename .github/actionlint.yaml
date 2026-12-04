@@ -45,3 +45,6 @@ paths:
   .github/workflows/reconcile-article-shards.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
+  .github/workflows/refresh-shared-renderer.yml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'
