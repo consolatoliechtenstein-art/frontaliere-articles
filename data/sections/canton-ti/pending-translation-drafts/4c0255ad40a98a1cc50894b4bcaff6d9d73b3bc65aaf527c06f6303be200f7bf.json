@@ -80,7 +80,8 @@
             "q": "Which railway line is mentioned in the comparison between Mendrisiotto and Basso Ceresio?",
             "a": "The line cited in the comparison is Mendrisio-Varese, included in the debate on road traffic between Chiasso and Lugano, analyzed in the twenty-second ATA Ticino Notebook."
           }
-        ]
+        ],
+        "body1": "## TL;DR\n- 2019-2024: around 10’000 more active cross-border commuters in Ticino\n- Vehicle crossings at the southern border crossings remained stable\n- At Stabio, inbound rail passengers increased by 75%\n\n## Key facts\n- Document: twenty-second ATA Ticino Report\n- Curator: Matteo Mombelli\n- Cross-border commuter period: 2019-2024\n- Line mentioned: Mendrisio-Varese\n\nFrom 2019 to 2024, the number of active cross-border commuters in Ticino increased by about 10’000. In that five-year period, the total volume of vehicles crossing the southern customs posts in both directions remained virtually unchanged. This comparison is at the heart of the twenty-second Report of the Association for Transport and the Environment (ATA), Ticino section.\n\n### The data between the border and the railway\n\nThe Report was curated by Matteo Mombelli, who is a member of the association’s committee and works as a physicist at ETH Zurich. His analysis compares the evolution of public and private transport, focusing on the Mendrisiotto and Basso Ceresio, and contributes to the debate on road traffic between Chiasso and Lugano.\n\nDuring the five-year period considered, passengers entering through the Stabio railway crossing increased by 75%. ATA identifies the expansion of cross-border rail connections, including the Mendrisio-Varese line, as a factor that absorbed growing mobility demand without further congestion on the A2. This wording describes the association’s interpretation of the aggregate data, not the identities of individual passengers.\n\nAnother measure concerns activity at stations in the Mendrisiotto and Basso Ceresio: between 2018 and 2024 it rose by 40,6%. The source also reports a sharp increase in ticket and pass sales. However, these indicators cover different periods and scopes: the Stabio figure concerns rail entries between 2019 and 2024, the station figure covers 2018-2024. On their own, they do not establish how many of the new cross-border commuters chose the train or which mode of transport each commuter used. Instead, at an aggregate level, they show growth in rail use alongside stable road crossings recorded at the southern customs posts."
       },
       "de": {
         "title": "Grenzgänger, nutzen Sie öffentliche Verkehrsmittel statt des Autos",
@@ -147,19 +148,19 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "fr.body1"
   ],
   "createdAt": "2026-11-28T16:52:04.523Z",
-  "updatedAt": "2026-11-28T16:58:21.545Z",
+  "updatedAt": "2026-12-04T04:32:54.814Z",
   "verifiedAt": "2026-11-28T16:52:04.523Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body2",
     "en.body3",
     "en.faq[0].q",
