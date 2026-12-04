@@ -531,7 +531,7 @@ jobs:
   stage:
     permissions:
       contents: read
-      actions: read
+      actions: write
       id-token: write
     name: stage (${{ matrix.target.section }})
     needs: resolve
@@ -902,7 +902,7 @@ jobs:
   finalize:
     permissions:
       contents: read
-      actions: read
+      actions: write
       id-token: write
     name: finalize (${{ matrix.target.section }})
     needs: [resolve, stage, coordinate_api_release]
@@ -1211,6 +1211,7 @@ jobs:
           SECTION: ${{ matrix.target.section }}
           REPOSITORY: ${{ github.repository }}
           API_COMMIT: ${{ steps.late_api_recovery.outputs.api_commit || needs.coordinate_api_release.outputs.api_commit }}
+          GH_TOKEN: ${{ github.token }}
           PARENT_NONCE: ${{ inputs.dispatch_nonce }}
           TARGET_IDS_JSON: ${{ toJSON(matrix.target.ids || fromJSON('[]')) }}
           TARGET_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.missingPagePaths || fromJSON('[]')) }}
