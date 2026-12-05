@@ -244,7 +244,7 @@ test('conflict-handoff-reconcile: la promozione a agent:fix resta sul PAT dell\'
   assert.doesNotMatch(gate, /frontaliere-automation/, 'se il gate di issue-fix accettasse l\'App, questa riga andrebbe rivista');
 });
 
-test('consumatori lasciati sul PAT per scelta: nessun accesso REST da spostare o catena di review', () => {
+test('consumatori lasciati sul PAT per scelta: nessun accesso REST da spostare', () => {
   // publish-journalist-articles: l'unico uso del PAT e' `git push` sull'URL del
   // remote; lo script di guardia e il publisher non fanno nessuna chiamata
   // GitHub API, quindi non c'e' quota REST da liberare e il push su main
@@ -253,8 +253,7 @@ test('consumatori lasciati sul PAT per scelta: nessun accesso REST da spostare o
   assert.doesNotMatch(journalist, /gh (?:api|pr|issue|run|workflow)\b/);
   assert.doesNotMatch(journalist, /mint-app-token/);
   assert.doesNotMatch(read('scripts/ci/guard-main-tree-shrink.mjs'), /api\.github\.com|GH_TOKEN|execFileSync\('gh'/);
-  // review-quota-rescuer fa parte della catena di review: non si sposta qui.
-  assert.doesNotMatch(read('.github/workflows/review-quota-rescuer.yml'), /mint-app-token/);
+  // review-quota-rescuer non e' piu' in questo elenco: spostato sull'App dal QF2 di migraazione (main).
 });
 
 test('workflow-failure-issues: tutti e tre gli scanner usano App, poi PAT, poi GITHUB_TOKEN', () => {
