@@ -327,8 +327,18 @@
       "reason": "Pianifica e riprende a lotti il refresh degli shard editoriali pubblicati dal corpus. Il sito non possiede questo publisher ne' il relativo workflow.",
       "baseline": {
         "site": null,
-        "corpus": "ccf603b24167fa36",
-        "alignedAt": "2026-12-04"
+        "corpus": "bf629c904907cb4c",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/renderer-refresh-ledger.mjs",
+      "mode": "corpus-only",
+      "reason": "Registro della tranche del refresh del renderer condiviso: artefatto per scope e commit di piano, scritto dal job continue_renderer_refresh di fast-publish-article.yml solo dopo il gate sull'origine del lotto, letto da refresh-shared-renderer.yml per riprendere dall'ultimo cursore confermato e per il conteggio pagine confermate + rimanenti = totale. Il sito non possiede questo publisher ne' il relativo workflow.",
+      "baseline": {
+        "site": null,
+        "corpus": "e50ca4de3969eca0",
+        "alignedAt": "2026-12-05"
       }
     },
     {
