@@ -137,6 +137,16 @@
       "requestedAt": "2026-12-04T17:11:35.447Z",
       "lastFailureAt": "2026-12-04T17:11:35.447Z",
       "retryHint": "no-text"
+    },
+    {
+      "articleId": "tutela-maternita-contributi-svizzeri",
+      "title": "Cassazione tutela la maternità con contributi svizzeri",
+      "fallbackImage": "/images/blog/article-pensione-multipla-francia-svizzera-2026.webp",
+      "reason": "All image providers failed for article-tutela-maternita-contributi-svizzeri: openai-codex (vision gate rejected image: Generic maternity-related editorial scene, but a woman’s reco",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-12-05T08:16:36.096Z",
+      "lastFailureAt": "2026-12-05T08:16:36.096Z"
     }
   ]
 }

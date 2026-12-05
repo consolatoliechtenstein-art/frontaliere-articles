@@ -48350,6 +48350,16 @@ const RAW_ARTICLES = [
  authorSlug: 'laura-bianchi',
  authorName: 'Laura Bianchi',
  },
+ {
+ id: 'tutela-maternita-contributi-svizzeri',
+ category: 'novita',
+ date: '2026-12-05T08:16:32.988Z',
+ image: '/images/blog/article-pensione-multipla-francia-svizzera-2026.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ] satisfies Article[];
 
 // Full blog hero images are served from jsDelivr (git-backed CDN, SHA-pinned)
