@@ -637,7 +637,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           DISPATCH_ORIGIN: ${{ inputs.dispatch_origin }}
           TARGET_REF: ${{ github.ref_name }}
-          CANTON_GENERATION_MAX_PARALLEL: ${{ vars.CANTON_GENERATION_MAX_PARALLEL }}
+          CANTON_GENERATION_MAX_PARALLEL: ${{ vars.CANTON_GENERATION_MAX_PARALLEL || env.CANTON_GENERATION_MAX_PARALLEL }}
           CANTON_DAILY_BUDGET_CAP: ${{ vars.CANTON_DAILY_BUDGET_CAP }}
           RECOVERY_SLOT: ${{ inputs.recovery_slot }}
           PARENT_RUN_ID: ${{ inputs.parent_run_id }}
