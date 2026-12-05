@@ -176,9 +176,11 @@ test('cieco non vuol dire rotto: fail-open se la storia e illeggibile', () => {
 
 test('la finestra di copertura contiene almeno un ondata intera', () => {
   // Con 6 ore, un'ondata sana caduta appena fuori finestra darebbe un falso
-  // positivo. Le ondate osservate sono 1-2 al giorno, quindi 24h ne contiene
-  // sempre una.
-  assert.equal(COVERAGE_WINDOW_HOURS, 24);
+  // positivo. Dal 2026-12-05 l'ondata e' una al giorno (21:00 UTC, ~1,7h di
+  // consegne): con 24h la coda dell'ondata di ieri esce dalla finestra prima
+  // che quella di oggi sia completa, quindi serve 36h (gap massimo sano ~27h
+  // con 3h di ritardo + durata dell'ondata).
+  assert.equal(COVERAGE_WINDOW_HOURS, 36);
   assert.ok(EXPECTED_GROUPS > 0);
 });
 
@@ -274,10 +276,10 @@ test('le pagine di gh api arrivano come TSV di due campi, senza JSON da ricucire
 
 // ── Chiusura dell'allarme: consegna SOSTENUTA, non il primo verdetto OK ──────
 //
-// Le ondate partono alle 09:00 e alle 21:00 UTC e consegnano in circa 1,5 ore.
-// `fleetWave` riproduce un'ondata: `n` gruppi distinti a 4 minuti l'uno
-// dall'altro. Con l'ondata serale che termina alle 22:29 e quella del mattino
-// che parte alle 09:19, la pausa sana fra due ondate è di ~10,8 ore.
+// Dal 2026-12-05 l'ondata è UNA al giorno, alle 21:00 UTC, e consegna in circa
+// 1,5 ore. `fleetWave` riproduce un'ondata: `n` gruppi distinti a 4 minuti
+// l'uno dall'altro. Con l'ondata che parte alle 20:57 e termina alle 22:29, la
+// pausa sana fra due ondate puntuali è di ~22,5 ore.
 
 const pad = (i) => String(i).padStart(2, '0');
 
@@ -286,14 +288,18 @@ function fleetWave(startIso, n = EXPECTED_GROUPS) {
   return Array.from({ length: n }, (_, i) => ({ group: pad(i + 1), atMs: start + i * 4 * 60_000 }));
 }
 
-/** Due ondate al giorno; `groupCount` è il default, `groups` imposta eccezioni per ondata, `skip` la omette. */
-function fleetDays(days, { skip = [], groups = {}, groupCount = EXPECTED_GROUPS } = {}) {
+/**
+ * Un'ondata al giorno (`<giorno>-pm`, 20:57 UTC + `delayHours`); `groupCount` è
+ * il default, `groups` imposta eccezioni per ondata, `skip` la omette.
+ */
+function fleetDays(days, { skip = [], groups = {}, groupCount = EXPECTED_GROUPS, delayHours = 0 } = {}) {
   const out = [];
   for (const day of days) {
-    for (const [slot, hhmm] of [['am', '09:19'], ['pm', '20:57']]) {
+    for (const [slot, hhmm] of [['pm', '20:57']]) {
       const key = `${day}-${slot}`;
       if (skip.includes(key)) continue;
-      out.push(...fleetWave(`${day}T${hhmm}:00Z`, groups[key] ?? groupCount));
+      const startMs = Date.parse(`${day}T${hhmm}:00Z`) + delayHours * H;
+      out.push(...fleetWave(new Date(startMs).toISOString(), groups[key] ?? groupCount));
     }
   }
   return out.sort((a, b) => b.atMs - a.atMs);
@@ -319,35 +325,78 @@ function fakeDeps({ issue = { number: 1579, title: STALL_ISSUE_TITLE, labels: []
 const quiet = { log: () => {}, warn: () => {} };
 
 test('LA MISURA: la soglia di gap separa la pausa sana dall ondata persa', () => {
-  // Misurato il 2026-10-03 sulla storia dei commit del sito: gap massimi sani
-  // 10,27-10,42h (ondate puntuali dal 10-01); ondata persa o in ritardo 15,35h
-  // (09-28) e 17,40h (09-30), con la ricorrenza delle 12:51Z già a 14,4h.
-  const healthyMax = 10.42;
-  const lostWaveMin = 14.4;
+  // Una sola ondata al giorno: gap sano ~22,3h (cadenza puntuale), ~25,3h con
+  // l'ondata successiva in ritardo di 3h; un'ondata intera persa lascia ~46h.
+  const healthyMax = 22.3 + 3;
+  const lostWaveMin = 22.3 + 24;
   assert.ok(healthyMax < CLOSE_MAX_GAP_HOURS && CLOSE_MAX_GAP_HOURS < lostWaveMin,
     'la soglia deve stare nell intervallo vuoto fra pausa sana e ondata persa');
+  assert.equal(CLOSE_MAX_GAP_HOURS, 27);
   assert.equal(CLOSE_SUSTAINED_DAYS, 3);
 });
 
-test('REPLAY 30-09: copertura sopra soglia ma 14,4h senza consegne → issue aperta NON chiusa', async () => {
-  // La ricorrenza vera del 30-09 alle 12:51Z: l'ondata del mattino non è
-  // arrivata, l'ultima consegna è delle 22:29 del giorno prima. La copertura
-  // 24h contiene ancora l'ondata serale intera, quindi `stallVerdict` dice
-  // `delivering`: chiudere su quel verdetto avrebbe dato per guarita un'ondata
-  // persa.
-  const nowMs = Date.parse('2026-09-30T12:51:00Z');
-  // Il replay precede l'aggiunta del gruppo 25: usa il roster storico di 24.
+test('un ondata al giorno in ritardo di 3h: nessun falso under-coverage nei tick biorari, e chiusura possibile', () => {
+  // Ondata alle 23:57 (3h di ritardo), fino a ~01:29 del giorno dopo. Si
+  // controllano tutti i tick `:26` ogni 2h di tre giorni, a regime.
+  const days = ['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'];
+  const all = fleetDays(days, { delayHours: 3 });
+  for (let t = Date.parse('2026-12-01T00:26:00Z'); t <= Date.parse('2026-12-03T22:26:00Z'); t += 2 * H) {
+    const deliveries = all.filter((d) => d.atMs <= t);
+    const v = stallVerdict({ deliveries, nowMs: t, stallHours: 6, readable: true });
+    assert.equal(v.stalled, false, `falso allarme al tick ${new Date(t).toISOString()} (${v.reason}, ${v.coverage})`);
+  }
+  // Tick delle 22:26, ondata puntuale appena iniziata: la copertura 24h sarebbe
+  // parziale, quella 36h contiene ancora l'ondata di ieri intera.
+  // Caso peggiore: ondata di ieri puntuale (20:57-22:29), quella di oggi con 3h
+  // di ritardo (non ancora iniziata al tick delle 22:26).
+  const t = Date.parse('2026-12-03T22:26:00Z');
+  const late = fleetDays(['2026-12-01', '2026-12-02']).concat(fleetDays(['2026-12-03'], { delayHours: 3 }))
+    .filter((d) => d.atMs <= t);
+  assert.equal(stallVerdict({ deliveries: late, nowMs: t, stallHours: 6, readable: true }).stalled, false);
+  const narrow = stallVerdict({ deliveries: late, nowMs: t, stallHours: 6, readable: true, coverageWindowHours: 24 });
+  assert.equal(narrow.stalled, true, 'con 24h sarebbe un falso under-coverage');
+  // Il gap sano più lungo (ondata di ieri puntuale, oggi +3h) resta sotto il limite.
+  const nowMs = Date.parse('2026-12-04T09:00:00Z');
+  const s = sustainedDelivery({
+    deliveries: fleetDays(['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03']).filter((d) => d.atMs <= nowMs)
+      .concat(fleetWave('2026-12-04T00:00:00Z')),
+    nowMs,
+    readable: true,
+  });
+  assert.ok(s.maxGapHours < CLOSE_MAX_GAP_HOURS, `gap ${s.maxGapHours}`);
+});
+
+test('uno stallo vero (ondata persa e poi nulla) suona entro 36-40 ore dall ultima ondata', () => {
+  const deliveries = fleetDays(['2026-12-02']);
+  const lastWaveStart = Date.parse('2026-12-02T20:57:00Z');
+  const at = (h) => stallVerdict({ deliveries, nowMs: lastWaveStart + h * H, stallHours: 6, readable: true });
+  assert.equal(at(30).stalled, false, 'dentro la finestra: ancora coperto');
+  assert.equal(at(35).stalled, false);
+  assert.equal(at(40).stalled, true, 'oltre 36h + coda dell ondata: suona');
+  assert.equal(at(44).stalled, true);
+});
+
+test('REPLAY: copertura sopra soglia ma ondata del giorno persa (~27h senza consegne) → issue aperta NON chiusa', async () => {
+  // Ondata unica delle 21:00: quella del 09-29 è puntuale (ultima consegna
+  // 22:29), quella del 09-30 non è arrivata e alle 01:30 del 10-01 sono passate
+  // ~27h. La copertura 36h contiene ancora l'ondata del 09-29 intera, quindi
+  // `stallVerdict` dice `delivering`: chiudere su quel verdetto avrebbe dato
+  // per guarita un'ondata persa.
+  const nowMs = Date.parse('2026-10-01T01:30:00Z');
   const deliveries = fleetDays(['2026-09-26', '2026-09-27', '2026-09-28', '2026-09-29'], { groupCount: 24 })
     .filter((d) => d.atMs <= nowMs);
   const v = stallVerdict({ deliveries, nowMs, stallHours: 6, readable: true });
   assert.equal(v.stalled, false, 'il verdetto indebolito non suona');
   assert.equal(v.reason, 'delivering');
-  assert.ok(v.idleHours > 14.3 && v.idleHours < 14.5, `idle ${v.idleHours}`);
+  assert.ok(v.idleHours > 26.9 && v.idleHours < 27.1, `idle ${v.idleHours}`);
 
   const s = sustainedDelivery({ deliveries, nowMs, readable: true });
   assert.equal(s.sustained, false, 'un ondata persa non è consegna sostenuta');
-  assert.equal(s.reason, 'gap-too-long');
-  assert.ok(s.maxGapHours > CLOSE_MAX_GAP_HOURS);
+  // Con una sola ondata al giorno la giornata UTC della persa è completa e
+  // vuota: il controllo per giorno scatta prima di quello sul gap.
+  assert.equal(s.reason, 'day-below-threshold');
+  assert.match(s.detail, /2026-09-30: 0 gruppi/);
+  assert.ok(s.maxGapHours > 26.9, `gap ${s.maxGapHours}`);
   assert.equal(s.maxGapEndMs, nowMs, 'il buco è ancora in corso');
 
   const { calls, deps } = fakeDeps();
@@ -388,15 +437,15 @@ test('tre giorni completi sopra soglia e nessun gap oltre il limite → una chiu
 test('due giorni sopra soglia e il terzo sotto → nessuna chiusura', async () => {
   const nowMs = Date.parse('2026-10-03T12:00:00Z');
   const deliveries = fleetDays(['2026-09-30', '2026-10-01', '2026-10-02', '2026-10-03'], {
-    groups: { '2026-10-02-am': 5, '2026-10-02-pm': 5 },
+    groups: { '2026-10-01-pm': 5 },
   }).filter((d) => d.atMs <= nowMs);
-  // Il verdetto 24h è OK (l'ondata di stamattina è intera): è proprio il caso
+  // Il verdetto 36h è OK (l'ondata del 10-01 è intera): è proprio il caso
   // in cui un closer sul verdetto chiuderebbe troppo presto.
   assert.equal(stallVerdict({ deliveries, nowMs, stallHours: 6, readable: true }).stalled, false);
   const s = sustainedDelivery({ deliveries, nowMs, readable: true });
   assert.equal(s.sustained, false);
   assert.equal(s.reason, 'day-below-threshold');
-  assert.match(s.detail, /2026-10-02: 5 gruppi/);
+  assert.match(s.detail, /2026-10-01: 5 gruppi/);
 
   const { calls, deps } = fakeDeps();
   const r = await closeRecoveredStallIssue({ sustained: s, deps, ...quiet });
@@ -483,12 +532,12 @@ test('la nota e il risultato riportano la soglia di gap APPLICATA, non la costan
   const nowMs = Date.parse('2026-10-03T18:37:00Z');
   const deliveries = fleetDays(['2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02', '2026-10-03'])
     .filter((d) => d.atMs <= nowMs);
-  const s = sustainedDelivery({ deliveries, nowMs, readable: true, maxGapHours: 12 });
-  assert.equal(s.gapLimitHours, 12);
+  const s = sustainedDelivery({ deliveries, nowMs, readable: true, maxGapHours: 26 });
+  assert.equal(s.gapLimitHours, 26);
   assert.equal(sustainedDelivery({ deliveries, nowMs, readable: true }).gapLimitHours, CLOSE_MAX_GAP_HOURS);
   const { calls, deps } = fakeDeps();
   await closeRecoveredStallIssue({ sustained: s, deps, ...quiet });
-  assert.ok(calls.comment[0].body.includes('(soglia 12h)'), 'la soglia applicata');
+  assert.ok(calls.comment[0].body.includes('(soglia 26h)'), 'la soglia applicata');
   assert.ok(!calls.comment[0].body.includes(`${CLOSE_MAX_GAP_HOURS}h`), 'non la costante di default');
 });
 
@@ -509,9 +558,9 @@ test('se resolve chiude una issue diversa da quella commentata, lo segnala', asy
 test('il gap a cavallo dell inizio finestra conta per intero', () => {
   // L'ultima consegna prima della finestra di 72h è il punto di partenza del
   // primo intervallo: un buco iniziato prima e finito dentro non si accorcia.
-  // Finestra 72h dal 10-01 08:00: l'ondata serale del 09-30 è persa, quindi
-  // il buco va dalle 10:51 del 09-30 alle 09:19 del 10-01 (22,5h). Misurato
-  // solo da inizio finestra sarebbe 1,3h e la issue si chiuderebbe.
+  // Finestra 72h dal 10-01 08:00: l'ondata del 09-30 è persa, quindi il buco
+  // va dalle 22:29 del 09-29 alle 20:57 del 10-01 (~46,5h). Misurato solo da
+  // inizio finestra sarebbe 12,9h, sotto il limite, e la issue si chiuderebbe.
   const nowMs = Date.parse('2026-10-04T08:00:00Z');
   const deliveries = fleetDays(['2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02', '2026-10-03'], {
     skip: ['2026-09-30-pm'],
@@ -520,6 +569,6 @@ test('il gap a cavallo dell inizio finestra conta per intero', () => {
   assert.ok(s.perDay.every((d) => d.groups === EXPECTED_GROUPS), 'i tre giorni completi sono interi');
   assert.equal(s.sustained, false);
   assert.equal(s.reason, 'gap-too-long');
-  assert.ok(s.maxGapHours > 22, `gap ${s.maxGapHours}`);
-  assert.equal(s.maxGapEndMs, Date.parse('2026-10-01T09:19:00Z'));
+  assert.ok(s.maxGapHours > 46, `gap ${s.maxGapHours}`);
+  assert.equal(s.maxGapEndMs, Date.parse('2026-10-01T20:57:00Z'));
 });

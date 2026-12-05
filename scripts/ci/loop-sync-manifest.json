@@ -6541,8 +6541,8 @@
       "reason": "Allarme per la flotta crawler che gira VERDE e non consegna: legge la storia dei commit `Auto-update crawler group NN jobs` del SITO e suona quando la copertura scende sotto meta' della flotta. Corpus-only per costruzione — e' la meta' simmetrica di `workflow-failure-issues.yml`, che qui apre centralmente cio' che il sito cabla in ogni workflow, e misura una consegna CROSS-REPO che solo questo lato ha bisogno di sorvegliare. Il sito vede i propri commit direttamente e non ha questo consumer.",
       "baseline": {
         "site": null,
-        "corpus": "327602469d56b49f",
-        "alignedAt": "2026-09-18"
+        "corpus": "1cb6ad8043d3c33d",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7726,6 +7726,16 @@
         "site": null,
         "corpus": "34f5aa88c285dcea",
         "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "generator/tests/seo-write-point-budget.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Gate del punto di scrittura dell'entry content/seo/** (modifySeoService) del FORK del generatore: una description/ogDescription oltre budget viene riportata a una frase completa gia' presente o rifiutata. Il sito non ha ne' questo writer ne' create-article.mjs importabile senza node_modules, quindi il test estrae enforceSeoEntryBudgets dal sorgente e la valuta in sandbox. Nato dall'ogDescription da 306 caratteri di blog-sondaggio-preoccupazioni-impiego (2026-11-28).",
+      "baseline": {
+        "site": null,
+        "corpus": "312f4db3781c8caf",
+        "alignedAt": "2026-12-05"
       }
     }
   ]
