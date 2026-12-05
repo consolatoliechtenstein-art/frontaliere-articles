@@ -282,6 +282,7 @@ test('verifier retries skip the actual fallback that returned an unusable vote',
     'RUN_START_MS', 'RUN_WALL_BUDGET_MS', 'AI_MODELS',
     'extractFactCheckJson', 'safeSignalDiagnosticTextForLog', 'factCheckRawSnippet',
     'normalizeFactCheckIssues', 'validateEditorialAssessment', 'console',
+    'RUN_REPORT', 'recordEditorialVote', 'recordQualityReject',
     SRC.slice(start, end) + '\nreturn _runSingleFactCheck;')(
     async (_messages, opts) => {
       requests.push(opts.excludeModels);
@@ -292,6 +293,7 @@ test('verifier retries skip the actual fallback that returned an unusable vote',
     (opts) => opts, () => true, 0, 0, {},
     extractFactCheckJson, (value) => value, (value) => value,
     (issues) => issues, validateEditorialAssessment, { error() {} },
+    {}, () => {}, () => {},
   );
   for (const response of [
     '{}',

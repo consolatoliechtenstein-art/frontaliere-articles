@@ -1,0 +1,483 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { JSDOM } from 'jsdom';
+
+import {
+  MIN_USEFUL_SOURCE_CHARS,
+  extractArticleTextRecovering,
+  extractFeedText,
+  normalizeSourceTitle,
+  normalizeSourceUrl,
+  isFeedDocument,
+  jsonLdText,
+  metaAndParagraphsText,
+  referenceOf,
+} from '../scripts/lib/source-text-recovery.mjs';
+
+const CREATE_ARTICLE = path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/create-article.mjs');
+
+const PAGE_URL = 'https://www.example.ch/news/credito-strada-cantonale';
+const HEADLINE = 'Credito per la strada cantonale';
+const REF = { sourceUrl: PAGE_URL, headline: HEADLINE };
+
+const NAV12 = '<main><ul>' + Array.from({ length: 12 }, (_, i) => `<li><a href="/s${i}">Sezione ${i}</a></li>`).join('') + '</ul></main>';
+
+const FACT = 'Il consiglio comunale ha approvato un credito di 120 000 franchi per il risanamento della strada cantonale, con lavori previsti da marzo a giugno. ';
+
+test('pagina con <main> di sola navigazione: recupera dal JSON-LD e da meta+paragrafi', () => {
+  const nav = '<ul>' + Array.from({ length: 12 }, (_, i) => `<li><a href="/s${i}">Sezione ${i}</a></li>`).join('') + '</ul>';
+  const html = `<html><head><meta property="og:title" content="Credito per la strada cantonale">`
+    + `<script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', url: PAGE_URL, description: (FACT + FACT.replace('120 000', '80 000') + FACT.replace('strada', 'piazza')).trim() })}</script></head>`
+    + `<body><main>${nav}</main></body></html>`;
+  const result = extractArticleTextRecovering(html, REF);
+  assert.equal(result.recovered, true);
+  assert.equal(result.usable, true);
+  assert.ok(result.text.length >= MIN_USEFUL_SOURCE_CHARS, `len ${result.text.length}`);
+  assert.doesNotMatch(result.text, /Sezione 3/);
+});
+
+test('feed atom: i campi content/summary valgono piu\' dei 0 caratteri dell\'estrattore HTML', () => {
+  const entry = (n) => `<entry><title>Voce ${n}</title><link href="${PAGE_URL}"/><summary type="html">&lt;p&gt;${FACT}&lt;/p&gt;</summary>`
+    + `<content type="html"><![CDATA[<p>${FACT}</p><p>${FACT}</p>]]></content></entry>`;
+  const atom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">${entry(1)}</feed>`;
+  assert.ok(extractFeedText(atom, REF).length > 200);
+  const result = extractArticleTextRecovering(atom, REF);
+  assert.equal(result.method, 'recovered:feed-fields');
+  assert.equal(result.usable, true);
+});
+
+test('una pagina davvero vuota resta inutilizzabile e non inventa testo', () => {
+  const html = '<html><body><main><nav><a href="/">Home</a></nav></main></body></html>';
+  const result = extractArticleTextRecovering(html, REF);
+  assert.equal(result.usable, false);
+  assert.ok(result.text.length < MIN_USEFUL_SOURCE_CHARS);
+  assert.equal(extractFeedText('<html><p>niente feed</p></html>', REF), '');
+});
+
+test('una pagina gia\' sufficiente non passa dal recupero', () => {
+  const paragraph = `<p>${FACT}</p>`.repeat(4);
+  const result = extractArticleTextRecovering(`<html><body><article>${paragraph}</article></body></html>`);
+  assert.equal(result.recovered, false);
+  assert.equal(result.usable, true);
+});
+
+const OTHER_FACT = 'La polizia cantonale ha chiuso il valico di confine per un incidente tra due camion, con code fino a 9 chilometri sull\'autostrada. ';
+const feedOf = (entries) => `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">${entries.join('')}</feed>`;
+const atomEntry = ({ title, href, id, body }) => `<entry><title>${title}</title>${href ? `<link rel="alternate" href="${href}"/>` : ''}`
+  + `${id ? `<id>${id}</id>` : ''}<content type="html"><![CDATA[<p>${body.repeat(3)}</p>]]></content></entry>`;
+
+test('feed con piu\' voci: prende la sola voce dell\'URL, mai le altre', () => {
+  const atom = feedOf([
+    atomEntry({ title: 'Incidente al valico', href: 'https://www.example.ch/news/incidente', body: OTHER_FACT }),
+    atomEntry({ title: 'Altro titolo', href: `${PAGE_URL}/?utm_source=rss#x`, body: FACT }),
+    atomEntry({ title: 'Terza notizia', href: 'https://www.example.ch/news/terza', body: OTHER_FACT.replace('9', '3') }),
+  ]);
+  const text = extractFeedText(atom, REF);
+  assert.match(text, /credito di 120 000 franchi/);
+  assert.doesNotMatch(text, /valico|camion/);
+  const result = extractArticleTextRecovering(atom, REF);
+  assert.equal(result.usable, true);
+  assert.doesNotMatch(result.text, /valico|camion/);
+});
+
+test('feed RSS: corrispondenza su guid e, in mancanza di URL, sul titolo identico', () => {
+  const item = (title, extra, body) => `<item><title>${title}</title>${extra}<description><![CDATA[<p>${body.repeat(3)}</p>]]></description></item>`;
+  const rss = (items) => `<rss version="2.0"><channel><title>Sito</title><description>${OTHER_FACT.repeat(3)}</description>${items.join('')}</channel></rss>`;
+  const byGuid = rss([item('A', '<guid>https://example.ch/x</guid>', OTHER_FACT), item('B', `<guid isPermaLink="true">${PAGE_URL}</guid>`, FACT)]);
+  assert.match(extractFeedText(byGuid, REF), /credito di 120 000/);
+  assert.doesNotMatch(extractFeedText(byGuid, REF), /valico/);
+  const byTitle = rss([item('Incidente', '', OTHER_FACT), item('Credito per la STRADA cantonale!', '', FACT)]);
+  assert.match(extractFeedText(byTitle, { headline: HEADLINE }), /credito di 120 000/);
+  assert.doesNotMatch(extractFeedText(byTitle, { headline: HEADLINE }), /valico|Sito/);
+});
+
+test('feed RSS: un guid opaco (isPermaLink="false") non e\' un URL e non identifica la notizia richiesta', () => {
+  // Rilievo della review: con URL richiesto `.../news/123`, un item con link a un'altra
+  // notizia e `guid isPermaLink="false">123` veniva risolto sul percorso richiesto.
+  const requested = 'https://www.example.ch/news/123';
+  const item = (link, guid, body) => `<item><title>Altra notizia</title><link>${link}</link>${guid}<description><![CDATA[<p>${body.repeat(3)}</p>]]></description></item>`;
+  const rss = (items) => `<rss version="2.0"><channel><title>Sito</title>${items.join('')}</channel></rss>`;
+  const opaque = rss([item('https://www.example.ch/news/altra', '<guid isPermaLink="false">123</guid>', OTHER_FACT)]);
+  assert.equal(extractFeedText(opaque, { sourceUrl: requested }), '');
+  assert.equal(extractArticleTextRecovering(opaque, { sourceUrl: requested }).usable, false);
+  // Anche senza l'attributo (isPermaLink e' true per default) un valore non assoluto non si risolve sull'URL richiesto.
+  const bare = rss([item('https://www.example.ch/news/altra', '<guid>123</guid>', OTHER_FACT)]);
+  assert.equal(extractFeedText(bare, { sourceUrl: requested }), '');
+  // Un guid opaco con apici singoli o in CDATA resta opaco.
+  const single = rss([item('https://www.example.ch/news/altra', "<guid isPermaLink='false'><![CDATA[123]]></guid>", OTHER_FACT)]);
+  assert.equal(extractFeedText(single, { sourceUrl: requested }), '');
+  // Un guid isPermaLink="false" non vale nemmeno se ha la forma di un URL uguale a quello richiesto.
+  const fake = rss([item('https://www.example.ch/news/altra', `<guid isPermaLink="false">${requested}</guid>`, OTHER_FACT)]);
+  assert.equal(extractFeedText(fake, { sourceUrl: requested }), '');
+  // Il link effettivo prova l'identita', anche con un guid opaco sulla stessa voce.
+  const real = rss([
+    item('https://www.example.ch/news/altra', '<guid isPermaLink="false">1</guid>', OTHER_FACT),
+    item(requested, '<guid isPermaLink="false">123</guid>', FACT),
+  ]);
+  const text = extractFeedText(real, { sourceUrl: requested });
+  assert.match(text, /credito di 120 000/);
+  assert.doesNotMatch(text, /valico/);
+  // Atom: un <id> opaco (urn:, tag:) non identifica la voce.
+  const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Altra</title><id>123</id><link rel="alternate" href="https://www.example.ch/news/altra"/><content type="html">&lt;p&gt;${OTHER_FACT.repeat(3)}&lt;/p&gt;</content></entry></feed>`;
+  assert.equal(extractFeedText(atom, { sourceUrl: requested }), '');
+});
+
+test('feed senza voce corrispondente, con due voci ambigue o senza riferimento: rifiutato', () => {
+  const none = feedOf([
+    atomEntry({ title: 'Uno', href: 'https://www.example.ch/news/uno', body: FACT }),
+    atomEntry({ title: 'Due', href: 'https://www.example.ch/news/due', body: OTHER_FACT }),
+  ]);
+  assert.equal(extractFeedText(none, REF), '');
+  const urlTwice = feedOf([
+    atomEntry({ title: 'Uno', href: PAGE_URL, body: FACT }),
+    atomEntry({ title: 'Due', id: `${PAGE_URL}/`, body: OTHER_FACT }),
+  ]);
+  assert.equal(extractFeedText(urlTwice, REF), '');
+  const titleTwice = feedOf([
+    atomEntry({ title: HEADLINE, body: FACT }),
+    atomEntry({ title: HEADLINE.toUpperCase(), body: OTHER_FACT }),
+  ]);
+  assert.equal(extractFeedText(titleTwice, { headline: HEADLINE }), '');
+  assert.equal(extractFeedText(urlTwice), '');
+  const result = extractArticleTextRecovering(urlTwice, REF);
+  assert.equal(result.usable, false);
+  assert.ok(result.text.length < MIN_USEFUL_SOURCE_CHARS);
+});
+
+const ldPage = (ld, extraBody = '') => `<html><head><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body>${NAV12}${extraBody}</body></html>`;
+const ARTICLE_LD = (extra = {}) => ({ '@type': 'NewsArticle', headline: HEADLINE, description: (FACT + FACT.replace('120', '90') + FACT.replace('marzo', 'aprile')).trim(), ...extra });
+
+test('JSON-LD: Organization e WebSite piu\' lunghi dell\'articolo non vincono', () => {
+  const long = OTHER_FACT.repeat(12);
+  const html = ldPage({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', name: 'Gazzetta', description: long, url: PAGE_URL },
+    { '@type': 'WebSite', url: PAGE_URL, description: long },
+    ARTICLE_LD({ url: PAGE_URL }),
+  ] });
+  const result = extractArticleTextRecovering(html, REF);
+  assert.equal(result.method, 'recovered:jsonld-description');
+  assert.doesNotMatch(result.text, /valico|camion/);
+  assert.match(result.text, /credito di 120 000/);
+});
+
+test('JSON-LD: tipi array, sottotipi e @graph; riferimento via @id o mainEntityOfPage', () => {
+  for (const node of [
+    ARTICLE_LD({ '@type': ['Thing', 'ReportageNewsArticle'], headline: 'altro', '@id': `${PAGE_URL}#article` .replace('#article', '') }),
+    ARTICLE_LD({ '@type': 'BlogPosting', headline: 'altro', mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL } }),
+    ARTICLE_LD({ '@type': 'https://schema.org/NewsArticle', headline: 'altro', mainEntityOfPage: PAGE_URL }),
+    ARTICLE_LD({ '@type': 'NewsArticle' }),
+  ]) {
+    const result = extractArticleTextRecovering(ldPage({ '@graph': [node] }), REF);
+    assert.equal(result.method, 'recovered:jsonld-description', JSON.stringify(node['@type']));
+    assert.equal(result.usable, true);
+  }
+});
+
+test('JSON-LD: senza corrispondenza, di altro tipo o ambiguo e\' rifiutato', () => {
+  const other = ARTICLE_LD({ headline: 'Incidente al valico', url: 'https://www.example.ch/news/incidente', description: OTHER_FACT.repeat(4) });
+  const cases = [
+    ldPage(other),
+    ldPage({ '@type': 'Organization', name: HEADLINE, headline: HEADLINE, url: PAGE_URL, description: FACT.repeat(4) }),
+    ldPage({ '@graph': [ARTICLE_LD({ url: PAGE_URL }), ARTICLE_LD({ url: PAGE_URL, description: OTHER_FACT.repeat(4) })] }),
+  ];
+  for (const html of cases) {
+    const result = extractArticleTextRecovering(html, REF);
+    assert.equal(result.usable, false);
+    assert.ok(!/recovered:jsonld/.test(result.method || ''), result.method);
+  }
+  // Senza riferimento della notizia non c'e' prova: rifiutato anche un nodo valido.
+  assert.equal(extractArticleTextRecovering(ldPage(ARTICLE_LD({ url: PAGE_URL }))).usable, false);
+  // Lo stesso nodo ripetuto non e' ambiguita'.
+  assert.equal(extractArticleTextRecovering(ldPage({ '@graph': [ARTICLE_LD(), ARTICLE_LD()] }), REF).usable, true);
+});
+
+const para = (text) => `<p>${text}</p>`;
+
+// Il terzo ripiego e' provato direttamente: dove l'estrattore principale vede
+// gia' tutta la pagina, un ripiego piu' corto non puo' mai vincere, quindi
+// l'esito end-to-end non distingue il testo estraneo da quello giusto.
+const thirdFallback = (html) => metaAndParagraphsText(new JSDOM(html).window.document, referenceOf(REF));
+
+test('meta + paragrafi: teaser e articolo correlato nella stessa pagina non entrano nel testo', () => {
+  const html = `<html><head><link rel="canonical" href="${PAGE_URL}"><meta property="og:title" content="${HEADLINE}"></head><body>`
+    + `${NAV12}<div itemprop="articleBody">${para(FACT)}${para(FACT.replace('120', '70'))}`
+    + `<div class="related-posts">${para(OTHER_FACT)}</div>`
+    + `<article><h2>Incidente al valico</h2>${para(OTHER_FACT)}</article></div>`
+    + `<div class="teaser-list">${para(OTHER_FACT)}</div></body></html>`;
+  const text = thirdFallback(html);
+  assert.match(text, /credito di 120 000/);
+  assert.match(text, /credito di 70 000/);
+  assert.doesNotMatch(text, /valico|camion|Sezione/);
+});
+
+test('meta + paragrafi: articolo unico con correlati interni (article, aside, classi related)', () => {
+  const html = `<html><body><article><h1>${HEADLINE}</h1>${para(FACT)}`
+    + `<aside>${para(OTHER_FACT)}</aside><section class="articoli-correlati">${para(OTHER_FACT)}</section>`
+    + `<article class="card">${para(OTHER_FACT)}</article><div class="comments">${para(OTHER_FACT)}</div></article></body></html>`;
+  const text = thirdFallback(html);
+  assert.match(text, /credito di 120 000/);
+  assert.doesNotMatch(text, /valico|camion/);
+});
+
+test('meta + paragrafi: titolo e descrizione della pagina valgono se la pagina e\' la notizia richiesta', () => {
+  const page = (url) => `<html><head><link rel="canonical" href="${url}"><meta property="og:description" content="DESCRIZIONE-PAGINA"></head>`
+    + `<body><article>${para(FACT)}</article></body></html>`;
+  assert.match(thirdFallback(page(PAGE_URL)), /DESCRIZIONE-PAGINA/);
+  assert.match(thirdFallback(page(PAGE_URL)), /credito/);
+});
+
+test('meta + paragrafi: un canonical o og:url diverso rifiuta tutto, anche a titolo uguale e con un solo article', () => {
+  const page = (head, body = `<article><h1>${HEADLINE}</h1>${para(FACT)}</article>`) => `<html><head>${head}</head><body>${body}</body></html>`;
+  const other = 'https://www.example.ch/news/altra';
+  assert.equal(thirdFallback(page(`<link rel="canonical" href="${other}"><meta property="og:title" content="${HEADLINE}">`)), '');
+  assert.equal(thirdFallback(page(`<meta property="og:url" content="${other}"><meta property="og:title" content="${HEADLINE}">`)), '');
+  assert.equal(thirdFallback(page(`<link rel="canonical" href="${other}">`, `<div itemprop="articleBody">${para(FACT)}</div>`)), '');
+  assert.equal(thirdFallback(page(`<link rel="canonical" href="${other}">`, `<main>${para(FACT)}</main>`)), '');
+});
+
+test('meta + paragrafi: senza identita\' dichiarata un solo article/articleBody/main non basta se non e\' verificato', () => {
+  const unrelated = `<article><h2>Incidente al valico</h2>${para(OTHER_FACT)}</article>`;
+  assert.equal(thirdFallback(`<html><body>${unrelated}</body></html>`), '');
+  assert.equal(thirdFallback(`<html><body><div itemprop="articleBody">${para(OTHER_FACT)}</div></body></html>`), '');
+  assert.equal(thirdFallback(`<html><body><main>${para(OTHER_FACT)}</main></body></html>`), '');
+  // Verificato dal titolo (nessun URL dichiarato).
+  assert.match(thirdFallback(`<html><head><meta property="og:title" content="${HEADLINE}"></head><body><main>${para(FACT)}</main></body></html>`), /credito/);
+  assert.match(thirdFallback(`<html><body><h1>${HEADLINE}</h1><div itemprop="articleBody">${para(FACT)}</div></body></html>`), /credito/);
+});
+
+test('redirect: la radice del sito o un percorso genitore non sono l\'identita\' della notizia', () => {
+  const urlsOf = (finalUrl) => [...referenceOf({ sourceUrl: PAGE_URL, finalUrl, headline: HEADLINE }).urls];
+  assert.deepEqual(urlsOf('https://www.example.ch/'), ['example.ch/news/credito-strada-cantonale']);
+  assert.deepEqual(urlsOf('https://www.example.ch'), ['example.ch/news/credito-strada-cantonale']);
+  assert.deepEqual(urlsOf('https://www.example.ch/news/?utm_source=x'), ['example.ch/news/credito-strada-cantonale']);
+  assert.equal(urlsOf('https://www.example.ch/news/credito-nuovo-slug').length, 2);
+  // Redirect alla home con un solo articolo: home con canonical proprio o senza identita'.
+  const ref = { sourceUrl: PAGE_URL, finalUrl: 'https://www.example.ch/', headline: HEADLINE };
+  const home = (head) => `<html><head>${head}</head><body><article><h2>Notizia del giorno</h2>${para(OTHER_FACT)}</article></body></html>`;
+  const run = (html) => metaAndParagraphsText(new JSDOM(html).window.document, referenceOf(ref));
+  assert.equal(run(home('<link rel="canonical" href="https://www.example.ch/">')), '');
+  assert.equal(run(home('')), '');
+  // Un canonical diverso da richiesta e finale: rifiutato.
+  const redirected = { ...ref, finalUrl: 'https://www.example.ch/news/credito-nuovo-slug' };
+  const page = (canonical) => `<html><head><link rel="canonical" href="${canonical}"></head><body><article>${para(FACT)}</article></body></html>`;
+  assert.equal(metaAndParagraphsText(new JSDOM(page('https://www.example.ch/news/terza')).window.document, referenceOf(redirected)), '');
+  assert.match(metaAndParagraphsText(new JSDOM(page('https://www.example.ch/news/credito-nuovo-slug')).window.document, referenceOf(redirected)), /credito/);
+});
+
+test('JSON-LD: un URL dichiarato che non combacia rifiuta anche a titolo uguale; titolo solo senza URL', () => {
+  const doc = (node) => new JSDOM(ldPage(node)).window.document;
+  const ref = referenceOf(REF);
+  const other = 'https://www.example.ch/news/altra';
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: other })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': other })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: { '@id': other } })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: other })), ref), '');
+  assert.match(jsonLdText(doc(ARTICLE_LD()), ref), /credito/);
+  // `@id` con frammento nomina un'entita': non e' un URL di pagina dichiarato.
+  assert.match(jsonLdText(doc(ARTICLE_LD({ '@id': 'https://www.example.ch/#article' })), ref), /credito/);
+});
+
+test('meta + paragrafi: due articoli senza titolo corrispondente, articleBody doppio o pagina senza radice: nessun paragrafo', () => {
+  const two = `<html><body><article><h2>Uno</h2>${para(OTHER_FACT)}</article><article><h2>Due</h2>${para(FACT)}</article></body></html>`;
+  assert.equal(thirdFallback(two), '');
+  const bodies = `<html><body><div itemprop="articleBody">${para(FACT)}</div><div itemprop="articleBody">${para(OTHER_FACT)}</div></body></html>`;
+  assert.equal(thirdFallback(bodies), '');
+  const noRoot = `<html><body><div>${para(OTHER_FACT)}${para(FACT)}</div></body></html>`;
+  assert.equal(thirdFallback(noRoot), '');
+  const manyMain = `<html><body><main>${para(OTHER_FACT)}</main><main>${para(FACT)}</main></body></html>`;
+  assert.equal(thirdFallback(manyMain), '');
+  const picked = `<html><body><article><h2>Uno</h2>${para(OTHER_FACT)}</article><article><h2>${HEADLINE}</h2>${para(FACT)}</article></body></html>`;
+  const text = thirdFallback(picked);
+  assert.match(text, /credito di 120 000/);
+  assert.doesNotMatch(text, /valico/);
+  // Senza identita' della notizia non si estrae nulla.
+  assert.equal(metaAndParagraphsText(new JSDOM(picked).window.document, referenceOf({})), '');
+});
+
+test('una pagina che cita "<rss" non e\' trattata come feed', () => {
+  const html = `<html><body><article><p>${FACT.repeat(4)} Il formato &lt;rss&gt; non c'entra.</p></article><!-- <rss version="2.0"> --></body></html>`;
+  assert.equal(extractArticleTextRecovering(html, REF).recovered, false);
+  assert.equal(extractArticleTextRecovering(html, REF).usable, true);
+});
+
+test('normalizzazione di URL e titoli', () => {
+  assert.equal(normalizeSourceUrl('HTTP://WWW.Example.ch/a/b/?utm_source=x&b=2&a=1#frag'), 'example.ch/a/b?a=1&b=2');
+  assert.equal(normalizeSourceUrl('/a/b', 'https://example.ch/x'), 'example.ch/a/b');
+  assert.equal(normalizeSourceUrl('javascript:alert(1)'), '');
+  assert.equal(normalizeSourceTitle('  Città: «Più» posti! '), 'citta piu posti');
+});
+
+const FEED_BODY = (n = 3) => FACT.repeat(n);
+
+test('feed riconosciuti per radice e namespace con qualunque prefisso, doctype, BOM, commenti e PI', () => {
+  const atomNs = 'http://www.w3.org/2005/Atom';
+  const prefixedAtom = `﻿<?xml version="1.0"?><!-- generato --><?xml-stylesheet href="s.xsl"?><!DOCTYPE feed [<!ENTITY x "y">]>`
+    + `<a:feed xmlns:a="${atomNs}"><a:entry><a:title>Altro</a:title><a:link rel="alternate" href="https://www.example.ch/news/altra"/><a:content type="html"><![CDATA[<p>${OTHER_FACT.repeat(3)}</p>]]></a:content></a:entry>`
+    + `<a:entry><a:title>${HEADLINE}</a:title><a:link rel="alternate" href="${PAGE_URL}"/><a:summary><![CDATA[<p>${FEED_BODY()}</p>]]></a:summary></a:entry></a:feed>`;
+  assert.equal(isFeedDocument(prefixedAtom), true);
+  const text = extractFeedText(prefixedAtom, REF);
+  assert.match(text, /credito di 120 000/);
+  assert.doesNotMatch(text, /valico/);
+
+  const rss = `<?xml version="1.0"?><!DOCTYPE rss PUBLIC "-//Netscape Communications//DTD RSS 0.91//EN" "http://my.netscape.com/publish/formats/rss-0.91.dtd">`
+    + `<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>`
+    + `<rss:item xmlns:rss="x"><rss:title>Altro</rss:title><rss:guid>https://www.example.ch/news/altra</rss:guid><rss:description>${OTHER_FACT.repeat(3)}</rss:description></rss:item>`
+    + `<item><title>Uno</title><link>${PAGE_URL}</link><content:encoded><![CDATA[<p>${FEED_BODY()}</p>]]></content:encoded></item></channel></rss>`;
+  assert.equal(isFeedDocument(rss), true);
+  const rssText = extractFeedText(rss, REF);
+  assert.match(rssText, /credito di 120 000/);
+  assert.doesNotMatch(rssText, /valico/);
+
+  const rdf = `<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/">`
+    + `<item rdf:about="https://www.example.ch/news/altra"><title>Altro</title><description>${OTHER_FACT.repeat(3)}</description></item>`
+    + `<item rdf:about="${PAGE_URL}"><title>Uno</title><description>${FEED_BODY()}</description></item></rdf:RDF>`;
+  assert.equal(isFeedDocument(rdf), true);
+  const rdfText = extractFeedText(rdf, REF);
+  assert.match(rdfText, /credito di 120 000/);
+  assert.doesNotMatch(rdfText, /valico/);
+  assert.equal(extractArticleTextRecovering(rdf, REF).usable, true);
+});
+
+test('feed riconosciuto ma non interpretabile e\' rifiutato, senza ripiego sul testo intero', () => {
+  const noEntries = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>${FACT.repeat(5)}</title></feed>`;
+  const result = extractArticleTextRecovering(noEntries, REF);
+  assert.equal(result.method, 'feed-rejected');
+  assert.equal(result.usable, false);
+  assert.equal(result.text, '');
+  // Radice con namespace sbagliato: non e' Atom.
+  assert.equal(isFeedDocument('<feed xmlns="http://example.org/altro"><entry/></feed>'), false);
+  assert.equal(isFeedDocument('<a:feed xmlns:b="http://www.w3.org/2005/Atom"></a:feed>'), false);
+});
+
+test('pagine HTML/XHTML con doctype o che citano un feed non sono feed', () => {
+  const xhtml = `<?xml version="1.0"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">`
+    + `<html xmlns="http://www.w3.org/1999/xhtml"><body><article><p>${FACT.repeat(4)} Il feed e' &lt;rss&gt; e <feed xmlns="http://www.w3.org/2005/Atom"></feed>.</p></article></body></html>`;
+  assert.equal(isFeedDocument(xhtml), false);
+  assert.equal(isFeedDocument('<!DOCTYPE html><html><body><rss version="2.0"></rss></body></html>'), false);
+  const result = extractArticleTextRecovering(xhtml, REF);
+  assert.notEqual(result.method, 'feed-rejected');
+  assert.equal(result.usable, true);
+});
+
+test('feed: il titolo identico vale solo per una voce senza URL dichiarato', () => {
+  const declared = feedOf([atomEntry({ title: HEADLINE, href: 'https://www.example.ch/news/altra', body: FACT })]);
+  assert.equal(extractFeedText(declared, REF), '');
+  assert.equal(extractFeedText(declared, { headline: HEADLINE }), '');
+  const undeclared = feedOf([
+    atomEntry({ title: HEADLINE, body: FACT }),
+    atomEntry({ title: HEADLINE, href: 'https://www.example.ch/news/altra', body: OTHER_FACT }),
+  ]);
+  assert.match(extractFeedText(undeclared, { headline: HEADLINE }), /credito di 120 000/);
+  assert.doesNotMatch(extractFeedText(undeclared, { headline: HEADLINE }), /valico/);
+});
+
+test('create-article scarta prima della bozza senza ricordare l\'URL nel tracker 48 h', () => {
+  const source = fs.readFileSync(CREATE_ARTICLE, 'utf8');
+  assert.match(source, /extractArticleTextRecovering\(isolation\.html/);
+  assert.match(source, /sourceUrl: absoluteUrl,\n\s+(?:\/\/[^\n]*\n\s+)?finalUrl: res\.url,\n\s+headline: sourceContext\?\.headline,/);
+  const guard = source.indexOf('error.sourceUnusable = true');
+  assert.ok(guard > 0, 'manca l\'esito dichiarato sourceUnusable');
+  const draft = source.indexOf('let data = pendingTranslationDraft');
+  const fetchCall = source.indexOf('const pageContent = await fetchPageContent(url, sourceContext);');
+  assert.ok(fetchCall > 0 && guard > fetchCall && guard < draft, 'lo scarto deve stare tra fetch e bozza');
+  // Il tracker si alimenta solo da topicGateAbort: lo scarto non lo imposta.
+  const block = source.slice(fetchCall, draft);
+  const sourceUnusableBlock = block.slice(block.indexOf('sourceUnusable') - 600, block.indexOf('sourceUnusable') + 900);
+  assert.doesNotMatch(sourceUnusableBlock, /topicGateAbort\s*=\s*true/);
+  const catchBlock = source.slice(source.indexOf('const isTopicGateAbort = e.topicGateAbort'));
+  assert.match(catchBlock.slice(0, 600), /_recordTopicGateAbortedUrl/);
+  assert.match(catchBlock.slice(0, 600), /isTopicGateAbort &&/);
+});
+
+test('normalizzazione: porta non di default e query codificata non fanno collassare URL distinti', () => {
+  assert.notEqual(normalizeSourceUrl('https://www.example.ch:8443/n/a'), normalizeSourceUrl('https://www.example.ch/n/a'));
+  assert.equal(normalizeSourceUrl('https://example.ch:8443/n/a'), 'example.ch:8443/n/a');
+  // La porta di default non cambia la chiave.
+  assert.equal(normalizeSourceUrl('https://example.ch:443/n/a'), normalizeSourceUrl('https://example.ch/n/a'));
+  assert.equal(normalizeSourceUrl('http://example.ch:80/n/a'), normalizeSourceUrl('https://www.example.ch/n/a'));
+  // `a=x%26b%3Dy` (un solo parametro) e `a=x&b=y` (due parametri) sono URL diversi.
+  assert.notEqual(normalizeSourceUrl('https://example.ch/n?a=x%26b%3Dy'), normalizeSourceUrl('https://example.ch/n?a=x&b=y'));
+  // Ordine dei parametri e tracciamento restano ignorati.
+  assert.equal(normalizeSourceUrl('https://example.ch/n?b=2&a=1&utm_source=x'), normalizeSourceUrl('https://example.ch/n?a=1&b=2'));
+  // Un parametro con lo stesso nome e valori diversi resta distinto, in ordine stabile.
+  assert.equal(normalizeSourceUrl('https://example.ch/n?a=2&a=1'), normalizeSourceUrl('https://example.ch/n?a=1&a=2'));
+  assert.notEqual(normalizeSourceUrl('https://example.ch/n?a=1'), normalizeSourceUrl('https://example.ch/n?a=2'));
+  // Conseguenza sull'identita': una voce di feed su un'altra porta o con la query ambigua non e' la notizia.
+  const otherPort = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>X</title><link href="https://www.example.ch:8443/news/credito-strada-cantonale"/><content type="html">&lt;p&gt;${FACT.repeat(3)}&lt;/p&gt;</content></entry></feed>`;
+  assert.equal(extractFeedText(otherPort, REF), '');
+  const queryRef = { sourceUrl: 'https://example.ch/n?a=x&b=y', headline: 'Altro titolo' };
+  const queryFeed = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Y</title><link href="https://example.ch/n?a=x%26b%3Dy"/><content type="html">&lt;p&gt;${FACT.repeat(3)}&lt;/p&gt;</content></entry></feed>`;
+  assert.equal(extractFeedText(queryFeed, queryRef), '');
+});
+
+test('meta + paragrafi: cookie, banner e advertising dentro la radice non portano la fonte oltre la soglia', () => {
+  const noise = 'Questo sito usa cookie per migliorare la navigazione e mostrare annunci personalizzati ai visitatori. ';
+  const html = `<html><head><link rel="canonical" href="${PAGE_URL}"></head><body><article>`
+    + `<h1>${HEADLINE}</h1>`
+    + `<p>Il consiglio comunale ha approvato un credito per la strada cantonale.</p>`
+    + `<p>I lavori sono previsti da marzo a giugno, secondo il comune interessato.</p>`
+    + `<div class="cookie-notice"><p>${noise.repeat(2)}</p></div>`
+    + `<div id="cookie-bar"><p>${noise.repeat(2)}</p></div>`
+    + `<div class="top-banner"><p>${noise.repeat(2)}</p></div>`
+    + `<div class="advert-box"><p>${noise.repeat(2)}</p></div>`
+    + `<div class="adsbygoogle"><p>${noise.repeat(2)}</p></div>`
+    + `<p>Accetta i cookie per continuare a leggere questo articolo senza interruzioni, grazie.</p>`
+    + `<p>Leggi anche: le altre notizie della settimana dal comune e dal cantone, aggiornate.</p>`
+    + `</article></body></html>`;
+  const text = metaAndParagraphsText(new JSDOM(html).window.document, referenceOf(REF));
+  assert.match(text, /credito per la strada cantonale/);
+  assert.doesNotMatch(text, /cookie|annunci personalizzati|Leggi anche/i);
+  const result = extractArticleTextRecovering(html, REF);
+  assert.equal(result.usable, false, `len ${result.text.length}`);
+  assert.ok(result.text.length < MIN_USEFUL_SOURCE_CHARS);
+  // Il testo vero, senza rumore, resta utilizzabile.
+  const clean = `<html><head><link rel="canonical" href="${PAGE_URL}"></head><body><main><nav><a href="/">Home</a></nav></main><article>`
+    + `<h1>${HEADLINE}</h1><p>${FACT}</p><p>${FACT.replace('120 000', '80 000')}</p><p>${FACT.replace('strada', 'piazza')}</p></article></body></html>`;
+  const kept = extractArticleTextRecovering(clean, REF);
+  assert.equal(kept.usable, true, `len ${kept.text.length}`);
+  assert.match(kept.text, /120 000 franchi/);
+});
+
+test('recupero: i filtri antirumore sono quelli dell\'estrattore principale, non una copia', () => {
+  const recoverySource = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/lib/source-text-recovery.mjs'), 'utf8');
+  assert.doesNotMatch(recoverySource, /const JUNK_PATTERNS|\/cookie\\s\*polic|\[class\*="cookie" i\]/);
+  assert.match(recoverySource, /import \{ isTrackingParam \} from '\.\/source-url-ledger\.mjs'/);
+});
+
+test('RDF: l\'URL in rdf:about con &amp; e\' decodificato come link e guid prima del confronto', () => {
+  const url = 'https://www.example.ch/news/credito?id=7&lang=it';
+  const rdf = (about) => `<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/">`
+    + `<item rdf:about="${about}"><title>Altra voce</title><description>${FEED_BODY()}</description></item></rdf:RDF>`;
+  const ref = { sourceUrl: url, headline: 'Titolo diverso dalla voce' };
+  assert.ok(extractFeedText(rdf('https://www.example.ch/news/credito?id=7&amp;lang=it'), ref).length > 200);
+  // Un URL davvero diverso resta rifiutato.
+  assert.equal(extractFeedText(rdf('https://www.example.ch/news/credito?id=8&amp;lang=it'), ref), '');
+  // Lo stesso vale per link e guid (comportamento gia' presente).
+  const rss = `<?xml version="1.0"?><rss version="2.0"><channel><item><title>X</title><guid>https://www.example.ch/news/credito?id=7&amp;lang=it</guid><description>${FEED_BODY()}</description></item></channel></rss>`;
+  assert.ok(extractFeedText(rss, ref).length > 200);
+});
+
+test('create-article: nessun ritorno vuoto di fetchPageContent arriva al prompt senza fonte', () => {
+  const source = fs.readFileSync(CREATE_ARTICLE, 'utf8');
+  const start = source.indexOf('async function fetchPageContent(');
+  const end = source.indexOf('// ── Date filtering: only articles from the last 3 days');
+  assert.ok(start > 0 && end > start);
+  const body = source.slice(start, end);
+  // Ogni `return '';` e' preceduto, nello stesso blocco, dal segno di fonte inutilizzabile.
+  const emptyReturns = [...body.matchAll(/return '';/g)];
+  assert.ok(emptyReturns.length >= 2, 'attesi almeno i ritorni vuoti per HTML non attendibile e pagina non scaricata');
+  for (const match of emptyReturns) {
+    const before = body.slice(Math.max(0, match.index - 400), match.index);
+    assert.match(before, /lastSourceUnusableChars = 0;\s+lastSourceUnusableCause = '[^']+';\s+(?:\/\/[^\n]*\n\s+)*(?:console\.error\([^\n]*\);\s+)?$|lastSourceUnusableChars = 0;\s+lastSourceUnusableCause = '[^']+';\s*$/,
+      `ritorno vuoto senza segno di fonte inutilizzabile: ${before.slice(-160)}`);
+  }
+  // Il chiamante scarta prima della bozza con la causa e senza ricordare l'URL.
+  const guard = source.indexOf('error.sourceUnusable = true');
+  const fetchCall = source.indexOf('const pageContent = await fetchPageContent(url, sourceContext);');
+  assert.ok(guard > fetchCall);
+  assert.match(source.slice(fetchCall, guard), /cause\s*\?\s*`source-unusable: \$\{cause\}`/);
+});

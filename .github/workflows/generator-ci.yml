@@ -280,6 +280,12 @@ jobs:
       - name: Extract article text from noscript fallbacks
         run: node --test generator/integration/extract-article-text-noscript.integration.mjs
 
+      # Source-text recovery is jsdom-backed too (it re-extracts with the HTML
+      # extractor), so it lives in `generator/integration/` and runs here, not
+      # in the dependency-free `generator/tests/` lane.
+      - name: Recover source text when the main extraction is too short
+        run: node --test generator/integration/source-text-recovery.integration.mjs
+
       # generate-border-wait-ranking-article.mjs now REQUIRES the fetched window
       # (it is the article's data). Fetch it first so the dry-run exercises the
       # real path instead of the missing-cache error branch.

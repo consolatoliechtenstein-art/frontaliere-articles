@@ -88,6 +88,9 @@ test('independent fact-check retries a missing verdict inside its original windo
     safeSignalDiagnosticTextForLog: (value) => value,
     normalizeFactCheckIssues: (issues) => issues,
     validateEditorialAssessment: () => ({ verifiable: true }),
+    RUN_REPORT: {},
+    recordEditorialVote() {},
+    recordQualityReject() {},
     async _aiCallLLM(_messages, options) {
       calls.push(options);
       options.modelUsedRef.model = calls.length === 1 ? 'first-free' : 'second-free';
@@ -348,6 +351,9 @@ describe('infrastructure retries with a retained vote', () => {
       buildFactCheckProofRetryPrompt,
       estimateRequestTokens,
       safeSignalDiagnosticTextForLog: String,
+      RUN_REPORT: {},
+      recordEditorialVote() {},
+      recordQualityReject() {},
       setTimeout: (callback, delay) => { now += delay; callback(); },
       verificationModels: [CODEX, groq],
       async _runSingleFactCheck(model, prompt, options) {
@@ -563,6 +569,9 @@ describe('fact-check retries under a reported input cap', () => {
       isModelAvailable: () => true,
       ...roundPlanSandbox,
       safeSignalDiagnosticTextForLog: String,
+      RUN_REPORT: {},
+      recordEditorialVote() {},
+      recordQualityReject() {},
       CANTON_LINES: cantonLines,
       IS_CANTON: isCanton,
       IS_FRONTALIERE: isFrontaliere,

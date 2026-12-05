@@ -231,3 +231,12 @@ test('ASTRA counts support a verifiable calculation, not an invented cause or ed
   assert.equal(angleOnly.passed, false);
   assert.equal(angleOnly.verifiable, false);
 });
+
+test('il fix del retry non suggerisce di restringere il testo (produrrebbe un source_restatement)', () => {
+  const issue = editorialOriginalityIssue({ reason: 'riformulazione della fonte', articleQuote: 'Il comune ha deciso.' });
+  assert.doesNotMatch(issue.fix, /restring/i);
+  assert.match(issue.fix, /abort_topical_relevance=true/);
+  assert.match(issue.fix, /fonte senza materiale analitico/);
+  assert.match(issue.fix, /due fatti o valori da mettere in relazione/);
+  assert.match(issue.fix, /Non inventare cause, conseguenze/);
+});

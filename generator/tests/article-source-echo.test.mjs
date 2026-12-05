@@ -832,7 +832,7 @@ describe('cablaggio in fetchPageContent', () => {
     const body = SRC.slice(at, end);
     const isolateAt = body.indexOf('const isolation = isolateMainSourceHtml(html);');
     const trustGuardAt = body.indexOf('if (!isolation.trustedDocument)');
-    const extractAt = body.indexOf('extractArticleText(isolation.html');
+    const extractAt = body.indexOf('extractArticleTextRecovering(isolation.html');
     const titleAt = body.indexOf('pageTitleEvidence(isolation.html, {');
     assert.ok(isolateAt !== -1, 'fetchPageContent non isola la pagina');
     assert.ok(trustGuardAt > isolateAt, 'fetchPageContent deve rifiutare una struttura HTML non attendibile');
@@ -841,7 +841,7 @@ describe('cablaggio in fetchPageContent', () => {
     assert.ok(titleAt !== -1, 'la title evidence non abilita il fallback noscript della stessa fetch');
     assert.ok(isolateAt < extractAt, 'isolamento dopo l’estrazione: non serve a niente');
     assert.ok(isolateAt < titleAt, 'isolamento dopo la title evidence: non serve a niente');
-    assert.match(body, /extractArticleText\(isolation\.html,\s*\{[^}]*scriptingDisabled:\s*isolation\.isolated/u);
+    assert.match(body, /extractArticleTextRecovering\(isolation\.html,\s*\{[^}]*scriptingDisabled:\s*isolation\.isolated/u);
     assert.match(body, /pageTitleEvidence\(isolation\.html,\s*\{\s*scriptingDisabled:\s*isolation\.isolated,?\s*\}\)/u);
   });
 
