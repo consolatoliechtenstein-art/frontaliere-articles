@@ -581,7 +581,102 @@ test('i cicli non-news ed evergreen saltano la bozza in attesa senza ban ne stri
 
 test('le bozze tolte a budget esaurito restano riservate per la scansione dello stesso run', () => {
   assert.match(RESUME_BLOCK, /const removedDrafts = exhaustedDrafts\.slice\(\);/u);
-  assert.match(RESUME_BLOCK, /_pendingDraftsReservedForScan = \[\s*\.\.\.listPendingTranslationDrafts\(PENDING_TRANSLATION_DIR, SECTION_NAME\),\s*\.\.\.removedDrafts,\s*\];/u);
+  assert.match(RESUME_BLOCK, /_pendingDraftsReservedForScan = \[\.\.\.stillPending, \.\.\.removedDrafts\];/u);
+  // Anche la bozza portata a 3/3 dalla ripresa di questo run (la toglie rejectIncompleteTranslation).
+  assert.match(RESUME_BLOCK, /if \(resumedDraft && !stillPending\.some\(\(draft\) => draft\.articleId === resumedDraft\.articleId\)\) \{\s+removedDrafts\.push\(resumedDraft\);/u);
+  assert.match(RESUME_BLOCK, /if \(resume\.published\) return;\s+resumedDraft = claimedDraft;/u);
   // La somiglianza e quella con soglia minima di token, non la headlineSimilarity generica.
   assert.doesNotMatch(CREATE_ARTICLE, /similarity: headlineSimilarity, normalizeUrl: normalizeNewsUrl/u);
+});
+
+// ── una sola somiglianza dei titoli, anche per Google News e Trends ────────
+
+function cutFunction(name) {
+  const anchor = `function ${name}(`;
+  const start = CREATE_ARTICLE.indexOf(anchor);
+  assert.notEqual(start, -1, `${anchor} mancante in create-article.mjs`);
+  const end = CREATE_ARTICLE.indexOf('\n}\n', start);
+  assert.ok(end > start);
+  return CREATE_ARTICLE.slice(start, end + 2);
+}
+
+// Le funzioni vere di create-article.mjs, ritagliate dal sorgente: il file non e importabile.
+const resolveGoogleNewsHeadline = new Function(
+  'sharedHeadlineSimilarity',
+  `${cutFunction('isGoogleNewsRssUrl')}\n${cutFunction('headlineSimilarity')}\n${cutFunction('resolveGoogleNewsHeadline')}\nreturn resolveGoogleNewsHeadline;`,
+)(pending.headlineSimilarity);
+
+const GOOGLE_WRAPPER = 'https://news.google.com/rss/articles/CBMiabc';
+
+test('Google News: un titolo breve contenuto in uno lungo non prende l\'URL di un\'altra notizia', () => {
+  const candidate = { headline: 'Lugano', url: GOOGLE_WRAPPER, relatedHeadlines: [] };
+  const directScan = [
+    { headline: 'Lugano, ospedale: nuovo reparto di cardiologia', url: 'https://altra-notizia.ch/reparto', source: 'altra' },
+  ];
+  // Prima (containment incondizionata) il punteggio era 1,0 e l'URL veniva sostituito.
+  const resolved = resolveGoogleNewsHeadline(candidate, directScan);
+  assert.equal(resolved.url, GOOGLE_WRAPPER, 'l\'URL Google News non va sostituito con la pagina di un\'altra notizia');
+  assert.equal(resolved._needsGoogleNewsDecode, true);
+  assert.equal(resolved._resolvedFromGoogleNewsRss, undefined);
+});
+
+test('Google News: la stessa notizia con titolo breve ma abbastanza token distintivi si risolve ancora', () => {
+  const long = 'Salario minimo a Ginevra: nuovi importi dal primo gennaio per i lavoratori';
+  const candidate = { headline: 'Salario minimo Ginevra nuovi importi', url: GOOGLE_WRAPPER, relatedHeadlines: [] };
+  const resolved = resolveGoogleNewsHeadline(candidate, [{ headline: long, url: 'https://rsi.ch/salario', source: 'rsi' }]);
+  assert.equal(resolved.url, 'https://rsi.ch/salario');
+  assert.ok(resolved._resolvedGoogleNewsScore >= 0.72);
+});
+
+test('i segnali Trends, brevi per natura, mantengono la containment incondizionata', () => {
+  const signal = 'Lugano';
+  const evidence = 'Lugano, ospedale: nuovo reparto di cardiologia';
+  assert.equal(pending.headlineSimilarity(signal, evidence, { minContainmentTokens: 0 }), 1);
+  assert.ok(pending.headlineSimilarity(signal, evidence) < 0.72);
+  assert.match(CREATE_ARTICLE, /function trendSignalSimilarity\(signal, evidence\) \{\s+return sharedHeadlineSimilarity\(signal, evidence, \{ minContainmentTokens: 0 \}\);/u);
+  assert.match(CREATE_ARTICLE, /attachTrendEvidenceToCandidates\(candidates, trendSignalSimilarity\)/u);
+  // Unica implementazione: create-article non ricalcola piu Jaccard e containment per i titoli.
+  assert.match(CREATE_ARTICLE, /function headlineSimilarity\(a, b\) \{\s+return sharedHeadlineSimilarity\(a, b\);/u);
+  assert.doesNotMatch(CREATE_ARTICLE, /function stripNewsSourceSuffix\(/u);
+});
+
+test('il suffisso della testata con en dash, em dash o barra verticale non entra nella somiglianza', () => {
+  const title = 'Salario minimo a Ginevra: nuovi importi dal primo gennaio';
+  for (const [a, b] of [
+    [`${title} – Corriere del Ticino`, `${title} – RSI Notizie`],
+    [`${title} — Corriere del Ticino`, `${title} | RSI Notizie`],
+    [`${title} - Corriere del Ticino`, `${title} — laRegione`],
+  ]) {
+    assert.equal(pending.headlineSimilarity(a, b), 1, `${a} / ${b}`);
+  }
+  assert.equal(pending.stripNewsSourceSuffix(`${title} – Corriere del Ticino`), title);
+  assert.equal(pending.stripNewsSourceSuffix(`${title} | RSI`), title);
+  assert.equal(pending.stripNewsSourceSuffix('Cantiere Cornavin - lavori fino al 2031'), 'Cantiere Cornavin');
+  // Un trattino senza spazi dentro il titolo non e un suffisso.
+  assert.equal(pending.stripNewsSourceSuffix('Ex-dipendenti: nuove regole'), 'Ex-dipendenti: nuove regole');
+  // Con URL diversi, una notizia gia coperta da una bozza viene riconosciuta anche col suffisso.
+  const drafts = [draftFor('salario', { sourceUrl: 'https://a.ch/1', headline: `${title} – Corriere del Ticino`, title })];
+  const conflict = pending.findPendingDraftConflict(drafts, { sourceUrl: 'https://b.ch/2', headline: `${title} — RSI Notizie` });
+  assert.equal(conflict?.reason, 'similar-headline');
+});
+
+test('catena delle cause: copre gli errors di un AggregateError e resta limitata', () => {
+  const agg = new AggregateError([exhausted(), new Error('x')], 'aggregato');
+  const chain = pending.errorCauseChain(incomplete(agg));
+  assert.ok(chain.includes(agg) && chain.some((entry) => entry.code === 'ALL_MODELS_EXHAUSTED'));
+  assert.equal(pending.classifyPendingResumeEnd(incomplete(agg), {}).resume, false);
+  // Come il walker di ai-models.mjs: profondita' 0-4.
+  let deep = new Error('0');
+  for (let i = 1; i < 20; i += 1) deep = new Error(String(i), { cause: deep });
+  assert.equal(pending.errorCauseChain(deep).length, 5);
+});
+
+test('la catena reale di una traduzione incompleta e di due anelli: bastano 5 livelli', () => {
+  // rejectIncompleteTranslation avvolge l'errore di translateArticle, che porta pendingBodyTranslations
+  // (assertNoPendingBodyTranslations in free-mt-recovery.mjs, senza cause): due anelli.
+  const FREE_MT_RECOVERY = fs.readFileSync(path.join(ROOT, 'generator/scripts/lib/free-mt-recovery.mjs'), 'utf8');
+  const assertBody = FREE_MT_RECOVERY.slice(FREE_MT_RECOVERY.indexOf('export function assertNoPendingBodyTranslations'));
+  assert.doesNotMatch(assertBody.slice(0, assertBody.indexOf('\n}\n')), /cause/u);
+  assert.match(CREATE_ARTICLE, /if \(missingFields\.length > 0 && translationError\?\.pendingBodyTranslations\) \{\s+rejectIncompleteTranslation\(missingFields, translationError\);/u);
+  assert.equal(pending.errorCauseChain(incomplete(new Error('pendenti'))).length, 2);
 });

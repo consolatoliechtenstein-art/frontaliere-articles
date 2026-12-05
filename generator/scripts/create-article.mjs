@@ -424,6 +424,7 @@ import {
   resolvePendingTranslationResumeBudget,
   shouldScanAfterResume,
   findPendingDraftConflict,
+  headlineSimilarity as sharedHeadlineSimilarity,
   classifyPendingResumeEnd,
   captureResumeResidueSnapshot,
   restoreResumeResidue,
@@ -4627,18 +4628,19 @@ function isGoogleNewsRssUrl(rawUrl) {
   }
 }
 
-function stripNewsSourceSuffix(title) {
-  return String(title || '')
-    .replace(/\s+-\s+[^-]{2,80}$/u, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+// Una sola implementazione (lib/pending-article-translations.mjs), con la
+// containment limitata ai titoli con almeno 3 token distintivi: serve a
+// `resolveGoogleNewsHeadline` per scegliere QUALE pagina diventa la fonte, e un
+// titolo breve contenuto in uno lungo non e' la stessa notizia.
+function headlineSimilarity(a, b) {
+  return sharedHeadlineSimilarity(a, b);
 }
 
-function headlineSimilarity(a, b) {
-  const aTokens = filterDistinctive(tokenizeIt(stripNewsSourceSuffix(a)));
-  const bTokens = filterDistinctive(tokenizeIt(stripNewsSourceSuffix(b)));
-  if (aTokens.length === 0 || bTokens.length === 0) return 0;
-  return Math.max(jaccardSim(aTokens, bTokens), containmentSim(aTokens, bTokens), containmentSim(bTokens, aTokens));
+// I segnali Trends sono brevi per natura (spesso 0-2 token distintivi dopo la
+// stoplist di dominio): per loro la containment resta incondizionata, e' il
+// comportamento su cui si regge l'aggancio dell'evidenza.
+function trendSignalSimilarity(signal, evidence) {
+  return sharedHeadlineSimilarity(signal, evidence, { minContainmentTokens: 0 });
 }
 
 function isTrendBackedDiscoveryCandidate(candidate) {
@@ -22652,6 +22654,7 @@ async function main() {
     }
     const nextDraft = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME)
       .find((draft) => draft.attempts < MAX_PENDING_TRANSLATION_ATTEMPTS);
+    let resumedDraft = null;
     if (nextDraft) {
       const claimedDraft = claimPendingTranslationDraft(nextDraft);
       if (!claimedDraft) throw new Error(`could not claim pending translation draft ${nextDraft.articleId}`);
@@ -22671,6 +22674,7 @@ async function main() {
       );
       const resume = await resumePendingTranslationDraft(claimedDraft, retryContext);
       if (resume.published) return;
+      resumedDraft = claimedDraft;
       // Ripresa finita senza articolo: l'esito e' registrato e lo slot prosegue.
       const afterResume = shouldScanAfterResume({
         nowMs: Date.now(),
@@ -22698,10 +22702,14 @@ async function main() {
     // La scansione non deve generare la stessa notizia che una bozza rimasta in
     // attesa pubblichera' alla prossima ripresa (vedi il controllo in
     // generateAndValidateArticle).
-    _pendingDraftsReservedForScan = [
-      ...listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME),
-      ...removedDrafts,
-    ];
+    // Anche la bozza che la ripresa di QUESTO run ha portato a 3/3: la toglie
+    // `rejectIncompleteTranslation` e non sta ne' sul disco ne' in
+    // `removedDrafts`, ma la sua notizia e' la stessa.
+    const stillPending = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME);
+    if (resumedDraft && !stillPending.some((draft) => draft.articleId === resumedDraft.articleId)) {
+      removedDrafts.push(resumedDraft);
+    }
+    _pendingDraftsReservedForScan = [...stillPending, ...removedDrafts];
   }
 
   // ── Auto-scan mode: no URL provided → scan news sources first, then evergreen fallback ──
@@ -22826,7 +22834,7 @@ async function main() {
       // only Suggest rows have no source. Normalize only the former against
       // BASE_URL, then require a secure URL before article generation; a
       // synthetic discovery:// URL would yield an empty source body.
-      const candidatesWithEvidence = attachTrendEvidenceToCandidates(candidates, headlineSimilarity)
+      const candidatesWithEvidence = attachTrendEvidenceToCandidates(candidates, trendSignalSimilarity)
         .map((candidate) => {
           const url = normalizeDiscoveryPublisherUrl(candidate, candidate?.url);
           return url === candidate?.url ? candidate : { ...candidate, url };

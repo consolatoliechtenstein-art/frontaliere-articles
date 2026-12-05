@@ -290,31 +290,51 @@ export function shouldScanAfterResume({ nowMs, runStartMs, hardWallMs, minWindow
 }
 
 /** Minimo di token distintivi del titolo piu' corto perche' la containment valga come prova. */
-export const PENDING_DRAFT_MIN_CONTAINMENT_TOKENS = 3;
+export const HEADLINE_MIN_CONTAINMENT_TOKENS = 3;
 
-function distinctiveHeadlineTokens(text) {
-  const stripped = String(text || '')
-    .replace(/\s+-\s+[^-]{2,80}$/u, '')
+/**
+ * Toglie il suffisso con il nome della testata: «Titolo - Fonte», ma anche
+ * «Titolo – Fonte» (en dash), «Titolo — Fonte» (em dash) e «Titolo | Fonte».
+ * Senza, i token della testata restano nella somiglianza e la stessa notizia
+ * ripresa da due testate sembra diversa. Il suffisso e' l'ultimo segmento di
+ * 2-80 caratteri senza altri separatori.
+ */
+export function stripNewsSourceSuffix(title) {
+  return String(title || '')
+    .replace(/\s+[-–—|]\s+[^-–—|]{2,80}$/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
-  return filterDistinctive(tokenizeIt(stripped));
+}
+
+function distinctiveHeadlineTokens(text) {
+  return filterDistinctive(tokenizeIt(stripNewsSourceSuffix(text)));
 }
 
 /**
- * Somiglianza fra due titoli. Jaccard sempre; la containment (un titolo
+ * Somiglianza fra due titoli: l'UNICA implementazione, condivisa da
+ * `create-article.mjs` (`headlineSimilarity`, che decide anche se un
+ * candidato Google News e' la stessa notizia di una fonte diretta) e dal
+ * controllo sulle bozze in attesa. Jaccard sempre; la containment (un titolo
  * interamente contenuto nell'altro) solo se il piu' corto ha almeno
- * `PENDING_DRAFT_MIN_CONTAINMENT_TOKENS` token distintivi: «Lugano» e'
- * contenuto al 100% in «Lugano, ospedale: nuovo reparto» senza che le due
- * notizie siano la stessa.
+ * `minContainmentTokens` token distintivi: «Lugano» e' contenuto al 100% in
+ * «Lugano, ospedale: nuovo reparto» senza che le due notizie siano la stessa,
+ * e sostituire l'URL di una con quello dell'altra genera l'articolo dalla
+ * pagina sbagliata. `minContainmentTokens: 0` ripristina la containment
+ * incondizionata (segnali Trends, brevi per natura).
  */
-export function pendingDraftHeadlineSimilarity(a, b) {
+export function headlineSimilarity(a, b, { minContainmentTokens = HEADLINE_MIN_CONTAINMENT_TOKENS } = {}) {
   const aTokens = distinctiveHeadlineTokens(a);
   const bTokens = distinctiveHeadlineTokens(b);
   if (aTokens.length === 0 || bTokens.length === 0) return 0;
   const jaccard = jaccardSim(aTokens, bTokens);
   const shorter = Math.min(new Set(aTokens).size, new Set(bTokens).size);
-  if (shorter < PENDING_DRAFT_MIN_CONTAINMENT_TOKENS) return jaccard;
+  if (shorter < minContainmentTokens) return jaccard;
   return Math.max(jaccard, containmentSim(aTokens, bTokens), containmentSim(bTokens, aTokens));
+}
+
+/** Somiglianza fra il titolo di un candidato e quello di una bozza in attesa. */
+export function pendingDraftHeadlineSimilarity(a, b) {
+  return headlineSimilarity(a, b);
 }
 
 /**
@@ -353,12 +373,22 @@ export function findPendingDraftConflict(drafts, candidate, {
 
 // ── Come finisce una ripresa: proseguire o lasciar decidere al catch di run ──
 
-/** La catena `error`, `error.cause`, ... (al piu' 5 anelli, senza cicli). */
+/**
+ * `error`, le sue `cause` e gli `errors` di un AggregateError, fino a 5 livelli
+ * (profondita' 0-4, come il walker di ai-models.mjs) e senza cicli. Le catene
+ * reali di questo flusso sono piu' corte: vedi i test.
+ */
 export function errorCauseChain(error) {
   const chain = [];
-  for (let current = error; current && chain.length < 5 && !chain.includes(current); current = current.cause) {
-    chain.push(current);
-  }
+  const seen = new Set();
+  const walk = (entry, depth) => {
+    if (!entry || typeof entry !== 'object' || depth > 4 || seen.has(entry)) return;
+    seen.add(entry);
+    chain.push(entry);
+    if (Array.isArray(entry.errors)) for (const sub of entry.errors) walk(sub, depth + 1);
+    walk(entry.cause, depth + 1);
+  };
+  walk(error, 0);
   return chain;
 }
 
