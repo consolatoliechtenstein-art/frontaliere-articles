@@ -455,6 +455,14 @@ export const RC_TO_ENV = {
   // ENABLE_HAIKU_ARTICLE_FALLBACK as the Codex gate, so turning Haiku off can
   // no longer turn Codex off.
   ENABLE_CODEX_ARTICLE_FALLBACK:  ['ENABLE_CODEX_ARTICLE_FALLBACK'],
+  // Budget per processo del tier Codex della cascata di traduzione
+  // (free-translate.mjs, `_codexBudget`). Assenti = default del codice (80
+  // richieste, 15 minuti): si abbassano o alzano da Remote Config senza una
+  // PR. Un valore non intero o negativo e' ignorato dal codice. Un processo
+  // che li imposta gia' nel proprio env (translate-pending) li tiene: il
+  // loader non sovrascrive una variabile presente.
+  FREE_TRANSLATE_CODEX_MAX_CALLS: ['FREE_TRANSLATE_CODEX_MAX_CALLS'],
+  FREE_TRANSLATE_CODEX_MAX_MS:    ['FREE_TRANSLATE_CODEX_MAX_MS'],
 
   // JSON array of {provider, name, apiKey} — decrypted OmniRoute provider
   // connections synced from a local ~/.omniroute/storage.sqlite via
@@ -691,6 +699,8 @@ export const EXPECTED_ABSENT_RC_KEYS = new Set([
   'NEAR_DUP_COSINE',
   'ENABLE_HAIKU_ARTICLE_FALLBACK',
   'ENABLE_CODEX_ARTICLE_FALLBACK',
+  'FREE_TRANSLATE_CODEX_MAX_CALLS',
+  'FREE_TRANSLATE_CODEX_MAX_MS',
   'DECISION_API_ENABLED',
   'OMNIROUTE_PROVIDER_ALLOWLIST',
   'ENABLE_OMNIROUTE_FALLBACK',

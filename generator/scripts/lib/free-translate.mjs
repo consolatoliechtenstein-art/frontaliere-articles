@@ -2183,7 +2183,7 @@ async function translateWithAzure(text, sourceLang, targetLang, outcome = null) 
 // La quota della subscription e' CONDIVISA con l'uso interattivo del
 // proprietario (AGENTS.md, «Auth automazioni & frugalità quota»): il numero di
 // invocazioni e' limitato per architettura, per processo.
-//   - FREE_TRANSLATE_CODEX_MAX_CALLS: richieste a Codex (default 40; 0 spegne
+//   - FREE_TRANSLATE_CODEX_MAX_CALLS: richieste a Codex (default 80; 0 spegne
 //     il tier). Una richiesta puo' tradurre piu' testi, vedi sotto.
 //   - FREE_TRANSLATE_CODEX_MAX_MS: tempo di orologio in cui il processo ha
 //     almeno una richiesta Codex in volo (default 15 minuti). create-article ha
@@ -2234,7 +2234,13 @@ async function translateWithAzure(text, sourceLang, targetLang, outcome = null) 
 // misura prima/dopo e' nel gemello del sito
 // (scripts/measure-codex-translate-tier.mjs): 30 campi di articolo 232 → 113 s
 // e 184k → 62k token di input; 8 testi FAQ 61 → 30 s e 49k → 31k.
-const CODEX_TRANSLATE_MAX_CALLS_DEFAULT = 40;
+// Default 80 dal 2026-12-05 (decisione 18 del proprietario): nella run del
+// 05/12 06:22 il budget da 40 si e' esaurito a 48 chiamate e tre campi sono
+// andati in `retry-error`. Resta una leva senza codice:
+// Remote Config `FREE_TRANSLATE_CODEX_MAX_CALLS` (mappata in load-rc-env.mjs).
+// Il tetto reale di durata non e' questo numero ma l'orologio: vedi
+// FREE_TRANSLATE_CODEX_MAX_MS e `setCodexTranslateProcessDeadline`.
+const CODEX_TRANSLATE_MAX_CALLS_DEFAULT = 80;
 const CODEX_TRANSLATE_MAX_MS_DEFAULT = 15 * 60 * 1000;
 const CODEX_TRANSLATE_LANES_DEFAULT = 2;
 const CODEX_TRANSLATE_LANES_MAX = 3;
