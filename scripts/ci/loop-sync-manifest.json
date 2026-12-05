@@ -7171,8 +7171,8 @@
       "reason": "Matcher del generatore corpus per i link nel corpo verso landing lavoro del cantone, landing per professione e pagine tematiche per cantone (premi cassa malati, salario minimo): le URL vengono solo da generator/data/body-link-destinations.json, l'ancora e' sempre testo gia' presente nell'articolo. Il sito non genera articoli e non importa questo modulo; il confine col sito e' HTTP (le sitemap pubblicate).",
       "baseline": {
         "site": null,
-        "corpus": "ece332354c4330d2",
-        "alignedAt": "2026-11-28"
+        "corpus": "de1961c5e7d2b2c4",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7211,8 +7211,8 @@
       "reason": "Costruisce e verifica (HTTP 200 + canonical) l'elenco versionato generator/data/body-link-destinations.json leggendo le sitemap pubblicate del sito e gli hreflang delle pagine IT. Strumento del corpus: il sito pubblica le sitemap e non possiede ne' l'elenco ne' il suo consumatore nel generatore.",
       "baseline": {
         "site": null,
-        "corpus": "0282723abfc47b08",
-        "alignedAt": "2026-11-28"
+        "corpus": "bf02bfacd3d25356",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7223,6 +7223,26 @@
         "site": null,
         "corpus": "cbceaf82ae1f9e87",
         "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/tests/body-link-topic-page-aliases.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test degli alias di slug e della risoluzione per frase delle pagine tematiche per cantone (premi di cassa malati, salario minimo) nei link del corpo (O3 PR-2). Il generatore degli articoli vive solo nel corpus; il sito non ha questo matcher.",
+      "baseline": {
+        "site": null,
+        "corpus": "b1e19ababc167ea4",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/tests/body-link-topic-page-hub-priority.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test del tetto di 2 destinazioni e della priorita' pagina specifica (premi, salario minimo) > hub tematico cantonale nei link del corpo, nei due ordini di scrittura (O3 PR-1 + PR-2). Il generatore degli articoli vive solo nel corpus; il sito non ha questo matcher.",
+      "baseline": {
+        "site": null,
+        "corpus": "92f2adef14010b7d",
+        "alignedAt": "2026-12-05"
       }
     },
     {
