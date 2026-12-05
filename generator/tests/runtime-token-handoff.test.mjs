@@ -152,7 +152,7 @@ test('ogni consumer critico re-inietta il token runtime nel comando che muta Git
     'issue-fix.yml': /SITE_TOKEN="\$\{GITHUB_PAT:-\}" node scripts\/ci\/handoff-to-site\.mjs/,
     'issue-triage-sweep.yml': /GITHUB_PAT="\$runtime_pat" node scripts\/ci\/triage-sweep\.mjs/,
     'pr-autorebase.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/pr-autorebase\.mjs/,
-    'review-quota-rescuer.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs/,
+    'review-quota-rescuer.yml': /GH_TOKEN="\$rescuer_token" GH_FALLBACK_TOKEN="\$fallback_pat" node scripts\/ci\/review-quota-rescuer\.mjs/,
     'pr-redcheck-fixer.yml': /push_token="\$\{CORPUS_RUNTIME_PAT:-\}"/,
     // Il re-queue di recycle deve passare il sender gate di issue-fix: PAT
     // con identita' verificata, non l'App token (frontaliere-automation[bot]).
@@ -251,7 +251,7 @@ test('i consumer che puliscono runtime_pat conservano l’exit status del comand
     'pr-autorebase: unset non deve mascherare un errore del consumer');
 
   const rescuer = source('review-quota-rescuer.yml');
-  assert.match(rescuer, /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs\n\s+rc=\$\?\n\s+unset runtime_pat\n\s+exit "\$rc"/,
+  assert.match(rescuer, /GH_TOKEN="\$rescuer_token" GH_FALLBACK_TOKEN="\$fallback_pat" node scripts\/ci\/review-quota-rescuer\.mjs\n\s+rc=\$\?\n\s+unset runtime_pat rescuer_token fallback_pat\n\s+exit "\$rc"/,
     'review-quota-rescuer: unset non deve mascherare il fallimento della probe o del rerun');
 });
 
