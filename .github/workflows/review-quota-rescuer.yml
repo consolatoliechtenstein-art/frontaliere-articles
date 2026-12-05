@@ -69,6 +69,15 @@ jobs:
     #    completamento non utile di sostituire una pending di rescue.
     # Il cron e il dispatch restano la rete che scandisce TUTTE le PR aperte.
     #
+    # Dal 2026-12-05 un `tests` concluso `success` non entra: il rescuer
+    # riapre solo rossi (review differita, errore transitorio, quota) e un
+    # `tests` verde non tiene ne' rilascia il lease condiviso (lo step quota di
+    # tests.yml e' telemetria, `CODEX_FALLBACK_MODE`). Nell'ora 14:20-15:20Z
+    # erano 31 run non saltate su 51, ognuna con checkout, Node, WIF e Remote
+    # Config prima di leggere. Le altre sorgenti (issue-fix, decompose, fixer)
+    # restano su ogni conclusione utile: il loro completamento, anche verde,
+    # libera lo slot che una review differita aspetta.
+    #
     # `tests` si riconosce dal PATH e non da `workflow_run.name`: tests.yml ha
     # un `run-name:` («Code checks and review · …») e `workflow_run.name` e' il
     # nome della RUN, non il `name:` del workflow. Il confronto con 'tests'
@@ -82,7 +91,10 @@ jobs:
        !(github.event.workflow_run.path == '.github/workflows/tests.yml' &&
          (github.event.workflow_run.event == 'push' ||
           (github.event.workflow_run.event == 'workflow_dispatch' &&
-           github.event.workflow_run.head_branch == 'main'))))
+           github.event.workflow_run.head_branch == 'main'))) &&
+       (github.event.workflow_run.path != '.github/workflows/tests.yml' ||
+        github.event.workflow_run.conclusion == 'failure' ||
+        github.event.workflow_run.conclusion == 'timed_out'))
     # A livello di JOB e non di workflow: un job saltato dall'`if` sopra non
     # entra nel gruppo, quindi non puo' sfrattare la run pending di un trigger
     # utile (con `cancel-in-progress: false` GitHub ne tiene una sola).

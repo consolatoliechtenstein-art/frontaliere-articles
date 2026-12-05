@@ -651,6 +651,8 @@ jobs:
     needs: resolve
     outputs:
       refresh_verified: ${{ steps.verify_served_fingerprint.outcome == 'success' }}
+      refresh_written_paths: ${{ steps.refresh_pages.outputs.written_paths }}
+      refresh_confirmed_paths: ${{ steps.refresh_pages.outputs.confirmed_paths }}
     if: needs.resolve.outputs.skip != 'true'
     runs-on: ubuntu-latest
     # A shard publish can spend ~50 minutes in the Pages/CDN push after the
@@ -1847,6 +1849,24 @@ jobs:
 
           [ "$fail" = "0" ] || exit 1
 
+      # The hard gate above probes article URLs and one fingerprint sample per
+      # locale. A renderer refresh batch also rewrites bridges, archive pages
+      # and hub landings, so its tranche ledger counts every page this run
+      # pushed and confirms each one's bytes on the origin. It never fails the
+      # publish; a shortfall makes the ledger refuse the batch instead.
+      - name: Confirm every published page for the renderer refresh ledger
+        id: refresh_pages
+        if: steps.verify_served_fingerprint.outcome == 'success' && startsWith(inputs.dispatch_nonce, 'renderer-refresh-')
+        env:
+          SHARD: ${{ matrix.target.shard }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/renderer-refresh-ledger.mjs confirm-pages \
+            --fingerprints "$RUNNER_TEMP/published-fingerprints.tsv" \
+            --push-state "$RUNNER_TEMP/published-push-state.tsv" \
+            --timeout-seconds "$PAGES_BUILD_WAIT_BUDGET_SECONDS" --deadline-epoch "$CI_JOB_DEADLINE_EPOCH" \
+            --run-key "${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}.${SHARD}.ledger" >> "$GITHUB_OUTPUT"
+
       - name: Re-purge the edge cache after the verification
         # `always()`, and that is the load-bearing part: the run this exists for
         # is the FAILING one. When the verification times out, some locale was
@@ -2066,7 +2086,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout the dispatch helper
-        if: steps.continuation.outputs.remaining != '0'
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
@@ -2076,10 +2095,34 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node for continuation
-        if: steps.continuation.outputs.remaining != '0'
         uses: actions/setup-node@v7
         with:
           node-version: '22'
+
+      # Runs only here, after the publish job's origin gate: a failed batch
+      # never reaches this job, so the ledger keeps the last confirmed cursor.
+      - name: Record the confirmed batch in the tranche ledger
+        id: ledger
+        env:
+          WRITTEN_PATHS: ${{ needs.publish.outputs.refresh_written_paths }}
+          CONFIRMED_PATHS: ${{ needs.publish.outputs.refresh_confirmed_paths }}
+        run: |
+          set -euo pipefail
+          handoff_dir="$RUNNER_TEMP/renderer-refresh-handoff"
+          node scripts/ci/renderer-refresh-ledger.mjs record \
+            --ledger "$handoff_dir/renderer-refresh-ledger.json" \
+            --handoff "$handoff_dir/renderer-refresh-handoff.json" \
+            --child-run "$GITHUB_RUN_ID" --written "$WRITTEN_PATHS" --confirmed "$CONFIRMED_PATHS" \
+            --out "$RUNNER_TEMP/renderer-refresh-ledger-next/renderer-refresh-ledger.json" \
+            --summary "$GITHUB_STEP_SUMMARY" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the tranche ledger
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.ledger.outputs.artifact_name }}
+          path: ${{ runner.temp }}/renderer-refresh-ledger-next/renderer-refresh-ledger.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Authenticate continuation dispatch
         if: steps.continuation.outputs.remaining != '0'

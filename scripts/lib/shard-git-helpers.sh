@@ -28,6 +28,12 @@
 # scripts/lib/push-article-shard-incremental.sh:185.
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Resolve the helper directory while this file is sourced. Callers perform
+# integrity checks after changing into a staging clone, so resolving
+# BASH_SOURCE inside a function would reinterpret this relative source path
+# against that clone.
+SHARD_GIT_HELPERS_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 # shard_read_counter <clone_dir> <path-in-repo>
 # Prints the numeric content of <path> at HEAD in <clone_dir>, or 0 if the
 # path is absent, the clone has no commits yet, or the content isn't numeric.
@@ -1203,7 +1209,7 @@ shard_pat_retry_delay_double() {
 # dove e' scritto), una volta per processo.
 shard_corpus_owner() {
   if [ -z "${SHARD_CORPUS_OWNER_CACHE:-}" ]; then
-    SHARD_CORPUS_OWNER_CACHE="$(node "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/corpus-repository.mjs" owner)" || return 1
+    SHARD_CORPUS_OWNER_CACHE="$(node "$SHARD_GIT_HELPERS_DIR/corpus-repository.mjs" owner)" || return 1
   fi
   printf '%s' "$SHARD_CORPUS_OWNER_CACHE"
 }
@@ -1229,7 +1235,7 @@ shard_uses_editorial_server_auth() {
 
 shard_use_editorial_https_credentials() {
   local index="${GIT_CONFIG_COUNT:-0}"
-  EDITORIAL_CREDENTIAL_HELPER="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/editorial-shard-git-credential.mjs"
+  EDITORIAL_CREDENTIAL_HELPER="$SHARD_GIT_HELPERS_DIR/editorial-shard-git-credential.mjs"
   export EDITORIAL_CREDENTIAL_HELPER GIT_TERMINAL_PROMPT=0
   export "GIT_CONFIG_KEY_$index=credential.helper" "GIT_CONFIG_VALUE_$index="
   index=$((index + 1))
@@ -1293,7 +1299,7 @@ shard_push_token_for_repo() {
     return 0
   fi
   if owner="$(shard_github_repo_owner "$repo")" && [ "$owner" = "$(shard_corpus_owner)" ]; then
-    pat_env="$(node "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/corpus-repository.mjs" pat-env)" || return 1
+    pat_env="$(node "$SHARD_GIT_HELPERS_DIR/corpus-repository.mjs" pat-env)" || return 1
     printf '%s' "${!pat_env:-}"
     return 0
   fi

@@ -90,6 +90,7 @@ import { hasCommentMarker as hasCommentMarkerShared, upsertStickyComment,
   countPaginatedLines, lastPaginatedJsonLine } from './lib/prComments.mjs';
 import { runBudgetFromEnv, rotateForFairness } from './lib/run-budget.mjs';
 import { parseCollisionPeers, collisionGateDecision } from './auto-merge-eval.mjs';
+import { latestBotReviewOnHead, reviewIsApprovedOnHead } from './native-automerge-gate.mjs';
 import {
   REOPEN_BUDGET_MARKER,
   BREAKER_LABEL,
@@ -231,7 +232,7 @@ const PR_HEAD_SHA_RE = /^[0-9a-f]{40}$/i;
  *
  * @param {unknown} payload
  * @returns {Array<{number: number, headRefName: string, headRefOid: string,
- *   isDraft: boolean, labels: Array<{name: string}>}>}
+ *   isDraft: boolean, labels: Array<{name: string}>, autoMergeEnabled: boolean}>}
  */
 export function parsePaginatedPullRequests(payload) {
   if (!Array.isArray(payload)) {
@@ -278,6 +279,12 @@ export function parsePaginatedPullRequests(payload) {
         headRefOid: head.sha,
         isDraft: pullRequest.draft,
         labels: labels.map(({ name }) => ({ name })),
+        // `auto_merge` è un oggetto con l'auto-merge nativo attivo, `null`
+        // altrimenti. Un campo assente o di forma strana vale «non attivo»:
+        // il filtro `approvedAutoMergeSkipsMainMerge` salta solo su un `true`.
+        autoMergeEnabled: Boolean(pullRequest.auto_merge)
+          && typeof pullRequest.auto_merge === 'object'
+          && !Array.isArray(pullRequest.auto_merge),
       });
     }
   }
@@ -516,10 +523,6 @@ export function needsHumanBlocksAutorebase({ labels = [], verdict }) {
 function readPullRequestReviews(num) {
   const pages = gh(['api', `repos/${REPO}/pulls/${num}/reviews?per_page=100`, '--paginate', '--slurp'], { allowFail: true });
   return Array.isArray(pages) ? flattenReviewPages(pages) : null;
-}
-
-function readReviewerVerdict(num, head, reviewRevision) {
-  return latestReviewerVerdict(readPullRequestReviews(num), head, reviewRevision);
 }
 
 /** Esiste ALMENO una review gestita della revisione body corrente (LGTM o 🔴,
@@ -1000,6 +1003,104 @@ function testsRunsForBranch(branch) {
 export function rebaseActionForLgtmPr({ lgtm, collisionBlocked, vitestConclusion, hasVitestCheck }) {
   if (!lgtm || collisionBlocked || vitestConclusion === 'failure') return 'rebase';
   return hasVitestCheck ? 'skip' : 'heal';
+}
+
+/**
+ * Il ruleset di `main` richiede che il ramo sia aggiornato prima del merge?
+ *
+ * Legge la risposta di `GET repos/{o}/{r}/rules/branches/main` (le regole che
+ * valgono davvero su `main`, ruleset compresi). `strict_required_status_checks_policy`
+ * è il flag «ramo aggiornato»: `false` = GitHub mergia una PR approvata anche
+ * dietro `main`, purché senza conflitti.
+ *
+ * Fail-closed: `true` se ALMENO una regola `required_status_checks` è strict;
+ * `false` solo se ce n'è almeno una e TUTTE hanno il flag esplicitamente `false`;
+ * `null` (non determinabile) se il payload non è un array, se non c'è alcuna
+ * regola `required_status_checks` o se il flag non è un booleano. Il chiamante
+ * tratta `null` come «non saltare».
+ *
+ * @param {unknown} rules
+ * @returns {boolean|null}
+ */
+export function branchRulesRequireUpToDate(rules) {
+  if (!Array.isArray(rules)) return null;
+  const checks = rules.filter((rule) => rule && rule.type === 'required_status_checks');
+  if (checks.length === 0) return null;
+  let strict = false;
+  for (const rule of checks) {
+    const flag = rule.parameters?.strict_required_status_checks_policy;
+    if (typeof flag !== 'boolean') return null;
+    if (flag) strict = true;
+  }
+  return strict;
+}
+
+/**
+ * Una PR approvata con auto-merge attivo non va aggiornata con `main`.
+ *
+ * Il merge di `main` nel ramo cambia la HEAD: rifà `tests` (che contiene anche
+ * il review gate) e consuma `GITHUB_TOKEN`, mentre GitHub avrebbe mergiato la
+ * PR così com'è. Il salto vale solo se TUTTE queste condizioni sono provate:
+ *
+ *  (a) l'auto-merge nativo è attivo sulla PR;
+ *  (b) l'ultima review del bot SULLA HEAD CORRENTE è approvante secondo lo
+ *      stesso criterio del gate (`reviewIsApprovedOnHead`: `## LGTM` e nessun
+ *      🔴 Important), è della revisione del body corrente e concorda col
+ *      verdetto che questo script usa altrove (`lgtm`);
+ *  (c) la PR è `MERGEABLE`, senza conflitto (`UNKNOWN`/vuoto = non provato);
+ *  (d) il ruleset NON richiede il ramo aggiornato
+ *      (`branchRulesRequireUpToDate(...) === false`).
+ *
+ * Il rescue stuck-red resta fuori: serve per i test rossi e non passa di qui.
+ *
+ * @returns {{skip: boolean, reason: string}}
+ */
+export function approvedAutoMergeSkipsMainMerge({
+  autoMergeEnabled,
+  reviews,
+  head,
+  reviewRevision,
+  reviewerVerdict,
+  mergeable,
+  branchRequiresUpToDate,
+  stuckRed = false,
+} = {}) {
+  const no = (reason) => ({ skip: false, reason });
+  if (stuckRed) return no('rescue stuck-red: percorso invariato');
+  if (autoMergeEnabled !== true) return no('auto-merge nativo non attivo');
+  if (reviewerVerdict !== 'lgtm') return no(`verdetto del reviewer ${reviewerVerdict ?? 'illeggibile'}`);
+  if (!Array.isArray(reviews) || !reviewRevision || typeof head !== 'string' || !head) {
+    return no('review, revisione del body o HEAD non verificabili');
+  }
+  const review = latestBotReviewOnHead(reviews, head);
+  if (!review || !reviewIsApprovedOnHead(review, head)) {
+    return no('l\'ultima review del bot sulla HEAD corrente non è LGTM senza 🔴 Important');
+  }
+  if (!reviewHasInputRevision(review.body, reviewRevision)) {
+    return no('la review sulla HEAD è di un\'altra revisione del body');
+  }
+  if (mergeable !== 'MERGEABLE') return no(`mergeable=${mergeable || 'non determinato'}`);
+  if (branchRequiresUpToDate !== false) {
+    return no(branchRequiresUpToDate === true
+      ? 'il ruleset di main richiede il ramo aggiornato'
+      : 'ruleset di main non leggibile: ramo aggiornato non escluso');
+  }
+  return { skip: true, reason: 'auto-merge attivo, LGTM sulla HEAD, nessun conflitto, ruleset non strict' };
+}
+
+/** Regole di `main`, lette UNA volta per run: sono le stesse per ogni PR. */
+let _mainRequiresUpToDate;
+function mainRequiresUpToDate() {
+  if (_mainRequiresUpToDate !== undefined) return _mainRequiresUpToDate;
+  let rules = null;
+  try {
+    rules = gh(['api', `repos/${REPO}/rules/branches/main`], { allowFail: true });
+  } catch {
+    // Rate limit o API giù: non determinabile, non si memorizza e non si salta.
+    return null;
+  }
+  _mainRequiresUpToDate = branchRulesRequireUpToDate(rules);
+  return _mainRequiresUpToDate;
 }
 
 /**
@@ -1779,7 +1880,8 @@ async function processPR(pr) {
     return;
   }
   const reviewRevision = reviewContext.reviewRevision;
-  const reviewerVerdict = readReviewerVerdict(num, head, reviewRevision);
+  const prReviews = readPullRequestReviews(num);
+  const reviewerVerdict = latestReviewerVerdict(prReviews, head, reviewRevision);
 
   // Veto `needs-human` + ultimo verdetto bloccante: nessuna passata, nessuna
   // scrittura. Dopo la rilevazione conflitti (sola lettura + label).
@@ -1932,8 +2034,8 @@ async function processPR(pr) {
   // (import distinti oppure entry monoriga su un base diff3 intatto); se non
   // auto-risolvibile → stale-review (recycle).
   // Solo behind>0 può confliggere (behind===0 già gestito sopra).
+  const mc = await mergeableState(num);
   {
-    const mc = await mergeableState(num);
     if (mc === 'CONFLICTING') {
       if (DRY) { console.log(`[dry] #${num} CONFLICTING → tenta auto-resolve additivo sicuro, else stale-review`); return; }
       let done = false;
@@ -2001,9 +2103,27 @@ async function processPR(pr) {
   // (orphan-heal esteso a behind>0, prima solo behind===0), senza rebasare: il
   // check vitest atterra su una head STABILE e auto-merge la mergia behind.
   const collisionRisk = labels.includes('collision-risk');
+  // PR approvata sulla HEAD con auto-merge attivo, senza conflitto e con un
+  // ruleset non strict: GitHub la mergia così com'è, quindi nemmeno il gate
+  // collisione (che era di `auto-merge-eval`, non dell'auto-merge nativo) può
+  // giustificare un merge di `main`. Lo stuck-red non passa di qui. Con un
+  // vitest `failure` `rebaseActionForLgtmPr` resta su 'rebase', come prima.
+  const approvedSkip = approvedAutoMergeSkipsMainMerge({
+    autoMergeEnabled: pr.autoMergeEnabled === true,
+    reviews: prReviews,
+    head,
+    reviewRevision,
+    reviewerVerdict,
+    mergeable: mc,
+    branchRequiresUpToDate: lgtm && pr.autoMergeEnabled === true ? mainRequiresUpToDate() : null,
+    stuckRed: Boolean(stuckRedReason),
+  });
+  if (collisionRisk && approvedSkip.skip) {
+    console.log(`PR #${num}: collision-risk non forza il merge di main — ${approvedSkip.reason}.`);
+  }
   const action = rebaseActionForLgtmPr({
     lgtm,
-    collisionBlocked: collisionRisk && collisionGateBlocks(num, head, behind),
+    collisionBlocked: collisionRisk && !approvedSkip.skip && collisionGateBlocks(num, head, behind),
     vitestConclusion: vitestConclusion(head),
     hasVitestCheck: headHasVitestCheck(head),
   });

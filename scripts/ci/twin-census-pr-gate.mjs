@@ -31,6 +31,20 @@
  * dall'albero di HEAD (`git ls-tree`), che il checkout `blob:none` ha sempre:
  * niente download.
  *
+ * ## Prima il protocollo git, non la REST (2026-12-05)
+ *
+ * Il 2026-12-05 alle 15:22Z la lettura `git/trees` col `GITHUB_TOKEN` del
+ * corpus ha ricevuto HTTP 403 da rate limit (#116): il bucket `core` e' uno
+ * solo per tutti i workflow del repo. Il sito e' pubblico, quindi l'albero di
+ * `main` si legge con un fetch git ANONIMO e senza blob (`--depth=1
+ * --filter=blob:none`, in un repository nudo temporaneo fuori dal checkout:
+ * nessuna credenziale del job, nessuna quota REST). Misura locale del
+ * 2026-12-05: 2 s, 2 MB, 66.337 voci, nessun troncamento. La REST resta solo
+ * il ripiego se il fetch git fallisce; se anche quella incontra il rate limit
+ * (403/429 con quota a zero) e il reset non arriva entro 3 minuti, il gate
+ * esce VERDE con un `::warning::` esplicito, il summary e `fail_open=true`:
+ * fail-open per scelta del proprietario, come gli altri gate di `tests`.
+ *
  * ## Fail-closed
  *
  * Un tree del sito non leggibile, o una pagina della lettura paginata non
@@ -53,7 +67,10 @@
 
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { GATE_RATE_LIMIT_MAX_WAIT_MS, reportGateFailOpen } from './lib/gh-rate-limit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MANIFEST_REL = 'scripts/ci/loop-sync-manifest.json';
@@ -129,9 +146,33 @@ function treeHeaders(token) {
   return headers;
 }
 
+/** Rate limit della REST sul tree del sito: il gate lo tratta come fail-open. */
+export class TreeRateLimitError extends Error {
+  constructor(message, { resetAt = 0 } = {}) {
+    super(message);
+    this.name = 'TreeRateLimitError';
+    this.resource = 'core';
+    this.resetAt = resetAt;
+  }
+}
+
+/** Una risposta 403/429 e' un rate limit (primario a quota zero, secondario o 429)? */
+function rateLimitReset(res) {
+  const header = (name) => (typeof res?.headers?.get === 'function' ? res.headers.get(name) : null);
+  const reset = Number(header('x-ratelimit-reset'));
+  const resetAt = Number.isSafeInteger(reset) && reset > 0 ? reset : 0;
+  if (res.status === 429 && resetAt > 0) return { resetAt };
+  if (res.status === 403 && (header('x-ratelimit-remaining') === '0' || header('retry-after') !== null)) {
+    return { resetAt };
+  }
+  return null;
+}
+
 /** Legge una pagina tree con lo stesso retry conservativo del gate originario. */
-async function fetchTreePage({ url, repo, treeSha, headers, fetchImpl, attempts, sleep }) {
+async function fetchTreePage({ url, repo, treeSha, headers, fetchImpl, attempts, sleep, now = () => Date.now(), maxWaitMs = GATE_RATE_LIMIT_MAX_WAIT_MS }) {
   let lastError;
+  let waitedForReset = false;
+  let lastStatus = 0;
   const maxAttempts = Math.max(1, Number.isInteger(attempts) ? attempts : 3);
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     if (attempt > 1) await sleep(2000 * (attempt - 1));
@@ -150,9 +191,24 @@ async function fetchTreePage({ url, repo, treeSha, headers, fetchImpl, attempts,
       }
     }
     lastError = new Error(`GET tree ${repo}@${treeSha} → HTTP ${res.status}`);
+    lastStatus = res.status;
+    const limited = rateLimitReset(res);
+    if (limited) {
+      // Un solo sonno, e solo se il reset arriva entro il tetto dei gate.
+      const waitMs = limited.resetAt > 0 ? Math.max(0, limited.resetAt * 1000 - now()) + 2000 : Infinity;
+      if (waitedForReset || waitMs > maxWaitMs) {
+        throw new TreeRateLimitError(`GET tree ${repo}@${treeSha} → HTTP ${res.status} (rate limit)`, limited);
+      }
+      waitedForReset = true;
+      await sleep(waitMs);
+      attempt -= 1; // l'attesa del reset non consuma un tentativo
+      continue;
+    }
     // Un 4xx non migliora ritentando (permessi, ref inesistente); 429 e 5xx si'.
     if (res.status < 500 && res.status !== 429) throw lastError;
   }
+  // Un 429 ancora presente dopo i tentativi e' quota, non un sito illeggibile.
+  if (lastStatus === 429) throw new TreeRateLimitError(`GET tree ${repo}@${treeSha} → HTTP 429 (rate limit)`);
   throw lastError || new Error(`GET tree ${repo}@${treeSha} → nessuna risposta leggibile`);
 }
 
@@ -314,6 +370,51 @@ export async function siteBlobShas({ repo, ref, token, fetchImpl = fetch, attemp
 }
 
 /**
+ * Gli sha dei blob del sito letti col protocollo git, senza la REST: fetch
+ * anonimo di una sola revisione senza blob in un repository nudo temporaneo
+ * (fuori dal checkout, quindi senza l'header di autenticazione del job) e
+ * `git ls-tree -r` locale. Lancia su qualunque errore: il chiamante ripiega
+ * sulla REST.
+ *
+ * @returns {Set<string>}
+ */
+export function siteBlobShasViaGit({ repo, ref, exec = execFileSync, timeoutMs = 120_000, now = () => Date.now() }) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(String(repo)) || !/^[\w./-]+$/.test(String(ref)) || String(ref).includes('..')) {
+    throw new Error(`repo o ref del sito non validi: ${repo}@${ref}`);
+  }
+  const dir = mkdtempSync(path.join(tmpdir(), 'twin-census-site-'));
+  try {
+    // `timeoutMs` copre l'intera lettura (init + fetch + ls-tree), non ogni
+    // sottoprocesso: oltre, si ripiega sulla REST invece di triplicare l'attesa.
+    const deadline = now() + timeoutMs;
+    const git = (args) => {
+      const remaining = deadline - now();
+      if (!(remaining > 0)) throw new Error(`lettura git del sito oltre ${Math.round(timeoutMs / 1000)} s`);
+      return exec('git', args, {
+      cwd: dir,
+      maxBuffer: 1 << 28,
+      timeout: remaining,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+      }).toString();
+    };
+    git(['init', '--quiet', '--bare', '.']);
+    git(['-c', 'credential.helper=', 'fetch', '--quiet', '--no-tags', '--depth=1', '--filter=blob:none',
+      `https://github.com/${repo}.git`, `refs/heads/${ref}`]);
+    const shas = new Set();
+    for (const record of git(['ls-tree', '-r', '-z', 'FETCH_HEAD']).split('\0')) {
+      const tab = record.indexOf('\t');
+      if (tab < 0) continue;
+      const [, type, oid] = record.slice(0, tab).split(' ');
+      if (type === 'blob' && /^[0-9a-f]{40}$/.test(oid || '')) shas.add(oid);
+    }
+    if (shas.size === 0) throw new Error(`l'albero git di ${repo}@${ref} e' vuoto o illeggibile`);
+    return shas;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
  * La head da misurare deve essere un commit LOCALE. In un dispatch di recovery
  * (`inputs.head_sha`) il checkout resta sul ref del dispatch, e la head di una
  * PR da fork non e' fra i branch scaricati: si chiede quella SHA a `origin`
@@ -362,13 +463,30 @@ async function main() {
     return;
   }
   let siteShas;
+  const siteRepo = process.env.SITE_REPO || 'valerielinc-ops/frontaliere-si-o-no';
+  const siteRef = process.env.SITE_REF || 'main';
   try {
-    siteShas = await siteBlobShas({
-      repo: process.env.SITE_REPO || 'valerielinc-ops/frontaliere-si-o-no',
-      ref: process.env.SITE_REF || 'main',
+    siteShas = siteBlobShasViaGit({ repo: siteRepo, ref: siteRef });
+    console.log(`Censimento dei gemelli aggiunti: albero di ${siteRepo}@${siteRef} letto via git (${siteShas.size} blob, nessuna REST).`);
+  } catch (gitError) {
+    console.log(`::warning::twin-census-pr-gate: fetch git del sito fallito (${String(gitError?.message || gitError).slice(0, 200)}); ripiego sulla REST.`);
+  }
+  try {
+    siteShas ??= await siteBlobShas({
+      repo: siteRepo,
+      ref: siteRef,
       token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN,
     });
   } catch (error) {
+    if (error instanceof TreeRateLimitError) {
+      reportGateFailOpen({
+        gate: 'twin-census-pr-gate',
+        subject: 'censimento dei gemelli non verificato',
+        error,
+        detail: `${verdict.candidates.length} file aggiunti fuori dal manifest non confrontati con l'albero del sito`,
+      });
+      return;
+    }
     console.error(
       `❌ Censimento dei gemelli aggiunti non concluso: ${error?.message || error}. ` +
         `${verdict.candidates.length} file aggiunti fuori dal manifest restano da verificare; nessun verde senza l'albero del sito.`,
