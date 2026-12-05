@@ -1925,7 +1925,7 @@ test('publish-api: osserva tutta la chiusura degli import del publisher, e pubbl
   assert.equal(wf.slice(at, edgeEnd).trimEnd(), [
     '      - name: Publish the canton sections release to the edge',
     '        id: publish_edge',
-    "        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'",
+    "        if: env.PUBLISH_API_SKIP != 'true' && (steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success')",
     '        env:',
     '          GH_TOKEN: ${{ github.token }}',
     "          PUBLISH_API_EDGE_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}",

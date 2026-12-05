@@ -455,7 +455,7 @@ jobs:
     # `waiting` da oltre 45 minuti (scripts/ci/unwedge-pages-deploy-queue.mjs).
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1570,14 +1570,26 @@ jobs:
           VERIFY_API_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
         run: bash scripts/ci/verify-publish-api-source-current.sh
 
+      # A Pages deployment can fail with the service's transient "Deployment
+      # failed, try again later" response after the artifact has been accepted.
+      # Keep one bounded retry on the same verified artifact; a second failure
+      # remains fatal so edge publication cannot advance without Pages.
       - id: deploy
         if: env.PUBLISH_API_SKIP != 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Retry Pages deployment once after a failed attempt
+        id: deploy_retry
+        if: success() && steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Verify source is still current before edge upload
-        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        if: env.PUBLISH_API_SKIP != 'true' && (steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -1605,7 +1617,7 @@ jobs:
       # optimisation over a passthrough that already works, so a missing
       # credential or a failed upload must never fail a good publish.
       - name: Verify source before edge document publish
-        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        if: env.PUBLISH_API_SKIP != 'true' && (steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -1615,7 +1627,7 @@ jobs:
         run: bash scripts/ci/verify-publish-api-source-current.sh
 
       - name: Push the article sitemaps and the blog index to the edge
-        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        if: env.PUBLISH_API_SKIP != 'true' && (steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success')
         continue-on-error: true
         run: |
           set -euo pipefail
@@ -1700,7 +1712,7 @@ jobs:
           fi
 
       - name: Verify source is still current before edge flip
-        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        if: env.PUBLISH_API_SKIP != 'true' && (steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -1742,7 +1754,7 @@ jobs:
       # delta); un replay bounded, che fissa un commit vecchio, resta fail-closed.
       - name: Publish the canton sections release to the edge
         id: publish_edge
-        if: env.PUBLISH_API_SKIP != 'true' && steps.deploy.outcome == 'success'
+        if: env.PUBLISH_API_SKIP != 'true' && (steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLISH_API_EDGE_ADVANCE: ${{ inputs.source_commit == '' && 'adopt' || 'skip' }}
@@ -1755,7 +1767,7 @@ jobs:
         id: site_notify_auth
         if: >-
           env.PUBLISH_API_SKIP != 'true' &&
-          steps.deploy.outcome == 'success' &&
+          (steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success') &&
           steps.publish_edge.outcome == 'success' &&
           github.event_name == 'push' &&
           github.run_attempt == 1 &&

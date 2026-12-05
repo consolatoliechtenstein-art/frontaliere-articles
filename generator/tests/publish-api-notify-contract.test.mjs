@@ -28,7 +28,7 @@ test('notifica soltanto il primo push su main dopo deploy ed edge riusciti', () 
   const condition = auth.replace(/\s+/g, ' ');
   for (const requirement of [
     "env.PUBLISH_API_SKIP != 'true'",
-    "steps.deploy.outcome == 'success'",
+    "steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success'",
     "steps.publish_edge.outcome == 'success'",
     "github.event_name == 'push'",
     'github.run_attempt == 1',
