@@ -78,7 +78,8 @@
             "q": "How many flights did Air Mountain operate, and from where?",
             "a": "At the time of the dissolution ordered by the District Court of Sion, the airline operated 35 weekly flights from Sion and La Chaux-de-Fonds. The figure refers to that point in the story; the report does not break down the flights separately between the two airports or among the destinations mentioned in the article."
           }
-        ]
+        ],
+        "body1": "## TL;DR\n- Tribunale federale rejected the appeal on 19 October.\n- The bankruptcy had been declared in Sion at the end of May.\n- Air Mountain operated 35 weekly flights from two cities.\n\n## Key facts\n- Company: Air Mountain SA\n- Headquarters: Sion\n- Outcome: appeal rejected\n- Decision date: 19 October\n- Weekly flights: 35 from Sion and La Chaux-de-Fonds\n\n### The rejected appeal\nThe appeal of the airline Air Mountain SA, headquartered in Sion, ended with a negative decision from the Federal Court: on 19 October the judges rejected the appeal against the bankruptcy declared at the end of May by the Court of Sion. The decision was subsequently communicated to the parties. Raphaël Délèze, co-founder and director of the company, confirmed the information to Rhône FM, noting that the communication had been delayed. The verdict ends the hope of a resumption of the company's flights to Sardinia, Corsica, southern France and Inghilterra. The report also specifies that, at the time of the dissolution ordered by the Tribunale di distretto di Sion, Air Mountain operated 35 flights every week from Sion and La Chaux-de-Fonds. The federal decision concerns the appeal against the bankruptcy; the prospect of resuming the connections is the result that, according to the text, is no longer available."
       },
       "de": {
         "title": "Das Bundesgericht weist die Beschwerde von Air Mountain ab",
@@ -137,21 +138,21 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "de.body1",
     "fr.body1",
     "fr.body2"
   ],
   "createdAt": "2026-12-05T06:09:44.130Z",
-  "updatedAt": "2026-12-05T06:19:42.301Z",
+  "updatedAt": "2026-12-05T11:52:08.041Z",
   "verifiedAt": "2026-12-05T06:09:44.130Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body2",
     "en.body3",
     "en.faq[0].q",
