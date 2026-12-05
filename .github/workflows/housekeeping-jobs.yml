@@ -5,9 +5,12 @@ on:
     - cron: '0 5 * * *'
   workflow_dispatch:
 
+# id-token: write serve al riusabile del sito per il login WIF a Remote Config: un
+# workflow chiamato non puo' alzare i permessi che riceve.
 permissions:
   contents: read
   issues: write
+  id-token: write
 
 jobs:
   housekeeping:
@@ -15,12 +18,13 @@ jobs:
       fail-fast: false
       matrix:
         lane: [prospective, rest]
-    # Pin del sito #15403: il workflow riusabile estende il timeout bounded della
-    # vista completa di ownership per le slice sparse dei crawler.
-    uses: valerielinc-ops/frontaliere-si-o-no/.github/workflows/housekeeping-jobs-logic.yml@1ad3a094c4face8ca18530e45b27a148abe52e34 # sito #15403
+    # Pin del sito #21080: il riusabile fa il login WIF a Remote Config quando il
+    # chiamante non passa il segreto Firebase (come qui). Include il timeout bounded
+    # della vista completa di ownership per le slice sparse dei crawler (sito #15403).
+    uses: valerielinc-ops/frontaliere-si-o-no/.github/workflows/housekeeping-jobs-logic.yml@c7fe91ed846aec525d10b935f659c9011ddba0aa # sito #21080
     with:
       lane: ${{ matrix.lane }}
     # Nessun segreto passato: questo repo non ha FIREBASE_SERVICE_ACCOUNT_JSON
-    # (l'autenticazione dei workflow e' federata, WIF). Il segreto del workflow
-    # riusabile e' opzionale; finche' il sito non adotta la federazione nel
-    # `-logic`, le lane girano senza chiavi Remote Config (degradano, non falliscono).
+    # (l'autenticazione dei workflow e' federata, WIF). Il segreto del riusabile e'
+    # opzionale: senza, il `-logic` del sito fa il login federato e le lane ricevono
+    # i valori Remote Config.

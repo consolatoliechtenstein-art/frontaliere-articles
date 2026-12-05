@@ -77,7 +77,7 @@ import { readCanonicalPath } from '../../scripts/lib/seo-canonical-path.mjs';
 import { VALID_NAV_ACTIONS, sanitizeArticleMarkdownLinks } from '../../scripts/lib/article-link-contract.mjs';
 import { callLLM as _aiCallLLM, AI_MODELS, DEFAULT_CHAIN, getForcedModelChain, getPreferredModel, getProviderRosterStatus, providerRosterReady, isLocalLlmEnabled, getStats as getAiStats, initScoreStore, flushScoresBeforeExit, recordModelContentFailure, recordModelContentSuccess, isQuotaExhaustedError, printRunSummary, estimateRequestTokens, getDeclaredRequestTokenLimit, getProviderForModel, applyModelsPrefer, isModelAvailable, isPerRunCallCapReached } from './lib/ai-models.mjs';
 import { getLlmProviderRequestsByStage, resetLlmProviderRequests, withLlmCallStage } from './lib/llm-call-metrics.mjs';
-import { classifyWithDecisionsApi } from './lib/decisions-api.mjs';
+import { classifyWithDecisionsApi, DECISIONS_API_MODEL } from './lib/decisions-api.mjs';
 import { exitAfterDrain } from './lib/drain-stdio.mjs';
 import { fetchWithRefTimeout, releaseFetchWithRefTimeout } from './lib/fetch-with-ref-timeout.mjs';
 import { withFirestoreReadTimeout } from './lib/firestore-read-timeout.mjs';
@@ -517,6 +517,13 @@ import {
   isTopicGateAbortedUrl as _isTopicGateAbortedUrl,
   recordTopicGateAbortedUrl as _recordTopicGateAbortedUrl,
 } from './lib/article-topic-selector.mjs';
+import {
+  classifyWithRejectionMemo as _classifyWithRejectionMemo,
+  classifierIdentity as _classifierIdentity,
+  contentFingerprint as _contentFingerprint,
+  isPoolProvenEmpty as _isPoolProvenEmpty,
+  recordPrespendRejectedUrls as _recordPrespendRejectedUrls,
+} from './lib/prespend-rejection-memo.mjs';
 
 // ── Phase 3 — Discovery pool + quota controller ──────────────────
 // Slot assignment between proven and discovery pools is read from
@@ -1295,22 +1302,9 @@ function classifyFrontaliereRelevance(headline, summary, sourceUrl, deadlineMs =
   return pending;
 }
 
-async function _classifyFrontaliereRelevanceUncached(headline, summary, sourceUrl, deadlineMs = null) {
-  const sourceHint = classifierSourceHint(sourceUrl);
-  const model = process.env.PRESPEND_GATE_MODEL || AI_MODELS.CODEX_CLI_PRIMARY;
-  const classifierTimeout = IS_CANTON ? CANTON_PRESPEND_CLASSIFIER_TIMEOUT_MS : 30_000;
-  const classifierDeadline = deadlineMs ?? (IS_CANTON
-    ? Math.min(
-      RUN_START_MS + RUN_WALL_BUDGET_MS,
-      Date.now() + CANTON_PRESPEND_CLASSIFIER_DEADLINE_MS,
-    )
-    : RUN_START_MS + RUN_WALL_BUDGET_MS);
-  const remainingClassifierMs = classifierDeadline - Date.now();
-  let classifierCallTimeout = Math.min(classifierTimeout, Math.floor(remainingClassifierMs));
-  if (classifierCallTimeout <= 0) {
-    return { relevant: true, reason: 'classifier-deadline-exceeded', fromError: true };
-  }
-  const prompt = IS_CANTON
+/** Prompt del classifier pre-spend. Con input vuoti e' il testo delle istruzioni, base dell'identita' del memo. */
+function buildPrespendClassifierPrompt({ headline, sourceHint, summary }) {
+  return IS_CANTON
     ? cantonClassifierPrompt(SECTION_PROFILE, { headline, sourceHint, summary })
     : IS_FRONTALIERE
     ? `Sei un editor del sito frontaliereticino.ch, per i FRONTALIERI ITALO-SVIZZERI che lavorano in Ticino e per chi vive in Ticino e nelle province di confine.
@@ -1342,6 +1336,40 @@ HEADLINE: ${String(headline || '').slice(0, 240)}
 ${sourceHint ? `FONTE: ${sourceHint}\n` : ''}${summary ? `SOMMARIO: ${String(summary).slice(0, 320)}\n` : ''}
 Rispondi ESATTAMENTE in questo formato (una riga):
 relevant=<yes|no>; reason=<una frase di massimo 15 parole>`;
+}
+
+/** Istruzioni inviate alla Decisions API: fanno parte dell'identita' del classifier su quella via. */
+const PRESPEND_DECISIONS_API_INSTRUCTIONS = 'Use the editorial scope, inclusions and exclusions in the input. Evaluate its HEADLINE, FONTE and SOMMARIO, then choose relevant only when the described content satisfies that scope.';
+
+/**
+ * Identita' del classifier: un cambio di modello, istruzioni o via di decisione invalida il memo cross-run.
+ * Sulla via Decisions API contano il modello e le istruzioni EFFETTIVI di quella via, non `PRESPEND_GATE_MODEL`.
+ */
+function prespendClassifierIdentity(via = process.env.DECISION_API_ENABLED === '1' ? 'decisions-api' : 'llm') {
+  const api = via === 'decisions-api';
+  return _classifierIdentity({
+    model: api ? DECISIONS_API_MODEL : (process.env.PRESPEND_GATE_MODEL || AI_MODELS.CODEX_CLI_PRIMARY),
+    promptTemplate: buildPrespendClassifierPrompt({ headline: '', sourceHint: '', summary: '' }),
+    extra: api ? `${via}\n${PRESPEND_DECISIONS_API_INSTRUCTIONS}` : via,
+  });
+}
+
+async function _classifyFrontaliereRelevanceUncached(headline, summary, sourceUrl, deadlineMs = null) {
+  const sourceHint = classifierSourceHint(sourceUrl);
+  const model = process.env.PRESPEND_GATE_MODEL || AI_MODELS.CODEX_CLI_PRIMARY;
+  const classifierTimeout = IS_CANTON ? CANTON_PRESPEND_CLASSIFIER_TIMEOUT_MS : 30_000;
+  const classifierDeadline = deadlineMs ?? (IS_CANTON
+    ? Math.min(
+      RUN_START_MS + RUN_WALL_BUDGET_MS,
+      Date.now() + CANTON_PRESPEND_CLASSIFIER_DEADLINE_MS,
+    )
+    : RUN_START_MS + RUN_WALL_BUDGET_MS);
+  const remainingClassifierMs = classifierDeadline - Date.now();
+  let classifierCallTimeout = Math.min(classifierTimeout, Math.floor(remainingClassifierMs));
+  if (classifierCallTimeout <= 0) {
+    return { relevant: true, reason: 'classifier-deadline-exceeded', fromError: true };
+  }
+  const prompt = buildPrespendClassifierPrompt({ headline, sourceHint, summary });
 
   // Per un no cantonale o nazionale, 0,5 è la soglia operativa: se la confidenza è
   // pari o inferiore, oppure non valida, si richiede una conferma testuale.
@@ -1354,6 +1382,8 @@ relevant=<yes|no>; reason=<una frase di massimo 15 parole>`;
         || (Number.isFinite(confidence) && confidence > 0.5 && confidence <= 1)) {
         return decision;
       }
+      // `uncertain`: il "no" a confidenza <= 0,5 non e' definitivo e non entra nel memo cross-run.
+      decision.uncertain = true;
       uncertainNegative = decision;
       console.error(`PRESPEND_DECISION_API_FALLBACK section=${SECTION_NAME || 'unknown'} code=DECISIONS_API_UNCERTAIN_NEGATIVE`);
     }
@@ -1426,7 +1456,7 @@ async function tryDecisionsApiClassifier(input, timeoutMs, sectionName) {
     return await classifyWithDecisionsApi({
       apiKey: process.env.DECISION_API_KEY,
       input,
-      instructions: 'Use the editorial scope, inclusions and exclusions in the input. Evaluate its HEADLINE, FONTE and SOMMARIO, then choose relevant only when the described content satisfies that scope.',
+      instructions: PRESPEND_DECISIONS_API_INSTRUCTIONS,
       timeoutMs,
     });
   } catch (err) {
@@ -1546,6 +1576,9 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
   // Zero col default; diverso da zero solo con un tetto esplicito.
   let keptUnclassified = 0;
   let filtered = []; // { headline, reason, rawHeadline, rawAnchor }
+  // Candidati pianificati per il classifier (contano contro il tetto). Le
+  // chiamate reali, al netto dei memo hit, sono `classifierCalls` piu' sotto.
+  let classifierPlanned = 0;
   let classifierCalls = 0;
   let unambiguousBypasses = 0;
   // Track strict-anchor matches so the D-backstop can restore top-N if the
@@ -1602,7 +1635,7 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
     // `unclassified: true` e' la marcatura che tiene onesto il conteggio a valle:
     // questa headline non ha ricevuto nessun verdetto, quindi non puo' valere
     // come «tenuta dal gate».
-    if (classifierCalls >= maxClassifier) {
+    if (classifierPlanned >= maxClassifier) {
       plan.push({ h, headlineText, kind: 'keep', unclassified: true });
       continue;
     }
@@ -1611,7 +1644,7 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
     // anchor. The strict-anchor signal could be passed as a hint, but
     // strict-anchor match alone (e.g. bare "frontalier") must NOT bypass
     // the classifier (see comment block above).
-    classifierCalls += 1;
+    classifierPlanned += 1;
     // `lead`: l'attacco che alcune fonti cantonali danno insieme al titolo
     // (feed a pagamento title+lead, API json): e' l'unico sommario che hanno.
     // Le headline delle sezioni storiche non lo portano mai.
@@ -1624,16 +1657,49 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
   // torna `relevant: true`), quindi un errore qui non perde una headline: la
   // tiene. Il `try` resta come belt+suspenders sul throw inatteso.
   const toClassify = plan.filter(p => p.kind === 'classify');
-  const verdicts = await mapWithConcurrency(toClassify, concurrency, async (p) => {
-    try {
-      return await classifyFrontaliereRelevance(p.headlineText, p.summary, p.urlText, classifierDeadline);
-    } catch {
-      // Should not happen — classifyFrontaliereRelevance already fails open
-      // — but belt+suspenders: keep the headline on any unexpected throw.
-      return { relevant: true, reason: 'classifier-throw', fromError: true };
-    }
-  });
+  // Un "no" gia' dato dal classifier a questo URL nelle ultime 48 h non si
+  // rispende: stessa regola del memo del topic-gate, stesso override per il
+  // corpo CMS cantonale verificato (vedi il pre-filtro «fonti gia' rifiutate»).
+  let memoTracker = null;
+  try { memoTracker = _loadEvergreenRejectedTracker(); } catch { /* la memoria e' un risparmio, non un gate */ }
+  const classifierIdentity = prespendClassifierIdentity();
+  const { verdicts, memoHits, newRejections } = await _classifyWithRejectionMemo(
+    toClassify.map(p => ({ plan: p, url: p.h?.url })),
+    {
+      tracker: memoTracker,
+      section: SECTION_NAME,
+      normalizeUrl: normalizeNewsUrl,
+      fingerprint: ({ plan: p }) => _contentFingerprint(p.headlineText, p.summary),
+      classifierVersion: classifierIdentity,
+      // Un "no" si registra con l'identita' del percorso che l'ha prodotto: il
+      // rifiuto del fallback LLM (API configurata ma giu') non e' un verdetto
+      // dell'API e non e' riusabile finche' l'API e' configurata.
+      versionForVerdict: (verdict) => prespendClassifierIdentity(verdict?.provider === 'openai-decisions' ? 'decisions-api' : 'llm'),
+      runAll: (items, fn) => mapWithConcurrency(items, concurrency, fn),
+      canReuse: ({ plan: p }) => !(IS_CANTON
+        && typeof p.h?._cantonSourceContent === 'string'
+        && p.h._cantonSourceContent.trim().length >= 200),
+      classify: async ({ plan: p }) => {
+        try {
+          return await classifyFrontaliereRelevance(p.headlineText, p.summary, p.urlText, classifierDeadline);
+        } catch {
+          // Should not happen — classifyFrontaliereRelevance already fails open
+          // — but belt+suspenders: keep the headline on any unexpected throw.
+          return { relevant: true, reason: 'classifier-throw', fromError: true };
+        }
+      },
+    },
+  );
   toClassify.forEach((p, i) => { p.verdict = verdicts[i]; });
+  classifierCalls = classifierPlanned - memoHits;
+  if (memoHits > 0) {
+    console.error(`PRESPEND_GATE_REJECTION_MEMO section=${SECTION_NAME} hits=${memoHits} classified=${toClassify.length - memoHits}`);
+  }
+  if (newRejections.length > 0 && !DRY_RUN_SCAN) {
+    try {
+      _persistEvergreenRejectedTracker((tracker) => _recordPrespendRejectedUrls(tracker, newRejections, SECTION_NAME));
+    } catch { /* la memoria e' un risparmio, non un gate */ }
+  }
 
   // ── FASE 3: ricomposizione, nell'ordine del pool ──────────────────────
   for (const p of plan) {
@@ -1831,7 +1897,7 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
   // printed exactly that, against 0 of 26 on svizzera.
   if (totalRejection) {
     console.error(
-      `PRESPEND_GATE_TOTAL_REJECTION before=${headlines.length} classifier_calls=${classifierCalls}`
+      `PRESPEND_GATE_TOTAL_REJECTION before=${headlines.length} classifier_planned=${classifierPlanned} classifier_calls=${classifierCalls}`
       + ` anchor_candidates=${strictAnchorMatched.length} restored=${restoredByBackstop}`
       + ` backstop=${backstopKind} kept_after=${kept.length} section=${SECTION_NAME}`
       // Quante candidate erano entrate solo per esaurimento del tetto e sono
@@ -1843,7 +1909,7 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
   }
 
   const dropped = headlines.length - kept.length;
-  if (classifierCalls > 0 || dropped > 0 || unambiguousBypasses > 0) {
+  if (classifierPlanned > 0 || dropped > 0 || unambiguousBypasses > 0) {
     const reasonsSummary = filtered.slice(0, 3)
       .map(f => f.signalDriven ? '[signal reason redacted]' : f.reason)
       .join(' | ');
@@ -1853,7 +1919,7 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
     const keptLabel = IS_FRONTALIERE ? 'frontaliere-relevant' : `rilevanti per la sezione ${SECTION_NAME}`;
     console.error(
       `  🔍 Pre-spend topic gate: ${headlines.length} candidates → ${kept.length} ${keptLabel} `
-      + `(classifier-calls=${classifierCalls}, anchor-bypass=${unambiguousBypasses}, dropped=${dropped}${reasonsSummary ? `: ${reasonsSummary}` : ''})`,
+      + `(classifier-planned=${classifierPlanned}, classifier-calls=${classifierCalls}, anchor-bypass=${unambiguousBypasses}, dropped=${dropped}${reasonsSummary ? `: ${reasonsSummary}` : ''})`,
     );
     if (filtered.length > 0) {
       for (const f of filtered.slice(0, 5)) {
@@ -1873,6 +1939,7 @@ async function applyPreSpendTopicGate(headlines, opts = {}) {
   }
   if (typeof RUN_REPORT === 'object' && RUN_REPORT?.headlines) {
     RUN_REPORT.headlines.droppedPreSpendGate = (RUN_REPORT.headlines.droppedPreSpendGate || 0) + dropped;
+    RUN_REPORT.headlines.preSpendGateClassifierPlanned = (RUN_REPORT.headlines.preSpendGateClassifierPlanned || 0) + classifierPlanned;
     RUN_REPORT.headlines.preSpendGateClassifierCalls = (RUN_REPORT.headlines.preSpendGateClassifierCalls || 0) + classifierCalls;
     RUN_REPORT.headlines.preSpendGateRan = true;
     RUN_REPORT.headlines.preSpendGateBefore = headlines.length;
@@ -23547,6 +23614,12 @@ async function main() {
       // suoi temi sono frontalieri/Ticino o nazionali; gli evergreen del
       // cantone sono gli hub tematici di P10). Nessuna news utilizzabile = nessun
       // articolo in questo run, dichiarato come le altre ragioni legittime.
+      // Solo con la prova: nessuna generazione partita e nessun candidato rimasto
+      // dopo scan, filtri e gate (backstop inclusi). Un tentativo fallito per
+      // duplicato o qualita' NON e' un pool vuoto: la catena deve riprovare.
+      if (_isPoolProvenEmpty({ candidateAttempted: RUN_REPORT.candidateAttempted, remainingHeadlines: headlines })) {
+        RUN_REPORT.poolKnownEmpty = true; // la catena non deve riaprire lo stesso pool vuoto
+      }
       // Salvo le sezioni in `CANTON_EVERGREEN_SECTIONS` (default vuoto), che
       // arrivano al ramo evergreen sotto con il pool dei propri pilastri.
       console.error(`CANTON_EVERGREEN_POOL_DISABLED section=${SECTION_NAME} — nessuna news utilizzabile e nessun pool evergreen per le sezioni cantonali: nessun articolo in questo run.`);
