@@ -87,6 +87,9 @@ const blogMetaCantonFrFr: Record<string, string> = {
     'blog.article.rottura-condotta-route-neuve.title': 'Rupture de conduite d’eau : circulation alternée à Fribourg',
     'blog.article.rottura-condotta-route-neuve.excerpt': 'La rupture d’une conduite d’eau mercredi soir a endommagé la chaussée dans la partie haute de la route Neuve ; une dizaine d’immeubles est restée sans eau.',
     'blog.article.rottura-condotta-route-neuve.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.gruyere-solare-prezzi-mercato.title': 'Gruyère : le solaire payé aux prix du marché',
+    'blog.article.gruyere-solare-prezzi-mercato.excerpt': 'À partir du 1er janvier, Gruyère Energie paiera l’électricité solaire injectée dans le réseau.',
+    'blog.article.gruyere-solare-prezzi-mercato.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonFrFr;
