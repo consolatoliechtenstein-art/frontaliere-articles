@@ -359,4 +359,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'lucerna-ap30-riserve-prezzi',
+ category: 'novita',
+ date: '2026-12-05T13:49:51.610Z',
+ image: '/images/blog/article-lucerna-ap30-riserve-prezzi.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['LU'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

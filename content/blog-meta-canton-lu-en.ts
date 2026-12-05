@@ -99,6 +99,9 @@ const blogMetaCantonLuEn: Record<string, string> = {
     'blog.article.lucerna-prova-corsie-autobus.title': 'Lucerne tests bus lanes and stop changes',
     'blog.article.lucerna-prova-corsie-autobus.excerpt': 'From mid-December, the Canton is testing bus lanes, a lane reserved for buses, and changes to the Weggismatt, Seefeldstrasse and St. Klemens stops.',
     'blog.article.lucerna-prova-corsie-autobus.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.lucerna-ap30-riserve-prezzi.title': 'Lucerne supports AP30+ with reservations about prices',
+    'blog.article.lucerna-ap30-riserve-prezzi.excerpt': 'The Lucerne State Council supports AP30+ in principle, but rejects state interventions on prices and cuts to direct payments.',
+    'blog.article.lucerna-ap30-riserve-prezzi.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonLuEn;

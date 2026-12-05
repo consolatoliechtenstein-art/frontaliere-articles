@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import {
   DEFAULT_LOAD_TIMEOUT_MS,
   MAX_CONCURRENT_FETCHES,
@@ -11,6 +12,7 @@ import {
   resetCrossSectionCandidatesMemo,
   sitemapLocPaths,
 } from '../../scripts/lib/cross-section-related-candidates.mjs';
+import { SECTION_PATHS, buildSitemap, buildFamilySectionSitemap } from '../../scripts/lib/build-sitemap.mjs';
 
 const PATHS = { it: '/blog/', en: '/en/blog/', de: '/de/blog/', fr: '/fr/blog/' };
 const meta = (locale, id, title) => ({ [`blog.article.${id}.title`]: `${title} ${locale}`, [`blog.article.${id}.excerpt`]: `exc ${locale}` });
@@ -58,25 +60,29 @@ test('fallback-translated locales are not published locales', () => {
   assert.equal(a1.locales.de, undefined);
 });
 
-const api = (commit = 'c1', slugsCommit = commit, { files: declared = true } = {}) => {
+const api = (commit = 'c1', slugsCommit = commit, { files: declared = true, hashes = true } = {}) => {
   const sec = section();
   const files = {
     'manifest.json': { commit },
     'slugs.json': { commit: slugsCommit, blog: sec.slugMap, swiss: { s1: { it: 'ch-uno', en: 'ch-one', de: 'ch-eins', fr: 'ch-un' } }, fallbackReasons: {} },
     'articles.json': [{ id: 'a1', date: '2026-11-20', commit }, { id: 'a2', date: '2026-11-21', commit }, { id: 'old', commit: 'zzz' }],
     'swiss-articles.json': [{ id: 's1', date: '2026-11-22', commit }],
-    'sitemap-blog.xml': '<loc>https://frontaliereticino.ch/articoli-frontaliere/uno/</loc>',
-    'sitemap-blog-ch.xml': '<loc>https://frontaliereticino.ch/articoli-svizzera/ch-uno/</loc>',
+    'sitemap-blog.xml': '<urlset><url><loc>https://frontaliereticino.ch/articoli-frontaliere/uno/</loc></url></urlset>',
+    'sitemap-blog-ch.xml': '<urlset><url><loc>https://frontaliereticino.ch/articoli-svizzera/ch-uno/</loc></url></urlset>',
   };
   for (const loc of ['it', 'en', 'de', 'fr']) {
     files[`meta-${loc}.json`] = sec.metaByLocale[loc];
     files[`meta-ch-${loc}.json`] = meta(loc, 's1', 'Svizzera');
   }
-  // manifest.files dichiara i byte di meta e sitemap, come fa build-api.mjs.
+  // manifest.files dichiara i byte, manifest.fileHashes lo SHA-256, di meta e sitemap, come fa build-api.mjs.
   if (declared) {
-    files['manifest.json'] = { commit, files: Object.fromEntries(Object.entries(files)
-      .filter(([name]) => name.startsWith('meta-') || name.startsWith('sitemap-'))
-      .map(([name, value]) => [name, Buffer.byteLength(typeof value === 'string' ? value : JSON.stringify(value), 'utf8')])) };
+    const bound = Object.entries(files).filter(([name]) => name.startsWith('meta-') || name.startsWith('sitemap-'));
+    const text = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
+    files['manifest.json'] = {
+      commit,
+      files: Object.fromEntries(bound.map(([name, value]) => [name, Buffer.byteLength(text(value), 'utf8')])),
+      ...(hashes ? { fileHashes: Object.fromEntries(bound.map(([name, value]) => [name, createHash('sha256').update(text(value), 'utf8').digest('hex')])) } : {}),
+    };
   }
   const fetched = [];
   const fetchImpl = async (url) => {
@@ -198,8 +204,8 @@ test('meta and sitemap are bound to the manifest by declared bytes', async () =>
   );
 });
 
-test('a manifest that does not list a document is accepted with one warning', async () => {
-  const { fetchImpl } = api('c1', 'c1', { files: false });
+test('registry and slugs, bound by commit, may be unlisted with one warning; meta and sitemap may not', async () => {
+  const { fetchImpl } = api();
   const warnings = [];
   const candidates = await loadPublishedCrossSectionCandidates({
     apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl, logger: { warn: (m) => warnings.push(m) },
@@ -207,6 +213,58 @@ test('a manifest that does not list a document is accepted with one warning', as
   assert.equal(candidates.length, 1);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /non elencati in manifest\.files/);
+  const unlisted = api('c1', 'c1', { files: false });
+  await assert.rejects(
+    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: unlisted.fetchImpl, logger: { warn() {} } }),
+    /non elencato in manifest\.files/,
+  );
+});
+
+const swapSitemap = (fetchImpl, text) => async (url, init) => {
+  const response = await fetchImpl(url, init);
+  return url.endsWith('sitemap-blog-ch.xml') ? { ...response, text: async () => text } : response;
+};
+
+test('same length, different content: refused by hash (stale sitemap cannot re-enable an excluded URL)', async () => {
+  const { fetchImpl } = api();
+  const current = '<urlset><url><loc>https://frontaliereticino.ch/articoli-svizzera/ch-uno/</loc></url></urlset>';
+  // Copia precedente: stessa lunghezza in byte, un altro URL (quello escluso dalla release corrente).
+  const stale = current.replace('ch-uno', 'ch-due');
+  assert.equal(Buffer.byteLength(stale), Buffer.byteLength(current));
+  await assert.rejects(
+    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: swapSitemap(fetchImpl, stale) }),
+    /sitemap-blog-ch\.xml: SHA-256 .* diverso/,
+  );
+});
+
+test('manifest without fileHashes (first render after the merge): no candidates, reason in the log', async () => {
+  resetCrossSectionCandidatesMemo();
+  const { fetchImpl } = api('c1', 'c1', { hashes: false });
+  await assert.rejects(
+    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl }),
+    /il manifest non pubblica un hash/,
+  );
+  const warnings = [];
+  const value = await crossSectionCandidatesForRender({
+    currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, fetchImpl, engineUses: true, logger: { warn: (m) => warnings.push(m) },
+  });
+  assert.deepEqual(value, []);
+  assert.match(warnings.join('\n'), /nessun candidato.*manifest non pubblica un hash/);
+  resetCrossSectionCandidatesMemo();
+});
+
+test('a malformed hash is treated as absent', async () => {
+  const { fetchImpl } = api();
+  const broken = async (url, init) => {
+    const response = await fetchImpl(url, init);
+    if (!url.endsWith('manifest.json')) return response;
+    const manifest = await response.json();
+    return { ...response, text: async () => JSON.stringify({ ...manifest, fileHashes: { ...manifest.fileHashes, 'meta-it.json': 'abc' } }) };
+  };
+  await assert.rejects(
+    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'svizzera', sections: SECTIONS, fetchImpl: broken }),
+    /meta-it\.json: il manifest non pubblica un hash/,
+  );
 });
 
 test('nothing is downloaded while the engine has no crossSectionCandidates entry point', async () => {
@@ -222,4 +280,64 @@ test('nothing is downloaded while the engine has no crossSectionCandidates entry
   resetCrossSectionCandidatesMemo();
   assert.equal(engineUsesCrossSectionCandidates({ readFile: () => { throw new Error('ENOENT'); } }), false);
   resetCrossSectionCandidatesMemo();
+});
+
+// Sitemap nel formato REALE emesso dal generatore (build-sitemap.mjs), non inventato.
+const REAL_SLUGS = { a1: { it: 'uno', en: 'one', de: 'eins', fr: 'un' } };
+const REAL_META = { 'blog.article.a1.title': 'Titolo' };
+const realCandidates = (section, xml) => buildSectionCandidates({
+  name: section,
+  registry: [{ id: 'a1', date: '2026-11-20' }],
+  slugMap: REAL_SLUGS,
+  metaByLocale: { it: meta('it', 'a1', 'Uno'), en: meta('en', 'a1', 'One'), de: meta('de', 'a1', 'Eins'), fr: meta('fr', 'a1', 'Un') },
+  indexablePaths: sitemapLocPaths(xml),
+});
+const historical = () => buildSitemap([{ id: 'a1', date: '2026-11-20' }], 'frontaliere', REAL_SLUGS, REAL_META).xml;
+const SIT = 'https://frontaliereticino.ch';
+
+test('historical sitemap (one IT <loc>, others as alternates): all four languages are candidates', () => {
+  const [c] = realCandidates('frontaliere', historical());
+  assert.deepEqual(Object.keys(c.locales).sort(), ['de', 'en', 'fr', 'it']);
+  assert.equal(c.locales.de.href, '/de/grenzgaenger-artikel/eins/');
+});
+
+test('an alternate missing for one language drops only that language', () => {
+  const xml = historical().replace(/ *<xhtml:link rel="alternate" hreflang="de"[^\n]*\n/, '');
+  const [c] = realCandidates('frontaliere', xml);
+  assert.deepEqual(Object.keys(c.locales).sort(), ['en', 'fr', 'it']);
+});
+
+test('an alternate whose hreflang contradicts its path is not collected', () => {
+  const xml = historical().replace('hreflang="de" href="' + SIT + '/de/', 'hreflang="de" href="' + SIT + '/fr/');
+  const paths = sitemapLocPaths(xml);
+  assert.ok(!paths.has('/fr/grenzgaenger-artikel/eins/'));
+  assert.ok(!paths.has('/de/grenzgaenger-artikel/eins/'));
+  const [c] = realCandidates('frontaliere', xml);
+  assert.equal(c.locales.de, undefined);
+  // IT with a language prefix is equally incoherent.
+  assert.ok(!sitemapLocPaths(historical().replace('hreflang="it" href="' + SIT + '/', 'hreflang="it" href="' + SIT + '/en/')).has('/en/articoli-frontaliere/uno/'));
+});
+
+test('a foreign host, x-default-only paths and alternates outside a valid <url> are ignored', () => {
+  const foreign = historical().replace('hreflang="en" href="' + SIT, 'hreflang="en" href="https://altro.example');
+  assert.ok(![...sitemapLocPaths(foreign)].some((p) => p.startsWith('/en/')));
+  const xDefaultOnly = `<urlset><url><loc>${SIT}/articoli-frontaliere/uno/</loc><xhtml:link rel="alternate" hreflang="x-default" href="${SIT}/en/cross-border-articles/one/" /></url></urlset>`;
+  assert.deepEqual([...sitemapLocPaths(xDefaultOnly)], ['/articoli-frontaliere/uno/']);
+  const orphan = `<urlset><xhtml:link rel="alternate" hreflang="en" href="${SIT}/en/cross-border-articles/one/" /><url><loc>https://altro.example/x/</loc><xhtml:link rel="alternate" hreflang="en" href="${SIT}/en/cross-border-articles/two/" /></url></urlset>`;
+  assert.equal(sitemapLocPaths(orphan).size, 0);
+});
+
+test('a localized candidate needs ITS OWN path in the sitemap, not only the Italian loc', () => {
+  const onlyIt = `<urlset><url><loc>${SIT}/articoli-frontaliere/uno/</loc></url></urlset>`;
+  const [c] = realCandidates('frontaliere', onlyIt);
+  assert.deepEqual(Object.keys(c.locales), ['it']);
+});
+
+test('cantonal (family) sitemap, one <loc> per language, is unchanged', () => {
+  const { xml } = buildFamilySectionSitemap({
+    section: 'canton-ti', entries: [{ id: 'a1', date: '2026-11-20' }], slugMap: REAL_SLUGS, meta: REAL_META, pageSize: 12,
+  });
+  const [c] = realCandidates('canton-ti', xml);
+  assert.deepEqual(Object.keys(c.locales).sort(), ['de', 'en', 'fr', 'it']);
+  for (const [locale, { href }] of Object.entries(c.locales)) assert.ok(href.startsWith(SECTION_PATHS['canton-ti'][locale]));
 });

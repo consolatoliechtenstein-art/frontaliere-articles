@@ -23,6 +23,7 @@
  * cross-sezione, mai un link verso una pagina non verificata.
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { publishedArticleLocales, SECTION_PATHS } from './build-sitemap.mjs';
 
 export const CROSS_SECTION_LOCALES = Object.freeze(['it', 'en', 'de', 'fr']);
@@ -32,14 +33,46 @@ export const DEFAULT_LOAD_TIMEOUT_MS = 45_000;
 /** Richieste in volo contemporaneamente: l'API e' statica, ma non si apre un fan-out illimitato. */
 export const MAX_CONCURRENT_FETCHES = 6;
 
-/** `<loc>` -> path del sito, senza query ne' frammento. */
+const siteUrlPath = (raw) => {
+  try {
+    const url = new URL(String(raw).replace(/&amp;/g, '&'));
+    return url.origin === SITE_ORIGIN ? url.pathname : null;
+  } catch {
+    return null; // non e' un URL: non e' un path indicizzabile
+  }
+};
+/** Il percorso e' coerente con la lingua dichiarata: IT all'apex, le altre sotto `/<lingua>/`. */
+const pathMatchesLocale = (locale, pathname) => {
+  const foreign = CROSS_SECTION_LOCALES.filter((l) => l !== 'it').some((l) => pathname.startsWith(`/${l}/`));
+  return locale === 'it' ? !foreign : pathname.startsWith(`/${locale}/`);
+};
+
+/**
+ * Percorsi indicizzabili di una sitemap. Formato reale (build-sitemap.mjs): ogni
+ * `<url>` ha una `<loc>` e gli alternate `<xhtml:link rel="alternate" hreflang href/>`
+ * per it/en/de/fr e x-default. Le sezioni storiche emettono UNA `<loc>` (italiana)
+ * per articolo e le altre lingue solo come alternate; le cantonali una `<loc>` per
+ * lingua. Si raccolgono le `<loc>` e gli alternate, ma questi ultimi solo dentro un
+ * `<url>` con `<loc>` valida, sullo stesso host, con hreflang in it/en/de/fr
+ * (x-default escluso) e percorso coerente con la lingua dichiarata.
+ */
 export function sitemapLocPaths(xml) {
   const paths = new Set();
-  for (const match of String(xml ?? '').matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) {
-    try {
-      const url = new URL(match[1].replace(/&amp;/g, '&'));
-      if (url.origin === SITE_ORIGIN) paths.add(url.pathname);
-    } catch { /* loc malformata: non e' un path indicizzabile */ }
+  for (const block of String(xml ?? '').matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const body = block[1];
+    const loc = /<loc>\s*([^<\s]+)\s*<\/loc>/.exec(body);
+    const locPath = loc ? siteUrlPath(loc[1]) : null;
+    if (locPath === null) continue;
+    paths.add(locPath);
+    for (const tag of body.matchAll(/<xhtml:link\b[^>]*>/g)) {
+      const attr = (name) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`).exec(tag[0])?.[1];
+      if (attr('rel') !== 'alternate') continue;
+      const hreflang = attr('hreflang');
+      const href = attr('href');
+      if (!CROSS_SECTION_LOCALES.includes(hreflang) || href === undefined) continue;
+      const altPath = siteUrlPath(href);
+      if (altPath !== null && pathMatchesLocale(hreflang, altPath)) paths.add(altPath);
+    }
   }
   return paths;
 }
@@ -97,7 +130,9 @@ function createLimiter(max) {
  * Legame al commit: registro e slugs portano il campo `commit`. Meta e sitemap
  * non lo espongono, ma `manifest.files[<nome>]` ne dichiara i byte: il testo
  * letto deve pesare esattamente quello, altrimenti viene da un'altra release.
- * Un documento che il manifest non elenca e' accettato con un avviso.
+ * Meta e sitemap, che decidono quali URL sono candidati, si verificano anche per
+ * hash (`manifest.fileHashes`); registro e slugs, gia' legati al commit, per byte.
+ * Un registro o slugs che il manifest non elenca e' accettato con un avviso.
  *
  * @param {object} opts
  * @param {string} opts.apiBase base dell'API pubblicata (senza slash finale)
@@ -115,6 +150,11 @@ export async function loadPublishedCrossSectionCandidates({
   const base = String(apiBase).replace(/\/+$/, '');
   const controller = new AbortController();
   let expired = false;
+  // La scadenza NON e' `unref`: e' l'unica cosa che puo' sbloccare un caricamento
+  // appeso (fetch che non risponde). Con il timer `unref` e nessun altro handle
+  // vivo, l'event loop si svuota con la promessa ancora pendente e il processo
+  // esce senza che la scadenza scatti (`Promise resolution is still pending but
+  // the event loop has already resolved`). `clearTimeout` nel `finally` lo libera.
   const timer = setTimeout(() => {
     expired = true;
     controller.abort();
@@ -123,6 +163,7 @@ export async function loadPublishedCrossSectionCandidates({
   const unlisted = [];
   const docs = new Map();
   let declaredBytes = null;
+  let declaredHashes = null;
 
   const fetchText = (rel) => limit(async () => {
     const response = await fetchImpl(`${base}/${rel}`, {
@@ -133,16 +174,33 @@ export async function loadPublishedCrossSectionCandidates({
     const text = await response.text();
     return typeof text === 'string' ? text : JSON.stringify(text);
   });
-  // Un documento una volta sola, per nome; i byte si confrontano col manifest.
-  const doc = (rel, kind = 'json') => {
+  // Un documento una volta sola, per nome. I byte si confrontano col manifest; i
+  // documenti che DECIDONO un URL (meta e sitemap, `bound`) devono inoltre
+  // corrispondere all'hash SHA-256 che build-api.mjs pubblica in
+  // `manifest.fileHashes`: la sola dimensione non distingue una copia stale di
+  // pari lunghezza, che potrebbe riabilitare un URL escluso dalla release
+  // corrente. Senza hash (manifest di una release precedente al trasporto, o
+  // documento non elencato) il documento e' rifiutato, mai accettato per sola
+  // dimensione: nessun candidato e un avviso nel log del render.
+  const doc = (rel, kind = 'json', { bound = false } = {}) => {
     if (!docs.has(rel)) {
       const loaded = fetchText(rel).then((text) => {
         const declared = declaredBytes?.[rel];
         if (typeof declared === 'number') {
           const bytes = Buffer.byteLength(text, 'utf8');
           if (bytes !== declared) throw new Error(`${rel}: ${bytes} byte letti, il manifest ne dichiara ${declared}`);
+        } else if (bound) {
+          throw new Error(`${rel}: non elencato in manifest.files, impossibile verificarlo`);
         } else if (rel !== 'manifest.json') {
           unlisted.push(rel);
+        }
+        if (bound) {
+          const expected = declaredHashes?.[rel];
+          if (typeof expected !== 'string' || !/^[0-9a-f]{64}$/.test(expected)) {
+            throw new Error(`${rel}: il manifest non pubblica un hash (manifest.fileHashes assente: release precedente al trasporto), documento rifiutato`);
+          }
+          const actual = createHash('sha256').update(text, 'utf8').digest('hex');
+          if (actual !== expected) throw new Error(`${rel}: SHA-256 ${actual} diverso da quello del manifest ${expected}`);
         }
         return kind === 'text' ? text : JSON.parse(text);
       });
@@ -157,14 +215,15 @@ export async function loadPublishedCrossSectionCandidates({
     const manifest = await doc('manifest.json');
     if (!manifest?.commit) throw new Error('manifest.json senza commit');
     declaredBytes = manifest.files && typeof manifest.files === 'object' ? manifest.files : null;
+    declaredHashes = manifest.fileHashes && typeof manifest.fileHashes === 'object' ? manifest.fileHashes : null;
     const wanted = sections.filter(({ section }) => section !== currentSection);
     // Tutto cio' che serve parte subito: il limitatore decide quante in volo.
     const slugsPromise = doc('slugs.json');
     const perSection = wanted.map(({ section: name, api }) => ({
       name, api,
       registry: doc(api.registry),
-      meta: CROSS_SECTION_LOCALES.map((locale) => doc(api.metaFile(locale))),
-      sitemap: doc(api.sitemap, 'text'),
+      meta: CROSS_SECTION_LOCALES.map((locale) => doc(api.metaFile(locale), 'json', { bound: true })),
+      sitemap: doc(api.sitemap, 'text', { bound: true }),
     }));
     const slugsDoc = await slugsPromise;
     if (slugsDoc.commit !== manifest.commit) throw new Error('slugs.json non corrisponde al commit del manifest');

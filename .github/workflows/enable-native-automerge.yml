@@ -73,8 +73,8 @@ jobs:
     # mutation means no native auto-merge, and the event/sweep fallbacks retry.
     continue-on-error: ${{ inputs.pr_number != '' }}
     steps:
-      # This job needs only the Remote Config loader and its dependency-free
-      # JWT helper. A git checkout still has to fetch the repository's large
+      # This job needs only the trusted gate, the App-token minter and the
+      # Remote Config loader (PAT fallback). A git checkout still has to fetch the repository's large
       # tree before sparse checkout can select those files, so download the
       # raw files directly instead of initializing a repository.
       #
@@ -157,20 +157,36 @@ jobs:
             return 1
           }
 
-          download_and_check \
-            'generator/scripts/load-rc-env.mjs' "$helper_dir/load-rc-env.mjs"
-          download_and_check \
-            'generator/scripts/lib/source-copy-guard.mjs' \
-            "$helper_dir/lib/source-copy-guard.mjs"
-          download_and_check \
-            'generator/scripts/lib/google-service-account-token.mjs' \
-            "$helper_dir/lib/google-service-account-token.mjs"
-          download_and_check \
-            'generator/scripts/lib/fetch-with-ref-timeout.mjs' \
-            "$helper_dir/lib/fetch-with-ref-timeout.mjs"
-          download_and_check \
-            'generator/scripts/lib/source-copy-guard.mjs' \
-            "$helper_dir/lib/source-copy-guard.mjs"
+          # Identita' di scrittura, in ordine: token della GitHub App, poi PAT
+          # owner da Remote Config. Entrambe NON sono GITHUB_TOKEN, quindi il
+          # merge fa partire publish-api.yml. Il minter dell'App e il loader del
+          # PAT sono facoltativi uno rispetto all'altro: se uno dei due non si
+          # scarica resta l'altro, e il gate decide solo se nessuno dei due c'e'.
+          # Il minter mantiene il layout del repo (`scripts/ci` -> `../lib`).
+          mkdir -p "$helper_dir/app/scripts/ci" "$helper_dir/app/scripts/lib"
+          if download_and_check \
+              'scripts/ci/mint-app-token.mjs' "$helper_dir/app/scripts/ci/mint-app-token.mjs" \
+            && download_and_check \
+              'scripts/lib/githubApiHeaders.mjs' "$helper_dir/app/scripts/lib/githubApiHeaders.mjs"; then
+            echo "NATIVE_AUTOMERGE_APP_MINTER=$helper_dir/app/scripts/ci/mint-app-token.mjs" >> "$GITHUB_ENV"
+          else
+            echo '::warning::Minter del token App non scaricabile da main: resta il PAT owner.'
+          fi
+          if download_and_check \
+              'generator/scripts/load-rc-env.mjs' "$helper_dir/load-rc-env.mjs" \
+            && download_and_check \
+              'generator/scripts/lib/source-copy-guard.mjs' \
+              "$helper_dir/lib/source-copy-guard.mjs" \
+            && download_and_check \
+              'generator/scripts/lib/google-service-account-token.mjs' \
+              "$helper_dir/lib/google-service-account-token.mjs" \
+            && download_and_check \
+              'generator/scripts/lib/fetch-with-ref-timeout.mjs' \
+              "$helper_dir/lib/fetch-with-ref-timeout.mjs"; then
+            echo "NATIVE_AUTOMERGE_PAT_LOADER=$helper_dir/load-rc-env.mjs" >> "$GITHUB_ENV"
+          else
+            echo '::warning::Loader Remote Config non scaricabile da main: resta il token App.'
+          fi
 
           # Inspect the parsed module graph, not a text substring: comments and
           # string literals must not turn the optional dependency into a hard
@@ -231,9 +247,26 @@ jobs:
             echo 'Native auto-merge gate is not installed on main; fail-closed no-op.'
           fi
           echo "NATIVE_AUTOMERGE_HELPER_DIR=$helper_dir" >> "$GITHUB_ENV"
+      # Token della GitHub App `frontaliere-automation`: e' l'identita'
+      # primaria perche' funziona in OGNI contesto, compreso il ponte
+      # post-review chiamato da `tests.yml` su `refs/pull/N/merge`, dove la
+      # federazione WIF rifiuta il token per scelta (accetta solo `main`).
+      # Un evento scritto dall'App non e' di `github-actions[bot]`, quindi il
+      # merge fa partire `publish-api.yml` come quello del PAT owner.
+      - name: Mint GitHub App token
+        if: env.NATIVE_AUTOMERGE_BOOTSTRAP_READY == 'true' && env.NATIVE_AUTOMERGE_APP_MINTER != ''
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+        run: node "$NATIVE_AUTOMERGE_APP_MINTER"
+      # PAT owner come riserva, solo su `main`: il provider WIF
+      # `corpus-github-actions` rifiuta gli altri ref, e tentarli costava un
+      # errore `unauthorized_client` per run senza dare niente (PR #91, run
+      # 47517828547).
       - name: Authenticate Remote Config (workload identity)
         id: corpus_rc_auth
-        if: env.NATIVE_AUTOMERGE_BOOTSTRAP_READY == 'true'
+        if: env.NATIVE_AUTOMERGE_BOOTSTRAP_READY == 'true' && env.NATIVE_AUTOMERGE_PAT_LOADER != '' && github.ref == 'refs/heads/main'
         continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
@@ -242,15 +275,16 @@ jobs:
           service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
-          create_credentials_file: true
-          export_environment_variables: true
+          create_credentials_file: false
+          export_environment_variables: false
       - name: Load PAT from Remote Config
-        if: env.NATIVE_AUTOMERGE_BOOTSTRAP_READY == 'true'
+        if: env.NATIVE_AUTOMERGE_BOOTSTRAP_READY == 'true' && steps.corpus_rc_auth.outputs.access_token != ''
+        continue-on-error: true
         env:
           CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
           CORPUS_RC_LOAD_OWNER_PAT: '1'
-        run: node "$NATIVE_AUTOMERGE_HELPER_DIR/load-rc-env.mjs"
+        run: node "$NATIVE_AUTOMERGE_PAT_LOADER"
       - name: Enable GitHub auto-merge after verified verdict
         if: env.NATIVE_AUTOMERGE_BOOTSTRAP_READY == 'true'
         env:
@@ -258,15 +292,33 @@ jobs:
           WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}
           NATIVE_AUTOMERGE_IN_JOB_RUN_ID: ${{ inputs.caller_run_id || '' }}
           REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          CALLED_FROM_TESTS: ${{ inputs.pr_number != '' }}
         run: |
           set -euo pipefail
-          if [ -z "$CORPUS_RUNTIME_PAT" ]; then
-            echo "CORPUS_RUNTIME_PAT was not loaded from Remote Config" >&2
+          # Ordine: token App (verificato con contents+pull_requests write),
+          # poi PAT owner. Il gate e' idempotente: se la prima identita' fallisce
+          # (es. App senza `workflows: write` su una PR che tocca i workflow)
+          # la seconda rifa' la stessa valutazione.
+          tokens=()
+          if [ "${APP_TOKEN_DATA_REFRESH:-}" = 'true' ] && [ -n "${APP_TOKEN:-}" ]; then
+            tokens+=("$APP_TOKEN")
+          fi
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            tokens+=("$CORPUS_RUNTIME_PAT")
+          fi
+          if [ "${#tokens[@]}" -eq 0 ]; then
+            if [ "$CALLED_FROM_TESTS" = 'true' ] || [ "$EVENT_NAME" = 'pull_request_review' ]; then
+              echo "::warning::Nessuna identita' di scrittura in questo contesto (ne' token App ne' PAT owner): l'arruolamento resta al workflow_run su main e allo sweep."
+              exit 0
+            fi
+            echo "::error::Nessuna identita' di scrittura: ne' token App (APP_ID/APP_PRIVATE_KEY) ne' CORPUS_RUNTIME_PAT da Remote Config." >&2
             exit 1
           fi
+          read_token="${tokens[0]}"
           pr_number="${PR_NUMBER:-}"
           if [ -z "$pr_number" ] && [ -n "${WORKFLOW_HEAD_SHA:-}" ]; then
-            pr_number=$(GH_TOKEN="$CORPUS_RUNTIME_PAT" gh api \
+            pr_number=$(GH_TOKEN="$read_token" gh api \
               "repos/$REPOSITORY/commits/$WORKFLOW_HEAD_SHA/pulls" --paginate --slurp \
               | jq -r '
                 if type != "array" then
@@ -299,8 +351,16 @@ jobs:
             echo 'Native auto-merge guard: no open main PR found for this event; no merge.'
             exit 0
           fi
-          GH_TOKEN="$CORPUS_RUNTIME_PAT" node "$NATIVE_AUTOMERGE_HELPER_DIR/native-automerge-gate.mjs" \
-            "$REPOSITORY" "$pr_number"
+          gate_status=1
+          for token in "${tokens[@]}"; do
+            if GH_TOKEN="$token" node "$NATIVE_AUTOMERGE_HELPER_DIR/native-automerge-gate.mjs" \
+              "$REPOSITORY" "$pr_number"; then
+              gate_status=0
+              break
+            fi
+            echo "::warning::Gate fallito con questa identita'; provo la successiva, se c'e'."
+          done
+          exit "$gate_status"
       - name: Report rate-limit budget
         if: always() && env.NATIVE_AUTOMERGE_BOOTSTRAP_READY == 'true'
         continue-on-error: true
