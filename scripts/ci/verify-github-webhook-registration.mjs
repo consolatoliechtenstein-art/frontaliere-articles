@@ -4,8 +4,9 @@
  * event-driven del corpus. Non legge né stampa il secret del webhook.
  */
 import { execFileSync } from 'node:child_process';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 
-export const DEFAULT_REPOSITORY = 'nanakokyobashi-rgb/frontaliere-articles';
+export const DEFAULT_REPOSITORY = corpusRepository();
 export const DEFAULT_WEBHOOK_URL = 'https://gh-nanako.frontaliereticino.ch/github/webhook';
 export const REQUIRED_EVENTS = Object.freeze([
   // `deployment_status` contiene anche il deployment associato ed è il

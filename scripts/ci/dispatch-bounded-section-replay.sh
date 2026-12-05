@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-runtime_pat="${GITHUB_PAT_NANAKO:-}"
+corpus_pat_env="$(node "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../lib" && pwd)/corpus-repository.mjs" pat-env)"
+runtime_pat="${CORPUS_RUNTIME_PAT:-${!corpus_pat_env:-}}"
 if [ -z "$runtime_pat" ]; then
-  echo "::error::GITHUB_PAT_NANAKO assente: impossibile redispatchare il replay stantio"
+  echo "::error::$corpus_pat_env assente: impossibile redispatchare il replay stantio"
   exit 1
 fi
 export GH_TOKEN="$runtime_pat"

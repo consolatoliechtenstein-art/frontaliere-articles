@@ -128,7 +128,15 @@ const REDCHECK_FIX_CLAIM_STATES = new Set([
   'active', 'completed', 'failed-terminal', 'failed-transient', 'released',
 ]);
 const REDCHECK_FIX_CLAIM_RE = /<!-- REDCHECK_FIX_CLAIM:\s*(\{[\s\S]*?\})\s*-->/;
-const REDCHECK_FIX_CLAIM_ACTOR_RE = /^(?:github-actions\[bot\]|frontaliere-automation(?:\[bot\])?|claude(?:\[bot\])?|nanakokyobashi-rgb|valerielinc-ops)$/i;
+// Autonomo: scaricato da main senza il resto dell'albero (bootstrap dei gate), quindi non importa
+// `scripts/lib/corpus-repository.mjs`. Stessa regola di quel modulo: owner corrente da
+// GITHUB_REPOSITORY, owner storico (account sospeso) accanto e mai al suo posto.
+const TRUSTED_CORPUS_OWNERS = [
+  ...(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/u.test(String(process.env.GITHUB_REPOSITORY || '').split('/')[0])
+    ? [String(process.env.GITHUB_REPOSITORY).split('/')[0]] : []),
+  'nanakokyobashi-rgb',
+].map((owner) => owner.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|');
+const REDCHECK_FIX_CLAIM_ACTOR_RE = new RegExp(`^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${TRUSTED_CORPUS_OWNERS}|valerielinc-ops)$`, 'i');
 
 function validClaimContext({ prNumber, headSha, checkFailureKey } = {}) {
   return /^[1-9][0-9]*$/.test(String(prNumber || ''))

@@ -179,6 +179,16 @@
       }
     },
     {
+      "path": "scripts/lib/corpus-repository.mjs",
+      "mode": "corpus-only",
+      "reason": "Identita' unica del repo corpus (owner/repo, base Pages, nome del PAT dell'owner, allowlist di attori fidati): letta da `GITHUB_REPOSITORY` con ripiego su una costante. Sul sito l'equivalente e' `scripts/lib/corpus-identity.json`.",
+      "baseline": {
+        "site": null,
+        "corpus": "PLACEHOLDER",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "scripts/lib/corpus-owner-git-auth.sh",
       "mode": "corpus-only",
       "reason": "Configurazione in memoria del credential helper per il push dal corpus.",

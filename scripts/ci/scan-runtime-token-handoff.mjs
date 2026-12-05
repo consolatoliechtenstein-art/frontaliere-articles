@@ -28,6 +28,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { corpusPatEnvName } from '../lib/corpus-repository.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -70,7 +71,7 @@ export const PROBE_ENV_PUSH_TOKEN_RE = new RegExp(
 
 /** Forma runtime che la sonda accetta: variabile di shell, non espressione YAML. */
 export const PROBE_SHELL_PUSH_TOKEN_RE =
-  /PUSH_TOKEN="\$\{?(?:GITHUB_PAT_NANAKO|GITHUB_PAT|APP_TOKEN|CORPUS_RUNTIME_PAT|runtime_pat|push_token|workflow_pat)/;
+  /PUSH_TOKEN="\$\{?(?:GITHUB_PAT_NANAKO|GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART|GITHUB_PAT|APP_TOKEN|CORPUS_RUNTIME_PAT|runtime_pat|push_token|workflow_pat)/;
 
 export const PROBE_SCRIPT = 'probe-workflow-scope.mjs';
 
@@ -239,8 +240,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       `[scan-runtime-token-handoff] ${findings.length} handoff env.* su ${scanned} workflow:\n`
       + findings.map((f) => `  ${f.file}:${f.line} [${f.kind}] ${f.text}`).join('\n')
       + '\n\nIl PAT di Remote Config arriva in GITHUB_ENV: passalo dalla shell'
-      + ' (`GH_TOKEN="$GITHUB_PAT_NANAKO"` / `PUSH_TOKEN="$GITHUB_PAT_NANAKO"`),'
-      + ' non da `${{ env.GITHUB_PAT_NANAKO }}`. Vedi AGENTS.md § Credenziali.\n',
+      + ` (\`GH_TOKEN="$${corpusPatEnvName()}"\` / \`PUSH_TOKEN="$${corpusPatEnvName()}"\`),`
+      + ` non da \`\${{ env.${corpusPatEnvName()} }}\`. Vedi AGENTS.md § Credenziali.\n`,
     );
     process.exit(1);
   }

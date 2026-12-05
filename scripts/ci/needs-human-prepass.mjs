@@ -73,6 +73,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { isAggregate } from './check-issue-already-resolved.mjs';
+import { HISTORICAL_CORPUS_OWNERS, corpusRepository } from '../lib/corpus-repository.mjs';
 import { AUTOMATION_DEFERRED_LABEL } from '../lib/classify-issue.mjs';
 // Il marker di verdetto ha UNA definizione, non una quinta copia: vedi il punto
 // 4 dell'intestazione.
@@ -358,8 +359,21 @@ export function registryRowState(text = '') {
  *   `repo`/`repos` = slug `owner/name` accettati per i riferimenti qualificati
  * @returns {Set<number>}
  */
+/**
+ * Il registro `VISION.md` cita il corpus anche con lo slug dell'account
+ * storico (`nanakokyobashi-rgb/frontaliere-articles#N`): resta lo stesso
+ * «corpus» per `citedRefs`, accanto allo slug corrente e mai al suo posto.
+ */
+function withHistoricalSlugs(slugs) {
+  const list = slugs.map((slug) => String(slug || ''));
+  const corpusName = REPO_SLUGS.corpus.split('/')[1];
+  return list.some((slug) => slug === REPO_SLUGS.corpus)
+    ? [...list, ...HISTORICAL_CORPUS_OWNERS.map((owner) => `${owner}/${corpusName}`)]
+    : list;
+}
+
 export function citedRefs(text, { repo = '', repos = null, requireRepo = false } = {}) {
-  const allowed = (Array.isArray(repos) && repos.length ? repos : (repo ? [repo] : []))
+  const allowed = withHistoricalSlugs(Array.isArray(repos) && repos.length ? repos : (repo ? [repo] : []))
     .map((r) => String(r || '').split('/'));
   const out = new Set();
   // Il `(?<!\.md\s{0,3})` non e' un dettaglio: il registro cita le proprie
@@ -437,7 +451,7 @@ export function parseVisionRegistry(md = '') {
 /** I due repo del ciclo, per disambiguare la numerazione dei riferimenti. */
 export const REPO_SLUGS = {
   site: 'valerielinc-ops/frontaliere-si-o-no',
-  corpus: 'nanakokyobashi-rgb/frontaliere-articles',
+  corpus: corpusRepository(),
 };
 
 /**
@@ -457,7 +471,7 @@ export const REPO_SLUGS = {
  * `requeue` sbagliato.
  */
 export function registryRowScope(text = '') {
-  return /\bcorpus\b|\bnanako/i.test(String(text || '')) ? 'corpus' : 'site';
+  return /\bcorpus\b|\bnanako|\bconsolato/i.test(String(text || '')) ? 'corpus' : 'site';
 }
 
 /**

@@ -41,8 +41,8 @@ import {
 import { fetchPrFiles } from './lib/fetchPrFiles.mjs';
 import {
   TRANSPORT_BRANCH_RE,
-  TRANSPORT_WORKFLOW_AUTHOR,
   isKnownSiteIssueUrl,
+  isTransportWorkflowAuthor,
   isIdenticalTwinTransportPr,
   parseTransportRoutingEvidence,
 } from './lib/transport-pr.mjs';
@@ -961,7 +961,7 @@ function loadTransportRoutingEvidence(repo, prNumber, head, review) {
     const metadata = ghReadJson(['api', `repos/${repo}/pulls/${prNumber}`]);
     const author = metadata?.author?.login || metadata?.user?.login || '';
     const branch = metadata?.headRefName || metadata?.head?.ref || '';
-    if (author !== TRANSPORT_WORKFLOW_AUTHOR || !TRANSPORT_BRANCH_RE.test(String(branch))) return null;
+    if (!isTransportWorkflowAuthor(author) || !TRANSPORT_BRANCH_RE.test(String(branch))) return null;
     const manifest = loadMainTransportManifest(repo);
     const files = fetchPrFiles(Number(prNumber), ghForTestOnlyReview, repo);
     const disposition = isIdenticalTwinTransportPr({

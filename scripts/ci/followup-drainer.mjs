@@ -79,6 +79,7 @@ import {
 import { parsePositiveNum } from '../lib/parse-positive-num.mjs';
 import { manifestPinLookup } from './manifest-pinned-issues.mjs';
 import { conflictHandoffOriginPr } from './check-issue-already-resolved.mjs';
+import { corpusOwner, corpusRepoName } from '../lib/corpus-repository.mjs';
 import { isRepositoryOwnedPrHead, prHeadIdentity } from './lib/pr-head-identity.mjs';
 import {
   bucketState,
@@ -1713,7 +1714,7 @@ export function detectCompressContractDocsRatchet(title) {
 // un secondo commento.
 export const SIBLING_SIDES = {
   site: { owner: 'valerielinc-ops', name: 'frontaliere-si-o-no', it: 'sito' },
-  corpus: { owner: 'nanakokyobashi-rgb', name: 'frontaliere-articles', it: 'corpus' },
+  corpus: { owner: corpusOwner(), name: corpusRepoName(), it: 'corpus' },
 };
 const LBL_SIBLING_DEBT = 'sibling-debt';
 // Cap per tick: ogni etichettatura costa un commento + un edit. 0 = kill-switch.

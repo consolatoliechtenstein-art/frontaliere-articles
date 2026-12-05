@@ -16,8 +16,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { enrichArticleInternalLinks } from '../../generator/scripts/lib/contextual-article-links.mjs';
 import { destinationPaths } from '../../generator/scripts/lib/body-link-destinations.mjs';
+import { corpusPagesBase } from '../lib/corpus-repository.mjs';
 
-const API_BASE = process.env.SECTION_CADENCE_API_BASE || 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
+const API_BASE = process.env.SECTION_CADENCE_API_BASE || corpusPagesBase();
 const BODY_DIR = (section) => (section === 'frontaliere' ? 'blog-body' : section === 'svizzera' ? 'blog-body-ch' : `blog-body-${section}`);
 
 function args(argv) {

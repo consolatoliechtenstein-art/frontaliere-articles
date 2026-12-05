@@ -1,7 +1,11 @@
 import { pathToFileURL } from 'node:url';
 import { readCorpusGitHubPat } from '../../generator/scripts/lib/corpus-github-pat.mjs';
+import { corpusOwner } from '../lib/corpus-repository.mjs';
 
-export const EDITORIAL_REPO = /^consolatoliechtenstein-art\/frontaliere-articoli(?:frontaliere|svizzera)-(?:it|en|de|fr)$/u;
+export const EDITORIAL_REPO = new RegExp(
+  `^${corpusOwner().replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}/frontaliere-articoli(?:frontaliere|svizzera)-(?:it|en|de|fr)$`,
+  'u',
+);
 
 export async function readFederatedPat() {
   // ADC obtains a fresh access token if needed during long publishes. The

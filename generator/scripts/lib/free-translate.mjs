@@ -40,6 +40,8 @@ export { fetchWithRefTimeout } from './fetch-with-ref-timeout.mjs';
 import {
   extractOAuthErrorReason,
   getServiceAccountAccessToken,
+  isExternalAccountCredential,
+  isUsableGoogleCredential,
   isRetryableTokenExchangeStatus,
   TOKEN_EXCHANGE_ATTEMPTS,
   TOKEN_EXCHANGE_TIMEOUT_MS,
@@ -91,7 +93,7 @@ const _gcServiceAccount = (() => {
   if (!path || !existsSync(path)) return null;
   try {
     const credentials = JSON.parse(readFileSync(path, 'utf8'));
-    return credentials?.client_email && credentials?.private_key && credentials?.project_id
+    return isUsableGoogleCredential(credentials) && (credentials.project_id || isExternalAccountCredential(credentials))
       ? credentials
       : null;
   } catch {

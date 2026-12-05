@@ -163,6 +163,7 @@ import { fileURLToPath } from 'node:url';
 import { readTopLevelString, scanTopLevelArticleRecords } from '../lib/article-registry-reader.mjs';
 import { decodeStaticStringLiteral } from '../lib/ts-literals.mjs';
 import { createGithubIssue, resolveGithubIssue } from '../lib/github-issue-creator.mjs';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 import { MAX_PREFLIGHT_REQUEST_TOKENS } from '../../generator/scripts/lib/ai-models.mjs';
 import { loadCantonSectionProfiles } from '../../generator/scripts/lib/canton-section-profile.mjs';
 import {
@@ -1480,7 +1481,7 @@ const footer = (howToRemeasure) => [
   '## Come ri-misurare',
   '',
   '```bash',
-  'REPO=nanakokyobashi-rgb/frontaliere-articles',
+  `REPO=${corpusRepository()}`,
   howToRemeasure,
   '```',
   '',

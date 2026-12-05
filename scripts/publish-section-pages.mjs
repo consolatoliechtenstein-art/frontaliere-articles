@@ -110,6 +110,7 @@ import {
   latestApiInputCommit,
   publishApiTriggerPaths,
 } from './lib/publish-api-input-range.mjs';
+import { corpusPagesBase } from './lib/corpus-repository.mjs';
 
 export { apiInputChangedInRange, latestApiInputCommit, publishApiTriggerPaths };
 
@@ -117,7 +118,7 @@ const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const LOG = 'publish-section-pages';
 export const APEX = 'https://frontaliereticino.ch';
 export const EDGE_PREFIX = 'edge/sections';
-export const API_BASE = 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
+export const API_BASE = corpusPagesBase();
 export const CANTON_RSS_PREFIX = `${EDGE_PREFIX}/_feeds`;
 /** Le pagine si riscrivono a ogni publish e il Worker le tiene 5 min: stessa classe delle sitemap. */
 export const PAGE_CACHE_CONTROL = 'public,max-age=600';

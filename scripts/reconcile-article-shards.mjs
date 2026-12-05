@@ -85,6 +85,7 @@ import {
   fetchAnnouncedSurfaceSnapshot,
   validateReleaseMarkers,
 } from './lib/announced-surface.mjs';
+import { corpusPagesBase } from './lib/corpus-repository.mjs';
 
 export {
   ANNOUNCED_SURFACE_FILES,
@@ -317,7 +318,7 @@ export function orderAndCap(missing, dateById, cap) {
 
 // ── Da qui in giù: solo I/O del CLI (niente da testare in purezza) ──────────
 
-const API_BASE_DEFAULT = 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
+const API_BASE_DEFAULT = corpusPagesBase();
 /**
  * Legge e valida la superficie come un'unica osservazione logica.
  *

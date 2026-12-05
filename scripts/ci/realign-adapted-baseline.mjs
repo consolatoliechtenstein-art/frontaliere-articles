@@ -97,7 +97,7 @@
  *
  * Env:
  *   GH_TOKEN                   token per le API GitHub (PR del corpus, storia del sito)
- *   GITHUB_REPOSITORY          default `nanakokyobashi-rgb/frontaliere-articles`
+ *   GITHUB_REPOSITORY          default `scripts/lib/corpus-repository.mjs`
  *   SITE_REPO                  default `valerielinc-ops/frontaliere-si-o-no`
  *   REALIGN_SITE_HISTORY_CAP   default 30, massimo 100 (una pagina API): commit del sito letti per file
  *   REALIGN_WINDOW_DAYS        default 14: finestra delle PR dichiaranti
@@ -113,6 +113,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 import { createRawFetcher } from '../lib/cross-repo-raw-fetch.mjs';
 import { parsePositiveNum } from '../lib/parse-positive-num.mjs';
 import { gitBlobSha, sha256, siteFile } from './loop-drift-check.mjs';
@@ -643,7 +644,7 @@ async function main(argv) {
   }
   const windowDays = parsePositiveNum(process.env.REALIGN_WINDOW_DAYS, 14, { label: 'REALIGN_WINDOW_DAYS', tool: TOOL });
   const staleDays = parsePositiveNum(process.env.REALIGN_STALE_DAYS, 7, { label: 'REALIGN_STALE_DAYS', tool: TOOL });
-  const corpusRepo = process.env.GITHUB_REPOSITORY || 'nanakokyobashi-rgb/frontaliere-articles';
+  const corpusRepo = corpusRepository();
   const siteRepo = process.env.SITE_REPO || 'valerielinc-ops/frontaliere-si-o-no';
   const api = createRawFetcher({ userAgent: TOOL, token: process.env.GH_TOKEN });
   const io = createIo({ siteRepo, api });

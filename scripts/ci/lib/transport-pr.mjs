@@ -8,7 +8,17 @@
  */
 
 export const TRANSPORT_MANIFEST_PATH = 'scripts/ci/loop-sync-manifest.json';
-export const TRANSPORT_WORKFLOW_AUTHOR = 'nanakokyobashi-rgb';
+// Autonomo: questo modulo e' scaricato da main senza il resto dell'albero (sweep/gate), quindi non
+// importa `scripts/lib/corpus-repository.mjs`. Stessa regola di quel modulo: owner corrente da
+// GITHUB_REPOSITORY, owner storico (account sospeso) accanto e mai al suo posto.
+const CURRENT_OWNER = String(process.env.GITHUB_REPOSITORY || '').split('/')[0];
+/** Autore corrente delle PR di trasporto: l'owner del corpus ('' fuori da Actions). */
+export const TRANSPORT_WORKFLOW_AUTHOR = CURRENT_OWNER;
+/** Autori riconosciuti: l'owner corrente e quelli storici (PR di trasporto gia' aperte). */
+export const TRANSPORT_WORKFLOW_AUTHORS = Object.freeze([...new Set([CURRENT_OWNER, 'nanakokyobashi-rgb'].filter(Boolean))]);
+export function isTransportWorkflowAuthor(login) {
+  return TRANSPORT_WORKFLOW_AUTHORS.includes(String(login || ''));
+}
 export const TRANSPORT_BRANCH_RE = /^transport\/identical-twins-\d+$/u;
 export const TRANSPORT_EXCEPTION_PHRASE =
   'merge consentito dalla decisione del proprietario del 2026-10-07 (issue 2400): i rilievi sui gemelli identical trasportati non bloccano il trasporto';
@@ -87,7 +97,7 @@ export function transportPrDisposition({
     .filter((file) => file !== TRANSPORT_MANIFEST_PATH && identical.has(file));
 
   if (!filesComplete) failures.push('elenco file della PR non completo');
-  if (author !== TRANSPORT_WORKFLOW_AUTHOR) failures.push(`autore non è ${TRANSPORT_WORKFLOW_AUTHOR}`);
+  if (!isTransportWorkflowAuthor(author)) failures.push(`autore non è ${TRANSPORT_WORKFLOW_AUTHORS.join(' né ')}`);
   if (!TRANSPORT_BRANCH_RE.test(branch)) failures.push('branch non prodotto dal workflow di trasporto');
   if (base !== 'main') failures.push('base diversa da main');
   if (repository && headRepository !== repository) {

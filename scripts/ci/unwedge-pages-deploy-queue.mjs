@@ -108,8 +108,9 @@
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { githubApiHeaders } from '../lib/githubApiHeaders.mjs';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 
-const REPO = process.env.GITHUB_REPOSITORY || 'nanakokyobashi-rgb/frontaliere-articles';
+const REPO = corpusRepository();
 const API = 'https://api.github.com';
 // Addressed by filename rather than numeric id so a workflow rename/recreate
 // surfaces as a 404 in the log instead of silently reaping nothing forever.
