@@ -4,8 +4,8 @@
   "section": "canton-so",
   "canton": "SO",
   "topic": "fisco",
-  "updatedAt": "2026-11-26T07:02:23.749Z",
-  "contentHash": "6b253ecb002d30cb3eece235695737950a73c5c29135b2da5fa8cc2f8d6bb02b",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "b6bac11fd28537fd423f20a81f109b1c6521886ee1100ec41fac9db3c1a28504",
   "blocks": [
     {
       "id": "onere-fiscale",
@@ -19,7 +19,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-25T16:08:35.229Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -110,12 +110,22 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
+              "label": "Wahlvorschlag für die Wahl eines Mitglieds des Steuergerichts",
+              "date": "2026-12-04",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/wahlvorschlag-fuer-die-wahl-eines-mitglieds-des-steuergerichts/"
+            },
+            {
+              "label": "Eingeschränkte Erreichbarkeit am 30. November 2026",
+              "date": "2026-11-30",
+              "url": "https://so.ch/verwaltung/finanzdepartement/steueramt/aktuell/aktuell/news/eingeschraenkte-erreichbarkeit-am-30-november-2026/"
+            },
+            {
               "label": "Ja zur Revision des Gesetzes über die Staats- und Gemeindesteuern 2027",
               "date": "2026-09-25",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/ja-zur-revision-des-gesetzes-ueber-die-staats-und-gemeindesteuern-2027/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -167,7 +177,7 @@
           "url": "/fisco/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SO",
@@ -255,12 +265,22 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
+              "label": "Wahlvorschlag für die Wahl eines Mitglieds des Steuergerichts",
+              "date": "2026-12-04",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/wahlvorschlag-fuer-die-wahl-eines-mitglieds-des-steuergerichts/"
+            },
+            {
+              "label": "Eingeschränkte Erreichbarkeit am 30. November 2026",
+              "date": "2026-11-30",
+              "url": "https://so.ch/verwaltung/finanzdepartement/steueramt/aktuell/aktuell/news/eingeschraenkte-erreichbarkeit-am-30-november-2026/"
+            },
+            {
               "label": "Ja zur Revision des Gesetzes über die Staats- und Gemeindesteuern 2027",
               "date": "2026-09-25",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/ja-zur-revision-des-gesetzes-ueber-die-staats-und-gemeindesteuern-2027/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -312,7 +332,7 @@
           "url": "/en/tax/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SO",
@@ -400,12 +420,22 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
+              "label": "Wahlvorschlag für die Wahl eines Mitglieds des Steuergerichts",
+              "date": "2026-12-04",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/wahlvorschlag-fuer-die-wahl-eines-mitglieds-des-steuergerichts/"
+            },
+            {
+              "label": "Eingeschränkte Erreichbarkeit am 30. November 2026",
+              "date": "2026-11-30",
+              "url": "https://so.ch/verwaltung/finanzdepartement/steueramt/aktuell/aktuell/news/eingeschraenkte-erreichbarkeit-am-30-november-2026/"
+            },
+            {
               "label": "Ja zur Revision des Gesetzes über die Staats- und Gemeindesteuern 2027",
               "date": "2026-09-25",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/ja-zur-revision-des-gesetzes-ueber-die-staats-und-gemeindesteuern-2027/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -457,7 +487,7 @@
           "url": "/de/steuern/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SO",
@@ -545,12 +575,22 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
+              "label": "Wahlvorschlag für die Wahl eines Mitglieds des Steuergerichts",
+              "date": "2026-12-04",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/wahlvorschlag-fuer-die-wahl-eines-mitglieds-des-steuergerichts/"
+            },
+            {
+              "label": "Eingeschränkte Erreichbarkeit am 30. November 2026",
+              "date": "2026-11-30",
+              "url": "https://so.ch/verwaltung/finanzdepartement/steueramt/aktuell/aktuell/news/eingeschraenkte-erreichbarkeit-am-30-november-2026/"
+            },
+            {
               "label": "Ja zur Revision des Gesetzes über die Staats- und Gemeindesteuern 2027",
               "date": "2026-09-25",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/ja-zur-revision-des-gesetzes-ueber-die-staats-und-gemeindesteuern-2027/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -602,7 +642,7 @@
           "url": "/fr/fiscalite/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

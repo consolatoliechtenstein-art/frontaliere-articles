@@ -4,22 +4,22 @@
   "section": "canton-ge",
   "canton": "GE",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T18:19:07.194Z",
-  "contentHash": "b8c2e74ce2b4bd675a948799111e9db155458ce8ece47e0d233fb512072a8f3d",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "fd8591ce9ce363a42aa39082e9a0fd67fe860e07f1dd02cdae334a149c00ce4a",
   "blocks": [
     {
       "id": "attese-valichi",
-      "updatedAt": "2026-11-26T23:59:59.000Z",
+      "updatedAt": "2026-12-04T23:59:59.000Z",
       "keyFacts": 1
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
-      "keyFacts": 2
+      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -33,77 +33,72 @@
         {
           "label": "Valico più scorrevole della settimana",
           "value": "0 min",
-          "note": "Anières, settimana conclusa: 26 novembre 2026"
-        },
-        {
-          "label": "Chiusure stradali in corso o imminenti",
-          "value": "3",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "note": "Hermance, settimana conclusa: 4 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "5",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "8",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attese ai valichi",
-          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 20 novembre 2026 – 26 novembre 2026, dal più scorrevole al più lento.",
+          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 28 novembre 2026 – 4 dicembre 2026, dal più scorrevole al più lento.",
           "items": [
-            {
-              "label": "Anières",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/anieres/oggi/"
-            },
             {
               "label": "Hermance",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/hermance/oggi/"
             },
             {
-              "label": "Moillesulaz",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/moillesulaz/oggi/"
-            },
-            {
               "label": "Sauverny",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
+              "value": "0,1 min",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/sauverny/oggi/"
             },
             {
-              "label": "Thônex-Vallard (Autoroute Blanche)",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/thonex-vallard/oggi/"
+              "label": "Anières",
+              "value": "0,4 min",
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/anieres/oggi/"
             },
             {
               "label": "Landecy",
-              "value": "0,2 min",
-              "detail": "47 rilevazioni",
+              "value": "0,5 min",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/landecy/oggi/"
             },
             {
               "label": "Meyrin / CERN",
-              "value": "0,5 min",
-              "detail": "47 rilevazioni",
+              "value": "1 min",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/meyrin-cern/oggi/"
             },
             {
+              "label": "Moillesulaz",
+              "value": "2,2 min",
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/moillesulaz/oggi/"
+            },
+            {
               "label": "Perly (Perly-Certoux)",
-              "value": "0,7 min",
-              "detail": "47 rilevazioni",
+              "value": "2,3 min",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/perly/oggi/"
+            },
+            {
+              "label": "Thônex-Vallard (Autoroute Blanche)",
+              "value": "3,8 min",
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/thonex-vallard/oggi/"
             }
           ],
           "sourceName": "Monitoraggio dei valichi di Frontaliere Ticino",
           "sourceUrl": "/traffico-dogane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -111,56 +106,56 @@
           "description": "Limitazioni in corso o in partenza nei prossimi giorni sulle strade e sul trasporto pubblico del cantone.",
           "items": [
             {
-              "label": "A1 Lausanne -> Genève Svincolo autostradale Versoix Situazione: raccordo autostradale chiuso in entrata cantiere, lunghezza [km] 0.1",
-              "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-10T15:06:00.000Z"
-            },
-            {
-              "label": "A1a Ginevra-Lago Lemano -> Diramazione Le Vengeron Svincolo autostradale Ginevra-Lago Lemano Situazione: raccordo autostradale chiuso in entrata cantiere",
-              "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "A1a Diramazione Le Vengeron -> Ginevra-Lago Lemano tra Raccordo autostradale Diramazione Le Vengeron E Svincolo autostradale Ginevra-Lago Lemano Situazione: uscita chiusa cantiere, lunghezza [km] 0.9",
-              "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "Perturbations de la circulation le samedi 14 novembre 2026",
-              "value": "Traffico",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45507"
-            },
-            {
               "label": "Perturbations de la circulation - jeudi 26 novembre",
               "value": "Traffico",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ge.ch/node/45630"
             },
             {
-              "label": "A1 Genève -> Lausanne tra Galleria Galleria Confignon E Svincolo autostradale Bernex Situazione: problemi di traffico cantiere, lunghezza [km] 0.15 Limitazione del traffico: nuova viabilità ridotta…",
-              "value": "Cantiere",
-              "detail": "fine prevista: 1 dicembre 2026",
-              "date": "2026-11-27T07:32:00.000Z"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "value": "Traffico",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "A1 Lausanne -> Genève tra Svincolo autostradale Vernier E Galleria Galleria Vernier Situazione: problemi di traffico cantiere, lunghezza [km] 0.9 Limitazione del traffico: nuova viabilità ridotta su…",
+              "label": "A1a Diramazione Perly -> Etoile tra Raccordo autostradale Diramazione Perly E Svincolo autostradale Etoile Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico…",
               "value": "Cantiere",
-              "detail": "fine prevista: 2 dicembre 2026",
-              "date": "2026-11-27T07:37:00.000Z"
+              "detail": "fine prevista: 8 dicembre 2026",
+              "date": "2026-11-30T08:07:00.000Z"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 16 novembre 2026",
+              "label": "A1a Etoile -> Diramazione Perly tra Svincolo autostradale Etoile E Raccordo autostradale Diramazione Perly Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico…",
               "value": "Cantiere",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45465"
+              "detail": "fine prevista: 9 dicembre 2026",
+              "date": "2026-11-30T08:10:00.000Z"
+            },
+            {
+              "label": "A1a Diramazione Perly -> Etoile tra Raccordo autostradale Diramazione Perly E Svincolo autostradale Etoile Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 10 dicembre 2026",
+              "date": "2026-11-30T08:12:00.000Z"
+            },
+            {
+              "label": "A1a Etoile -> Diramazione Perly tra Svincolo autostradale Etoile E Raccordo autostradale Diramazione Perly Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 11 dicembre 2026",
+              "date": "2026-11-30T08:14:00.000Z"
+            },
+            {
+              "label": "A1 Genève -> Lausanne tra Svincolo autostradale Meyrin E Svincolo autostradale Genève Aéroport Situazione: problemi di traffico cantiere, lunghezza [km] 0.15 Limitazione del traffico: corsie strette…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 18 dicembre 2026",
+              "date": "2026-11-30T08:31:00.000Z"
+            },
+            {
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
+              "value": "Cantiere",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45530"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -168,37 +163,37 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 30 novembre 2026",
-              "date": "2026-11-26",
-              "url": "https://www.ge.ch/node/45611"
+              "label": "Rail 2025–2050: Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45746"
             },
             {
-              "label": "Modification de l'ordonnance sur les organes de sécurité des entreprises de transports publics (OOST; RS745.21) et révision complète de l'ordonnance sur la vidéosurveillance dans les transports…",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45637"
+              "label": "Projet d'horaire 2027 - réponses à la consultation de mai-juin 2026",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45759"
             },
             {
-              "label": "Transports publics: soutien au renforcement des moyens de sécurité",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45594"
+              "label": "Rail 2025–2050 : Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45749"
             },
             {
-              "label": "Fermeture OCV",
-              "date": "2026-11-24",
-              "url": "https://www.ge.ch/node/15759"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
-              "date": "2026-11-19",
-              "url": "https://www.ge.ch/node/45530"
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 7 décembre 2026",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45701"
             },
             {
-              "label": "Plan sectoriel des transports, partie Infrastructure route (SIN) - consultation publique",
-              "date": "2026-11-16",
-              "url": "https://www.ge.ch/node/45444"
+              "label": "Fermeture de fin d'année de l'OCPM 2026/2027",
+              "date": "2026-12-01",
+              "url": "https://www.ge.ch/node/45698"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -258,7 +253,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "GE",
@@ -269,77 +264,72 @@
         {
           "label": "Fastest crossing of the week",
           "value": "0 min",
-          "note": "Anières, week ending 26 November 2026"
-        },
-        {
-          "label": "Road closures in force or imminent",
-          "value": "3",
-          "note": "reports as of 27 November 2026"
+          "note": "Hermance, week ending 4 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "5",
-          "note": "reports as of 27 November 2026"
+          "value": "8",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Border crossing waits",
-          "description": "Average waiting time at the canton’s border crossings in the week from 20 November 2026 to 26 November 2026, fastest first.",
+          "description": "Average waiting time at the canton’s border crossings in the week from 28 November 2026 to 4 December 2026, fastest first.",
           "items": [
-            {
-              "label": "Anières",
-              "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/anieres/today/"
-            },
             {
               "label": "Hermance",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/hermance/today/"
             },
             {
-              "label": "Moillesulaz",
-              "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/moillesulaz/today/"
-            },
-            {
               "label": "Sauverny",
-              "value": "0 min",
-              "detail": "47 readings",
+              "value": "0.1 min",
+              "detail": "48 readings",
               "url": "/en/border-wait/sauverny/today/"
             },
             {
-              "label": "Thônex-Vallard (Autoroute Blanche)",
-              "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/thonex-vallard/today/"
+              "label": "Anières",
+              "value": "0.4 min",
+              "detail": "48 readings",
+              "url": "/en/border-wait/anieres/today/"
             },
             {
               "label": "Landecy",
-              "value": "0.2 min",
-              "detail": "47 readings",
+              "value": "0.5 min",
+              "detail": "48 readings",
               "url": "/en/border-wait/landecy/today/"
             },
             {
               "label": "Meyrin / CERN",
-              "value": "0.5 min",
-              "detail": "47 readings",
+              "value": "1 min",
+              "detail": "48 readings",
               "url": "/en/border-wait/meyrin-cern/today/"
             },
             {
+              "label": "Moillesulaz",
+              "value": "2.2 min",
+              "detail": "48 readings",
+              "url": "/en/border-wait/moillesulaz/today/"
+            },
+            {
               "label": "Perly (Perly-Certoux)",
-              "value": "0.7 min",
-              "detail": "47 readings",
+              "value": "2.3 min",
+              "detail": "48 readings",
               "url": "/en/border-wait/perly/today/"
+            },
+            {
+              "label": "Thônex-Vallard (Autoroute Blanche)",
+              "value": "3.8 min",
+              "detail": "48 readings",
+              "url": "/en/border-wait/thonex-vallard/today/"
             }
           ],
           "sourceName": "Frontaliere Ticino border-crossing monitoring",
           "sourceUrl": "/en/border-wait/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -347,56 +337,56 @@
           "description": "Restrictions in force or starting in the coming days on the canton’s roads and public transport.",
           "items": [
             {
-              "label": "A1 Lausanne -> Genève Svincolo autostradale Versoix Situazione: raccordo autostradale chiuso in entrata cantiere, lunghezza [km] 0.1",
-              "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-10T15:06:00.000Z"
-            },
-            {
-              "label": "A1a Ginevra-Lago Lemano -> Diramazione Le Vengeron Svincolo autostradale Ginevra-Lago Lemano Situazione: raccordo autostradale chiuso in entrata cantiere",
-              "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "A1a Diramazione Le Vengeron -> Ginevra-Lago Lemano tra Raccordo autostradale Diramazione Le Vengeron E Svincolo autostradale Ginevra-Lago Lemano Situazione: uscita chiusa cantiere, lunghezza [km] 0.9",
-              "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "Perturbations de la circulation le samedi 14 novembre 2026",
-              "value": "Traffic",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45507"
-            },
-            {
               "label": "Perturbations de la circulation - jeudi 26 novembre",
               "value": "Traffic",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ge.ch/node/45630"
             },
             {
-              "label": "A1 Genève -> Lausanne tra Galleria Galleria Confignon E Svincolo autostradale Bernex Situazione: problemi di traffico cantiere, lunghezza [km] 0.15 Limitazione del traffico: nuova viabilità ridotta…",
-              "value": "Roadworks",
-              "detail": "until 1 December 2026",
-              "date": "2026-11-27T07:32:00.000Z"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "value": "Traffic",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "A1 Lausanne -> Genève tra Svincolo autostradale Vernier E Galleria Galleria Vernier Situazione: problemi di traffico cantiere, lunghezza [km] 0.9 Limitazione del traffico: nuova viabilità ridotta su…",
+              "label": "A1a Diramazione Perly -> Etoile tra Raccordo autostradale Diramazione Perly E Svincolo autostradale Etoile Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico…",
               "value": "Roadworks",
-              "detail": "until 2 December 2026",
-              "date": "2026-11-27T07:37:00.000Z"
+              "detail": "until 8 December 2026",
+              "date": "2026-11-30T08:07:00.000Z"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 16 novembre 2026",
+              "label": "A1a Etoile -> Diramazione Perly tra Svincolo autostradale Etoile E Raccordo autostradale Diramazione Perly Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico…",
               "value": "Roadworks",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45465"
+              "detail": "until 9 December 2026",
+              "date": "2026-11-30T08:10:00.000Z"
+            },
+            {
+              "label": "A1a Diramazione Perly -> Etoile tra Raccordo autostradale Diramazione Perly E Svincolo autostradale Etoile Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico…",
+              "value": "Roadworks",
+              "detail": "until 10 December 2026",
+              "date": "2026-11-30T08:12:00.000Z"
+            },
+            {
+              "label": "A1a Etoile -> Diramazione Perly tra Svincolo autostradale Etoile E Raccordo autostradale Diramazione Perly Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico…",
+              "value": "Roadworks",
+              "detail": "until 11 December 2026",
+              "date": "2026-11-30T08:14:00.000Z"
+            },
+            {
+              "label": "A1 Genève -> Lausanne tra Svincolo autostradale Meyrin E Svincolo autostradale Genève Aéroport Situazione: problemi di traffico cantiere, lunghezza [km] 0.15 Limitazione del traffico: corsie strette…",
+              "value": "Roadworks",
+              "detail": "until 18 December 2026",
+              "date": "2026-11-30T08:31:00.000Z"
+            },
+            {
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
+              "value": "Roadworks",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45530"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -404,37 +394,37 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 30 novembre 2026",
-              "date": "2026-11-26",
-              "url": "https://www.ge.ch/node/45611"
+              "label": "Rail 2025–2050: Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45746"
             },
             {
-              "label": "Modification de l'ordonnance sur les organes de sécurité des entreprises de transports publics (OOST; RS745.21) et révision complète de l'ordonnance sur la vidéosurveillance dans les transports…",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45637"
+              "label": "Projet d'horaire 2027 - réponses à la consultation de mai-juin 2026",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45759"
             },
             {
-              "label": "Transports publics: soutien au renforcement des moyens de sécurité",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45594"
+              "label": "Rail 2025–2050 : Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45749"
             },
             {
-              "label": "Fermeture OCV",
-              "date": "2026-11-24",
-              "url": "https://www.ge.ch/node/15759"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
-              "date": "2026-11-19",
-              "url": "https://www.ge.ch/node/45530"
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 7 décembre 2026",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45701"
             },
             {
-              "label": "Plan sectoriel des transports, partie Infrastructure route (SIN) - consultation publique",
-              "date": "2026-11-16",
-              "url": "https://www.ge.ch/node/45444"
+              "label": "Fermeture de fin d'année de l'OCPM 2026/2027",
+              "date": "2026-12-01",
+              "url": "https://www.ge.ch/node/45698"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -494,7 +484,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "GE",
@@ -505,77 +495,72 @@
         {
           "label": "Schnellster Grenzübergang der Woche",
           "value": "0 Min.",
-          "note": "Anières, Woche bis 26. November 2026"
-        },
-        {
-          "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "3",
-          "note": "Meldungen vom 27. November 2026"
+          "note": "Hermance, Woche bis 4. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "5",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "8",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Wartezeiten an den Grenzübergängen",
-          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 20. November 2026 bis 26. November 2026, vom schnellsten zum langsamsten.",
+          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 28. November 2026 bis 4. Dezember 2026, vom schnellsten zum langsamsten.",
           "items": [
-            {
-              "label": "Anières",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/anieres/heute/"
-            },
             {
               "label": "Hermance",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/hermance/heute/"
             },
             {
-              "label": "Moillesulaz",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/moillesulaz/heute/"
-            },
-            {
               "label": "Sauverny",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
+              "value": "0.1 Min.",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/sauverny/heute/"
             },
             {
-              "label": "Thônex-Vallard (Autoroute Blanche)",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/thonex-vallard/heute/"
+              "label": "Anières",
+              "value": "0.4 Min.",
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/anieres/heute/"
             },
             {
               "label": "Landecy",
-              "value": "0.2 Min.",
-              "detail": "47 Messungen",
+              "value": "0.5 Min.",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/landecy/heute/"
             },
             {
               "label": "Meyrin / CERN",
-              "value": "0.5 Min.",
-              "detail": "47 Messungen",
+              "value": "1 Min.",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/meyrin-cern/heute/"
             },
             {
+              "label": "Moillesulaz",
+              "value": "2.2 Min.",
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/moillesulaz/heute/"
+            },
+            {
               "label": "Perly (Perly-Certoux)",
-              "value": "0.7 Min.",
-              "detail": "47 Messungen",
+              "value": "2.3 Min.",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/perly/heute/"
+            },
+            {
+              "label": "Thônex-Vallard (Autoroute Blanche)",
+              "value": "3.8 Min.",
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/thonex-vallard/heute/"
             }
           ],
           "sourceName": "Grenzübergangs-Monitoring von Frontaliere Ticino",
           "sourceUrl": "/de/wartezeit-grenze/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -583,56 +568,56 @@
           "description": "Laufende oder in den nächsten Tagen beginnende Einschränkungen auf den Strassen und im öffentlichen Verkehr des Kantons.",
           "items": [
             {
-              "label": "A1 Lausanne -> Genf Anschluss Versoix Sachlage: Einfahrt gesperrt Baustelle, Länge [km] 0.1",
-              "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-10T15:06:00.000Z"
-            },
-            {
-              "label": "A1a Genf-Lac -> Verzweigung le Vengeron Anschluss Genf-Lac Sachlage: Einfahrt gesperrt Baustelle",
-              "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "A1a Verzweigung le Vengeron -> Genf-Lac zwischen Autobahndreieck Verzweigung le Vengeron und Anschluss Genf-Lac Sachlage: Ausfahrt gesperrt Baustelle, Länge [km] 0.9",
-              "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "Perturbations de la circulation le samedi 14 novembre 2026",
-              "value": "Verkehr",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45507"
-            },
-            {
               "label": "Perturbations de la circulation - jeudi 26 novembre",
               "value": "Verkehr",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ge.ch/node/45630"
             },
             {
-              "label": "A1 Genf -> Lausanne zwischen Tunnel Confignon-Tunnel und Anschluss Bernex Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.15 Verkehrsführung: veränderte Verkehrsführung auf einen Fahrstreifen…",
-              "value": "Baustelle",
-              "detail": "bis 1. Dezember 2026",
-              "date": "2026-11-27T07:32:00.000Z"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "value": "Verkehr",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "A1 Lausanne -> Genf zwischen Anschluss Vernier und Tunnel Vernier-Tunnel Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.9 Verkehrsführung: veränderte Verkehrsführung auf einen Fahrstreifen…",
+              "label": "A1a Verzweigung Perly -> Etoile zwischen Autobahndreieck Verzweigung Perly und Anschluss Etoile Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: veränderte Verkehrsführung…",
               "value": "Baustelle",
-              "detail": "bis 2. Dezember 2026",
-              "date": "2026-11-27T07:37:00.000Z"
+              "detail": "bis 8. Dezember 2026",
+              "date": "2026-11-30T08:07:00.000Z"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 16 novembre 2026",
+              "label": "A1a Etoile -> Verzweigung Perly zwischen Anschluss Etoile und Autobahndreieck Verzweigung Perly Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: Fahrbahnverengung auf einen…",
               "value": "Baustelle",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45465"
+              "detail": "bis 9. Dezember 2026",
+              "date": "2026-11-30T08:10:00.000Z"
+            },
+            {
+              "label": "A1a Verzweigung Perly -> Etoile zwischen Autobahndreieck Verzweigung Perly und Anschluss Etoile Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.1 Verkehrsführung: Fahrbahnverengung auf einen…",
+              "value": "Baustelle",
+              "detail": "bis 10. Dezember 2026",
+              "date": "2026-11-30T08:12:00.000Z"
+            },
+            {
+              "label": "A1a Etoile -> Verzweigung Perly zwischen Anschluss Etoile und Autobahndreieck Verzweigung Perly Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.1 Verkehrsführung: Fahrbahnverengung auf einen…",
+              "value": "Baustelle",
+              "detail": "bis 11. Dezember 2026",
+              "date": "2026-11-30T08:14:00.000Z"
+            },
+            {
+              "label": "A1 Genf -> Lausanne zwischen Anschluss Meyrin und Anschluss Flughafen Genf Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.15 Verkehrsführung: Fahrbahnverengung auf einen Fahrstreifen verengt…",
+              "value": "Baustelle",
+              "detail": "bis 18. Dezember 2026",
+              "date": "2026-11-30T08:31:00.000Z"
+            },
+            {
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
+              "value": "Baustelle",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45530"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -640,37 +625,37 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 30 novembre 2026",
-              "date": "2026-11-26",
-              "url": "https://www.ge.ch/node/45611"
+              "label": "Rail 2025–2050: Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45746"
             },
             {
-              "label": "Modification de l'ordonnance sur les organes de sécurité des entreprises de transports publics (OOST; RS745.21) et révision complète de l'ordonnance sur la vidéosurveillance dans les transports…",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45637"
+              "label": "Projet d'horaire 2027 - réponses à la consultation de mai-juin 2026",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45759"
             },
             {
-              "label": "Transports publics: soutien au renforcement des moyens de sécurité",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45594"
+              "label": "Rail 2025–2050 : Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45749"
             },
             {
-              "label": "Fermeture OCV",
-              "date": "2026-11-24",
-              "url": "https://www.ge.ch/node/15759"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
-              "date": "2026-11-19",
-              "url": "https://www.ge.ch/node/45530"
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 7 décembre 2026",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45701"
             },
             {
-              "label": "Plan sectoriel des transports, partie Infrastructure route (SIN) - consultation publique",
-              "date": "2026-11-16",
-              "url": "https://www.ge.ch/node/45444"
+              "label": "Fermeture de fin d'année de l'OCPM 2026/2027",
+              "date": "2026-12-01",
+              "url": "https://www.ge.ch/node/45698"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -730,7 +715,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "GE",
@@ -741,77 +726,72 @@
         {
           "label": "Poste-frontière le plus fluide de la semaine",
           "value": "0 min",
-          "note": "Anières, semaine jusqu’au 26 novembre 2026"
-        },
-        {
-          "label": "Fermetures de routes en cours ou imminentes",
-          "value": "3",
-          "note": "signalements au 27 novembre 2026"
+          "note": "Hermance, semaine jusqu’au 4 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "5",
-          "note": "signalements au 27 novembre 2026"
+          "value": "8",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attente aux postes-frontières",
-          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 20 novembre 2026 au 26 novembre 2026, du plus fluide au plus lent.",
+          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 28 novembre 2026 au 4 décembre 2026, du plus fluide au plus lent.",
           "items": [
-            {
-              "label": "Anières",
-              "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/anieres/aujourd-hui/"
-            },
             {
               "label": "Hermance",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/hermance/aujourd-hui/"
             },
             {
-              "label": "Moillesulaz",
-              "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/moillesulaz/aujourd-hui/"
-            },
-            {
               "label": "Sauverny",
-              "value": "0 min",
-              "detail": "47 relevés",
+              "value": "0,1 min",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/sauverny/aujourd-hui/"
             },
             {
-              "label": "Thônex-Vallard (Autoroute Blanche)",
-              "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/thonex-vallard/aujourd-hui/"
+              "label": "Anières",
+              "value": "0,4 min",
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/anieres/aujourd-hui/"
             },
             {
               "label": "Landecy",
-              "value": "0,2 min",
-              "detail": "47 relevés",
+              "value": "0,5 min",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/landecy/aujourd-hui/"
             },
             {
               "label": "Meyrin / CERN",
-              "value": "0,5 min",
-              "detail": "47 relevés",
+              "value": "1 min",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/meyrin-cern/aujourd-hui/"
             },
             {
+              "label": "Moillesulaz",
+              "value": "2,2 min",
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/moillesulaz/aujourd-hui/"
+            },
+            {
               "label": "Perly (Perly-Certoux)",
-              "value": "0,7 min",
-              "detail": "47 relevés",
+              "value": "2,3 min",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/perly/aujourd-hui/"
+            },
+            {
+              "label": "Thônex-Vallard (Autoroute Blanche)",
+              "value": "3,8 min",
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/thonex-vallard/aujourd-hui/"
             }
           ],
           "sourceName": "Suivi des postes-frontières de Frontaliere Ticino",
           "sourceUrl": "/fr/temps-attente-douane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -819,56 +799,56 @@
           "description": "Restrictions en cours ou débutant dans les prochains jours sur les routes et les transports publics du canton.",
           "items": [
             {
-              "label": "A1 Lausanne -> Genève Jonction autoroutière Versoix Situation: entrée fermée travaux, longueur [km] 0.1",
-              "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-10T15:06:00.000Z"
-            },
-            {
-              "label": "A1a Genève-Lac -> Echangeur du Vengeron Jonction autoroutière Genève-Lac Situation: entrée fermée travaux",
-              "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "A1a Echangeur du Vengeron -> Genève-Lac entre Echangeur Echangeur du Vengeron et Jonction autoroutière Genève-Lac Situation: sortie fermée travaux, longueur [km] 0.9",
-              "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-10T21:30:00.000Z"
-            },
-            {
-              "label": "Perturbations de la circulation le samedi 14 novembre 2026",
-              "value": "Trafic",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45507"
-            },
-            {
               "label": "Perturbations de la circulation - jeudi 26 novembre",
               "value": "Trafic",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ge.ch/node/45630"
             },
             {
-              "label": "A1 Genève -> Lausanne entre Tunnel Tunnel de Confignon et Jonction autoroutière Bernex Situation: trafic perturbé travaux, longueur [km] 0.15 Gestion du trafic: nouveau plan de circulation sur une…",
-              "value": "Chantier",
-              "detail": "jusqu’au 1er décembre 2026",
-              "date": "2026-11-27T07:32:00.000Z"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "value": "Trafic",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "A1 Lausanne -> Genève entre Jonction autoroutière Vernier et Tunnel Tunnel de Vernier Situation: trafic perturbé travaux, longueur [km] 0.9 Gestion du trafic: nouveau plan de circulation sur une…",
+              "label": "A1a Echangeur de Perly -> Etoile entre Echangeur Echangeur de Perly et Jonction autoroutière Etoile Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: nouveau plan de…",
               "value": "Chantier",
-              "detail": "jusqu’au 2 décembre 2026",
-              "date": "2026-11-27T07:37:00.000Z"
+              "detail": "jusqu’au 8 décembre 2026",
+              "date": "2026-11-30T08:07:00.000Z"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 16 novembre 2026",
+              "label": "A1a Etoile -> Echangeur de Perly entre Jonction autoroutière Etoile et Echangeur Echangeur de Perly Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: rétrécissement des voies…",
               "value": "Chantier",
-              "date": "2026-11-27T09:11:52.310Z",
-              "url": "https://www.ge.ch/node/45465"
+              "detail": "jusqu’au 9 décembre 2026",
+              "date": "2026-11-30T08:10:00.000Z"
+            },
+            {
+              "label": "A1a Echangeur de Perly -> Etoile entre Echangeur Echangeur de Perly et Jonction autoroutière Etoile Situation: trafic perturbé travaux, longueur [km] 0.1 Gestion du trafic: rétrécissement des voies…",
+              "value": "Chantier",
+              "detail": "jusqu’au 10 décembre 2026",
+              "date": "2026-11-30T08:12:00.000Z"
+            },
+            {
+              "label": "A1a Etoile -> Echangeur de Perly entre Jonction autoroutière Etoile et Echangeur Echangeur de Perly Situation: trafic perturbé travaux, longueur [km] 0.1 Gestion du trafic: rétrécissement des voies…",
+              "value": "Chantier",
+              "detail": "jusqu’au 11 décembre 2026",
+              "date": "2026-11-30T08:14:00.000Z"
+            },
+            {
+              "label": "A1 Genève -> Lausanne entre Jonction autoroutière Meyrin et Jonction autoroutière Aéroport de Genève Situation: trafic perturbé travaux, longueur [km] 0.15 Gestion du trafic: rétrécissement des…",
+              "value": "Chantier",
+              "detail": "jusqu’au 18 décembre 2026",
+              "date": "2026-11-30T08:31:00.000Z"
+            },
+            {
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
+              "value": "Chantier",
+              "date": "2026-12-05T08:31:08.283Z",
+              "url": "https://www.ge.ch/node/45530"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -876,37 +856,37 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 30 novembre 2026",
-              "date": "2026-11-26",
-              "url": "https://www.ge.ch/node/45611"
+              "label": "Rail 2025–2050: Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45746"
             },
             {
-              "label": "Modification de l'ordonnance sur les organes de sécurité des entreprises de transports publics (OOST; RS745.21) et révision complète de l'ordonnance sur la vidéosurveillance dans les transports…",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45637"
+              "label": "Projet d'horaire 2027 - réponses à la consultation de mai-juin 2026",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45759"
             },
             {
-              "label": "Transports publics: soutien au renforcement des moyens de sécurité",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45594"
+              "label": "Rail 2025–2050 : Genève poursuit ses ambitions ferroviaires pour l’avenir du canton",
+              "date": "2026-12-04",
+              "url": "https://www.ge.ch/node/45749"
             },
             {
-              "label": "Fermeture OCV",
-              "date": "2026-11-24",
-              "url": "https://www.ge.ch/node/15759"
+              "label": "Perturbations de la circulation - samedi 5 et dimanche 6 décembre 26",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45732"
             },
             {
-              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 23 novembre 2026",
-              "date": "2026-11-19",
-              "url": "https://www.ge.ch/node/45530"
+              "label": "Impacts Mobilités: démarrage de nouveaux chantiers impactant les déplacements dès le 7 décembre 2026",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45701"
             },
             {
-              "label": "Plan sectoriel des transports, partie Infrastructure route (SIN) - consultation publique",
-              "date": "2026-11-16",
-              "url": "https://www.ge.ch/node/45444"
+              "label": "Fermeture de fin d'année de l'OCPM 2026/2027",
+              "date": "2026-12-01",
+              "url": "https://www.ge.ch/node/45698"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -966,7 +946,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

@@ -1032,6 +1032,66 @@
           "items7d": null,
           "verifiedAt": "2026-10-08",
           "notes": "Lista HTML pubblica; il titolo/lead della card e la data del dettaglio sono l’unico materiale usato; articoli premium non vengono scaricati. D10 aggiornata 2026-10-08: il robots wildcard/percorso per il nostro UA è consentito; i blocchi nominativi di altri bot non escludono la fonte."
+        },
+        {
+          "url": "https://partner-feeds.publishing.tamedia.ch/rss/bernerzeitung",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "Berner Zeitung",
+          "language": "de",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "mobilita",
+            "servizi",
+            "eventi"
+          ],
+          "quirks": {
+            "robotsTxt": "absent",
+            "paywall": "title+lead"
+          },
+          "items7d": 58,
+          "verifiedAt": "2026-12-05",
+          "notes": "Feed partner Tamedia: 60 item, 58 negli ultimi 7 giorni (ultimo 2026-12-05), con titolo e attacco; articoli premium letti solo in titolo e lead. Il percorso /robots.txt del dominio partner risponde 404."
+        },
+        {
+          "url": "https://partner-feeds.publishing.tamedia.ch/rss/derbund",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "Der Bund",
+          "language": "de",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "mobilita",
+            "servizi",
+            "lavoro"
+          ],
+          "quirks": {
+            "robotsTxt": "absent",
+            "paywall": "title+lead"
+          },
+          "items7d": 59,
+          "verifiedAt": "2026-12-05",
+          "notes": "Feed partner Tamedia: 63 item, 59 negli ultimi 7 giorni (ultimo 2026-12-05). Mix di cronaca bernese e nazionale; articoli premium letti solo in titolo e lead."
+        },
+        {
+          "url": "https://www.watson.ch/api/2.0/rss/index.xml?tag=Bern",
+          "format": "atom",
+          "parser": "atom",
+          "publisher": "watson.ch (tag Bern)",
+          "language": "de",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "servizi"
+          ],
+          "quirks": {
+            "crawlDelaySeconds": 1
+          },
+          "items7d": 40,
+          "verifiedAt": "2026-12-05",
+          "notes": "Feed Atom con tag Bern: 70 entry, 40 con data negli ultimi 7 giorni (ultimo 2026-12-05); il parser deve gestire <entry>. robots.txt: Allow /, Crawl-delay 1."
         }
       ],
       "categoryDataSources": {
@@ -2646,6 +2706,27 @@
           "items7d": 5,
           "verifiedAt": "2026-10-08",
           "notes": "Feed RSS pubblico della redazione Ain; contenuto leggibile e filtrabile per area transfrontaliera. D10 aggiornata 2026-10-08: il robots wildcard/percorso per il nostro UA è consentito; i blocchi nominativi di altri bot non escludono la fonte."
+        },
+        {
+          "url": "https://partner-feeds.publishing.tamedia.ch/rss/tdg",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "Tribune de Genève",
+          "language": "fr",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "mobilita",
+            "servizi",
+            "frontalieri"
+          ],
+          "quirks": {
+            "robotsTxt": "absent",
+            "paywall": "title+lead"
+          },
+          "items7d": 64,
+          "verifiedAt": "2026-12-05",
+          "notes": "Feed partner Tamedia: 66 item, 64 negli ultimi 7 giorni (ultimo 2026-12-05); articoli premium letti solo in titolo e lead."
         }
       ],
       "categoryDataSources": {
@@ -4279,7 +4360,26 @@
             "items7d": 10,
             "verifiedAt": "2026-11-20",
             "notes": "RSS ufficiale per lettori e integrazioni web. GET 200 con il crawler dichiarato, robots consente il percorso, 10/10 item negli ultimi 7 giorni con link HTTPS della stessa origine e descrizione. Solo fatti dal feed con attribuzione e link. Feed: https://www.stadtluzern.ch/index.php/aktuelles/rssfeed. Diritti: https://www.stadtluzern.ch/impressum."
-          }
+          },
+        {
+          "url": "https://www.willisauerbote.ch/rss.xml",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "Willisauer Bote",
+          "language": "de",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "eventi",
+            "servizi"
+          ],
+          "quirks": {
+            "crawlDelaySeconds": 10
+          },
+          "items7d": 26,
+          "verifiedAt": "2026-12-05",
+          "notes": "RSS Typo3: 25 item, tutti datati e tutti nella settimana (ultimo 2026-12-05). Testata regionale Willisau/Luzerner Hinterland. robots.txt: Crawl-delay 10, nessun divieto sul feed."
+        }
       ],
       "categoryDataSources": {
         "carburanti": [],
@@ -4935,6 +5035,26 @@
           "items7d": 30,
           "verifiedAt": "2026-10-08",
           "notes": "30 item tutti recenti, in chiaro (TV pubblica). Generalista Doubs: filtrare. robots.txt vieta ClaudeBot/GPTBot ecc. (User-agent AI), consentito a *. D10 aggiornata 2026-10-08: il robots wildcard/percorso per il nostro UA è consentito; i blocchi nominativi di altri bot non escludono la fonte."
+        },
+        {
+          "url": "https://partner-feeds.publishing.tamedia.ch/rss/24heures/neuchatel",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "24 heures (Neuchâtel)",
+          "language": "fr",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "mobilita",
+            "servizi"
+          ],
+          "quirks": {
+            "robotsTxt": "absent",
+            "paywall": "title+lead"
+          },
+          "items7d": 7,
+          "verifiedAt": "2026-12-05",
+          "notes": "Sotto-feed Tamedia: 12 item, 7 negli ultimi 7 giorni (ultimo 2026-12-04); volume moderato, articoli premium letti solo in titolo e lead."
         }
       ],
       "categoryDataSources": {
@@ -8045,6 +8165,24 @@
           "items7d": 10,
           "verifiedAt": "2026-10-08",
           "notes": "10 item recenti. D10 aggiornata 2026-10-08: il robots wildcard/percorso per il nostro UA è consentito; i blocchi nominativi di altri bot non escludono la fonte."
+        },
+        {
+          "url": "https://www.ticino-politica.ch/feed/",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "Ticino Politica",
+          "language": "it",
+          "kind": "media",
+          "topics": [
+            "servizi",
+            "lavoro",
+            "fisco",
+            "pensioni"
+          ],
+          "quirks": {},
+          "items7d": 10,
+          "verifiedAt": "2026-12-05",
+          "notes": "WordPress RSS, 10 item datati tutti nella settimana (ultimo 2026-12-04). Politica e istituzioni ticinesi. URL canonico con www e barra finale: il dominio nudo /feed risponde 301."
         }
       ],
       "categoryDataSources": {
@@ -8765,6 +8903,27 @@
           "items7d": 20,
           "verifiedAt": "2026-10-08",
           "notes": "Doubs generale (Besancon/Montbeliard). 20 item; filtrare per frontaliers. D10 aggiornata 2026-10-08: il robots wildcard/percorso per il nostro UA è consentito; i blocchi nominativi di altri bot non escludono la fonte."
+        },
+        {
+          "url": "https://partner-feeds.publishing.tamedia.ch/rss/24heures",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "24 heures",
+          "language": "fr",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "mobilita",
+            "servizi",
+            "lavoro"
+          ],
+          "quirks": {
+            "robotsTxt": "absent",
+            "paywall": "title+lead"
+          },
+          "items7d": 61,
+          "verifiedAt": "2026-12-05",
+          "notes": "Feed partner Tamedia: 63 item, 61 negli ultimi 7 giorni (ultimo 2026-12-05); articoli premium letti solo in titolo e lead."
         }
       ],
       "categoryDataSources": {
@@ -9172,6 +9331,25 @@
           "items7d": 20,
           "verifiedAt": "2026-10-08",
           "notes": "Lato francese (Chablais, Chamonix-Vallorcine): 20 item recenti, solo una minoranza sul Vallese/frontalieri (8 su 20 citano Chamonix/Léman/Suisse). robots: User-agent * ok, ma i bot AI (ClaudeBot, GPTBot, anthropic-ai, Claude-Web) hanno Disallow: /: verificare l'UA del generatore prima di adottare. D10 aggiornata 2026-10-08: il robots wildcard/percorso per il nostro UA è consentito; i blocchi nominativi di altri bot non escludono la fonte."
+        },
+        {
+          "url": "https://partner-feeds.publishing.tamedia.ch/rss/24heures/valais",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "24 heures (Valais)",
+          "language": "fr",
+          "kind": "media",
+          "topics": [
+            "cronaca",
+            "servizi"
+          ],
+          "quirks": {
+            "robotsTxt": "absent",
+            "paywall": "title+lead"
+          },
+          "items7d": 2,
+          "verifiedAt": "2026-12-05",
+          "notes": "Sotto-feed Tamedia: solo 3 item, 2 negli ultimi 7 giorni (ultimo 2026-12-05); volume basso, fonte secondaria."
         }
       ],
       "categoryDataSources": {

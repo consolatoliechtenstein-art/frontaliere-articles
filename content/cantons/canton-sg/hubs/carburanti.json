@@ -4,14 +4,14 @@
   "section": "canton-sg",
   "canton": "SG",
   "topic": "carburanti",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "b647e9789bef7c0684eb457ab5b2ef0470687300df8fe33fa2d1fe3d536bd6dc",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "09a62c6275fac960fb0fb90c9c669ccbfed37d51c656cfca6a0dbbc723d639d5",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-27T16:58:07.780Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2026-12-11T15:17:45.096Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,47 +42,53 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzina 95 — Germania",
-              "value": "2,036 EUR/l",
-              "detail": "media regionale: minimo 2,029 EUR/l, 3 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,019 EUR/l",
+              "detail": "media regionale: minimo 2,019 EUR/l, 3 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Germania",
-              "value": "2,189 EUR/l",
-              "detail": "media regionale: minimo 2,189 EUR/l, 3 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,269 EUR/l",
+              "detail": "media regionale: minimo 2,269 EUR/l, 3 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Benzina 95 — Austria",
-              "value": "1,575 EUR/l",
-              "detail": "media regionale: minimo 1,569 EUR/l, 15 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1,677 EUR/l",
+              "detail": "media regionale: minimo 1,673 EUR/l, 10 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "1,971 EUR/l",
-              "detail": "media regionale: minimo 1,962 EUR/l, 10 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,003 EUR/l",
+              "detail": "media regionale: minimo 1,944 EUR/l, 10 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Nuova legge per fermate autobus: baie separate su strade cantonali",
+          "url": "/articoli-san-gallo/cambio-legge-fermate-autobus-san-gallo/",
+          "excerpt": "Il Consiglio cantonale di San Gallo sostiene la modifica della legge sulle strade per rendere le fermate in baia la regola per le nuove fermate degli autobus sulle strade cantonali.",
+          "date": "2026-12-04T03:47:05.846Z"
+        },
         {
           "title": "San Gallo avvia consultazione legge politica fondiaria attiva",
           "url": "/articoli-san-gallo/sg-politica-fondiaria-attiva/",
@@ -106,12 +112,6 @@
           "url": "/articoli-san-gallo/incidenti-a1-goldach-san-gallo/",
           "excerpt": "L'11 novembre 2026 due incidenti sulla A1, a Goldach e St.Gallen, hanno causato forti rallentamenti e code nel traffico serale.",
           "date": "2026-11-13T11:54:52.366Z"
-        },
-        {
-          "title": "Corsa Frauenfeld-Wil: disagi al traffico il 15 novembre 2026",
-          "url": "/articoli-san-gallo/corsa-frauenfeld-wil-2026/",
-          "excerpt": "La corsa collega Frauenfeld e Wil passando per Matzingen, Wängi, Eschlikon e Sirnach; la polizia chiuderà temporaneamente strade specifiche a Wil.",
-          "date": "2026-11-10T13:27:36.197Z"
         }
       ],
       "links": [
@@ -124,7 +124,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SG",
@@ -134,14 +134,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -153,47 +153,53 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Petrol 95 — Germany",
-              "value": "2.036 EUR/l",
-              "detail": "regional average: lowest 2.029 EUR/l, 3 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.019 EUR/l",
+              "detail": "regional average: lowest 2.019 EUR/l, 3 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Germany",
-              "value": "2.189 EUR/l",
-              "detail": "regional average: lowest 2.189 EUR/l, 3 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.269 EUR/l",
+              "detail": "regional average: lowest 2.269 EUR/l, 3 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Petrol 95 — Austria",
-              "value": "1.575 EUR/l",
-              "detail": "regional average: lowest 1.569 EUR/l, 15 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1.677 EUR/l",
+              "detail": "regional average: lowest 1.673 EUR/l, 10 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "1.971 EUR/l",
-              "detail": "regional average: lowest 1.962 EUR/l, 10 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.003 EUR/l",
+              "detail": "regional average: lowest 1.944 EUR/l, 10 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "New law for bus stops: separate bays on cantonal roads",
+          "url": "/en/st-gallen-articles/bus-stop-law-change-st-gallen/",
+          "excerpt": "The Cantonal Council of St. Gallen supports the amendment to the Roads Act to make bus bays the rule for new bus stops on cantonal roads.",
+          "date": "2026-12-04T03:47:05.846Z"
+        },
         {
           "title": "St. Gallen launches consultation on active land policy law",
           "url": "/en/st-gallen-articles/sg-active-land-policy/",
@@ -217,12 +223,6 @@
           "url": "/en/st-gallen-articles/a1-crashes-goldach-st-gallen/",
           "excerpt": "On November 11, 2026, two accidents on the A1, in Goldach and St.Gallen, caused heavy delays and traffic queues during the evening commute.",
           "date": "2026-11-13T11:54:52.366Z"
-        },
-        {
-          "title": "Frauenfeld-Wil race: traffic disruptions on November 15, 2026",
-          "url": "/en/st-gallen-articles/frauenfeld-wil-race-2026/",
-          "excerpt": "The race connects Frauenfeld and Wil via Matzingen, Wängi, Eschlikon and Sirnach; the police will temporarily close specific roads in Wil.",
-          "date": "2026-11-10T13:27:36.197Z"
         }
       ],
       "links": [
@@ -235,7 +235,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SG",
@@ -245,14 +245,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -264,47 +264,53 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzin 95 — Deutschland",
-              "value": "2.036 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.029 EUR/l, 3 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.019 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 2.019 EUR/l, 3 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Deutschland",
-              "value": "2.189 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.189 EUR/l, 3 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.269 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 2.269 EUR/l, 3 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Benzin 95 — Österreich",
-              "value": "1.575 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.569 EUR/l, 15 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1.677 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.673 EUR/l, 10 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Österreich",
-              "value": "1.971 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.962 EUR/l, 10 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.003 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.944 EUR/l, 10 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Neues Gesetz für Bushaltestellen: separate Busbuchten auf Kantonsstraßen",
+          "url": "/de/st-gallen-artikel/busstop-law-change-st-gallen/",
+          "excerpt": "Der Kantonsrat von St. Gallen unterstützt die Änderung des Straßengesetzes, um Busbuchten bei neuen Bushaltestellen an Kantonsstraßen zur Regel zu machen.",
+          "date": "2026-12-04T03:47:05.846Z"
+        },
         {
           "title": "St. Gallen eröffnet Vernehmlassung zum Gesetz über aktive Bodenpolitik",
           "url": "/de/st-gallen-artikel/sg-aktive-bodenpolitik/",
@@ -328,12 +334,6 @@
           "url": "/de/st-gallen-artikel/unfaelle-a1-goldach-st-gallen/",
           "excerpt": "Am 11. November 2026 haben zwei Unfälle auf der A1 in Goldach und St.Gallen im Abendverkehr starke Verkehrsbehinderungen und Staus verursacht.",
           "date": "2026-11-13T11:54:52.366Z"
-        },
-        {
-          "title": "Lauf Frauenfeld-Wil: Verkehrsbehinderungen am 15. November 2026",
-          "url": "/de/st-gallen-artikel/lauf-frauenfeld-wil-2026/",
-          "excerpt": "Der Lauf verbindet Frauenfeld und Wil und führt über Matzingen, Wängi, Eschlikon und Sirnach; die Polizei wird in Wil bestimmte Strassen vorübergehend sperren.",
-          "date": "2026-11-10T13:27:36.197Z"
         }
       ],
       "links": [
@@ -346,7 +346,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SG",
@@ -356,14 +356,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -375,47 +375,53 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Essence 95 — Allemagne",
-              "value": "2,036 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,029 EUR/l, 3 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,019 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 2,019 EUR/l, 3 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Allemagne",
-              "value": "2,189 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,189 EUR/l, 3 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,269 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 2,269 EUR/l, 3 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Essence 95 — Autriche",
-              "value": "1,575 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,569 EUR/l, 15 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1,677 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,673 EUR/l, 10 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Autriche",
-              "value": "1,971 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,962 EUR/l, 10 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,003 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,944 EUR/l, 10 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Nouvelle loi pour les arrêts de bus : baies séparées sur les routes cantonales",
+          "url": "/fr/articles-saint-gall/changement-loi-arrets-bus-saint-gall/",
+          "excerpt": "Le Conseil cantonal de Saint-Gall soutient la modification de la loi sur les routes afin que les arrêts en baie deviennent la règle pour les nouveaux arrêts de bus sur les routes cantonales.",
+          "date": "2026-12-04T03:47:05.846Z"
+        },
         {
           "title": "Saint-Gall consulte sur la politique foncière active",
           "url": "/fr/articles-saint-gall/sg-politique-fonciere-active/",
@@ -439,12 +445,6 @@
           "url": "/fr/articles-saint-gall/accidents-a1-goldach-saint-gall/",
           "excerpt": "Le 11 novembre 2026, deux accidents sur l’A1, à Goldach et St.Gallen, ont causé d’importants ralentissements et des embouteillages dans la circulation du soir.",
           "date": "2026-11-13T11:54:52.366Z"
-        },
-        {
-          "title": "Course Frauenfeld-Wil : perturbations du trafic le 15 novembre 2026",
-          "url": "/fr/articles-saint-gall/course-frauenfeld-wil-2026/",
-          "excerpt": "La course relie Frauenfeld et Wil en passant par Matzingen, Wängi, Eschlikon et Sirnach ; la police fermera temporairement certaines routes à Wil.",
-          "date": "2026-11-10T13:27:36.197Z"
         }
       ],
       "links": [
@@ -457,7 +457,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

@@ -4,17 +4,17 @@
   "section": "canton-sh",
   "canton": "SH",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "74a5bb5665905d7c17506f9e853d30aa9bea3806953027a4a317d32545c1d435",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "598b9ca4939e59d98596df881a1a779cd233bfdf9a68f093916ee3ee3c093f74",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "18",
+          "value": "20",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Christmas market/ tasting",
-              "detail": "Trotte Löhningen, Löhningen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-tasting/"
+              "label": "Advent tasting",
+              "detail": "Wilchingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
             },
             {
-              "label": "Live Musik mit Just Two",
-              "detail": "Restaurant Grünerbaum",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/neuhausen/live-music-with-just-two_A1gDgEm"
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Advent Swim",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
             },
             {
               "label": "Glüehwy by starlight",
               "detail": "Wilchinger Bergwy, Wilchingen — in corso, ultimo giorno: 18 dicembre 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
             },
             {
               "label": "Rötiberg Christmas Market",
               "detail": "Rötiberg-Kellerei, Wilchingen — in corso, ultimo giorno: 23 dicembre 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
-              "label": "Food & Drink Stories with Urs Weibel and Andreas Reich",
-              "detail": "Haberhaus Bühne, Schaffhausen",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/food-drink-stories-with-urs-weibel-and-andreas-reich/"
-            },
-            {
-              "label": "First Friday im Stemmler Museum",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/search/schaffhausen/first-friday-at-the-stemmler-museum_AY1acJW"
-            },
-            {
-              "label": "First Friday Schaffhausen",
+              "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/evenements/schaffhouse/schaffhouse/first-friday-schaffhausen_A2JJi71"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zwischen-weltmusik-und-tradition/"
             },
             {
-              "label": "Feierabendtier des Monats",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/suche/schaffhausen/feierabendtier-des-monats_AjyPFgw"
+              "label": "Tag des offenen Gipsstollens",
+              "detail": "Schleitheim",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
             },
             {
-              "label": "Sara Santos & Vismel Barrios - Sin miedos (Cuban Flamenco)",
+              "label": "Merry Blissmas",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sara-santos-vismel-barrios-sin-miedos-cuban-flamenco/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/merry-blissmas-1/"
             },
             {
-              "label": "Advent tasting",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
+              "label": "Philipp Poisel [de]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/events/music/schaffhausen/philipp-poisel-en_AF12Mab"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/sciaffusa/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -138,7 +138,7 @@
               "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -160,7 +160,7 @@
           "url": "/eventi/sciaffusa/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SH",
@@ -170,7 +170,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "18",
+          "value": "20",
           "note": "from the site’s events calendar"
         }
       ],
@@ -181,69 +181,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Christmas market/ tasting",
-              "detail": "Trotte Löhningen, Löhningen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-tasting/"
+              "label": "Advent tasting",
+              "detail": "Wilchingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
             },
             {
-              "label": "Live Music with Just Two",
-              "detail": "Restaurant Grünerbaum",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/neuhausen/live-music-with-just-two_A1gDgEm"
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Advent Swim",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
             },
             {
               "label": "Glüehwy by starlight",
               "detail": "Wilchinger Bergwy, Wilchingen — ongoing, last day: 18 December 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
             },
             {
               "label": "Rötiberg Christmas Market",
               "detail": "Rötiberg-Kellerei, Wilchingen — ongoing, last day: 23 December 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
-              "label": "Food & Drink Stories with Urs Weibel and Andreas Reich",
-              "detail": "Haberhaus Bühne, Schaffhausen",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/food-drink-stories-with-urs-weibel-and-andreas-reich/"
-            },
-            {
-              "label": "First Friday at the Stemmler Museum",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/search/schaffhausen/first-friday-at-the-stemmler-museum_AY1acJW"
-            },
-            {
-              "label": "First Friday Schaffhausen",
+              "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/evenements/schaffhouse/schaffhouse/first-friday-schaffhausen_A2JJi71"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zwischen-weltmusik-und-tradition/"
             },
             {
-              "label": "Feierabendtier des Monats",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/suche/schaffhausen/feierabendtier-des-monats_AjyPFgw"
+              "label": "Open Day at the Plaster Tunnel",
+              "detail": "Schleitheim",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
             },
             {
-              "label": "Sara Santos & Vismel Barrios - Sin miedos (Cuban Flamenco)",
+              "label": "Merry Blissmas",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sara-santos-vismel-barrios-sin-miedos-cuban-flamenco/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/merry-blissmas-1/"
             },
             {
-              "label": "Advent tasting",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
+              "label": "Philipp Poisel [en]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/events/music/schaffhausen/philipp-poisel-en_AF12Mab"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/schaffhausen/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -281,7 +281,7 @@
               "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -303,7 +303,7 @@
           "url": "/en/events/schaffhausen/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SH",
@@ -313,7 +313,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "18",
+          "value": "20",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -324,69 +324,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Weihnachtsmarkt/ Degustation",
-              "detail": "Trotte Löhningen, Löhningen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-tasting/"
+              "label": "Adventsdegustation",
+              "detail": "Wilchingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
             },
             {
-              "label": "Live Musik mit Just Two",
-              "detail": "Restaurant Grünerbaum",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/neuhausen/live-music-with-just-two_A1gDgEm"
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Adventsschwimmen",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
             },
             {
               "label": "Glüehwy bei Sternenschein",
               "detail": "Wilchinger Bergwy, Wilchingen — läuft, letzter Tag: 18. Dezember 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
             },
             {
               "label": "Rötiberg Wei(h)nachtsmarkt",
               "detail": "Rötiberg-Kellerei, Wilchingen — läuft, letzter Tag: 23. Dezember 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
-              "label": "speis&trank geschichten mit Urs Weibel und Andreas Reich",
-              "detail": "Haberhaus Bühne, Schaffhausen",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/food-drink-stories-with-urs-weibel-and-andreas-reich/"
-            },
-            {
-              "label": "First Friday im Stemmler Museum",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/search/schaffhausen/first-friday-at-the-stemmler-museum_AY1acJW"
-            },
-            {
-              "label": "First Friday Schaffhausen",
+              "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/evenements/schaffhouse/schaffhouse/first-friday-schaffhausen_A2JJi71"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zwischen-weltmusik-und-tradition/"
             },
             {
-              "label": "Feierabendtier des Monats",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/suche/schaffhausen/feierabendtier-des-monats_AjyPFgw"
+              "label": "Tag des offenen Gipsstollens",
+              "detail": "Schleitheim",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
             },
             {
-              "label": "Sara Santos & Vismel Barrios - Sin miedos (Flamenco cubano)",
+              "label": "Merry Blissmas",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sara-santos-vismel-barrios-sin-miedos-cuban-flamenco/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/merry-blissmas-1/"
             },
             {
-              "label": "Adventsdegustation",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
+              "label": "Philipp Poisel [de]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/events/music/schaffhausen/philipp-poisel-en_AF12Mab"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/schaffhausen/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -424,7 +424,7 @@
               "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -446,7 +446,7 @@
           "url": "/de/veranstaltungen/schaffhausen/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SH",
@@ -456,7 +456,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "18",
+          "value": "20",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -467,69 +467,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Marché de Noël/ Dégustation",
-              "detail": "Trotte Löhningen, Löhningen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-tasting/"
+              "label": "Dégustation de l'Avent",
+              "detail": "Wilchingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
             },
             {
-              "label": "Concert de Just Two",
-              "detail": "Restaurant Grünerbaum",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/neuhausen/live-music-with-just-two_A1gDgEm"
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Natation de l'Avent",
+              "detail": "Schaffhausen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
             },
             {
               "label": "Glüehwy à la lueur des étoiles",
               "detail": "Wilchinger Bergwy, Wilchingen — en cours, dernier jour : 18 décembre 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
             },
             {
               "label": "Marché de Noël de Rötiberg",
               "detail": "Rötiberg-Kellerei, Wilchingen — en cours, dernier jour : 23 décembre 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
-              "label": "Histoires autour de la table avec Urs Weibel et Andreas Reich",
-              "detail": "Haberhaus Bühne, Schaffhausen",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/food-drink-stories-with-urs-weibel-and-andreas-reich/"
-            },
-            {
-              "label": "First Friday au musée Stemmler",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/search/schaffhausen/first-friday-at-the-stemmler-museum_AY1acJW"
-            },
-            {
-              "label": "First Friday Schaffhausen",
+              "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/evenements/schaffhouse/schaffhouse/first-friday-schaffhausen_A2JJi71"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zwischen-weltmusik-und-tradition/"
             },
             {
-              "label": "Feierabendtier des Monats",
-              "detail": "Museum Stemmler",
-              "date": "2026-12-04",
-              "url": "https://www.guidle.com/it/suche/schaffhausen/feierabendtier-des-monats_AjyPFgw"
+              "label": "Journée portes ouvertes de la galerie de plâtre",
+              "detail": "Schleitheim",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
             },
             {
-              "label": "Sara Santos & Vismel Barrios - Sin miedos (flamenco cubain)",
+              "label": "Merry Blissmas",
               "detail": "Schaffhausen",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sara-santos-vismel-barrios-sin-miedos-cuban-flamenco/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/merry-blissmas-1/"
             },
             {
-              "label": "Dégustation de l'Avent",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
+              "label": "Philipp Poisel [fr]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/events/music/schaffhausen/philipp-poisel-en_AF12Mab"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/schaffhouse/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -567,7 +567,7 @@
               "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -589,7 +589,7 @@
           "url": "/fr/evenements/schaffhouse/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

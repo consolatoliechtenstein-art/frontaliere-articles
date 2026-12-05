@@ -334,7 +334,7 @@ test('HIGH 2: senza release discendente il wait si chiude con un esito dichiarat
     return true;
   });
   const waits = [...workflow.matchAll(/FAST_PUBLISH_API_WAIT_MS: '(\d+)'/gu)].map((match) => Number(match[1]));
-  assert.ok(waits.length >= 2 && waits.every((ms) => ms <= 90 * 60 * 1000), 'tetto di attesa <= 90 minuti sotto lo slot');
+  assert.ok(waits.length >= 2 && waits.every((ms) => ms <= 25 * 60 * 1000), 'tetto di attesa <= 25 minuti');
 });
 
 // ───────── MEDIUM 3: barriera non tutto-o-niente ─────────

@@ -4,17 +4,17 @@
   "section": "canton-lu",
   "canton": "LU",
   "topic": "mobilita",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "45c60b465892e73b9d61c29ca34feb8ad97955008aae4e146a66b58a67bf3975",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "bb8bbecab18c2c01b8a43c975ebb00faa42aad848d48df2340b453bd987bc4b4",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,13 +27,13 @@
       "keyFacts": [
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "4",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "5",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "21",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "19",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -46,7 +46,7 @@
               "label": "A2 Basel -> Luzern tra Svincolo autostradale Rothenburg E Svincolo autostradale Emmen Nord Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsia d'emergenza…",
               "value": "Chiusura",
               "detail": "fine prevista: 16 dicembre 2026",
-              "date": "2026-11-12T13:26:00.000Z"
+              "date": "2026-11-18T05:49:00.000Z"
             },
             {
               "label": "A14 Luzern <-> Zug tra Raccordo autostradale Diramazione Rotsee E Svincolo autostradale Buchrain Situazione: problemi di traffico cantiere, lunghezza [km] 0.6 Limitazione del traffico: corsia…",
@@ -67,6 +67,17 @@
               "date": "2026-11-26T06:03:00.000Z"
             },
             {
+              "label": "Malters <-> Kriens Luogo Kriens Situazione: chiusa Causa: evento importante",
+              "value": "Chiusura",
+              "detail": "fine prevista: 8 dicembre 2026",
+              "date": "2026-12-08T15:30:00.000Z"
+            },
+            {
+              "label": "Revocato: A2 S. Gottardo -> Basel tra Svincolo autostradale Luzern-Horw E Svincolo autostradale Emmen Süd Situazione: traffico fortemente rallentato Causa: traffico congestionato",
+              "value": "Traffico",
+              "date": "2026-12-02T16:25:00.000Z"
+            },
+            {
               "label": "H10 Berna <-> Lucerna tra Luogo Wiggen E Luogo Kröschenbrunnen Situazione: problemi di traffico Causa: lavori di costruzione Limitazione del traffico: circolazione a corsie alternate",
               "value": "Cantiere",
               "detail": "fine prevista: 17 dicembre 2027",
@@ -77,22 +88,10 @@
               "value": "Cantiere",
               "detail": "fine prevista: 31 dicembre 2027",
               "date": "2025-04-15T18:21:00.000Z"
-            },
-            {
-              "label": "H10 Berna <-> Lucerna tra Svincolo autostradale Schachen E Luogo Wolhusen Situazione: problemi di traffico cantiere",
-              "value": "Cantiere",
-              "detail": "fine prevista: 30 giugno 2027",
-              "date": "2025-04-23T22:00:00.000Z"
-            },
-            {
-              "label": "A2 Lucerna <-> Basilea tra Area di servizio Weil am Rhein E Raccordo autostradale Raccordo di Hagnau Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova…",
-              "value": "Cantiere",
-              "detail": "fine prevista: 11 dicembre 2026",
-              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -115,7 +114,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -179,7 +178,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "LU",
@@ -189,13 +188,13 @@
       "keyFacts": [
         {
           "label": "Road closures in force or imminent",
-          "value": "4",
-          "note": "reports as of 27 November 2026"
+          "value": "5",
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "21",
-          "note": "reports as of 27 November 2026"
+          "value": "19",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
@@ -208,7 +207,7 @@
               "label": "A2 Basel -> Luzern tra Svincolo autostradale Rothenburg E Svincolo autostradale Emmen Nord Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsia d'emergenza…",
               "value": "Closure",
               "detail": "until 16 December 2026",
-              "date": "2026-11-12T13:26:00.000Z"
+              "date": "2026-11-18T05:49:00.000Z"
             },
             {
               "label": "A14 Luzern <-> Zug tra Raccordo autostradale Diramazione Rotsee E Svincolo autostradale Buchrain Situazione: problemi di traffico cantiere, lunghezza [km] 0.6 Limitazione del traffico: corsia…",
@@ -229,6 +228,17 @@
               "date": "2026-11-26T06:03:00.000Z"
             },
             {
+              "label": "Malters <-> Kriens Luogo Kriens Situazione: chiusa Causa: evento importante",
+              "value": "Closure",
+              "detail": "until 8 December 2026",
+              "date": "2026-12-08T15:30:00.000Z"
+            },
+            {
+              "label": "Revocato: A2 S. Gottardo -> Basel tra Svincolo autostradale Luzern-Horw E Svincolo autostradale Emmen Süd Situazione: traffico fortemente rallentato Causa: traffico congestionato",
+              "value": "Traffic",
+              "date": "2026-12-02T16:25:00.000Z"
+            },
+            {
               "label": "H10 Berna <-> Lucerna tra Luogo Wiggen E Luogo Kröschenbrunnen Situazione: problemi di traffico Causa: lavori di costruzione Limitazione del traffico: circolazione a corsie alternate",
               "value": "Roadworks",
               "detail": "until 17 December 2027",
@@ -239,22 +249,10 @@
               "value": "Roadworks",
               "detail": "until 31 December 2027",
               "date": "2025-04-15T18:21:00.000Z"
-            },
-            {
-              "label": "H10 Berna <-> Lucerna tra Svincolo autostradale Schachen E Luogo Wolhusen Situazione: problemi di traffico cantiere",
-              "value": "Roadworks",
-              "detail": "until 30 June 2027",
-              "date": "2025-04-23T22:00:00.000Z"
-            },
-            {
-              "label": "A2 Lucerna <-> Basilea tra Area di servizio Weil am Rhein E Raccordo autostradale Raccordo di Hagnau Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova…",
-              "value": "Roadworks",
-              "detail": "until 11 December 2026",
-              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -277,7 +275,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -340,7 +338,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "LU",
@@ -350,13 +348,13 @@
       "keyFacts": [
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "4",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "5",
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "21",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "19",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -369,7 +367,7 @@
               "label": "A2 Basel -> Luzern zwischen Anschluss Rothenburg und Anschluss Emmen-Nord Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: Pannenstreifen gesperrt",
               "value": "Sperrung",
               "detail": "bis 16. Dezember 2026",
-              "date": "2026-11-12T13:26:00.000Z"
+              "date": "2026-11-18T05:49:00.000Z"
             },
             {
               "label": "A14 Luzern <-> Zug zwischen Autobahndreieck Verzweigung Rotsee und Anschluss Buchrain Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.6 Verkehrsführung: Pannenstreifen gesperrt",
@@ -390,6 +388,17 @@
               "date": "2026-11-26T06:03:00.000Z"
             },
             {
+              "label": "Malters <-> Kriens Ortschaft Kriens Sachlage: Strecke gesperrt Ursache: Veranstaltung",
+              "value": "Sperrung",
+              "detail": "bis 8. Dezember 2026",
+              "date": "2026-12-08T15:30:00.000Z"
+            },
+            {
+              "label": "Aufgehoben: A2 Gotthard -> Basel zwischen Anschluss Luzern-Horw und Anschluss Emmen-Süd Sachlage: stockender Verkehr Ursache: Verkehrsüberlastung",
+              "value": "Verkehr",
+              "date": "2026-12-02T16:25:00.000Z"
+            },
+            {
               "label": "H10 Bern <-> Luzern zwischen Ortschaft Wiggen und Ortschaft Kröschenbrunnen Sachlage: Verkehrsbehinderung Ursache: Bauarbeiten Verkehrsführung: wechselseitige Verkehrsführung",
               "value": "Baustelle",
               "detail": "bis 17. Dezember 2027",
@@ -400,22 +409,10 @@
               "value": "Baustelle",
               "detail": "bis 31. Dezember 2027",
               "date": "2025-04-15T18:21:00.000Z"
-            },
-            {
-              "label": "H10 Bern <-> Luzern zwischen Anschluss Schachen und Ortschaft Wolhusen Sachlage: Verkehrsbehinderung Baustelle",
-              "value": "Baustelle",
-              "detail": "bis 30. Juni 2027",
-              "date": "2025-04-23T22:00:00.000Z"
-            },
-            {
-              "label": "A2 Luzern <-> Basel zwischen Raststätte Weil am Rhein und Autobahndreieck Verzweigung Hagnau Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: veränderte Verkehrsführung…",
-              "value": "Baustelle",
-              "detail": "bis 11. Dezember 2026",
-              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -438,7 +435,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -501,7 +498,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "LU",
@@ -511,13 +508,13 @@
       "keyFacts": [
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "4",
-          "note": "signalements au 27 novembre 2026"
+          "value": "5",
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "21",
-          "note": "signalements au 27 novembre 2026"
+          "value": "19",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -530,7 +527,7 @@
               "label": "A2 Bâle -> Lucerne entre Jonction autoroutière Rothenburg et Jonction autoroutière Emmen-Nord Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: bande d'arrêt d'urgence fermée",
               "value": "Fermeture",
               "detail": "jusqu’au 16 décembre 2026",
-              "date": "2026-11-12T13:26:00.000Z"
+              "date": "2026-11-18T05:49:00.000Z"
             },
             {
               "label": "A14 Lucerne <-> Zoug entre Echangeur Echangeur du Rotsee et Jonction autoroutière Buchrain Situation: trafic perturbé travaux, longueur [km] 0.6 Gestion du trafic: bande d'arrêt d'urgence fermée",
@@ -551,6 +548,17 @@
               "date": "2026-11-26T06:03:00.000Z"
             },
             {
+              "label": "Malters <-> Kriens Localité Kriens Situation: fermé Raison: événement majeur",
+              "value": "Fermeture",
+              "detail": "jusqu’au 8 décembre 2026",
+              "date": "2026-12-08T15:30:00.000Z"
+            },
+            {
+              "label": "Révoqué: A2 St-Gothard -> Bâle entre Jonction autoroutière Lucerne-Horw et Jonction autoroutière Emmen-Sud Situation: trafic en accordéon Raison: surcharge de trafic",
+              "value": "Trafic",
+              "date": "2026-12-02T16:25:00.000Z"
+            },
+            {
               "label": "H10 Berne <-> Lucerne entre Localité Wiggen et Localité Kröschenbrunnen Situation: trafic perturbé Raison: travaux de construction Gestion du trafic: circulation alternée à une voie",
               "value": "Chantier",
               "detail": "jusqu’au 17 décembre 2027",
@@ -561,22 +569,10 @@
               "value": "Chantier",
               "detail": "jusqu’au 31 décembre 2027",
               "date": "2025-04-15T18:21:00.000Z"
-            },
-            {
-              "label": "H10 Berne <-> Lucerne entre Jonction autoroutière Schachen et Localité Wolhusen Situation: trafic perturbé travaux",
-              "value": "Chantier",
-              "detail": "jusqu’au 30 juin 2027",
-              "date": "2025-04-23T22:00:00.000Z"
-            },
-            {
-              "label": "A2 Lucerne <-> Bâle entre Aire de service Weil am Rhein et Echangeur Echangeur de Hagnau Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: nouveau plan de circulation…",
-              "value": "Chantier",
-              "detail": "jusqu’au 11 décembre 2026",
-              "date": "2025-12-04T19:00:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -599,7 +595,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -663,7 +659,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

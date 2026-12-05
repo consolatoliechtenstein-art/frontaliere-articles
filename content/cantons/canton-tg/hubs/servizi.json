@@ -4,8 +4,8 @@
   "section": "canton-tg",
   "canton": "TG",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "1a01d8972797ba6d063d41d4a057d1e6933d166f4eba2d08cb7806535f950781",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "ab984a79248e78c81aa78d8935f5a73b6e920bf432775397af999dd4d736b514",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,8 +13,18 @@
       "keyFacts": 1
     },
     {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -30,6 +40,11 @@
           "value": "544,10 CHF",
           "note": "regione di premio 0, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "49",
+          "note": "offerta mediana 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -49,10 +64,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "TG4038",
+              "value": "8550 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109992"
+            },
+            {
+              "label": "TG4835",
+              "value": "7050 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109993"
+            },
+            {
+              "label": "TG52",
+              "value": "4150 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/110032"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://auktion.tg.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Frauenfeld",
+              "value": "-1 °C",
+              "detail": "oggi da -2 a 2 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Prof. Michael Ganter übernimmt standort- übergreifende Institutsleitung Anästhesiologie und Intensiv...",
+              "date": "2026-11-30",
+              "url": "https://www.stgag.ch/news/detail/2026/11/30/prof-michael-ganter-uebernimmt-standort-uebergreifende-institutsleitung-anaesthesiologie-und-intensivmedizin/"
+            },
+            {
+              "label": "Letzte Möglichkeit zur Geltendmachung der Prämienverbilligung",
+              "date": "2026-11-30",
+              "url": "https://www.tg.ch/news.html/485/news/80903"
+            },
             {
               "label": "203.1 Millionen Franken für die individuelle Prämienverbilligung",
               "date": "2026-11-26",
@@ -72,19 +142,9 @@
               "label": "Arbeitslosenquote bleibt im Oktober stabil",
               "date": "2026-11-05",
               "url": "https://awa.tg.ch/im-fokus.html/3696/news/80356"
-            },
-            {
-              "label": "Arbeitslosenquote bleibt im Oktober stabil",
-              "date": "2026-11-05",
-              "url": "https://www.tg.ch/news.html/485/news/80643"
-            },
-            {
-              "label": "Neue Familienabteilung: Alles unter einem Dach",
-              "date": "2026-11-05",
-              "url": "https://www.stgag.ch/news/detail/2026/11/05/neue-familienabteilung-alles-unter-einem-dach/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -164,7 +224,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "TG",
@@ -177,6 +237,11 @@
           "value": "544.10 CHF",
           "note": "premium region 0, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "49",
+          "note": "typical bid 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -196,10 +261,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "TG4038",
+              "value": "8,550 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109992"
+            },
+            {
+              "label": "TG4835",
+              "value": "7,050 CHF",
+              "detail": "current bid",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109993"
+            },
+            {
+              "label": "TG52",
+              "value": "4,150 CHF",
+              "detail": "current bid",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/110032"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://auktion.tg.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Frauenfeld",
+              "value": "-1 °C",
+              "detail": "today from -2 to 2 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Prof. Michael Ganter übernimmt standort- übergreifende Institutsleitung Anästhesiologie und Intensiv...",
+              "date": "2026-11-30",
+              "url": "https://www.stgag.ch/news/detail/2026/11/30/prof-michael-ganter-uebernimmt-standort-uebergreifende-institutsleitung-anaesthesiologie-und-intensivmedizin/"
+            },
+            {
+              "label": "Letzte Möglichkeit zur Geltendmachung der Prämienverbilligung",
+              "date": "2026-11-30",
+              "url": "https://www.tg.ch/news.html/485/news/80903"
+            },
             {
               "label": "203.1 Millionen Franken für die individuelle Prämienverbilligung",
               "date": "2026-11-26",
@@ -219,19 +339,9 @@
               "label": "Arbeitslosenquote bleibt im Oktober stabil",
               "date": "2026-11-05",
               "url": "https://awa.tg.ch/im-fokus.html/3696/news/80356"
-            },
-            {
-              "label": "Arbeitslosenquote bleibt im Oktober stabil",
-              "date": "2026-11-05",
-              "url": "https://www.tg.ch/news.html/485/news/80643"
-            },
-            {
-              "label": "Neue Familienabteilung: Alles unter einem Dach",
-              "date": "2026-11-05",
-              "url": "https://www.stgag.ch/news/detail/2026/11/05/neue-familienabteilung-alles-unter-einem-dach/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -307,7 +417,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "TG",
@@ -320,6 +430,11 @@
           "value": "544.10 CHF",
           "note": "Prämienregion 0, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "49",
+          "note": "mittleres Gebot 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -339,10 +454,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "TG4038",
+              "value": "8’550 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109992"
+            },
+            {
+              "label": "TG4835",
+              "value": "7’050 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109993"
+            },
+            {
+              "label": "TG52",
+              "value": "4’150 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/110032"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://auktion.tg.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Frauenfeld",
+              "value": "-1 °C",
+              "detail": "heute -2 bis 2 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Prof. Michael Ganter übernimmt standort- übergreifende Institutsleitung Anästhesiologie und Intensiv...",
+              "date": "2026-11-30",
+              "url": "https://www.stgag.ch/news/detail/2026/11/30/prof-michael-ganter-uebernimmt-standort-uebergreifende-institutsleitung-anaesthesiologie-und-intensivmedizin/"
+            },
+            {
+              "label": "Letzte Möglichkeit zur Geltendmachung der Prämienverbilligung",
+              "date": "2026-11-30",
+              "url": "https://www.tg.ch/news.html/485/news/80903"
+            },
             {
               "label": "203.1 Millionen Franken für die individuelle Prämienverbilligung",
               "date": "2026-11-26",
@@ -362,19 +532,9 @@
               "label": "Arbeitslosenquote bleibt im Oktober stabil",
               "date": "2026-11-05",
               "url": "https://awa.tg.ch/im-fokus.html/3696/news/80356"
-            },
-            {
-              "label": "Arbeitslosenquote bleibt im Oktober stabil",
-              "date": "2026-11-05",
-              "url": "https://www.tg.ch/news.html/485/news/80643"
-            },
-            {
-              "label": "Neue Familienabteilung: Alles unter einem Dach",
-              "date": "2026-11-05",
-              "url": "https://www.stgag.ch/news/detail/2026/11/05/neue-familienabteilung-alles-unter-einem-dach/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -450,7 +610,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "TG",
@@ -463,6 +623,11 @@
           "value": "544,10 CHF",
           "note": "région de primes 0, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "49",
+          "note": "offre centrale 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -482,10 +647,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "TG4038",
+              "value": "8 550 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109992"
+            },
+            {
+              "label": "TG4835",
+              "value": "7 050 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/109993"
+            },
+            {
+              "label": "TG52",
+              "value": "4 150 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-16T18:00:00.000Z",
+              "url": "https://auktion.tg.ch/de/auction/110032"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://auktion.tg.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Frauenfeld",
+              "value": "-1 °C",
+              "detail": "aujourd’hui de -2 à 2 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Prof. Michael Ganter übernimmt standort- übergreifende Institutsleitung Anästhesiologie und Intensiv...",
+              "date": "2026-11-30",
+              "url": "https://www.stgag.ch/news/detail/2026/11/30/prof-michael-ganter-uebernimmt-standort-uebergreifende-institutsleitung-anaesthesiologie-und-intensivmedizin/"
+            },
+            {
+              "label": "Letzte Möglichkeit zur Geltendmachung der Prämienverbilligung",
+              "date": "2026-11-30",
+              "url": "https://www.tg.ch/news.html/485/news/80903"
+            },
             {
               "label": "203.1 Millionen Franken für die individuelle Prämienverbilligung",
               "date": "2026-11-26",
@@ -505,19 +725,9 @@
               "label": "Arbeitslosenquote bleibt im Oktober stabil",
               "date": "2026-11-05",
               "url": "https://awa.tg.ch/im-fokus.html/3696/news/80356"
-            },
-            {
-              "label": "Arbeitslosenquote bleibt im Oktober stabil",
-              "date": "2026-11-05",
-              "url": "https://www.tg.ch/news.html/485/news/80643"
-            },
-            {
-              "label": "Neue Familienabteilung: Alles unter einem Dach",
-              "date": "2026-11-05",
-              "url": "https://www.stgag.ch/news/detail/2026/11/05/neue-familienabteilung-alles-unter-einem-dach/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -589,7 +799,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

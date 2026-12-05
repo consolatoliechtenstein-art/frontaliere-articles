@@ -4,8 +4,8 @@
   "section": "canton-ur",
   "canton": "UR",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T06:56:04.789Z",
-  "contentHash": "58120187e038a47f74ea1a6c02f6cf2a41def07146cff6da8bab2d2c0a3b0903",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "04c409094949102e170caf4eda1850b12afa350bbfc70208208d94f81805888a",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,8 +13,13 @@
       "keyFacts": 1
     },
     {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -49,6 +54,20 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Altdorf",
+              "value": "1 °C",
+              "detail": "oggi da -1 a 7 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
@@ -79,7 +98,7 @@
               "url": "https://www.ksuri.ch/aktuelles/neuigkeiten/roboter-rosa-unterstuetzt-neu-bei-knieprothesen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -108,12 +127,6 @@
           "date": "2026-08-28T04:09:53.075Z"
         },
         {
-          "title": "Autorizzazione edilizia canton Uri: requisiti e procedura",
-          "url": "/articoli-svizzera/permesso-edilizio-uri/",
-          "excerpt": "Nel Cantone di Uri l'autorizzazione edilizia richiede verifiche su requisiti, documenti, uffici, termini e opposizioni: i lavori partono solo dopo il permesso.",
-          "date": "2026-10-11T11:17:28.171Z"
-        },
-        {
           "title": "Permesso di dimora B Uri: requisiti e rinnovo",
           "url": "/articoli-svizzera/permesso-dimora-b-uri/",
           "excerpt": "Guida pratica al permesso di dimora B nel Canton Uri: requisiti, documenti, durata, procedura di rinnovo e competenze cantonali.",
@@ -130,6 +143,12 @@
           "url": "/articoli-svizzera/premi-cassa-malati-cantone-uri/",
           "excerpt": "I premi cassa malati nel Cantone Uri e le condizioni per la riduzione dei premi.",
           "date": "2026-08-15T23:51:12.284Z"
+        },
+        {
+          "title": "Autorizzazione edilizia canton Uri: requisiti e procedura",
+          "url": "/articoli-svizzera/permesso-edilizio-uri/",
+          "excerpt": "Nel Cantone di Uri l'autorizzazione edilizia richiede verifiche su requisiti, documenti, uffici, termini e opposizioni: i lavori partono solo dopo il permesso.",
+          "date": "2026-10-11T11:17:28.171Z"
         }
       ],
       "latestCantonArticles": [],
@@ -159,7 +178,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "UR",
@@ -189,6 +208,20 @@
           "sourceName": "Federal Office of Public Health (FOPH)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Altdorf",
+              "value": "1 °C",
+              "detail": "today from -1 to 7 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -221,7 +254,7 @@
               "url": "https://www.ksuri.ch/aktuelles/neuigkeiten/roboter-rosa-unterstuetzt-neu-bei-knieprothesen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -250,12 +283,6 @@
           "date": "2026-08-28T04:09:53.075Z"
         },
         {
-          "title": "Building permit in the canton of Uri: requirements and procedure",
-          "url": "/en/swiss-articles/uri-building-permit-requirements/",
-          "excerpt": "In the Canton of Uri, a building permit requires checks on requirements, documents, offices, deadlines and objections: work may begin only after the permit has been issued.",
-          "date": "2026-10-11T11:17:28.171Z"
-        },
-        {
           "title": "B Uri Residence Permit: Requirements and Renewal",
           "url": "/en/swiss-articles/residence-permit-b-canton-uri-requirements-renewal/",
           "excerpt": "Practical guide to residence permit B in Canton Uri: requirements, documents, duration, renewal procedure and cantonal competences.",
@@ -272,6 +299,12 @@
           "url": "/en/swiss-articles/health-insurance-premiums-canton-uri-and-premium-reduction/",
           "excerpt": "The sick cash premiums in Canton Uri and the conditions for the reduction of the premiums.",
           "date": "2026-08-15T23:51:12.284Z"
+        },
+        {
+          "title": "Building permit in the canton of Uri: requirements and procedure",
+          "url": "/en/swiss-articles/uri-building-permit-requirements/",
+          "excerpt": "In the Canton of Uri, a building permit requires checks on requirements, documents, offices, deadlines and objections: work may begin only after the permit has been issued.",
+          "date": "2026-10-11T11:17:28.171Z"
         }
       ],
       "latestCantonArticles": [],
@@ -297,7 +330,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "UR",
@@ -327,6 +360,20 @@
           "sourceName": "Bundesamt für Gesundheit (BAG)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Altdorf",
+              "value": "1 °C",
+              "detail": "heute -1 bis 7 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -359,7 +406,7 @@
               "url": "https://www.ksuri.ch/aktuelles/neuigkeiten/roboter-rosa-unterstuetzt-neu-bei-knieprothesen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -388,12 +435,6 @@
           "date": "2026-08-28T04:09:53.075Z"
         },
         {
-          "title": "Baubewilligung im Kanton Uri: Anforderungen und Verfahren",
-          "url": "/de/schweiz-artikel/baugesuch-uri-anforderungen/",
-          "excerpt": "Im Kanton Uri erfordert die Baubewilligung die Prüfung von Anforderungen, Unterlagen, Behörden, Fristen und Einsprachen: Die Arbeiten beginnen erst nach der Bewilligung.",
-          "date": "2026-10-11T11:17:28.171Z"
-        },
-        {
           "title": "Aufenthaltsbewilligung B Uri: Voraussetzungen und Verlängerung",
           "url": "/de/schweiz-artikel/aufenthaltsbewilligung-b-kanton-uri-voraussetzungen/",
           "excerpt": "Praktischer Leitfaden zur Aufenthaltsbewilligung B im Kanton Uri: Voraussetzungen, Dokumente, Dauer, Erneuerungsverfahren und kantonale Zuständigkeiten.",
@@ -410,6 +451,12 @@
           "url": "/de/schweiz-artikel/krankenkassenpramien-kanton-uri-und-pramienverbilligung/",
           "excerpt": "Die Krankenkassenprämien im Kanton Uri und die Bedingungen für die Prämienverbilligung.",
           "date": "2026-08-15T23:51:12.284Z"
+        },
+        {
+          "title": "Baubewilligung im Kanton Uri: Anforderungen und Verfahren",
+          "url": "/de/schweiz-artikel/baugesuch-uri-anforderungen/",
+          "excerpt": "Im Kanton Uri erfordert die Baubewilligung die Prüfung von Anforderungen, Unterlagen, Behörden, Fristen und Einsprachen: Die Arbeiten beginnen erst nach der Bewilligung.",
+          "date": "2026-10-11T11:17:28.171Z"
         }
       ],
       "latestCantonArticles": [],
@@ -435,7 +482,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "UR",
@@ -465,6 +512,20 @@
           "sourceName": "Office fédéral de la santé publique (OFSP)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Altdorf",
+              "value": "1 °C",
+              "detail": "aujourd’hui de -1 à 7 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -497,7 +558,7 @@
               "url": "https://www.ksuri.ch/aktuelles/neuigkeiten/roboter-rosa-unterstuetzt-neu-bei-knieprothesen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -526,12 +587,6 @@
           "date": "2026-08-28T04:09:53.075Z"
         },
         {
-          "title": "Autorisation de construire dans le canton d’Uri : exigences et procédure",
-          "url": "/fr/articles-suisse/permis-construire-uri-exigences/",
-          "excerpt": "Dans le canton d’Uri, l’autorisation de construire nécessite des vérifications concernant les exigences, les documents, les services compétents, les délais et les oppositions : les travaux ne commencent qu’après…",
-          "date": "2026-10-11T11:17:28.171Z"
-        },
-        {
           "title": "Permis de séjour B URI : exigences et renouvellement",
           "url": "/fr/articles-suisse/permis-de-sejour-b-canton-uri-conditions/",
           "excerpt": "Guide pratique du permis de séjour B dans le canton d'Uri : exigences, documents, durée, procédure de renouvellement et compétences cantonales.",
@@ -548,6 +603,12 @@
           "url": "/fr/articles-suisse/primes-caisse-maladie-canton-uri-et-reduction-des-primes/",
           "excerpt": "Les primes caisse-maladie dans le canton d'Uri et les conditions de réduction des primes.",
           "date": "2026-08-15T23:51:12.284Z"
+        },
+        {
+          "title": "Autorisation de construire dans le canton d’Uri : exigences et procédure",
+          "url": "/fr/articles-suisse/permis-construire-uri-exigences/",
+          "excerpt": "Dans le canton d’Uri, l’autorisation de construire nécessite des vérifications concernant les exigences, les documents, les services compétents, les délais et les oppositions : les travaux ne commencent qu’après…",
+          "date": "2026-10-11T11:17:28.171Z"
         }
       ],
       "latestCantonArticles": [],
@@ -569,7 +630,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

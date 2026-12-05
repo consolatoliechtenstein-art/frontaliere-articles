@@ -35,6 +35,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'spazi-scolastici-wurzenbach': { it: 'spazi-scolastici-wurzenbach', en: 'wurzenbach-school-space', de: 'schulraum-wurzenbach', fr: 'espace-scolaire-wurzenbach' },
  'esperimento-viario-lucerna-centro': { it: 'esperimento-viario-lucerna-centro', en: 'lucerne-city-traffic-experiment', de: 'verkehrsexperiment-luzern-zentrum', fr: 'experimentation-routiere-lucerne-centre' },
  'lucerna-prova-corsie-autobus': { it: 'lucerna-prova-corsie-autobus', en: 'lucerne-tests-bus-lane-measures', de: 'luzern-testet-massnahmen-fuer-busse', fr: 'lucerne-teste-mesures-bus' },
+ 'lucerna-ap30-riserve-prezzi': { it: 'lucerna-ap30-riserve-prezzi', en: 'lucerne-ap30-price-reservations', de: 'luzern-ap30-vorbehalte-preise', fr: 'lucerne-ap30-reserves-prix' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

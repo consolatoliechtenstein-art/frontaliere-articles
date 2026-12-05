@@ -4,8 +4,8 @@
   "section": "canton-zg",
   "canton": "ZG",
   "topic": "pensioni",
-  "updatedAt": "2026-11-27T04:41:16.871Z",
-  "contentHash": "bbae809bb6b7af77d1d0ec1fce8102f22668bce723eec4eebaa560cf83e4cc7d",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "043f521ebb875f53dd19e455ec4f0e2954affbd30288a0663af0eb9f07eb63d7",
   "blocks": [
     {
       "id": "parametri-previdenza",
@@ -24,7 +24,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-26T15:51:00.529Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -136,6 +136,11 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
+              "label": "Lebenslange Rente, einmaliger Kapitalbezug, oder eine Kombination?",
+              "date": "2026-12-01",
+              "url": "https://www.zugerpk.ch/deu/renenkompass_49046.shtml"
+            },
+            {
               "label": "Wahl der Vorstandsmitglieder",
               "date": "2026-11-26",
               "url": "https://www.zugerpk.ch/deu/wahl-der-vorstandsmitglieder-2027-2031_49080.shtml"
@@ -151,7 +156,7 @@
               "url": "https://www.zugerpk.ch/deu/vorstandswahlen-20272031_49022.shtml"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -181,7 +186,7 @@
           "url": "/pensioni/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "ZG",
@@ -290,6 +295,11 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
+              "label": "Lebenslange Rente, einmaliger Kapitalbezug, oder eine Kombination?",
+              "date": "2026-12-01",
+              "url": "https://www.zugerpk.ch/deu/renenkompass_49046.shtml"
+            },
+            {
               "label": "Wahl der Vorstandsmitglieder",
               "date": "2026-11-26",
               "url": "https://www.zugerpk.ch/deu/wahl-der-vorstandsmitglieder-2027-2031_49080.shtml"
@@ -305,7 +315,7 @@
               "url": "https://www.zugerpk.ch/deu/vorstandswahlen-20272031_49022.shtml"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -335,7 +345,7 @@
           "url": "/en/pensions/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "ZG",
@@ -444,6 +454,11 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
+              "label": "Lebenslange Rente, einmaliger Kapitalbezug, oder eine Kombination?",
+              "date": "2026-12-01",
+              "url": "https://www.zugerpk.ch/deu/renenkompass_49046.shtml"
+            },
+            {
               "label": "Wahl der Vorstandsmitglieder",
               "date": "2026-11-26",
               "url": "https://www.zugerpk.ch/deu/wahl-der-vorstandsmitglieder-2027-2031_49080.shtml"
@@ -459,7 +474,7 @@
               "url": "https://www.zugerpk.ch/deu/vorstandswahlen-20272031_49022.shtml"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -489,7 +504,7 @@
           "url": "/de/renten/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "ZG",
@@ -598,6 +613,11 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
+              "label": "Lebenslange Rente, einmaliger Kapitalbezug, oder eine Kombination?",
+              "date": "2026-12-01",
+              "url": "https://www.zugerpk.ch/deu/renenkompass_49046.shtml"
+            },
+            {
               "label": "Wahl der Vorstandsmitglieder",
               "date": "2026-11-26",
               "url": "https://www.zugerpk.ch/deu/wahl-der-vorstandsmitglieder-2027-2031_49080.shtml"
@@ -613,7 +633,7 @@
               "url": "https://www.zugerpk.ch/deu/vorstandswahlen-20272031_49022.shtml"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -643,7 +663,7 @@
           "url": "/fr/retraites/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

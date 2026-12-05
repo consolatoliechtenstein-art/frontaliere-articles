@@ -4,17 +4,17 @@
   "section": "canton-sh",
   "canton": "SH",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T14:54:45.873Z",
-  "contentHash": "8fe74811a5122df406035f3ff77b134f037d863440cdcf0a5846389e4a5af8f7",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "2cc7a2d9726dd992c0924619ce0f14be610de6fe94cf485c4378ca75d3df4d42",
   "blocks": [
     {
       "id": "attese-valichi",
-      "updatedAt": "2026-11-26T23:59:59.000Z",
+      "updatedAt": "2026-12-04T23:59:59.000Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -28,73 +28,78 @@
         {
           "label": "Valico più scorrevole della settimana",
           "value": "0 min",
-          "note": "Bargen SH – Tengen, settimana conclusa: 26 novembre 2026"
+          "note": "Bargen SH – Tengen, settimana conclusa: 4 dicembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attese ai valichi",
-          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 20 novembre 2026 – 26 novembre 2026, dal più scorrevole al più lento.",
+          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 28 novembre 2026 – 4 dicembre 2026, dal più scorrevole al più lento.",
           "items": [
             {
               "label": "Bargen SH – Tengen",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/bargen-sh-tengen/oggi/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Alte Bargener Strasse",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/blumberg-bargen-sh-alte-bargener-strasse/oggi/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Autostrasse H4",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/blumberg-bargen-sh-autostrasse-h4/oggi/"
             },
             {
               "label": "Blumberg – Beggingen",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/blumberg-beggingen/oggi/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Büsingerstrasse",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/busingen-am-hochrhein-dorflingen-busingerstrasse/oggi/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, L202",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/busingen-am-hochrhein-dorflingen-l202/oggi/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Siedlerstrasse",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/busingen-am-hochrhein-dorflingen-siedlerstrasse/oggi/"
             },
             {
-              "label": "Büsingen am Hochrhein – Schaffhausen, Felsgasse",
+              "label": "Büsingen am Hochrhein – Schaffhausen, Gennersbrunnerstrasse",
               "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/busingen-am-hochrhein-schaffhausen-felsgasse/oggi/"
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/busingen-am-hochrhein-schaffhausen-gennersbrunnerstrasse/oggi/"
+            },
+            {
+              "label": "Büsingen am Hochrhein – Schaffhausen-Stemmer",
+              "value": "0 min",
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/busingen-am-hochrhein-schaffhausen-stemmer/oggi/"
+            },
+            {
+              "label": "Dörflingen – Gailingen am Hochrhein, Hinterdorf",
+              "value": "0 min",
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/dorflingen-gailingen-am-hochrhein-hinterdorf/oggi/"
             }
           ],
           "sourceName": "Monitoraggio dei valichi di Frontaliere Ticino",
           "sourceUrl": "/traffico-dogane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Bürgerentscheid zum Fahrradparkhaus am Bahnhofplatz",
+              "date": "2026-11-30T15:42:02.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/amtliches+ergebnis+buergerentscheid"
+            },
             {
               "label": "Rund um Weihnachten und Neujahr: Mehr Verkehr in der Innenstadt erwartet",
               "date": "2026-11-26T13:11:18.000Z",
@@ -119,14 +124,9 @@
               "label": "Fahrradparkhaus am Bahnhof: Rund 1,2 Millionen Euro zusätzliche Fördermittel durch Schweizer Bundesamt zugesagt",
               "date": "2026-11-13T12:12:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzliche+foerdermittel+fahrradparkhaus"
-            },
-            {
-              "label": "Zusätzlicher Parkplatz auf Klein Venedig während des Weihnachtsmarkts am See",
-              "date": "2026-11-11T12:30:10.000Z",
-              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzlicher+parkplatz+auf+klein+venedig+waehrend+des+weihnachtsmarkts+am+see"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -204,7 +204,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SH",
@@ -215,73 +215,78 @@
         {
           "label": "Fastest crossing of the week",
           "value": "0 min",
-          "note": "Bargen SH – Tengen, week ending 26 November 2026"
+          "note": "Bargen SH – Tengen, week ending 4 December 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Border crossing waits",
-          "description": "Average waiting time at the canton’s border crossings in the week from 20 November 2026 to 26 November 2026, fastest first.",
+          "description": "Average waiting time at the canton’s border crossings in the week from 28 November 2026 to 4 December 2026, fastest first.",
           "items": [
             {
               "label": "Bargen SH – Tengen",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/bargen-sh-tengen/today/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Alte Bargener Strasse",
-              "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/blumberg-bargen-sh-alte-bargener-strasse/today/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Autostrasse H4",
-              "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/blumberg-bargen-sh-autostrasse-h4/today/"
             },
             {
               "label": "Blumberg – Beggingen",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/blumberg-beggingen/today/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Büsingerstrasse",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/busingen-am-hochrhein-dorflingen-busingerstrasse/today/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, L202",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/busingen-am-hochrhein-dorflingen-l202/today/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Siedlerstrasse",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/busingen-am-hochrhein-dorflingen-siedlerstrasse/today/"
             },
             {
-              "label": "Büsingen am Hochrhein – Schaffhausen, Felsgasse",
+              "label": "Büsingen am Hochrhein – Schaffhausen, Gennersbrunnerstrasse",
               "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/busingen-am-hochrhein-schaffhausen-felsgasse/today/"
+              "detail": "48 readings",
+              "url": "/en/border-wait/busingen-am-hochrhein-schaffhausen-gennersbrunnerstrasse/today/"
+            },
+            {
+              "label": "Büsingen am Hochrhein – Schaffhausen-Stemmer",
+              "value": "0 min",
+              "detail": "48 readings",
+              "url": "/en/border-wait/busingen-am-hochrhein-schaffhausen-stemmer/today/"
+            },
+            {
+              "label": "Dörflingen – Gailingen am Hochrhein, Hinterdorf",
+              "value": "0 min",
+              "detail": "48 readings",
+              "url": "/en/border-wait/dorflingen-gailingen-am-hochrhein-hinterdorf/today/"
             }
           ],
           "sourceName": "Frontaliere Ticino border-crossing monitoring",
           "sourceUrl": "/en/border-wait/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Bürgerentscheid zum Fahrradparkhaus am Bahnhofplatz",
+              "date": "2026-11-30T15:42:02.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/amtliches+ergebnis+buergerentscheid"
+            },
             {
               "label": "Rund um Weihnachten und Neujahr: Mehr Verkehr in der Innenstadt erwartet",
               "date": "2026-11-26T13:11:18.000Z",
@@ -306,14 +311,9 @@
               "label": "Fahrradparkhaus am Bahnhof: Rund 1,2 Millionen Euro zusätzliche Fördermittel durch Schweizer Bundesamt zugesagt",
               "date": "2026-11-13T12:12:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzliche+foerdermittel+fahrradparkhaus"
-            },
-            {
-              "label": "Zusätzlicher Parkplatz auf Klein Venedig während des Weihnachtsmarkts am See",
-              "date": "2026-11-11T12:30:10.000Z",
-              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzlicher+parkplatz+auf+klein+venedig+waehrend+des+weihnachtsmarkts+am+see"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -391,7 +391,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SH",
@@ -402,73 +402,78 @@
         {
           "label": "Schnellster Grenzübergang der Woche",
           "value": "0 Min.",
-          "note": "Bargen SH – Tengen, Woche bis 26. November 2026"
+          "note": "Bargen SH – Tengen, Woche bis 4. Dezember 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Wartezeiten an den Grenzübergängen",
-          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 20. November 2026 bis 26. November 2026, vom schnellsten zum langsamsten.",
+          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 28. November 2026 bis 4. Dezember 2026, vom schnellsten zum langsamsten.",
           "items": [
             {
               "label": "Bargen SH – Tengen",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/bargen-sh-tengen/heute/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Alte Bargener Strasse",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/blumberg-bargen-sh-alte-bargener-strasse/heute/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Autostrasse H4",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/blumberg-bargen-sh-autostrasse-h4/heute/"
             },
             {
               "label": "Blumberg – Beggingen",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/blumberg-beggingen/heute/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Büsingerstrasse",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/busingen-am-hochrhein-dorflingen-busingerstrasse/heute/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, L202",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/busingen-am-hochrhein-dorflingen-l202/heute/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Siedlerstrasse",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/busingen-am-hochrhein-dorflingen-siedlerstrasse/heute/"
             },
             {
-              "label": "Büsingen am Hochrhein – Schaffhausen, Felsgasse",
+              "label": "Büsingen am Hochrhein – Schaffhausen, Gennersbrunnerstrasse",
               "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/busingen-am-hochrhein-schaffhausen-felsgasse/heute/"
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/busingen-am-hochrhein-schaffhausen-gennersbrunnerstrasse/heute/"
+            },
+            {
+              "label": "Büsingen am Hochrhein – Schaffhausen-Stemmer",
+              "value": "0 Min.",
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/busingen-am-hochrhein-schaffhausen-stemmer/heute/"
+            },
+            {
+              "label": "Dörflingen – Gailingen am Hochrhein, Hinterdorf",
+              "value": "0 Min.",
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/dorflingen-gailingen-am-hochrhein-hinterdorf/heute/"
             }
           ],
           "sourceName": "Grenzübergangs-Monitoring von Frontaliere Ticino",
           "sourceUrl": "/de/wartezeit-grenze/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Bürgerentscheid zum Fahrradparkhaus am Bahnhofplatz",
+              "date": "2026-11-30T15:42:02.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/amtliches+ergebnis+buergerentscheid"
+            },
             {
               "label": "Rund um Weihnachten und Neujahr: Mehr Verkehr in der Innenstadt erwartet",
               "date": "2026-11-26T13:11:18.000Z",
@@ -493,14 +498,9 @@
               "label": "Fahrradparkhaus am Bahnhof: Rund 1,2 Millionen Euro zusätzliche Fördermittel durch Schweizer Bundesamt zugesagt",
               "date": "2026-11-13T12:12:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzliche+foerdermittel+fahrradparkhaus"
-            },
-            {
-              "label": "Zusätzlicher Parkplatz auf Klein Venedig während des Weihnachtsmarkts am See",
-              "date": "2026-11-11T12:30:10.000Z",
-              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzlicher+parkplatz+auf+klein+venedig+waehrend+des+weihnachtsmarkts+am+see"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -578,7 +578,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SH",
@@ -589,73 +589,78 @@
         {
           "label": "Poste-frontière le plus fluide de la semaine",
           "value": "0 min",
-          "note": "Bargen SH – Tengen, semaine jusqu’au 26 novembre 2026"
+          "note": "Bargen SH – Tengen, semaine jusqu’au 4 décembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attente aux postes-frontières",
-          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 20 novembre 2026 au 26 novembre 2026, du plus fluide au plus lent.",
+          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 28 novembre 2026 au 4 décembre 2026, du plus fluide au plus lent.",
           "items": [
             {
               "label": "Bargen SH – Tengen",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/bargen-sh-tengen/aujourd-hui/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Alte Bargener Strasse",
-              "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/blumberg-bargen-sh-alte-bargener-strasse/aujourd-hui/"
-            },
-            {
-              "label": "Blumberg – Bargen SH, Autostrasse H4",
-              "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/blumberg-bargen-sh-autostrasse-h4/aujourd-hui/"
             },
             {
               "label": "Blumberg – Beggingen",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/blumberg-beggingen/aujourd-hui/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Büsingerstrasse",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/busingen-am-hochrhein-dorflingen-busingerstrasse/aujourd-hui/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, L202",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/busingen-am-hochrhein-dorflingen-l202/aujourd-hui/"
             },
             {
               "label": "Büsingen am Hochrhein – Dörflingen, Siedlerstrasse",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/busingen-am-hochrhein-dorflingen-siedlerstrasse/aujourd-hui/"
             },
             {
-              "label": "Büsingen am Hochrhein – Schaffhausen, Felsgasse",
+              "label": "Büsingen am Hochrhein – Schaffhausen, Gennersbrunnerstrasse",
               "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/busingen-am-hochrhein-schaffhausen-felsgasse/aujourd-hui/"
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/busingen-am-hochrhein-schaffhausen-gennersbrunnerstrasse/aujourd-hui/"
+            },
+            {
+              "label": "Büsingen am Hochrhein – Schaffhausen-Stemmer",
+              "value": "0 min",
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/busingen-am-hochrhein-schaffhausen-stemmer/aujourd-hui/"
+            },
+            {
+              "label": "Dörflingen – Gailingen am Hochrhein, Hinterdorf",
+              "value": "0 min",
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/dorflingen-gailingen-am-hochrhein-hinterdorf/aujourd-hui/"
             }
           ],
           "sourceName": "Suivi des postes-frontières de Frontaliere Ticino",
           "sourceUrl": "/fr/temps-attente-douane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Bürgerentscheid zum Fahrradparkhaus am Bahnhofplatz",
+              "date": "2026-11-30T15:42:02.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/amtliches+ergebnis+buergerentscheid"
+            },
             {
               "label": "Rund um Weihnachten und Neujahr: Mehr Verkehr in der Innenstadt erwartet",
               "date": "2026-11-26T13:11:18.000Z",
@@ -680,14 +685,9 @@
               "label": "Fahrradparkhaus am Bahnhof: Rund 1,2 Millionen Euro zusätzliche Fördermittel durch Schweizer Bundesamt zugesagt",
               "date": "2026-11-13T12:12:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzliche+foerdermittel+fahrradparkhaus"
-            },
-            {
-              "label": "Zusätzlicher Parkplatz auf Klein Venedig während des Weihnachtsmarkts am See",
-              "date": "2026-11-11T12:30:10.000Z",
-              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/zusaetzlicher+parkplatz+auf+klein+venedig+waehrend+des+weihnachtsmarkts+am+see"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -765,7 +765,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

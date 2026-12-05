@@ -4,17 +4,17 @@
   "section": "canton-fr",
   "canton": "FR",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "5174fcb3f07767f5c549bbe42a92e18834827c4e6dff0ba7dd4cb9cc4786c3c3",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "60371f96609b178807be5f3927a1a032394339e9832f027054b20853faf87440",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "58",
+          "value": "57",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Marché de Noël de La Pierraz",
-              "detail": "Chavannes-les-Forts, Siviriez",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-de-la-pierraz/"
-            },
-            {
-              "label": "J’aimerais arrêtée",
-              "detail": "Treyvaux",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jaimerais-arretee/"
-            },
-            {
-              "label": "Marché de Noël d’Ependes",
-              "detail": "Halle polyvalente d'Ependes",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/culture-populaire/ependes-fr/marche-de-noel-dependes_A4pnDrN"
-            },
-            {
-              "label": "Monstre Mic-Mac",
+              "label": "In the footsteps of Saint Nicholas in the city",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monstre-mic-mac/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
             },
             {
-              "label": "Vincent Kucholl Un spectacle de droite – Le monde selon Reto Zenhäusern",
+              "label": "Saint-Nicolas Day in Bulle",
+              "detail": "Tréteaux de Chalamala, Bulle",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
+            },
+            {
+              "label": "Marché de Noël à Jaun",
+              "detail": "Jaun - Dorf, Jaun — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
+            },
+            {
+              "label": "Christmas market in Gruyères",
+              "detail": "La Gruyère Tourisme, Gruyères — in corso, ultimo giorno: 20 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
+            },
+            {
+              "label": "Hexvessel: Future Mythology",
+              "detail": "Museum HR Giger, Gruyères — in corso, ultimo giorno: 5 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
+            },
+            {
+              "label": "Gastronomy fair « Goûts & Terroirs »",
+              "detail": "Espace Gruyère, Bulle — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
+            },
+            {
+              "label": "Christmas Market in Bulle",
+              "detail": "Marché de Noël de Bulle, Bulle — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
+            },
+            {
+              "label": "Nova",
+              "detail": "Fribourg — in corso, ultimo giorno: 23 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
+            },
+            {
+              "label": "Quo vadis Europe?",
+              "detail": "PER 21 — in corso, ultimo giorno: 9 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
+            },
+            {
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/vincent-kucholl-un-spectacle-de-droite-le-monde-selon-reto-zenhaeusern/"
-            },
-            {
-              "label": "Noël au Moulin",
-              "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noel-au-moulin/"
-            },
-            {
-              "label": "Stage découverte à la Police cantonale - Deviens policier·ère le temps d’une matinée ! - 28 novembre 2026",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/dsjs/pol/evenements/stage-decouverte-a-la-police-cantonale-deviens-policierere-le-temps-dune-matinee-28-novembre-2026"
-            },
-            {
-              "label": "La symphonie des générations",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/conservatoire/evenements/la-symphonie-des-generations"
-            },
-            {
-              "label": "Musique de la saga Twilight par Mystery Ensemble",
-              "detail": "Franziskanerkirche Fribourg / Ferences templom, Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight-par-mystery-ensemble_AqiWis3"
-            },
-            {
-              "label": "Musique de la saga Twilight",
-              "detail": "L’église du Couvent des Cordeliers",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight_ARLF8E1"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/friburgo/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -138,7 +138,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -160,7 +160,7 @@
           "url": "/eventi/friburgo/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "FR",
@@ -170,7 +170,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "58",
+          "value": "57",
           "note": "from the site’s events calendar"
         }
       ],
@@ -181,69 +181,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Marché de Noël de La Pierraz",
-              "detail": "Chavannes-les-Forts, Siviriez",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-de-la-pierraz/"
-            },
-            {
-              "label": "J’aimerais arrêtée",
-              "detail": "Treyvaux",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jaimerais-arretee/"
-            },
-            {
-              "label": "Ependes Christmas Market",
-              "detail": "Halle polyvalente d'Ependes",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/culture-populaire/ependes-fr/marche-de-noel-dependes_A4pnDrN"
-            },
-            {
-              "label": "Monstre Mic-Mac",
+              "label": "In the footsteps of Saint Nicholas in the city",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monstre-mic-mac/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
             },
             {
-              "label": "Vincent Kucholl Un spectacle de droite – Le monde selon Reto Zenhäusern",
+              "label": "Saint-Nicolas Day in Bulle",
+              "detail": "Tréteaux de Chalamala, Bulle",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
+            },
+            {
+              "label": "Marché de Noël à Jaun",
+              "detail": "Jaun - Dorf, Jaun — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
+            },
+            {
+              "label": "Christmas market in Gruyères",
+              "detail": "La Gruyère Tourisme, Gruyères — ongoing, last day: 20 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
+            },
+            {
+              "label": "Hexvessel: Future Mythology",
+              "detail": "Museum HR Giger, Gruyères — ongoing, last day: 5 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
+            },
+            {
+              "label": "Gastronomy fair « Goûts & Terroirs »",
+              "detail": "Espace Gruyère, Bulle — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
+            },
+            {
+              "label": "Christmas Market in Bulle",
+              "detail": "Marché de Noël de Bulle, Bulle — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
+            },
+            {
+              "label": "Nova",
+              "detail": "Fribourg — ongoing, last day: 23 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
+            },
+            {
+              "label": "Quo vadis Europe?",
+              "detail": "PER 21 — ongoing, last day: 9 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
+            },
+            {
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/vincent-kucholl-un-spectacle-de-droite-le-monde-selon-reto-zenhaeusern/"
-            },
-            {
-              "label": "Noël au Moulin",
-              "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noel-au-moulin/"
-            },
-            {
-              "label": "Stage découverte à la Police cantonale - Deviens policier·ère le temps d’une matinée ! - 28 novembre 2026",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/dsjs/pol/evenements/stage-decouverte-a-la-police-cantonale-deviens-policierere-le-temps-dune-matinee-28-novembre-2026"
-            },
-            {
-              "label": "La symphonie des générations",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/conservatoire/evenements/la-symphonie-des-generations"
-            },
-            {
-              "label": "Music from the Twilight saga by Mystery Ensemble",
-              "detail": "Franziskanerkirche Fribourg / Ferences templom, Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight-par-mystery-ensemble_AqiWis3"
-            },
-            {
-              "label": "Musique de la saga Twilight",
-              "detail": "L’église du Couvent des Cordeliers",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight_ARLF8E1"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/fribourg/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -281,7 +281,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -303,7 +303,7 @@
           "url": "/en/events/fribourg/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "FR",
@@ -313,7 +313,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "58",
+          "value": "57",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -324,69 +324,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Weihnachtsmarkt in La Pierraz",
-              "detail": "Chavannes-les-Forts, Siviriez",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-de-la-pierraz/"
-            },
-            {
-              "label": "J’aimerais arrêtée",
-              "detail": "Treyvaux",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jaimerais-arretee/"
-            },
-            {
-              "label": "Weihnachtsmarkt von Ependes",
-              "detail": "Halle polyvalente d'Ependes",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/culture-populaire/ependes-fr/marche-de-noel-dependes_A4pnDrN"
-            },
-            {
-              "label": "Monstre Mic-Mac",
+              "label": "Auf den Spuren des Sankt Nikolaus in der Stadt",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monstre-mic-mac/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
             },
             {
-              "label": "Vincent Kucholl Un spectacle de droite – Le monde selon Reto Zenhäusern",
+              "label": "Sankt Nikolaus Umzug",
+              "detail": "Tréteaux de Chalamala, Bulle",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
+            },
+            {
+              "label": "Marché de Noël à Jaun",
+              "detail": "Jaun - Dorf, Jaun — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
+            },
+            {
+              "label": "Weihnachtsmarkt in Gruyères",
+              "detail": "La Gruyère Tourisme, Gruyères — läuft, letzter Tag: 20. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
+            },
+            {
+              "label": "Hexvessel: Future Mythology",
+              "detail": "Museum HR Giger, Gruyères — läuft, letzter Tag: 5. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
+            },
+            {
+              "label": "Schweizer Gastromesse für heimische Genüsse",
+              "detail": "Espace Gruyère, Bulle — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
+            },
+            {
+              "label": "Weihnachtsmarkt in Bulle",
+              "detail": "Marché de Noël de Bulle, Bulle — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
+            },
+            {
+              "label": "Nova",
+              "detail": "Fribourg — läuft, letzter Tag: 23. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
+            },
+            {
+              "label": "Quo vadis Europe?",
+              "detail": "PER 21 — läuft, letzter Tag: 9. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
+            },
+            {
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/vincent-kucholl-un-spectacle-de-droite-le-monde-selon-reto-zenhaeusern/"
-            },
-            {
-              "label": "Noël au Moulin",
-              "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noel-au-moulin/"
-            },
-            {
-              "label": "Stage découverte à la Police cantonale - Deviens policier·ère le temps d’une matinée ! - 28 novembre 2026",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/dsjs/pol/evenements/stage-decouverte-a-la-police-cantonale-deviens-policierere-le-temps-dune-matinee-28-novembre-2026"
-            },
-            {
-              "label": "La symphonie des générations",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/conservatoire/evenements/la-symphonie-des-generations"
-            },
-            {
-              "label": "Musik aus der Twilight par Mystery Ensemble Saga",
-              "detail": "Franziskanerkirche Fribourg / Ferences templom, Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight-par-mystery-ensemble_AqiWis3"
-            },
-            {
-              "label": "Musique de la saga Twilight",
-              "detail": "L’église du Couvent des Cordeliers",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight_ARLF8E1"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/freiburg/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -424,7 +424,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -446,7 +446,7 @@
           "url": "/de/veranstaltungen/freiburg/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "FR",
@@ -456,7 +456,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "58",
+          "value": "57",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -467,69 +467,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Marché de Noël de La Pierraz",
-              "detail": "Chavannes-les-Forts, Siviriez",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-de-la-pierraz/"
-            },
-            {
-              "label": "J’aimerais arrêtée",
-              "detail": "Treyvaux",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jaimerais-arretee/"
-            },
-            {
-              "label": "Marché de Noël d’Épendes",
-              "detail": "Halle polyvalente d'Ependes",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/culture-populaire/ependes-fr/marche-de-noel-dependes_A4pnDrN"
-            },
-            {
-              "label": "Monstre Mic-Mac",
+              "label": "Sur les traces de Saint-Nicolas dans la ville",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monstre-mic-mac/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
             },
             {
-              "label": "Vincent Kucholl Un spectacle de droite – Le monde selon Reto Zenhäusern",
+              "label": "La Saint-Nicolas à Bulle",
+              "detail": "Tréteaux de Chalamala, Bulle",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
+            },
+            {
+              "label": "Marché de Noël à Jaun",
+              "detail": "Jaun - Dorf, Jaun — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
+            },
+            {
+              "label": "Marché de Noël de Gruyères",
+              "detail": "La Gruyère Tourisme, Gruyères — en cours, dernier jour : 20 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
+            },
+            {
+              "label": "Hexvessel: Future Mythology",
+              "detail": "Museum HR Giger, Gruyères — en cours, dernier jour : 5 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
+            },
+            {
+              "label": "Salon Suisse des Goûts et Terroirs",
+              "detail": "Espace Gruyère, Bulle — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
+            },
+            {
+              "label": "Marché de Noël de Bulle",
+              "detail": "Marché de Noël de Bulle, Bulle — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
+            },
+            {
+              "label": "Nouvelle",
+              "detail": "Fribourg — en cours, dernier jour : 23 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
+            },
+            {
+              "label": "Quo vadis Europe?",
+              "detail": "PER 21 — en cours, dernier jour : 9 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
+            },
+            {
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/vincent-kucholl-un-spectacle-de-droite-le-monde-selon-reto-zenhaeusern/"
-            },
-            {
-              "label": "Noël au Moulin",
-              "detail": "Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noel-au-moulin/"
-            },
-            {
-              "label": "Stage découverte à la Police cantonale - Deviens policier·ère le temps d’une matinée ! - 28 novembre 2026",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/dsjs/pol/evenements/stage-decouverte-a-la-police-cantonale-deviens-policierere-le-temps-dune-matinee-28-novembre-2026"
-            },
-            {
-              "label": "La symphonie des générations",
-              "detail": "Granges-Paccot",
-              "date": "2026-11-28",
-              "url": "https://www.fr.ch/conservatoire/evenements/la-symphonie-des-generations"
-            },
-            {
-              "label": "Musique de la saga T saga",
-              "detail": "Franziskanerkirche Fribourg / Ferences templom, Fribourg",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight-par-mystery-ensemble_AqiWis3"
-            },
-            {
-              "label": "Musique de la saga Twilight",
-              "detail": "L’église du Couvent des Cordeliers",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/fribourg/musique-de-la-saga-twilight_ARLF8E1"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/fribourg/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -567,7 +567,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -589,7 +589,7 @@
           "url": "/fr/evenements/fribourg/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }
