@@ -4,12 +4,12 @@
   "section": "canton-ag",
   "canton": "AG",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "c3723548f736f1029b77ee348c4a5b550a6d55c0720385fa8fe0814fb5418022",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "49ada343d786dda0f416dec50d29188cab6a037c92e3b2e1f80dfe7563ad49ae",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "84",
+          "value": "82",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Thai Magic Dinner",
+              "label": "Weihnachtssingen im Kindermuseum",
               "detail": "Baden",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
             },
             {
-              "label": "Weihnachtsmarkt \"Aarburg Leuchtet\"",
-              "detail": "Aarburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-aarburg-leuchtet-1/"
+              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
+              "detail": "Kunsthaus Zofigen, Zofingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
             },
             {
-              "label": "Das Weihnachtsoratorium von J.S. Bach tanzen",
-              "detail": "Propstei Wislikofen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/das-weihnachtsoratorium-von-js-bach-tanzen/"
+              "label": "Mercatino di Natale di Villa Boveri - Mercatino dell'artigianato",
+              "detail": "Villa Boveri, Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
             },
             {
-              "label": "Sins im Advent",
-              "detail": "Sins",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sins-im-advent/"
+              "label": "Nauer’s Weinfestival - Alles für Geniesser",
+              "detail": "Bremgarten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Heilkräuter & Hausmittel - aus Garten + Natur / Winterkurs",
-              "detail": "Gipf-Oberfrick",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/gipf-oberfrick/heilkraeuter-und-hausmittel-aus-garten-natur-winterkurs_A2iTdEf"
+              "label": "Altstadtrundgang",
+              "detail": "Metzgergasse 2, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
             },
             {
-              "label": "Chlausmarkt im Klingnauer Städtli",
-              "detail": "Klingnau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlausmarkt-im-klingnauer-staedtli/"
+              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
+              "detail": "Bistro Villa, Oftringen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
             },
             {
-              "label": "ADVENTSMARKT IM PARK vom SCHWEIZER STROHMUSEUM",
-              "detail": "Wohlen AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-im-park-vom-schweizer-strohmuseum/"
+              "label": "Jugendchor Baden Plus singt adventliche Lieder",
+              "detail": "Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
             },
             {
-              "label": "Öffentliche Führung",
-              "detail": "Aarau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/oeffentliche-fuehrung-11/"
+              "label": "Soul2Funk – pure Energie!",
+              "detail": "Hotel Schützen, Rheinfelden",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
             },
             {
-              "label": "Frauenbund Muri - Adventsfenster-Besichtigung",
-              "detail": "Muri AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/frauenbund-muri-adventsfenster-besichtigung/"
+              "label": "Nubya & Band",
+              "detail": "Konservi, Seon",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
             },
             {
-              "label": "Les Papillons",
-              "detail": "Schule Bettwil, Bettwil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/bettwil/les-papillons_AfXk2Dn"
+              "label": "Lo & Leduc (CH)",
+              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/argovia/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/argovia/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "AG",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "84",
+          "value": "82",
           "note": "from the site’s events calendar"
         }
       ],
@@ -138,69 +138,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Thai Magic Dinner",
+              "label": "Weihnachtssingen im Kindermuseum",
               "detail": "Baden",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
             },
             {
-              "label": "Weihnachtsmarkt \"Aarburg Leuchtet\"",
-              "detail": "Aarburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-aarburg-leuchtet-1/"
+              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
+              "detail": "Kunsthaus Zofigen, Zofingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
             },
             {
-              "label": "Das Weihnachtsoratorium von J.S. Bach tanzen",
-              "detail": "Propstei Wislikofen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/das-weihnachtsoratorium-von-js-bach-tanzen/"
+              "label": "Villa Boveri Christmas market - Craft market",
+              "detail": "Villa Boveri, Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
             },
             {
-              "label": "Sins im Advent",
-              "detail": "Sins",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sins-im-advent/"
+              "label": "Nauer’s Weinfestival - Alles für Geniesser",
+              "detail": "Bremgarten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Medicinal Herbs & Home Remedies – from the Garden + Nature / Winter Course",
-              "detail": "Gipf-Oberfrick",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/gipf-oberfrick/heilkraeuter-und-hausmittel-aus-garten-natur-winterkurs_A2iTdEf"
+              "label": "Altstadtrundgang",
+              "detail": "Metzgergasse 2, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
             },
             {
-              "label": "Chlausmarkt im Klingnauer Städtli",
-              "detail": "Klingnau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlausmarkt-im-klingnauer-staedtli/"
+              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
+              "detail": "Bistro Villa, Oftringen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
             },
             {
-              "label": "ADVENTSMARKT IM PARK vom SCHWEIZER STROHMUSEUM",
-              "detail": "Wohlen AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-im-park-vom-schweizer-strohmuseum/"
+              "label": "Jugendchor Baden Plus singt adventliche Lieder",
+              "detail": "Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
             },
             {
-              "label": "Öffentliche Führung",
-              "detail": "Aarau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/oeffentliche-fuehrung-11/"
+              "label": "Soul2Funk – pure Energie!",
+              "detail": "Hotel Schützen, Rheinfelden",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
             },
             {
-              "label": "Frauenbund Muri - Adventsfenster-Besichtigung",
-              "detail": "Muri AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/frauenbund-muri-adventsfenster-besichtigung/"
+              "label": "Nubya & Band",
+              "detail": "Konservi, Seon",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
             },
             {
-              "label": "Les Papillons",
-              "detail": "Schule Bettwil, Bettwil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/bettwil/les-papillons_AfXk2Dn"
+              "label": "Lo & Leduc (CH)",
+              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/aargau/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/aargau/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "AG",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "84",
+          "value": "82",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -243,69 +243,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Thai Magic Duo Dinner",
+              "label": "Weihnachtssingen im Kindermuseum",
               "detail": "Baden",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
             },
             {
-              "label": "Weihnachtsmarkt \"Aarburg Leuchtet\"",
-              "detail": "Aarburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-aarburg-leuchtet-1/"
+              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
+              "detail": "Kunsthaus Zofigen, Zofingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
             },
             {
-              "label": "Das Weihnachtsoratorium von J.S. Bach tanzen",
-              "detail": "Propstei Wislikofen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/das-weihnachtsoratorium-von-js-bach-tanzen/"
+              "label": "Weihnachtsmarkt Villa Boveri - Handwerksmarkt",
+              "detail": "Villa Boveri, Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
             },
             {
-              "label": "Sins im Advent",
-              "detail": "Sins",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sins-im-advent/"
+              "label": "Nauer’s Weinfestival - Alles für Geniesser",
+              "detail": "Bremgarten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Heilkräuter & Hausmittel – aus Garten + Natur / Winterkurs",
-              "detail": "Gipf-Oberfrick",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/gipf-oberfrick/heilkraeuter-und-hausmittel-aus-garten-natur-winterkurs_A2iTdEf"
+              "label": "Altstadtrundgang",
+              "detail": "Metzgergasse 2, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
             },
             {
-              "label": "Chlausmarkt im Klingnauer Städtli",
-              "detail": "Klingnau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlausmarkt-im-klingnauer-staedtli/"
+              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
+              "detail": "Bistro Villa, Oftringen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
             },
             {
-              "label": "ADVENTSMARKT IM PARK vom SCHWEIZER STROHMUSEUM",
-              "detail": "Wohlen AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-im-park-vom-schweizer-strohmuseum/"
+              "label": "Jugendchor Baden Plus singt adventliche Lieder",
+              "detail": "Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
             },
             {
-              "label": "Öffentliche Führung",
-              "detail": "Aarau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/oeffentliche-fuehrung-11/"
+              "label": "Soul2Funk – pure Energie!",
+              "detail": "Hotel Schützen, Rheinfelden",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
             },
             {
-              "label": "Frauenbund Muri - Adventsfenster-Besichtigung",
-              "detail": "Muri AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/frauenbund-muri-adventsfenster-besichtigung/"
+              "label": "Nubya & Band",
+              "detail": "Konservi, Seon",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
             },
             {
-              "label": "Les Papillons",
-              "detail": "Schule Bettwil, Bettwil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/bettwil/les-papillons_AfXk2Dn"
+              "label": "Lo & Leduc (CH)",
+              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/aargau/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/aargau/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "AG",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "84",
+          "value": "82",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -348,69 +348,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Thai Magic Dinner",
+              "label": "Weihnachtssingen im Kindermuseum",
               "detail": "Baden",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
             },
             {
-              "label": "Weihnachtsmarkt \"Aarburg Leuchtet\"",
-              "detail": "Aarburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-aarburg-leuchtet-1/"
+              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
+              "detail": "Kunsthaus Zofigen, Zofingen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
             },
             {
-              "label": "Das Weihnachtsoratorium von J.S. Bach tanzen",
-              "detail": "Propstei Wislikofen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/das-weihnachtsoratorium-von-js-bach-tanzen/"
+              "label": "Marché de Noël Villa Boveri - Marché artisanal",
+              "detail": "Villa Boveri, Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
             },
             {
-              "label": "Sins im Advent",
-              "detail": "Sins",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sins-im-advent/"
+              "label": "Nauer’s Weinfestival - Alles für Geniesser",
+              "detail": "Bremgarten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Plantes médicinales et remèdes maison – du jardin + de la nature / Cours d’hiver",
-              "detail": "Gipf-Oberfrick",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/gipf-oberfrick/heilkraeuter-und-hausmittel-aus-garten-natur-winterkurs_A2iTdEf"
+              "label": "Altstadtrundgang",
+              "detail": "Metzgergasse 2, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
             },
             {
-              "label": "Chlausmarkt im Klingnauer Städtli",
-              "detail": "Klingnau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlausmarkt-im-klingnauer-staedtli/"
+              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
+              "detail": "Bistro Villa, Oftringen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
             },
             {
-              "label": "ADVENTSMARKT IM PARK vom SCHWEIZER STROHMUSEUM",
-              "detail": "Wohlen AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-im-park-vom-schweizer-strohmuseum/"
+              "label": "Jugendchor Baden Plus singt adventliche Lieder",
+              "detail": "Baden",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
             },
             {
-              "label": "Öffentliche Führung",
-              "detail": "Aarau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/oeffentliche-fuehrung-11/"
+              "label": "Soul2Funk – pure Energie!",
+              "detail": "Hotel Schützen, Rheinfelden",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
             },
             {
-              "label": "Frauenbund Muri - Adventsfenster-Besichtigung",
-              "detail": "Muri AG",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/frauenbund-muri-adventsfenster-besichtigung/"
+              "label": "Nubya & Band",
+              "detail": "Konservi, Seon",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
             },
             {
-              "label": "Les Papillons",
-              "detail": "Schule Bettwil, Bettwil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/bettwil/les-papillons_AfXk2Dn"
+              "label": "Lo & Leduc (CH)",
+              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/argovie/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/argovie/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

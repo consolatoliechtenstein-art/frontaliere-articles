@@ -4,17 +4,17 @@
   "section": "canton-gr",
   "canton": "GR",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "075acea397995729d83c2ee95b914d3e3da590d6b56eafec912e4c7c4cd7a2c8",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "d1ecdb00a5f29aad488dd1dce6d19cbd236bbc995531cc0e695a9c03ca5f9683",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "133",
+          "value": "142",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Adventsmarkt Fläsch 28. November 2026",
-              "detail": "Fläsch",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-flaesch-28-november-2026/"
+              "label": "Concerto d'Avvento, \"Trio Bastian\"",
+              "detail": "Poschiavo",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
             },
             {
-              "label": "Klosters Christmas Market",
-              "detail": "Klosters",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/klosters-christmas-market/"
+              "label": "Cross-country ski test days from Willy Sport",
+              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
             },
             {
-              "label": "MEMORY",
-              "detail": "Küblis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/memory/"
+              "label": "Mercato Natalizio di Grono",
+              "detail": "Grono",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
             },
             {
-              "label": "Reavertüra Jon Sport - Wiedereröffnung Jon Sport",
-              "detail": "Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/reavertuera-jon-sport-wiedereroeffnung-jon-sport/"
+              "label": "Inaugurazione della \"Haus zur Metzg",
+              "detail": "Haus zum Arcas",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
             },
             {
-              "label": "47th Blick Sports Weeks Davos",
-              "detail": "Davos",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/47th-blick-sports-weeks-davos/"
+              "label": "Crime Walk with Author Gabriela Kasperski",
+              "detail": "Pontresina",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
             },
             {
-              "label": "3rd Smuggler Trophy",
-              "detail": "Silvretta Arena Samnaun-Ischgl, Samnaun",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/5-schmugglertrophy/"
+              "label": "CEVI Jungschar Zizers",
+              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
             },
             {
-              "label": "Hitching-Kurs",
-              "detail": "7550 Scuol, Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hitching-kurs/"
-            },
-            {
-              "label": "Bibel Genuss Tage 2025",
-              "detail": "Evang.-ref. Kirche St. Martin, Flims",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/moderierte-diskussion-was-ist-frieden-und-wie-wird-er-moeglich/"
-            },
-            {
-              "label": "Advent Market / Advent Aperitif",
+              "label": "Comedy & Beats",
               "detail": "Arosa",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-market-advent-aperitif/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
             },
             {
-              "label": "Advents-Hock",
-              "detail": "Cazis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advents-hock/"
+              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
+              "detail": "Andeer",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
+            },
+            {
+              "label": "ORIGEN | ALVETTA",
+              "detail": "Riom-Parsonz, Surses",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
+            },
+            {
+              "label": "Messa di veglia",
+              "detail": "Katholische Kirchgemeinde Arosa, Arosa",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/grigioni/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -113,7 +113,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -177,7 +177,7 @@
           "url": "/eventi/grigioni/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "GR",
@@ -187,7 +187,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "133",
+          "value": "142",
           "note": "from the site’s events calendar"
         }
       ],
@@ -198,69 +198,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Adventsmarkt Fläsch 28. November 2026",
-              "detail": "Fläsch",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-flaesch-28-november-2026/"
+              "label": "Concerto d'Avvento, \"Trio Bastian\"",
+              "detail": "Poschiavo",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
             },
             {
-              "label": "Klosters Christmas Market",
-              "detail": "Klosters",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/klosters-christmas-market/"
+              "label": "Cross-country ski test days from Willy Sport",
+              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
             },
             {
-              "label": "MEMORY",
-              "detail": "Küblis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/memory/"
+              "label": "Mercato Natalizio di Grono",
+              "detail": "Grono",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
             },
             {
-              "label": "Reavertüra Jon Sport - Wiedereröffnung Jon Sport",
-              "detail": "Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/reavertuera-jon-sport-wiedereroeffnung-jon-sport/"
+              "label": "Opening of \"Haus zur Metzg\"",
+              "detail": "Haus zum Arcas",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
             },
             {
-              "label": "47th Blick Sports Weeks Davos",
-              "detail": "Davos",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/47th-blick-sports-weeks-davos/"
+              "label": "Crime Walk with Author Gabriela Kasperski",
+              "detail": "Pontresina",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
             },
             {
-              "label": "3rd Smuggler Trophy",
-              "detail": "Silvretta Arena Samnaun-Ischgl, Samnaun",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/5-schmugglertrophy/"
+              "label": "CEVIung",
+              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
             },
             {
-              "label": "Hitching-Kurs",
-              "detail": "7550 Scuol, Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hitching-kurs/"
-            },
-            {
-              "label": "Bibel Genuss Tage 2025",
-              "detail": "Evang.-ref. Kirche St. Martin, Flims",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/moderierte-diskussion-was-ist-frieden-und-wie-wird-er-moeglich/"
-            },
-            {
-              "label": "Advent Market / Advent Aperitif",
+              "label": "Comedy & Beats",
               "detail": "Arosa",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-market-advent-aperitif/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
             },
             {
-              "label": "Advents-Hock",
-              "detail": "Cazis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advents-hock/"
+              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
+              "detail": "Andeer",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
+            },
+            {
+              "label": "ORIGEN | ALVETTA",
+              "detail": "Riom-Parsonz, Surses",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
+            },
+            {
+              "label": "Vigil mass",
+              "detail": "Katholische Kirchgemeinde Arosa, Arosa",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/graubunden/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -273,7 +273,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -337,7 +337,7 @@
           "url": "/en/events/graubunden/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "GR",
@@ -347,7 +347,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "133",
+          "value": "142",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -358,69 +358,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Adventsmarkt Fläsch 28. November 2026",
-              "detail": "Fläsch",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-flaesch-28-november-2026/"
+              "label": "Concerto d'Avvento, \"Trio Bastian\"",
+              "detail": "Poschiavo",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
             },
             {
-              "label": "Weihnachtsmarkt Klosters 2026",
-              "detail": "Klosters",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/klosters-christmas-market/"
+              "label": "Langlauf-Testtage von Willy Sport",
+              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
             },
             {
-              "label": "MEMORIE",
-              "detail": "Küblis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/memory/"
+              "label": "Mercato Natalizio di Grono",
+              "detail": "Grono",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
             },
             {
-              "label": "Reavertüra Jon Sport - Wiedereröffnung Jon Sport",
-              "detail": "Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/reavertuera-jon-sport-wiedereroeffnung-jon-sport/"
+              "label": "Eröffnung \"Haus zur Metzg\"",
+              "detail": "Haus zum Arcas",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
             },
             {
-              "label": "47. Blick Sportwochen Davos",
-              "detail": "Davos",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/47th-blick-sports-weeks-davos/"
+              "label": "Krimispaziergang mit Autorin Gabriela Kasperski",
+              "detail": "Pontresina",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
             },
             {
-              "label": "5. Schmuggler-Trophy",
-              "detail": "Silvretta Arena Samnaun-Ischgl, Samnaun",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/5-schmugglertrophy/"
+              "label": "CEVI ①ungschar Zizers",
+              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
             },
             {
-              "label": "Hitching-Kurs",
-              "detail": "7550 Scuol, Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hitching-kurs/"
-            },
-            {
-              "label": "Moderierte Diskussion \"Was ist Frieden und wie wird er möglich?\"",
-              "detail": "Evang.-ref. Kirche St. Martin, Flims",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/moderierte-diskussion-was-ist-frieden-und-wie-wird-er-moeglich/"
-            },
-            {
-              "label": "Advents Markt / Advents Apéro",
+              "label": "Comedy & Beats",
               "detail": "Arosa",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-market-advent-aperitif/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
             },
             {
-              "label": "Advents-Hock",
-              "detail": "Cazis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advents-hock/"
+              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
+              "detail": "Andeer",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
+            },
+            {
+              "label": "ORIGEN | ALVETTA",
+              "detail": "Riom-Parsonz, Surses",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
+            },
+            {
+              "label": "Vigilmesse",
+              "detail": "Katholische Kirchgemeinde Arosa, Arosa",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/graubunden/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -433,7 +433,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -497,7 +497,7 @@
           "url": "/de/veranstaltungen/graubunden/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "GR",
@@ -507,7 +507,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "133",
+          "value": "142",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -518,69 +518,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Adventsmarkt Fläsch 28. November 2026",
-              "detail": "Fläsch",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsmarkt-flaesch-28-november-2026/"
+              "label": "Concerto d'Avvento, \"Trio Bastian\"",
+              "detail": "Poschiavo",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
             },
             {
-              "label": "Klosters Christmas Market",
-              "detail": "Klosters",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/klosters-christmas-market/"
+              "label": "Cross-country ski test days from Willy Sport",
+              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
             },
             {
-              "label": "MEMORY",
-              "detail": "Küblis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/memory/"
+              "label": "Mercato Natalizio di Grono",
+              "detail": "Grono",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
             },
             {
-              "label": "Reavertüra Jon Sport - Wiedereröffnung Jon Sport",
-              "detail": "Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/reavertuera-jon-sport-wiedereroeffnung-jon-sport/"
+              "label": "Ouverture de la \"Haus zur Metzg",
+              "detail": "Haus zum Arcas",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
             },
             {
-              "label": "47th Blick Sports Weeks Davos",
-              "detail": "Davos",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/47th-blick-sports-weeks-davos/"
+              "label": "Crime Walk with Author Gabriela Kasperski",
+              "detail": "Pontresina",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
             },
             {
-              "label": "3rd Smuggler Trophy",
-              "detail": "Silvretta Arena Samnaun-Ischgl, Samnaun",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/5-schmugglertrophy/"
+              "label": "Céviande",
+              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
             },
             {
-              "label": "Hitching-Kurs",
-              "detail": "7550 Scuol, Scuol",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hitching-kurs/"
-            },
-            {
-              "label": "Bibel Genuss Tage 2025",
-              "detail": "Evang.-ref. Kirche St. Martin, Flims",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/moderierte-diskussion-was-ist-frieden-und-wie-wird-er-moeglich/"
-            },
-            {
-              "label": "Marché de l'Avent / Apéro de l'Avent",
+              "label": "Comedy & Beats",
               "detail": "Arosa",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-market-advent-aperitif/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
             },
             {
-              "label": "Advents-Hock",
-              "detail": "Cazis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advents-hock/"
+              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
+              "detail": "Andeer",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
+            },
+            {
+              "label": "ORIGEN | ALVETTA",
+              "detail": "Riom-Parsonz, Surses",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
+            },
+            {
+              "label": "messe de la veille",
+              "detail": "Katholische Kirchgemeinde Arosa, Arosa",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/grisons/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -593,7 +593,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -657,7 +657,7 @@
           "url": "/fr/evenements/grisons/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

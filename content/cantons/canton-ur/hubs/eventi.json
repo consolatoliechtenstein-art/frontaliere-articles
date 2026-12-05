@@ -4,13 +4,18 @@
   "section": "canton-ur",
   "canton": "UR",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "ad67e0baf7b50162ab3cbaab1c6f9ea88888f84f33c72ae267d61a61c110b412",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "2c6f7f1126ae624846ad16c88b0e0d4a0f02ae51947fac606c4b31cc083530da",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
+    },
+    {
+      "id": "avvisi-ufficiali",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "keyFacts": 0
     }
   ],
   "locales": {
@@ -22,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "12",
+          "value": "16",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -32,36 +37,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Samichlauseinzug",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlauseinzug/"
-            },
-            {
-              "label": "Adventskonzert",
-              "detail": "Kulturkommission Andermatt, Andermatt",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/adventskonzert-4/"
-            },
-            {
-              "label": "TriffAltdorf Sonntagsgespräche 10. Staffel: Stilles Licht - Rampenlicht",
-              "detail": "Altdorf",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/triffaltdorf-sonntagsgespraeche-10-staffel-stilles-licht-rampenlicht/"
-            },
-            {
-              "label": "Die Stille kennt deinen Namen",
-              "detail": "theater(uri), Altdorf (UR)",
-              "date": "2026-12-02",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/die-stille-kennt-deinen-namen/"
-            },
-            {
-              "label": "Musik zur Adventszeit im Kulturkloster",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
-            },
             {
               "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
               "detail": "Altdorf",
@@ -73,6 +48,12 @@
               "detail": "Gemeindehaus Isenthal, Isenthal",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
+            },
+            {
+              "label": "Musik zur Adventszeit im Kulturkloster",
+              "detail": "Altdorf, Altdorf (UR) — in corso, ultimo giorno: 20 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
               "label": "Saiten und Schatten",
@@ -91,11 +72,48 @@
               "detail": "Bürglen UR, Bürglen (UR)",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/ensemblekonzert-der-musikschule-uri/"
+            },
+            {
+              "label": "Altdorfer Warenmarkt",
+              "detail": "Altdorf",
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/warenmarkt-6/"
+            },
+            {
+              "label": "Hanna und Harald",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hanna-und-harald-1/"
+            },
+            {
+              "label": "Senioren Kafichränzli",
+              "detail": "Bodenschulhaus, Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/senioren-kafichraenzli/"
+            },
+            {
+              "label": "Season Opening Concert",
+              "detail": "Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/uri/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Avvisi ufficiali",
+          "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
+          "items": [
+            {
+              "label": "Veranstaltung von «uriMed - Junges Ärztenetzwerk Uri» ...",
+              "date": "2026-12-01",
+              "url": "https://www.ur.ch/_rte/information/140014"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +135,7 @@
           "url": "/eventi/uri/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "UR",
@@ -127,7 +145,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "12",
+          "value": "16",
           "note": "from the site’s events calendar"
         }
       ],
@@ -137,36 +155,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Samichlauseinzug",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlauseinzug/"
-            },
-            {
-              "label": "Adventskonzert",
-              "detail": "Kulturkommission Andermatt, Andermatt",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/adventskonzert-4/"
-            },
-            {
-              "label": "TriffAltdorf Sonntagsgespräche 10. Staffel: Stilles Licht - Rampenlicht",
-              "detail": "Altdorf",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/triffaltdorf-sonntagsgespraeche-10-staffel-stilles-licht-rampenlicht/"
-            },
-            {
-              "label": "Die Stille kennt deinen Namen",
-              "detail": "theater(uri), Altdorf (UR)",
-              "date": "2026-12-02",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/die-stille-kennt-deinen-namen/"
-            },
-            {
-              "label": "Musik zur Adventszeit im Kulturkloster",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
-            },
             {
               "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
               "detail": "Altdorf",
@@ -178,6 +166,12 @@
               "detail": "Gemeindehaus Isenthal, Isenthal",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
+            },
+            {
+              "label": "Musik zur Adventszeit im Kulturkloster",
+              "detail": "Altdorf, Altdorf (UR) — ongoing, last day: 20 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
               "label": "Saiten und Schatten",
@@ -196,11 +190,48 @@
               "detail": "Bürglen UR, Bürglen (UR)",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/ensemblekonzert-der-musikschule-uri/"
+            },
+            {
+              "label": "Altdorfer Warenmarkt",
+              "detail": "Altdorf",
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/warenmarkt-6/"
+            },
+            {
+              "label": "Hanna und Harald",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hanna-und-harald-1/"
+            },
+            {
+              "label": "Senioren Kafichränzli",
+              "detail": "Bodenschulhaus, Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/senioren-kafichraenzli/"
+            },
+            {
+              "label": "Season Opening Concert",
+              "detail": "Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/uri/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Official notices",
+          "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
+          "items": [
+            {
+              "label": "Veranstaltung von «uriMed - Junges Ärztenetzwerk Uri» ...",
+              "date": "2026-12-01",
+              "url": "https://www.ur.ch/_rte/information/140014"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +253,7 @@
           "url": "/en/events/uri/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "UR",
@@ -232,7 +263,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "12",
+          "value": "16",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -242,36 +273,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "Samichlauseinzug",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlauseinzug/"
-            },
-            {
-              "label": "Adventskonzert",
-              "detail": "Kulturkommission Andermatt, Andermatt",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/adventskonzert-4/"
-            },
-            {
-              "label": "TriffAltdorf Sonntagsgespräche 10. Staffel: Stilles Licht - Rampenlicht",
-              "detail": "Altdorf",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/triffaltdorf-sonntagsgespraeche-10-staffel-stilles-licht-rampenlicht/"
-            },
-            {
-              "label": "Die Stille kennt deinen Namen",
-              "detail": "theater(uri), Altdorf (UR)",
-              "date": "2026-12-02",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/die-stille-kennt-deinen-namen/"
-            },
-            {
-              "label": "Musik zur Adventszeit im Kulturkloster",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
-            },
             {
               "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
               "detail": "Altdorf",
@@ -283,6 +284,12 @@
               "detail": "Gemeindehaus Isenthal, Isenthal",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
+            },
+            {
+              "label": "Musik zur Adventszeit im Kulturkloster",
+              "detail": "Altdorf, Altdorf (UR) — läuft, letzter Tag: 20. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
               "label": "Saiten und Schatten",
@@ -301,11 +308,48 @@
               "detail": "Bürglen UR, Bürglen (UR)",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/ensemblekonzert-der-musikschule-uri/"
+            },
+            {
+              "label": "Altdorfer Warenmarkt",
+              "detail": "Altdorf",
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/warenmarkt-6/"
+            },
+            {
+              "label": "Hanna und Harald",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hanna-und-harald-1/"
+            },
+            {
+              "label": "Senioren Kafichränzli",
+              "detail": "Bodenschulhaus, Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/senioren-kafichraenzli/"
+            },
+            {
+              "label": "Saisonauftaktkonzert",
+              "detail": "Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/uri/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Amtliche Mitteilungen",
+          "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
+          "items": [
+            {
+              "label": "Veranstaltung von «uriMed - Junges Ärztenetzwerk Uri» ...",
+              "date": "2026-12-01",
+              "url": "https://www.ur.ch/_rte/information/140014"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +371,7 @@
           "url": "/de/veranstaltungen/uri/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "UR",
@@ -337,7 +381,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "12",
+          "value": "16",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -347,36 +391,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Samichlauseinzug",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlauseinzug/"
-            },
-            {
-              "label": "Adventskonzert",
-              "detail": "Kulturkommission Andermatt, Andermatt",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/adventskonzert-4/"
-            },
-            {
-              "label": "TriffAltdorf Sonntagsgespräche 10. Staffel: Stilles Licht - Rampenlicht",
-              "detail": "Altdorf",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/triffaltdorf-sonntagsgespraeche-10-staffel-stilles-licht-rampenlicht/"
-            },
-            {
-              "label": "Die Stille kennt deinen Namen",
-              "detail": "theater(uri), Altdorf (UR)",
-              "date": "2026-12-02",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/die-stille-kennt-deinen-namen/"
-            },
-            {
-              "label": "Musik zur Adventszeit im Kulturkloster",
-              "detail": "Altdorf, Altdorf (UR)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
-            },
             {
               "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
               "detail": "Altdorf",
@@ -388,6 +402,12 @@
               "detail": "Gemeindehaus Isenthal, Isenthal",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
+            },
+            {
+              "label": "Musik zur Adventszeit im Kulturkloster",
+              "detail": "Altdorf, Altdorf (UR) — en cours, dernier jour : 20 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
               "label": "Saiten und Schatten",
@@ -406,11 +426,48 @@
               "detail": "Bürglen UR, Bürglen (UR)",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/ensemblekonzert-der-musikschule-uri/"
+            },
+            {
+              "label": "Warenmarkt",
+              "detail": "Altdorf",
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/warenmarkt-6/"
+            },
+            {
+              "label": "Hanna und Harald",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hanna-und-harald-1/"
+            },
+            {
+              "label": "Senioren Kafichränzli",
+              "detail": "Bodenschulhaus, Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/senioren-kafichraenzli/"
+            },
+            {
+              "label": "Concert d'ouverture de la saison",
+              "detail": "Andermatt",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/uri/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Avis officiels",
+          "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
+          "items": [
+            {
+              "label": "Veranstaltung von «uriMed - Junges Ärztenetzwerk Uri» ...",
+              "date": "2026-12-01",
+              "url": "https://www.ur.ch/_rte/information/140014"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +489,7 @@
           "url": "/fr/evenements/uri/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

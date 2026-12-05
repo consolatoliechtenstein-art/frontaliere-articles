@@ -99,6 +99,9 @@ const blogMetaCantonLuDe: Record<string, string> = {
     'blog.article.lucerna-prova-corsie-autobus.title': 'Luzern testet Busspuren und Änderungen an Haltestellen',
     'blog.article.lucerna-prova-corsie-autobus.excerpt': 'Seit Mitte Dezember testet der Kanton Busspuren, eine ausschließlich für Busse reservierte Spur und Änderungen an den Haltestellen Weggismatt, Seefeldstrasse und St. Klemens.',
     'blog.article.lucerna-prova-corsie-autobus.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.lucerna-ap30-riserve-prezzi.title': 'Luzern unterstützt die AP30+ mit Vorbehalten bei den Preisen',
+    'blog.article.lucerna-ap30-riserve-prezzi.excerpt': 'Der Luzerner Regierungsrat unterstützt die AP30+ grundsätzlich, lehnt jedoch staatliche Eingriffe in die Preise und Kürzungen bei den Direktzahlungen ab.',
+    'blog.article.lucerna-ap30-riserve-prezzi.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonLuDe;

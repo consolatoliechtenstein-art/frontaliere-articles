@@ -17,12 +17,14 @@ name: Auto-merge enroll sweep
 # `--match-head-commit`. Un arruolamento in piu' non puo' quindi saltare il
 # verdetto del gate o la sua protezione dalla race sulla HEAD.
 #
-# ── PERCHE' L'IDENTITA' DEVE ESSERE IL PAT ─────────────────────────────────
+# ── PERCHE' L'IDENTITA' NON PUO' ESSERE IL GITHUB_TOKEN ─────────────────────
 # L'auto-merge nativo mergia con l'identita' di CHI lo ha abilitato. Arruolare
 # col `GITHUB_TOKEN` darebbe un merge di `github-actions[bot]`, e GitHub non fa
 # mai partire un workflow da un evento generato da quel token: `publish-api.yml`
 # non scatterebbe e il corpus smetterebbe di pubblicare senza che niente
-# diventi rosso. Nessun PAT, nessun arruolamento — si esce senza fare danni.
+# diventi rosso. Identita' ammesse, in ordine: il token della GitHub App
+# (`frontaliere-automation[bot]`) e il PAT owner da Remote Config. Nessuna
+# delle due, nessun arruolamento — si esce senza fare danni.
 on:
   schedule:
     - cron: '18,48 * * * *' # sfasato dai cron di pr-autorebase (22,52)
@@ -125,9 +127,18 @@ jobs:
             return 1
           }
 
+          # Il lettore del PAT importa `../../../scripts/lib/corpus-repository.mjs`:
+          # gli helper si scaricano col LAYOUT del repo, altrimenti l'import
+          # fallisce e il catch lo travestiva da «PAT unavailable» (run
+          # 47520360269 e 47521245442, dal merge di #92 in poi).
+          mkdir -p "$helper_dir/generator/scripts/lib" "$helper_dir/scripts/lib" "$helper_dir/scripts/ci"
           for helper in corpus-github-pat google-service-account-token remote-config-template-url fetch-with-ref-timeout; do
-            download_and_check "generator/scripts/lib/$helper.mjs" "$helper_dir/lib/$helper.mjs"
+            download_and_check "generator/scripts/lib/$helper.mjs" "$helper_dir/generator/scripts/lib/$helper.mjs"
           done
+          download_and_check 'scripts/lib/corpus-repository.mjs' "$helper_dir/scripts/lib/corpus-repository.mjs"
+          # Minter del token App (identita' primaria, come in enable-native-automerge.yml).
+          download_and_check 'scripts/ci/mint-app-token.mjs' "$helper_dir/scripts/ci/mint-app-token.mjs"
+          download_and_check 'scripts/lib/githubApiHeaders.mjs' "$helper_dir/scripts/lib/githubApiHeaders.mjs"
           for spec in \
             'scripts/ci/native-automerge-gate.mjs|native-automerge-gate.mjs' \
             'scripts/ci/review-test-policy.mjs|review-test-policy.mjs' \
@@ -142,8 +153,16 @@ jobs:
           done
           echo "NATIVE_AUTOMERGE_HELPER_DIR=$helper_dir" >> "$GITHUB_ENV"
 
+      - name: Mint GitHub App token
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+        run: node "$NATIVE_AUTOMERGE_HELPER_DIR/scripts/ci/mint-app-token.mjs"
+
       - name: Authenticate corpus Remote Config
         id: corpus_rc_auth
+        continue-on-error: true
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
           project_id: frontaliere-ticino
@@ -202,9 +221,16 @@ jobs:
             # Fail-soft per singola PR: il gate trusted decide se la candidata
             # resta in attesa di review/check o se viene arruolata. Il gate
             # rilegge la HEAD subito prima dell'opt-in e usa --match-head-commit.
+            # Con due identita' (token App + PAT owner) la seconda rifa' la
+            # stessa valutazione idempotente quando la prima fallisce, es. App
+            # senza `workflows: write` su una PR che tocca i workflow.
             if node "$NATIVE_AUTOMERGE_HELPER_DIR/native-automerge-gate.mjs" \
               "$REPO" "$pr"; then
               echo "PR #$pr valutata dal native gate (arruolamento o attesa)."
+              n=$((n + 1))
+            elif [ -n "${FALLBACK_GH_TOKEN:-}" ] && GH_TOKEN="$FALLBACK_GH_TOKEN" \
+              node "$NATIVE_AUTOMERGE_HELPER_DIR/native-automerge-gate.mjs" "$REPO" "$pr"; then
+              echo "PR #$pr valutata dal native gate con l'identita' di riserva."
               n=$((n + 1))
             else
               echo "::warning::PR #$pr non valutata dal native gate — riprovo al prossimo giro."
@@ -217,18 +243,35 @@ jobs:
           import { spawnSync } from 'node:child_process';
           import { pathToFileURL } from 'node:url';
 
-          try {
-            const helper = pathToFileURL(process.env.NATIVE_AUTOMERGE_HELPER_DIR + '/lib/corpus-github-pat.mjs');
-            const { readCorpusGitHubPat } = await import(helper);
-            const token = await readCorpusGitHubPat();
-            const { CORPUS_REMOTE_CONFIG_ACCESS_TOKEN, ...env } = process.env;
+          // Identita' di scrittura, in ordine: token App verificato con
+          // contents+pull_requests write, poi PAT owner da Remote Config.
+          // Nessuna delle due e' GITHUB_TOKEN: il merge avvia publish-api.yml.
+          const { CORPUS_REMOTE_CONFIG_ACCESS_TOKEN, APP_TOKEN, ...env } = process.env;
+          const appToken = process.env.APP_TOKEN_DATA_REFRESH === 'true' ? (APP_TOKEN || '') : '';
+          let patToken = '';
+          if (CORPUS_REMOTE_CONFIG_ACCESS_TOKEN) {
+            try {
+              const helper = pathToFileURL(
+                process.env.NATIVE_AUTOMERGE_HELPER_DIR + '/generator/scripts/lib/corpus-github-pat.mjs',
+              );
+              const { readCorpusGitHubPat } = await import(helper);
+              patToken = await readCorpusGitHubPat();
+            } catch (error) {
+              // Il lettore non mette mai nel messaggio il token o la risposta:
+              // il codice d'errore basta a distinguere un import da un 403.
+              const reason = String(error?.code || error?.message || 'unknown').slice(0, 120);
+              console.log(`::warning::Corpus owner PAT unavailable (${reason}).`);
+            }
+          }
+          const [token, fallback = ''] = [appToken, patToken].filter(Boolean);
+          if (!token) {
+            console.error('::error::No write identity (App token or corpus owner PAT); no PR was enrolled.');
+            process.exitCode = 1;
+          } else {
             const result = spawnSync('bash', [process.argv[2]], {
-              env: { ...env, GH_TOKEN: token },
+              env: { ...env, GH_TOKEN: token, FALLBACK_GH_TOKEN: fallback },
               stdio: 'inherit',
             });
             process.exitCode = result.status ?? 1;
-          } catch {
-            console.error('::error::Corpus owner PAT unavailable; no PR was enrolled.');
-            process.exitCode = 1;
           }
           NODE
