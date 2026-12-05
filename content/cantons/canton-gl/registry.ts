@@ -164,7 +164,7 @@ export const CANTON_ARTICLES: Article[] = [
  id: 'netstal-via-secondaria',
  category: 'novita',
  date: '2026-11-26T13:23:22.205Z',
- image: '/images/blog/article-arresti-auto-como-minacce.webp',
+ image: '/images/blog/article-netstal-via-secondaria.webp',
  hasCalculator: true,
  articleType: 'news',
  canton: ['GL'],

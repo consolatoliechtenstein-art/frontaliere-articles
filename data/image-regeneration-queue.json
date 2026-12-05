@@ -5,41 +5,31 @@
       "articleId": "arianna-di-claudio-roma",
       "title": "Arianna di claudio alla festa del cinema di roma",
       "fallbackImage": "/images/places/lugano-view.webp",
-      "reason": "All image providers failed for article-arianna-di-claudio-roma: openai-codex (image vision fallback deadline exceeded)",
+      "reason": "All image providers failed for article-arianna-di-claudio-roma: openai-codex (vision gate rejected image: Generic train-platform scene fits the commuting theme, but includes a clearly visible foreground person.); fal (Fal image request fail",
       "status": "failed",
-      "failureCount": 73,
+      "failureCount": 74,
       "requestedAt": "2026-10-18T07:27:16.643Z",
-      "lastFailureAt": "2026-11-26T04:37:18.440Z"
+      "lastFailureAt": "2026-12-05T05:11:26.509Z"
     },
     {
       "articleId": "cisl-ricerca-lavoratori-ritiene",
       "title": "55,6% lavoratori frontalieri ritiene stipendio inferiore a residente svizzero",
       "fallbackImage": "/images/blog/article-ricerca-cisl-frontalieri-2026.webp",
-      "reason": "All image providers failed for article-cisl-ricerca-lavoratori-ritiene: openai-codex (image vision fallback deadline exceeded)",
+      "reason": "All image providers failed for article-cisl-ricerca-lavoratori-ritiene: openai-codex (vision gate rejected image: Generic synthetic editorial scene suggests a commuter reflecting on finances, with a train outside and money-related items on ",
       "status": "failed",
-      "failureCount": 68,
+      "failureCount": 69,
       "requestedAt": "2026-10-24T19:06:53.846Z",
-      "lastFailureAt": "2026-11-26T04:39:18.934Z"
+      "lastFailureAt": "2026-12-05T05:12:41.950Z"
     },
     {
       "articleId": "sem-chiasso-personale-due-mesi",
       "title": "Sem riapre Chiasso: Ors cerca personale per due mesi in più",
       "fallbackImage": "/images/blog/article-chiasso-via-motta-lavoro.webp",
-      "reason": "All image providers failed for article-sem-chiasso-personale-due-mesi: openai-codex (vision gate rejected image: Generic synthetic street illustration relevant to Chiasso and admin",
-      "status": "queued",
-      "failureCount": 0,
+      "reason": "All image providers failed for article-sem-chiasso-personale-due-mesi: openai-codex (vision gate rejected image: Generic synthetic boutique scene, but it does not clearly match the Chiasso and ORS staffing topic.); fal (Fal image request fa",
+      "status": "failed",
+      "failureCount": 1,
       "requestedAt": "2026-11-26T08:46:31.297Z",
-      "lastFailureAt": "2026-11-26T08:46:31.297Z"
-    },
-    {
-      "articleId": "netstal-via-secondaria",
-      "title": "Netstal: il Cantone apre un'altra via secondaria",
-      "fallbackImage": "/images/blog/article-arresti-auto-como-minacce.webp",
-      "reason": "All image providers failed for article-netstal-via-secondaria: openai-codex (image vision fallback deadline exceeded)",
-      "status": "queued",
-      "failureCount": 0,
-      "requestedAt": "2026-11-26T13:23:22.611Z",
-      "lastFailureAt": "2026-11-26T13:23:22.611Z"
+      "lastFailureAt": "2026-12-05T05:13:51.506Z"
     },
     {
       "articleId": "protocollo-lavoro-remoto-2024",
