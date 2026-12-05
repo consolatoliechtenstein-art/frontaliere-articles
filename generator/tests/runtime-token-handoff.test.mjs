@@ -214,19 +214,36 @@ test('i consumer del lease usano il PAT runtime per il bucket REST separato', ()
   }
 });
 
-test('issue-fix legge il set identical trusted con il PAT runtime, senza fallback silenzioso', () => {
+test('issue-fix pinna il set identical trusted via Git e richiede il PAT operativo', () => {
   const yaml = source('issue-fix.yml');
   const start = yaml.indexOf('      - name: Materialize trusted identical fixer set from main');
   assert.ok(start >= 0, 'step trusted identical mancante');
   const end = yaml.indexOf('\n      - name:', start + 1);
   const step = yaml.slice(start, end < 0 ? yaml.length : end);
-  const exportAt = step.indexOf('export GH_TOKEN="$runtime_pat"');
-  const lookupAt = step.indexOf('trusted_sha=$(timeout --kill-after=1s 60s gh api');
-  assert.match(step, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
-  assert.match(step, /if \[ -z "\$runtime_pat" \]; then[\s\S]*available=false/);
-  assert.ok(exportAt >= 0, 'il PAT operativo non viene esportato nel preflight trusted');
-  assert.ok(lookupAt > exportAt, 'la lettura del ref main deve avvenire dopo il passaggio al PAT');
-  assert.match(step, /never silently fall back to GITHUB_TOKEN/);
+  assert.ok(step.includes('runtime_pat="${CORPUS_RUNTIME_PAT:-}"'));
+  assert.ok(step.includes('if [ -z "$runtime_pat" ]; then'));
+  assert.ok(step.includes('git fetch --no-tags origin refs/heads/main'));
+  assert.ok(step.includes('git rev-parse --verify FETCH_HEAD'));
+  assert.equal(step.includes('gh api "repos/$REPO/git/ref/heads/main"'), false);
+});
+
+test('i fixer che materializzano helper da main evitano la REST API condivisa', () => {
+  const cases = [
+    ['issue-fix.yml', 'Materialize trusted identical fixer set from main'],
+    ['pr-redcheck-fixer.yml', 'Materialize trusted round-marker helper from main'],
+    ['pr-redflag-fixer.yml', 'Materialize trusted round-marker helper from main'],
+    ['pr-redflag-fixer.yml', 'Materialize trusted review scope from main'],
+  ];
+  for (const [file, name] of cases) {
+    const yaml = source(file);
+    const start = yaml.indexOf(`      - name: ${name}`);
+    assert.ok(start >= 0, `${file}: step «${name}» mancante`);
+    const end = yaml.indexOf('\n      - name:', start + 1);
+    const step = yaml.slice(start, end < 0 ? yaml.length : end);
+    assert.ok(step.includes('git fetch --no-tags origin refs/heads/main'), `${file}: ${name}`);
+    assert.ok(step.includes('git rev-parse --verify FETCH_HEAD'), `${file}: ${name}`);
+    assert.equal(step.includes('gh api "repos/$REPO/git/ref/heads/main"'), false, `${file}: ${name}`);
+  }
 });
 
 test('issue-fix passa la capability workflows dalla shell runtime al prompt', () => {

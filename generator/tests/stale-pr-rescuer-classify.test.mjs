@@ -340,10 +340,6 @@ case "$sub" in
         fi ;;
       user)
         printf '{"login":"github-actions[bot]"}\n' ;;
-      */git/ref/heads/main)
-        printf '%s\n' 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ;;
-      */contents/scripts/ci/fixer-round-marker.mjs*)
-        printf '%s\n' ${JSON.stringify(TRUSTED_MARKER_HELPER_B64)} ;;
       */pulls/*)
         if [ "$jq" = '.head.sha' ]; then
           node -e 'const value=require(process.argv[1]); const pr=Array.isArray(value)?value[0]:value; process.stdout.write(String(pr?.head?.sha||"")+"\\n")' ${JSON.stringify(fixPrs)}
@@ -454,6 +450,14 @@ case "\$1" in
   fetch)
     if [[ "\$(cat ${JSON.stringify(fixGitFetchError)})" == "true" ]]; then exit 1; fi
     exit 0
+    ;;
+  show)
+    case "\$2" in
+      *:scripts/ci/fixer-round-marker.mjs)
+        printf '%s' ${JSON.stringify(TRUSTED_MARKER_HELPER_B64)} | base64 --decode
+        ;;
+      *) exit 1 ;;
+    esac
     ;;
   rev-parse)
     printf '%s\\n' ${JSON.stringify(HEAD_SHA)}
@@ -1256,6 +1260,14 @@ test('F — l\'archivio della prova è plumbing puro: storia completa, nessun wo
   assert.equal(/uses: actions\/checkout@/.test(beforeScan), false, 'nessun actions/checkout prima dello scan');
   // Se l\'archivio non si crea lo scan parte lo stesso: la classe F resta unknown, A–E lavorano.
   assert.match(step, /continue-on-error: true/, step);
+});
+
+test('il marker trusted viene letto dal main già fetchato, senza REST', () => {
+  const match = /load_trusted_marker_helper\(\) \{[\s\S]*?\n          \}/.exec(WF);
+  assert.ok(match, 'loader del marker trusted mancante');
+  assert.match(match[0], /git rev-parse --verify refs\/remotes\/origin\/main/);
+  assert.match(match[0], /git show "\$MAIN_SHA:scripts\/ci\/fixer-round-marker\.mjs"/);
+  assert.doesNotMatch(match[0], /gh api/);
 });
 
 test('F — commenti illeggibili: la label si applica lo stesso, il commento si rinvia', opts, () => {
