@@ -792,6 +792,17 @@ import {
   sourceCoveredWithin,
   validateTopicPool as validateNonNewsTopicPool,
 } from './lib/canton-nonnews.mjs';
+// Formato «Nuovi annunci di lavoro nel cantone» (pilota formati ricorrenti sui
+// dati, CANTON_JOBS_FORMAT_SECTIONS): dal dataset degli annunci, solo sopra soglia.
+import {
+  CANTON_JOBS_FORMAT_ID,
+  JOBS_FORMAT_MAX_ATTEMPTS,
+  describeJobsFormatViolations,
+  pickJobsFormat,
+  recentOtherCantonArticles as recentJobsFormatOtherCantonArticles,
+  shouldRunJobsFormat,
+  verifyJobsFormatArticle,
+} from './lib/canton-jobs-format.mjs';
 // Selezione per domanda di ricerca nelle sezioni cantonali (F6.2): locale, senza LLM.
 import {
   loadSectionDemandVocabulary,
@@ -23589,6 +23600,73 @@ async function main() {
     // `data/experimental-candidates.json`.
     const candidateSuccess = false;
 
+    // ── Fase 2 cantonale (pilota formati sui dati): «Nuovi annunci di lavoro nel cantone» ──
+    // Un `if` a se' e non un ramo della catena sotto: se il formato salta (soglia,
+    // dato non raggiungibile, gia' pubblicato oggi, rifiuto di qualita') il run
+    // prosegue nella catena di prima (non-news, evergreen del cantone o exit 4
+    // dichiarato) senza che questo blocco cambi cosa fanno gli altri rami.
+    // Gira SOLO con la sezione in CANTON_JOBS_FORMAT_SECTIONS (default vuoto =
+    // spento) e SOLO se il pool news non ha prodotto un articolo; il budget
+    // giornaliero e' applicato a monte da canton-generation-admit.mjs.
+    {
+      const jobsGate = shouldRunJobsFormat({
+        section: SECTION_NAME,
+        newsSuccess,
+        candidateSuccess,
+        dryRun: DRY_RUN_SCAN,
+        wallExceeded: wallBudgetExceeded(),
+      });
+      if (jobsGate.run && IS_CANTON) {
+        console.error(`💼 Fase 2 cantonale: formato annunci di lavoro dal dataset (${SECTION_NAME})...\n`);
+        const jobsLedger = loadSourceUrls();
+        const jobsPick = await pickJobsFormat({
+          section: SECTION_NAME,
+          ledger: jobsLedger,
+          otherCantonArticles: recentJobsFormatOtherCantonArticles(loadAllSectionSourceUrls(), SECTION_NAME),
+        });
+        if (!jobsPick.ok) {
+          const detail = jobsPick.detail === undefined ? '' : ` detail=${JSON.stringify(jobsPick.detail)}`;
+          console.error(`CANTON_JOBS_FORMAT_SKIPPED section=${SECTION_NAME} reason=${jobsPick.reason}${detail}`);
+          RUN_REPORT.notes.push(`Canton jobs format skipped for ${SECTION_NAME}: ${jobsPick.reason}`);
+        } else {
+          for (let attempt = 1; attempt <= JOBS_FORMAT_MAX_ATTEMPTS; attempt++) {
+            if (newAttemptWallExceeded()) {
+              RUN_REPORT.notes.push('Canton jobs format loop stopped: wall-clock budget');
+              break;
+            }
+            try {
+              RUN_REPORT.selectedArticleType = 'news';
+              RUN_REPORT.selectedSource = CANTON_JOBS_FORMAT_ID;
+              RUN_REPORT.selectedUrl = jobsPick.sourceUrl;
+              RUN_REPORT.discoveryAttribution = null;
+              RUN_REPORT.topicCandidateAttribution = null;
+              console.error(`💼 Formato annunci tentativo ${attempt}: ${jobsPick.digest.newCount} annunci nuovi non di agenzia, elenco di ${jobsPick.digest.listed.length}`);
+              await generateAndValidateArticle(jobsPick.sourceUrl, {
+                headline: jobsPick.headline,
+                source: CANTON_JOBS_FORMAT_ID,
+                relatedHeadlines: [],
+                _cantonSourceContent: jobsPick.sourceContent,
+              });
+              RUN_REPORT.pool = CANTON_JOBS_FORMAT_ID;
+              RUN_REPORT.poolSource = CANTON_JOBS_FORMAT_ID;
+              try {
+                _saveQuotaState(_incrementCounter(quotaState));
+              } catch { /* ignore */ }
+              return; // Success — exit main
+            } catch (e) {
+              if (e?.pendingTranslationIncomplete) throw e;
+              const isDuplicate = isDuplicateError(e);
+              if (isDuplicate) captureDuplicateReasons(e.message);
+              if (!isDuplicate && !isQualityRejectError(e) && e.topicGateAbort !== true) throw e; // errore d'infrastruttura
+              console.error(`\n⚠️  Formato annunci rigettato (${isDuplicate ? 'duplicato' : e.topicGateAbort === true ? 'topic-gate' : 'qualita'}) al tentativo ${attempt}.\n`);
+              RUN_REPORT.notes.push(`Canton jobs format rejected (attempt ${attempt}): ${isDuplicate ? 'duplicate' : e.topicGateAbort === true ? 'topic-gate' : 'quality'}`);
+              if (isDuplicate) break; // lo stesso dato dara' lo stesso duplicato
+            }
+          }
+        }
+      }
+    }
+
     // ── Phase 2: Evergreen fallback — only reached if news scan produced nothing usable ──
     if (!newsSuccess && !candidateSuccess && DRY_RUN_SCAN) {
       // Nessuna headline e' arrivata alla selezione: la misura finisce qui,
@@ -25512,6 +25590,15 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // Check translated prose before contextual links are added. The historical
   // CTA templates remain only for excluding legacy navigation copy when an
   // existing article is refreshed. New enrichment does not append prose.
+  // Formato annunci di lavoro (CANTON_JOBS_FORMAT_SECTIONS): ogni cifra, link e
+  // importo dell'articolo si verifica contro il dataset che e' stato il SOURCE
+  // CONTENT. Parte dal testo della fonte, quindi vale anche alla ripresa di una
+  // traduzione. Per ogni altra fonte `applies` e' falso e non succede niente.
+  const jobsFormatVerdict = verifyJobsFormatArticle(data, pageContent);
+  if (jobsFormatVerdict.applies && !jobsFormatVerdict.ok) {
+    throw qualityRejectError(`[jobs-format] ${describeJobsFormatViolations(jobsFormatVerdict)}`);
+  }
+
   assertGeneratedArticleQuality(data);
 
   // Step 3d: Enforce CTA / internal links (all 4 locales)

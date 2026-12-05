@@ -508,6 +508,15 @@ export const RC_TO_ENV = {
   // perche' vuoto e assente vogliono dire la stessa cosa.
   CANTON_NONNEWS_SECTIONS: ['CANTON_NONNEWS_SECTIONS'],
 
+  // Formato «Nuovi annunci di lavoro nel cantone» (pilota formati ricorrenti
+  // sui dati, 05/12/2026): lista delle sezioni cantonali (stessa sintassi di
+  // CANTON_NONNEWS_SECTIONS) che, senza una notizia utilizzabile, pubblicano
+  // l'elenco dei lavori comparsi nel cantone, solo con almeno 12 annunci nuovi
+  // non di agenzia. Assente o vuota = spento (default locale sicuro); letto da
+  // generator/scripts/lib/canton-jobs-format.mjs. Non sta in ALLOW_EMPTY_RC_KEYS
+  // perche' vuoto e assente vogliono dire la stessa cosa.
+  CANTON_JOBS_FORMAT_SECTIONS: ['CANTON_JOBS_FORMAT_SECTIONS'],
+
   // Pool evergreen delle sezioni cantonali (WP3.10b): le sezioni (id `canton-ur`,
   // codici `UR` o `all`) che, SOLO senza una notizia utilizzabile, ripiegano su
   // un articolo evergreen del proprio cantone invece di non produrre nulla.
@@ -697,6 +706,7 @@ export const EXPECTED_ABSENT_RC_KEYS = new Set([
   'CANTON_ARTICLE_SECTIONS_KILL',
   'CANTON_HIGH_CADENCE_SECTIONS',
   'CANTON_NONNEWS_SECTIONS',
+  'CANTON_JOBS_FORMAT_SECTIONS',
   'CANTON_EVERGREEN_SECTIONS',
   'ASSISTED_APPLICATION_PAYMENT_PROVIDER',
   'SUMUP_API_KEY',
