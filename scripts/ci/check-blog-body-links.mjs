@@ -8,7 +8,9 @@
  * source contract before the API is published; it scans the whole standard
  * body tree by default. Explicit fast-publisher dispatches may provide their
  * article ids so this same gate can inspect only the bodies that the
- * dispatch will render; a missing or malformed scope still fails.
+ * dispatch will render; a missing or malformed scope still fails. The one
+ * renderer-refresh exception is an explicit, section-scoped allowlist of SEO
+ * fallback pages whose four bodies are all absent.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,6 +76,81 @@ export function bodyFilesForArticleIds(section, articleIds) {
   return ids.flatMap((articleId) => SECTION_LOCALES.map(
     (locale) => `${source.bodyDir}/${locale}/${articleId}.ts`,
   ));
+}
+
+/**
+ * These registered Frontaliere pages intentionally render from SEO metadata
+ * when no localized body exists. A refresh handoff may therefore omit them
+ * only when all four locale files are absent. Partial coverage remains an
+ * error, and this allowlist never applies to ordinary publisher dispatches.
+ */
+export const RENDERER_REFRESH_SEO_FALLBACK_ARTICLES = Object.freeze([
+  Object.freeze({ section: 'frontaliere', id: 'cantieri-traffico-a9-ticino' }),
+  Object.freeze({ section: 'frontaliere', id: 'iniziativa-salari-ticino' }),
+  Object.freeze({ section: 'frontaliere', id: 'permesso-g-pro-contro-2026' }),
+]);
+
+const rendererRefreshFallbackKeys = new Set(RENDERER_REFRESH_SEO_FALLBACK_ARTICLES.map(
+  ({ section, id }) => `${section}\0${id}`,
+));
+
+/** True only for the nonce format minted by refresh-shared-renderer. */
+export function isRendererRefreshSeoFallbackDispatch({
+  env = process.env,
+  section,
+  articleIds,
+} = {}) {
+  const nonce = String(env.PREFLIGHT_DISPATCH_NONCE || '').trim();
+  return env.EVENT_NAME === 'workflow_dispatch'
+    && /^renderer-refresh-[1-9][0-9]*-1$/u.test(nonce)
+    && section === 'frontaliere'
+    && Array.isArray(articleIds)
+    && articleIds.some((id) => rendererRefreshFallbackKeys.has(`${section}\0${id}`));
+}
+
+/**
+ * Resolve the bodies to validate and report missing target files. In the one
+ * authenticated refresh context, an allowlisted article with zero bodies is
+ * recorded as an SEO fallback; one or more but fewer than four bodies still
+ * returns the missing paths and fails closed in each preflight caller.
+ */
+export function resolvePublisherBodyTargets(section, articleIds, {
+  root = ROOT,
+  env = process.env,
+} = {}) {
+  if (!Array.isArray(articleIds) || articleIds.length === 0) {
+    return { files: [], missingFiles: [], seoFallbackIds: [] };
+  }
+  // Validate the section and IDs before grouping each article's files below.
+  bodyFilesForArticleIds(section, articleIds);
+  const allowRefreshFallback = isRendererRefreshSeoFallbackDispatch({
+    env,
+    section,
+    articleIds,
+  });
+  const files = [];
+  const missingFiles = [];
+  const seoFallbackIds = [];
+
+  for (const articleId of [...new Set(articleIds)]) {
+    const articleFiles = bodyFilesForArticleIds(section, [articleId]);
+    const present = articleFiles.filter((file) => fs.existsSync(path.join(root, file)));
+    const missing = articleFiles.filter((file) => !present.includes(file));
+    if (missing.length === 0) {
+      files.push(...articleFiles);
+      continue;
+    }
+    if (allowRefreshFallback
+      && present.length === 0
+      && rendererRefreshFallbackKeys.has(`${section}\0${articleId}`)) {
+      seoFallbackIds.push(articleId);
+      continue;
+    }
+    files.push(...present);
+    missingFiles.push(...missing);
+  }
+
+  return { files, missingFiles, seoFallbackIds };
 }
 
 function localeForFile(bodyRoot, file) {
@@ -287,16 +364,38 @@ export function formatOffender(offender) {
 export function run({ root = ROOT, log = console.log, error = console.error } = {}) {
   let changedFiles = null;
   let explicitTargetFiles = null;
+  let explicitTargetScope = false;
+  let targetSeoFallbackIds = [];
   const explicitTargetIds = String(process.env.PREFLIGHT_ARTICLE_IDS || '').trim();
   if (explicitTargetIds) {
     let articleIds;
     try {
       articleIds = JSON.parse(explicitTargetIds);
       if (!Array.isArray(articleIds)) throw new Error('deve essere un array JSON');
-      explicitTargetFiles = bodyFilesForArticleIds(process.env.PREFLIGHT_SECTION, articleIds);
     } catch (parseError) {
       error(`PREFLIGHT_ARTICLE_IDS non valido: ${parseError?.message || parseError}`);
       return 1;
+    }
+    if (articleIds.length > 0) {
+      let targetResolution;
+      try {
+        targetResolution = resolvePublisherBodyTargets(process.env.PREFLIGHT_SECTION, articleIds);
+      } catch (targetError) {
+        error(`PREFLIGHT_ARTICLE_IDS non valido: ${targetError?.message || targetError}`);
+        return 1;
+      }
+      if (process.env.PREFLIGHT_SCAN_MODE !== 'changed'
+        && targetResolution.missingFiles.length > 0) {
+        error(
+          'target esplicito non trovato nel checkout: ' + targetResolution.missingFiles.join(', '),
+        );
+        return 1;
+      }
+      if (process.env.PREFLIGHT_SCAN_MODE !== 'changed') {
+        explicitTargetFiles = targetResolution.files;
+        explicitTargetScope = true;
+        targetSeoFallbackIds = targetResolution.seoFallbackIds;
+      }
     }
   }
   if (process.env.PREFLIGHT_SCAN_MODE === 'changed') {
@@ -314,8 +413,11 @@ export function run({ root = ROOT, log = console.log, error = console.error } = 
       error('PREFLIGHT_SCAN_MODE=changed richiede PREFLIGHT_CHANGED_FILES_FILE o PREFLIGHT_CHANGED_FILES');
       return 1;
     }
-  } else if (explicitTargetFiles !== null && explicitTargetFiles.length > 0) {
+  } else if (explicitTargetScope) {
     changedFiles = explicitTargetFiles;
+  }
+  if (targetSeoFallbackIds.length > 0) {
+    log(`link gate: SEO fallback autorizzato dal refresh per ${targetSeoFallbackIds.join(', ')}`);
   }
   const { files, offenders, errors } = scanBlogBodyLinks(root, changedFiles);
   if (errors.length > 0) {

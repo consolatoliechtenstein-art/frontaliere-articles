@@ -12,8 +12,11 @@ import {
 import { findItalianNavLinkLabels } from '../../scripts/lib/nav-link-labels.mjs';
 import {
   BLOG_BODY_ROOTS,
+  RENDERER_REFRESH_SEO_FALLBACK_ARTICLES,
   ROOT,
   bodyFilesForArticleIds,
+  isRendererRefreshSeoFallbackDispatch,
+  resolvePublisherBodyTargets,
   scanBlogBodyLinks,
 } from '../../scripts/ci/check-blog-body-links.mjs';
 import { escapeForSingleQuoteTS } from '../scripts/lib/article-meta-block.mjs';
@@ -445,6 +448,107 @@ test('il preflight di un publisher esplicito limita il gate agli id e alle quatt
     const scoped = scanBlogBodyLinks(fixtureRoot, targetFiles);
     assert.equal(scoped.files.length, targetFiles.length);
     assert.deepEqual(scoped.offenders, []);
+  } finally {
+    rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test('il refresh ammette solo i fallback SEO catalogati con copertura body tutta assente', () => {
+  assert.deepEqual(RENDERER_REFRESH_SEO_FALLBACK_ARTICLES, [
+    { section: 'frontaliere', id: 'cantieri-traffico-a9-ticino' },
+    { section: 'frontaliere', id: 'iniziativa-salari-ticino' },
+    { section: 'frontaliere', id: 'permesso-g-pro-contro-2026' },
+  ]);
+
+  const refreshEnv = {
+    EVENT_NAME: 'workflow_dispatch',
+    PREFLIGHT_DISPATCH_NONCE: 'renderer-refresh-47474071153-1',
+  };
+  const fallbackIds = RENDERER_REFRESH_SEO_FALLBACK_ARTICLES.map(({ id }) => id);
+  assert.equal(isRendererRefreshSeoFallbackDispatch({
+    env: refreshEnv,
+    section: 'frontaliere',
+    articleIds: fallbackIds,
+  }), true);
+  for (const input of [
+    { env: { ...refreshEnv, EVENT_NAME: 'push' }, section: 'frontaliere', articleIds: fallbackIds },
+    { env: { ...refreshEnv, PREFLIGHT_DISPATCH_NONCE: 'renderer-refresh-0-1' }, section: 'frontaliere', articleIds: fallbackIds },
+    { env: { ...refreshEnv, PREFLIGHT_DISPATCH_NONCE: 'renderer-refresh-123-2' }, section: 'frontaliere', articleIds: fallbackIds },
+    { env: refreshEnv, section: 'svizzera', articleIds: fallbackIds },
+    { env: refreshEnv, section: 'frontaliere', articleIds: ['unknown-article'] },
+  ]) {
+    assert.equal(isRendererRefreshSeoFallbackDispatch(input), false);
+  }
+
+  const fixtureRoot = mkdtempSync(path.join(tmpdir(), 'renderer-refresh-body-fallback-'));
+  try {
+    const knownId = fallbackIds[0];
+    const expectedFiles = bodyFilesForArticleIds('frontaliere', [knownId]);
+    for (const id of fallbackIds) {
+      const allowed = resolvePublisherBodyTargets('frontaliere', [id], {
+        root: fixtureRoot,
+        env: refreshEnv,
+      });
+      assert.deepEqual(allowed, { files: [], missingFiles: [], seoFallbackIds: [id] });
+    }
+
+    const ordinaryDispatch = resolvePublisherBodyTargets('frontaliere', [knownId], {
+      root: fixtureRoot,
+      env: { EVENT_NAME: 'workflow_dispatch' },
+    });
+    assert.deepEqual(ordinaryDispatch, {
+      files: [],
+      missingFiles: expectedFiles,
+      seoFallbackIds: [],
+    });
+
+    const unknown = resolvePublisherBodyTargets('frontaliere', ['unknown-article'], {
+      root: fixtureRoot,
+      env: refreshEnv,
+    });
+    assert.deepEqual(unknown, {
+      files: [],
+      missingFiles: bodyFilesForArticleIds('frontaliere', ['unknown-article']),
+      seoFallbackIds: [],
+    });
+
+    const partialFile = expectedFiles[0];
+    const partialPath = path.join(fixtureRoot, partialFile);
+    mkdirSync(path.dirname(partialPath), { recursive: true });
+    writeFileSync(partialPath, "const body = { 'blog.article.x.body1': 'test' };\n");
+    const partial = resolvePublisherBodyTargets('frontaliere', [knownId], {
+      root: fixtureRoot,
+      env: refreshEnv,
+    });
+    assert.deepEqual(partial, {
+      files: [partialFile],
+      missingFiles: expectedFiles.slice(1),
+      seoFallbackIds: [],
+    });
+
+    const regularId = 'ordinary-refresh-target';
+    const regularFiles = bodyFilesForArticleIds('frontaliere', [regularId]);
+    for (const relative of regularFiles) {
+      const file = path.join(fixtureRoot, relative);
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, "const body = { 'blog.article.x.body1': '[link](bare-target)' };\n");
+    }
+    const mixedBatch = resolvePublisherBodyTargets('frontaliere', [knownId, regularId], {
+      root: fixtureRoot,
+      env: refreshEnv,
+    });
+    assert.deepEqual(mixedBatch, {
+      files: regularFiles,
+      missingFiles: [],
+      seoFallbackIds: [knownId],
+    });
+    const checked = scanBlogBodyLinks(fixtureRoot, mixedBatch.files);
+    assert.deepEqual(
+      checked.files,
+      regularFiles.map((file) => path.join(fixtureRoot, file)).sort(),
+    );
+    assert.equal(checked.offenders.length, 4, 'tutti i body presenti restano nel link gate');
+    assert.deepEqual(checked.errors, []);
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
   }

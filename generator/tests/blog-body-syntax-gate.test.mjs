@@ -46,6 +46,10 @@ import {
   run,
 } from '../../scripts/ci/check-blog-body-syntax.mjs';
 import { floorPolicyOf, historyRevisionFromEnv } from '../../scripts/lib/corpus-floors.mjs';
+import {
+  RENDERER_REFRESH_SEO_FALLBACK_ARTICLES,
+  isRendererRefreshSeoFallbackDispatch,
+} from '../../scripts/ci/check-blog-body-links.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -849,6 +853,15 @@ test('i publisher rapidi eseguono il syntax gate con lo stesso fallback full', (
     const syntaxInputs = src.slice(Math.max(0, syntaxAt - 4000), syntaxAt);
     assert.match(syntaxInputs, /PREFLIGHT_ARTICLE_IDS/, `${path.basename(workflowPath)} deve passare gli ID espliciti anche al syntax gate`);
     assert.match(syntaxInputs, /PREFLIGHT_SECTION/, `${path.basename(workflowPath)} deve passare la sezione esplicita anche al syntax gate`);
+    if (workflowPath === FAST_ARTICLE_WORKFLOW) {
+      assert.match(syntaxInputs, /PREFLIGHT_DISPATCH_NONCE="\$DISPATCH_NONCE_INPUT"/,
+        'il syntax gate deve ricevere il nonce del renderer refresh');
+      const linksInputs = src.slice(Math.max(0, linksAt - 1200), linksAt);
+      assert.match(linksInputs, /PREFLIGHT_DISPATCH_NONCE="\$DISPATCH_NONCE_INPUT"/,
+        'il link gate deve ricevere lo stesso nonce del renderer refresh');
+      assert.match(src, /DISPATCH_NONCE_INPUT:\s*\$\{\{\s*inputs\.dispatch_nonce\s*\}\}/,
+        'il nonce deve provenire dall’input verificato del publisher');
+    }
     assert.match(src, /scan_mode=full/);
     assert.match(src, /git diff --quiet "\$BEFORE" "\$AFTER"/);
     for (const dependency of [
@@ -881,6 +894,34 @@ test('i publisher rapidi eseguono il syntax gate con lo stesso fallback full', (
     /^\s+PREFLIGHT_BASE_REVISION:/mu,
     'la base non deve essere esportata come env vuoto nei workflow_dispatch',
   );
+  const refreshWorkflow = fs.readFileSync(
+    path.join(ROOT, '.github/workflows/refresh-shared-renderer.yml'),
+    'utf8',
+  );
+  assert.match(refreshWorkflow, /nonce="renderer-refresh-\$\{GITHUB_RUN_ID\}-\$\{GITHUB_RUN_ATTEMPT\}"/,
+    'il parent deve coniare il nonce che il preflight usa per riconoscere il refresh');
+  assert.match(refreshWorkflow, /inputs\[dispatch_nonce\]=\$HANDOFF_NONCE/,
+    'il dispatch del publisher deve inoltrare il nonce del parent');
+  const continuationNoncePattern = refreshWorkflow.match(
+    /\[\[ "\$HANDOFF_NONCE" =~ ([^\n]+?) \]\]/u,
+  )?.[1]?.trim();
+  assert.ok(continuationNoncePattern, 'il gate di continuazione deve dichiarare la grammatica del nonce');
+  const fallbackId = RENDERER_REFRESH_SEO_FALLBACK_ARTICLES[0].id;
+  for (const nonce of [
+    'renderer-refresh-123-1',
+    'renderer-refresh-0-1',
+    'renderer-refresh-123-2',
+    'renderer-refresh-123-1-extra',
+  ]) {
+    const acceptedByContinuation = new RegExp(continuationNoncePattern, 'u').test(nonce);
+    const acceptedByPreflight = isRendererRefreshSeoFallbackDispatch({
+      env: { EVENT_NAME: 'workflow_dispatch', PREFLIGHT_DISPATCH_NONCE: nonce },
+      section: 'frontaliere',
+      articleIds: [fallbackId],
+    });
+    assert.equal(acceptedByPreflight, acceptedByContinuation,
+      `il preflight e la continuazione devono concordare sul nonce ${nonce}`);
+  }
   assert.match(
     sectionContract,
     /if \[ -n "\$\{BEFORE:-\}" \][\s\S]*PREFLIGHT_BASE_REVISION=\$BEFORE/u,
