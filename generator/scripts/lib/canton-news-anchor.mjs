@@ -1,0 +1,467 @@
+/**
+ * canton-news-anchor.mjs — l'ancora geografica dello SCAN delle notizie
+ * cantonali: il titolo (o il sommario) di una notizia nomina davvero il
+ * cantone della sezione?
+ *
+ * ## Perche' esiste
+ *
+ * `buildCantonProfile(...).anchors` era un gate composito
+ * (`hasSourceGroundedLocalEvidence`: marker del filtro per cantone, luoghi e
+ * istituzioni del cantone, segnale frontalieri, fonte con scope del cantone),
+ * e il suo unico riconoscimento di luoghi nel TESTO era `isInCantonArea`
+ * (canton-classifier.mjs), che legge i demonimi in ITALIANO («ticinese»,
+ * «zurighese») e scarta per costruzione «Zug», «Bern», «Jura» e «Freiburg»
+ * nudi perche' ambigui. Le fonti delle sezioni cantonali
+ * sono pero' tedesche e francesi: misurato il 2026-12-04/05 su 24 feed Google
+ * News, un titolo che nomina il cantone ("Zuger Schloss", "Luzerner
+ * Kantonsrat", "genevois", "neuchâtelois", "Solothurner") veniva scartato dal
+ * gate nel 29% dei casi (zg 100%, be 59%, so 50%, ow 44%, gl 42%, sg 34%).
+ *
+ * `isInCantonArea` NON si tocca: alimenta anche il campo `canton` del registro
+ * e gli hub, dove la precisione italiana e' voluta. Questa funzione e'
+ * dedicata al gate dello scan e viene sommata (OR) al gate composito
+ * esistente, che resta com'e'.
+ *
+ * ## Cosa riconosce
+ *
+ *   - il NOME del cantone in tedesco e francese, quando non e' ambiguo
+ *     («Aargau», «Luzern», «Genève», «Wallis»);
+ *   - i DEMONIMI e gli aggettivi, con le desinenze («Zuger», «Zürcherinnen»,
+ *     «St. Galler», «genevoise», «neuchâtelois», «fribourgeois»);
+ *   - le forme FORMALI «Kanton X», «Stadt X», «canton de X», «ville de X»
+ *     (anche «canton d'Uri», «République et canton du Jura»), che sciolgono
+ *     gli omonimi: «Kanton Bern», «Stadt Zug», «canton du Jura».
+ *
+ * ## Falsi amici (precisione prima del richiamo)
+ *
+ *   - «Zug» e' anche il TRENO: il nome nudo conta solo senza articolo davanti
+ *     («der/im/am Zug»), senza verbo o preposizione da treno dietro («Zug
+ *     entgleist», «Zug nach Basel») e senza lessico ferroviario nel testo;
+ *     «Kanton Zug» e «Stadt Zug» contano sempre;
+ *   - «Bern»/«Berne» nudi e «Bundesbern» sono la politica federale: contano
+ *     solo «Kanton/Stadt Bern», «canton de Berne», «Berner», «bernois»; il
+ *     «Berner Sennenhund» e la «Berner Konvention» sono cancellati;
+ *   - «Jura» nudo e' il massiccio francese, il verbo («giura») o il Jura
+ *     bernese: conta solo «Kanton Jura»/«canton du Jura» o «jurassien»; «arc
+ *     jurassien» e «chaîne jurassienne» non sono il cantone;
+ *   - «Freiburg» nudo e' anche Friburgo in Brisgovia (Germania): contano solo
+ *     «Kanton/Stadt Freiburg», «Fribourg», «fribourgeois», «Freiburger»; le
+ *     forme deboli («Stadt Freiburg», «Freiburger») saltano solo se la FRASE
+ *     della menzione (±`POSITIVE_WORDS` parole, la finestra del segnale
+ *     positivo) nomina Breisgau, Baden-
+ *     Württemberg, Schwarzwald, Bundesliga…; una menzione estranea nel lead
+ *     non le spegne, e un riferimento esplicito al cantone («Kanton
+ *     Freiburg», «Freiburger Kantonsrat», «canton de Fribourg») prevale;
+ *   - «Basel» e' la citta' e il cantone, e «Basel-Stadt»/«Basel-Landschaft»
+ *     stanno nello stesso gruppo URL (BASILEA); «Basel III», il «Basler
+ *     Ausschuss», «Art Basel Miami» e «Neuenburg am Rhein» sono cancellati;
+ *   - «St. Gallen» e' citta' e cantone (stesso gruppo); «St. Gallenkirch» e'
+ *     in Vorarlberg; «Genfer Konvention» e «Convention de Genève» sono
+ *     diritto internazionale; «Uri» nudo e' un nome proprio («Uri Geller»):
+ *     conta solo «Kanton Uri», «canton d'Uri», «Urner»; «Lucerne» (la medica)
+ *     conta solo con l'iniziale maiuscola.
+ *
+ * Un alias condiviso come «Unterwalden» (NW e OW) non ancora mai da solo: lo
+ * decide il filtro `filterCantonSourceHeadlines` sul feed, non questa
+ * funzione.
+ *
+ * Solo builtin: i test la importano senza `npm ci`.
+ */
+
+// ── Mattoni ──────────────────────────────────────────────────────────────────
+
+/** Confine di parola Unicode: `\b` non vede gli accenti («marié»). */
+const BEFORE = '(?<![\\p{L}\\p{N}])';
+const AFTER = '(?![\\p{L}\\p{N}])';
+
+/** Desinenze del demonimo tedesco: Zuger, Zugerin, Zugerinnen, Zugern, Zugers. */
+const DE_END = '(?:in|innen|n|s)?';
+/** Desinenze del demonimo francese: genevois, genevoise, genevoises. */
+const FR_END = '(?:e)?s?';
+
+/**
+ * Prefissi formali che sciolgono l'omonimia fra la citta'/il cantone e altro:
+ * «Kanton Bern», «Stadt Zug», «canton de Berne», «ville de Fribourg»,
+ * «canton d'Uri», «canton du Jura», «canton of Bern».
+ */
+const FORMAL_PREFIX = '(?:kantons?|stadt|gemeinde|canton(?:e)?|ville|commune|citt[àa]|city)\\s+'
+  + '(?:(?:de\\s+la|de|du|di|of|von|des)\\s+|d[\'’]\\s*|l[\'’]\\s*)?';
+
+/**
+ * Separatore fra le parole di un'esclusione: spazio, trattino ASCII, trattini
+ * Unicode (U+2010, U+2011 non-breaking, U+2012, U+2013) o niente («Berner
+ * Konvention», «Berner-Konvention», «Bernerkonvention»).
+ */
+const SEP = '[\\s\\u2010\\u2011\\u2012\\u2013-]*';
+/** `\\s+`/`\\s*` di un pattern di esclusione diventano SEP: vale per TUTTE le esclusioni. */
+const withSep = (source) => source.replace(/\\s[+*]/gu, SEP);
+
+/**
+ * Segnale POSITIVO svizzero o cantonale, richiesto ai match deboli di Friburgo
+ * («Freiburger», «Stadt Freiburg»): assenza di indizi tedeschi non basta, un
+ * feed generalista porta anche Freiburg im Breisgau.
+ */
+const FRIBOURG_SWISS_SIGNAL_RE = new RegExp(
+  `${BEFORE}(?:fribourg\\p{L}*|kanton\\p{L}*|canton\\p{L}*|staatsrat|conseil\\s+d['’]?[eé]tat|grossrat|grosser\\s+rat|`
+  + 'grand\\s+conseil|sense(?:bezirk)?|saane(?:bezirk)?|seebezirk|greyerz(?:bezirk)?|gruy[eè]re|broye|gl[aâ]ne|veveyse|'
+  + 'bulle|murten|morat|d[uü]dingen|romont|estavayer|t[aä]fers|kerzers|plaffeien|schmitten|'
+  + 'schweiz\\p{L}*|suisse|swiss|svizzera|eidgen[oö]ss\\p{L}*|chf|romandie|westschweiz|welschland|'
+  + `bundesrat|conseil\\s+f[eé]d[eé]ral|hfr|hocheyfrib)${AFTER}`,
+  'iu',
+);
+
+const FRIBOURG_BREISGAU_RE = /breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]dbaden|sc\s+freiburg|bundesliga|deutschland|brisgau/iu;
+
+/**
+ * Definizioni per gruppo URL (le 24 chiavi di `CANTON_DISPLAY_NAMES`).
+ *   - `names`: nomi non ambigui, da soli;
+ *   - `demonyms`: demonimi/aggettivi con le desinenze;
+ *   - `formal`: nomi validi SOLO dopo FORMAL_PREFIX (omonimi);
+ *   - `caseSensitive`: come `names` ma con l'iniziale maiuscola obbligatoria;
+ *   - `explicit`: riferimenti inequivocabili al cantone, che prevalgono sulla
+ *     guardia (nessun controllo di contesto);
+ *   - `weakRequire`: segnale POSITIVO richiesto nel contesto locale (piu' largo,
+ *     `POSITIVE_WORDS`) perche' un match `weak` valga;
+ *   - `weakGuard`: se il CONTESTO LOCALE della menzione (la frase, ±`POSITIVE_WORDS`
+ *     parole, la stessa finestra di `weakRequire`) lo soddisfa, il match dei termini marcati `weak` salta;
+ *   - `strip`: frasi che nominano il luogo senza parlarne, cancellate prima.
+ * Tutti i pattern sono minuscoli e senza flag: i flag li decide `compile`.
+ */
+const DEFS = Object.freeze({
+  AG: {
+    names: ['aargau', 'argovie'],
+    demonyms: [`aargauer${DE_END}`, `argovien(?:ne)?s?`],
+  },
+  APPENZELLO: {
+    names: ['appenzell(?:erland)?', 'ausserrhoden', 'innerrhoden'],
+    demonyms: [`appenzeller${DE_END}`, `appenzellois${FR_END}`],
+  },
+  BASILEA: {
+    names: ['basel(?:-(?:stadt|landschaft|land))?', 'baselland', 'baselbiet', 'bâle(?:-(?:ville|campagne))?'],
+    demonyms: [`basler${DE_END}`, `baselbieter${DE_END}`, `baselst[aä]dter${DE_END}`, `bâlois${FR_END}`],
+    strip: [
+      'basel\\s+(?:iii|iv|ii)',
+      'basel\\s+(?:3|4)',
+      'bâle\\s+(?:iii|iv|ii)',
+      'basler\\s+(?:ausschuss|komitee|abkommen|konvention|[uü]bereinkommen)',
+      'basel\\s+(?:committee|convention)',
+      'comit[ée]\\s+de\\s+bâle',
+      'art\\s+basel\\s+(?:miami|hong\\s+kong|paris|qatar)',
+    ],
+  },
+  BE: {
+    formal: ['bern', 'berne', 'berna'],
+    demonyms: [`berner${DE_END}`, `bernois${FR_END}`],
+    strip: [
+      'berner\\s+sennenhund\\w*',
+      'berner\\s+(?:konvention|[uü]bereinkunft)',
+      'convention\\s+de\\s+berne',
+    ],
+  },
+  FR: {
+    names: ['fribourg'],
+    explicit: ['kantons?\\s+freiburg', 'freiburger\\s+(?:kanton\\w*|staatsrat|grossrat|grosser\\s+rat)'],
+    formal: ['freiburg', 'friburgo'],
+    demonyms: [`fribourgeois${FR_END}`],
+    weakDemonyms: [`freiburger${DE_END}`],
+    weakGuard: FRIBOURG_BREISGAU_RE,
+    weakRequire: FRIBOURG_SWISS_SIGNAL_RE,
+    strip: [
+      'freiburg\\s+(?:im|i\\.?)\\s*(?:breisgau|br\\.?)',
+      'fribourg-en-brisgau',
+      'friburgo\\s+in\\s+brisgovia',
+    ],
+    weakFormal: true,
+  },
+  GE: {
+    names: ['genf', 'gen[eè]ve'],
+    demonyms: [`genfer${DE_END}`, `gen[eè]vois${FR_END}`],
+    strip: [
+      'genfer\\s+(?:konvention(?:en)?|abkommen|fl[uü]chtlingskonvention|protokoll\\w*|gespr[aä]che|verhandlungen|atomgespr[aä]che)',
+      'conventions?\\s+de\\s+gen[eè]ve',
+      'accords?\\s+de\\s+gen[eè]ve',
+    ],
+  },
+  GL: {
+    names: ['glarus', 'glaris'],
+    demonyms: [`glarner(?:land)?${DE_END}`, `glaronnais${FR_END}`],
+  },
+  GR: {
+    names: ['graub[uü]nden', 'graubuenden', 'grisons', 'chantun\\s+grischun'],
+    demonyms: [`b(?:ü|u|ue)ndner(?:land|isch(?:e|en|er|es|em)?|${DE_END})`, `grison(?:ne)?s?`],
+  },
+  JU: {
+    // «Jura» nudo no: massiccio, verbo, Jura bernese. Solo formale.
+    formal: ['jura'],
+    demonyms: [`jurassien(?:ne)?s?`, `jurassier${DE_END}`],
+    strip: [
+      'arc\\s+jurassien',
+      'cha[iî]ne\\s+jurassienne',
+      'massif\\s+jurassien',
+      'jura\\s+(?:bernois|vaudois|neuch[aâ]telois|fran[cç]ais|souabe|franconien)',
+      'berner\\s+jura',
+    ],
+  },
+  LU: {
+    names: ['luzern'],
+    caseSensitive: ['Lucerne'],
+    demonyms: [`luzerner${DE_END}`, `lucernois${FR_END}`],
+  },
+  NE: {
+    names: ['neuenburg', 'neuch[aâ]tel'],
+    demonyms: [`neuenburger${DE_END}`, `neuch[aâ]telois${FR_END}`],
+    strip: ['neuenburg\\s+am\\s+rhein'],
+  },
+  NW: {
+    names: ['nidwald(?:en)?'],
+    demonyms: [`nidwaldner${DE_END}`, `nidwaldien(?:ne)?s?`],
+  },
+  OW: {
+    names: ['obwald(?:en)?'],
+    // «Ob- und Nidwalden» nomina anche Obwalden.
+    caseSensitive: ['Ob-\\s+(?:und|oder)\\s+Nidwalden'],
+    demonyms: [`obwaldner${DE_END}`, `obwaldien(?:ne)?s?`],
+  },
+  SG: {
+    names: ['(?:st\\.?\\s*|sankt\\s+)gallen(?!kirch)', 'saint-gall'],
+    demonyms: [`(?:st\\.?\\s*|sankt\\s+)galler${DE_END}`, `saint-gallois${FR_END}`],
+  },
+  SH: {
+    names: ['schaffhausen', 'schaffhouse'],
+    demonyms: [`schaffhauser${DE_END}`, `schaffhousois${FR_END}`],
+  },
+  SO: {
+    names: ['solothurn', 'soleure'],
+    demonyms: [`solothurner${DE_END}`, `soleurois${FR_END}`],
+  },
+  SZ: {
+    names: ['(?:ausser|inner)?schwyz', 'schwytz'],
+    // «Schwyzerdütsch» e' una sola parola: il confine la lascia fuori.
+    demonyms: [`schwyzer${DE_END}`, `schwytzois${FR_END}`],
+  },
+  TG: {
+    names: ['thurgau', 'thurgovie'],
+    demonyms: [`thurgauer${DE_END}`, `thurgovien(?:ne)?s?`],
+  },
+  TI: {
+    names: ['tessin', 'ticino'],
+    demonyms: [`tessiner${DE_END}`, 'ticines[ei]', `tessinois${FR_END}`],
+    strip: [
+      'parco\\s+(?:lombardo\\s+)?(?:della\\s+valle\\s+)?del\\s+ticino',
+      'sopra\\s+ticino',
+      'fiume\\s+ticino',
+    ],
+  },
+  UR: {
+    // «Uri» nudo e' un nome proprio: solo formale.
+    formal: ['uri'],
+    names: ['urnerland'],
+    demonyms: [`urner${DE_END}`, `uranais${FR_END}`],
+  },
+  VD: {
+    names: ['waadt', 'vaud'],
+    demonyms: [`waadtl[aä]nd(?:er${DE_END}|isch(?:e|en|er|es|em)?)`, `vaudois${FR_END}`],
+  },
+  VS: {
+    names: ['(?:ober|unter)?wallis', 'valais'],
+    demonyms: [`(?:ober|unter)?walliser${DE_END}`, `valaisan(?:ne)?s?`],
+    strip: ['wallis\\s*(?:and|et|und|&)\\s*futuna'],
+  },
+  ZG: {
+    // Il nome nudo e' trattato a parte (`bareZug`): «Zug» e' anche il treno.
+    formal: ['zug', 'zoug', 'zugo'],
+    names: ['zug(?:er)?(?:land|berg)', 'zoug'],
+    demonyms: [`zuger${DE_END}`, `zougois${FR_END}`],
+  },
+  ZH: {
+    names: ['z[uü]rich', 'zuerich'],
+    demonyms: [`z[uü]rcher${DE_END}`, `zuercher${DE_END}`, `zurichois${FR_END}`],
+  },
+});
+
+/** I gruppi URL che questa ancora conosce (devono coprire tutte le sezioni cantonali). */
+export const CANTON_NEWS_ANCHOR_CODES = Object.freeze(Object.keys(DEFS));
+
+// ── «Zug» nudo ───────────────────────────────────────────────────────────────
+
+/** Parole che, subito PRIMA di «Zug», lo fanno treno o locuzione («im Zug», «am Zug»). */
+const ZUG_BLOCK_BEFORE = new Set([
+  'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'kein', 'keinen',
+  'im', 'vom', 'zum', 'am', 'beim', 'ins', 'ans', 'per', 'pro', 'jeder', 'jeden', 'jedem', 'dieser',
+  'diesem', 'diesen', 'letzter', 'letzten', 'nächster', 'nächsten', 'naechster', 'naechsten', 'erster',
+  'ersten', 'zweiter', 'ganzer', 'ganzen', 'welchen', 'welcher', 'um',
+]);
+
+/** Parole che, subito DOPO «Zug», lo fanno treno o locuzione («Zug nach», «Zug entgleist»). */
+const ZUG_BLOCK_AFTER = new Set([
+  'nach', 'von', 'um', 'auf', 'aus', 'über', 'ueber', 'richtung', 'fährt', 'faehrt', 'fuhr', 'steht',
+  'hält', 'haelt', 'hielt', 'rast', 'kollidiert', 'prallt', 'entgleist', 'erfasst', 'verspätet',
+  'verspaetet', 'fällt', 'faellt', 'fallen', 'der',
+]);
+
+/**
+ * Lessico ferroviario: nel contesto della menzione, «Zug» non e' il cantone se
+ * non e' qualificato. Prefissi di parola (le desinenze e i composti seguono):
+ * «Fernverkehr», «Regionalverkehrs-», «Zugverbindung», «Taktfahrplan».
+ * «Verkehr» da solo NON e' ferroviario: «Verkehr in Zug», «Zug: Verkehrschaos
+ * nach Unfall» sono notizie di Zugo.
+ */
+const ZUG_TRAIN_STEMS = [
+  // rete, materiale rotabile, personale (le desinenze e i composti seguono)
+  'bahn', 'eisenbahn', 'gleis', 'lokf[uü]hrer', 'zugf[uü]hrer', 'zugbegleit', 'lokomotiv', 'triebwagen',
+  'doppelstock', 'perron', 'schiene', 'fahrleitung', 'intercity', 'interregio', 'eurocity', 'railjet',
+  'wag(?:g)?on',
+  'regio-?express', 'schnellzug', 'regionalzug', 'fernzug', 'nachtzug', 'g[uü]terzug', 'personenzug',
+  'pendlerzug', 'sonderzug', 'entgleis', 'versp[aä]t', 'fahrg[aä]st', 'passagier', 'reisende',
+  // servizio ferroviario
+  '(?:fern|regional|nah|g[uü]ter|personen|schienen|zugs?)verkehr', 'zugs?verbindung', 'zugausfall',
+  'zugfahrt', 'zugreise', 'zugstrecke', 'zugpersonal', 'zugungl[uü]ck', 'zugticket', 'zugbillett',
+  'zugkomposition', 'zugsicherung', 'zugh[aä]ufigkeit', 'taktfahrplan', 'halbstundentakt', 'viertelstundentakt',
+  'stundentakt', 'ersatzbus', 'fahrplan', 'abfahrt', 'ankunft', 'haltezeit', 'fahrzeit',
+  // francese
+  'ferroviaire', 'voyageurs', 'd[eé]raill',
+];
+/** Sigle e parole brevi: solo intere (o con un composto a trattino, «SBB-Fahrplan»): «Lokale», «Trainer» no. */
+const ZUG_TRAIN_WORDS = ['sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'gare', 'gares'];
+/** Orari e ritardi: «später»/«hält»/«kommt» generici NO («Entscheid kommt später»), con quantita' o moto («kommt ... an», «20 Minuten später») si'. */
+const ZUG_TRAIN_PHRASES_RE = new RegExp(
+  `${BEFORE}(?:\\d+\\s*(?:minuten|min\\.?|stunden|std\\.?)\\s+(?:sp[aä]ter|versp[aä]tung|verz[oö]gerung)|`
+  + '(?:kommt|trifft|f[aä]hrt|h[aä]lt|steht|rollt)\\s+(?:\\p{L}+\\s+){0,4}(?:an|ab|ein|aus|pünktlich|puenktlich)|'
+  + `h[aä]lt\\s+(?:in|an|nicht|bei)|halt\\s+auf\\s+verlangen)${AFTER}`,
+  'iu',
+);
+const ZUG_TRAIN_CONTEXT_RE = new RegExp(
+  `${BEFORE}(?:(?:${ZUG_TRAIN_STEMS.join('|')})\\p{L}*(?:-\\p{L}+)*|(?:${ZUG_TRAIN_WORDS.join('|')})(?:-\\p{L}+)*)${AFTER}`,
+  'iu',
+);
+
+/**
+ * Quante parole per lato contano come «contesto della menzione». Titolo e
+ * sommario arrivano al gate incollati con uno spazio, quindi la sola frase non
+ * separa il titolo dal lead: il tetto in parole si'.
+ */
+export const LOCAL_WORDS = 6;
+/** Finestra piu' larga per un segnale POSITIVO (`weakRequire`): titolo e lead incollati. */
+export const POSITIVE_WORDS = 10;
+const SENTENCE_BREAK_RE = /[.!?…]\s+|\n/u;
+
+/**
+ * Il contesto locale di una menzione in `text[start, end)`: la sua frase,
+ * limitata a `LOCAL_WORDS` parole per lato. Una parola come «Bundesliga» o
+ * «SBB» lontana dalla menzione, o in un'altra frase, non la riguarda.
+ */
+function localContext(text, start, end, words = LOCAL_WORDS) {
+  const left = text.slice(0, start).split(SENTENCE_BREAK_RE).pop().split(/\s+/u).filter(Boolean).slice(-words);
+  const right = text.slice(end).split(SENTENCE_BREAK_RE)[0].split(/\s+/u).filter(Boolean).slice(0, words);
+  return `${left.join(' ')} ${text.slice(start, end)} ${right.join(' ')}`;
+}
+
+const WORD_BEFORE_RE = /([\p{L}\p{N}]+)[\s,;:–—-]*$/u;
+// La punteggiatura che apre un secondo segmento del titolo non rende il suo
+// primo articolo una parola immediatamente successiva a «Zug».
+const WORD_AFTER_RE = /^[\s,;]*([\p{L}\p{N}]+)/u;
+const RUND_UM_ZUG_RE = /(?:^|[^\p{L}\p{N}])rund\s+um[\s,;–—-]*$/iu;
+
+/**
+ * «Zug» nudo come cantone/citta' di Zugo: iniziale maiuscola, nessun articolo
+ * davanti, nessun verbo o preposizione da treno dietro, nessun lessico
+ * ferroviario nel contesto locale della menzione (la stessa frase, ±
+ * `LOCAL_WORDS` parole). «Zug verteilt 150 Millionen» si'; «der Zug»,
+ * «Zug entgleist», «Zug nach Basel» no. Ogni menzione si giudica da sola.
+ */
+function bareZug(text) {
+  const re = /(?<![\p{L}\p{N}-])Zug(?![\p{L}\p{N}-])/gu;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const prev = WORD_BEFORE_RE.exec(text.slice(0, m.index))?.[1]?.toLowerCase();
+    const next = WORD_AFTER_RE.exec(text.slice(m.index + m[0].length))?.[1]?.toLowerCase();
+    if (prev && ZUG_BLOCK_BEFORE.has(prev)
+      && !(prev === 'um' && RUND_UM_ZUG_RE.test(text.slice(0, m.index)))) continue;
+    if (next && ZUG_BLOCK_AFTER.has(next)) continue;
+    const ctx = localContext(text, m.index, m.index + m[0].length);
+    if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
+    return m[0];
+  }
+  return null;
+}
+
+// ── Compilazione ─────────────────────────────────────────────────────────────
+
+function compile(source, { caseSensitive = false, prefix = '' } = {}) {
+  return new RegExp(`${BEFORE}${prefix}(?:${source})${AFTER}`, caseSensitive ? 'u' : 'iu');
+}
+
+const COMPILED = new Map(Object.entries(DEFS).map(([code, def]) => {
+  const terms = [];
+  const add = (sources, kind, opts = {}) => {
+    for (const source of sources || []) terms.push({ kind, weak: Boolean(opts.weak), re: compile(source, opts) });
+  };
+  // Genitivo tedesco («Luzerns Stadtrat», «Solothurns Grundwasser»).
+  add((def.names || []).map((source) => `${source}s?`), 'name');
+  add(def.caseSensitive, 'name', { caseSensitive: true });
+  add(def.explicit, 'explicit');
+  add(def.demonyms, 'demonym');
+  add(def.weakDemonyms, 'demonym', { weak: true });
+  for (const source of def.formal || []) {
+    terms.push({ kind: 'formal', weak: Boolean(def.weakFormal), re: compile(source, { prefix: FORMAL_PREFIX }) });
+  }
+  const strip = (def.strip || []).map((source) => new RegExp(`${BEFORE}(?:${withSep(source)})${AFTER}`, 'giu'));
+  return [code, Object.freeze({ terms, strip, weakGuard: def.weakGuard || null, weakRequire: def.weakRequire || null })];
+}));
+
+/** Normalizza (NFC, apostrofi tipografici, trattini Unicode) cio' che il testo puo' avere in forma diversa. */
+function prepare(text) {
+  return String(text ?? '').normalize('NFC')
+    .replace(/[’‘`´]/gu, '\'')
+    // Trattini Unicode (U+2010-U+2015) e segno meno (U+2212) → '-': i pattern
+    // con un trattino letterale («fribourg-en-brisgau») non li vedrebbero.
+    .replace(/[\u2010-\u2015\u2212]/gu, '-');
+}
+
+/**
+ * La prima prova che `text` nomina il cantone `code` (gruppo URL: «ZG»,
+ * «APPENZELLO», «BASILEA»…), o `null`. `kind` e' `name`, `demonym`, `explicit` o
+ * `formal` («Kanton X», «Stadt X», «canton de X»); `bare-zug` per «Zug» senza altri
+ * segnali.
+ *
+ * @param {string} code
+ * @param {string} text titolo e sommario, come li giudica la run
+ * @returns {{ term: string, kind: string } | null}
+ */
+export function findCantonNewsAnchor(code, text) {
+  const def = COMPILED.get(String(code || '').toUpperCase());
+  if (!def) return null;
+  let hay = prepare(text);
+  if (!hay.trim()) return null;
+  for (const re of def.strip) hay = hay.replace(re, ' ');
+  for (const term of def.terms) {
+    if (!term.weak || !def.weakGuard) {
+      const m = term.re.exec(hay);
+      if (m) return { term: m[0], kind: term.kind };
+      continue;
+    }
+    // Termine debole: la guardia guarda il contesto di OGNI menzione, non il
+    // testo intero, e solo un'altra menzione non guardata lo ancora.
+    const global = new RegExp(term.re.source, `${term.re.flags}g`);
+    for (const m of hay.matchAll(global)) {
+      const end = m.index + m[0].length;
+      // La guardia vale sulla stessa finestra larga del segnale positivo: un indizio
+      // tedesco a 7-10 parole non puo' essere ignorato mentre un segnale svizzero
+      // alla stessa distanza viene accettato.
+      const wide = localContext(hay, m.index, end, POSITIVE_WORDS);
+      if (def.weakGuard.test(wide)) continue;
+      // Segnale positivo: l'assenza di indizi tedeschi non prova il cantone.
+      if (def.weakRequire && !def.weakRequire.test(wide)) continue;
+      return { term: m[0], kind: term.kind };
+    }
+  }
+  if (String(code).toUpperCase() === 'ZG') {
+    const zug = bareZug(hay);
+    if (zug) return { term: zug, kind: 'bare-zug' };
+  }
+  return null;
+}
+
+/** `true` se il titolo/sommario nomina il cantone `code` in tedesco o francese. */
+export function hasCantonNewsAnchor(code, text) {
+  return findCantonNewsAnchor(code, text) !== null;
+}
