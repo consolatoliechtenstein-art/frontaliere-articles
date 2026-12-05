@@ -337,7 +337,7 @@
       "reason": "Sezione e shard Pages di un fast-publish derivati da ARTICLE_SECTION_CORE (lista attiva): regex dei corpi, sezione di un corpo, shard di una sezione e mapping image-only dal registry agli id, con errore esplicito per le sezioni servite da R2 (shardKey null). Esiste solo qui perche' fast-publish-article.yml e publish-article-fast.mjs che lo usano pubblicano dal corpus; il sito non ha un fast-publish che derivi la sezione dal path di un corpo.",
       "baseline": {
         "site": null,
-        "corpus": "a7bc958d34f8e85a",
+        "corpus": "9db024e836322a13",
         "alignedAt": "2026-12-05"
       }
     },
@@ -7735,6 +7735,26 @@
       "baseline": {
         "site": null,
         "corpus": "312f4db3781c8caf",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/section-manifest-completeness.mjs",
+      "mode": "corpus-only",
+      "reason": "Controllo di completezza del manifest delle pagine di una sezione cantonale dopo un render incrementale (decisione del proprietario del 2026-12-05): confronta il manifest pubblicato con le pagine attese dal sorgente. Appartiene al publisher cantonale del corpus, il sito non ha ne' il manifest ne' questo controllo.",
+      "baseline": {
+        "site": null,
+        "corpus": "54d7b9f9f4568148",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/section-nightly-full.mjs",
+      "mode": "corpus-only",
+      "reason": "Passaggio notturno full-section delle sezioni cantonali live (decisione del proprietario del 2026-12-05), mosso dal loop clock e idempotente per giorno UTC. Dispatcha fast-publish-section.yml del corpus: il sito non ha un publisher cantonale, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": "4a8fc1885538667b",
         "alignedAt": "2026-12-05"
       }
     }
