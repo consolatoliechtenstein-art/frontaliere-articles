@@ -1129,3 +1129,34 @@ esac
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('il finalize usa il commit del restage dopo un avanzamento di main', () => {
+  const finalize = jobBlock('finalize');
+  const pin = finalize.split('- name: Pin finalization to the staged revision')[1]
+    .split('- name: Resolve late API release')[0];
+  const script = pin.split('run: |\n')[1];
+  const start = '1'.repeat(40);
+  const staged = '2'.repeat(40);
+  for (const [restage, output, checkout, expected] of [
+    ['true', staged, staged, staged],
+    ['false', '', start, start],
+    ['true', '', start, ''],
+    ['true', staged, start, ''],
+  ]) {
+    const result = spawnSync('bash', ['-c', `git() { echo "$MOCK_HEAD"; };\n${script}`], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        RESTAGE: restage, HEAD_START: start, HEAD_STAGED: output,
+        MOCK_HEAD: checkout, GITHUB_OUTPUT: '/dev/stdout',
+      },
+    });
+    assert.equal(result.status, expected ? 0 : 1, result.stdout + result.stderr);
+    if (expected) assert.equal(result.stdout.trim(), `head=${expected}`);
+  }
+  for (const key of ['SOURCE_COMMIT', 'SOURCE_MAIN_COMMIT', 'PINNED_REPLAY_MAIN',
+    'EXPECTED_MAIN_HEAD', 'PUSH_AFTER', 'RENDER_SOURCE', 'STAGED_HEAD']) {
+    assert.ok(finalize.includes(`${key}: \${{ steps.final_source.outputs.head }}`), key);
+  }
+  assert.match(finalize, /acquire --section "\$SECTION" --commit "\$\{\{ steps\.final_source\.outputs\.head \}\}"/u);
+});
