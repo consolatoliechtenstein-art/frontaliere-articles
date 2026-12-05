@@ -75,6 +75,9 @@ const blogMetaCantonGrIt: Record<string, string> = {
     'blog.article.gkb-garanzia-aumento-pagamento.title': 'GKB: aumento previsto per la garanzia cantonale',
     'blog.article.gkb-garanzia-aumento-pagamento.excerpt': 'Il governo grigionese giudica solida la Graubündner Kantonalbank nonostante le vicende Benko e Stoffel.',
     'blog.article.gkb-garanzia-aumento-pagamento.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.taf-ricorsi-grono-san-vittore.title': 'Taf: ricorsi di Grono e San Vittore accolti in parte',
+    'blog.article.taf-ricorsi-grono-san-vittore.excerpt': 'Grono paga CHF 6\'000 di spese e mantiene la manutenzione futura dei due sovrappassaggi; a San Vittore l\'Ustra dovrà rivedere i costi.',
+    'blog.article.taf-ricorsi-grono-san-vittore.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonGrIt;

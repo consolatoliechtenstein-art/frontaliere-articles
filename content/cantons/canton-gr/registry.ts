@@ -271,4 +271,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'marco-ferrari',
  authorName: 'Marco Ferrari',
  },
+ {
+ id: 'taf-ricorsi-grono-san-vittore',
+ category: 'novita',
+ date: '2026-12-05T01:54:43.755Z',
+ image: '/images/blog/article-taf-ricorsi-grono-san-vittore.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['GR'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

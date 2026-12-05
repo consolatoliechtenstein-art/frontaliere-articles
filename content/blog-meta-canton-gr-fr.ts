@@ -75,6 +75,9 @@ const blogMetaCantonGrFr: Record<string, string> = {
     'blog.article.gkb-garanzia-aumento-pagamento.title': 'GKB : hausse prévue de la garantie cantonale',
     'blog.article.gkb-garanzia-aumento-pagamento.excerpt': 'Le gouvernement grison juge la Graubündner Kantonalbank solide malgré les affaires Benko et Stoffel.',
     'blog.article.gkb-garanzia-aumento-pagamento.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.taf-ricorsi-grono-san-vittore.title': 'TAF : recours de Grono et San Vittore partiellement admis',
+    'blog.article.taf-ricorsi-grono-san-vittore.excerpt': 'Grono paie CHF 6\'000 de frais et reste responsable de l’entretien futur des deux passages supérieurs ; à San Vittore, l’OFROU devra réexaminer les coûts.',
+    'blog.article.taf-ricorsi-grono-san-vittore.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonGrFr;

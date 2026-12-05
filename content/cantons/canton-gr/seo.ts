@@ -938,6 +938,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-taf-ricorsi-grono-san-vittore': {
+    title: 'Taf: ricorsi di Grono e San Vittore accolti in parte',
+    description: 'Il Taf ha accolto in parte il ricorso di Grono: la manutenzione futura resta al Comune. Per San Vittore l\'Ustra dovrà rivedere i costi.',
+    keywords: 'frontalieri, ticino, svizzera, italia, ricorsi, grono, vittore, accolti',
+    ogTitle: 'Taf: ricorsi di Grono e San Vittore accolti in parte',
+    ogDescription: 'Le sentenze distinguono gli esiti dei due Comuni: a Grono il Taf ha accolto in parte il ricorso sui sovrappassaggi, ma la manutenzione futura resta al Comune. Per San Vittore l\'Ustra dovrà rivedere i costi; la cifra da correggere non è indicata.',
+    canonicalPath: '/articoli-grigioni/taf-ricorsi-grono-san-vittore/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Taf: ricorsi di Grono e San Vittore accolti in parte",
+      "description": "Il Taf ha accolto in parte il ricorso di Grono: la manutenzione futura resta al Comune. Per San Vittore l'Ustra dovrà rivedere i costi.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-taf-ricorsi-grono-san-vittore.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-05T01:54:44+00:00",
+      "dateModified": "2026-12-05T01:54:44+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-grigioni/taf-ricorsi-grono-san-vittore/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;
