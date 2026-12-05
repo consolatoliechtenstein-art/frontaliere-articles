@@ -17461,7 +17461,9 @@ async function translateArticle(data) {
       }
       return masked + value.slice(cursor);
     };
-    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null } = {}) => {
+    const numericContract = (text, codeSpans = [], {
+      sourceDateOrdinals = null, sourceFigures = null, sourceOccurrences = null, locale = null,
+    } = {}) => {
       // URLs and code spans are source-owned atoms, not numeric facts. Mask
       // them before matching numbers so `/123` in a link target or ``123`` in
       // code cannot create an association that a normal label translation
@@ -17471,12 +17473,119 @@ async function translateArticle(data) {
       // `1° gennaio 2026` can become `January 1, 2026`, `1. Januar 2026`
       // or `1er janvier 2026`. Keep localized ordinal suffixes in the token
       // so the date-aware normalization below can compare the same day.
-      const localizedOrdinalSuffixPattern = String.raw`(?:ᵉʳ|ᵉ|st|nd|rd|th|er|ère|re|e)`;
-      const localizedOrdinalSuffixAtEnd = new RegExp(`${localizedOrdinalSuffixPattern}$`, 'iu');
+      const localizedOrdinalSuffixPattern = String.raw`(?:ᵉʳ|ᵉ|st|nd|rd|th|er|ère|ème|eme|re|e)`;
+      const localizedOrdinalSuffixAtEnd = new RegExp(`(?:${localizedOrdinalSuffixPattern}|s)$`, 'iu');
+      // Format-only variants of the same figure that locales write
+      // differently. None of them may change the digits or the percent unit:
+      // - a percentage spelled out (`38 Prozent`, `38 pour cent`, `38 per
+      //   cento`, `38 percent`) is the same unit as `38%`;
+      // - a clock time can use a colon (`16:30`), an `h` (`15h45`, `17 h 00`,
+      //   `21h`) or a 12-hour marker (`9 p.m.`) and still read `1630`/`1545`;
+      // - the Italian feminine ordinal marker `ª` (`13ª rendita`) and the
+      //   French `ème` suffix are ordinals, not figures of their own;
+      // - a decade (`1970er`, `2030s`) is the same four digits as `1970`.
+      const percentWordPattern = String.raw`(?:per[\s\u00a0\u202f-]+cento|percento|per[\s\u00a0\u202f-]+cent|percent|pourcent|pour[\s\u00a0\u202f-]+cent|Prozent)`;
+      const percentWordAtEnd = new RegExp(String.raw`[\s\u00a0\u202f-]*${percentWordPattern}$`, 'iu');
+      // An undotted `am` is the German word (`28 am Mittwoch`), not a
+      // meridiem: the forms are `a.m.`, `p.m.` and `pm` (no undotted `am`).
+      const meridiemPattern = String.raw`[\u00a0\u202f ]?(?:[ap]\.m\.?|pm)`;
+      const meridiemAtEnd = new RegExp(String.raw`${meridiemPattern}$`, 'iu');
+      const clockHourPattern = String.raw`(?:h\d{2}|[\u00a0\u202f ]h[\u00a0\u202f ]\d{2}|h)`;
+      const decadeSuffixPattern = String.raw`(?<=(?<![\p{L}\p{N}_])(?:19|20)\d0)s`;
       const numberPattern = new RegExp(
-        String.raw`(?<![\p{L}\p{N}_])[+\-−]?\d+(?:[.,'’\u00a0\u202f ]\d+)*(?:(?:\s*[%°º])|(?:${localizedOrdinalSuffixPattern}(?![\p{L}\p{N}_])))?(?![\p{L}\p{N}_])`,
+        String.raw`(?<![\p{L}\p{N}_])[+\-−]?\d+(?:[.,'’\u00a0\u202f ]\d+|:\d{2}(?!\d))*${clockHourPattern}?(?:(?:\s*[%°ºª])|(?:[\s\u00a0\u202f-]*${percentWordPattern}(?![\p{L}\p{N}_]))|(?:${meridiemPattern}(?![\p{L}\p{N}_]))|(?:(?:${localizedOrdinalSuffixPattern}|${decadeSuffixPattern})(?![\p{L}\p{N}_])))?(?![\p{L}\p{N}_])`,
         'giu',
       );
+      // Separators that belong to one figure: grouping/decimal marks and the
+      // colon/`h` of a clock time. Digits only remain after removing them.
+      const numberSeparators = /[.,'’\u00a0\u202f :hH]/gu;
+      // The VALUE of a figure, not its digits: `33,3` (it/de/fr) = `33.3` (en),
+      // but `33,3` is neither `3,33` nor `333`. Each text is read with the
+      // separators of its own language: it/de/fr write the decimal with `,`
+      // and group thousands with `.`, `'`, `’` or a (thin) space; en writes the
+      // decimal with `.` and groups with `,` (or `'`, a space). A mark whose
+      // group size is not a thousands group (`22.50` in an Italian text,
+      // `33,3` in an English one) is a decimal in either language. When the
+      // reading is ambiguous the figure keeps the digits-only value it always
+      // had: a lone `.` or `,` followed by exactly three digits after at most
+      // three (`1.000`, `1,000`, `35,308`), which is a thousands group in one
+      // reading and a decimal in the other and which published texts write
+      // both ways in either language, and any text without a known language.
+      // Trailing zeros after the decimal mark carry no value (`12,50` =
+      // `12.5`); clock times (`15.45`, `15:45`, `15h45`) read as hour.minutes
+      // so they still match.
+      const canonicalFigure = (rawToken, hour = null) => {
+        const legacy = rawToken.replace(numberSeparators, '');
+        const canon = (integerPart, fraction) => {
+          const whole = integerPart.replace(/^0+(?=\d)/u, '');
+          const decimals = fraction.replace(/0+$/u, '');
+          return decimals ? `${whole}.${decimals}` : whole;
+        };
+        if (hour) return canon(hour.hour, hour.minutes ?? '');
+        // A clock time needs hours 0-23 and minutes 0-59: `25:99` or `17h75`
+        // is no time, so it stays its own text and equals neither `25,99` nor
+        // `1775`.
+        const clock = rawToken.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u);
+        if (clock) {
+          return Number(clock[1]) <= 23 && Number(clock[2]) <= 59 ? canon(clock[1], clock[2]) : `${rawToken}!`;
+        }
+        if (/[:hH]/u.test(rawToken) && !/^\d+[hH]$/u.test(rawToken)) return `${rawToken}!`;
+        if (/^\d+[hH]$/u.test(rawToken)) return legacy;
+        if (!locale) return legacy;
+        const marks = rawToken.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
+        if (marks.length === 0 || /[^\d.,'’\u00a0\u202f ]/u.test(rawToken)) return legacy;
+        const groups = rawToken.split(/[.,'’\u00a0\u202f ]/u);
+        const decimalMark = locale === 'en' ? '.' : ',';
+        const isGroupMark = (mark) => mark === ',' || mark === '.' || /['’\u00a0\u202f ]/u.test(mark);
+        const head = groups.slice(0, -1);
+        const lastMark = marks.at(-1);
+        const lastGroup = groups.at(-1);
+        const headIsThousands = head.length === 1
+          || (head[0].length <= 3 && head.slice(1).every((group) => group.length === 3));
+        let decimal = false;
+        if (lastGroup.length !== 3) {
+          // Not a thousands group: the last mark is the decimal in either
+          // language, even beside a group mark of the other convention
+          // (`1'050.00` in an Italian text, `20'000,00` or `1,000,00`).
+          decimal = headIsThousands && marks.slice(0, -1).every(isGroupMark);
+        } else if (marks.length === 1 && head[0].length > 3 && /[.,]/u.test(lastMark)) {
+          // A thousands mark cannot follow four or more digits: `1234,567`
+          // (it) and `1234.567` are decimals in either language, so the
+          // ambiguity below does not apply and `1,234,567` stays different.
+          decimal = true;
+        } else if (marks.length > 1) {
+          // Three digits after the last mark: a decimal only when it is the
+          // language's decimal mark and the earlier marks are group marks of
+          // another kind (`1.234,567`); `1,234,567` is a thousands run.
+          decimal = lastMark === decimalMark && headIsThousands
+            && marks.slice(0, -1).every((mark) => mark !== lastMark && isGroupMark(mark));
+        }
+        return decimal ? canon(head.join(''), lastGroup) : legacy;
+      };
+      // Articles, prepositions, conjunctions and plain determiners/pronouns of
+      // the four languages are capitalised only because they open a sentence
+      // (`La`, `Il`, `Le`, `In`, `Die`, `The`), and the same word often opens a
+      // sentence in the translation too. Such a word names nothing the source
+      // owns, so it is never an anchor; the content words around it (a proper
+      // name, `CHF`, a term kept in the target) still are.
+      const functionWordAnchors = new Set([
+        'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una', 'di', 'da', 'in', 'con', 'su', 'per', 'tra', 'fra',
+        'a', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'del', 'dello', 'della', 'dei', 'degli', 'delle', 'dal',
+        'dallo', 'dalla', 'dai', 'dagli', 'dalle', 'nel', 'nello', 'nella', 'nei', 'negli', 'nelle', 'sul', 'sullo',
+        'sulla', 'sui', 'sugli', 'sulle', 'e', 'ed', 'o', 'ma', 'che', 'se', 'non', 'come', 'anche', 'questo',
+        'questa', 'questi', 'queste', 'ogni', 'tutti', 'tutte', 'entro', 'fino', 'dopo', 'prima', 'durante', 'secondo',
+        'the', 'an', 'on', 'at', 'for', 'from', 'by', 'with', 'of', 'to', 'as', 'and', 'or', 'but', 'this', 'that',
+        'these', 'those', 'it', 'its', 'he', 'she', 'they', 'we', 'there', 'here', 'all', 'each', 'every', 'since',
+        'until', 'between', 'after', 'before', 'during', 'about', 'into', 'over', 'under', 'within',
+        'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'im', 'am', 'zu', 'zum',
+        'zur', 'vom', 'von', 'bei', 'mit', 'nach', 'vor', 'für', 'fur', 'auf', 'aus', 'um', 'bis', 'seit', 'und',
+        'oder', 'aber', 'dass', 'wie', 'wenn', 'als', 'auch', 'nicht', 'es', 'er', 'sie', 'wir', 'ab', 'an', 'durch',
+        'gegen', 'zwischen', 'während', 'alle', 'dieser', 'diese', 'dieses',
+        'les', 'une', 'des', 'du', 'de', 'au', 'aux', 'en', 'dans', 'sur', 'pour', 'par', 'avec', 'sans', 'et', 'ou',
+        'mais', 'ce', 'cet', 'cette', 'ces', 'il', 'elle', 'ils', 'elles', 'on', 'nous', 'tous', 'tout', 'toute',
+        'toutes', 'selon', 'dès', 'depuis', 'entre', 'vers', 'après', 'avant', 'jusqu', 'comme', 'aussi', 'ne', 'pas',
+      ]);
+      const elidedFunctionPrefix = /^(?:l|d|dell|all|nell|sull|dall|un|qu|n|s|j|c)['’](.+)$/iu;
       const spanBoundary = (char) => char === '\n' || ',;!?|'.includes(char);
       // Keep the inline-date lexicon aligned with the headline date forms:
       // source and target may use full names, dotted abbreviations, or
@@ -17496,7 +17605,7 @@ async function translateArticle(data) {
         ['september', 8], ['sep', 8], ['sept', 8], ['october', 9], ['oct', 9],
         ['november', 10], ['december', 11], ['dec', 11],
         ['januar', 0], ['februar', 1], ['märz', 2], ['marz', 2], ['maerz', 2], ['mär', 2], ['mrz', 2],
-        ['mai', 4], ['juni', 5], ['oktober', 9], ['okt', 9], ['dezember', 11], ['dez', 11],
+        ['mai', 4], ['juni', 5], ['juli', 6], ['oktober', 9], ['okt', 9], ['dezember', 11], ['dez', 11],
         ['janvier', 0], ['janv', 0], ['février', 1], ['févr', 1], ['fevrier', 1], ['fevr', 1],
         ['mars', 2], ['avril', 3], ['avr', 3], ['juin', 5], ['juillet', 6], ['juil', 6],
         ['août', 7], ['aout', 7], ['aou', 7], ['septembre', 8], ['octobre', 9], ['novembre', 10],
@@ -17506,6 +17615,11 @@ async function translateArticle(data) {
         normalizeDateMatchText(name).toLowerCase(),
         month,
       ]));
+      const weekdayNames = [
+        'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica', 'monday', 'tuesday',
+        'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'montag', 'dienstag', 'mittwoch', 'donnerstag',
+        'freitag', 'samstag', 'sonntag', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche',
+      ];
       const dateMonthLexicon = [...dateMonthNames.keys()]
         .sort((left, right) => right.length - left.length)
         .join('|');
@@ -17537,7 +17651,19 @@ async function translateArticle(data) {
         monthToDayGap: /^(?:[\s.,:;/])*$/u,
         // `\b` is ASCII-biased under Unicode, so give the non-ASCII `à`
         // connector an explicit Unicode-aware boundary.
-        rangeGap: /^(?:[\s.,]*(?:[-‐‑‒–—−]|(?:to|through|and|e|bis|au|al|und|et)\b|(?<![\p{L}\p{N}_])à(?![\p{L}\p{N}_]))[\s.,]*)$/iu,
+        // The two ends of a range may repeat an article or name their weekday
+        // (`tra il 2 e il 6 novembre`, `da lunedì 26 a venerdì 30 ottobre`,
+        // `zwischen dem 2. und 6. November`, `vom 24. auf den 25.`): only those
+        // function words and weekday names are skipped after the connector.
+        rangeGap: new RegExp(
+          String.raw`^(?:[\s.,]*(?:[-‐‑‒–—−]|(?:to|through|and|e|bis|au|al|und|et|auf)\b|(?<![\p{L}\p{N}_])à(?![\p{L}\p{N}_]))`
+          + String.raw`(?:[\s.,]*(?:il|lo|la|le|les|the|dem|den|der|zum|zur|a|à|au|aux|al|fino|bis|until|`
+          + String.raw`lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica|`
+          + String.raw`monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|`
+          + String.raw`lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?![\p{L}\p{N}_]))*`
+          + String.raw`(?:[\s.,]+l['’])?[\s.,]*)$`,
+          'iu',
+        ),
       };
       const dateMonths = [...normalizedDateValue.matchAll(dateGrammar.monthPattern)].map((match) => {
         const start = dateMatchStarts[match.index] ?? value.length;
@@ -17562,20 +17688,32 @@ async function translateArticle(data) {
         || monthStart >= end && gapMatches(dateGrammar.dayToMonthGap, end, monthStart)
       ));
       const numberCandidateFromToken = (match, token, start) => {
-        const unit = token.match(/[%°º]$/u)?.[0] || '';
-        const ordinalSuffix = token.match(localizedOrdinalSuffixAtEnd)?.[0] || '';
-        const number = unit
-          ? token.slice(0, -unit.length)
-          : ordinalSuffix
-            ? token.slice(0, -ordinalSuffix.length)
-            : token;
+        const percentWord = token.match(percentWordAtEnd)?.[0] || '';
+        const meridiem = percentWord ? '' : token.match(meridiemAtEnd)?.[0] || '';
+        const unitMark = percentWord || meridiem ? '' : token.match(/[%°ºª]$/u)?.[0] || '';
+        const unit = percentWord ? '%' : unitMark;
+        let ordinalSuffix = percentWord || meridiem || unitMark
+          ? ''
+          : token.match(localizedOrdinalSuffixAtEnd)?.[0] || '';
+        const suffix = percentWord || meridiem || unitMark || ordinalSuffix;
+        const number = suffix ? token.slice(0, token.length - suffix.length).trimEnd() : token;
         const sign = number.match(/^[+\-−]/u)?.[0] || '';
         const unsigned = sign ? number.slice(sign.length) : number;
+        // `1970er`/`1970s` name a decade. They equal the figure `1970` only
+        // when the source itself expresses a decade (`anni 1970`, `1970er`):
+        // `nel 1970` → `in the 1970s` widens the period and stays a different
+        // value. Without the source's proof the suffix is kept as a unit.
+        const decadeSuffix = /^(?:er|s)$/iu.test(ordinalSuffix) && /^(?:19|20)\d0$/u.test(unsigned)
+          ? ordinalSuffix
+          : '';
+        if (decadeSuffix) ordinalSuffix = '';
         return {
           match,
           token,
           unit,
           ordinalSuffix,
+          decadeSuffix,
+          meridiem: meridiem.replace(/[^apAP]/gu, '').toLowerCase(),
           number,
           sign,
           unsigned,
@@ -17586,6 +17724,10 @@ async function translateArticle(data) {
       const isCalendarYearDigits = (digits) => /^(?:20\d{2}|2100)$/u.test(digits);
       const numberCandidates = [...value.matchAll(numberPattern)].flatMap((match) => {
         const [token] = match;
+        // `1970s` only restates a `1970` that the source owns: a decade the
+        // source never wrote as digits (`anni Sessanta` → `1960s`) is prose,
+        // not a figure, exactly as before `s` was a recognised suffix.
+        if (sourceFigures && /^(?:19|20)\d0s$/iu.test(token) && !sourceFigures.has(token.slice(0, -1))) return [];
         // A four-digit year separated by a space is not a grouped number when
         // it is directly adjacent to a month: `August 12 2026` must expose
         // both the day and the year to the calendar proof. Keep ordinary
@@ -17638,12 +17780,19 @@ async function translateArticle(data) {
       const hasMonthBefore = (candidate) => monthsBefore(candidate).length > 0;
       const hasMonthAfter = (candidate) => monthsAfter(candidate).length > 0;
       const isCalendarYearCandidate = (candidate) => {
-        const digits = candidate.unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
+        const digits = candidate.unsigned.replace(numberSeparators, '');
         return isCalendarYearDigits(digits);
       };
       const hasDateMonthEvidence = (candidate) => hasMonthBefore(candidate) || hasMonthAfter(candidate);
+      // `da lunedì 19 a domenica 25 ottobre`: the Italian `a` is a range only
+      // between two weekday-named days; `alle 21 a Lugano` is not.
+      const weekdayAlt = [...weekdayNames, ...weekdayNames.map(normalizeDateMatchText)].join('|');
+      const weekdayBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${weekdayAlt})[\s,]+(?:il[\s]+)?$`, 'iu');
+      const weekdayRangeGap = new RegExp(String.raw`^[\s]+(?:a|fino[\s]+a(?:l)?)[\s]+(?:${weekdayAlt})[\s,]+(?:il[\s]+)?$`, 'iu');
       const isDateRange = (left, right) => right && !isCalendarYearCandidate(left) && !isCalendarYearCandidate(right) && (
         gapMatches(dateGrammar.rangeGap, left.end, right.start)
+        || (weekdayBefore.test(value.slice(Math.max(0, left.start - 24), left.start))
+          && weekdayRangeGap.test(value.slice(left.end, right.start)))
         // A hyphen immediately before the next number is consumed as that
         // number's sign by `numberPattern` when the left endpoint ends in an
         // ordinal marker (`1°-3`). Treat it as the range separator before
@@ -17804,7 +17953,7 @@ async function translateArticle(data) {
         const dateRangeEndpoint = hasDateRangeBefore(candidateIndex) || hasDateRangeAfter(candidateIndex);
         if ((candidate.sign === '-' || candidate.sign === '−') && !dateRangeEndpoint) return false;
         if (candidate.sign === '+') return false;
-        const dayDigits = unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
+        const dayDigits = unsigned.replace(numberSeparators, '');
         if (!/^\d{1,2}$/u.test(dayDigits)) return false;
         const day = Number(dayDigits);
         if (!Number.isInteger(day) || day < 1 || day > 31) return false;
@@ -17837,7 +17986,12 @@ async function translateArticle(data) {
           if (!matchingSourceDate) {
             // An explicit date-looking target with no matching source fact is
             // not an ordinary number that can be silently reclassified.
-            candidate.unmatchedDateForm = true;
+            // A bare ordinal with no month anywhere near it (`la 7ème année`,
+            // `the 25th anniversary`) is not a date claim at all: it stays an
+            // ordinary number, still compared against the source digits.
+            const hasAnyMonthEvidence = monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter
+              || dateMonth !== null;
+            if (hasAnyMonthEvidence || unit === '°' || unit === 'º') candidate.unmatchedDateForm = true;
             return false;
           }
         }
@@ -17853,29 +18007,90 @@ async function translateArticle(data) {
         return dateMonth !== null && (monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter);
       };
       const numberEntries = numberCandidates.map((candidate, candidateIndex) => {
-        const { match, token, unit, ordinalSuffix, sign, unsigned } = candidate;
+        const { match, token, unit, meridiem, sign, unsigned } = candidate;
+        // The proof of a type comes from the source occurrence this one is
+        // paired with by position (the contract pairs numbers by index), never
+        // from the same figure elsewhere in the source: `alle 7` does not
+        // authorise `CHF 7 a.m.`.
+        const occurrence = sourceOccurrences ? sourceOccurrences[candidateIndex] ?? null : null;
+        const keepsDecadeSuffix = Boolean(candidate.decadeSuffix) && sourceOccurrences !== null && !occurrence?.decade;
         const lineLeadingOrdinal = isLineLeadingOrdinal(match, token);
         const dateOrdinal = isDateOrdinal(candidate, candidateIndex);
         const dateMonth = dateOrdinal ? dateMonthForCandidate(candidateIndex) : null;
         const dateRangeEndpoint = hasDateRangeBefore(candidateIndex) || hasDateRangeAfter(candidateIndex);
         const normalizedSign = dateOrdinal && dateRangeEndpoint && (sign === '-' || sign === '−') ? '' : sign;
-        const normalizedUnit = dateOrdinal
+        // A type mark (ordinal, clock time, decade, currency) in one text only
+        // equals the plain figure when the OTHER text has the same type: `7`
+        // is not `7th`/`7ème`, `9` is not `9 a.m.`, `25h` is not `25`, `nel
+        // 1970` is not `1970s`. The ordinal marks `°`, `º`, `ª` and the
+        // localized suffixes (`7ème`, `34th`) are one type; the German
+        // ordinal dot (`13. Rente`) cannot be told from a full stop, so it is
+        // read as ordinal only where the source wrote `ª`. `12°` → `12.`
+        // keeps being rejected (a degree is no ordinal), and a percentage keeps
+        // its unit.
+        // German `50er`/`30er-Zonen` is an adjective suffix, not an ordinal.
+        const suffixIsOrdinal = Boolean(candidate.ordinalSuffix)
+          && !(locale === 'de' && /^er$/iu.test(candidate.ordinalSuffix));
+        const ordinalMarked = unit === '°' || unit === 'º' || unit === 'ª' || suffixIsOrdinal;
+        let normalizedUnit = dateOrdinal
           ? 'date-ordinal:' + dateMonth
-          : lineLeadingOrdinal ? '.' : unit || ordinalSuffix;
+          : lineLeadingOrdinal ? '.' : unit === '%' ? '%' : ordinalMarked ? 'ord'
+            : keepsDecadeSuffix ? 'decade' : '';
+        // A 12-hour clock time names the same figure as the 24-hour one:
+        // `9 p.m.`/`9:30 p.m.` is `21`/`2130`. Only the exact shift is
+        // accepted, so `8 p.m.` still differs from `21`.
+        let figureDigits = canonicalFigure(unsigned);
+        if (meridiem) {
+          // `a.m.`/`p.m.` only follow hours 1-12 and minutes 0-59; `13 p.m.`
+          // is not a time and equals no 24-hour reading.
+          const clock = unsigned.match(/^(\d{1,2})(?:[:.h\u00a0\u202f ]+(\d{2}))?$/u);
+          if (clock && Number(clock[1]) >= 1 && Number(clock[1]) <= 12 && Number(clock[2] ?? 0) <= 59) {
+            let hour = Number(clock[1]);
+            if (meridiem === 'p' && hour < 12) hour += 12;
+            if (meridiem === 'a' && hour === 12) hour = 0;
+            figureDigits = canonicalFigure(unsigned, { hour: String(hour), minutes: clock[2] ?? null });
+          } else {
+            figureDigits = `${unsigned}!${meridiem}m`;
+          }
+        }
+        // The time marks (`9 a.m.`, `15h45`, `16:30`, `21h`) only equal the
+        // plain figure when the source expresses a time for that figure: a
+        // time cue (`alle 9`, `ore 9:00`), a clock form, or hours (`25 ore`).
+        // Hours past 23 are a duration and need the source's `ore`.
+        if (sourceOccurrences && !figureDigits.includes('!') && (meridiem || /[:hH]/u.test(unsigned))) {
+          const hourOnly = /^\d+[hH]$/u.test(unsigned);
+          const provenTime = hourOnly && Number(figureDigits) > 23
+            ? Boolean(occurrence?.hours)
+            : Boolean(occurrence?.clock) || (hourOnly && Boolean(occurrence?.hours));
+          if (!provenTime) figureDigits = `${figureDigits}~time`;
+        }
+        if (!normalizedUnit && locale === 'de' && occurrence?.feminine && !unit
+          && /^\.[\s\u00a0]+[\p{L}(«"]/u.test(value.slice(candidate.end))) {
+          normalizedUnit = 'ord';
+        }
+        // A day of the month the source wrote as a plain number (`il 27`,
+        // `martedì 27`, `fino al 20`) may carry the ordinal in the target
+        // (`27th`, `20th`, `1er`).
+        if (normalizedUnit === 'ord' && suffixIsOrdinal && !unit && occurrence?.day) {
+          normalizedUnit = '';
+        }
         const tokenEnd = candidate.end
           + ((lineLeadingOrdinal || dateOrdinal) && value[match.index + token.length] === '.' ? 1 : 0);
         const dateFact = dateOrdinal
           ? {
-            day: Number(unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '')),
+            day: Number(unsigned.replace(numberSeparators, '')),
             month: dateMonth,
           }
           : null;
         return {
-          value: `${normalizedSign}${unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '')}:${normalizedUnit}`,
+          value: `${normalizedSign}${figureDigits}:${normalizedUnit}`,
           index: match.index,
           end: tokenEnd,
           dateOrdinal,
           dateFact,
+          // The dot of `1. Januar` belongs to the date, not to the sentence;
+          // the dot of `June 30.` ends one, so only a month after it counts.
+          ordinalDot: dateOrdinal && tokenEnd > candidate.end && hasMonthAfter({ end: tokenEnd }) ? tokenEnd - 1 : -1,
         };
       });
       if (numberCandidates.some(({ unmatchedDateForm }) => unmatchedDateForm)) return null;
@@ -18064,10 +18279,110 @@ async function translateArticle(data) {
           attachedPrefixPunctuation.add(candidate.end + suffix[0].lastIndexOf(','));
         }
       }
-      const isAssociationBoundary = (index) => startsAssociation(index)
-        && !numericCommas.has(index)
-        && !attachedPrefixPunctuation.has(index);
-      const associations = numberEntries.map(({
+      // Which anchors survive in both texts (and therefore must agree in every
+      // span) is decided with the boundaries as they were before the
+      // punctuation below was attached, so letting a target's span reach its
+      // anchors cannot turn a coincidental word into new evidence elsewhere.
+      const legacyAttachedPunctuation = new Set(attachedPrefixPunctuation);
+      // A sentence that opens with a purely temporal phrase (`Dal 1° gennaio
+      // 2027`, `Nel 2025`, `Per il 2027`, `Samedi 7 novembre 2026`) gets a
+      // comma after it in many target locales (`À partir du 1er janvier
+      // 2027,`, `In 2025,`, `Ab dem 1. Januar 2027,`) that the Italian source
+      // does not have. The comma is punctuation, not a new fact: without this
+      // the date would be cut off from the rest of its sentence and its
+      // anchors. Only a phrase made exclusively of temporal prepositions,
+      // articles, months, weekdays and numbers qualifies, so any other comma
+      // still separates facts.
+      const introTemporalTriggers = new Set([
+        'a', 'al', 'alla', 'alle', 'allo', 'ai', 'agli', 'nel', 'nella', 'nelle', 'nei', 'negli', 'nello',
+        'in', 'da', 'dal', 'dalla', 'dalle', 'dai', 'dallo', 'dagli', 'per', 'entro', 'fino', 'tra', 'fra',
+        'verso', 'dopo', 'prima', 'durante', 'sul', 'sulla', 'su', 'circa', 'on', 'at', 'from', 'by', 'until',
+        'till', 'since', 'during', 'for', 'between', 'through', 'starting', 'beginning', 'before', 'after',
+        'around', 'within', 'throughout', 'im', 'am', 'an', 'ab', 'bis', 'seit', 'vom', 'von', 'zum', 'zur',
+        'fur', 'fuer', 'um', 'gegen', 'nach', 'vor', 'wahrend', 'waehrend', 'zwischen', 'innerhalb', 'en',
+        'au', 'aux', 'dans', 'depuis', 'des', 'partir', 'jusqu', 'jusqua', 'jusquau', 'pour', 'entre', 'apres',
+        'avant',
+      ]);
+      const introTemporalFillers = new Set([
+        'il', 'lo', 'la', 'le', 'les', 'l', 'i', 'gli', 'the', 'of', 'del', 'della', 'dello', 'dei', 'delle',
+        'dell', 'di', 'de', 'd', 'du', 'all', 'dall', 'nell', 'sull', 'dem', 'den', 'der', 'die', 'das', 'des', 'e', 'et', 'and', 'und', 'to',
+        'ici', 'jahr', 'jahres', 'anno', 'annee', 'year', 'trimestre', 'semestre', 'quartal', 'quarter', 'mese',
+        'mois', 'month', 'settimana', 'semaine', 'woche', 'week', 'fine', 'inizio', 'meta', 'ende', 'anfang',
+        'mitte', 'fin', 'debut', 'milieu', 'end', 'start', 'middle', 'half', 'halbjahr',
+      ]);
+      const introWeekdays = new Set(weekdayNames.map((name) => normalizeDateMatchText(name).toLowerCase()));
+      const introNumberToken = new RegExp(
+        String.raw`^\d[\d.:/-]*(?:[°ºª]|${localizedOrdinalSuffixPattern})?\.?$`,
+        'iu',
+      );
+      const isTemporalIntroHead = (head) => {
+        const tokens = normalizeDateMatchText(head).toLowerCase().split(/[\s'’,]+/u).filter(Boolean);
+        if (tokens.length === 0 || tokens.length > 10 || !/\d/u.test(head)) return false;
+        let hasTrigger = false;
+        for (const token of tokens) {
+          if (introNumberToken.test(token)) continue;
+          if (introTemporalTriggers.has(token) || dateMonthNames.has(token) || introWeekdays.has(token)) {
+            hasTrigger = true;
+            continue;
+          }
+          if (!introTemporalFillers.has(token)) return false;
+        }
+        return hasTrigger;
+      };
+      // The phrase may hold its own commas (`On Wednesday, October 28,`):
+      // the shortest comma-terminated head made only of temporal words and
+      // holding a number wins, and every comma up to its end is punctuation
+      // inside that phrase. Later commas keep separating facts.
+      const temporalIntroSentence = new RegExp(
+        String.raw`(?:^|(?<=\n)|(?<=[.!?])(?=\s))[^\S\n]*(?:>[^\S\n]*)*(?:(?:[-+*]|\d+[.)])[^\S\n]+)?(?<rest>[^\n]{2,120})`,
+        'dgu',
+      );
+      for (const match of value.matchAll(temporalIntroSentence)) {
+        const [restStart] = match.indices.groups.rest;
+        const rest = match.groups.rest;
+        const commas = [];
+        for (let comma = rest.indexOf(','); comma !== -1; comma = rest.indexOf(',', comma + 1)) commas.push(comma);
+        let qualified = -1;
+        for (let position = 0; position < commas.length && qualified === -1; position += 1) {
+          if (isTemporalIntroHead(rest.slice(0, commas[position]))) qualified = position;
+        }
+        // `October 29, 2026,`: a year that follows the comma stays in the phrase.
+        while (qualified !== -1 && qualified + 1 < commas.length
+          && /^[\s]*(?:19|20)\d{2}[\s]*$/u.test(rest.slice(commas[qualified] + 1, commas[qualified + 1]))) {
+          qualified += 1;
+        }
+        for (let position = 0; position <= qualified; position += 1) {
+          attachedPrefixPunctuation.add(restStart + commas[position]);
+        }
+      }
+      // Commas inside one date expression are punctuation too, anywhere in
+      // the sentence: after the weekday (`on Sunday, October 25`, `Sonntag,
+      // 25. Oktober`) and between day and year (`October 25, 2026`).
+      const weekdayBeforeDate = new RegExp(
+        String.raw`(?<![\p{L}\p{N}_])(?<weekday>${[...introWeekdays].join('|')}),[\p{Zs}\t]+(?=\d|(?:${dateMonthLexicon})(?![\p{L}\p{N}_]))`,
+        'giu',
+      );
+      for (const match of normalizedDateValue.matchAll(weekdayBeforeDate)) {
+        const commaIndex = match.index + match.groups.weekday.length;
+        const original = dateMatchStarts[commaIndex];
+        if (original !== undefined && value[original] === ',') attachedPrefixPunctuation.add(original);
+      }
+      for (const { end, dateOrdinal } of numberEntries) {
+        if (dateOrdinal && /^,[\p{Zs}\t]+(?:19|20)\d{2}(?![\p{L}\p{N}_])/u.test(value.slice(end))) {
+          attachedPrefixPunctuation.add(end);
+        }
+      }
+      for (const { ordinalDot } of numberEntries) {
+        if (ordinalDot >= 0) attachedPrefixPunctuation.add(ordinalDot);
+      }
+      // The last dot of `a.m.`/`p.m.` belongs to the abbreviation when the
+      // sentence goes on in lower case (`At 7 a.m. the train leaves`).
+      for (const candidate of numberCandidates) {
+        if (candidate.meridiem && candidate.token.endsWith('.') && /^\s+[\p{Ll}\d]/u.test(value.slice(candidate.end))) {
+          attachedPrefixPunctuation.add(candidate.end - 1);
+        }
+      }
+      const buildAssociations = (isAssociationBoundary) => numberEntries.map(({
         value: number,
         index,
         end: numberEnd,
@@ -18091,9 +18406,33 @@ async function translateArticle(data) {
         }, span)
           .replace(/\s+/gu, ' ')
           .trim();
-        const anchorText = withoutNumbers.replace(/(?<![\p{L}\p{N}_])(?:all|nell|sull)[’']/giu, '');
+        const anchorBaseText = withoutNumbers.replace(/(?<![\p{L}\p{N}_])(?:all|nell|sull)[’']/giu, '');
+        // A currency is a unit, spelled differently per locale (`CHF 5`,
+        // `Fr. 5`, `5 francs`, `5 franchi`, `5 Franken`). The code or symbol
+        // forms stay anchors, with one canonical spelling, so `CHF` → `EUR`
+        // or a dropped `CHF` is still rejected. The spelled-out words are
+        // recorded separately: a target may write `francs` for the source's
+        // `CHF` (or the other way round) without that being a new fact.
+        const currencyTokens = [];
+        const anchorText = anchorBaseText.replace(
+          /(?<![\p{L}\p{N}_])(?:CHF|SFr\.?|Fr\.|EUR)(?![\p{L}\p{N}_])/gu,
+          (currency) => {
+            currencyTokens.push(currency === 'EUR' ? 'eur' : 'chf');
+            return ' ';
+          },
+        );
+        const weakCurrencies = [...anchorBaseText.matchAll(
+          /(?<![\p{L}\p{N}_])(?:franchi|francs?|Franken|euros?)(?![\p{L}\p{N}_-])/giu,
+        )].map(([word]) => (/^euro/iu.test(word) ? 'eur' : 'chf'));
         const anchorTokens = [...anchorText.matchAll(/(?<![\p{L}\p{N}_])[\p{Lu}](?:[\p{L}\p{N}]|[_’'-](?=[\p{L}\p{N}]))*/gu)]
-          .map(([anchor]) => anchor.toLowerCase())
+          .flatMap(([anchor]) => {
+            // `L'Aia` keeps `aia`; `L'avviso` (a capital only because it opens
+            // the sentence) names nothing.
+            const elided = anchor.match(elidedFunctionPrefix);
+            if (elided) return /^\p{Lu}/u.test(elided[1]) ? [elided[1].toLowerCase()] : [];
+            return functionWordAnchors.has(anchor.toLowerCase()) ? [] : [anchor.toLowerCase()];
+          })
+          .concat(currencyTokens);
         let currencyAnchor = null;
         if (numberRanges.length === 1) {
           const before = value.slice(start, index).match(/(?<![\p{L}\p{N}_])(CHF|EUR)\s*$/u)?.[1];
@@ -18109,20 +18448,93 @@ async function translateArticle(data) {
           calendarFact,
           exactSpan: withoutNumbers.toLowerCase(),
           anchorSpan: anchorTokens.join('|'),
+          weakCurrencies,
           currencyAnchor,
         };
       });
+      // What each occurrence in this text marks, so the paired occurrence of
+      // the other text can be proved: a feminine ordinal (`13ª`), a day of the
+      // month (`il 27`), a time (`alle 9`, `ore 9:00`, `9:00`, `17 h 00`,
+      // `25 ore`) and a decade (`anni 1970`, `1970er`). One record per number,
+      // by position: the same figure elsewhere proves nothing.
+      const timeCue = /(?:\b(?:alle|dalle|delle|nelle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|per\s+le|le|ore|ora|h|um|ab|bis|à|vers|von|at|from|until|by)\s+(?:le\s+)?|\bl['’]|\b(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)[\s,]+)$/iu;
+      const hourWordAfter = /^\s*(?:ore|ora|h|heures?|hours?|stunden|uhr)(?![\p{L}\p{N}_])/iu;
+      const dayCue = /(?:\b(?:il|al|dal|del|nel|entro\s+il|fino\s+al|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\s+|\b(?:l|all|dall|dell)['’])$/iu;
+      const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
+      let previousHadTime = false;
+      const occurrences = numberCandidates.map((candidate, index) => {
+        const figure = numberEntries[index].value.split(':')[0];
+        const clockForm = candidate.unsigned.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u)
+          ?? candidate.unsigned.match(/^(\d{1,2})\.(\d{2})$/u);
+        const validClock = clockForm && Number(clockForm[1]) <= 23 && Number(clockForm[2]) <= 59;
+        // `dalle 8 alle 16-17`, `le 7-9`: the second end of a range of times.
+        const rangeAfterTime = previousHadTime && index > 0
+          && /^\s*(?:-|–|—|e|a|fino\s+alle|alle)\s*$/iu.test(value.slice(numberCandidates[index - 1].end, candidate.start));
+        // `Detenzione 48h`, `9h-17h`: the source itself writes the hour mark.
+        const hourMark = /^\d+[hH]$/u.test(candidate.unsigned);
+        const clock = Boolean(validClock) || rangeAfterTime || (hourMark && Number(candidate.unsigned.slice(0, -1)) <= 23)
+          || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start));
+        previousHadTime = clock;
+        return {
+          clock,
+          hours: hourMark || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10)),
+          day: !candidate.unit && !candidate.ordinalSuffix && /^\d{1,2}$/u.test(figure)
+            && Number(figure) >= 1 && Number(figure) <= 31
+            && dayCue.test(value.slice(Math.max(0, candidate.start - 14), candidate.start)),
+          feminine: candidate.unit === 'ª',
+          decade: /^(?:19|20)\d0$/u.test(candidate.unsigned)
+            && Boolean(candidate.decadeSuffix
+              || decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))),
+        };
+      });
+      // The currency written right beside each amount (`CHF 5`, `5 euros`,
+      // `5 milioni di franchi`), canonical per unit, for the explicit
+      // comparison of the two texts.
+      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$)`;
+      const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}[\s\u00a0\u202f]*$`, 'iu');
+      const currencyAfter = new RegExp(
+        String.raw`^[\s\u00a0\u202f]*(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
+        'iu',
+      );
+      const canonicalCurrency = (word) => {
+        if (/^(?:eur|euros?|€)$/iu.test(word)) return 'eur';
+        if (/^(?:usd|dollar[oie]?|dollars?|\$)$/iu.test(word)) return 'usd';
+        return 'chf';
+      };
+      for (const entry of numberEntries) {
+        // A percentage or a rate is not an amount: `dollaro 0,8328 franchi`
+        // names two currencies around one figure, which says nothing about
+        // either, so it carries no currency.
+        const before = entry.value.endsWith(':%')
+          ? undefined
+          : value.slice(Math.max(0, entry.index - 8), entry.index).match(currencyBefore)?.[1];
+        const after = entry.value.endsWith(':%') ? undefined : value.slice(entry.end, entry.end + 40).match(currencyAfter)?.[1];
+        const sides = [before, after].filter(Boolean).map(canonicalCurrency);
+        entry.currency = sides.length === 0 || (sides.length === 2 && sides[0] !== sides[1]) ? null : sides[0];
+      }
+      const associations = buildAssociations((index) => startsAssociation(index)
+        && !numericCommas.has(index)
+        && !attachedPrefixPunctuation.has(index));
+      const legacyAssociations = buildAssociations((index) => startsAssociation(index)
+        && !numericCommas.has(index)
+        && !legacyAttachedPunctuation.has(index));
       return {
         values: numberEntries.map(({ value }) => value),
         dateOrdinals: numberEntries.map(({ dateFact }) => dateFact),
         entries: numberEntries,
         factSequence,
         associations,
+        legacyAssociations,
+        occurrences,
       };
     };
-    const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans);
+    // The source is Italian: figures are read with each text's own separators.
+    const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans, { locale: 'it' });
     const joinedNumericContract = numericContract(joined, joinedLinkContract.codeSpans, {
       sourceDateOrdinals: sourceNumericContract.dateOrdinals,
+      sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
+      sourceOccurrences: sourceNumericContract.occurrences,
+      locale: targetLang,
     });
     if (!joinedNumericContract) return reject('localized-calendar');
     const numericFactSequence = (contract) => contract.factSequence || contract.values.map((value, index) => (
@@ -18161,6 +18573,27 @@ async function translateArticle(data) {
       );
       return reject('numeric-values');
     }
+    // The currency beside each amount is compared explicitly: the anchors only
+    // see a currency that survives in both texts, so `CHF 5` → `EUR 5` would
+    // otherwise pass. `CHF` = `Fr.` = `francs` = `franchi` = `Franken`. A
+    // different currency on both sides is a conflict. An amount whose currency
+    // only one side writes is not: translations name the unit for clarity
+    // (`5 milioni` → `CHF 5 million`), measured on 68 published fields that a
+    // stricter rule would reject.
+    if (sourceNumericContract.entries.length === joinedNumericContract.entries.length) {
+      const currencyConflict = sourceNumericContract.entries.findIndex((entry, index) => {
+        const other = joinedNumericContract.entries[index];
+        return entry.value === other.value && entry.currency && other.currency && entry.currency !== other.currency;
+      });
+      if (currencyConflict !== -1) {
+        console.error(
+          `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} position=${currencyConflict + 1}`
+          + ` expected=${sourceNumericContract.entries[currencyConflict].currency}`
+          + ` observed=${joinedNumericContract.entries[currencyConflict].currency}`,
+        );
+        return reject('numeric-association');
+      }
+    }
     // A capitalized token is only a candidate anchor. It becomes evidence of
     // source ownership when the same normalized token survives in both full
     // texts; a sentence starter such as `Il`/`The` must not bind a number to
@@ -18168,7 +18601,8 @@ async function translateArticle(data) {
     // labels/proper names, and fall back to the already-verified number order
     // when translation has left no source-owned anchor to compare.
     const anchorTokens = (contract) => new Set(
-      contract.associations.flatMap(({ anchorSpan }) => anchorSpan ? anchorSpan.split('|') : []),
+      (contract.legacyAssociations ?? contract.associations)
+        .flatMap(({ anchorSpan }) => anchorSpan ? anchorSpan.split('|') : []),
     );
     const sourceAnchorTokens = anchorTokens(sourceNumericContract);
     const joinedAnchorTokens = anchorTokens(joinedNumericContract);
@@ -18179,6 +18613,16 @@ async function translateArticle(data) {
       ...contract,
       associations: contract.associations.map((association, index) => {
         const anchors = association.anchorSpan.split('|').filter((anchor) => invariantAnchorTokens.has(anchor));
+        // The other side wrote the currency as a code (`CHF`) and this one
+        // spelled it out (`francs`, `Franken`), or the reverse: same unit.
+        const referenceAnchors = reference.associations[index]?.anchorSpan.split('|') ?? [];
+        for (const currency of new Set(association.weakCurrencies ?? [])) {
+          if (!invariantAnchorTokens.has(currency)) continue;
+          const own = association.anchorSpan.split('|').filter((anchor) => anchor === currency).length;
+          const wanted = referenceAnchors.filter((anchor) => anchor === currency).length;
+          const spelledOut = association.weakCurrencies.filter((word) => word === currency).length;
+          for (let missing = Math.min(wanted - own, spelledOut); missing > 0; missing -= 1) anchors.push(currency);
+        }
         const { currencyAnchor } = association;
         // An attached currency may move with its single amount. Keep the
         // order of the other anchors, including the parties of a comparison.
@@ -18290,12 +18734,17 @@ async function translateArticle(data) {
     // provider kept the facts in their original columns. A header row directly
     // followed by a separator may exceed that cap only after the opaque
     // per-column markers above have round-tripped in their original cells.
-    const tableCellProof = (cell, sourceDateOrdinals = null) => {
-      const contract = numericContract(cell, [], { sourceDateOrdinals });
+    const tableCellProof = (cell, sourceDateOrdinals = null, locale = null, sourceProof = null) => {
+      const contract = numericContract(cell, [], {
+        sourceDateOrdinals,
+        sourceOccurrences: sourceProof?.occurrences ?? null,
+        locale,
+      });
       return {
         opaque: opaqueSpanSignature(cell),
         numeric: contract?.values || null,
         dateOrdinals: contract?.dateOrdinals || null,
+        occurrences: contract?.occurrences || null,
         factSequence: contract?.factSequence || null,
       };
     };
@@ -18331,12 +18780,12 @@ async function translateArticle(data) {
         return {
           sourceCell,
           joinedCell,
-          sourceProof: tableCellProof(sourceCell),
+          sourceProof: tableCellProof(sourceCell, null, 'it'),
           joinedProof: null,
         };
       });
       for (const entry of cellEntries) {
-        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals);
+        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals, targetLang, entry.sourceProof);
       }
       const changedProofCounts = new Map();
       for (const { sourceCell, joinedCell, sourceProof } of cellEntries) {
