@@ -55,6 +55,14 @@ function jobBlock(name) {
   return next < 0 ? rest : rest.slice(0, next);
 }
 
+test('stage, coordinator e finalize scaricano il grafo completo senza i blob storici', () => {
+  for (const name of ['stage', 'coordinate_api_release', 'finalize']) {
+    const checkout = jobBlock(name).match(/- name: Checkout workflow source\n[\s\S]*?persist-credentials: false/u)?.[0] ?? '';
+    assert.match(checkout, /^          fetch-depth: 0$/mu, `${name}: i confronti tra revisioni richiedono il grafo completo`);
+    assert.match(checkout, /^          filter: blob:none$/mu, `${name}: il fetch dei blob storici costa ~100 s di runner per job`);
+  }
+});
+
 test('stage, coordinator e finalize rispettano la barriera e un solo slot pending per sezione', () => {
   const stage = jobBlock('stage');
   const coordinator = jobBlock('coordinate_api_release');
