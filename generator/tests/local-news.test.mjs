@@ -229,7 +229,7 @@ test('Ticino only: the same kinds of news in the canton, in every region and com
     'Incidente stradale a Lugano, nessun ferito grave',
     "Hockey, l'HC Lugano vince il derby con l'Ambrì",
     'Ecco i vincitori del Locarno Film Festival 2026',
-    'Incidente a Porto Ceresio, strada chiusa per due ore',
+    'Incidente a Morcote, strada chiusa per due ore',
     'Furto in un negozio di Pregassona, fermato un uomo',
     'Rapina nel Mendrisiotto, un arresto',
     'Concerto a Tenero sabato sera',
@@ -276,5 +276,59 @@ test('only canton-ti publishes Ticino local news: the other 23 cantons keep D6/D
   assert.equal(isTicinoLocalNewsSection('canton-ti'), true);
   for (const section of ['canton-zh', 'canton-gr', 'canton-vs', 'frontaliere', 'svizzera', undefined, '']) {
     assert.equal(isTicinoLocalNewsSection(section), false, String(section));
+  }
+});
+
+// Revisione della PR #106 del corpus: «incidente a Gaggiolo» non puo' far passare
+// la cronaca di Cantello (VA) nel profilo canton-ti. Stessa regola per ogni
+// toponimo di confine che il Ticino condivide con l'Italia.
+test('Ticino only: a border name shared with Italy is not Ticino on its own', () => {
+  for (const text of [
+    'Incidente a Gaggiolo, due feriti',
+    'Incidente a Gaggiolo, intervenuti i carabinieri di Cantello',
+    'Rapina a Ponte Tresa, due arresti',
+    'Rapina a Lavena Ponte Tresa, un arresto',
+    'Arresto al valico di Brogeda',
+    'Incidente a Porto Ceresio, strada chiusa per due ore',
+    'Incidente a Ponte Chiasso, un ferito',
+    'Furto a Brissago-Valtravaglia, due denunce',
+    'Furto a Cannobio, un arresto',
+    'Gara delle Tre Valli Varesine di ciclismo',
+    'Rapina nel Parco del Ticino, un arresto',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), false, `Ticino per errore: ${text}`);
+    assert.equal(countTicinoLocalNewsHits(text), 0, text);
+  }
+  // Il loro nome da solo non e' un luogo ticinese.
+  for (const text of ['Gaggiolo', 'a Gaggiolo', 'valico di Brogeda', 'a Ponte Tresa', 'lago Ceresio', 'Ponte Chiasso', 'Brissago-Valtravaglia']) {
+    assert.equal(isInTicinoNewsArea(text), false, text);
+  }
+});
+
+test('Ticino only: the same names count when the sentence anchors them to Ticino', () => {
+  for (const text of [
+    'Incidente a Gaggiolo, nel Mendrisiotto, due feriti',
+    'Incidente a Gaggiolo: è intervenuta la polizia cantonale ticinese',
+    'Incidente a Stabio, al valico del Gaggiolo',
+    'Rapina a Ponte Tresa, fuga verso Lugano',
+    'Sequestro alla dogana di Brogeda, a Chiasso: un arresto',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), true, `non riconosciuta: ${text}`);
+  }
+  // Le comuni svizzere dei due lati restano Ticino: Chiasso, Stabio, Brissago.
+  assert.equal(isTicinoLocalNews('Incidente a Chiasso, un ferito'), true);
+  assert.equal(isTicinoLocalNews('Furto a Brissago, un arresto'), true);
+  // Un contesto italiano accanto al nome non lo porta in Ticino.
+  assert.equal(isTicinoLocalNews('Incidente a Gaggiolo, i carabinieri di Cantello e di Varese'), false);
+});
+
+test('the frontaliere reading still takes the border names, the provinces being its area', () => {
+  for (const text of [
+    'Incidente a Gaggiolo, due feriti',
+    'Rapina a Porto Ceresio, due arresti',
+    'Furto a Brissago-Valtravaglia, due denunce',
+    'Arresto al valico di Brogeda',
+  ]) {
+    assert.equal(isLocalNews(text), true, text);
   }
 });

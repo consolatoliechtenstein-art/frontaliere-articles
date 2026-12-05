@@ -62,7 +62,9 @@
  * culture and events) but ONLY for Ticino: the Italian provinces of Varese,
  * Como and VCO are not its area. `isTicinoLocalNews` and
  * `countTicinoLocalNewsHits` run the very same reading of kind and place with
- * the area narrowed to the canton (its names, regions and BFS comuni), and
+ * the area narrowed to the canton (its names, regions and BFS comuni; the
+ * names a Ticino place shares with an Italian one are not enough alone: see
+ * BORDER_AMBIGUOUS below), and
  * `TICINO_LOCAL_NEWS_SECTIONS` names the sections that publish it. The other
  * 23 cantonal sections do not: for them a local fact is admitted only with a
  * practical impact (canton-section-profile.mjs).
@@ -140,6 +142,28 @@ const AREA_ADJECTIVES = [
 const namesRegExp = (names) => new RegExp(`\\b(?:${names.join('|')})\\b`);
 
 /**
+ * Border names that are NOT Ticino on their own. Gaggiolo is the crossing of
+ * Stabio (CH) and of Cantello (VA); Brogeda is the Como-Brogeda customs on the
+ * Italian side as much as the Chiasso one; Ponte Tresa is the Ticino comune
+ * and, one bridge away, Lavena Ponte Tresa (VA); Ceresio is the lake of Lugano
+ * and Porto Ceresio (VA). For canton-ti (area `ticino`) they place an event in
+ * Ticino only when the same sentence also carries a Ticino anchor of its own
+ * (Stabio, Chiasso, «Mendrisiotto», «polizia cantonale ticinese»…); alone, or
+ * next to an Italian comune, they do not. The frontaliere reading, whose area
+ * includes the provinces, is unchanged.
+ */
+const BORDER_AMBIGUOUS = ['gaggiolo', 'brogeda', 'ceresio', 'ponte tresa'];
+const BORDER_AMBIGUOUS_RE = namesRegExp(BORDER_AMBIGUOUS);
+/**
+ * Italian places whose name contains a Ticino one, blanked before reading for
+ * canton-ti: Ponte Chiasso (Como) holds «chiasso», Brissago-Valtravaglia (VA)
+ * «brissago», the Tre Valli Varesine «tre valli», the Valle and Parco del
+ * Ticino (Lombardy) «ticino», Porto Ceresio and Lavena Ponte Tresa (VA) the
+ * border names above.
+ */
+const ITALIAN_BORDER_HOMONYMS_RE = /\b(?:lavena ponte tresa|ponte chiasso|brissago valtravaglia|porto ceresio|tre valli varesine|(?:valle|parco|parco lombardo|parco regionale) del ticino)\b/g;
+
+/**
  * The area a reading is made for. `local` is the one of the frontaliere
  * section (Ticino and the provinces VA, CO, VB); `ticino` is the canton alone
  * (canton-ti): no Italian province, neither by name nor through the border
@@ -152,9 +176,10 @@ const AREAS = Object.freeze({
     provinces: LOCAL_PROVINCE_SET,
   }),
   ticino: Object.freeze({
-    names: namesRegExp([...TICINO_PLACE_NAMES, ...TICINO_ADJECTIVES]),
-    placeNames: namesRegExp(TICINO_PLACE_NAMES),
+    names: namesRegExp([...TICINO_PLACE_NAMES.filter((n) => !BORDER_AMBIGUOUS.includes(n)), ...TICINO_ADJECTIVES]),
+    placeNames: namesRegExp(TICINO_PLACE_NAMES.filter((n) => !BORDER_AMBIGUOUS.includes(n))),
     provinces: new Set(),
+    borderAmbiguous: true,
   }),
 });
 
@@ -226,13 +251,17 @@ function ticinoIndex() {
   return _ticino;
 }
 
-function mentionsTicinoPlace(text, norm) {
+function mentionsTicinoPlace(text, norm, area = AREAS.local) {
   const { plain, ambiguous, maxTokens } = ticinoIndex();
   const tokens = norm.replace(OUTSIDE_AREA_HOMONYMS_RE, ' ').split(' ').filter(Boolean);
   for (let i = 0; i < tokens.length; i += 1) {
     for (let n = 1; n <= maxTokens && i + n <= tokens.length; n += 1) {
       const phrase = tokens.slice(i, i + n).join(' ');
-      if (plain.has(phrase)) return true;
+      if (plain.has(phrase)) {
+        // «Ponte Tresa» alone may be the Italian side: see BORDER_AMBIGUOUS.
+        if (area.borderAmbiguous && BORDER_AMBIGUOUS.includes(phrase)) continue;
+        return true;
+      }
       if (n === 1 && ambiguous.has(phrase)) {
         const display = escapeRe(ambiguous.get(phrase));
         const locative = new RegExp(`(?:^|[^\\p{L}])(?:${ambiguousNameLeads()})(?:\\s+|['’]\\s*)${display}(?![\\p{L}]|\\s+\\p{Lu})`, 'u');
@@ -289,9 +318,10 @@ function mentionsAreaPlace(text, area) {
 
 function mentionsArea(text, namesRe, area) {
   if (!text || typeof text !== 'string') return false;
-  const norm = normalizeText(text);
+  let norm = normalizeText(text);
+  if (area.borderAmbiguous) norm = norm.replace(ITALIAN_BORDER_HOMONYMS_RE, ' ');
   if (namesRe.test(norm)) return true;
-  if (mentionsTicinoPlace(text, norm)) return true;
+  if (mentionsTicinoPlace(text, norm, area)) return true;
   if (area.provinces.size === 0) return false;
   return comuniMentioned(text).some((slug) => area.provinces.has(municipalityProvince(slug)));
 }
@@ -425,7 +455,15 @@ function placesOf(sentence, tokens, area) {
       // A dateline («Lugano, rapina…») says where the event happened.
       const event = !afterPreposition || EVENT_PREPOSITIONS.has(preposition);
       const span = { start: afterPreposition ? tokens[j - 1].start : tokens[j].start, end: tokens[k].end };
-      if (mentionsArea(`${lead} ${name}`, area.names, area)) {
+      // A name shared with an Italian place (Gaggiolo, Ponte Tresa…) is in the
+      // area only when the rest of the sentence anchors it to Ticino.
+      let inArea = mentionsArea(`${lead} ${name}`, area.names, area);
+      if (!inArea && area.borderAmbiguous && BORDER_AMBIGUOUS_RE.test(normalizeText(name))
+        && !ITALIAN_BORDER_HOMONYMS_RE.test(normalizeText(name))) {
+        inArea = mentionsArea(`${sentence.slice(0, span.start)} ${sentence.slice(span.end)}`, area.names, area);
+      }
+      ITALIAN_BORDER_HOMONYMS_RE.lastIndex = 0;
+      if (inArea) {
         places.push({ index: j, inArea: true, event, ...span });
       } else if (!/\d/.test(tokens[j].raw)
         && !(tokens[j].raw === tokens[j].raw.toUpperCase() && tokens[j].raw.length <= 5)
