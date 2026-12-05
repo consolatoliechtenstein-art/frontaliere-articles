@@ -7707,6 +7707,16 @@
         "corpus": "34f5aa88c285dcea",
         "alignedAt": "2026-12-01"
       }
+    },
+    {
+      "path": "generator/tests/seo-write-point-budget.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Gate del punto di scrittura dell'entry content/seo/** (modifySeoService) del FORK del generatore: una description/ogDescription oltre budget viene riportata a una frase completa gia' presente o rifiutata. Il sito non ha ne' questo writer ne' create-article.mjs importabile senza node_modules, quindi il test estrae enforceSeoEntryBudgets dal sorgente e la valuta in sandbox. Nato dall'ogDescription da 306 caratteri di blog-sondaggio-preoccupazioni-impiego (2026-11-28).",
+      "baseline": {
+        "site": null,
+        "corpus": "312f4db3781c8caf",
+        "alignedAt": "2026-12-05"
+      }
     }
   ]
 }
