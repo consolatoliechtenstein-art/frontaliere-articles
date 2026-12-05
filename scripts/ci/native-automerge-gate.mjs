@@ -11,6 +11,13 @@
  * review commit is older than the current HEAD. A Codex fallback LGTM on an
  * older commit is narrower: the green check alone does not admit it. It needs
  * the structured carry-forward proof of `codexCarryForwardDecision` (#1870).
+ *
+ * Since 2026-12-05 the review gate may close the required job green WITHOUT
+ * having read a verdict (GitHub API quota exhausted, fail-open by the owner's
+ * choice). `tests.yml` then runs the `REVIEW_GATE_FAIL_OPEN_STEP_NAME` marker
+ * step. Such a job is no longer proof of anything the gate validated: only a
+ * clean `## LGTM` read here, on the current HEAD, can enroll the PR. A
+ * carry-forward or a structured review-gate exception is denied.
  */
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
@@ -58,6 +65,9 @@ export const REVIEW_GATE_STEP_NAMES = Object.freeze([
   'Require approving Claude review',
   'Require approving Codex review',
 ]);
+// Contract with `tests.yml`: the step that runs only when the review gate
+// exited 0 through the quota fail-open (`fail_open=true`), not on a verdict.
+export const REVIEW_GATE_FAIL_OPEN_STEP_NAME = 'Review gate fail-open (quota API esaurita)';
 const FINDINGS_HEADING_RE = /^\s{0,3}#{1,3}\s+Findings\b[^\n]*$/i;
 const ANY_HEADING_RE = /^\s{0,3}#{1,3}\s+\S/;
 const IMPORTANT_COUNT_RE = /\bImportant\s*:\s*(\d+)\b/gi;
@@ -261,6 +271,16 @@ function testOnlyReviewIsApproved(review, head) {
   return reviewHasZeroFindings(review.body) && reviewHasLgtm(review.body);
 }
 
+/**
+ * True when the required job carries the fail-open marker step in any state
+ * other than `skipped`: the review gate went green without reading a verdict.
+ * A job without the step (older `tests.yml`) is not failed-open.
+ */
+export function reviewGateFailedOpen(job) {
+  return Array.isArray(job?.steps) && job.steps.some((step) => step?.name === REVIEW_GATE_FAIL_OPEN_STEP_NAME
+    && step?.conclusion !== 'skipped');
+}
+
 /** Select the newest generation of the required check; active/ambiguous runs block. */
 export function requiredVitestDecision(checkRuns, head) {
   if (!Array.isArray(checkRuns) || typeof head !== 'string' || !head) {
@@ -438,6 +458,9 @@ export function reviewGateEvidenceDecision({
       || validTimestamp(job.completed_at) === null
       || !Array.isArray(job.steps)) {
     return deny('job tests della prova review-gate non verificabile');
+  }
+  if (reviewGateFailedOpen(job)) {
+    return deny('review gate in fail-open per quota API: nessun verdetto letto dal gate');
   }
 
   const steps = job.steps.filter((step) => REVIEW_GATE_STEP_NAMES.includes(step?.name));
@@ -684,6 +707,8 @@ export function evaluateNativeAutoMerge({
   reviewGateEvidence = null,
   inProgressWorkflowRunId = null,
   repository = null,
+  requiredCheckJob = null,
+  failOpenReviewInput = null,
 } = {}) {
   if (!pr || pr.state !== 'OPEN' || pr.isDraft !== false || pr.baseRefName !== 'main') {
     return { allow: false, reason: 'PR non aperta, draft o non basata su main' };
@@ -741,6 +766,28 @@ export function evaluateNativeAutoMerge({
 
   const check = requiredVitestDecision(checkRuns, pr.headRefOid);
   if (!check.allow) return check;
+  // The green check validates an older LGTM only when the review gate really
+  // evaluated it, and an exact-head LGTM only for the body the gate checked.
+  // When the gate failed open it checked neither: the carry-forward is denied,
+  // and an exact-head LGTM must carry the revision of the CURRENT body, read
+  // here by `main()` (`failOpenReviewInput`).
+  if (review && reviewIsApproved(review) && reviewGateFailedOpen(requiredCheckJob)) {
+    if (review.commit_id !== pr.headRefOid) {
+      return {
+        allow: false,
+        reason: 'LGTM carry-forward non verificato: il review gate del check required è in fail-open per quota API',
+      };
+    }
+    const revision = normalizeReviewInputRevision(failOpenReviewInput?.reviewRevision);
+    if (!revision
+        || String(failOpenReviewInput?.headSha || '').toLowerCase() !== pr.headRefOid.toLowerCase()
+        || !reviewHasInputRevision(review.body, revision)) {
+      return {
+        allow: false,
+        reason: 'LGTM sulla HEAD non legata al body PR corrente: il review gate del check required è in fail-open per quota API',
+      };
+    }
+  }
   if (reviewGateException.allow) {
     const latestCheck = latestRequiredVitestCheck(checkRuns, pr.headRefOid);
     if (!latestCheck || latestCheck.id !== reviewGateException.checkId) {
@@ -785,6 +832,8 @@ export function revalidateNativeAutoMerge({
   reviewGateEvidence = null,
   inProgressWorkflowRunId = null,
   repository = null,
+  requiredCheckJob = null,
+  failOpenReviewInput = null,
 } = {}) {
   if (!pr || !Object.hasOwn(pr, 'autoMergeRequest')) {
     return { allow: false, action: 'skip', reason: 'stato auto-merge non verificabile' };
@@ -797,6 +846,8 @@ export function revalidateNativeAutoMerge({
     reviewGateEvidence,
     inProgressWorkflowRunId,
     repository,
+    requiredCheckJob,
+    failOpenReviewInput,
   });
   if (pr.autoMergeRequest !== null) {
     return {
@@ -1073,6 +1124,32 @@ function loadReviewGateEvidence(repo, prNumber, head, checkRuns, review) {
   return withTransport({ ...evidence, ...loadCodexCarryForwardInputs(repo, prNumber, review) });
 }
 
+/**
+ * The required job, read only when an approving review sits on an older
+ * commit: that is the one path where the green check stands in for the review
+ * gate's carry-forward, so a fail-open marker there must be visible. A check
+ * whose job cannot be located is a read failure, never a silent pass.
+ */
+function loadRequiredCheckJob(repo, checkRuns, head, review) {
+  if (!review || !reviewIsApproved(review)) return null;
+  const check = latestRequiredVitestCheck(checkRuns, head);
+  if (!check) return null; // requiredVitestDecision denies on its own
+  const location = parseActionsJobUrl(check.details_url, repo);
+  if (!location) throw new Error('job del check required non localizzabile per verificare il fail-open del review gate');
+  return ghReadJson(['api', `repos/${repo}/actions/jobs/${location.jobId}`]);
+}
+
+/**
+ * Only after a fail-open of the review gate on an exact-head LGTM: the body
+ * revision the gate did not check, read here with the same digest
+ * `tests.yml` and `review-gate.mjs` compute.
+ */
+function loadFailOpenReviewInput(repo, prNumber, head, review, requiredCheckJob) {
+  if (!review || !reviewIsApproved(review) || review.commit_id !== head
+      || !reviewGateFailedOpen(requiredCheckJob)) return null;
+  return reviewInputContextFromPullRequest(ghReadJson(['api', `repos/${repo}/pulls/${prNumber}`]));
+}
+
 function positiveIntegerFromEnv(value) {
   if (!/^[1-9]\d*$/u.test(String(value || ''))) return null;
   const parsed = Number(value);
@@ -1237,6 +1314,8 @@ function main() {
   let checkRuns;
   let verifiedTestOnlyReview;
   let reviewGateEvidence;
+  let requiredCheckJob;
+  let failOpenReviewInput;
   try {
     reviews = loadReviews(repo, prNumber);
     checkRuns = loadCheckRuns(repo, pr.headRefOid);
@@ -1247,6 +1326,19 @@ function main() {
       pr.headRefOid,
       checkRuns,
       latestReviewGateCandidate(reviews, pr.headRefOid),
+    );
+    requiredCheckJob = loadRequiredCheckJob(
+      repo,
+      checkRuns,
+      pr.headRefOid,
+      latestReviewGateCandidate(reviews, pr.headRefOid),
+    );
+    failOpenReviewInput = loadFailOpenReviewInput(
+      repo,
+      prNumber,
+      pr.headRefOid,
+      latestReviewGateCandidate(reviews, pr.headRefOid),
+      requiredCheckJob,
     );
   } catch (error) {
     if (hadAutoMerge) {
@@ -1266,6 +1358,8 @@ function main() {
     reviewGateEvidence,
     inProgressWorkflowRunId,
     repository: repo,
+    requiredCheckJob,
+    failOpenReviewInput,
   });
   console.log(`Native auto-merge guard PR #${prNumber} HEAD=${pr.headRefOid}: ${decision.reason}`);
   if (decision.action === 'revoke') {
@@ -1303,6 +1397,8 @@ function main() {
   let finalCheckRuns;
   let finalVerifiedTestOnlyReview;
   let finalReviewGateEvidence;
+  let finalRequiredCheckJob;
+  let finalFailOpenReviewInput;
   try {
     finalReviews = loadReviews(repo, prNumber);
     finalCheckRuns = loadCheckRuns(repo, current.headRefOid);
@@ -1318,6 +1414,19 @@ function main() {
       current.headRefOid,
       finalCheckRuns,
       latestReviewGateCandidate(finalReviews, current.headRefOid),
+    );
+    finalRequiredCheckJob = loadRequiredCheckJob(
+      repo,
+      finalCheckRuns,
+      current.headRefOid,
+      latestReviewGateCandidate(finalReviews, current.headRefOid),
+    );
+    finalFailOpenReviewInput = loadFailOpenReviewInput(
+      repo,
+      prNumber,
+      current.headRefOid,
+      latestReviewGateCandidate(finalReviews, current.headRefOid),
+      finalRequiredCheckJob,
     );
   } catch (error) {
     if (current.autoMergeRequest !== null) {
@@ -1337,6 +1446,8 @@ function main() {
     reviewGateEvidence: finalReviewGateEvidence,
     inProgressWorkflowRunId,
     repository: repo,
+    requiredCheckJob: finalRequiredCheckJob,
+    failOpenReviewInput: finalFailOpenReviewInput,
   });
   console.log(`Native auto-merge guard PR #${prNumber} final gate: ${finalDecision.reason}`);
   if (finalDecision.action === 'revoke') {
