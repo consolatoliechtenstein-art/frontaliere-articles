@@ -2869,7 +2869,7 @@ export async function main(
         if (cleanupResult.failures === 0) {
           await assertMainFreshImpl();
           cleanupResult.manifestPublished = publishPageManifestImpl({
-            manifest: pageManifestFromPages({ section, commit: releaseCommit, pages: [] }),
+            manifest: pageManifestFromPages({ section, commit: releaseCommit, pages: [], phase: 'release' }),
             distDir,
           });
           if (!cleanupResult.manifestPublished) cleanupResult.failures++;
@@ -3265,6 +3265,7 @@ export async function main(
       section,
       commit: releaseCommit,
       pages: migrationManifestPages(section, previousArticlePages, previousArchivePages),
+      phase: 'checkpoint',
     })
     : null;
   if (migrationManifest) {
@@ -3332,7 +3333,7 @@ export async function main(
         ...pages.filter((page) => page.kind !== 'article'),
       ]
       : verifiedArticlePages;
-    const currentManifest = pageManifestFromPages({ section, commit: releaseCommit, pages: manifestPages });
+    const currentManifest = pageManifestFromPages({ section, commit: releaseCommit, pages: manifestPages, phase: 'release' });
     const nextManifest = aggregatePagesAllowed
       ? currentManifest
       : publishedManifestPages
