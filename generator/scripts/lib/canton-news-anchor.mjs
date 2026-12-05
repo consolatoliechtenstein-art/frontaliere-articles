@@ -5,10 +5,13 @@
  *
  * ## Perche' esiste
  *
- * `buildCantonProfile(...).anchors` ancorava un titolo al cantone solo con
- * `isInCantonArea` (canton-classifier.mjs), che riconosce i demonimi in
- * ITALIANO («ticinese», «zurighese») e scarta per costruzione «Zug», «Bern»,
- * «Jura» e «Freiburg» nudi perche' ambigui. Le fonti delle sezioni cantonali
+ * `buildCantonProfile(...).anchors` era un gate composito
+ * (`hasSourceGroundedLocalEvidence`: marker del filtro per cantone, luoghi e
+ * istituzioni del cantone, segnale frontalieri, fonte con scope del cantone),
+ * e il suo unico riconoscimento di luoghi nel TESTO era `isInCantonArea`
+ * (canton-classifier.mjs), che legge i demonimi in ITALIANO («ticinese»,
+ * «zurighese») e scarta per costruzione «Zug», «Bern», «Jura» e «Freiburg»
+ * nudi perche' ambigui. Le fonti delle sezioni cantonali
  * sono pero' tedesche e francesi: misurato il 2026-12-04/05 su 24 feed Google
  * News, un titolo che nomina il cantone ("Zuger Schloss", "Luzerner
  * Kantonsrat", "genevois", "neuchâtelois", "Solothurner") veniva scartato dal
@@ -16,7 +19,8 @@
  *
  * `isInCantonArea` NON si tocca: alimenta anche il campo `canton` del registro
  * e gli hub, dove la precisione italiana e' voluta. Questa funzione e'
- * dedicata al gate dello scan e viene sommata (OR) all'ancora esistente.
+ * dedicata al gate dello scan e viene sommata (OR) al gate composito
+ * esistente, che resta com'e'.
  *
  * ## Cosa riconosce
  *
@@ -82,6 +86,29 @@ const FR_END = '(?:e)?s?';
 const FORMAL_PREFIX = '(?:kantons?|stadt|gemeinde|canton(?:e)?|ville|commune|citt[àa]|city)\\s+'
   + '(?:(?:de\\s+la|de|du|di|of|von|des)\\s+|d[\'’]\\s*|l[\'’]\\s*)?';
 
+/**
+ * Separatore fra le parole di un'esclusione: spazio, trattino ASCII, trattini
+ * Unicode (U+2010, U+2011 non-breaking, U+2012, U+2013) o niente («Berner
+ * Konvention», «Berner-Konvention», «Bernerkonvention»).
+ */
+const SEP = '[\\s\\u2010\\u2011\\u2012\\u2013-]*';
+/** `\\s+`/`\\s*` di un pattern di esclusione diventano SEP: vale per TUTTE le esclusioni. */
+const withSep = (source) => source.replace(/\\s[+*]/gu, SEP);
+
+/**
+ * Segnale POSITIVO svizzero o cantonale, richiesto ai match deboli di Friburgo
+ * («Freiburger», «Stadt Freiburg»): assenza di indizi tedeschi non basta, un
+ * feed generalista porta anche Freiburg im Breisgau.
+ */
+const FRIBOURG_SWISS_SIGNAL_RE = new RegExp(
+  `${BEFORE}(?:fribourg\\p{L}*|kanton\\p{L}*|canton\\p{L}*|staatsrat|conseil\\s+d['’]?[eé]tat|grossrat|grosser\\s+rat|`
+  + 'grand\\s+conseil|sense(?:bezirk)?|saane(?:bezirk)?|seebezirk|greyerz(?:bezirk)?|gruy[eè]re|broye|gl[aâ]ne|veveyse|'
+  + 'bulle|murten|morat|d[uü]dingen|romont|estavayer|t[aä]fers|kerzers|plaffeien|schmitten|'
+  + 'schweiz\\p{L}*|suisse|swiss|svizzera|eidgen[oö]ss\\p{L}*|chf|romandie|westschweiz|welschland|'
+  + `bundesrat|conseil\\s+f[eé]d[eé]ral|hfr|hocheyfrib)${AFTER}`,
+  'iu',
+);
+
 const FRIBOURG_BREISGAU_RE = /breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]dbaden|sc\s+freiburg|bundesliga|deutschland|brisgau/iu;
 
 /**
@@ -92,6 +119,8 @@ const FRIBOURG_BREISGAU_RE = /breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]d
  *   - `caseSensitive`: come `names` ma con l'iniziale maiuscola obbligatoria;
  *   - `explicit`: riferimenti inequivocabili al cantone, che prevalgono sulla
  *     guardia (nessun controllo di contesto);
+ *   - `weakRequire`: segnale POSITIVO richiesto nel contesto locale (piu' largo,
+ *     `POSITIVE_WORDS`) perche' un match `weak` valga;
  *   - `weakGuard`: se il CONTESTO LOCALE della menzione (la frase, ±`LOCAL_WORDS`
  *     parole) lo soddisfa, il match dei termini marcati `weak` salta;
  *   - `strip`: frasi che nominano il luogo senza parlarne, cancellate prima.
@@ -111,7 +140,7 @@ const DEFS = Object.freeze({
     demonyms: [`basler${DE_END}`, `baselbieter${DE_END}`, `baselst[aä]dter${DE_END}`, `bâlois${FR_END}`],
     strip: [
       'basel\\s+(?:iii|iv|ii)',
-      'basel[-\\s]+(?:3|4)',
+      'basel\\s+(?:3|4)',
       'bâle\\s+(?:iii|iv|ii)',
       'basler\\s+(?:ausschuss|komitee|abkommen|konvention|[uü]bereinkommen)',
       'basel\\s+(?:committee|convention)',
@@ -135,6 +164,7 @@ const DEFS = Object.freeze({
     demonyms: [`fribourgeois${FR_END}`],
     weakDemonyms: [`freiburger${DE_END}`],
     weakGuard: FRIBOURG_BREISGAU_RE,
+    weakRequire: FRIBOURG_SWISS_SIGNAL_RE,
     strip: [
       'freiburg\\s+(?:im|i\\.?)\\s*(?:breisgau|br\\.?)',
       'fribourg-en-brisgau',
@@ -177,7 +207,7 @@ const DEFS = Object.freeze({
     demonyms: [`luzerner${DE_END}`, `lucernois${FR_END}`],
   },
   NE: {
-    names: ['neuenburg(?!\\s+am\\s+rhein)', 'neuch[aâ]tel'],
+    names: ['neuenburg', 'neuch[aâ]tel'],
     demonyms: [`neuenburger${DE_END}`, `neuch[aâ]telois${FR_END}`],
     strip: ['neuenburg\\s+am\\s+rhein'],
   },
@@ -285,12 +315,19 @@ const ZUG_TRAIN_STEMS = [
   '(?:fern|regional|nah|g[uü]ter|personen|schienen|zugs?)verkehr', 'zugs?verbindung', 'zugausfall',
   'zugfahrt', 'zugreise', 'zugstrecke', 'zugpersonal', 'zugungl[uü]ck', 'zugticket', 'zugbillett',
   'zugkomposition', 'zugsicherung', 'zugh[aä]ufigkeit', 'taktfahrplan', 'halbstundentakt', 'viertelstundentakt',
-  'stundentakt', 'ersatzbus',
+  'stundentakt', 'ersatzbus', 'fahrplan', 'abfahrt', 'ankunft', 'haltezeit', 'fahrzeit',
   // francese
   'ferroviaire', 'voyageurs', 'd[eé]raill',
 ];
 /** Sigle e parole brevi: solo intere (o con un composto a trattino, «SBB-Fahrplan»): «Lokale», «Trainer» no. */
 const ZUG_TRAIN_WORDS = ['sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'wagon', 'gare', 'gares'];
+/** Orari e ritardi: «später»/«hält»/«kommt» generici NO («Entscheid kommt später»), con quantita' o moto («kommt ... an», «20 Minuten später») si'. */
+const ZUG_TRAIN_PHRASES_RE = new RegExp(
+  `${BEFORE}(?:\\d+\\s*(?:minuten|min\\.?|stunden|std\\.?)\\s+(?:sp[aä]ter|versp[aä]tung|verz[oö]gerung)|`
+  + '(?:kommt|trifft|f[aä]hrt|h[aä]lt|steht|rollt)\\s+(?:\\p{L}+\\s+){0,4}(?:an|ab|ein|aus|pünktlich|puenktlich)|'
+  + `h[aä]lt\\s+(?:in|an|nicht|bei)|halt\\s+auf\\s+verlangen)${AFTER}`,
+  'iu',
+);
 const ZUG_TRAIN_CONTEXT_RE = new RegExp(
   `${BEFORE}(?:(?:${ZUG_TRAIN_STEMS.join('|')})\\p{L}*(?:-\\p{L}+)*|(?:${ZUG_TRAIN_WORDS.join('|')})(?:-\\p{L}+)*)${AFTER}`,
   'iu',
@@ -302,6 +339,8 @@ const ZUG_TRAIN_CONTEXT_RE = new RegExp(
  * separa il titolo dal lead: il tetto in parole si'.
  */
 export const LOCAL_WORDS = 6;
+/** Finestra piu' larga per un segnale POSITIVO (`weakRequire`): titolo e lead incollati. */
+export const POSITIVE_WORDS = 10;
 const SENTENCE_BREAK_RE = /[.!?…]\s+|\n/u;
 
 /**
@@ -309,9 +348,9 @@ const SENTENCE_BREAK_RE = /[.!?…]\s+|\n/u;
  * limitata a `LOCAL_WORDS` parole per lato. Una parola come «Bundesliga» o
  * «SBB» lontana dalla menzione, o in un'altra frase, non la riguarda.
  */
-function localContext(text, start, end) {
-  const left = text.slice(0, start).split(SENTENCE_BREAK_RE).pop().split(/\s+/u).filter(Boolean).slice(-LOCAL_WORDS);
-  const right = text.slice(end).split(SENTENCE_BREAK_RE)[0].split(/\s+/u).filter(Boolean).slice(0, LOCAL_WORDS);
+function localContext(text, start, end, words = LOCAL_WORDS) {
+  const left = text.slice(0, start).split(SENTENCE_BREAK_RE).pop().split(/\s+/u).filter(Boolean).slice(-words);
+  const right = text.slice(end).split(SENTENCE_BREAK_RE)[0].split(/\s+/u).filter(Boolean).slice(0, words);
   return `${left.join(' ')} ${text.slice(start, end)} ${right.join(' ')}`;
 }
 
@@ -332,7 +371,8 @@ function bareZug(text) {
     const next = WORD_AFTER_RE.exec(text.slice(m.index + m[0].length))?.[1]?.toLowerCase();
     if (prev && ZUG_BLOCK_BEFORE.has(prev)) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
-    if (ZUG_TRAIN_CONTEXT_RE.test(localContext(text, m.index, m.index + m[0].length))) continue;
+    const ctx = localContext(text, m.index, m.index + m[0].length);
+    if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
     return m[0];
   }
   return null;
@@ -358,8 +398,8 @@ const COMPILED = new Map(Object.entries(DEFS).map(([code, def]) => {
   for (const source of def.formal || []) {
     terms.push({ kind: 'formal', weak: Boolean(def.weakFormal), re: compile(source, { prefix: FORMAL_PREFIX }) });
   }
-  const strip = (def.strip || []).map((source) => new RegExp(`${BEFORE}(?:${source})${AFTER}`, 'giu'));
-  return [code, Object.freeze({ terms, strip, weakGuard: def.weakGuard || null })];
+  const strip = (def.strip || []).map((source) => new RegExp(`${BEFORE}(?:${withSep(source)})${AFTER}`, 'giu'));
+  return [code, Object.freeze({ terms, strip, weakGuard: def.weakGuard || null, weakRequire: def.weakRequire || null })];
 }));
 
 /** Normalizza (NFC, apostrofi tipografici) cio' che il testo puo' avere in forma diversa. */
@@ -393,9 +433,11 @@ export function findCantonNewsAnchor(code, text) {
     // testo intero, e solo un'altra menzione non guardata lo ancora.
     const global = new RegExp(term.re.source, `${term.re.flags}g`);
     for (const m of hay.matchAll(global)) {
-      if (!def.weakGuard.test(localContext(hay, m.index, m.index + m[0].length))) {
-        return { term: m[0], kind: term.kind };
-      }
+      const end = m.index + m[0].length;
+      if (def.weakGuard.test(localContext(hay, m.index, end))) continue;
+      // Segnale positivo: l'assenza di indizi tedeschi non prova il cantone.
+      if (def.weakRequire && !def.weakRequire.test(localContext(hay, m.index, end, POSITIVE_WORDS))) continue;
+      return { term: m[0], kind: term.kind };
     }
   }
   if (String(code).toUpperCase() === 'ZG') {

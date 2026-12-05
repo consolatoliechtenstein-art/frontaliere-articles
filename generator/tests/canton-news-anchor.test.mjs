@@ -93,7 +93,7 @@ test('demonimi tedeschi e francesi dell\'elenco del compito', () => {
   };
   for (const [code, demonyms] of Object.entries(cases)) {
     for (const d of demonyms) {
-      const found = findCantonNewsAnchor(code, `Der ${d} Verein entscheidet`);
+      const found = findCantonNewsAnchor(code, `Der ${d} Verein in der Schweiz entscheidet`);
       assert.equal(found?.kind, 'demonym', `${code}: ${d}`);
     }
   }
@@ -118,7 +118,7 @@ test('forme formali: Kanton X, Stadt X, canton de X, ville de X', () => {
     ['ZG', 'Stadt Zug baut ein neues Schulhaus'],
     ['ZG', 'Der Zug entgleist im Kanton Zug'],
     ['FR', 'Kanton Freiburg erhöht die Prämienverbilligung'],
-    ['FR', 'Stadt Freiburg plant ein neues Quartier'],
+    ['FR', 'Stadt Freiburg plant ein neues Quartier im Kanton'],
     ['FR', 'Le canton de Fribourg adopte son budget'],
     ['JU', 'Kanton Jura erhöht den Mindestlohn'],
     ['JU', 'Le canton du Jura adopte son budget'],
@@ -151,6 +151,34 @@ test('«Zug» treno: non e\' il cantone', () => {
   }
   // Il treno non ancora nemmeno quando e' nominato un altro cantone.
   assert.equal(hasCantonNewsAnchor('LU', 'Der Zug entgleist bei Zürich'), false);
+});
+
+test('«Zug» nudo: Fahrplan generico, orari e ritardi sono contesto ferroviario', () => {
+  // Rilievo della review: «Fahrplan» generico e «später» non erano nel lessico.
+  for (const text of [
+    'Fahrplan: Zug kommt 20 Minuten später',
+    'Zug kommt 20 Minuten später',
+    'Zug mit 5 Minuten Verspätung',
+    'Zug mit Abfahrt um 8 Uhr',
+    'Zug: Ankunft in Zürich um 9 Uhr',
+    'Zug kommt pünktlich an',
+    'Zug fährt um 8 Uhr ab',
+    'Zug hält in Baar',
+    'Fahrplan 2027: Zug mit neuem Halt',
+    'Zug: Neuer Fahrplan ab Dezember',
+    'Fahrplanwechsel: Zug fährt öfter',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // «später», «kommt», «bleibt» da soli non sono ferroviari.
+  for (const text of [
+    'Zug: Entscheid kommt später',
+    'Zug: Gemeinde entscheidet später über das Budget',
+    'Zug bleibt Steuerparadies',
+    'Zug verteilt 150 Millionen',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
 });
 
 test('«Zug» nudo: contesti ferroviari come «im Fernverkehr» non ancorano, «Verkehr» da solo si', () => {
@@ -187,6 +215,28 @@ test('«Zug» nudo: contesti ferroviari come «im Fernverkehr» non ancorano, «
   }
   // Un'altra frase con lessico ferroviario non spegne la menzione.
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen. Der Fernverkehr der SBB wird ausgebaut.'), true);
+});
+
+test('esclusioni dei falsi amici: spazio, trattino, trattino Unicode e composti', () => {
+  const pairs = [
+    ['BE', ['Berner Konvention', 'Berner-Konvention', 'Berner\u2011Konvention', 'Berner\u2013Konvention', 'Bernerkonvention', 'Berner Sennenhund', 'Berner-Sennenhund', 'Berner\u2011Sennenhund', 'Convention de Berne', 'Convention-de-Berne']],
+    ['BASILEA', ['Basel III', 'Basel-III', 'Basel\u2011III', 'Basel 3', 'Basel-3', 'Basler Komitee', 'Basler-Komitee', 'Basler\u2011Komitee', 'Basler Ausschuss', 'Art Basel Miami', 'Art-Basel-Miami', 'Comité de Bâle', 'Bâle III', 'Bâle-III']],
+    ['GE', ['Genfer Konvention', 'Genfer-Konvention', 'Genfer\u2011Konvention', 'Genfer Flüchtlingskonvention', 'Genfer-Atomgespräche', 'Convention de Genève', 'Conventions-de-Genève', 'Accords de Genève']],
+    ['VS', ['Wallis and Futuna', 'Wallis-und-Futuna', 'Wallis\u2011et\u2011Futuna']],
+    ['JU', ['Arc jurassien', 'Arc-jurassien', 'Arc\u2011jurassien', 'Chaîne jurassienne', 'Massif-jurassien']],
+    ['NE', ['Neuenburg am Rhein', 'Neuenburg-am-Rhein', 'Neuenburg\u2011am\u2011Rhein']],
+    ['TI', ['Parco del Ticino', 'Parco-del-Ticino', 'Boffalora sopra Ticino', 'fiume Ticino', 'fiume-Ticino']],
+    ['FR', ['Freiburg im Breisgau', 'Freiburg-im-Breisgau', 'Freiburg\u2011im\u2011Breisgau', 'Freiburg i. Br.', 'Freiburg i.Br.', 'Fribourg-en-Brisgau']],
+  ];
+  for (const [code, phrases] of pairs) {
+    for (const phrase of phrases) {
+      assert.equal(hasCantonNewsAnchor(code, `Wichtige Nachrichten: ${phrase} wird diskutiert`), false, `${code}: ${phrase}`);
+    }
+  }
+  // L'esclusione non cancella il cantone quando il testo lo nomina altrove.
+  assert.equal(hasCantonNewsAnchor('BE', 'Berner-Konvention: Der Berner Grosse Rat berät den Wolf'), true);
+  assert.equal(hasCantonNewsAnchor('GE', 'Genfer-Konvention: Genfer Regierung reagiert'), true);
+  assert.equal(hasCantonNewsAnchor('BASILEA', 'Basel-III: Basler Kantonalbank passt Kapital an'), true);
 });
 
 test('«Bern»/«Bundesbern»: la politica federale non e\' il cantone', () => {
@@ -254,7 +304,7 @@ test('«Freiburg»: la guardia guarda la frase della menzione, non il lead inter
     )),
     true,
   );
-  assert.equal(hasCantonNewsAnchor('FR', withLead('Stadt Freiburg baut ein neues Schulhaus für 300 Kinder im Quartier Schönberg', 'Auch die Bundesliga ist ein Thema in Deutschland.')), true);
+  assert.equal(hasCantonNewsAnchor('FR', withLead('Stadt Freiburg in der Schweiz baut ein neues Schulhaus für 300 Kinder im Quartier Schönberg', 'Auch die Bundesliga ist ein Thema in Deutschland.')), true);
   // Nel contesto della menzione la guardia scatta ancora.
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'SC Freiburg gewinnt in der Bundesliga'), false);
@@ -263,9 +313,50 @@ test('«Freiburg»: la guardia guarda la frase della menzione, non il lead inter
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Studenten im Schwarzwald unterwegs'), false);
   // Una menzione guardata non cancella una seconda, non guardata, piu' lontana.
   assert.equal(
-    hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen. Die Freiburger Regierung hat gestern das Budget verabschiedet'),
+    hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen. Die Freiburger Regierung im Kanton hat gestern das Budget verabschiedet'),
     true,
   );
+});
+
+test('«Freiburg» debole: serve un segnale POSITIVO svizzero o cantonale nel contesto', () => {
+  // Rilievo della review: l'assenza di indizi tedeschi non prova Friburgo svizzera.
+  for (const text of [
+    'Stadt Freiburg plant ein neues Quartier',
+    'Freiburger Regierung erhöht die Gebühren für Familien',
+    'Freiburger Stadtrat beschliesst das Budget 2027',
+    'Freiburger Studierende protestieren gegen die Mieten',
+    'Stadt Freiburg erhöht die Parkgebühren ab Januar',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('FR', text), false, text);
+  }
+  // Con un segnale positivo nel contesto (cantone, distretti, citta', Svizzera, CHF) ancora.
+  for (const text of [
+    'Freiburger Regierung erhöht die Gebühren im Kanton',
+    'Freiburger Fussballer überzeugen in Bulle',
+    'Freiburger Verein in Düdingen feiert Jubiläum',
+    'Stadt Freiburg plant ein neues Quartier mit 40 Millionen CHF',
+    'Freiburger Gemeinden im Sensebezirk fusionieren',
+    'Freiburger Staatsrat beschliesst das Budget',
+    'Freiburger Bauern in Murten klagen über die Preise',
+    'Stadt Freiburg in der Schweiz erhöht die Parkgebühren',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('FR', text), true, text);
+  }
+  // Il segnale positivo non scavalca la guardia negativa nel contesto della menzione.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga, ein Schweizer Trainer'), false);
+  // Il segnale positivo deve essere VICINO alla menzione, non in un'altra frase.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Regierung erhöht die Gebühren. Im Kanton Bern bleibt alles gleich.'), false);
+  // Nome inequivocabile e riferimenti espliciti restano forti, senza altro segnale.
+  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg: Neues Quartier geplant'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Kanton Freiburg plant ein neues Quartier'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Les Fribourgeois votent'), true);
+});
+
+test('«Freiburg» debole con fonte a scope FR: l\'ancora vecchia del profilo resta', () => {
+  // Il gate composito ancora gia' qualunque testo di una fonte con scope FR o del filtro per cantone.
+  const fr = profileOf('FR');
+  assert.equal(fr.anchors('Freiburger Regierung erhöht die Gebühren', 'https://example.invalid/a', 'https://example.invalid/feed'), false);
+  assert.equal(fr.anchors('Freiburger Regierung erhöht die Gebühren', 'https://example.invalid/a', 'https://example.invalid/feed', 'FR'), true);
 });
 
 test('«Freiburg»: un riferimento cantonale esplicito prevale sulla guardia', () => {
