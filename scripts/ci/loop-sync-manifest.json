@@ -2887,8 +2887,8 @@
       "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
       "baseline": {
         "site": null,
-        "corpus": "4d5fccf5a77310ce",
-        "alignedAt": "2026-12-04"
+        "corpus": "cd5481799bc8e849",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -5534,9 +5534,9 @@
       "sitePath": ".github/corpus-workflows/translate-pending.yml",
       "mode": "identical",
       "baseline": {
-        "site": "83c4952a2e7494e4",
-        "corpus": "83c4952a2e7494e4",
-        "alignedAt": "2026-12-01"
+        "site": "73f55a76e1b5aac0",
+        "corpus": "73f55a76e1b5aac0",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -5546,8 +5546,8 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "f0e82d75032a7a10",
-        "corpus": "f0e82d75032a7a10",
+        "site": "53bc287adef55e0f",
+        "corpus": "53bc287adef55e0f",
         "alignedAt": "2026-12-05"
       }
     },
@@ -5647,7 +5647,7 @@
       "reason": "Watchdog manuale della coda translate del corpus storico: censisce active/pending con sole GET bounded, separa la copertura storica troncabile e segnala il queue SLO. La preservazione rerun schedule e provata da workflow 347680591, run 33550046319, artifact 9817045831, schema v1 e token hash sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91; il recovery resta manuale per policy e il rerun autorizzato e protetto da claim/successor guard live.",
       "baseline": {
         "site": null,
-        "corpus": "2501c94b7846d635",
+        "corpus": "6cfb6ecf31029e7e",
         "alignedAt": "2026-09-01"
       }
     },
@@ -5657,7 +5657,7 @@
       "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, non riclassifica come pending una run workflow-level ancora `in_progress` quando il job `translate` e' gia' terminale e resta attivo solo il recovery/post-processing, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
       "baseline": {
         "site": null,
-        "corpus": "ffeface9e587c7b3",
+        "corpus": "cdce5fed61bd35cd",
         "alignedAt": "2026-12-05"
       }
     },
@@ -5677,7 +5677,7 @@
       "reason": "Recovery manuale corpus-only della coda translate: workflow_dispatch osserva per default in target-only e mantiene claim/executor separati; claim_and_rerun usa un claim immutabile e un successor guard effectively-once blob-bound. Lo schedule resta assente per policy anche con preservazione provata.",
       "baseline": {
         "site": null,
-        "corpus": "7c64e6bcc3f521d5",
+        "corpus": "512a402383f9fd25",
         "alignedAt": "2026-09-01"
       }
     },
@@ -7663,7 +7663,7 @@
       "reason": "Rinnovo mensile del vocabolario di domanda per sezione cantonale (F6.2): rigenera generator/data/section-demand-vocabulary.json da Search Console con il filtro di privacy e apre una PR di soli dati. Il sito non ha ne' il builder ne' il ranker di sezione.",
       "baseline": {
         "site": null,
-        "corpus": "e8b9684ae3f550b6",
+        "corpus": "01583bf5f5a23a58",
         "alignedAt": "2026-11-28"
       }
     },
