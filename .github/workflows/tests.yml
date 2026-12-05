@@ -532,6 +532,7 @@ jobs:
       # aggiunti sono gia' coperti dal manifest; altrimenti una sola lettura
       # dell'albero del sito, fail-closed.
       - name: Gemelli aggiunti dalla PR dichiarati nel manifest (diff-scoped)
+        id: twin_census
         if: ${{ steps.body_contract.outcome != 'failure' && !cancelled() && steps.unit_gates.conclusion == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -824,6 +825,9 @@ jobs:
           PR_NUMBER: ${{ steps.resolve.outputs.pr_number }}
           BODY_FILE: ${{ runner.temp }}/review-body.txt
           TRUSTED_GH_BIN: ${{ steps.trusted_gh.outputs.path }}
+          # 2026-12-05: un runner fermo 15 min costa (coda satura). Si attende
+          # il reset solo se arriva entro 3 min, come nei gate.
+          GH_RATE_LIMIT_MAX_WAIT_MS: '180000'
         run: |
           set -euo pipefail
           rate_limit_helper="$(dirname "${REVIEW_GATE_MAIN_MODULE:-/nonexistent/review-gate.mjs}")/lib/gh-rate-limit.mjs"
@@ -862,6 +866,7 @@ jobs:
         id: guard
         if: steps.body_contract.outcome != 'failure' && steps.resolve.outputs.should_review == 'true'
         env:
+          REVIEW_API_CACHE: ${{ runner.temp }}/review-api-cache
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ steps.resolve.outputs.pr_number }}
@@ -905,6 +910,10 @@ jobs:
             echo "::error::Le review della PR sono cambiate fra due letture consecutive (dismissal o review concorrente) → claim review fail-closed, nessun nuovo Codex."
             exit 1
           fi
+          # Una sola lettura per run: la pagina verificata qui sopra serve anche
+          # al tier, che prima rileggeva `/reviews` dal bucket condiviso.
+          mkdir -p "$REVIEW_API_CACHE"
+          printf '%s' "$reviews" > "$REVIEW_API_CACHE/reviews.json"
           # Conta ogni review terminale del reviewer, non solo `## LGTM`:
           # un Important, una domanda o un nit senza LGTM e' comunque un
           # giudizio gia' emesso. Il fallback Codex vale solo con il marker
@@ -1266,6 +1275,7 @@ jobs:
         id: tier
         if: steps.body_contract.outcome != 'failure' && steps.resolve.outputs.should_review == 'true' && steps.guard.outputs.skip != 'true' && steps.review_claim.outputs.claim_allowed == 'true'
         env:
+          REVIEW_API_CACHE: ${{ runner.temp }}/review-api-cache
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TRUSTED_GH_BIN: ${{ steps.trusted_gh.outputs.path }}
           PR_NUMBER: ${{ steps.resolve.outputs.pr_number }}
@@ -1389,7 +1399,16 @@ jobs:
           # precedente, si valuta SOLO il delta, non l'intera PR.
           # Uno stato review sconosciuto (#1762) fa fallire jq: niente base
           # incrementale, review piena — e il motivo resta nel log.
-          if ! lastRev=$(timeout --kill-after=1s 60s gh api "repos/$REPO/pulls/$PR_NUMBER/reviews" --paginate --slurp 2>/dev/null \
+          # Le review arrivano dalla pagina gia' letta e verificata dal guard
+          # in questa run; l'API resta solo il ripiego se il file manca.
+          review_pages() {
+            if [ -s "$REVIEW_API_CACHE/reviews.json" ]; then
+              cat "$REVIEW_API_CACHE/reviews.json"
+            else
+              timeout --kill-after=1s 60s gh api "repos/$REPO/pulls/$PR_NUMBER/reviews" --paginate --slurp 2>/dev/null
+            fi
+          }
+          if ! lastRev=$(review_pages \
             | jq -r --arg revision "$REVIEW_REVISION" '
               def has_current_revision($expected):
                 [((.body // "") | split("\n")[] | rtrimstr("\r")
@@ -2023,6 +2042,16 @@ jobs:
           echo "Executing trusted review gate from $REVIEW_GATE_MAIN_MODULE"
           node "$REVIEW_GATE_MAIN_MODULE"
 
+      # Il gate e' uscito 0 SENZA aver letto un verdetto: quota API esaurita,
+      # fail-open per scelta del proprietario (2026-12-05). Questo step esiste
+      # per essere visto dagli step del job: `native-automerge-gate.mjs`
+      # (`REVIEW_GATE_FAIL_OPEN_STEP_NAME`, stesso nome) non arruola la HEAD se
+      # la LGTM non e' sulla HEAD stessa. Rinominarlo rompe quel contratto.
+      - name: Review gate fail-open (quota API esaurita)
+        if: ${{ steps.body_contract.outcome != 'failure' && always() && steps.review_gate.outputs.fail_open == 'true' }}
+        run: |
+          echo "::warning::review non verificata: quota API esaurita, fail-open per scelta del proprietario. Il native auto-merge richiede comunque un '## LGTM' letto sulla HEAD."
+
       # Il 🔴-fixer (`pr-redflag-fixer.yml`) parte su `pull_request_review`,
       # ma la review Codex qui sopra e' pubblicata col GITHUB_TOKEN (autore
       # `github-actions[bot]`) e GitHub non avvia workflow da eventi creati da
@@ -2127,6 +2156,7 @@ jobs:
       # tutta la durata della review per concludere, quindi l'attesa e' quasi
       # sempre nulla.
       - name: Generator CI gate (solo per le PR che ne toccano i path)
+        id: generator_ci_gate
         if: >-
           ${{ steps.body_contract.outcome != 'failure' && always() && github.event_name == 'pull_request' &&
           github.event.pull_request.draft == false }}

@@ -17,6 +17,8 @@ import {
   concurrentOptInSucceeded,
   revokeNativeAutoMergeSafely,
   REVIEW_GATE_STEP_NAMES,
+  REVIEW_GATE_FAIL_OPEN_STEP_NAME,
+  reviewGateFailedOpen,
 } from '../../scripts/ci/native-automerge-gate.mjs';
 
 const HEAD = 'a'.repeat(40);
@@ -944,4 +946,55 @@ test('#1870 la LGTM Codex sulla HEAD esatta resta sul percorso esistente, senza 
   });
   assert.equal(decision.allow, true, decision.reason);
   assert.doesNotMatch(decision.reason, /carry-forward Codex/);
+});
+
+// ── Fail-open del review gate per quota API (2026-12-05) ───────────────────
+// Il review gate puo' chiudere verde il job richiesto SENZA aver letto il
+// verdetto. Il job lo dichiara con lo step marcatore: da li' il check verde
+// non vale piu' come prova del carry-forward ne' delle eccezioni strutturate.
+
+const failOpenJob = (conclusion = 'success') => ({
+  steps: [
+    { name: 'Require approving Codex review', status: 'completed', conclusion: 'success' },
+    { name: REVIEW_GATE_FAIL_OPEN_STEP_NAME, status: 'completed', conclusion },
+  ],
+});
+
+test('fail-open: il nome dello step marcatore e\' il contratto con tests.yml', async () => {
+  const { readFileSync } = await import('node:fs');
+  const workflow = readFileSync(new URL('../../.github/workflows/tests.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.includes(`      - name: ${REVIEW_GATE_FAIL_OPEN_STEP_NAME}\n`), 'step marcatore assente da tests.yml');
+  assert.match(workflow, /if: \$\{\{ steps\.body_contract\.outcome != 'failure' && always\(\) && steps\.review_gate\.outputs\.fail_open == 'true' \}\}/);
+  assert.equal(reviewGateFailedOpen(failOpenJob()), true);
+  assert.equal(reviewGateFailedOpen(failOpenJob('skipped')), false);
+  assert.equal(reviewGateFailedOpen({ steps: [] }), false);
+  assert.equal(reviewGateFailedOpen(null), false);
+});
+
+test('fail-open: una LGTM sulla HEAD esatta arruola comunque (verdetto letto qui)', () => {
+  const decision = evaluateNativeAutoMerge({
+    pr: pr(),
+    reviews: [review(CLEAN_BODY)],
+    checkRuns: [check()],
+    requiredCheckJob: failOpenJob(),
+  });
+  assert.equal(decision.allow, true, decision.reason);
+});
+
+test('fail-open: una LGTM su un commit precedente NON viene portata avanti dal check verde', () => {
+  const carried = {
+    pr: pr(),
+    reviews: [review(CLEAN_BODY, OLD_HEAD)],
+    checkRuns: [check()],
+  };
+  assert.equal(evaluateNativeAutoMerge({ ...carried, requiredCheckJob: { steps: [] } }).allow, true,
+    'senza fail-open il carry-forward resta quello di prima');
+  assertDenied(evaluateNativeAutoMerge({ ...carried, requiredCheckJob: failOpenJob() }), /fail-open per quota API/);
+});
+
+test('fail-open: la prova strutturata del review gate non vale se il gate e\' in fail-open', () => {
+  const steps = [...steps1859(), { name: REVIEW_GATE_FAIL_OPEN_STEP_NAME, status: 'completed', conclusion: 'success',
+    started_at: '2026-09-25T07:31:41Z', completed_at: '2026-09-25T07:31:42Z' }];
+  assert.equal(evaluate1859().allow, true);
+  assertDenied(evaluate1859({ evidence: evidence1859({ steps }) }), /fail-open per quota API/);
 });

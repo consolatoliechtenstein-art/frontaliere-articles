@@ -52,19 +52,50 @@
  *
  * Env: `GH_RATE_LIMIT_MAX_WAIT_MS` (default 15 min), `GH_RATE_LIMIT_JITTER_MS`
  * (jitter massimo, default 20 s; 0 lo spegne).
+ *
+ * ## I gate delle PR: attesa breve e fail-open (2026-12-05)
+ *
+ * Il 2026-12-05 alle 15:22Z il bucket si e' esaurito di nuovo e
+ * «Require approving Codex review» e «Generator CI gate» sono diventati rossi
+ * su #94, #100 e #110 con un reset a 22 minuti. Il proprietario ha scelto la
+ * velocita' dell'auto-merge sulla severita' del check: un runner fermo 15
+ * minuti costa (la coda e' satura) e un rosso da quota non dice niente sul
+ * codice. Per i gate (`review-gate.mjs`, `generator-ci-gate.mjs`) valgono
+ * quindi `GATE_RATE_LIMIT_OPTIONS`:
+ *
+ *   - attesa solo se il reset arriva entro `GATE_RATE_LIMIT_MAX_WAIT_MS` (3 min);
+ *   - anche il limite SECONDARIO e il 429 contano come rate limit (attesa fissa
+ *     di `SECONDARY_RATE_LIMIT_WAIT_MS`, sempre entro il tetto e il budget);
+ *   - l'annotation dell'helper e' un `::warning::`: e' il gate a decidere il
+ *     fail-open con `reportGateFailOpen()`, che scrive l'esito nel summary
+ *     dello step e l'output `fail_open=true` per i passi a valle.
+ *
+ * Gli altri chiamanti (`pr-autorebase.mjs`, `check-quota-backoff.mjs`) restano
+ * sul default: 15 min, solo il primario, fail-closed.
  */
 import { execFileSync } from 'node:child_process';
-import { realpathSync } from 'node:fs';
+import { appendFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const RATE_LIMIT_MAX_WAIT_MS = 15 * 60 * 1000;
+/** Tetto d'attesa dei gate PR: oltre, fail-open (scelta del proprietario, 2026-12-05). */
+export const GATE_RATE_LIMIT_MAX_WAIT_MS = 3 * 60 * 1000;
+/** Il secondario non espone un reset leggibile da `gh`: GitHub chiede di attendere almeno un minuto. */
+export const SECONDARY_RATE_LIMIT_WAIT_MS = 60 * 1000;
+/** Opzioni di `ghWithRateLimitRetry` per i gate delle PR. */
+export const GATE_RATE_LIMIT_OPTIONS = Object.freeze({
+  maxWaitMs: GATE_RATE_LIMIT_MAX_WAIT_MS,
+  includeSecondary: true,
+  failOpen: true,
+});
 const DEFAULT_JITTER_MAX_MS = 20_000;
 const JITTER_MIN_MS = 2_000;
 const MAX_BUFFER = 64 * 1024 * 1024;
 
 const PRIMARY_RATE_LIMIT_RE = /API rate limit (?:already )?exceeded/i;
 const SECONDARY_RATE_LIMIT_RE = /secondary rate limit/i;
+const TOO_MANY_REQUESTS_RE = /\(HTTP 429\)|\bHTTP 429\b|\b429 Too Many Requests\b/i;
 const MARKER_RE = /\[gh-rate-limit resource=([a-z_]+) reset=(\d+)\]/;
 
 /** Budget di attese condiviso dal processo: un solo sonno fino al reset. */
@@ -74,6 +105,12 @@ const processBudget = { waits: 1 };
 export function isPrimaryRateLimitError(text) {
   const value = String(text || '');
   return PRIMARY_RATE_LIMIT_RE.test(value) && !SECONDARY_RATE_LIMIT_RE.test(value);
+}
+
+/** Il testo di un errore `gh` e' un limite SECONDARIO o un 429? Pura. */
+export function isSecondaryRateLimitError(text) {
+  const value = String(text || '');
+  return SECONDARY_RATE_LIMIT_RE.test(value) || TOO_MANY_REQUESTS_RE.test(value);
 }
 
 /** Marker macchina scritto dentro l'annotation del fail-closed. Pura. */
@@ -96,11 +133,12 @@ export function parseRateLimitMarker(text) {
 }
 
 export class GitHubRateLimitError extends Error {
-  constructor(message, { resource = 'core', resetAt = 0 } = {}) {
+  constructor(message, { resource = 'core', resetAt = 0, kind = 'primary' } = {}) {
     super(message);
     this.name = 'GitHubRateLimitError';
     this.resource = resource;
     this.resetAt = resetAt;
+    this.kind = kind;
   }
 }
 
@@ -151,12 +189,20 @@ export function readRateLimitReset({ ghBin = 'gh', resource = 'core', exec = exe
   return { resetAt, remaining: Number.isSafeInteger(remaining) ? remaining : null };
 }
 
-function failClosed({ label, resource, resetAt, nowMs, why, log }) {
+function failClosed({ label, resource, resetAt, nowMs, why, log, kind = 'primary', failOpen = false }) {
   const minutes = resetAt > 0 ? Math.max(0, Math.ceil((resetAt * 1000 - nowMs) / 60_000)) : null;
   const when = resetAt > 0 ? `reset ${isoFromEpoch(resetAt)} (fra ${minutes} min)` : 'reset non leggibile da `gh api rate_limit`';
-  const message = `${label}: GitHub API rate limit esaurito sul bucket REST \`${resource}\` del token (403 «API rate limit exceeded»), ${when}; ${why} — fail-closed, nessun verdetto su dati non letti. ${rateLimitMarker({ resource, resetAt })}`;
-  log(`::error title=GitHub API rate limit::${message}`);
-  throw new GitHubRateLimitError(message, { resource, resetAt });
+  const cause = kind === 'secondary'
+    ? 'limite secondario o 429 «too many requests»'
+    : '403 «API rate limit exceeded»';
+  // Con `failOpen` il verdetto lo decide il gate chiamante: un `::error::` in
+  // uno step che poi esce verde manderebbe a cercare un rosso che non c'e'.
+  const outcome = failOpen
+    ? 'lettura abbandonata, il gate chiamante decide il fail-open'
+    : 'fail-closed, nessun verdetto su dati non letti';
+  const message = `${label}: GitHub API rate limit esaurito sul bucket REST \`${resource}\` del token (${cause}), ${when}; ${why} — ${outcome}. ${rateLimitMarker({ resource, resetAt })}`;
+  log(`::${failOpen ? 'warning' : 'error'} title=GitHub API rate limit::${message}`);
+  throw new GitHubRateLimitError(message, { resource, resetAt, kind });
 }
 
 /**
@@ -177,22 +223,50 @@ export function ghWithRateLimitRetry(args, {
   maxWaitMs = envInt('GH_RATE_LIMIT_MAX_WAIT_MS', RATE_LIMIT_MAX_WAIT_MS),
   jitterMaxMs = envInt('GH_RATE_LIMIT_JITTER_MS', DEFAULT_JITTER_MAX_MS),
   budget = processBudget,
+  includeSecondary = false,
+  failOpen = false,
   log = (line) => process.stderr.write(`${line}\n`),
 } = {}) {
   // Nessuno `stdio` esplicito: come l'`execFileSync` che sostituisce, lo
   // stderr di `gh` resta visibile nel log E disponibile su `error.stderr`.
   const run = () => exec(ghBin, args, { encoding: 'utf8', maxBuffer: MAX_BUFFER, ...execOptions });
   const label = context || `gh ${args.slice(0, 2).join(' ')}`;
+  const isSecondary = (error) => includeSecondary
+    && !isPrimaryRateLimitError(errorText(error))
+    && isSecondaryRateLimitError(errorText(error));
+  let secondary = false;
   try {
     return run();
   } catch (error) {
-    if (!isPrimaryRateLimitError(errorText(error))) throw error;
+    secondary = isSecondary(error);
+    if (!secondary && !isPrimaryRateLimitError(errorText(error))) throw error;
+  }
+
+  if (secondary) {
+    // Nessun reset da leggere: una sola attesa fissa, entro il tetto e il
+    // budget del processo, poi un solo retry.
+    if (SECONDARY_RATE_LIMIT_WAIT_MS > maxWaitMs || !(budget.waits > 0)) {
+      const why = budget.waits > 0
+        ? `oltre l'attesa massima di ${Math.round(maxWaitMs / 60_000)} min`
+        : 'attesa gia\' spesa in questo processo';
+      failClosed({ label, resource, resetAt: 0, nowMs: now(), kind: 'secondary', failOpen, why, log });
+    }
+    budget.waits -= 1;
+    log(`::warning title=GitHub API rate limit::${label}: limite secondario o 429 — attendo ${Math.ceil(SECONDARY_RATE_LIMIT_WAIT_MS / 1000)} s e riprovo una volta.`);
+    sleep(SECONDARY_RATE_LIMIT_WAIT_MS);
+    try {
+      return run();
+    } catch (error) {
+      const primaryAfter = isPrimaryRateLimitError(errorText(error));
+      if (!primaryAfter && !isSecondary(error)) throw error;
+      failClosed({ label, resource, resetAt: 0, nowMs: now(), kind: primaryAfter ? 'primary' : 'secondary', failOpen, why: 'ancora limitato dopo l\'attesa (unico retry speso)', log });
+    }
   }
 
   const state = readRateLimitReset({ ghBin, resource, exec });
   const nowMs = now();
   if (!state) {
-    failClosed({ label, resource, resetAt: 0, nowMs, why: 'senza reset non si puo\' attendere in modo verificabile', log });
+    failClosed({ label, resource, resetAt: 0, nowMs, failOpen, why: 'senza reset non si puo\' attendere in modo verificabile', log });
   }
   const jitterCap = Math.max(0, jitterMaxMs);
   const jitterFloor = Math.min(JITTER_MIN_MS, jitterCap);
@@ -203,10 +277,10 @@ export function ghWithRateLimitRetry(args, {
     ? jitterMs
     : Math.max(0, state.resetAt * 1000 - nowMs) + jitterMs;
   if (waitMs > maxWaitMs) {
-    failClosed({ label, resource, resetAt: state.resetAt, nowMs, why: `oltre l'attesa massima di ${Math.round(maxWaitMs / 60_000)} min`, log });
+    failClosed({ label, resource, resetAt: state.resetAt, nowMs, failOpen, why: `oltre l'attesa massima di ${Math.round(maxWaitMs / 60_000)} min`, log });
   }
   if (!(budget.waits > 0)) {
-    failClosed({ label, resource, resetAt: state.resetAt, nowMs, why: 'attesa fino al reset gia\' spesa in questo processo', log });
+    failClosed({ label, resource, resetAt: state.resetAt, nowMs, failOpen, why: 'attesa fino al reset gia\' spesa in questo processo', log });
   }
   budget.waits -= 1;
   log(`::warning title=GitHub API rate limit::${label}: bucket REST \`${resource}\` esaurito, reset ${isoFromEpoch(state.resetAt)} — attendo ${Math.ceil(waitMs / 1000)} s e riprovo una volta.`);
@@ -216,9 +290,57 @@ export function ghWithRateLimitRetry(args, {
   } catch (error) {
     if (!isPrimaryRateLimitError(errorText(error))) throw error;
     const after = readRateLimitReset({ ghBin, resource, exec });
-    failClosed({ label, resource, resetAt: after?.resetAt || state.resetAt, nowMs: now(), why: 'ancora esaurito dopo l\'attesa (unico retry speso)', log });
+    failClosed({ label, resource, resetAt: after?.resetAt || state.resetAt, nowMs: now(), failOpen, why: 'ancora esaurito dopo l\'attesa (unico retry speso)', log });
   }
   return ''; // irraggiungibile: failClosed lancia sempre
+}
+
+/** Frase fissa del fail-open, scelta dal proprietario il 2026-12-05. */
+export const GATE_FAIL_OPEN_REASON = 'quota API esaurita, fail-open per scelta del proprietario';
+
+/**
+ * Il gate chiude VERDE perche' non ha potuto leggere: lo dice in modo
+ * esplicito nel log (`::warning::`), nel summary dello step e nell'output
+ * `fail_open=true` (letto da `tests.yml` per marcare il job, e quindi dal
+ * native auto-merge gate, che non arruola una PR il cui verdetto non e' stato
+ * letto). Un errore di scrittura dei file non cambia l'esito: la riga di log
+ * resta. Tutte le dipendenze sono iniettabili per i test.
+ */
+export function reportGateFailOpen({
+  gate,
+  subject,
+  error = null,
+  detail = '',
+  env = process.env,
+  append = appendFileSync,
+  log = (line) => console.log(line),
+} = {}) {
+  const resetAt = Number.isSafeInteger(error?.resetAt) && error.resetAt > 0 ? error.resetAt : 0;
+  const resource = error?.resource || 'core';
+  const reset = resetAt > 0 ? `reset ${isoFromEpoch(resetAt)}` : 'reset non leggibile';
+  const kind = error?.kind === 'secondary' ? 'limite secondario o 429' : 'limite primario (403)';
+  const line = `${subject}: ${GATE_FAIL_OPEN_REASON} (${gate}; ${kind}; ${reset}${detail ? `; ${detail}` : ''}). ${rateLimitMarker({ resource, resetAt })}`;
+  log(`::warning title=${gate}: fail-open per quota API::${line}`);
+  const write = (file, text) => {
+    if (!file) return;
+    try {
+      append(file, text);
+    } catch (writeError) {
+      log(`${gate}: impossibile scrivere ${file} (${String(writeError).slice(0, 120)}).`);
+    }
+  };
+  write(env.GITHUB_OUTPUT, 'fail_open=true\n');
+  write(env.GITHUB_STEP_SUMMARY, [
+    `### ${gate}: fail-open`,
+    '',
+    `**${subject}**: ${GATE_FAIL_OPEN_REASON}.`,
+    '',
+    `- bucket \`${resource}\`, ${kind}, ${reset}`,
+    ...(detail ? [`- ${detail}`] : []),
+    '- il native auto-merge non arruola questa HEAD senza un `## LGTM` letto davvero sulla HEAD',
+    '',
+  ].join('\n'));
+  return line;
 }
 
 function parseCliArgs(argv) {

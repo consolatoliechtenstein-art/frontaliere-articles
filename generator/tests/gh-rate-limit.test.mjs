@@ -9,7 +9,9 @@
  *   2. la sua CLI e lo step «Resolve review input revision» di `tests.yml`,
  *      estratto dallo YAML vero ed eseguito con un `gh` finto;
  *   3. `review-gate.mjs` e `generator-ci-gate.mjs` lanciati con un `gh` finto
- *      che risponde 403 da rate limit.
+ *      che risponde 403 da rate limit: dal 2026-12-05 chiudono VERDE in
+ *      fail-open esplicito (scelta del proprietario) se non hanno letto un
+ *      verdetto negativo, e restano rossi se lo hanno letto.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,12 +23,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  GATE_FAIL_OPEN_REASON,
+  GATE_RATE_LIMIT_MAX_WAIT_MS,
+  GATE_RATE_LIMIT_OPTIONS,
   GitHubRateLimitError,
   ghWithRateLimitRetry,
   isPrimaryRateLimitError,
+  isSecondaryRateLimitError,
   parseRateLimitMarker,
   rateLimitMarker,
   RATE_LIMIT_MAX_WAIT_MS,
+  reportGateFailOpen,
+  SECONDARY_RATE_LIMIT_WAIT_MS,
 } from '../../scripts/ci/lib/gh-rate-limit.mjs';
 import { pollDelayMs, POLL_BASE_MS, POLL_MAX_MS } from '../../scripts/ci/generator-ci-gate.mjs';
 
@@ -197,6 +205,94 @@ test('maxWaitMs del chiamante stringe il tetto (es. scadenza di un gate)', () =>
   assert.throws(() => ghWithRateLimitRetry(['api', 'x'], { ...h.options, exec }), GitHubRateLimitError);
   assert.deepEqual(h.sleeps, []);
   assert.equal(RATE_LIMIT_MAX_WAIT_MS, 15 * 60 * 1000);
+});
+
+// ── 1b. opzioni dei gate (2026-12-05): 3 min, secondario, fail-open ────────
+
+const SECONDARY_STDERR = 'gh: You have exceeded a secondary rate limit. Please wait a few minutes before you try again. (HTTP 403)';
+
+test('gate: il tetto e\' 3 min e include secondario e 429', () => {
+  assert.equal(GATE_RATE_LIMIT_MAX_WAIT_MS, 3 * 60 * 1000);
+  assert.deepEqual({ ...GATE_RATE_LIMIT_OPTIONS }, { maxWaitMs: 180_000, includeSecondary: true, failOpen: true });
+  assert.equal(isSecondaryRateLimitError(SECONDARY_STDERR), true);
+  assert.equal(isSecondaryRateLimitError('gh: Too Many Requests (HTTP 429)'), true);
+  assert.equal(isSecondaryRateLimitError(RATE_LIMIT_STDERR), false);
+  assert.equal(isSecondaryRateLimitError('gh: Not Found (HTTP 404)'), false);
+});
+
+test('gate: reset fra 2 min → attesa breve e retry (il runner non resta fermo 15 min)', () => {
+  const { exec, calls } = fakeExec({
+    responses: [ghError(RATE_LIMIT_STDERR), 'body'],
+    bucket: { limit: 1000, remaining: 0, reset: NOW_S + 120 },
+  });
+  const h = harness({ ...GATE_RATE_LIMIT_OPTIONS });
+  assert.equal(ghWithRateLimitRetry(['api', 'x'], { ...h.options, exec }), 'body');
+  assert.deepEqual(h.sleeps, [120_000]);
+  assert.equal(calls.filter((call) => call === 'gh api x').length, 2);
+});
+
+test('gate: reset fra 5 min → nessuna attesa, warning (non error) e GitHubRateLimitError', () => {
+  const { exec } = fakeExec({
+    responses: [ghError(RATE_LIMIT_STDERR)],
+    bucket: { limit: 1000, remaining: 0, reset: NOW_S + 300 },
+  });
+  const h = harness({ ...GATE_RATE_LIMIT_OPTIONS });
+  assert.throws(
+    () => ghWithRateLimitRetry(['api', 'x'], { ...h.options, exec }),
+    (error) => error instanceof GitHubRateLimitError && error.resetAt === NOW_S + 300 && error.kind === 'primary',
+  );
+  assert.deepEqual(h.sleeps, []);
+  assert.ok(h.logs.some((line) => line.startsWith('::warning title=GitHub API rate limit::')), h.logs.join('\n'));
+  assert.ok(!h.logs.some((line) => line.startsWith('::error')), 'nessun ::error:: in uno step che chiude verde');
+});
+
+test('gate: limite secondario → una sola attesa fissa e un retry', () => {
+  const { exec, calls } = fakeExec({ responses: [ghError(SECONDARY_STDERR), 'ok'] });
+  const h = harness({ ...GATE_RATE_LIMIT_OPTIONS });
+  assert.equal(ghWithRateLimitRetry(['api', 'x'], { ...h.options, exec }), 'ok');
+  assert.deepEqual(h.sleeps, [SECONDARY_RATE_LIMIT_WAIT_MS]);
+  assert.ok(!calls.includes('gh api rate_limit'), 'il secondario non ha un reset da leggere');
+});
+
+test('gate: secondario ancora attivo dopo l\'attesa → GitHubRateLimitError secondary', () => {
+  const { exec } = fakeExec({ responses: [ghError(SECONDARY_STDERR), ghError('gh: Too Many Requests (HTTP 429)')] });
+  const h = harness({ ...GATE_RATE_LIMIT_OPTIONS });
+  assert.throws(
+    () => ghWithRateLimitRetry(['api', 'x'], { ...h.options, exec }),
+    (error) => error instanceof GitHubRateLimitError && error.kind === 'secondary' && error.resetAt === 0,
+  );
+  assert.equal(h.sleeps.length, 1);
+});
+
+test('senza le opzioni dei gate il secondario resta un errore normale', () => {
+  const original = ghError(SECONDARY_STDERR);
+  const { exec } = fakeExec({ responses: [original] });
+  const h = harness();
+  assert.throws(() => ghWithRateLimitRetry(['api', 'x'], { ...h.options, exec }), (error) => error === original);
+  assert.deepEqual(h.sleeps, []);
+});
+
+test('reportGateFailOpen: warning, summary e output fail_open=true', () => {
+  const writes = [];
+  const logs = [];
+  const error = new GitHubRateLimitError('x', { resource: 'core', resetAt: NOW_S + 1320 });
+  const line = reportGateFailOpen({
+    gate: 'review-gate',
+    subject: 'review non verificata',
+    error,
+    detail: 'review della PR non lette',
+    env: { GITHUB_OUTPUT: '/out', GITHUB_STEP_SUMMARY: '/summary' },
+    append: (file, text) => writes.push([file, text]),
+    log: (entry) => logs.push(entry),
+  });
+  assert.match(line, new RegExp(`review non verificata: ${GATE_FAIL_OPEN_REASON}`));
+  assert.equal(GATE_FAIL_OPEN_REASON, 'quota API esaurita, fail-open per scelta del proprietario');
+  assert.match(logs[0], /^::warning title=review-gate: fail-open per quota API::review non verificata: quota API esaurita, fail-open per scelta del proprietario/);
+  assert.deepEqual(parseRateLimitMarker(logs[0]), { resource: 'core', resetAt: NOW_S + 1320 });
+  assert.deepEqual(writes.find(([file]) => file === '/out'), ['/out', 'fail_open=true\n']);
+  const summary = writes.find(([file]) => file === '/summary')?.[1] || '';
+  assert.match(summary, /### review-gate: fail-open/);
+  assert.match(summary, /reset 2026-09-25T07:22:00Z/);
 });
 
 // ── 2. CLI e step di tests.yml ─────────────────────────────────────────────
@@ -419,11 +515,16 @@ process.stderr.write(${JSON.stringify(`${RATE_LIMIT_STDERR}\n`)});
 process.exit(1);
 `;
 
-test('review-gate: rate limit lontano → rosso transient con annotation del reset, nessun commento', () => {
-  const reset = nowS() + 3000;
-  const { dir, bin } = binWithGh(limitedGh(reset));
+/**
+ * Esegue `review-gate.mjs` con `gh` finto. `ghSource` e' lo script del `gh`;
+ * il gh finto registra ogni chiamata in `calls`.
+ */
+function runReviewGate(ghSource, { reviewRevision = `body:${'b'.repeat(64)}` } = {}) {
+  const { dir, bin } = binWithGh(ghSource);
   const output = path.join(dir, 'output');
+  const summary = path.join(dir, 'summary');
   writeFileSync(output, '');
+  writeFileSync(summary, '');
   try {
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/ci/review-gate.mjs')], {
       encoding: 'utf8',
@@ -433,22 +534,120 @@ test('review-gate: rate limit lontano → rosso transient con annotation del res
         GITHUB_REPOSITORY: 'nanakokyobashi-rgb/frontaliere-articles',
         PR_NUMBER: '1234',
         HEAD_SHA: 'a'.repeat(40),
-        REVIEW_REVISION: `body:${'b'.repeat(64)}`,
+        REVIEW_REVISION: reviewRevision,
         GITHUB_OUTPUT: output,
+        GITHUB_STEP_SUMMARY: summary,
+        GH_FAKE_CALLS: path.join(dir, 'calls'),
       },
     });
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stderr, /::error title=GitHub API rate limit::review-gate/);
-    assert.deepEqual(parseRateLimitMarker(r.stderr), { resource: 'core', resetAt: reset });
-    assert.match(readFileSync(output, 'utf8'), /^failure_kind=transient$/m, 'un rate limit non e\' un verdetto');
+    let calls = [];
+    try { calls = readFileSync(path.join(dir, 'calls'), 'utf8').trim().split('\n').filter(Boolean); } catch { /* nessuna */ }
+    return { ...r, output: readFileSync(output, 'utf8'), summary: readFileSync(summary, 'utf8'), calls };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+test('review-gate: rate limit con reset lontano e niente letto → VERDE fail-open esplicito', () => {
+  const reset = nowS() + 3000;
+  const r = runReviewGate(limitedGh(reset));
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /::warning title=review-gate: fail-open per quota API::review non verificata: quota API esaurita, fail-open per scelta del proprietario/);
+  assert.deepEqual(parseRateLimitMarker(r.stdout), { resource: 'core', resetAt: reset });
+  assert.match(r.output, /^fail_open=true$/m);
+  assert.doesNotMatch(r.output, /failure_kind=/, 'nessun rosso da classificare');
+  assert.match(r.summary, /review-gate: fail-open/);
+  assert.doesNotMatch(r.stdout + r.stderr, /::error/);
 });
 
-test('generator-ci-gate: file della PR illeggibili per rate limit → rosso che lo dice', () => {
+/** `gh` finto per il gate: PR e review rispondono, poi tutto il resto e' 403 da rate limit. */
+const reviewGateGh = ({ reset, body, reviews, limitReviews = false }) => `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const joined = args.join(' ');
+if (process.env.GH_FAKE_CALLS) fs.appendFileSync(process.env.GH_FAKE_CALLS, joined + '\\n');
+if (joined === 'api rate_limit') {
+  process.stdout.write(JSON.stringify({ resources: { core: { limit: 1000, remaining: 0, reset: ${reset} } } }));
+  process.exit(0);
+}
+const path = args.find((a, i) => i > 0 && !a.startsWith('-') && args[i - 1] !== '--jq') || '';
+if (/\\/pulls\\/1234$/.test(path)) {
+  process.stdout.write(JSON.stringify({ head: { sha: '${'a'.repeat(40)}' }, body: ${JSON.stringify(body)} }));
+  process.exit(0);
+}
+if (/\\/pulls\\/1234\\/reviews/.test(path) && !${limitReviews}) {
+  process.stdout.write(JSON.stringify(${JSON.stringify(reviews)}));
+  process.exit(0);
+}
+process.stderr.write(${JSON.stringify(`${RATE_LIMIT_STDERR}
+`)});
+process.exit(1);
+`;
+
+const PR_BODY = '## Implementato\n- x\n\n## Non implementato (ancora)\n- Nessuno';
+const PR_REVISION = `body:${createHash('sha256').update(`${PR_BODY}\n`).digest('hex')}`;
+const gateReview = (text, commit = 'a'.repeat(40)) => ({
+  id: 7,
+  user: { type: 'Bot', login: 'claude[bot]' },
+  state: 'COMMENTED',
+  commit_id: commit,
+  submitted_at: '2026-12-05T15:00:00Z',
+  body: `${text}\n<!-- REVIEW_INPUT_REVISION: ${PR_REVISION} -->`,
+});
+
+test('review-gate: review letta NON LGTM resta ROSSA anche col bucket esaurito', () => {
+  const r = runReviewGate(reviewGateGh({
+    reset: nowS() + 3000,
+    body: PR_BODY,
+    reviews: [gateReview('🔴 Important: engine/x.ts:L3 rompe il contratto')],
+  }), { reviewRevision: PR_REVISION });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.doesNotMatch(r.output, /fail_open=true/);
+  assert.doesNotMatch(r.stdout, /fail-open per scelta del proprietario/);
+});
+
+test('review-gate: review senza LGTM (nessun 🔴) resta ROSSA col bucket esaurito', () => {
+  const r = runReviewGate(reviewGateGh({
+    reset: nowS() + 3000,
+    body: PR_BODY,
+    reviews: [gateReview('Qualche dubbio, rivedo al prossimo giro.')],
+  }), { reviewRevision: PR_REVISION });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.doesNotMatch(r.output, /fail_open=true/);
+});
+
+test('review-gate: nessuna review del bot resta ROSSA col bucket esaurito', () => {
+  const r = runReviewGate(reviewGateGh({ reset: nowS() + 3000, body: PR_BODY, reviews: [] }), { reviewRevision: PR_REVISION });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.doesNotMatch(r.output, /fail_open=true/);
+});
+
+test('review-gate: review illeggibili per quota → fail-open, una sola lettura di /reviews', () => {
+  const r = runReviewGate(reviewGateGh({
+    reset: nowS() + 3000, body: PR_BODY, reviews: [], limitReviews: true,
+  }), { reviewRevision: PR_REVISION });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.output, /^fail_open=true$/m);
+  assert.equal(r.calls.filter((call) => /\/pulls\/1234\/reviews/.test(call)).length, 1, r.calls.join('\n'));
+});
+
+test('review-gate: LGTM sulla HEAD → verde con una lettura di /reviews e due di /pulls (snapshot + fence)', () => {
+  const r = runReviewGate(reviewGateGh({
+    reset: nowS() + 3000,
+    body: PR_BODY,
+    reviews: [gateReview('Tutto a posto.\n\n## LGTM')],
+  }), { reviewRevision: PR_REVISION });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.output, /fail_open=true/, 'un verdetto letto non e\' un fail-open');
+  assert.equal(r.calls.filter((call) => /\/pulls\/1234\/reviews/.test(call)).length, 1, r.calls.join('\n'));
+  assert.equal(r.calls.filter((call) => /\/pulls\/1234$/.test(call)).length, 2, r.calls.join('\n'));
+});
+
+test('generator-ci-gate: file della PR illeggibili per rate limit → verde fail-open che lo dice', () => {
   const reset = nowS() + 3000;
   const { dir, bin } = binWithGh(limitedGh(reset));
+  const output = path.join(dir, 'output');
+  writeFileSync(output, '');
   try {
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/ci/generator-ci-gate.mjs')], {
       encoding: 'utf8',
@@ -458,11 +657,13 @@ test('generator-ci-gate: file della PR illeggibili per rate limit → rosso che 
         GITHUB_REPOSITORY: 'nanakokyobashi-rgb/frontaliere-articles',
         PR_NUMBER: '1234',
         HEAD_SHA: 'a'.repeat(40),
+        GITHUB_OUTPUT: output,
       },
     });
-    assert.equal(r.status, 1);
-    assert.match(r.stdout, /file della PR illeggibili \(rate limit del token\)/);
-    assert.deepEqual(parseRateLimitMarker(r.stderr), { resource: 'core', resetAt: reset });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /fail-open per scelta del proprietario.*file della PR illeggibili per rate limit del token/);
+    assert.deepEqual(parseRateLimitMarker(r.stdout), { resource: 'core', resetAt: reset });
+    assert.match(readFileSync(output, 'utf8'), /^fail_open=true$/m);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -488,16 +689,16 @@ test('generator-ci-gate: l\'attesa sui file consuma la stessa scadenza del gate'
         GENERATOR_CI_GATE_TIMEOUT_MS: '60000',
       },
     });
-    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.ok(Date.now() - started < 15_000, 'nessuna attesa oltre la scadenza del gate');
-    assert.match(r.stdout, /file della PR illeggibili \(rate limit del token\)/);
+    assert.match(r.stdout, /fail-open per scelta del proprietario.*file della PR illeggibili per rate limit del token/);
     assert.match(r.stderr, /oltre l'attesa massima di 1 min/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('generator-ci-gate: check-run illeggibili per rate limit → rosso subito, non «non ha concluso»', () => {
+test('generator-ci-gate: check-run illeggibili per rate limit → verde fail-open subito, non «non ha concluso»', () => {
   const { dir, bin } = binWithGh(limitedGh(nowS() + 3000, { allow: [['/pulls/1234/files', 'generator/changed.mjs\n']] }));
   try {
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/ci/generator-ci-gate.mjs')], {
@@ -511,8 +712,8 @@ test('generator-ci-gate: check-run illeggibili per rate limit → rosso subito, 
         HEAD_SHA: 'a'.repeat(40),
       },
     });
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.match(r.stdout, /illeggibili per rate limit del token/);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /fail-open per scelta del proprietario.*illeggibili per rate limit del token/);
     assert.doesNotMatch(r.stdout, /non ha concluso entro/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
