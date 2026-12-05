@@ -78,7 +78,8 @@
             "q": "What was the decision of the Cantonal Court?",
             "a": "At the end of October, the Vaud Cantonal Court had ruled that the withdrawal of the aid was illegal. According to the court, the Federal Constitution provides that assistance must be guaranteed to every person in need. For this reason, the Vaud government has decided to turn to the country’s highest judicial authority."
           }
-        ]
+        ],
+        "body1": "## TL;DR\n- Vaud appeals to the Federal Court for 51 Ukrainians without S permit.\n- The cantonal Court had judged the withdrawal at the end of October illegal.\n- Estimated saving: about CHF 22'000 per person per year.\n- For about fifty people, the Canton indicates about CHF 1 million annually.\n\n## Key facts\n- Who: Council of State of Vaud\n- Appeal: Federal Tribunal\n- Interested parties: 51\n- Average savings: CHF 22'000 per person per year\n- Reason for withdrawal: possible assistance in another European country\n\nThe Council of State of Vaud has filed an appeal with the Federal Tribunal to obtain the cancellation of emergency aid destined for 51 Ukrainians to whom the federal authorities have not granted the temporary protection linked to permit S. The dispute arises from the Canton's decision to withdraw that support: the reason indicated is that the interested parties could receive assistance in another European country, often a state crossed after leaving Ukraine.\n\n### From the cantonal judgment to the appeal\nAt the end of October, the Vaud Cantonal Tribunal had ruled the cancellation of the aid illegal. According to the court, The federal Constitution provides that assistance is guaranteed to every person in a situation of homelessness. The Vaud government, after having been cleared by the cantonal justice, has therefore decided to appeal to the highest judicial authority of the country.\n\nThe news of the appeal was reported by RTS, which indicates that the decision was revealed on Friday by the daily 24 heures. The move to the Federal Court therefore concerns a measure adopted by the Canton Vaud and contested before cantonal judges; it is not presented as a change already applied throughout Switzerland.\n\nThe financial post indicated by the Canton is about CHF 22'000 per person per year. For about fifty refugees, the estimated total savings is about a million. in Swiss francs per annum. These are values referring to the vodese decision, while the outcome of the appeal is still formulated as a possibility: the government asks the Federal Court to confirm its position."
       },
       "de": {
         "title": "Waadt zieht vor Bundesgericht, um Hilfen für 51 Ukrainer ohne S-Ausweis zu streichen",
@@ -136,20 +137,20 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "de.body2",
     "fr.body2"
   ],
   "createdAt": "2026-12-04T23:31:26.529Z",
-  "updatedAt": "2026-12-04T23:41:33.270Z",
+  "updatedAt": "2026-12-05T05:59:52.277Z",
   "verifiedAt": "2026-12-04T23:31:26.529Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body2",
     "en.body3",
     "en.faq[0].q",
