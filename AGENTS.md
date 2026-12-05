@@ -170,8 +170,9 @@ verdetto sono le tre famiglie di step di `tests.yml`, che produce il check-run
 `tests (node --test)`; il ruleset su `main` richiede quel check e l'auto-merge
 NATIVO di GitHub aspetta lui. Un `🔴 Important` rende rosso quel check, quindi il
 merge non puo' scavalcare la review. `enable-native-automerge.yml` si limita ad
-arruolare la PR nel meccanismo, con l'identita' del PAT owner perche' il merge
-faccia scattare `publish-api.yml`. I workflow che falliscono aprono una
+arruolare la PR nel meccanismo, con il token della GitHub App (riserva: PAT
+owner, solo su `main`) perche' il merge faccia scattare `publish-api.yml`; il
+ponte `post-review` di `tests.yml` lo chiama subito dopo il verdetto. I workflow che falliscono aprono una
 issue (`workflow-failure-issues`), che viene classificata e instradata
 (`issue-triage`) e infine lavorata dal fixer (`issue-fix`) in un pool bounded di
 fino a 7 issue distinte; la chiave per-issue e i claim impediscono collisioni.
