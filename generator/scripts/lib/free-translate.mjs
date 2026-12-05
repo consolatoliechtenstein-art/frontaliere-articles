@@ -4475,3 +4475,65 @@ export async function freeTranslateWithRetryDetailed({ text, sourceLang, targetL
   const passthrough = outcome.passthroughs > 0 && outcome.errors === 0 && !outcome.incomplete;
   return { text: '', passthrough };
 }
+
+// ── Scadenza Codex limitata a una fase (adattamento del corpus) ─────────────
+//
+// Sta FUORI dalla sezione `Codex Luna Max` dichiarata `identicalSections`: la
+// sezione resta byte-identica al sito, qui si legge soltanto il suo stato di
+// modulo. Serve a `create-article.mjs` per dare alla ripresa di una bozza in
+// attesa di traduzione un tetto di tempo proprio senza accorciare quello del
+// run: la scadenza del processo e' per costruzione irreversibile, perche'
+// quando una chiamata non ha 15 s davanti la sezione ferma il tier per il resto
+// del processo (`_stopCodex`). Con una scadenza di fase che scade a meta' run,
+// la scansione che segue si ritroverebbe senza Codex, cioe' senza il primo
+// provider di traduzione, per una scadenza che non e' la sua.
+
+/**
+ * Motivo con cui la sezione `Codex Luna Max` ferma il tier quando la scadenza
+ * del processo e' troppo vicina. E' la stringa passata a `_stopCodex` nei due
+ * punti di ammissione; il test `pending-translation-resume-slot` la confronta
+ * con il sorgente, cosi' un cambio di parole in sezione non lascia questo
+ * sblocco in silenzio senza effetto.
+ */
+export const CODEX_PROCESS_DEADLINE_STOP_REASON = 'scadenza del processo troppo vicina per una nuova chiamata';
+
+/**
+ * Esegue `run` con una scadenza Codex piu' stretta di quella del processo.
+ * - Non allunga mai: vale il minimo fra la scadenza corrente (se c'e') e quella
+ *   di fase; le riserve di recupero restano quelle gia' dichiarate.
+ * - All'uscita ripristina scadenza e riserve, a meno che nel frattempo qualcuno
+ *   le abbia cambiate (il SIGTERM cooperativo imposta `Date.now()`: non si
+ *   disfa).
+ * - Se la scadenza di FASE ha fermato il tier (e solo quella: stesso motivo,
+ *   tier non gia' fermato prima) lo riapre; ogni altro stop (budget di
+ *   chiamate o di tempo, fallimenti consecutivi, quota) resta, perche' quello
+ *   riguarda il processo e non la fase.
+ */
+export async function withCodexTranslateScopedDeadline(scopedDeadlineMs, run) {
+  if (typeof run !== 'function') throw new TypeError('withCodexTranslateScopedDeadline: `run` è richiesto');
+  const value = Number(scopedDeadlineMs);
+  if (!Number.isFinite(value) || value <= 0) return run();
+  const previous = {
+    deadlineMs: _codexProcessDeadlineMs,
+    reserveMs: _codexRecoveryReserveMs,
+    reserveCalls: _codexRecoveryReserveCalls,
+    stopReason: _codexStopReason,
+  };
+  const phaseBinds = previous.deadlineMs === null || value < previous.deadlineMs;
+  const applied = phaseBinds ? value : previous.deadlineMs;
+  _codexProcessDeadlineMs = applied;
+  try {
+    return await run();
+  } finally {
+    if (_codexProcessDeadlineMs === applied) {
+      _codexProcessDeadlineMs = previous.deadlineMs;
+      _codexRecoveryReserveMs = previous.reserveMs;
+      _codexRecoveryReserveCalls = previous.reserveCalls;
+      if (phaseBinds
+        && previous.stopReason === ''
+        && _codexStopReason === CODEX_PROCESS_DEADLINE_STOP_REASON) {
+        _codexStopReason = '';
+      }
+    }
+  }
+}

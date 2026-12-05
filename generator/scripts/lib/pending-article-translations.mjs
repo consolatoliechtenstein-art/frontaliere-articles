@@ -5,6 +5,8 @@ import { writeJsonAtomic } from './atomic-write-json.mjs';
 import { isSourcePassthrough } from './article-free-mt.mjs';
 import { hasUsableTranslatedText } from './body2-payload-verdict.mjs';
 import { pendingBodyTranslations } from './free-mt-recovery.mjs';
+import { tokenizeIt, jaccardSim, containmentSim } from './it-text-similarity.mjs';
+import { filterDistinctive } from './dup-stoplist.mjs';
 
 export const MAX_PENDING_TRANSLATION_ATTEMPTS = 3;
 export const MAX_PENDING_TRANSLATION_DRAFTS_PER_SECTION = 50;
@@ -211,4 +213,269 @@ export function removePendingTranslationDraft(directory, articleId) {
     if (error.code === 'ENOENT') return false;
     throw error;
   }
+}
+
+// ── Ripresa e scansione nello stesso slot ──────────────────────────────────
+//
+// Una bozza IT verificata in attesa di traduzione ha la priorita' sulla
+// scansione, ma la ripresa non puo' consumare da sola lo slot: la misura del
+// 2026-12-04/05 su 72 slot cantonali ne ha trovati 25 spesi in una
+// `TRANSLATION_RESUME` che non si e' completata, 14 dei quali con la bozza
+// rimasta incompleta. Ogni cantone ha 4 slot al giorno, quindi uno slot perso
+// e' un quarto della giornata. La ripresa ha percio' un tetto di tempo proprio
+// (qui sotto) e, finita senza pubblicare, il run prosegue con la scansione.
+// Restano invariati il tetto di tentativi, la claim su disco prima di ogni
+// chiamata e tutti i gate: questo modulo decide solo QUANTO tempo e QUANDO
+// proseguire, non cosa e' pubblicabile.
+
+/** Tetto predefinito della ripresa: 10 minuti di orologio. */
+export const PENDING_TRANSLATION_RESUME_DEFAULT_MS = 10 * 60_000;
+/**
+ * Quota massima del budget duro del run che la ripresa puo' occupare, anche con
+ * un override: l'altra meta' resta alla scansione (a 2340 s di budget duro del
+ * workflow sono 1170 s alla ripresa e almeno altrettanti alla scansione).
+ */
+export const PENDING_TRANSLATION_RESUME_MAX_SHARE = 0.5;
+/** Somiglianza minima fra titoli per dire che un candidato e' la stessa notizia di una bozza. */
+export const PENDING_DRAFT_HEADLINE_SIMILARITY = 0.72;
+
+/** Override `PENDING_TRANSLATION_RESUME_MAX_MS`: intero positivo, altrimenti `null` (si usa il predefinito). */
+export function parsePendingTranslationResumeMs(raw) {
+  const text = String(raw ?? '').trim();
+  if (!/^[0-9]+$/u.test(text)) return null;
+  const value = Number(text);
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+
+/**
+ * Tempo concesso alla ripresa e sua scadenza assoluta. Mai oltre la quota del
+ * budget duro (`PENDING_TRANSLATION_RESUME_MAX_SHARE`) e mai oltre cio' che
+ * resta del run: la deadline cooperativa del run non si sposta.
+ */
+export function resolvePendingTranslationResumeBudget({
+  nowMs,
+  runStartMs,
+  hardWallMs,
+  requestedMs = null,
+}) {
+  if (![nowMs, runStartMs, hardWallMs].every(Number.isFinite) || hardWallMs <= 0) {
+    throw new TypeError('resolvePendingTranslationResumeBudget requires finite nowMs, runStartMs and a positive hardWallMs');
+  }
+  const requested = Number.isSafeInteger(requestedMs) && requestedMs > 0
+    ? requestedMs
+    : PENDING_TRANSLATION_RESUME_DEFAULT_MS;
+  const shareCapMs = Math.floor(hardWallMs * PENDING_TRANSLATION_RESUME_MAX_SHARE);
+  const remainingMs = Math.max(0, runStartMs + hardWallMs - nowMs);
+  const budgetMs = Math.min(requested, shareCapMs, remainingMs);
+  return {
+    budgetMs,
+    deadlineMs: nowMs + budgetMs,
+    requestedMs: requested,
+    shareCapMs,
+    remainingMs,
+  };
+}
+
+/**
+ * Cosa fare quando la ripresa e' finita senza pubblicare: proseguire con la
+ * scansione solo se resta tempo per aprire un nuovo tentativo. `minWindowMs` e'
+ * il pavimento del generatore (`MIN_VIABLE_ATTEMPT_MS`); `softBlocked` e' la
+ * scadenza morbida del run o un SIGTERM cooperativo.
+ */
+export function shouldScanAfterResume({ nowMs, runStartMs, hardWallMs, minWindowMs, softBlocked = false }) {
+  if (softBlocked) return { scan: false, reason: 'soft-deadline-or-stop' };
+  const remainingMs = runStartMs + hardWallMs - nowMs;
+  if (!(remainingMs >= minWindowMs)) return { scan: false, reason: 'time-exhausted', remainingMs };
+  return { scan: true, reason: 'time-available', remainingMs };
+}
+
+/** Minimo di token distintivi del titolo piu' corto perche' la containment valga come prova. */
+export const PENDING_DRAFT_MIN_CONTAINMENT_TOKENS = 3;
+
+function distinctiveHeadlineTokens(text) {
+  const stripped = String(text || '')
+    .replace(/\s+-\s+[^-]{2,80}$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return filterDistinctive(tokenizeIt(stripped));
+}
+
+/**
+ * Somiglianza fra due titoli. Jaccard sempre; la containment (un titolo
+ * interamente contenuto nell'altro) solo se il piu' corto ha almeno
+ * `PENDING_DRAFT_MIN_CONTAINMENT_TOKENS` token distintivi: «Lugano» e'
+ * contenuto al 100% in «Lugano, ospedale: nuovo reparto» senza che le due
+ * notizie siano la stessa.
+ */
+export function pendingDraftHeadlineSimilarity(a, b) {
+  const aTokens = distinctiveHeadlineTokens(a);
+  const bTokens = distinctiveHeadlineTokens(b);
+  if (aTokens.length === 0 || bTokens.length === 0) return 0;
+  const jaccard = jaccardSim(aTokens, bTokens);
+  const shorter = Math.min(new Set(aTokens).size, new Set(bTokens).size);
+  if (shorter < PENDING_DRAFT_MIN_CONTAINMENT_TOKENS) return jaccard;
+  return Math.max(jaccard, containmentSim(aTokens, bTokens), containmentSim(bTokens, aTokens));
+}
+
+/**
+ * La bozza in attesa e il candidato della scansione sono la stessa notizia?
+ * Stessa fonte (chiave normalizzata) oppure titolo molto simile al titolo
+ * della fonte, della bozza o dell'articolo IT verificato. Evita di spendere una
+ * generazione su cio' che la ripresa pubblichera': non e' il gate dei
+ * duplicati, che resta quello di sempre contro il pubblicato.
+ *
+ * @returns {{ articleId: string, reason: 'same-source'|'similar-headline', score: number } | null}
+ */
+export function findPendingDraftConflict(drafts, candidate, {
+  similarity = pendingDraftHeadlineSimilarity,
+  normalizeUrl = (value) => String(value || '').trim(),
+  threshold = PENDING_DRAFT_HEADLINE_SIMILARITY,
+} = {}) {
+  if (!Array.isArray(drafts) || drafts.length === 0 || !candidate) return null;
+  const candidateKey = candidate.sourceUrl ? normalizeUrl(candidate.sourceUrl) : '';
+  const candidateHeadline = typeof candidate.headline === 'string' ? candidate.headline.trim() : '';
+  for (const draft of drafts) {
+    if (candidateKey && draft.sourceUrl && normalizeUrl(draft.sourceUrl) === candidateKey) {
+      return { articleId: draft.articleId, reason: 'same-source', score: 1 };
+    }
+    if (!candidateHeadline || typeof similarity !== 'function') continue;
+    const titles = [
+      draft.sourceContext?.headline,
+      draft.sourceTitle,
+      draft.data?.content?.it?.title,
+    ].filter((value) => typeof value === 'string' && value.trim());
+    let best = 0;
+    for (const title of titles) best = Math.max(best, similarity(candidateHeadline, title) || 0);
+    if (best >= threshold) return { articleId: draft.articleId, reason: 'similar-headline', score: best };
+  }
+  return null;
+}
+
+// ── Come finisce una ripresa: proseguire o lasciar decidere al catch di run ──
+
+/** La catena `error`, `error.cause`, ... (al piu' 5 anelli, senza cicli). */
+export function errorCauseChain(error) {
+  const chain = [];
+  for (let current = error; current && chain.length < 5 && !chain.includes(current); current = current.cause) {
+    chain.push(current);
+  }
+  return chain;
+}
+
+/**
+ * Classifica la fine di una ripresa che non ha pubblicato.
+ *
+ * Si prosegue con la scansione SOLO per un esito che riguarda la bozza.
+ * Se invece a monte c'e' un guasto dei provider (quota o roster esauriti nella
+ * catena delle cause, tier Codex fermato da budget, quota o fallimenti) la
+ * scansione rigenererebbe l'italiano, rifarebbe il fact-check e lascerebbe una
+ * seconda bozza ferma: si rilancia e il catch di livello run differisce come
+ * prima. Il solo stop Codex ammesso e' la scadenza di FASE, che la ripresa
+ * stessa ha causato e che `withCodexTranslateScopedDeadline` riapre.
+ *
+ * `resume-time-limit` richiede `deadlineExpiredBeforeCascade`: nessun provider
+ * e' stato nemmeno chiamato prima della scadenza. Una quota esaurita appena
+ * dopo lo stop iniziale ha chiamato i provider, quindi non e' un tetto di tempo.
+ *
+ * @returns {{ resume: boolean, reason: string }}
+ */
+export function classifyPendingResumeEnd(error, {
+  isQuotaExhausted = () => false,
+  codexStopReason = '',
+  phaseDeadlineStopReason = '',
+  pastInitialStop = false,
+  wallExceeded = false,
+  isQualityReject = false,
+  isDuplicate = false,
+} = {}) {
+  const chain = errorCauseChain(error);
+  const providerDown = chain.some((entry) => entry?.deadlineExpiredBeforeCascade !== true
+    && (entry?.code === 'ALL_MODELS_EXHAUSTED' || isQuotaExhausted(entry) === true));
+  const codexDown = Boolean(codexStopReason) && codexStopReason !== phaseDeadlineStopReason;
+  if (error?.pendingTranslationIncomplete) {
+    if (providerDown) return { resume: false, reason: 'provider-exhausted' };
+    if (codexDown) return { resume: false, reason: 'codex-stopped' };
+    return { resume: true, reason: 'translation-incomplete' };
+  }
+  if (error?.code === 'ALL_MODELS_EXHAUSTED'
+    && error.deadlineExpiredBeforeCascade === true
+    && pastInitialStop
+    && !wallExceeded) {
+    return codexDown
+      ? { resume: false, reason: 'codex-stopped' }
+      : { resume: true, reason: 'resume-time-limit' };
+  }
+  if (isQualityReject) return { resume: true, reason: 'quality-reject' };
+  if (isDuplicate) return { resume: true, reason: 'duplicate' };
+  return { resume: false, reason: 'not-a-draft-outcome' };
+}
+
+// ── Residui di una ripresa fallita ─────────────────────────────────────────
+//
+// Fra la generazione della copertina e il lock di registrazione la ripresa puo'
+// fallire (rigetto di qualita', identita', slug) dopo aver materializzato
+// l'immagine e aggiornato i registri delle immagini. Pubblicare poi un altro
+// articolo nello stesso run lascerebbe quei residui nel working tree, e il
+// commit del workflow (`git add -A`) li porterebbe con se'. Dopo il lock il
+// fallimento non e' mai un esito che prosegue (vedi `isQualityRejectError`).
+
+function readBytesOrNull(file) {
+  try {
+    return fs.readFileSync(file);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+function listFilesOrNull(directory) {
+  try {
+    return new Set(fs.readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name));
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
+    throw error;
+  }
+}
+
+/** Fotografa i file e le directory (non ricorsivo) che la fase immagini puo' toccare. */
+export function captureResumeResidueSnapshot({ files = [], directories = [] } = {}) {
+  return {
+    files: files.map((file) => ({ file, bytes: readBytesOrNull(file) })),
+    directories: directories.map((directory) => ({ directory, names: listFilesOrNull(directory) })),
+  };
+}
+
+/**
+ * Riporta file e directory allo stato fotografato: toglie i file nuovi, rimette
+ * i byte dei file cambiati (o toglie quelli nati dopo). Non tocca nulla che
+ * esistesse gia' e non sia cambiato.
+ */
+export function restoreResumeResidue(snapshot) {
+  const removed = [];
+  const restored = [];
+  for (const { file, bytes } of snapshot.files) {
+    const current = readBytesOrNull(file);
+    if (bytes === null) {
+      if (current !== null) {
+        fs.rmSync(file, { force: true });
+        removed.push(file);
+      }
+    } else if (current === null || !current.equals(bytes)) {
+      const temporary = `${file}.restore-${process.pid}`;
+      fs.writeFileSync(temporary, bytes);
+      fs.renameSync(temporary, file);
+      restored.push(file);
+    }
+  }
+  for (const { directory, names } of snapshot.directories) {
+    const now = listFilesOrNull(directory);
+    if (now === null) continue;
+    for (const name of now) {
+      if (names !== null && names.has(name)) continue;
+      const file = path.join(directory, name);
+      fs.rmSync(file, { force: true });
+      removed.push(file);
+    }
+  }
+  return { removed, restored };
 }
