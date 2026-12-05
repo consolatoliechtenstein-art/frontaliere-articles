@@ -370,7 +370,7 @@ jobs:
             # canonical overrides. Its non-empty result is also the publishable
             # signal for the dry gate; the YAML must not grow a second list of
             # paths that can drift from articleSurfaceKind().
-            article_plan="$(printf '%s\n' "$changed" | PUSH_BEFORE="$before" node scripts/ci/fast-publish-section.mjs article-plan shard)"
+            article_plan="$(printf '%s\n' "$changed" | PUSH_BEFORE="$before" DEFER_SHARED_RENDER_REFRESH=true node scripts/ci/fast-publish-section.mjs article-plan shard)"
             if [ "$(printf '%s' "$article_plan" | jq 'length')" -gt 0 ]; then
               has_content=true
             fi
@@ -1987,9 +1987,10 @@ jobs:
           if ! jq -e --arg id "$parent_id" --arg repo "$GITHUB_REPOSITORY" '
             (.id | tostring) == $id and .run_attempt == 1 and
             .repository.full_name == $repo and .head_repository.full_name == $repo and
-            .event == "workflow_dispatch" and .head_branch == "main" and
+            .head_branch == "main" and
             (.path | IN(".github/workflows/refresh-shared-renderer.yml", ".github/workflows/refresh-shared-renderer.yml@main")) and
-            .actor.login == "consolatoliechtenstein-art" and .triggering_actor.login == .actor.login and
+            (.event == "push" or (.event == "workflow_dispatch" and .actor.login == "consolatoliechtenstein-art")) and
+            .triggering_actor.login == .actor.login and
             (.created_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))
           ' <<<"$parent" >/dev/null; then
             echo "::error::Run $parent_id is not an authenticated renderer refresh parent"

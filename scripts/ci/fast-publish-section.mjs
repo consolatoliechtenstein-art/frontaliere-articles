@@ -749,6 +749,7 @@ export function articlePublishPlan(
     readCurrentSource = (rel) => (existsSync(rel) ? readFileSync(rel, 'utf8') : null),
     readPreviousSource = () => null,
     articleIdsForSection = registryArticleIds,
+    includeSharedRefresh = true,
   } = {},
 ) {
   if (served !== undefined && served !== 'shard' && served !== 'r2') {
@@ -773,6 +774,7 @@ export function articlePublishPlan(
       continue;
     }
     if (isSharedRenderRefreshPath(rel)) {
+      if (!includeSharedRefresh) continue;
       for (const section of sections) {
         for (const id of registeredBySection.get(section.section)) {
           targets.get(section.section).add(id);
@@ -1640,7 +1642,11 @@ if (isMain()) {
       console.log(JSON.stringify(articlePublishPlan(
         readFileSync(0, 'utf8').split('\n'),
         activeCorpusCoreEntries(),
-        { served: arg, readPreviousSource: (rel) => gitSourceAtRevision(before, rel) },
+        {
+          served: arg,
+          includeSharedRefresh: !(arg === 'shard' && process.env.DEFER_SHARED_RENDER_REFRESH === 'true'),
+          readPreviousSource: (rel) => gitSourceAtRevision(before, rel),
+        },
       )));
     }
     else if (cmd === 'r2-plan') {

@@ -2,6 +2,8 @@ name: refresh-shared-renderer
 run-name: refresh-shared-renderer / nonce=${{ inputs.dispatch_nonce || 'manual' }}
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       scope:
@@ -83,13 +85,48 @@ jobs:
           fi
           echo "SOURCE_COMMIT=$source_commit" >> "$GITHUB_ENV"
 
+      - name: Check the complete push diff for shared renderer changes
+        id: shared_change
+        if: github.event_name == 'push'
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$PUSH_BEFORE" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::Invalid push base for renderer refresh"
+            exit 1
+          fi
+          if [[ "$PUSH_BEFORE" =~ ^0+$ ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set +e
+          git diff --quiet "$PUSH_BEFORE" "$GITHUB_SHA" -- \
+            scripts/ci/fast-publish-section.mjs \
+            scripts/lib/article-render-pipeline.mjs \
+            scripts/lib/content-updated-at.mjs
+          status=$?
+          set -e
+          case "$status" in
+            0) echo "changed=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "changed=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Cannot compare the full push diff for renderer refresh"; exit "$status" ;;
+          esac
+
       - name: Resolve next shard batch
         id: plan
+        if: github.event_name != 'push' || steps.shared_change.outputs.changed == 'true'
         env:
           REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
           REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+          REFRESH_LIVE: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+          FAST_PUBLISH_ARMED: ${{ vars.FAST_PUBLISH_ARMED }}
         run: |
           set -euo pipefail
+          if [ "$FAST_PUBLISH_ARMED" = false ] || [ -f .github/FAST_PUBLISH_DISABLED ]; then
+            REFRESH_LIVE=false
+          fi
+          echo "live=$REFRESH_LIVE" >> "$GITHUB_OUTPUT"
           plan="$RUNNER_TEMP/renderer-refresh-plan.json"
           node scripts/ci/renderer-refresh-plan.mjs \
             --scope "$REFRESH_SCOPE" \
@@ -112,19 +149,21 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Dry-run summary
-        if: inputs.dry_run != false
+        if: steps.plan.outcome == 'success' && steps.plan.outputs.live != 'true'
         run: |
           echo "Dry run: no article publication was dispatched."
 
       - name: Record renderer refresh handoff
         id: handoff
-        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
+        if: steps.plan.outputs.live == 'true' && steps.plan.outputs.selected != '0'
         env:
           REFRESH_PLAN: ${{ steps.plan.outputs.plan }}
           ACTOR: ${{ github.actor }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          if [ "$ACTOR" != consolatoliechtenstein-art ] || [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ] ||
+            { [ "$EVENT_NAME" != push ] && [ "$ACTOR" != consolatoliechtenstein-art ]; }; then
             echo "::error::Use a new owner dispatch on main. Check the original child run or nonce before resuming the previous cursor."
             exit 1
           fi
@@ -157,7 +196,7 @@ jobs:
 
       - name: Authenticate corpus Remote Config
         id: corpus_rc_auth
-        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
+        if: steps.plan.outputs.live == 'true' && steps.plan.outputs.selected != '0'
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
           project_id: frontaliere-ticino
