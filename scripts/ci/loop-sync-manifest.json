@@ -5647,7 +5647,7 @@
       "reason": "Watchdog manuale della coda translate del corpus storico: censisce active/pending con sole GET bounded, separa la copertura storica troncabile e segnala il queue SLO. La preservazione rerun schedule e provata da workflow 347680591, run 33550046319, artifact 9817045831, schema v1 e token hash sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91; il recovery resta manuale per policy e il rerun autorizzato e protetto da claim/successor guard live.",
       "baseline": {
         "site": null,
-        "corpus": "2501c94b7846d635",
+        "corpus": "6cfb6ecf31029e7e",
         "alignedAt": "2026-09-01"
       }
     },
@@ -5677,7 +5677,7 @@
       "reason": "Recovery manuale corpus-only della coda translate: workflow_dispatch osserva per default in target-only e mantiene claim/executor separati; claim_and_rerun usa un claim immutabile e un successor guard effectively-once blob-bound. Lo schedule resta assente per policy anche con preservazione provata.",
       "baseline": {
         "site": null,
-        "corpus": "7c64e6bcc3f521d5",
+        "corpus": "512a402383f9fd25",
         "alignedAt": "2026-09-01"
       }
     },
@@ -7663,7 +7663,7 @@
       "reason": "Rinnovo mensile del vocabolario di domanda per sezione cantonale (F6.2): rigenera generator/data/section-demand-vocabulary.json da Search Console con il filtro di privacy e apre una PR di soli dati. Il sito non ha ne' il builder ne' il ranker di sezione.",
       "baseline": {
         "site": null,
-        "corpus": "e8b9684ae3f550b6",
+        "corpus": "01583bf5f5a23a58",
         "alignedAt": "2026-11-28"
       }
     },
