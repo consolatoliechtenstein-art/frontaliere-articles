@@ -131,7 +131,7 @@
       "linkedinUrl": "https://www.linkedin.com/in/marco-ferrari-frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "en.body1",
     "de.body1",
@@ -139,7 +139,7 @@
     "fr.body2"
   ],
   "createdAt": "2026-12-04T22:40:51.447Z",
-  "updatedAt": "2026-12-04T22:50:05.142Z",
+  "updatedAt": "2026-12-05T04:52:30.051Z",
   "verifiedAt": "2026-12-04T22:40:51.447Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
