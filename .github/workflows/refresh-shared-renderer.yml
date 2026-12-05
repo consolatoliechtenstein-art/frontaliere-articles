@@ -1,0 +1,207 @@
+name: refresh-shared-renderer
+run-name: refresh-shared-renderer / nonce=${{ inputs.dispatch_nonce || 'manual' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Shard da aggiornare'
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - frontaliere
+          - svizzera
+      dry_run:
+        description: 'Mostra il prossimo batch senza pubblicarlo'
+        required: false
+        default: true
+        type: boolean
+      after_cursor:
+        description: 'Riprendi dopo il cursore stampato dal run precedente'
+        required: false
+        default: ''
+        type: string
+      dispatch_nonce:
+        description: 'Identificatore per il tracciamento della continuazione'
+        required: false
+        default: ''
+        type: string
+      source_commit:
+        description: 'Commit main fissato per l’intero refresh'
+        required: false
+        default: ''
+        type: string
+
+# Serialize refresh runs without replacing queued continuations. The
+# fast-publish child also shares its per-shard lock with ordinary publishes.
+concurrency:
+  group: refresh-shared-renderer
+  queue: max
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_commit || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Verify source commit
+        env:
+          SOURCE_COMMIT_INPUT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          source_commit="${SOURCE_COMMIT_INPUT:-$GITHUB_SHA}"
+          if [ "$GITHUB_REF" != refs/heads/main ] ||
+            ! [[ "$source_commit" =~ ^[a-f0-9]{40}$ ]] ||
+            [ "$(git rev-parse HEAD)" != "$source_commit" ]; then
+            echo "::error::run only from main with a checked-out lowercase full source_commit SHA"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$source_commit" "$GITHUB_SHA"; then
+            echo "::error::source_commit must belong to the triggering main history"
+            exit 1
+          fi
+          echo "SOURCE_COMMIT=$source_commit" >> "$GITHUB_ENV"
+
+      - name: Resolve next shard batch
+        id: plan
+        env:
+          REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
+          REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+        run: |
+          set -euo pipefail
+          plan="$RUNNER_TEMP/renderer-refresh-plan.json"
+          node scripts/ci/renderer-refresh-plan.mjs \
+            --scope "$REFRESH_SCOPE" \
+            --after-cursor "$REFRESH_AFTER_CURSOR" > "$plan"
+          {
+            echo "plan=$plan"
+            echo "selected=$(jq '.selected | length' "$plan")"
+            echo "section=$(jq -r '.selected[0].section // empty' "$plan")"
+            echo "article_only=$(jq -r '(.firstForSection | not)' "$plan")"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Shared renderer refresh"
+            echo
+            echo "- registered pages in scope: $(jq '.total' "$plan")"
+            echo "- next batch: $(jq '.selected | length' "$plan") article IDs in $(jq -r '.selected[0].section // "none"' "$plan")"
+            echo "- remaining after this batch: $(jq '.remainingCount' "$plan")"
+            printf '%s%s%s\n' '- resume after a failed batch: `' "${REFRESH_AFTER_CURSOR:-start}" '`'
+            echo "- resume cursor after success: \`$(jq -r '.nextCursor // "none"' "$plan")\`"
+            echo "- aggregate archive/landing pages: $(jq -r 'if .firstForSection then "included for this shard" else "already covered for this shard" end' "$plan")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry-run summary
+        if: inputs.dry_run != false
+        run: |
+          echo "Dry run: no article publication was dispatched."
+
+      - name: Record renderer refresh handoff
+        id: handoff
+        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
+        env:
+          REFRESH_PLAN: ${{ steps.plan.outputs.plan }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          if [ "$ACTOR" != consolatoliechtenstein-art ] || [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            echo "::error::Use a new owner dispatch on main. Check the original child run or nonce before resuming the previous cursor."
+            exit 1
+          fi
+          publish_commit="$(bash scripts/ci/read-main-head.sh)"
+          if ! [[ "$publish_commit" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::could not resolve a publication commit on main"
+            exit 1
+          fi
+          nonce="renderer-refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          jq --arg nonce "$nonce" --arg planCommit "$SOURCE_COMMIT" --arg publishCommit "$publish_commit" '
+            {
+              $nonce, $planCommit, $publishCommit, scope, nextCursor, remainingCount,
+              section: .selected[0].section,
+              articleIds: [.selected[].id],
+              articleOnly: (.firstForSection | not)
+            }
+          ' "$REFRESH_PLAN" > "$RUNNER_TEMP/renderer-refresh-handoff.json"
+          echo "nonce=$nonce" >> "$GITHUB_OUTPUT"
+          echo "publish_commit=$publish_commit" >> "$GITHUB_OUTPUT"
+          echo "- pinned plan commit: \`$SOURCE_COMMIT\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload renderer refresh handoff
+        if: steps.handoff.outputs.nonce != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.handoff.outputs.nonce }}
+          path: ${{ runner.temp }}/renderer-refresh-handoff.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Authenticate corpus Remote Config
+        id: corpus_rc_auth
+        if: inputs.dry_run == false && steps.plan.outputs.selected != '0'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Dispatch one bounded batch
+        if: steps.handoff.outputs.nonce != ''
+        env:
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+          HANDOFF_NONCE: ${{ steps.handoff.outputs.nonce }}
+          PUBLISH_COMMIT: ${{ steps.handoff.outputs.publish_commit }}
+          REFRESH_PLAN: ${{ steps.plan.outputs.plan }}
+          REFRESH_SECTION: ${{ steps.plan.outputs.section }}
+          REFRESH_ARTICLE_ONLY: ${{ steps.plan.outputs.article_only }}
+        shell: node scripts/ci/run-corpus-routing-with-pat.mjs {0}
+        run: |
+          set -euo pipefail
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::PAT operativo del corpus non disponibile"
+            exit 1
+          fi
+          export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+          article_ids="$(jq -c '[.selected[].id]' "$REFRESH_PLAN")"
+          # REST 2022-11-28 requires explicit opt-in to return the run ID.
+          if ! child_run_id="$(timeout --kill-after=5s 60s gh api -X POST -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/dispatches" -F return_run_details=true -f ref=main \
+            -f "inputs[article_ids]=$article_ids" \
+            -f "inputs[article_only]=$REFRESH_ARTICLE_ONLY" \
+            -f "inputs[dry_run]=false" \
+            -f "inputs[section]=$REFRESH_SECTION" \
+            -f "inputs[source_commit]=$PUBLISH_COMMIT" \
+            -f "inputs[dispatch_nonce]=$HANDOFF_NONCE" |
+            jq -er '.workflow_run_id | select(type == "number" and . > 0 and floor == .)')" ||
+            [ -z "$child_run_id" ]; then
+            echo "::error::Fast-publish dispatch not confirmed. Find nonce=$HANDOFF_NONCE and check its outcome before retrying from '${REFRESH_AFTER_CURSOR:-start}'"
+            exit 1
+          fi
+          {
+            echo "- accepted batch: [run $child_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$child_run_id)"
+            echo "- the publisher continues the refresh after verifying public HTML. This run confirms dispatch only."
+          } >> "$GITHUB_STEP_SUMMARY"
