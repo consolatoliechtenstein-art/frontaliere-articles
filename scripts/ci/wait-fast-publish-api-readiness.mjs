@@ -240,7 +240,8 @@ const R2_ENV = ['R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_S3_ENDPOINT', 'R
 
 /**
  * Contesto della consegna al listener API, oppure `null`: allora l'attesa e'
- * quella di sempre (fino a 90 minuti sotto lo slot, poi readiness-timeout e
+ * quella di sempre (la verifica sotto slot del finalize con il tetto del suo
+ * step, dopo l'attesa fuori slot di await_api_release; poi readiness-timeout e
  * recovery). Serve la sezione nella allowlist `FAST_PUBLISH_API_HANDOFF`, un
  * solo target non di cleanup, le credenziali R2 del finalize e un run che non
  * sia gia' un risveglio `api-handoff-*` (il risveglio aspetta e basta: la

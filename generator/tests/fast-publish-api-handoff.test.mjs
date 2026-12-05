@@ -115,8 +115,8 @@ test('spento: senza variabile, con lista vuota o senza la sezione nessun contest
   assert.ok(apiHandoffContext(handoffEnv(root, { FAST_PUBLISH_API_HANDOFF: 'canton-gr canton-ti' }), ['canton-ti']));
 }));
 
-test('spento: il main aspetta 90 minuti e al timeout marca readiness_timeout senza marker ne file', async () => withRootAsync('fr1-off-main-', async (root) => {
-  const env = handoffEnv(root, { FAST_PUBLISH_API_HANDOFF: '', FAST_PUBLISH_API_WAIT_MS: '5400000' });
+test('spento: il main usa il tetto dello step e al timeout marca readiness_timeout senza marker ne file', async () => withRootAsync('fr1-off-main-', async (root) => {
+  const env = handoffEnv(root, { FAST_PUBLISH_API_HANDOFF: '', FAST_PUBLISH_API_WAIT_MS: '600000' });
   let waitArgs = null;
   let handoffCalled = false;
   await assert.rejects(readinessMain(env, [], {
@@ -127,19 +127,19 @@ test('spento: il main aspetta 90 minuti e al timeout marca readiness_timeout sen
     handoffImpl: async () => { handoffCalled = true; },
   }), /readiness-timeout/u);
   assert.equal(handoffCalled, false);
-  assert.equal(waitArgs.waitMs, 90 * 60 * 1000);
+  assert.equal(waitArgs.waitMs, 600_000, 'il tetto di verifica dello step, invariato');
   assert.deepEqual(waitArgs.sections, ['canton-ti']);
   assert.equal(readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'readiness_timeout=true\n');
   assert.equal(existsSync(path.join(root, API_HANDOFF_FILE)), false);
 }));
 
-test('spento: senza FAST_PUBLISH_API_WAIT_MS il tetto resta 90 minuti', async () => withRootAsync('fr1-off-default-', async (root) => {
+test('spento: senza FAST_PUBLISH_API_WAIT_MS il tetto e il default di main (25 minuti)', async () => withRootAsync('fr1-off-default-', async (root) => {
   let waitMs = null;
   await readinessMain(handoffEnv(root, { FAST_PUBLISH_API_HANDOFF: undefined }), [], {
     waitImpl: async (args) => { waitMs = args.waitMs; return { ready: true }; },
     handoffImpl: async () => assert.fail('consegna con interruttore spento'),
   });
-  assert.equal(waitMs, 5_400_000);
+  assert.equal(waitMs, 25 * 60 * 1000);
 }));
 
 test('spento: guardia run vive e recovery del finalize restano legate al solo readiness_timeout', () => {
@@ -149,7 +149,16 @@ test('spento: guardia run vive e recovery del finalize restano legate al solo re
   assert.match(guard, /live-fast-publish-sections\.mjs --repo "\$REPOSITORY" --exclude-run "\$GITHUB_RUN_ID" --guard-section "\$SECTION"/u);
   const recovery = sectionWorkflow.slice(sectionWorkflow.indexOf('- name: Queue recovery after API readiness timeout'));
   assert.match(recovery.match(/\n        if: (.*)\n/u)[1], /readiness_timeout == 'true'\) && steps\.readiness_live_guard\.outputs\.skip != 'true'$/u);
-  assert.equal((sectionWorkflow.match(/FAST_PUBLISH_API_WAIT_MS: '5400000'/gu) ?? []).length, 2);
+  // Spento = comportamento di main: attesa fuori slot di 25 minuti, poi verifica
+  // sotto slot di 10 (1 se l'attesa fuori slot e' gia' scaduta). La consegna non
+  // tocca ne' il job await_api_release ne' i tetti degli step di verifica.
+  const awaitJob = sectionWorkflow.slice(sectionWorkflow.indexOf('\n  await_api_release:\n'), sectionWorkflow.indexOf('\n  finalize:\n'));
+  assert.match(awaitJob, /FAST_PUBLISH_API_WAIT_MS: '1500000'/u);
+  assert.doesNotMatch(awaitJob, /HANDOFF/u);
+  const verifyRecovered = sectionWorkflow.slice(sectionWorkflow.indexOf('id: wait_recovered_api'), sectionWorkflow.indexOf('id: wait_slot_api'));
+  assert.match(verifyRecovered, /FAST_PUBLISH_API_WAIT_MS: '600000'\n        run: node scripts\/ci\/wait-fast-publish-api-readiness\.mjs/u);
+  const verifySlot = sectionWorkflow.slice(sectionWorkflow.indexOf('id: wait_slot_api'), sectionWorkflow.indexOf('- name: Skip readiness recovery'));
+  assert.match(verifySlot, /FAST_PUBLISH_API_WAIT_MS: \$\{\{ needs\.await_api_release\.outputs\.readiness_timeout == 'true' && '60000' \|\| '600000' \}\}\n        run: node scripts\/ci\/wait-fast-publish-api-readiness\.mjs/u);
   // Il ramo di restage e' riconosciuto dall'id dello step (GITHUB_ACTION).
   assert.match(sectionWorkflow, /id: wait_recovered_api\n/u);
   const finalize = sectionWorkflow.slice(sectionWorkflow.indexOf('\n  finalize:\n'));
@@ -293,6 +302,30 @@ test('acceso: dopo l attesa breve scrive il marker, libera lo slot e non arma la
   assert.deepEqual(marker.runs, ['1', '4242']);
   assert.equal(readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'api_handoff=true\n');
   assert.equal(JSON.parse(readFileSync(path.join(root, API_HANDOFF_FILE), 'utf8')).apiCommit, B);
+}));
+
+test('acceso: con l attesa fuori slot gia scaduta la verifica da 60 s consegna entro 60 s', async () => withRootAsync('fr1-handoff-short-', async (root) => {
+  const env = handoffEnv(root, { FAST_PUBLISH_API_WAIT_MS: '60000' });
+  const r2 = memoryR2();
+  let clock = 0;
+  let handoff = null;
+  await readinessMain(env, [], {
+    waitImpl: async () => assert.fail('a interruttore acceso decide la consegna'),
+    handoffImpl: (args) => waitWithApiHandoff({
+      ...args,
+      reconcileImpl: async () => ({ skipped: null, apiCommit: A, edgeCommit: A }),
+      isDescendant,
+      fetchHandoffImpl: r2.fetchHandoff,
+      writeHandoffImpl: r2.write,
+      clearHandoffImpl: r2.clear,
+      sleepImpl: async (ms) => { clock += ms; },
+      now: () => clock,
+      log: () => {},
+    }).then((result) => { handoff = result; return result; }),
+  });
+  assert.equal(handoff.handoff, true);
+  assert.ok(clock <= 60_000, `slot tenuto ${clock} ms`);
+  assert.equal(r2.markers.get('canton-ti').apiCommit, B);
 }));
 
 test('acceso: se la release e gia servita dopo il marker il finalize resta e aspetta come oggi', async () => withRootAsync('fr1-race-', async (root) => {

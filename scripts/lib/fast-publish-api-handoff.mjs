@@ -2,10 +2,11 @@
  * fast-publish-api-handoff.mjs — consegna del finalize Fast Publish al
  * listener della API (interruttore `FAST_PUBLISH_API_HANDOFF`).
  *
- * Senza interruttore il finalize tiene runner e slot `fast-publish-<sezione>`
- * fino a 90 minuti aspettando la release API. Per le sezioni nella allowlist
- * (variabile di repo, sezioni separate da virgole o spazi) il finalize aspetta
- * pochi minuti; se la release non c'e' ancora scrive su R2 un marker
+ * Senza interruttore, dopo l'attesa fuori slot (`await_api_release`), il
+ * finalize verifica la release API sotto lo slot `fast-publish-<sezione>` per
+ * il tetto del suo step e al timeout accoda una recovery. Per le sezioni nella
+ * allowlist (variabile di repo, sezioni separate da virgole o spazi) la
+ * verifica dura al massimo 3 minuti; se la release non c'e' ancora scrive su R2 un marker
  * `handoff` per sezione, accanto al manifest delle pagine, e chiude verde senza
  * render. Il listener di publish-api, a release servita, legge i marker delle
  * sole sezioni in allowlist e riattiva il finalize con il nonce deterministico
