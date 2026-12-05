@@ -544,7 +544,7 @@ import { decodeGoogleNewsUrl } from './lib/discovery/googleNewsUrlResolver.mjs';
 import { isNearDuplicate as _isNearDuplicateHeadline } from './lib/scheduler/slugSimilarity.mjs';
 import { fetchWordpressSearchHeadlines } from './lib/topic-sources/wordpressSearch.mjs';
 import { extractArticleTextRecovering, MIN_USEFUL_SOURCE_CHARS } from './lib/source-text-recovery.mjs';
-import { qualityRejectGateOf, recordEditorialVote, recordQualityReject } from './lib/quality-reject-telemetry.mjs';
+import { recordEditorialVote, recordHeadlineQualityReject, recordQualityReject } from './lib/quality-reject-telemetry.mjs';
 import { truncateSlugAtWordBoundary } from './lib/slug-truncate.mjs';
 import { hasDomainAnchor } from './lib/discovery/domainAnchor.mjs';
 import { matchesFrontaliereAnchor, matchesFrontaliereUnambiguousAnchor } from './lib/discovery/frontaliereAnchor.mjs';
@@ -2529,6 +2529,8 @@ const RUN_REPORT = {
   // dipende dai log redatti delle run signal-driven.
   qualityRejectsByGate: {},
   editorialVotes: {},
+  // Sigle (prefissi `nome-fisso:`, mai testo) dei rigetti che `qualityRejectGateOf` non classifica.
+  qualityRejectOtherKinds: {},
   // Pre-generation pool-exhaustion diagnostics (2026-07-21): the Fase 1 news
   // pool routinely empties before any headline reaches generation, silently
   // falling back to Fase 2 evergreen. These counts + samples make WHY a
@@ -7806,6 +7808,8 @@ ${proofResponseFormat}`
         const error = s.status === 'rejected' ? s.reason : null;
         if (error) fcProviderErrors.push(error);
         else fcHadNonOutageResult = true;
+        // Il provider non ha risposto (chiamata fallita): distinto dalla risposta malformata.
+        if (error) recordEditorialVote(RUN_REPORT, modelsToQuery[i], 'no-response');
         const reason = error?.message || 'no result';
         fcLastRejectMsgs.push(reason || '');
         console.error(`  ⚠️  LLM fact-check (${modelsToQuery[i]}): fallito — ${safeSignalDiagnosticTextForLog(reason)}`);
@@ -8258,6 +8262,8 @@ async function _runSingleFactCheck(model, prompt, opts = {}) {
       'no-verdict': 'JSON senza verdetto PASS/FAIL',
       ambiguous: 'più verdetti nella stessa risposta, nessuno scelto',
     }[error] || 'JSON non valido';
+    // Risposta arrivata ma non parsabile: un esito a se', distinto da «nessuna risposta».
+    recordEditorialVote(RUN_REPORT, servedBy || model, `discarded:malformed:${['no-json', 'no-verdict', 'ambiguous'].includes(error) ? error : 'invalid-json'}`);
     console.error(`  ⚠️  LLM fact-check (${model}${via}): ${label} — ${safeSignalDiagnosticTextForLog(factCheckRawSnippet(raw))}`);
     // Recover in this lane while the other verifier may still be waiting.
     if (opts.retryInvalidVerdict && servedBy && opts.deadlineMs - Date.now() >= 10_000) {
@@ -23476,7 +23482,7 @@ async function main() {
             const isQualityReject = isQualityRejectError(e);
             if (isQualityReject) {
               // Il gate che ha chiuso la headline, solo come nome (nessun testo).
-              recordQualityReject(RUN_REPORT, `headline:${qualityRejectGateOf(e)}`);
+              recordHeadlineQualityReject(RUN_REPORT, e);
               const reason = safeSignalDiagnosticTextForLog(e.message, RUN_REPORT);
               console.error(`  🚫 Motivo del rigetto: ${reason}`);
             }
@@ -23937,7 +23943,7 @@ async function main() {
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
           if (!isDuplicate && !isQualityReject) throw e; // Infrastructure error → propagate
-          if (isQualityReject) recordQualityReject(RUN_REPORT, `headline:${qualityRejectGateOf(e)}`);
+          if (isQualityReject) recordHeadlineQualityReject(RUN_REPORT, e);
           if ((isDuplicate || isTopicGateAbort) && selectedTopic) {
             // Cross-run memory (#3138, #3242): persist immediately so a mid-loop
             // wallBudgetExceeded() break can't lose already-confirmed rejections.

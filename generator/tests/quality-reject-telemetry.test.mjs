@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   qualityRejectGateOf,
+  qualityRejectOtherKind,
   recordEditorialVote,
+  recordHeadlineQualityReject,
   recordQualityReject,
 } from '../scripts/lib/quality-reject-telemetry.mjs';
 import { AI_MODELS } from '../scripts/lib/ai-models.mjs';
@@ -44,9 +46,10 @@ test('i contatori accumulano solo nomi e numeri', () => {
 
 test('il run report dichiara i due campi e create-article li alimenta', () => {
   assert.match(source, /qualityRejectsByGate: \{\},\n\s+editorialVotes: \{\},/);
+  assert.match(source, /qualityRejectOtherKinds: \{\},/);
   assert.match(source, /recordEditorialVote\(\s*RUN_REPORT,\s*servedBy \|\| model,/);
   assert.match(source, /recordQualityReject\(RUN_REPORT, `editorial_originality:\$\{assessment\.classification\}`\)/);
-  assert.match(source, /recordQualityReject\(RUN_REPORT, `headline:\$\{qualityRejectGateOf\(e\)\}`\)/);
+  assert.match(source, /recordHeadlineQualityReject\(RUN_REPORT, e\)/);
 });
 
 test('ogni identificatore reale di modello supera il filtro dei nomi (max 80 caratteri) e resta una chiave distinta', () => {
@@ -63,7 +66,7 @@ test('i due tipi di conteggio hanno prefissi distinti e uniti diversi (voto per 
   // `editorial_originality:<classe>` = una per revisore che non ha passato (create-article, ciclo
   // originalityFailures); `headline:<gate>` = una per headline chiusa da un rigetto di qualita'.
   assert.match(source, /for \(const \{ assessment \} of originalityFailures\) \{\s+recordQualityReject\(RUN_REPORT, `editorial_originality:\$\{assessment\.classification\}`\)/);
-  const headlineSites = source.match(/recordQualityReject\(RUN_REPORT, `headline:\$\{qualityRejectGateOf\(e\)\}`\)/g) || [];
+  const headlineSites = source.match(/recordHeadlineQualityReject\(RUN_REPORT, e\)/g) || [];
   assert.equal(headlineSites.length, 2, 'un sito per ciascun ramo del ciclo headline');
   const report = {};
   recordQualityReject(report, 'editorial_originality:source_restatement');
@@ -72,4 +75,33 @@ test('i due tipi di conteggio hanno prefissi distinti e uniti diversi (voto per 
   assert.deepEqual(keys.map((key) => key.split(':')[0]).sort(), ['editorial_originality', 'headline']);
   // I voti per modello stanno in un'altra mappa: sommare le due mappe contarebbe due volte lo stesso rigetto.
   assert.equal(report.editorialVotes, undefined);
+});
+
+test('una classe nuova assorbita da `other` e\' visibile per sigla, senza testo', () => {
+  const report = {};
+  recordHeadlineQualityReject(report, new Error('nuovo-gate: dettaglio con mario.rossi@example.com e cifre 123'));
+  recordHeadlineQualityReject(report, new Error('nuovo-gate: altro dettaglio'));
+  recordHeadlineQualityReject(report, new Error('Testo libero senza prefisso'));
+  recordHeadlineQualityReject(report, new Error('[key-facts-heading] a it: 5 fatti'));
+  assert.deepEqual(report.qualityRejectsByGate, { 'headline:other': 3, 'headline:key-facts-heading': 1 });
+  assert.deepEqual(report.qualityRejectOtherKinds, { 'nuovo-gate': 2, 'no-prefix': 1 });
+  assert.equal(qualityRejectOtherKind(new Error('Campo body1 troppo corto: x')), 'no-prefix');
+  assert.equal(JSON.stringify(report).includes('mario'), false);
+  // Il numero di sigle e' limitato: oltre, `overflow`.
+  const many = {};
+  for (let index = 0; index < 30; index += 1) recordHeadlineQualityReject(many, new Error(`gate-${String.fromCharCode(97 + (index % 26))}${index}: x`));
+  assert.ok(Object.keys(many.qualityRejectOtherKinds).length <= 21);
+  assert.ok(many.qualityRejectOtherKinds.overflow >= 1);
+});
+
+test('una risposta non parsabile e un provider senza risposta hanno esiti distinti nei voti', () => {
+  assert.match(source, /recordEditorialVote\(RUN_REPORT, servedBy \|\| model, `discarded:malformed:\$\{/);
+  assert.match(source, /if \(error\) recordEditorialVote\(RUN_REPORT, modelsToQuery\[i\], 'no-response'\);/);
+  const malformedAt = source.indexOf('discarded:malformed:');
+  const returnNullAt = source.indexOf('return null;', malformedAt);
+  assert.ok(malformedAt > 0 && returnNullAt > malformedAt, 'il voto malformato va registrato prima del return null');
+  const report = {};
+  recordEditorialVote(report, 'codex-cli', 'discarded:malformed:no-json');
+  recordEditorialVote(report, 'codex-cli', 'no-response');
+  assert.deepEqual(report.editorialVotes, { 'codex-cli': { 'discarded:malformed:no-json': 1, 'no-response': 1 } });
 });

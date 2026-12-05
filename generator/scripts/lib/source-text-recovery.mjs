@@ -15,10 +15,15 @@
  */
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { capExtractedText, extractArticleText } from './extract-article-text.mjs';
+import { isTrackingParam } from './source-url-ledger.mjs';
 
 export const MIN_USEFUL_SOURCE_CHARS = 400;
 
 const MIN_PARAGRAPH_CHARS = 40;
+// Solo i blocchi strutturali che l'estrattore principale non puo' togliere da
+// un frammento gia' isolato; i filtri antirumore (cookie, banner, advertising,
+// newsletter, `JUNK_PATTERNS`) NON sono duplicati qui: i paragrafi della radice
+// passano dall'estrattore principale (`filteredParagraphs`).
 const NOISE_SELECTOR = 'script:not([type="application/ld+json"]), style, iframe, nav, footer, aside, form, header, noscript';
 
 function squash(text) {
@@ -47,22 +52,32 @@ function htmlToText(fragment) {
 // una pagina intera porta menu e articoli correlati. Senza prova (o con piu'
 // candidati) l'estrazione e' rifiutata: fonte inutilizzabile, headline scartata
 // prima della bozza.
-const TRACKING_PARAM_RX = /^(?:utm_|fbclid$|gclid$|mc_cid$|mc_eid$|ref$|ref_src$)/i;
-
-/** URL confrontabile: schema, `www.`, frammento, parametri di tracking e `/` finale ignorati. */
+/**
+ * URL confrontabile: schema, `www.`, frammento, parametri di tracciamento (la
+ * stessa lista di `newsUrlKey`, `isTrackingParam`) e `/` finale ignorati.
+ *
+ * Fail-closed: due URL distinti non collassano. La porta non di default resta
+ * nella chiave (`:8443` != `443`) e la query e' serializzata con nomi e valori
+ * codificati (`?a=x%26b%3Dy` != `?a=x&b=y`), ordinata per nome e valore.
+ * Non delega a `newsUrlKey`: quella ignora la porta, minuscolizza il percorso
+ * e serializza la query senza escaping, scelte giuste per il dedup dei ledger
+ * ma non per provare l'identita' di una notizia.
+ */
 export function normalizeSourceUrl(raw, base) {
   if (typeof raw !== 'string' || !raw.trim()) return '';
   let url;
   try { url = new URL(raw.trim(), base || undefined); } catch { return ''; }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
   const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  const port = url.port ? `:${url.port}` : '';
   const params = [...url.searchParams.entries()]
-    .filter(([key]) => !TRACKING_PARAM_RX.test(key))
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .filter(([key]) => !isTrackingParam(key))
+    .map(([key, value]) => [encodeURIComponent(key), encodeURIComponent(value)])
+    .sort(([ka, va], [kb, vb]) => (ka < kb ? -1 : ka > kb ? 1 : va < vb ? -1 : va > vb ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join('&');
   const pathname = url.pathname.replace(/\/+$/, '');
-  return `${host}${pathname}${params ? `?${params}` : ''}`;
+  return `${host}${port}${pathname}${params ? `?${params}` : ''}`;
 }
 
 /** Titolo confrontabile: senza accenti, maiuscole e punteggiatura. */
@@ -219,6 +234,30 @@ function editorialRoot(document, ref) {
   return mains.length === 1 ? mains[0] : null;
 }
 
+// Due paragrafi sentinella che portano `<main>` sopra la soglia dei 2 paragrafi
+// dell'estrattore principale: senza, una radice con un solo paragrafo valido
+// cadrebbe nel ripiego «naive», che non filtra nulla. Sono tolti dall'output.
+const SENTINEL_A = 'sentinella-recupero-alfa 0f3a9c71 sentinella-recupero-alfa';
+const SENTINEL_B = 'sentinella-recupero-beta 5b82d1e4 sentinella-recupero-beta';
+
+/**
+ * Paragrafi della radice editoriale dopo i filtri dell'estrattore principale
+ * (blocchi cookie, banner, advertising, newsletter, correlati; paragrafi brevi e
+ * `JUNK_PATTERNS`), senza copiarne le liste: la radice, gia' verificata come la
+ * notizia richiesta, e' riserializzata (script tolti) dentro un `<main>` e
+ * passata a `extractArticleText`. Se l'estrattore non produce paragrafi
+ * (`naive-fallback`, `empty`, `jsonld`) il risultato e' vuoto: mai testo non filtrato.
+ */
+function filteredParagraphs(root) {
+  const copy = root.cloneNode(true);
+  copy.querySelectorAll('script, style, template').forEach((node) => node.remove());
+  const html = `<html><body><main><p>${SENTINEL_A}</p>${copy.outerHTML}<p>${SENTINEL_B}</p></main></body></html>`;
+  const out = extractArticleText(html, { maxChars: Number.POSITIVE_INFINITY });
+  if (!['article-tag', 'main-tag'].includes(out.method)) return [];
+  return String(out.text || '').split(/\n\n/).map(squash)
+    .filter((text) => text !== SENTINEL_A && text !== SENTINEL_B && text.length >= MIN_PARAGRAPH_CHARS);
+}
+
 export function metaAndParagraphsText(document, ref) {
   if (!ref.known) return '';
   const identity = pageIdentity(document, ref);
@@ -235,11 +274,9 @@ export function metaAndParagraphsText(document, ref) {
   if (root && (own || headingMatches(root, ref))) {
     // Teaser, articoli correlati, commenti e condivisioni dentro la radice non sono la notizia.
     root.querySelectorAll(RELATED_SELECTOR).forEach((node) => node.remove());
-    paragraphs = [...root.querySelectorAll('p, li, blockquote, h2, h3')]
-      .map((node) => squash(node.textContent))
-      .filter((text) => text.length >= MIN_PARAGRAPH_CHARS);
+    paragraphs = filteredParagraphs(root).slice(0, 40);
   }
-  return [...new Set([title, description, ...paragraphs.slice(0, 40)].filter(Boolean))].join('\n\n');
+  return [...new Set([title, description, ...paragraphs].filter(Boolean))].join('\n\n');
 }
 
 // ── Feed ─────────────────────────────────────────────────────────────────

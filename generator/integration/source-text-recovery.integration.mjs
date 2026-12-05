@@ -361,3 +361,58 @@ test('create-article scarta prima della bozza senza ricordare l\'URL nel tracker
   assert.match(catchBlock.slice(0, 600), /_recordTopicGateAbortedUrl/);
   assert.match(catchBlock.slice(0, 600), /isTopicGateAbort &&/);
 });
+
+test('normalizzazione: porta non di default e query codificata non fanno collassare URL distinti', () => {
+  assert.notEqual(normalizeSourceUrl('https://www.example.ch:8443/n/a'), normalizeSourceUrl('https://www.example.ch/n/a'));
+  assert.equal(normalizeSourceUrl('https://example.ch:8443/n/a'), 'example.ch:8443/n/a');
+  // La porta di default non cambia la chiave.
+  assert.equal(normalizeSourceUrl('https://example.ch:443/n/a'), normalizeSourceUrl('https://example.ch/n/a'));
+  assert.equal(normalizeSourceUrl('http://example.ch:80/n/a'), normalizeSourceUrl('https://www.example.ch/n/a'));
+  // `a=x%26b%3Dy` (un solo parametro) e `a=x&b=y` (due parametri) sono URL diversi.
+  assert.notEqual(normalizeSourceUrl('https://example.ch/n?a=x%26b%3Dy'), normalizeSourceUrl('https://example.ch/n?a=x&b=y'));
+  // Ordine dei parametri e tracciamento restano ignorati.
+  assert.equal(normalizeSourceUrl('https://example.ch/n?b=2&a=1&utm_source=x'), normalizeSourceUrl('https://example.ch/n?a=1&b=2'));
+  // Un parametro con lo stesso nome e valori diversi resta distinto, in ordine stabile.
+  assert.equal(normalizeSourceUrl('https://example.ch/n?a=2&a=1'), normalizeSourceUrl('https://example.ch/n?a=1&a=2'));
+  assert.notEqual(normalizeSourceUrl('https://example.ch/n?a=1'), normalizeSourceUrl('https://example.ch/n?a=2'));
+  // Conseguenza sull'identita': una voce di feed su un'altra porta o con la query ambigua non e' la notizia.
+  const otherPort = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>X</title><link href="https://www.example.ch:8443/news/credito-strada-cantonale"/><content type="html">&lt;p&gt;${FACT.repeat(3)}&lt;/p&gt;</content></entry></feed>`;
+  assert.equal(extractFeedText(otherPort, REF), '');
+  const queryRef = { sourceUrl: 'https://example.ch/n?a=x&b=y', headline: 'Altro titolo' };
+  const queryFeed = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Y</title><link href="https://example.ch/n?a=x%26b%3Dy"/><content type="html">&lt;p&gt;${FACT.repeat(3)}&lt;/p&gt;</content></entry></feed>`;
+  assert.equal(extractFeedText(queryFeed, queryRef), '');
+});
+
+test('meta + paragrafi: cookie, banner e advertising dentro la radice non portano la fonte oltre la soglia', () => {
+  const noise = 'Questo sito usa cookie per migliorare la navigazione e mostrare annunci personalizzati ai visitatori. ';
+  const html = `<html><head><link rel="canonical" href="${PAGE_URL}"></head><body><article>`
+    + `<h1>${HEADLINE}</h1>`
+    + `<p>Il consiglio comunale ha approvato un credito per la strada cantonale.</p>`
+    + `<p>I lavori sono previsti da marzo a giugno, secondo il comune interessato.</p>`
+    + `<div class="cookie-notice"><p>${noise.repeat(2)}</p></div>`
+    + `<div id="cookie-bar"><p>${noise.repeat(2)}</p></div>`
+    + `<div class="top-banner"><p>${noise.repeat(2)}</p></div>`
+    + `<div class="advert-box"><p>${noise.repeat(2)}</p></div>`
+    + `<div class="adsbygoogle"><p>${noise.repeat(2)}</p></div>`
+    + `<p>Accetta i cookie per continuare a leggere questo articolo senza interruzioni, grazie.</p>`
+    + `<p>Leggi anche: le altre notizie della settimana dal comune e dal cantone, aggiornate.</p>`
+    + `</article></body></html>`;
+  const text = metaAndParagraphsText(new JSDOM(html).window.document, referenceOf(REF));
+  assert.match(text, /credito per la strada cantonale/);
+  assert.doesNotMatch(text, /cookie|annunci personalizzati|Leggi anche/i);
+  const result = extractArticleTextRecovering(html, REF);
+  assert.equal(result.usable, false, `len ${result.text.length}`);
+  assert.ok(result.text.length < MIN_USEFUL_SOURCE_CHARS);
+  // Il testo vero, senza rumore, resta utilizzabile.
+  const clean = `<html><head><link rel="canonical" href="${PAGE_URL}"></head><body><main><nav><a href="/">Home</a></nav></main><article>`
+    + `<h1>${HEADLINE}</h1><p>${FACT}</p><p>${FACT.replace('120 000', '80 000')}</p><p>${FACT.replace('strada', 'piazza')}</p></article></body></html>`;
+  const kept = extractArticleTextRecovering(clean, REF);
+  assert.equal(kept.usable, true, `len ${kept.text.length}`);
+  assert.match(kept.text, /120 000 franchi/);
+});
+
+test('recupero: i filtri antirumore sono quelli dell\'estrattore principale, non una copia', () => {
+  const recoverySource = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/lib/source-text-recovery.mjs'), 'utf8');
+  assert.doesNotMatch(recoverySource, /const JUNK_PATTERNS|\/cookie\\s\*polic|\[class\*="cookie" i\]/);
+  assert.match(recoverySource, /import \{ isTrackingParam \} from '\.\/source-url-ledger\.mjs'/);
+});

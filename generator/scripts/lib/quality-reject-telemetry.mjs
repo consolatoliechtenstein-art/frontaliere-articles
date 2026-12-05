@@ -42,6 +42,37 @@ export function qualityRejectGateOf(error) {
   return 'other';
 }
 
+const OTHER_KIND_RX = /^[a-z][a-z0-9_-]{2,40}(?=:)/;
+const MAX_OTHER_KINDS = 20;
+
+/**
+ * Sigla con cui un rigetto non classificato (`other`) si lascia riconoscere,
+ * senza testo: SOLO un prefisso `nome-fisso:` del messaggio (la convenzione dei
+ * rigetti nuovi, per esempio `source-unusable:`), altrimenti `no-prefix`.
+ * Una classe nuova che oggi finisce in `other` compare cosi' come chiave a se'
+ * in `qualityRejectOtherKinds` e si vede che va nominata in `qualityRejectGateOf`.
+ */
+export function qualityRejectOtherKind(error) {
+  const message = String(error?.message || '').trim();
+  return OTHER_KIND_RX.exec(message)?.[0] || 'no-prefix';
+}
+
+/**
+ * Un rigetto di headline: `qualityRejectsByGate['headline:<gate>'] += 1` e, se il
+ * gate e' `other`, anche `qualityRejectOtherKinds[<sigla>] += 1` (al massimo
+ * 20 sigle distinte, poi `overflow`).
+ */
+export function recordHeadlineQualityReject(report, error) {
+  if (!report || typeof report !== 'object') return;
+  const gate = qualityRejectGateOf(error);
+  recordQualityReject(report, `headline:${gate}`);
+  if (gate !== 'other') return;
+  if (!report.qualityRejectOtherKinds || typeof report.qualityRejectOtherKinds !== 'object') report.qualityRejectOtherKinds = {};
+  const kinds = report.qualityRejectOtherKinds;
+  const kind = qualityRejectOtherKind(error);
+  bump(kinds, kind in kinds || Object.keys(kinds).length < MAX_OTHER_KINDS ? kind : 'overflow');
+}
+
 /** `qualityRejectsByGate[gate] += 1` (gate = nome, nessun testo). */
 export function recordQualityReject(report, gate) {
   if (!report || typeof report !== 'object') return;
@@ -58,4 +89,4 @@ export function recordEditorialVote(report, provider, outcome) {
   bump(votes, safeName(outcome, 'unknown'));
 }
 
-export default { qualityRejectGateOf, recordQualityReject, recordEditorialVote };
+export default { qualityRejectGateOf, qualityRejectOtherKind, recordHeadlineQualityReject, recordQualityReject, recordEditorialVote };
