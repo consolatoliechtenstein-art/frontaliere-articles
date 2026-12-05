@@ -16701,7 +16701,18 @@ async function translateArticle(data) {
     };
     let tokens = maxTokens;
     for (let retry = 0; ; retry += 1) {
-      const raw = await call(tokens, retry === 2 ? 0.3 : 0.5);
+      let raw;
+      try {
+        raw = await call(tokens, retry === 2 ? 0.3 : 0.5);
+      } catch (callError) {
+        // Ogni chiamata di traduzione dei provider passa da qui: i catch del
+        // recupero per campo assorbono l'errore (il campo resta in attesa), quindi
+        // l'esaurimento si registra PRIMA, in un punto unico. Il blocco del loop
+        // di troncamento e quelli missing-field sono ritagliati dai test con un
+        // elenco fisso di identificatori iniettati: non vi si aggiungono variabili.
+        _translationProviderExhaustion.note(callError, 'callWithRetry');
+        throw callError;
+      }
       const repaired = repairLlmJson(raw);
       let result;
       try {
@@ -18662,7 +18673,6 @@ ${localizedToponymInstruction(targetLang)}`;
       // AI/network errors (quota, timeout, JSON parse) are expected transient
       // failures and should fall back to per-field recovery downstream (#1266).
       if (err instanceof TypeError || err instanceof ReferenceError) throw err;
-      _translationProviderExhaustion.note(err, 'locale-batch');
       console.error(`  ⚠️  ${target.toUpperCase()} translation aborted (${safeSignalDiagnosticTextForLog(err?.message || err, RUN_REPORT)}) — recupero per-campo downstream (#1266)`);
       return {};
     }
@@ -19026,7 +19036,6 @@ ${localizedToponymInstruction(targetLang)}`;
             + ` — ${esitoSenzaTraduzione}`,
           );
         } catch (retryErr) {
-          _translationProviderExhaustion.note(retryErr, 'missing-field-retry');
           pendingReason = 'retry-error';
           console.error(`  ⚠️  Retry ${field} (${locale}) fallito: ${safeSignalDiagnosticTextForLog(retryErr.message, RUN_REPORT)} — ${esitoSenzaTraduzione}`);
         }
@@ -19158,7 +19167,6 @@ ${localizedToponymInstruction(targetLang)}`;
         }
         console.error(`  ⚠️  Retry ${field} (${locale}) ancora troncato — body lasciato NON tradotto, niente fallback IT (#1875)`);
       } catch (retryErr) {
-        _translationProviderExhaustion.note(retryErr, 'truncation-retry');
         pendingReason = 'truncation-retry-error';
         console.error(`  ⚠️  Retry troncamento ${field} (${locale}) fallito: ${safeSignalDiagnosticTextForLog(retryErr.message, RUN_REPORT)} — body lasciato NON tradotto, niente fallback IT (#1875)`);
       }
@@ -19226,7 +19234,6 @@ ${localizedToponymInstruction(targetLang)}`;
             console.error(`  ⚠️  [translation-check] ${locale.toUpperCase()}.${field} ancora identico dopo retry${retryMiss ? ` o sotto il floor (${retryMiss})` : ''} — accettato con warning`);
           }
         } catch (retryErr) {
-          _translationProviderExhaustion.note(retryErr, 'translation-check-retry');
           console.error(`  ⚠️  [translation-check] Retry fallito per ${locale}.${field}: ${safeSignalDiagnosticTextForLog(retryErr.message, RUN_REPORT)}`);
         }
       }

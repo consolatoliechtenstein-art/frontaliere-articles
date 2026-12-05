@@ -777,12 +777,14 @@ test('create-article raccoglie l\'esaurimento in ogni punto che assorbe errori d
   const start = CREATE_ARTICLE.indexOf('async function translateArticle(data) {');
   assert.ok(CREATE_ARTICLE.indexOf('_translationProviderExhaustion.reset();', start) > start);
   assert.ok(CREATE_ARTICLE.indexOf('_translationProviderExhaustion.reset();', start) < CREATE_ARTICLE.indexOf('resetBodyTranslationPending(data);', start) + 1);
-  for (const site of ['locale-batch', 'missing-field-retry', 'truncation-retry', 'translation-check-retry', 'pending-body-lane']) {
-    assert.ok(CREATE_ARTICLE.includes(`_translationProviderExhaustion.note(`) && CREATE_ARTICLE.includes(`'${site}')`), `manca il punto ${site}`);
+  // Ogni chiamata dei provider della traduzione passa da callWithRetry: l'esaurimento si registra li',
+  // PRIMA che i catch del recupero per campo lo assorbano. I blocchi del loop sono ritagliati verbatim dai
+  // test (translate-article-truncation-fallback) con un elenco fisso di identificatori iniettati, quindi
+  // non vi si aggiungono riferimenti al tracker.
+  assert.match(CREATE_ARTICLE, /try \{\s+raw = await call\(tokens, retry === 2 \? 0\.3 : 0\.5\);\s+\} catch \(callError\) \{[\s\S]*?_translationProviderExhaustion\.note\(callError, 'callWithRetry'\);\s+throw callError;/u);
+  for (const catchSite of ["'missing-field-retry'", "'truncation-retry'", "'translation-check-retry'", "'locale-batch'"]) {
+    assert.ok(!CREATE_ARTICLE.includes(`_translationProviderExhaustion.note(`) || !CREATE_ARTICLE.includes(`, ${catchSite})`), `${catchSite}: il catch ritagliato dai test non deve citare il tracker`);
   }
-  // Ogni catch che assorbe un errore di retry registra PRIMA di assorbirlo.
-  assert.match(CREATE_ARTICLE, /catch \(retryErr\) \{\s+_translationProviderExhaustion\.note\(retryErr, 'missing-field-retry'\);\s+pendingReason = 'retry-error';/u);
-  assert.match(CREATE_ARTICLE, /catch \(retryErr\) \{\s+_translationProviderExhaustion\.note\(retryErr, 'truncation-retry'\);\s+pendingReason = 'truncation-retry-error';/u);
   assert.match(CREATE_ARTICLE, /Promise\.resolve\(attempt\)\.catch\(\(laneError\) => \{[\s\S]*?_translationProviderExhaustion\.note\(laneError, 'pending-body-lane'\);\s+throw laneError;/u);
   // Allegato all'errore di traduzione incompleta, letto da classifyPendingResumeEnd.
   assert.match(CREATE_ARTICLE, /error\.providerExhaustion = _translationProviderExhaustion\.snapshot\(\);/u);
