@@ -58,8 +58,15 @@ test('rifiuta hook inattivi, TLS disabilitato, eventi incompleti o delivery ross
 
 test('la query GitHub nomina esplicitamente owner e repository', () => {
   assert.deepEqual(
-    githubHooksArgs('nanakokyobashi-rgb/frontaliere-articles'),
-    ['api', 'repos/nanakokyobashi-rgb/frontaliere-articles/hooks', '--paginate'],
+    githubHooksArgs('consolatoliechtenstein-art/frontaliere-articles'),
+    ['api', 'repos/consolatoliechtenstein-art/frontaliere-articles/hooks', '--paginate'],
   );
   assert.throws(() => githubHooksArgs('frontaliere-articles'), /repository_invalid/);
+});
+
+test('il default punta al receiver del coordinatore default, non a quello dismesso', () => {
+  const url = new URL(DEFAULT_WEBHOOK_URL);
+  assert.equal(url.protocol, 'https:');
+  assert.equal(url.hostname, 'gh-default.frontaliereticino.ch');
+  assert.equal(url.pathname, '/github/webhook');
 });
