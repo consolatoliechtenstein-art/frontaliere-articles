@@ -1116,7 +1116,7 @@ jobs:
             DEFERRED_FOR_HEAD=$(echo "$deferred_comments" | jq -r --arg head "$HEAD" '
               def trusted:
                 ((.user.login // "") == ""
-                  or ((.user.login // "") | test("^(github-actions\\[bot\\]|frontaliere-automation(\\[bot\\])?|claude(\\[bot\\])?|nanakokyobashi-rgb|valerielinc-ops)$"; "i"))
+                  or ((.user.login // "") | test("^(github-actions\\[bot\\]|frontaliere-automation(\\[bot\\])?|claude(\\[bot\\])?|valerielinc-ops)$"; "i"))
                   or ((.user.login // "") == $ENV.REPO_OWNER));
               def rank:
                 [(.created_at // ""), ((.id // 0) | tonumber? // 0)];
@@ -1322,7 +1322,7 @@ jobs:
             REVIEW_GATE_DEATH=$(printf '%s' "$deferred_comments" | jq -r --arg head "$HEAD" '
               def trusted:
                 ((.user.login // "") == ""
-                  or ((.user.login // "") | test("^(github-actions\\[bot\\]|frontaliere-automation(\\[bot\\])?|claude(\\[bot\\])?|nanakokyobashi-rgb|valerielinc-ops)$"; "i"))
+                  or ((.user.login // "") | test("^(github-actions\\[bot\\]|frontaliere-automation(\\[bot\\])?|claude(\\[bot\\])?|valerielinc-ops)$"; "i"))
                   or ((.user.login // "") == $ENV.REPO_OWNER));
               def claim:
                 (.body // "")
