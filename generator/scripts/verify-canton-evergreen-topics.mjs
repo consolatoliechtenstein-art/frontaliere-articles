@@ -33,18 +33,23 @@ import { fileURLToPath } from 'node:url';
 import { writeFileAtomic } from './lib/atomic-write-file.mjs';
 import {
   MIN_POOL_TOPICS,
+  MAX_RATE_LIMIT_ATTEMPTS,
   MIN_VERIFIED_FACTS,
+  POLITE_DELAY_MS,
   fetchSourcePage,
   findCrossCantonTemplateClones,
   validateTopicPool,
   verifyTopicOnPage,
+  withRateLimitRetry,
 } from './lib/canton-nonnews.mjs';
+
+// Il wrapper vive in lib/canton-nonnews.mjs (lo usa anche la generazione).
+export { MAX_RATE_LIMIT_ATTEMPTS, withRateLimitRetry };
 
 /** Le sezioni pilota del piano F4.2: almeno `MIN_POOL_TOPICS` argomenti. */
 export const PILOT_SECTIONS = Object.freeze(['canton-basilea', 'canton-be', 'canton-vs']);
 
 const POOL_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'canton-evergreen-topics');
-const POLITE_DELAY_MS = 400;
 
 export function loadAllPools(dir = POOL_DIR, only = null) {
   const pools = {};
@@ -67,45 +72,6 @@ export function checkOffline(pools) {
     errors.push(`anti-template: ${c.a} ~ ${c.b} (somiglianza ${c.sim.toFixed(2)})`);
   }
   return { errors };
-}
-
-export const MAX_RATE_LIMIT_ATTEMPTS = 5;
-const RATE_LIMIT_BASE_MS = 5_000;
-const RATE_LIMIT_MAX_WAIT_MS = 120_000;
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/**
- * Avvolge `fetchPage` con: pausa minima per host fra due richieste e, su HTTP
- * 429, nuovi tentativi limitati con attesa crescente (base * 2^n) che non e'
- * mai inferiore a `Retry-After`. Esauriti i tentativi restituisce l'ultima
- * risposta con `rateLimited: true`.
- */
-export function withRateLimitRetry(fetchPage, {
-  delayMs = POLITE_DELAY_MS, attempts = MAX_RATE_LIMIT_ATTEMPTS, baseMs = RATE_LIMIT_BASE_MS,
-  maxWaitMs = RATE_LIMIT_MAX_WAIT_MS, sleepImpl = sleep, now = Date.now, log = () => {},
-} = {}) {
-  const nextFreeAt = new Map();
-  const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
-  const pace = async (host) => {
-    const wait = (nextFreeAt.get(host) ?? 0) - now();
-    if (wait > 0) await sleepImpl(wait);
-  };
-  return async (url) => {
-    const host = hostOf(url);
-    let page;
-    for (let attempt = 1; attempt <= attempts; attempt++) {
-      await pace(host);
-      page = await fetchPage(url);
-      nextFreeAt.set(host, now() + delayMs);
-      if (page?.status !== 429) return page;
-      if (attempt === attempts) break;
-      const wait = Math.min(maxWaitMs, Math.max(baseMs * 2 ** (attempt - 1), page.retryAfterMs ?? 0));
-      log(`… ${host} HTTP 429, tentativo ${attempt}/${attempts}, attendo ${Math.round(wait / 1000)}s`);
-      nextFreeAt.set(host, now() + wait);
-    }
-    return { ...page, rateLimited: true };
-  };
 }
 
 /**

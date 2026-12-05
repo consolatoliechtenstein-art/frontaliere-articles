@@ -292,6 +292,58 @@ function cantonNameTokens() {
   return tokens;
 }
 
+export const MAX_RATE_LIMIT_ATTEMPTS = 5;
+const RATE_LIMIT_BASE_MS = 5_000;
+const RATE_LIMIT_MAX_WAIT_MS = 120_000;
+
+/** Pausa minima fra due richieste allo stesso host. */
+export const POLITE_DELAY_MS = 400;
+
+/**
+ * Budget ridotto per la generazione: il run ha una scadenza, quindi pochi
+ * tentativi e attese brevi (max ~2 s + 4 s, tetto 15 s per attesa).
+ */
+export const GENERATION_RATE_LIMIT_RETRY = Object.freeze({ attempts: 3, baseMs: 2_000, maxWaitMs: 15_000 });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Avvolge `fetchPage` con: pausa minima per host fra due richieste e, su HTTP
+ * 429, nuovi tentativi limitati con attesa crescente (base * 2^n) che non e'
+ * mai inferiore a `Retry-After`. Esauriti i tentativi restituisce l'ultima
+ * risposta con `rateLimited: true`.
+ */
+export function withRateLimitRetry(fetchPage, {
+  delayMs = POLITE_DELAY_MS, attempts = MAX_RATE_LIMIT_ATTEMPTS, baseMs = RATE_LIMIT_BASE_MS,
+  maxWaitMs = RATE_LIMIT_MAX_WAIT_MS, sleepImpl = sleep, now = Date.now, log = () => {},
+} = {}) {
+  const nextFreeAt = new Map();
+  const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
+  const pace = async (host) => {
+    const wait = (nextFreeAt.get(host) ?? 0) - now();
+    if (wait > 0) await sleepImpl(wait);
+  };
+  return async (url) => {
+    const host = hostOf(url);
+    let page;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      await pace(host);
+      page = await fetchPage(url);
+      nextFreeAt.set(host, now() + delayMs);
+      if (page?.status !== 429) return page;
+      const wait = Math.min(maxWaitMs, Math.max(baseMs * 2 ** (attempt - 1), page.retryAfterMs ?? 0));
+      if (attempt === attempts) {
+        // Budget esaurito: il cooldown dell'host indicato da Retry-After resta.
+        if (page.retryAfterMs) nextFreeAt.set(host, now() + Math.min(maxWaitMs, Math.max(delayMs, page.retryAfterMs)));
+        break;
+      }
+      log(`… ${host} HTTP 429, tentativo ${attempt}/${attempts}, attendo ${Math.round(wait / 1000)}s`);
+      nextFreeAt.set(host, now() + wait);
+    }
+    return { ...page, rateLimited: true };
+  };
+}
+
 /**
  * Lo scheletro di un titolo/slug: token minuscoli, senza accenti, senza
  * stopword e senza nomi di cantone. Due argomenti con lo stesso scheletro sono

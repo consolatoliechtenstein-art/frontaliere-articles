@@ -31,8 +31,10 @@ import {
   topicSkeleton,
   validateTopicPool,
   verifyTopicOnPage,
+  GENERATION_RATE_LIMIT_RETRY,
+  withRateLimitRetry,
 } from '../scripts/lib/canton-nonnews.mjs';
-import { PILOT_SECTIONS, checkOffline, checkOnline, loadAllPools, withRateLimitRetry } from '../scripts/verify-canton-evergreen-topics.mjs';
+import { PILOT_SECTIONS, checkOffline, checkOnline, loadAllPools, withRateLimitRetry as verifyWithRateLimitRetry } from '../scripts/verify-canton-evergreen-topics.mjs';
 import { buildCantonProfile } from '../scripts/lib/canton-section-profile.mjs';
 import { EXPECTED_ABSENT_RC_KEYS, RC_TO_ENV } from '../scripts/load-rc-env.mjs';
 
@@ -353,6 +355,41 @@ test('429: tentativi limitati con attesa crescente, Retry-After rispettato, paus
   assert.deepEqual(waits, [100]);
   await paced('https://b.example/1');
   assert.deepEqual(waits, [100]);
+});
+
+test('429: il wrapper e\' unico, nella libreria, e la generazione lo usa con budget basso', async () => {
+  assert.equal(verifyWithRateLimitRetry, withRateLimitRetry);
+  assert.ok(GENERATION_RATE_LIMIT_RETRY.attempts <= 3 && GENERATION_RATE_LIMIT_RETRY.maxWaitMs <= 15_000);
+  assert.match(CREATE_ARTICLE, /withRateLimitRetry as withNonNewsRateLimitRetry/);
+  assert.match(CREATE_ARTICLE, /withNonNewsRateLimitRetry\(\s*\(pageUrl\) => fetchNonNewsSourcePage\(pageUrl\),\s*\{ \.\.\.NONNEWS_RATE_LIMIT_RETRY/);
+  assert.match(CREATE_ARTICLE, /fetchPage: nonNewsPagedFetch,/);
+  assert.doesNotMatch(CREATE_ARTICLE, /fetchPage: \(pageUrl\) => fetchNonNewsSourcePage\(pageUrl\)/);
+  // percorso di generazione: un 429 transitorio non scarta il candidato
+  const a = topic('a', 'guida permessi lavoro stranieri');
+  let calls = 0;
+  const raw = async () => {
+    calls += 1;
+    return calls === 1 ? { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: 1 } : { ok: true, status: 200, text: pageFor(a) };
+  };
+  const paced = withRateLimitRetry(raw, { ...GENERATION_RATE_LIMIT_RETRY, delayMs: 0, sleepImpl: async () => {} });
+  const pick = await pickNonNewsTopic({ section: 'canton-vs', pool: pool(a), now: NOW, fetchPage: paced });
+  assert.equal(pick.topic.id, 'a');
+  assert.equal(calls, 2);
+});
+
+test('429 a budget esaurito: il cooldown di Retry-After dell\'host resta', async () => {
+  let clock = 5_000_000;
+  const waits = [];
+  const fetchPage = async () => ({ ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: 30_000 });
+  const paced = withRateLimitRetry(fetchPage, {
+    attempts: 2, baseMs: 10, delayMs: 100, maxWaitMs: 120_000,
+    sleepImpl: async (ms) => { waits.push(ms); clock += ms; }, now: () => clock,
+  });
+  const r = await paced('https://a.example/1');
+  assert.equal(r.rateLimited, true);
+  waits.length = 0;
+  await paced('https://a.example/2');
+  assert.equal(waits[0], 30_000); // non solo i 100 ms di pausa gentile
 });
 
 test('429 persistente: non verificabile, non fallito, non timbrato, exit diverso da 0', async () => {
