@@ -23,8 +23,13 @@ name: Orphan push warn
 on:
   # `ledger/**` sono branch di stato scritti dai bot, mai head di una PR:
   # un push li' non puo' essere orfano di nessuna PR.
+  # `crawler-workflows-lockstep-*` (2026-12-05): il trasporto del sito crea un
+  # branch nuovo con suffisso di contenuto e apre sempre la PR (5 PR su 5
+  # nelle ultime 100, 7 run di questo workflow su 100): il primo push precede
+  # la PR e qui diventava solo un «senza PR» rumoroso. `fix/issue-*` resta
+  # sorvegliato di proposito: e' il push del fixer dopo un merge, il caso #523.
   push:
-    branches-ignore: [main, 'ledger/**']
+    branches-ignore: [main, 'ledger/**', 'crawler-workflows-lockstep-*']
 
 permissions:
   contents: read
