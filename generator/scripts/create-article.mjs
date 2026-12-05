@@ -451,6 +451,8 @@ import {
   assertPlainExcerpt,
   assertPlainDescriptionFields,
   repairGeneratedArticleDescriptions,
+  selectCompleteExcerptSource,
+  minimumDescriptionLength,
 } from './lib/article-excerpt.mjs';
 import { DOMAIN_DUP_STOPLIST, filterDistinctive } from './lib/dup-stoplist.mjs';
 import { JSON_QUOTE_SAFETY_RULE_IT, describeJsonParseError, describeRawForDiagnostics, repairLlmJson } from './lib/llm-json-repair.mjs';
@@ -21469,6 +21471,9 @@ function modifySeoService(data) {
   // Validate the stored fields against the final editorial title, after
   // generation, rewriting and entity normalization have finished.
   repairSeoTitleFields(data.seo, data.content.it.title);
+  // Gia' garantito da preflightSeoEntryBudgets() prima del lock: su dati gia'
+  // normalizzati e' un no-op (idempotente) e non puo' lanciare.
+  enforceSeoEntryBudgets(data);
   assertPlainDescriptionFields(data.seo, {
     fieldPrefix: 'seo.',
     id: data.id,
@@ -25790,6 +25795,10 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // The primary path writes directly and does not pass through
   // registerArticleFiles(); this is the last identity check after every slug
   // derivation and immediately before the first corpus write.
+  // Il rigetto per budget SEO deve avvenire PRIMA del controllo d'identita' e
+  // del lock, senza scritture: dentro modifySeoService() lascerebbe una
+  // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
+  preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
   beginRegisterLock(data.id);
   modifyRouterTs(data);
@@ -26777,6 +26786,58 @@ function clampSeoDescriptions(data) {
 }
 
 /**
+ * Last gate on the `content/seo/**` entry, at the one function every producer
+ * reaches before the file is written (`modifySeoService`): the primary AI flow
+ * and `registerArticleFiles()` both end there.
+ *
+ * The caps above live UPSTREAM of the writer (`optimizeSeoMetadata`,
+ * `clampSeoDescriptions`), so an entry that reaches the writer without having
+ * crossed them was written verbatim: `blog-sondaggio-preoccupazioni-impiego`
+ * shipped a 306-character `ogDescription` (budget 250) on 2026-11-28 and turned
+ * `seo-description-cap` red on main. The writer used to validate plainness and
+ * never length.
+ *
+ * An over-budget value is replaced by its own longest complete sentence that
+ * fits the budget (`selectCompleteExcerptSource`: text already in the field,
+ * nothing invented). When no complete sentence fits, the article is rejected
+ * instead of writing a value that is mid-sentence or over the budget.
+ */
+function enforceSeoEntryBudgets(data) {
+  const seo = data?.seo;
+  if (!seo || typeof seo !== 'object') return;
+  for (const [field, max] of Object.entries(SEO_DESCRIPTION_BUDGETS)) {
+    const value = seo[field];
+    if (typeof value !== 'string' || value.length <= max) continue;
+    const bounded = selectCompleteExcerptSource(value, {
+      locale: 'it',
+      maxLength: max,
+      minLength: minimumDescriptionLength(field),
+    });
+    if (bounded === null) {
+      const error = new Error(
+        `[seo-budget] ${data?.id ?? 'unknown'}/seo.${field} has ${value.length} chars (max ${max}) `
+          + 'and no complete sentence within the budget',
+      );
+      error.qualityReject = true;
+      throw error;
+    }
+    seo[field] = bounded;
+  }
+}
+
+/**
+ * Preflight del budget SEO, da eseguire PRIMA di `beginRegisterLock()` in
+ * entrambi gli ingressi di scrittura (flusso AI primario e
+ * `registerArticleFiles()`). Normalizza le entita' come fa `modifySeoService`
+ * e applica `enforceSeoEntryBudgets`: un `qualityReject` esce quindi prima del
+ * lock e di qualunque scrittura, senza registrazione parziale.
+ */
+function preflightSeoEntryBudgets(data) {
+  decodeSeoEntities(data);
+  enforceSeoEntryBudgets(data);
+}
+
+/**
  * All descriptive values must be plain before any shared writer touches the
  * corpus. Primary generation normalizes them in `optimizeSeoMetadata`, but
  * deterministic producers call `registerArticleFiles()` directly and must
@@ -26944,6 +27005,10 @@ export async function registerArticleFiles(data, opts = {}) {
   assertSeoEntryNotRegistered(data.id);
   // Secondary producers may have derived localized slugs above. Keep the
   // publish-boundary check immediately adjacent to their write lock too.
+  // Il rigetto per budget SEO deve avvenire PRIMA del controllo d'identita' e
+  // del lock, senza scritture: dentro modifySeoService() lascerebbe una
+  // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
+  preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
   beginRegisterLock(data.id);
   modifyRouterTs(data);
