@@ -1050,6 +1050,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-uri-rincaro-statali-2027': {
+    title: 'Uri: compensazione parziale del rincaro all\'1,1% nel 2027',
+    description: 'Il governo urano riconosce al personale cantonale un adeguamento del rincaro dell\'1,1%, ma il recupero resta parziale dopo le misure di risparmio.',
+    keywords: 'frontalieri, ticino, svizzera, italia, compensazione, parziale, rincaro, governo',
+    ogTitle: 'Uri: compensazione parziale del rincaro all\'1,1% nel 2027',
+    ogDescription: 'Il personale dello Stato del Canton Uri avrà nel 2027 un adeguamento al rincaro arrotondato all\'1,1%. La compensazione non copre tutto il rincaro accumulato; il governo richiama il pacchetto di misure 2024 e la stabilizzazione del bilancio cantonale.',
+    canonicalPath: '/articoli-uri/uri-rincaro-statali-2027/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Uri: compensazione parziale del rincaro all'1,1% nel 2027",
+      "description": "Il governo urano riconosce al personale cantonale un adeguamento del rincaro dell'1,1%, ma il recupero resta parziale dopo le misure di risparmio.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-uri-rincaro-statali-2027.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-05T10:46:40+00:00",
+      "dateModified": "2026-12-05T10:46:40+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-uri/uri-rincaro-statali-2027/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;
