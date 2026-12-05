@@ -30,18 +30,16 @@
  *
  * TARGETED MODE: `--files=<url1>,<url2>,...` purges only those exact URLs
  * (Cloudflare's `files` purge_cache mode) instead of the whole zone. Added
- * for issue #4881 Fase 3 (pushable-origin fast-publish): the fast-publish
- * path PUTs a handful of files (sitemap/RSS/llms.txt) straight to R2 and
- * needs a cheap, fast, per-file purge — NOT a 650k-file full-zone purge,
- * which would be wildly disproportionate for a single-article publish and
- * would defeat the "near-instant" point of that pipeline (see
- * scripts/publish-edge-files.mjs, the sole caller of this mode so far).
+ * for issue #4881 Fase 3 (pushable-origin fast-publish): publishers PUT a
+ * bounded set of files to R2 or article shards and need a per-file purge —
+ * NOT a 650k-file full-zone purge, which would be wildly disproportionate for
+ * a single-article publish. Callers that immediately verify live content opt
+ * into the bounded propagation wait below.
  * Capped at 30 URLs (free-plan `files` purge limit) — over the cap is a hard
  * error, never a silent truncation (a silently-dropped URL would leave that
- * one file stale with no signal). Skips the PURGE_SETTLE_MS sleep below: that
- * delay exists specifically for the purge_everything + immediate-live-probe
- * race (issue #4429); targeted callers don't race a live probe, so the sleep
- * would only slow down the fast-publish path for no benefit.
+ * one file stale with no signal). Skips the PURGE_SETTLE_MS sleep by default.
+ * A caller that immediately probes live content passes `--settle-targeted` so
+ * the probe waits for the same bounded propagation window as a full purge.
  *
  * LIST FROM A FILE: `--files-from=<path>` reads the same list from a file,
  * one URL per line. A list on the command line is ONE argv string, and Linux
@@ -94,13 +92,13 @@ import { resolveZoneId as resolveZoneIdShared } from './lib/cf-analytics.mjs';
 import { purgeBodiesForUrls } from './lib/cf-purge-variants.mjs';
 import { parsePositiveNum } from './lib/parse-positive-num.mjs';
 
-// `Number(env) || 20_000` copriva `NaN`, `0` e `''` ma NON un negativo:
+// `Number(env) || 30_000` copriva `NaN`, `0` e `''` ma NON un negativo:
 // `CF_PURGE_SETTLE_MS=-5` passava, e `setTimeout` con un valore negativo parte
 // SUBITO — l'attesa di propagazione del purge saltava del tutto, senza un
 // errore da nessuna parte. Quinto call-site della classe di #871, nel ciclo di
 // pubblicazione: un purge che non si e' propagato lascia servire la variante
 // vecchia dal CDN e nessuno lo dice.
-const PURGE_SETTLE_MS = parsePositiveNum(process.env.CF_PURGE_SETTLE_MS, 20_000, {
+const PURGE_SETTLE_MS = parsePositiveNum(process.env.CF_PURGE_SETTLE_MS, 30_000, {
   label: 'CF_PURGE_SETTLE_MS',
   tool: 'cf-purge-cache',
   integer: true,
@@ -119,8 +117,9 @@ const REST_BASE = 'https://api.cloudflare.com/client/v4';
 const ZONE_NAME = process.env.CF_ZONE_NAME || 'frontaliereticino.ch';
 const token = process.env.CF_API_TOKEN;
 
-const listSources = process.argv
-  .slice(2)
+const args = process.argv.slice(2);
+const settleTargeted = args.includes('--settle-targeted');
+const listSources = args
   .filter(arg => arg.startsWith('--files=') || arg.startsWith('--files-from='));
 const filesArg = listSources.find(arg => arg.startsWith('--files='));
 const filesFromArg = listSources.find(arg => arg.startsWith('--files-from='));
@@ -128,12 +127,13 @@ const filesFromArg = listSources.find(arg => arg.startsWith('--files-from='));
 // Un argomento che lo script non conosce non è «nessun argomento». Senza
 // questo controllo un refuso nel nome del flag (`--file-from=`) cadrebbe nel
 // ramo di default e svuoterebbe la cache dell'intera zona, con uscita 0.
-const unknownArgs = process.argv
-  .slice(2)
-  .filter(arg => !arg.startsWith('--files=') && !arg.startsWith('--files-from='));
+const unknownArgs = args
+  .filter(arg => arg !== '--settle-targeted'
+    && !arg.startsWith('--files=')
+    && !arg.startsWith('--files-from='));
 if (unknownArgs.length) {
   console.error(
-    `❌ Argomento non riconosciuto: ${unknownArgs.join(' ')}. Ammessi: --files=<url,...>, --files-from=<percorso>, oppure nessuno (purge dell'intera zona).`,
+    `❌ Argomento non riconosciuto: ${unknownArgs.join(' ')}. Ammessi: --files=<url,...>, --files-from=<percorso>, --settle-targeted, oppure nessuno (purge dell'intera zona).`,
   );
   process.exit(1);
 }
@@ -386,13 +386,18 @@ try {
   if (targetFiles) {
     console.log(`✅ Cloudflare edge cache purged for ${targetFiles.length} URL(s) (zone ${zoneId}):`);
     for (const url of targetFiles) console.log(`   - ${url}`);
-    console.log(
-      '⏳ Not sleeping (targeted mode has no immediate-live-probe race like the full-zone path) — propagation is best-effort, up to ~30s worst case across edge PoPs (Cloudflare documented ceiling).',
-    );
   } else {
     console.log(`✅ Cloudflare edge cache purged (zone ${zoneId}).`);
-    console.log(`⏳ Settling ${PURGE_SETTLE_MS}ms for the purge to propagate across edge PoPs before the caller probes LIVE_BASE_URL...`);
+  }
+
+  if (!targetFiles || settleTargeted) {
+    const caller = targetFiles ? 'the caller performs a live probe after this targeted purge' : 'the caller probes LIVE_BASE_URL';
+    console.log(`⏳ Settling ${PURGE_SETTLE_MS}ms for the purge to propagate across edge PoPs before ${caller}...`);
     await new Promise(resolve => setTimeout(resolve, PURGE_SETTLE_MS));
+  } else {
+    console.log(
+      '⏳ Not sleeping (targeted mode); pass --settle-targeted when the caller immediately verifies live content.',
+    );
   }
 } catch (err) {
   console.error(`❌ Cloudflare API request failed: ${err.message}`);
