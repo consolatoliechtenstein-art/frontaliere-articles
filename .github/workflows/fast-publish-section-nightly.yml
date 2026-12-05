@@ -1,0 +1,75 @@
+name: fast-publish-section-nightly
+# L'orologio esterno del sito (`dispatchLoopClock`) dà un nome ai propri dispatch:
+# il suo osservatore conta una run come «dell'orologio» solo per questo
+# marcatore. Contratto fissato da generator/tests/loop-clock-workflow-contract.test.mjs.
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '' && format('fast-publish-section-nightly [loop-clock {0}]', inputs.loop_clock) || 'fast-publish-section-nightly' }}
+
+# Passaggio notturno full-section delle sezioni cantonali live (decisione del
+# proprietario, 2026-12-05): i push ripubblicano solo le pagine toccate e la
+# ricostruzione completa avviene una volta al giorno per sezione, di notte.
+# Nessun `schedule`: i cron di GitHub partono 4-5 volte al giorno e il loop
+# clock del sito e' l'unico scheduler. La voce del clock (ogni 60 minuti,
+# input dry_run=false) e' nel repo del sito; qui lo script e' idempotente per
+# giorno UTC e per sezione, quindi chiamarlo spesso non ripete il lavoro.
+# La logica sta in scripts/ci/section-nightly-full.mjs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Stampa il piano senza dispatchare fast-publish-section'
+        required: false
+        type: boolean
+        default: true
+      loop_clock:
+        description: "Impostato solo dall'orologio esterno del sito (id della voce @ slot): dà il nome alla run, nient'altro lo legge"
+        required: false
+        type: string
+        default: ''
+
+concurrency:
+  group: fast-publish-section-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write # dispatch di fast-publish-section.yml
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: refs/heads/main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Plan and dispatch the nightly full-section pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FAST_PUBLISH_ARMED: ${{ vars.FAST_PUBLISH_ARMED }}
+        run: |
+          set -euo pipefail
+          dry=()
+          if [ "$DRY_RUN" != 'false' ]; then
+            dry=(--dry-run)
+          elif [ -f .github/FAST_PUBLISH_DISABLED ] || [ "${FAST_PUBLISH_ARMED:-}" = 'false' ]; then
+            echo "::warning::fast-publish disarmato: il passaggio notturno resta un dry-run"
+            dry=(--dry-run)
+          fi
+          # Sezioni con una run viva: il passaggio notturno cede ai push.
+          if ! busy="$(node scripts/ci/live-fast-publish-sections.mjs --repo "$REPOSITORY" --max-age-hours 6)"; then
+            echo "::warning::run vive di fast-publish-section non leggibili: nessun dispatch notturno in questo giro"
+            exit 0
+          fi
+          node scripts/ci/section-nightly-full.mjs --repo "$REPOSITORY" --busy-json "$busy" "${dry[@]}"
