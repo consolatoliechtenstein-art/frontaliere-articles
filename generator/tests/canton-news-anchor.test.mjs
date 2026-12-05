@@ -145,12 +145,29 @@ test('«Zug» treno: non e\' il cantone', () => {
     'Jetzt ist der Bundesrat am Zug',
     'Das Parlament kommt zum Zug',
     'Neuer Güterzug fährt durch den Gotthard',
+    'Zug verliert zwei Waggons',
+    'Zug: Waggonladung beschädigt',
   ];
   for (const text of trains) {
     assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
   }
   // Il treno non ancora nemmeno quando e' nominato un altro cantone.
   assert.equal(hasCantonNewsAnchor('LU', 'Der Zug entgleist bei Zürich'), false);
+});
+
+test('confine del titolo e locuzione locativa «rund um Zug»', () => {
+  for (const text of [
+    'Zug: Der Stadtrat plant neue Wohnungen',
+    'Zug – Der Stadtrat plant neue Wohnungen',
+    'Rund um Zug entstehen neue Wohnungen',
+    'RUND UM Zug: Neue Wohnungen geplant',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // L'articolo dopo i due punti non rende cantonale un titolo che parla del treno.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Der Zug entgleist auf der Strecke'), false);
+  // La locuzione «Zug um Zug» resta esclusa: «um» non viene rimosso dal blocco.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug um Zug zum Erfolg'), false);
 });
 
 test('«Zug» nudo: Fahrplan generico, orari e ritardi sono contesto ferroviario', () => {
@@ -222,7 +239,7 @@ test('esclusioni dei falsi amici: spazio, trattino, trattino Unicode e composti'
     ['BE', ['Berner Konvention', 'Berner-Konvention', 'Berner\u2011Konvention', 'Berner\u2013Konvention', 'Bernerkonvention', 'Berner Sennenhund', 'Berner-Sennenhund', 'Berner\u2011Sennenhund', 'Convention de Berne', 'Convention-de-Berne']],
     ['BASILEA', ['Basel III', 'Basel-III', 'Basel\u2011III', 'Basel 3', 'Basel-3', 'Basler Komitee', 'Basler-Komitee', 'Basler\u2011Komitee', 'Basler Ausschuss', 'Art Basel Miami', 'Art-Basel-Miami', 'Comité de Bâle', 'Bâle III', 'Bâle-III']],
     ['GE', ['Genfer Konvention', 'Genfer-Konvention', 'Genfer\u2011Konvention', 'Genfer Flüchtlingskonvention', 'Genfer-Atomgespräche', 'Convention de Genève', 'Conventions-de-Genève', 'Accords de Genève']],
-    ['VS', ['Wallis and Futuna', 'Wallis-und-Futuna', 'Wallis\u2011et\u2011Futuna']],
+    ['VS', ['Wallis and Futuna', 'Wallis-und-Futuna', 'Wallis\u2011et\u2011Futuna', 'Wallis & Futuna', 'Wallis&Futuna', 'Wallis-&-Futuna']],
     ['JU', ['Arc jurassien', 'Arc-jurassien', 'Arc\u2011jurassien', 'Chaîne jurassienne', 'Massif-jurassien']],
     ['NE', ['Neuenburg am Rhein', 'Neuenburg-am-Rhein', 'Neuenburg\u2011am\u2011Rhein']],
     ['TI', ['Parco del Ticino', 'Parco-del-Ticino', 'Boffalora sopra Ticino', 'fiume Ticino', 'fiume-Ticino']],
