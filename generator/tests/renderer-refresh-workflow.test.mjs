@@ -51,12 +51,12 @@ function runBash(commands, setup, environment = {}) {
   }
 }
 
-test('il refresh è manuale e registra un handoff durevole prima del dispatch', () => {
+test('il refresh registra un handoff durevole prima del dispatch', () => {
   assert.match(workflow, /^concurrency:\n  group: refresh-shared-renderer\n  queue: max\n  cancel-in-progress: false/m);
   assert.match(workflow, /^  workflow_dispatch:[\s\S]*?after_cursor:[\s\S]*?source_commit:/m);
   assert.match(workflow, /git merge-base --is-ancestor "\$source_commit" "\$GITHUB_SHA"/);
   assert.match(workflow, /renderer-refresh-plan\.mjs[\s\S]*?--after-cursor "\$REFRESH_AFTER_CURSOR"/);
-  assert.match(workflow, /Record renderer refresh handoff[\s\S]*?inputs\.dry_run == false[\s\S]*?read-main-head\.sh/);
+  assert.match(workflow, /Record renderer refresh handoff[\s\S]*?steps\.plan\.outputs\.live == 'true'[\s\S]*?read-main-head\.sh/);
   assert.match(workflow, /Upload renderer refresh handoff[\s\S]*?if-no-files-found: error[\s\S]*?Dispatch one bounded batch/);
   assert.match(workflow, /inputs\[article_ids\]=\$article_ids/);
   assert.match(workflow, /inputs\[source_commit\]=\$PUBLISH_COMMIT/);
@@ -201,8 +201,8 @@ gh() {
     */runs/99/attempts/1/jobs)
       jq -cn --arg outcome "$UPLOAD_OUTCOME" '{jobs:[{name:"refresh",run_id:99,steps:[{name:"Upload renderer refresh handoff",conclusion:$outcome}]}]}' ;;
     */runs/99/attempts/1)
-      jq -cn --arg repo "$GITHUB_REPOSITORY" --arg actor "$PARENT_ACTOR" --arg sha "$EXPECTED_COMMIT" '
-        {id:99,run_attempt:1,event:"workflow_dispatch",path:".github/workflows/refresh-shared-renderer.yml",
+      jq -cn --arg repo "$GITHUB_REPOSITORY" --arg actor "$PARENT_ACTOR" --arg event "$PARENT_EVENT" --arg sha "$EXPECTED_COMMIT" '
+        {id:99,run_attempt:1,event:$event,path:".github/workflows/refresh-shared-renderer.yml",
          head_branch:"main",head_sha:$sha,repository:{full_name:$repo},head_repository:{full_name:$repo},
          actor:{login:$actor},triggering_actor:{login:$actor},created_at:"2026-12-05T00:00:00Z"}' ;;
     */runs/99/artifacts*)
@@ -216,13 +216,17 @@ gh() {
   const env = {
     EXPECTED_COMMIT: source,
     PARENT_ACTOR: 'consolatoliechtenstein-art',
+    PARENT_EVENT: 'workflow_dispatch',
     UPLOAD_OUTCOME: 'success',
     ARTIFACT_COUNT: '1',
   };
   const accepted = runBash(commands, mocks, env);
   assert.equal(accepted.status, 0, accepted.stdout + accepted.stderr);
   assert.match(accepted.outputs, /^artifact_id=31$/m);
-  for (const changed of [{ PARENT_ACTOR: 'another-owner' }, { UPLOAD_OUTCOME: 'failure' }, { ARTIFACT_COUNT: '2' }]) {
+  const push = runBash(commands, mocks, { ...env, PARENT_ACTOR: 'merge-bot', PARENT_EVENT: 'push' });
+  assert.equal(push.status, 0, push.stdout + push.stderr);
+  assert.match(push.outputs, /^artifact_id=31$/m);
+  for (const changed of [{ PARENT_ACTOR: 'another-owner' }, { PARENT_EVENT: 'pull_request' }, { UPLOAD_OUTCOME: 'failure' }, { ARTIFACT_COUNT: '2' }]) {
     const rejected = runBash(commands, mocks, { ...env, ...changed });
     assert.equal(rejected.status, 1);
     assert.equal(rejected.outputs, '');

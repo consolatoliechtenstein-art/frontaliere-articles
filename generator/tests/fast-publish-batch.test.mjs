@@ -450,6 +450,23 @@ test('le superfici articolo oltre il body producono solo gli ID realmente cambia
     bootstrap: false,
   }]);
 
+  const deferredSharedRefresh = {
+    served: 'shard',
+    includeSharedRefresh: false,
+    articleIdsForSection: (section) => registry.get(section.section) ?? new Set(),
+    readPreviousSource: (rel) => previous.get(rel) ?? null,
+    readCurrentSource: (rel) => current.get(rel) ?? null,
+  };
+  const sharedPath = 'scripts/lib/article-render-pipeline.mjs';
+  assert.deepEqual(articlePublishPlan([sharedPath], ARTICLE_SECTION_CORE_LIST, deferredSharedRefresh), []);
+  assert.deepEqual(articlePublishPlan([
+    sharedPath,
+    'content/seo/seo-blog-5.ts',
+  ], ARTICLE_SECTION_CORE_LIST, deferredSharedRefresh), [{
+    section: 'frontaliere',
+    ids: ['alpha'],
+    bootstrap: false,
+  }]);
 });
 
 test('le dipendenze condivise di rendering risvegliano tutti gli articoli registrati dello shard', () => {
