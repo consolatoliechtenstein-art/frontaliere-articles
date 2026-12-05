@@ -228,6 +228,24 @@ test('issue-fix legge il ref main del set identical trusted con git ls-remote, s
   assert.match(step, /git fetch --no-tags origin "\$trusted_sha"/);
 });
 
+test('i fixer materializzano gli helper trusted da main via Git, senza quota REST', () => {
+  const cases = [
+    ['pr-redcheck-fixer.yml', 'Materialize trusted round-marker helper from main'],
+    ['pr-redflag-fixer.yml', 'Materialize trusted review scope from main'],
+    ['pr-redflag-fixer.yml', 'Materialize trusted round-marker helper from main'],
+  ];
+  for (const [file, name] of cases) {
+    const yaml = source(file);
+    const start = yaml.indexOf(`      - name: ${name}`);
+    assert.ok(start >= 0, `${file}: step «${name}» mancante`);
+    const end = yaml.indexOf('\n      - name:', start + 1);
+    const step = yaml.slice(start, end < 0 ? yaml.length : end);
+    assert.ok(step.includes('git fetch --no-tags origin refs/heads/main'), `${file}: ${name}`);
+    assert.ok(step.includes('git rev-parse --verify FETCH_HEAD'), `${file}: ${name}`);
+    assert.equal(step.includes('gh api "repos/$REPO/git/ref/heads/main"'), false, `${file}: ${name}`);
+  }
+});
+
 test('issue-fix passa la capability workflows dalla shell runtime al prompt', () => {
   const yaml = source('issue-fix.yml');
   assert.match(yaml, /echo "has_workflows_token=false" >> "\$GITHUB_OUTPUT"/);

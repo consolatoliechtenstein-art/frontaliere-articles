@@ -420,10 +420,12 @@ jobs:
           load_trusted_marker_helper() {
             [ "$TRUSTED_MARKER_LOADED" = "true" ] && return 0
             TRUSTED_MARKER_LOADED=true
-            MAIN_SHA=$(gh api --paginate "repos/$REPO/git/ref/heads/main" --jq '.object.sha' 2>/dev/null || true)
+            # The earlier plumbing-only step fetched main into this object
+            # store. Read the pinned commit and helper through Git so a shared
+            # REST API rate limit cannot disable the trusted REDFLAG cap.
+            MAIN_SHA=$(git rev-parse --verify refs/remotes/origin/main 2>/dev/null || true)
             if printf '%s\n' "$MAIN_SHA" | grep -qE '^[a-f0-9]{40}$'; then
-              if marker_b64=$(gh api --paginate "repos/$REPO/contents/scripts/ci/fixer-round-marker.mjs?ref=$MAIN_SHA" --jq '.content' 2>/dev/null) \
-                && printf '%s' "$marker_b64" | base64 --decode > "$TRUSTED_MARKER_HELPER" \
+              if git show "$MAIN_SHA:scripts/ci/fixer-round-marker.mjs" > "$TRUSTED_MARKER_HELPER" 2>/dev/null \
                 && [ -s "$TRUSTED_MARKER_HELPER" ]; then
                 TRUSTED_MARKER_AVAILABLE=true
               fi

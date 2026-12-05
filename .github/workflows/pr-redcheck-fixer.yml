@@ -464,23 +464,17 @@ jobs:
 
       - name: Materialize trusted round-marker helper from main
         id: trusted_marker
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
           write_output() { printf '%s\n' "$1" >> "$GITHUB_OUTPUT"; }
-          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
-            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
-          fi
-          if ! trusted_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha') \
-            || ! printf '%s' "$trusted_sha" | grep -qE '^[a-f0-9]{40}$'; then
-            echo "::warning::Helper trusted non leggibile da main: nessun Codex in questo run, retryable."
+          if ! GIT_TERMINAL_PROMPT=0 timeout --kill-after=1s 60s git fetch --no-tags origin refs/heads/main -q; then
+            echo "::warning::Ref main trusted non leggibile via Git: nessun Codex in questo run, retryable."
             write_output "available=false"
             exit 0
           fi
-          if ! git fetch --no-tags origin "$trusted_sha" -q; then
-            echo "::warning::Commit main trusted non materializzabile: nessun Codex in questo run, retryable."
+          if ! trusted_sha=$(git rev-parse --verify FETCH_HEAD) \
+            || ! printf '%s' "$trusted_sha" | grep -qE '^[a-f0-9]{40}$'; then
+            echo "::warning::Commit main trusted non verificabile via Git: nessun Codex in questo run, retryable."
             write_output "available=false"
             exit 0
           fi
