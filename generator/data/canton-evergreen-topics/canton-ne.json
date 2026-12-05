@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "ne.ch"
+  ],
+  "section": "canton-ne",
+  "sourceLanguage": "fr",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali della Repubblica e Cantone di Neuchâtel (ne.ch e sottodomini).",
+  "topics": [
+    {
+      "id": "ne-frontalieri-francia-accordo-1983-45-per-cento",
+      "format": "guida",
+      "keyword": "Frontalieri francesi a Neuchâtel: accordo del 1983, compensazione del 4.5 % e giorni di non rientro",
+      "angle": "Le condizioni per lo statuto fiscale di frontaliere francese e perché il permesso G non basta.",
+      "source": {
+        "url": "https://www.ne.ch/themes/impots/impot-la-source-et-frontaliers/frontaliers",
+        "publisher": "Service des contributions du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "I frontalieri sono esentati dall'imposta alla fonte con una compensazione finanziaria del 4.5 % della massa salariale lorda.",
+          "evidence": "exonérés de l’impôt à la source moyennant une compensation financière de 4.5% de la masse salariale brute"
+        },
+        {
+          "claim": "Avere un permesso G non dà d'ufficio lo statuto di frontaliere fiscale.",
+          "evidence": "Le fait de détenir un permis G n’octroie pas d’office le statut de frontalier au niveau fiscal"
+        },
+        {
+          "claim": "Il datore deve annunciare un frontaliere assunto entro 10 giorni.",
+          "evidence": "il doit nous l’annoncer dans les 10 jours"
+        },
+        {
+          "claim": "Per chi lavora tutto l'anno al 100 % sono ammessi 45 giorni di non rientro, al massimo 1 a settimana.",
+          "evidence": "45 jours mais au maximum 1 jour par semaine"
+        }
+      ]
+    },
+    {
+      "id": "ne-imposta-alla-fonte-chi-e-assoggettato",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a Neuchâtel: chi la paga e cosa comunicare al datore di lavoro",
+      "angle": "Persone assoggettate, redditi coinvolti e cambiamenti di situazione da segnalare.",
+      "source": {
+        "url": "https://www.ne.ch/themes/impots/impot-la-source-et-frontaliers/impot-la-source",
+        "publisher": "Service des contributions du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Gli stranieri domiciliati in Svizzera senza permesso C sono assoggettati sui redditi da lavoro.",
+          "evidence": "Les personnes étrangères qui sont domiciliées en Suisse et qui ne sont pas au bénéfice d’un permis C sont soumises à l’impôt à la source sur les revenus du travail"
+        },
+        {
+          "claim": "La persona imposta alla fonte deve informare il datore dei cambiamenti di situazione.",
+          "evidence": "La personne imposée à la source a l'obligation d'informer son employeur en cas de changement de situation"
+        },
+        {
+          "claim": "Fra i cambiamenti c'è il doppio impiego.",
+          "evidence": "double emploi (cumul d'emploi)"
+        }
+      ]
+    },
+    {
+      "id": "ne-iscrizione-disoccupazione-ccnac",
+      "format": "guida",
+      "keyword": "Iscriversi alla disoccupazione a Neuchâtel: ORP, Guichet unique e scelta della cassa",
+      "angle": "Quando iscriversi, quali documenti preparare e quali casse sono disponibili.",
+      "source": {
+        "url": "https://www.ne.ch/themes/economie-et-emploi/chomage/inscription-au-chomage",
+        "publisher": "Service de l'emploi du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Ci si iscrive al più tardi il primo giorno per cui si chiedono le indennità.",
+          "evidence": "au plus tard le premier jour pour lequel vous demandez des indemnités à l'assurance-chômage"
+        },
+        {
+          "claim": "Fra le casse c'è la Caisse Cantonale Neuchâteloise de l'Assurance Chômage.",
+          "evidence": "CCNAC - Caisse Cantonale Neuchâteloise de l'Assurance Chômage"
+        },
+        {
+          "claim": "La parte finanziaria è gestita dalla cassa scelta, non dall'ORP.",
+          "evidence": "La partie financière de l'assurance-chômage est gérée par la caisse de chômage que vous avez choisie"
+        }
+      ]
+    },
+    {
+      "id": "ne-ricerche-di-lavoro-prima-della-disoccupazione",
+      "format": "guida",
+      "keyword": "Ricerche di lavoro prima della disoccupazione a Neuchâtel: quante candidature e da quando",
+      "angle": "Quando iniziare a cercare lavoro in base al tipo di contratto per evitare sospensioni.",
+      "source": {
+        "url": "https://www.ne.ch/themes/economie-et-emploi/chomage/avant-de-sinscrire-au-chomage",
+        "publisher": "Service de l'emploi du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Si consigliano 2-3 candidature a settimana durante il termine di disdetta.",
+          "evidence": "Il est donc recommandé de faire 2 à 3 postulations par semaine pendant votre délai de résiliation"
+        },
+        {
+          "claim": "Con un contratto a termine si inizia tre mesi prima della fine.",
+          "evidence": "Débutez vos recherches d’emploi trois mois avant la fin de celui-ci"
+        },
+        {
+          "claim": "Per missioni oltre 3 mesi si cerca negli ultimi 3 mesi.",
+          "evidence": "Mission de plus de 3 mois : effectuez des recherches d’emploi durant les 3 derniers mois de la mission"
+        }
+      ]
+    },
+    {
+      "id": "ne-giorni-festivi-2026-2027",
+      "format": "dati",
+      "keyword": "Giorni festivi a Neuchâtel 2026 e 2027: elenco ufficiale e regole per i negozi",
+      "angle": "Quali festività sono assimilate alla domenica e cosa succede il 2 gennaio e il 26 dicembre.",
+      "source": {
+        "url": "https://www.ne.ch/themes/economie-et-emploi/jours-feries-officiels",
+        "publisher": "Office des relations et des conditions de travail du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La legge sulla domenica e i giorni festivi è del 30 settembre 1991.",
+          "evidence": "Selon la loi sur le dimanche et les jours fériés (RSN 941.02) du 30 septembre 1991, les jours suivants sont assimilés au dimanche"
+        },
+        {
+          "claim": "Il 1° marzo ricorda l'instaurazione della Repubblica di Neuchâtel.",
+          "evidence": "Instauration de la République de Neuchâtel"
+        },
+        {
+          "claim": "Il 2 gennaio e il 26 dicembre sono festivi se il 1° gennaio o Natale cadono di domenica.",
+          "evidence": "le 2 janvier et le 26 décembre sont fériés lorsque le 1er janvier respectivement le jour de Noël tombent un dimanche"
+        }
+      ]
+    },
+    {
+      "id": "ne-salario-minimo-e-contratti-tipo",
+      "format": "guida",
+      "keyword": "Salario minimo neocastellano e contratti normali di lavoro: dove trovare il promemoria 2027",
+      "angle": "Come si usano i contratti-tipo senza CCL e dove trovare il memento 2027.",
+      "source": {
+        "url": "https://www.ne.ch/themes/economie-et-emploi/conditions-de-travail/conditions-salariales",
+        "publisher": "Office des relations et des conditions de travail du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Senza CCL la Confederazione o i cantoni possono emanare un contratto-tipo di lavoro.",
+          "evidence": "Lorsqu’aucune convention collective de travail n’existe, la Confédération ou les cantons peuvent édicter un contrat-type de travail"
+        },
+        {
+          "claim": "Esiste un contratto-tipo per personale alla pari e servizio domestico.",
+          "evidence": "CTT Travailleur-euse au pair et service de maison"
+        },
+        {
+          "claim": "È disponibile un memento sul salario minimo cantonale 2027.",
+          "evidence": "Mémento sur le salaire minimum cantonal 2027"
+        }
+      ]
+    },
+    {
+      "id": "ne-lavoro-notturno-domenicale-autorizzazioni",
+      "format": "guida",
+      "keyword": "Lavoro notturno e domenicale a Neuchâtel: autorizzazione, moduli e competenza del SECO",
+      "angle": "Quando serve una richiesta eccezionale e quando la competenza passa alla SECO.",
+      "source": {
+        "url": "https://www.ne.ch/themes/economie-et-emploi/conditions-de-travail/duree-de-travail-et-du-repos",
+        "publisher": "Office des relations et des conditions de travail du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il lavoro notturno, domenicale o festivo è soggetto ad autorizzazione.",
+          "evidence": "Le travail de nuit, le dimanche ou un jour férié est soumis à autorisation"
+        },
+        {
+          "claim": "Oltre sei mesi complessivi è competente la SECO.",
+          "evidence": "c’est le SECO qui est compétent pour l'octroi de ces autorisations"
+        },
+        {
+          "claim": "La richiesta si invia per e-mail con il modulo corrispondente.",
+          "evidence": "veuillez remplir le document correspondant et le renvoyer par email"
+        }
+      ]
+    },
+    {
+      "id": "ne-lavorare-in-svizzera-easygov-3-mesi",
+      "format": "guida",
+      "keyword": "Lavorare nel Canton Neuchâtel: contratti sotto e sopra 3 mesi e EasyGov",
+      "angle": "Come si annuncia un lavoratore UE/AELS secondo la durata del contratto.",
+      "source": {
+        "url": "https://www.ne.ch/themes/migration-et-integration/sejour-et-etablissement/travailler-en-suisse",
+        "publisher": "Service de la population du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il diritto di soggiorno è legato alla situazione professionale.",
+          "evidence": "votre droit de séjour est directement lié à votre situation professionnelle"
+        },
+        {
+          "claim": "Per un contratto sotto i 3 mesi il datore lo annuncia online su EasyGov.",
+          "evidence": "Votre employeur doit simplement l'annoncer en ligne sur la plateforme EasyGov"
+        },
+        {
+          "claim": "Per un contratto oltre 3 mesi ci si annuncia al controllo abitanti del comune.",
+          "evidence": "Vous devez vous annoncer auprès du Contrôle des habitants de votre commune"
+        }
+      ]
+    },
+    {
+      "id": "ne-ricongiungimento-familiare-5-anni",
+      "format": "guida",
+      "keyword": "Ricongiungimento familiare a Neuchâtel: termine di 5 anni, figli oltre i 12 e diritto al lavoro",
+      "angle": "Termini e familiari ammessi per cittadini UE/AELS.",
+      "source": {
+        "url": "https://www.ne.ch/themes/migration-et-integration/sejour-et-etablissement/faire-venir-votre-famille-en-suisse",
+        "publisher": "Service de la population du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La domanda va presentata entro 5 anni, 1 anno per i figli sopra i 12 anni.",
+          "evidence": "La demande doit être faite dans un délai de 5 ans (1 an pour les enfants de plus de 12 ans)"
+        },
+        {
+          "claim": "Il permesso dei familiari è allineato al proprio e dà il diritto di lavorare.",
+          "evidence": "leur donne le droit de travailler"
+        },
+        {
+          "claim": "Per UE/AELS contano coniuge, figli fino a 21 anni o a carico e ascendenti a carico.",
+          "evidence": "Conjoint, enfants (jusqu'à 21 ans ou à charge) et ascendants (parents/grands-parents) à charge"
+        }
+      ]
+    },
+    {
+      "id": "ne-permesso-c-dieci-anni-francese-a2",
+      "format": "guida",
+      "keyword": "Permesso C a Neuchâtel: 10 anni di soggiorno, 5 con permesso B e livello di francese A2",
+      "angle": "Requisiti ordinari per l'autorizzazione di domicilio.",
+      "source": {
+        "url": "https://www.ne.ch/themes/migration-et-integration/sejour-et-etablissement/permis-de-sejour/obtenir-un-permis-c",
+        "publisher": "Service de la population du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Servono almeno 10 anni di soggiorno, di cui gli ultimi 5 ininterrotti con permesso B.",
+          "evidence": "vous devez avoir séjourné en Suisse pendant au moins 10 ans"
+        },
+        {
+          "claim": "Si richiede francese A2 orale e A1 scritto.",
+          "evidence": "Avoir un niveau de français A2 à l'oral et A1 à l'écrit"
+        },
+        {
+          "claim": "Il permesso C resta valido finché si mantiene il domicilio in Svizzera.",
+          "evidence": "reste valide tant que vous maintenez votre domicile en Suisse"
+        }
+      ]
+    },
+    {
+      "id": "ne-rinnovo-permesso-e-cambio-cantone",
+      "format": "guida",
+      "keyword": "Rinnovare il permesso di soggiorno a Neuchâtel e cambiare cantone: avviso di fine validità",
+      "angle": "Come si rinnova un titolo di soggiorno e cosa fare prima di un trasloco intercantonale.",
+      "source": {
+        "url": "https://www.ne.ch/themes/migration-et-integration/sejour-et-etablissement/permis-de-sejour/gerer-et-renouveler-votre-permis-actuel",
+        "publisher": "Service de la population du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Alla scadenza si riceve un avviso di fine validità.",
+          "evidence": "avis de fin de validité"
+        },
+        {
+          "claim": "Chi cambia domicilio verso un altro cantone deve fare la richiesta prima di traslocare.",
+          "evidence": "vous devez en faire la demande avant de déménager"
+        },
+        {
+          "claim": "Per UE/AELS il permesso resta valido grazie alla mobilità geografica.",
+          "evidence": "Votre permis de séjour reste valable"
+        }
+      ]
+    },
+    {
+      "id": "ne-corsi-di-francese-per-stranieri",
+      "format": "guida",
+      "keyword": "Corsi di francese a prezzi moderati nel Canton Neuchâtel: ESPACE, Mosaïque, RECIF e Caritas",
+      "angle": "Chi offre corsi di francese sostenuti dal programma cantonale di integrazione.",
+      "source": {
+        "url": "https://www.ne.ch/themes/migration-et-integration/cours-de-francais",
+        "publisher": "Service de la population du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "ESPACE offre corsi dall'alfabetizzazione ad A2 a Neuchâtel e La Chaux-de-Fonds.",
+          "evidence": "ESPACE propose des cours de français de niveau alphabétisation à A2, à Neuchâtel et à La Chaux-de-Fonds"
+        },
+        {
+          "claim": "La scuola Mosaïque offre corsi intensivi e semi-intensivi.",
+          "evidence": "L'école Mosaïque propose des cours intensifs et semi-intensifs"
+        },
+        {
+          "claim": "L'associazione RECIF offre alle donne corsi su cinque livelli.",
+          "evidence": "L'Association RECIF propose aux femmes un apprentissage du français sur cinq niveaux"
+        }
+      ]
+    },
+    {
+      "id": "ne-naturalizzazione-ordinaria-e-facilitata",
+      "format": "guida",
+      "keyword": "Naturalizzazione a Neuchâtel: procedura ordinaria, facilitata e nazionalità multipla",
+      "angle": "Chi può chiedere la naturalizzazione e quale passaporto delle lingue serve.",
+      "source": {
+        "url": "https://www.ne.ch/themes/migration-et-integration/naturalisation",
+        "publisher": "Service de la population du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La Svizzera accetta la nazionalità multipla.",
+          "evidence": "La Suisse accepte la nationalité multiple"
+        },
+        {
+          "claim": "Con permesso C e 2 anni nel cantone si può chiedere la naturalizzazione ordinaria.",
+          "evidence": "vous êtes titulaire d'un permis C, vous pouvez envisager de demander la naturalisation ordinaire"
+        },
+        {
+          "claim": "Serve un passaporto delle lingue rilasciato dal Segretariato fide.",
+          "evidence": "passeport des langues délivré par le Secrétariat fide"
+        }
+      ]
+    },
+    {
+      "id": "ne-obbligo-lamal-tre-mesi-ocab",
+      "format": "guida",
+      "keyword": "Assicurazione malattia a Neuchâtel: iscrizione entro 3 mesi, OCAB e copertura retroattiva",
+      "angle": "Termini, controllo dell'OCAB e effetto dell'affiliazione tempestiva.",
+      "source": {
+        "url": "https://www.ne.ch/themes/social/assurance-maladie/affiliation-assurance-maladie-lamal",
+        "publisher": "Office cantonal de l'assurance-maladie et des bourses d'études du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Ci si deve assicurare entro 3 mesi dall'arrivo o dalla nascita di un figlio.",
+          "evidence": "Vous devez obligatoirement vous assurer contre la maladie dans les 3 mois suivants votre arrivée ou la naissance de votre enfant dans le canton"
+        },
+        {
+          "claim": "L'OCAB controlla il rispetto dell'obbligo.",
+          "evidence": "c’est l’Office cantonal de l’assurance-maladie et des bourses d’études (OCAB) qui contrôle le respect de cette obligation"
+        },
+        {
+          "claim": "Se si rispetta il termine la copertura parte con effetto retroattivo.",
+          "evidence": "la couverture démarre rétroactivement à la date d’arrivée ou de la naissance"
+        }
+      ]
+    },
+    {
+      "id": "ne-sussidi-lamal-2027",
+      "format": "guida",
+      "keyword": "Sussidi LAMal 2027 a Neuchâtel: decreto del Consiglio di Stato e calcolo automatico dal 26° anno",
+      "angle": "Come funzionano i sussidi cantonali e cosa decide il decreto 2027.",
+      "source": {
+        "url": "https://www.ne.ch/themes/social/assurance-maladie/subsides-assurance-maladie-lamal",
+        "publisher": "Office cantonal de l'assurance-maladie et des bourses d'études du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il Consiglio di Stato ha deciso l'11 novembre 2026 le misure per i sussidi 2027.",
+          "evidence": "Le Conseil d'État a arrêté ce mercredi 11 novembre 2026 les mesures qui concernent le dispositif des subsides à l'assurance-maladie pour l'année 2027"
+        },
+        {
+          "claim": "Le assicurazioni complementari non sono interessate.",
+          "evidence": "Les assurances complémentaires (LCA) ne sont pas concernées"
+        },
+        {
+          "claim": "Dal 1° gennaio dell'anno dei 26 anni il diritto è calcolato automaticamente sull'ultima tassazione.",
+          "evidence": "Dès le 1er janvier de l'année de vos 26 ans, votre droit à un subside est calculé automatiquement sur la base de votre dernière taxation fiscale"
+        }
+      ]
+    },
+    {
+      "id": "ne-borse-di-studio-laf",
+      "format": "guida",
+      "keyword": "Borse e prestiti di studio a Neuchâtel: condizioni LAF e tempi dell'OCAB",
+      "angle": "Chi può chiedere una borsa e perché i tempi di trattamento sono più lunghi.",
+      "source": {
+        "url": "https://www.ne.ch/themes/scolarite-et-formation/bourses-et-prets-detudes",
+        "publisher": "Office cantonal de l'assurance-maladie et des bourses d'études du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Possono chiedere una borsa chi, o i cui genitori, sono domiciliati nel Canton Neuchâtel.",
+          "evidence": "Vous ou vos parents êtes domicilié-e-s dans le canton de Neuchâtel, vous pourriez bénéficier d'une bourse d'études sous certaines conditions"
+        },
+        {
+          "claim": "Le condizioni sono negli articoli 7 e 8 della legge sugli aiuti alla formazione.",
+          "evidence": "Conditions d'éligibilité : articles 7 et 8 de la Loi sur les aides à la formation (LAF)"
+        },
+        {
+          "claim": "L'ufficio segnala una fase di forte attività con tempi più lunghi.",
+          "evidence": "traverse actuellement une période de très forte activité"
+        }
+      ]
+    },
+    {
+      "id": "ne-calendario-scolastico-2026-2027",
+      "format": "dati",
+      "keyword": "Calendario scolastico a Neuchâtel 2026-2027: rientro, vacanze e ponti",
+      "angle": "Le date di rientro e vacanze per la scuola dell'obbligo.",
+      "source": {
+        "url": "https://www.ne.ch/themes/scolarite-et-formation/calendrier-et-vacances-scolaires",
+        "publisher": "République et canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La rentrée scolaire 2026-27 è lunedì 17 agosto 2026.",
+          "evidence": "Rentrée scolaire Lundi 17 août 2026"
+        },
+        {
+          "claim": "Le vacanze d'autunno vanno dal 5 al 16 ottobre 2026.",
+          "evidence": "Vacances d'automne Du lundi 5 octobre au vendredi 16 octobre 2026"
+        },
+        {
+          "claim": "Le vacanze d'inverno vanno dal 21 dicembre 2026 al 1° gennaio 2027.",
+          "evidence": "Vacances d'hiver Du lundi 21 décembre 2026 au vendredi 1er janvier 2027"
+        },
+        {
+          "claim": "Le vacanze del 1° marzo vanno dall'1 al 5 marzo 2027.",
+          "evidence": "Vacances du 1er mars Du lundi 1er mars au vendredi 5 mars 2027"
+        }
+      ]
+    },
+    {
+      "id": "ne-sconto-66-per-cento-giovani-onde-verte",
+      "format": "guida",
+      "keyword": "Sconto del 66 % sui trasporti pubblici per i giovani di Neuchâtel: abbonamenti ONDE VERTE dal 2026",
+      "angle": "Chi ha diritto al ribasso pilota e come ottenerlo.",
+      "source": {
+        "url": "https://www.ne.ch/themes/mobilite-et-transports/transports-publics/reductions-tarifaires-pour-les-transports-publics-66-pour-les-jeunes",
+        "publisher": "République et canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il progetto pilota dura due anni e prevede un ribasso del 66 % per i giovani sotto i 25 anni.",
+          "evidence": "un projet pilote de rabais de 66% sur les transports publics pour les jeunes de moins de 25 ans sur une période de deux ans"
+        },
+        {
+          "claim": "Il ribasso vale su tutti gli abbonamenti ONDE VERTE per i residenti sotto i 25 anni.",
+          "evidence": "bénéficient d’un rabais de 66% sur tous les abonnements ONDE VERTE"
+        },
+        {
+          "claim": "Serve verificare l'idoneità: meno di 25 anni e domicilio nel cantone.",
+          "evidence": "Vérifiez votre éligibilité : moins de 25 ans et domicilié"
+        }
+      ]
+    },
+    {
+      "id": "ne-urgenze-mediche-non-vitali-058",
+      "format": "guida",
+      "keyword": "Urgenze mediche a Neuchâtel: il nuovo numero 058 6 116 116 per i casi non vitali",
+      "angle": "Quando chiamare 144 e quando il nuovo numero per urgenze non vitali.",
+      "source": {
+        "url": "https://www.ne.ch/themes/sante/soins/urgences-medicales",
+        "publisher": "République et canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Dal 2 novembre 2026 per urgenze mediche non vitali si compone il 058 6 116 116.",
+          "evidence": "Depuis le 2 novembre 2026, il faut composer le 058 6 116 116 en cas d’urgence médicale non vitale"
+        },
+        {
+          "claim": "Le urgenze vitali restano al 144, 24 ore su 24.",
+          "evidence": "Urgences vitales adultes et enfants 24h/24 : 144"
+        },
+        {
+          "claim": "La hotline psichiatrica per adulti è 032 755 15 15.",
+          "evidence": "Hotline psychiatrique (adultes) : 032 755 15 15"
+        }
+      ]
+    },
+    {
+      "id": "ne-imposta-persone-fisiche-reddito-sostanza",
+      "format": "guida",
+      "keyword": "Imposta sul reddito e sulla sostanza a Neuchâtel: chi la paga e a quali livelli",
+      "angle": "Come sono tassate le persone fisiche domiciliate o con legame economico nel cantone.",
+      "source": {
+        "url": "https://www.ne.ch/themes/impots/impot-des-personnes-physiques",
+        "publisher": "Service des contributions du canton de Neuchâtel",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le persone fisiche domiciliate nel cantone pagano imposta su reddito e sostanza.",
+          "evidence": "sont soumises à l’impôt sur le revenu et sur la fortune selon leur situation personnelle et patrimoniale"
+        },
+        {
+          "claim": "L'imposta sulla sostanza è prelevata solo a livello comunale e cantonale.",
+          "evidence": "L’impôt sur la fortune est quant à lui prélevé uniquement au niveau communal et cantonal"
+        },
+        {
+          "claim": "Chi vive fuori cantone può essere tassato per un legame economico.",
+          "evidence": "rattachement économique"
+        }
+      ]
+    }
+  ]
+}

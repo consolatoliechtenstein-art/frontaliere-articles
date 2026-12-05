@@ -18,7 +18,13 @@
  *   ... --write               (con --online) riscrive `verifiedAt` del pool
  *                             solo se TUTTI gli argomenti passano.
  *
- * Exit: 0 tutto ok, 1 errori di verifica, 2 uso errato.
+ * Su HTTP 429 la fonte si ritenta con attesa crescente (rispettando
+ * `Retry-After`) e con una pausa per host; esauriti i tentativi l'argomento e'
+ * «non verificabile ora»: non e' ne' verificato ne' fallito, e' riportato a
+ * parte e la sua sezione non viene mai timbrata da `--write`.
+ *
+ * Exit: 0 tutto ok, 1 errori di verifica, 2 uso errato, 3 nessun errore ma
+ * almeno un argomento non verificabile ora.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -63,15 +69,72 @@ export function checkOffline(pools) {
   return { errors };
 }
 
-/** Controlli online sulle fonti, in sequenza e con una pausa fra le richieste. */
-export async function checkOnline(pools, { fetchPage = fetchSourcePage, delayMs = POLITE_DELAY_MS, log = () => {} } = {}) {
+export const MAX_RATE_LIMIT_ATTEMPTS = 5;
+const RATE_LIMIT_BASE_MS = 5_000;
+const RATE_LIMIT_MAX_WAIT_MS = 120_000;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Avvolge `fetchPage` con: pausa minima per host fra due richieste e, su HTTP
+ * 429, nuovi tentativi limitati con attesa crescente (base * 2^n) che non e'
+ * mai inferiore a `Retry-After`. Esauriti i tentativi restituisce l'ultima
+ * risposta con `rateLimited: true`.
+ */
+export function withRateLimitRetry(fetchPage, {
+  delayMs = POLITE_DELAY_MS, attempts = MAX_RATE_LIMIT_ATTEMPTS, baseMs = RATE_LIMIT_BASE_MS,
+  maxWaitMs = RATE_LIMIT_MAX_WAIT_MS, sleepImpl = sleep, now = Date.now, log = () => {},
+} = {}) {
+  const nextFreeAt = new Map();
+  const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
+  const pace = async (host) => {
+    const wait = (nextFreeAt.get(host) ?? 0) - now();
+    if (wait > 0) await sleepImpl(wait);
+  };
+  return async (url) => {
+    const host = hostOf(url);
+    let page;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      await pace(host);
+      page = await fetchPage(url);
+      nextFreeAt.set(host, now() + delayMs);
+      if (page?.status !== 429) return page;
+      if (attempt === attempts) break;
+      const wait = Math.min(maxWaitMs, Math.max(baseMs * 2 ** (attempt - 1), page.retryAfterMs ?? 0));
+      log(`… ${host} HTTP 429, tentativo ${attempt}/${attempts}, attendo ${Math.round(wait / 1000)}s`);
+      nextFreeAt.set(host, now() + wait);
+    }
+    return { ...page, rateLimited: true };
+  };
+}
+
+/**
+ * Controlli online sulle fonti, in sequenza. Tre esiti per argomento: ok,
+ * fallito (`errors`) e non verificabile ora (`unverifiable`, solo HTTP 429
+ * persistente). Una sezione e' in `okSections` solo se tutti gli argomenti sono ok.
+ */
+export async function checkOnline(pools, {
+  fetchPage = fetchSourcePage, delayMs = POLITE_DELAY_MS, log = () => {}, retry = {},
+} = {}) {
   const errors = [];
+  const unverifiable = [];
   const okSections = new Set();
+  const stats = {};
+  const paced = withRateLimitRetry(fetchPage, { delayMs, log, ...retry });
   for (const [section, pool] of Object.entries(pools)) {
     let sectionOk = true;
+    const st = (stats[section] = { topics: 0, ok: 0, failed: 0, unverifiable: 0 });
     for (const topic of pool.topics || []) {
-      const page = await fetchPage(topic.source.url);
+      st.topics += 1;
+      const page = await paced(topic.source.url);
       let problem = '';
+      if (page.rateLimited) {
+        sectionOk = false;
+        st.unverifiable += 1;
+        unverifiable.push(`${section}/${topic.id}: non verificabile ora (HTTP 429 persistente)`);
+        log(`? ${section}/${topic.id}: non verificabile ora (HTTP 429)`);
+        continue;
+      }
       if (!page.ok) problem = `fonte non raggiungibile (${page.error || `HTTP ${page.status}`})`;
       else {
         const check = verifyTopicOnPage(topic, page.text);
@@ -79,16 +142,17 @@ export async function checkOnline(pools, { fetchPage = fetchSourcePage, delayMs 
       }
       if (problem) {
         sectionOk = false;
+        st.failed += 1;
         errors.push(`${section}/${topic.id}: ${problem}`);
         log(`✖ ${section}/${topic.id}: ${problem}`);
       } else {
+        st.ok += 1;
         log(`✓ ${section}/${topic.id}`);
       }
-      if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
     }
     if (sectionOk) okSections.add(section);
   }
-  return { errors, okSections };
+  return { errors, unverifiable, okSections, stats };
 }
 
 async function main(argv) {
@@ -107,9 +171,15 @@ async function main(argv) {
   const offline = checkOffline(pools);
   for (const e of offline.errors) console.error(`✖ ${e}`);
   let failed = offline.errors.length > 0;
+  let unverifiable = [];
   if (args.has('--online')) {
     const online = await checkOnline(pools, { log: (m) => console.error(m) });
     failed = failed || online.errors.length > 0;
+    unverifiable = online.unverifiable;
+    for (const [section, st] of Object.entries(online.stats)) {
+      console.error(`= ${section}: ${st.topics} argomenti, ok ${st.ok}, falliti ${st.failed}, non verificabili ${st.unverifiable}`);
+    }
+    for (const u of unverifiable) console.error(`? ${u}`);
     if (args.has('--write')) {
       const today = new Date().toISOString().slice(0, 10);
       for (const section of online.okSections) {
@@ -120,7 +190,11 @@ async function main(argv) {
     }
   }
   const count = Object.values(pools).reduce((n, p) => n + (p.topics?.length || 0), 0);
-  console.error(failed ? `✖ verifica fallita (${count} argomenti)` : `✓ ${Object.keys(pools).length} pool, ${count} argomenti: ok`);
+  console.error(failed ? `✖ verifica fallita (${count} argomenti)` : unverifiable.length > 0 ? `… ${count} argomenti, verifica incompleta` : `✓ ${Object.keys(pools).length} pool, ${count} argomenti: ok`);
+  if (!failed && unverifiable.length > 0) {
+    console.error(`? ${unverifiable.length} argomenti non verificabili ora: ne' verificati ne' timbrati, riprovare`);
+    return 3;
+  }
   return failed ? 1 : 0;
 }
 

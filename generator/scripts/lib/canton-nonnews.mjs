@@ -178,16 +178,50 @@ export function normalizeEvidenceText(text) {
     .toLowerCase();
 }
 
-const ENTITIES = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&rsquo;': "'", '&lsquo;': "'", '&#x27;': "'", '&lt;': '<', '&gt;': '>' };
+const LATIN1_ENTITY_NAMES = (
+  'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para '
+  + 'middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave '
+  + 'Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc '
+  + 'Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc '
+  + 'iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml'
+).split(' ');
+
+/** Entita' con nome (HTML 4, nomi sensibili alle maiuscole) usate in it/fr/de. */
+const NAMED_ENTITIES = new Map([
+  ['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"],
+  ...LATIN1_ENTITY_NAMES.map((name, i) => [name, String.fromCodePoint(160 + i)]),
+  ['OElig', '\u0152'], ['oelig', '\u0153'], ['Scaron', '\u0160'], ['scaron', '\u0161'], ['Yuml', '\u0178'],
+  ['ensp', '\u2002'], ['emsp', '\u2003'], ['thinsp', '\u2009'],
+  ['ndash', '\u2013'], ['mdash', '\u2014'], ['lsquo', '\u2018'], ['rsquo', '\u2019'], ['sbquo', '\u201A'],
+  ['ldquo', '\u201C'], ['rdquo', '\u201D'], ['bdquo', '\u201E'], ['bull', '\u2022'], ['hellip', '\u2026'],
+  ['prime', '\u2032'], ['lsaquo', '\u2039'], ['rsaquo', '\u203A'], ['euro', '\u20AC'], ['trade', '\u2122'],
+]);
+
+/**
+ * Decodifica le entita' HTML in UN solo passaggio: `&amp;eacute;` diventa
+ * `&eacute;` (il risultato non viene riesaminato). Un'entita' sconosciuta o un
+ * codice fuori intervallo restano com'erano. Il trattino morbido (`&shy;`) si
+ * toglie, perche' spezzerebbe le parole nel confronto verbatim.
+ */
+export function decodeHtmlEntities(text) {
+  return String(text ?? '').replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]{1,9}));/g, (m, dec, hex, name) => {
+    if (name) {
+      const v = NAMED_ENTITIES.get(name);
+      if (v === undefined) return m;
+      return name === 'shy' ? '' : v;
+    }
+    const cp = dec ? Number(dec) : parseInt(hex, 16);
+    if (!Number.isInteger(cp) || cp < 1 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) return m;
+    return cp === 0xad ? '' : String.fromCodePoint(cp);
+  });
+}
 
 /** Testo leggibile di una pagina HTML (senza script/stile/tag). */
 export function htmlToPlainText(html) {
-  return String(html ?? '')
+  return decodeHtmlEntities(String(html ?? '')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&(nbsp|amp|quot|#39|apos|rsquo|lsquo|#x27|lt|gt);/g, (m) => ENTITIES[m] ?? m)
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -209,6 +243,15 @@ export function verifyTopicOnPage(topic, pageText, minFacts = MIN_VERIFIED_FACTS
   return { found, missing, ok: found.length >= minFacts };
 }
 
+/** `Retry-After` (secondi o data HTTP) in millisecondi; `null` se assente o illeggibile. */
+export function parseRetryAfterMs(value, now = Date.now()) {
+  if (value == null || String(value).trim() === '') return null;
+  const text = String(value).trim();
+  if (/^\d+$/.test(text)) return Number(text) * 1000;
+  const at = Date.parse(text);
+  return Number.isFinite(at) ? Math.max(0, at - now) : null;
+}
+
 /**
  * Scarica la fonte ufficiale. `fetchImpl` e' iniettabile (test, script).
  *
@@ -222,7 +265,7 @@ export async function fetchSourcePage(url, { fetchImpl = globalThis.fetch, timeo
       signal: AbortSignal.timeout(timeoutMs),
     });
     const status = Number(res?.status) || 0;
-    if (status !== 200) return { ok: false, status, text: '', error: `HTTP ${status}` };
+    if (status !== 200) return { ok: false, status, text: '', error: `HTTP ${status}`, retryAfterMs: parseRetryAfterMs(res?.headers?.get?.('retry-after')) };
     return { ok: true, status, text: htmlToPlainText(await res.text()) };
   } catch (e) {
     return { ok: false, status: 0, text: '', error: String(e?.message || e) };

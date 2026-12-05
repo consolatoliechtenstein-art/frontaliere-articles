@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "ur.ch"
+  ],
+  "section": "canton-ur",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Uri (ur.ch).",
+  "topics": [
+    {
+      "id": "ur-migrazione-permessi-e-soggiorno",
+      "format": "guida",
+      "keyword": "Permessi di soggiorno in Uri: soggiorni di 90 giorni, UE/AELE e Paesi terzi",
+      "angle": "Cosa prevede il servizio migrazione di Uri per visite, soggiorni di breve durata e domicilio di cittadini UE/AELE e di Stati terzi.",
+      "source": {
+        "url": "https://www.ur.ch/arbeit/6424",
+        "publisher": "Amt für Arbeit und Migration Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Si può soggiornare senza permesso al massimo 90 giorni in un periodo di 180 giorni, senza svolgere attività lucrativa.",
+          "evidence": "Ausländische Personen können sich maximal 90 Tage bewilligungsfrei innerhalb eines Zeitraums von 180 Tagen besuchsweise in der Schweiz/ Schengenraum aufhalten"
+        },
+        {
+          "claim": "Per lavoro di breve durata di cittadini UE/AELE o lavoratori distaccati basta una notifica entro 3 mesi o 90 giorni all'anno.",
+          "evidence": "für einen Aufenthalt von höchstens 3 Monaten oder 90 Tagen pro Kalenderjahr keine Bewilligung"
+        },
+        {
+          "claim": "Per chi viene da Stati terzi il procedimento va di regola atteso all'estero.",
+          "evidence": "dass ein Verfahren grundsätzlich im Ausland abzuwarten ist"
+        }
+      ]
+    },
+    {
+      "id": "ur-misure-di-accompagnamento",
+      "format": "approfondimento",
+      "keyword": "Misure di accompagnamento in Uri: controlli salariali, salari minimi e divieto di prestare servizi",
+      "angle": "Come proteggono salari e condizioni di lavoro le misure di accompagnamento alla libera circolazione e chi controlla.",
+      "source": {
+        "url": "https://www.ur.ch/arbeit/6766",
+        "publisher": "Amt für Arbeit und Migration Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 2004 non ci sono più controlli generali dei salari e la precedenza ai residenti.",
+          "evidence": "entfallen seit 2004 generelle Kontrollen der Lohn- und Arbeitsbedingungen wie auch der Inländervorrang"
+        },
+        {
+          "claim": "Le misure comprendono il divieto di prestare servizi per datori di lavoro stranieri che violano le leggi svizzere.",
+          "evidence": "Ausschluss von ausländischen Arbeitgebenden vom Schweizer Markt bei Verstoss gegen Schweizer Gesetze durch sogenannte Dienstleistungsverbote"
+        },
+        {
+          "claim": "Le misure proteggono anche i lavoratori temporanei.",
+          "evidence": "Schutz von Temporärangestellten"
+        }
+      ]
+    },
+    {
+      "id": "ur-lavoro-nero",
+      "format": "approfondimento",
+      "keyword": "Lavoro nero a Uri, Obvaldo, Nidvaldo e Svitto: cosa significa e a chi segnalare",
+      "angle": "Come il cantone definisce il lavoro nero e quale servizio comune dei quattro cantoni applica la legge.",
+      "source": {
+        "url": "https://www.ur.ch/arbeit/6754",
+        "publisher": "Amt für Arbeit und Migration Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il lavoro nero è una violazione degli obblighi di notifica e autorizzazione in materia di assicurazioni sociali, diritto degli stranieri e imposta alla fonte.",
+          "evidence": "Im Allgemeinen geht es um das Sozialversicherungs-, Ausländer- und Quellensteuerrecht"
+        },
+        {
+          "claim": "Violano la legge sia i datori sia i lavoratori.",
+          "evidence": "Beide Seiten verstossen damit gegen das Gesetz"
+        },
+        {
+          "claim": "Un servizio comune dei cantoni Uri, Obvaldo, Nidvaldo e Svitto applica la legge contro il lavoro nero.",
+          "evidence": "In den Kantonen Uri, Obwalden, Nidwalden und Schwyz ist die gemeinsame Vollzugsstelle"
+        }
+      ]
+    },
+    {
+      "id": "ur-iscriversi-al-rav",
+      "format": "guida",
+      "keyword": "Iscriversi al RAV in Uri: quando, cosa serve e come funziona il primo colloquio",
+      "angle": "Come registrarsi come disoccupato o in cerca di lavoro, i documenti richiesti e i tempi del primo appuntamento.",
+      "source": {
+        "url": "https://www.ur.ch/arbeit/1453",
+        "publisher": "RAV Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ci si deve iscrivere al più tardi il primo giorno senza lavoro.",
+          "evidence": "Melden Sie sich spätestens am ersten Tag ohne Arbeit an"
+        },
+        {
+          "claim": "Servono numero AVS, domicilio in Svizzera, permesso di soggiorno valido e indirizzo e-mail.",
+          "evidence": "Einen Wohnsitz in der Schweiz Eine gültige Aufenthaltsbewilligung Eine E-Mail-Adresse"
+        },
+        {
+          "claim": "Il primo colloquio si tiene entro 15 giorni.",
+          "evidence": "Das Gespräch findet innerhalb von 15 Tagen statt"
+        }
+      ]
+    },
+    {
+      "id": "ur-lavoro-ridotto-e-intemperie",
+      "format": "guida",
+      "keyword": "Lavoro ridotto in Uri: cos'è, quando spetta e come si presenta il preavviso digitale",
+      "angle": "Quando un'interruzione del lavoro conta come lavoro ridotto e come presentare il preannuncio.",
+      "source": {
+        "url": "https://www.ur.ch/arbeit/1915",
+        "publisher": "Amt für Arbeit und Migration Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il lavoro ridotto è una riduzione o sospensione temporanea dell'attività con il contratto di lavoro che continua.",
+          "evidence": "Als Kurzarbeit bezeichnet man die vorübergehende Reduzierung oder vollständige Einstellung der Arbeit in einem Betrieb"
+        },
+        {
+          "claim": "Contano anche perdite di lavoro dovute a misure delle autorità o a circostanze non imputabili al datore di lavoro.",
+          "evidence": "Als Kurzarbeit gelten auch Arbeitsausfälle, die auf behördliche Massnahmen oder andere"
+        },
+        {
+          "claim": "Il preannuncio avviene con una semplice trasmissione digitale.",
+          "evidence": "Die Voranmeldung erfolgt mittels einer einfachen digitalen Übermittlung"
+        }
+      ]
+    },
+    {
+      "id": "ur-passaporto-e-carta-d-identita",
+      "format": "guida",
+      "keyword": "Passaporto e carta d'identità in Uri: prenotare, documenti e minorenni",
+      "angle": "Come funziona il rilascio dei documenti d'identità presso la Cancelleria di Uri, anche per gli stranieri residenti.",
+      "source": {
+        "url": "https://www.ur.ch/ausweise/1235",
+        "publisher": "Standeskanzlei Uri, Passbüro",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Una registrazione online semplifica la raccolta dei dati e il coordinamento degli appuntamenti.",
+          "evidence": "Eine Online-Anmeldung vereinfacht die Datenerfassung und die Koordination der Termine"
+        },
+        {
+          "claim": "La foto viene scattata direttamente allo sportello, non serve portarla.",
+          "evidence": "Das Gesichtsbild wird direkt im Passbüro erstellt"
+        },
+        {
+          "claim": "I minori di 18 anni devono presentarsi con un genitore o una persona con l'autorità parentale.",
+          "evidence": "Kinder und Jugendliche unter 18 Jahren müssen zwingend von einem Elternteil oder einer sorgeberechtigten Person"
+        }
+      ]
+    },
+    {
+      "id": "ur-nascita-e-riconoscimento",
+      "format": "guida",
+      "keyword": "Nascita e riconoscimento di un figlio in Uri: ufficio dello stato civile e padre non sposato",
+      "angle": "Come viene registrata una nascita in Uri e come il padre non sposato può riconoscere il figlio.",
+      "source": {
+        "url": "https://www.ur.ch/ausweise/1220",
+        "publisher": "Zivilstandsamt Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le nascite in Uri sono iscritte nel registro svizzero dello stato civile.",
+          "evidence": "beurkundet das Zivilstandsamt Uri dieses Ereignis im schweizerischen Zivilstandregister"
+        },
+        {
+          "claim": "Il padre naturale può riconoscere il figlio se i genitori non sono sposati.",
+          "evidence": "kann der leibliche Vater sein Kind beim Zivilstandsamt Uri anerkennen"
+        },
+        {
+          "claim": "È consigliabile il riconoscimento già prima della nascita.",
+          "evidence": "ist es von Vorteil, wenn der Vater sein Kind schon vor der Geburt anerkennt"
+        }
+      ]
+    },
+    {
+      "id": "ur-matrimonio",
+      "format": "guida",
+      "keyword": "Sposarsi in Uri: quando prenotare la data e cosa cambia per le coppie dello stesso sesso",
+      "angle": "Come funziona la preparazione del matrimonio presso l'ufficio dello stato civile di Uri.",
+      "source": {
+        "url": "https://www.ur.ch/ausweise/1223",
+        "publisher": "Zivilstandsamt Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Tutti i matrimoni in Uri sono celebrati dall'ufficio dello stato civile.",
+          "evidence": "Das Zivilstandsamt Uri führt sämtliche Trauungen in Uri durch"
+        },
+        {
+          "claim": "Le coppie dello stesso sesso possono sposarsi dal 1° luglio 2022.",
+          "evidence": "Gleichgeschlechtliche Paare können ab dem 1. Juli 2022 heiraten"
+        },
+        {
+          "claim": "La data si può prenotare al più presto un anno prima.",
+          "evidence": "Den Termin für die Eheschliessung können Sie frühestens ein Jahr vor dem gewünschtem Heiratsdatum reservieren"
+        }
+      ]
+    },
+    {
+      "id": "ur-naturalizzazione",
+      "format": "guida",
+      "keyword": "Naturalizzazione in Uri: ordinaria, agevolata, reintegrazione e ufficio competente",
+      "angle": "Quali procedure di naturalizzazione esistono in Uri e chi tratta le domande per chi vi risiede.",
+      "source": {
+        "url": "https://www.ur.ch/ausweise/1238",
+        "publisher": "Justizdirektion Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Esistono la naturalizzazione ordinaria, quella agevolata e la reintegrazione.",
+          "evidence": "Ordentliche Einbürgerung von Ausländerinnen und Ausländern im Kanton Uri Erleichterte Einbürgerung Wiedereinbürgerung"
+        },
+        {
+          "claim": "Chi risiede nel cantone si rivolge alla Direzione della giustizia per le domande ordinarie.",
+          "evidence": "Abteilung Justiz und Handelsregister, Bahnhofstrasse 1, 6460 Altdorf, für die Bearbeitung der ordentlichen Einbürgerungsgesuche zuständig"
+        },
+        {
+          "claim": "La procedura di naturalizzazione è in tre livelli.",
+          "evidence": "Das Einbürgerungsverfahren ist dreistufig"
+        }
+      ]
+    },
+    {
+      "id": "ur-patente-e-veicoli",
+      "format": "guida",
+      "keyword": "Patente di guida in Uri: scambio di quella straniera, cambio di cantone e duplicato",
+      "angle": "Quali pratiche sulla patente e sui veicoli si gestiscono tramite il servizio della circolazione di Uri.",
+      "source": {
+        "url": "https://www.ur.ch/ausweise/6607",
+        "publisher": "Strassenverkehrsamt Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Si può chiedere lo scambio di una patente straniera.",
+          "evidence": "Umtausch eines ausländischen Führerausweises"
+        },
+        {
+          "claim": "Esiste una pratica per il cambio di cantone della patente di guida o di allievo conducente.",
+          "evidence": "Gesuch Kantonswechsel Führerausweis / Lernfahrausweis"
+        },
+        {
+          "claim": "È disponibile l'elenco delle scuole guida e degli istruttori del cantone.",
+          "evidence": "Verzeichnis der Fahrschulen und Fahrlehrer im Kanton Uri"
+        }
+      ]
+    },
+    {
+      "id": "ur-borse-di-studio",
+      "format": "guida",
+      "keyword": "Borse di studio e prestiti in Uri: a chi rivolgersi e quando si pubblicano le informazioni",
+      "angle": "Come chiedere sussidi alla formazione in Uri e chi consiglia i richiedenti.",
+      "source": {
+        "url": "https://www.ur.ch/bildung/1292",
+        "publisher": "Amt für Beratungsdienste Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'ufficio informa e consiglia richiedenti, genitori, scuole e datori di lavoro.",
+          "evidence": "Wir informieren und beraten Gesuchstellerinnen und Gesuchsteller, Eltern, Schulen, Arbeitgeber usw."
+        },
+        {
+          "claim": "Borse di studio e prestiti sono pubblicizzati ogni anno a metà giugno e verso fine agosto.",
+          "evidence": "werden jährlich Mitte Juni und gegen Ende August in der Urner Presse und im Amtsblatt"
+        },
+        {
+          "claim": "Il sito offre informazioni sulla presentazione delle richieste.",
+          "evidence": "Informationen zur Beantragung von Ausbildungsbeiträgen"
+        }
+      ]
+    },
+    {
+      "id": "ur-formazione-continua-biz",
+      "format": "guida",
+      "keyword": "Formazione continua in Uri: Centro di informazione professionale (BIZ) senza prenotazione",
+      "angle": "Cosa offre il BIZ di Altdorf per orientamento, formazione e aggiornamento professionale degli adulti.",
+      "source": {
+        "url": "https://www.ur.ch/bildung/1313",
+        "publisher": "Berufs-, Studien- und Laufbahnberatung Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone offre un'ampia gamma di corsi di formazione continua.",
+          "evidence": "Der Kanton Uri bietet ein grosses Weiterbildungsangebot"
+        },
+        {
+          "claim": "La visita al centro è possibile senza prenotazione.",
+          "evidence": "Der Besuch im Informationszentrum ist ohne Anmeldung möglich"
+        },
+        {
+          "claim": "Il BIZ è chiuso dal 24 dicembre 2026 al 6 gennaio 2027.",
+          "evidence": "Das BIZ bleibt vom 24. Dezember 2026 bis. 6. Januar 2027 geschlossen"
+        }
+      ]
+    },
+    {
+      "id": "ur-avs-ai",
+      "format": "guida",
+      "keyword": "AVS e AI in Uri: primo pilastro obbligatorio e ufficio delle assicurazioni sociali",
+      "angle": "Cosa sono AVS e AI e a chi rivolgersi in Uri per informazioni dettagliate.",
+      "source": {
+        "url": "https://www.ur.ch/familiesoziales/1166",
+        "publisher": "Sozialversicherungsstelle Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'AVS è il pilastro più importante della previdenza per la vecchiaia e i superstiti (1° pilastro).",
+          "evidence": "ist der bedeutendste Pfeiler der Alters- und Hinterlassenenvorsorge in der Schweiz (1. Säule)"
+        },
+        {
+          "claim": "L'AVS è obbligatoria per tutti.",
+          "evidence": "Als Volksversicherung ist die AHV für alle obligatorisch"
+        },
+        {
+          "claim": "L'AI garantisce con misure d'integrazione o prestazioni in denaro la base di sostentamento a chi diventa invalido.",
+          "evidence": "mit Eingliederungsmassnahmen oder Geldleistungen die Existenzgrundlage zu sichern, wenn sie invalid werden"
+        }
+      ]
+    },
+    {
+      "id": "ur-premi-cassa-malati-2027",
+      "format": "dati",
+      "keyword": "Premi di cassa malati 2027 in Uri: premi cantonali e calcolatore ufficiale",
+      "angle": "Dove trovare i premi 2027 per Uri e come confrontare le offerte con il calcolatore federale.",
+      "source": {
+        "url": "https://www.ur.ch/gesundheit/1133",
+        "publisher": "Amt für Gesundheit Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'Ufficio federale della sanità pubblica ha reso noti i premi 2027.",
+          "evidence": "hat die Krankenkassenprämien für das Jahr 2027 bekannt gegeben"
+        },
+        {
+          "claim": "Su priminfo.ch si trova il calcolatore dei premi.",
+          "evidence": "finden Sie den Prämienrechner und weitere nützliche Informationen"
+        },
+        {
+          "claim": "Sono disponibili i premi medi cantonali 2026/2027.",
+          "evidence": "Kantonale mittlere Prämien 2026/2027"
+        }
+      ]
+    },
+    {
+      "id": "ur-scadenza-imposte-2026",
+      "format": "dati",
+      "keyword": "Imposte cantonali e comunali 2026 in Uri: scadenza del 31 ottobre, interessi e rate",
+      "angle": "Quando scadono le imposte 2026 in Uri e quali interessi si applicano.",
+      "source": {
+        "url": "https://www.ur.ch/finanzen/1594",
+        "publisher": "Amt für Steuern Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le imposte cantonali, comunali e di culto 2026 sono scadute il 1° ottobre 2026.",
+          "evidence": "werden die Kantons-, Gemeinde- und Kirchensteuern 2026 am 1. Oktober 2026 zur Zahlung fällig"
+        },
+        {
+          "claim": "Vanno pagate entro il 31 ottobre.",
+          "evidence": "Diese Steuern sind bis 31. Oktober zu bezahlen"
+        },
+        {
+          "claim": "L'interesse di mora per il 2026 è confermato al 4,0 per cento.",
+          "evidence": "den Verzugszins unverändert auf 4.0 Prozent festgelegt"
+        }
+      ]
+    },
+    {
+      "id": "ur-imposta-di-successione-e-donazione",
+      "format": "dati",
+      "keyword": "Successioni e donazioni a Uri: chi è esente, aliquote per grado di parentela e soglia di 15 000 franchi",
+      "angle": "Chi è esente e quali aliquote valgono per fratelli, zii e persone non imparentate.",
+      "source": {
+        "url": "https://www.ur.ch/finanzen/1582",
+        "publisher": "Amt für Steuern Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Coniugi, discendenti diretti e conviventi (dopo almeno 5 anni) sono esenti.",
+          "evidence": "sofern diese während mindestens 5 Jahren im gleichen Haushalt zusammenleben"
+        },
+        {
+          "claim": "Per fratelli e fratellastri l'aliquota è l'8 per cento; per zii e discendenti di fratelli il 12 per cento e per tutte le altre persone il 24 per cento.",
+          "evidence": "beträgt der Steuersatz 8 Prozent"
+        },
+        {
+          "claim": "È tassata solo la parte che supera i 15 000 franchi.",
+          "evidence": "Der Besteuerung unterliegt nur der 15 000 Franken übersteigende Vermögensübergang"
+        }
+      ]
+    },
+    {
+      "id": "ur-imposta-alla-fonte",
+      "format": "guida",
+      "keyword": "Imposta alla fonte in Uri: chi è soggetto, redditi sostitutivi e guida per i datori di lavoro",
+      "angle": "Chi paga l'imposta alla fonte in Uri e quali redditi sono tassati, comprese le prestazioni sostitutive.",
+      "source": {
+        "url": "https://www.ur.ch/finanzen/1576",
+        "publisher": "Amt für Steuern Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Sono soggetti i lavoratori stranieri senza permesso di domicilio ma con domicilio o dimora fiscale nel cantone.",
+          "evidence": "ausländische Arbeitnehmer ohne fremdenpolizeiliche Niederlassungsbewilligung, jedoch mit steuerrechtlichem Wohnsitz oder Aufenthalt im Kanton"
+        },
+        {
+          "claim": "Chi ha già il permesso C segue le regole delle imposte ordinarie.",
+          "evidence": "Personen, die bereits die Niederlassungsbewilligung (Ausweis C) besitzen, beachten bitte die Informationen zu den ordentlichen Steuern"
+        },
+        {
+          "claim": "Sono tassabili anche le prestazioni sostitutive di assicurazioni malattia, infortuni, invalidità e disoccupazione.",
+          "evidence": "aus Kranken-, Unfall-, Haftpflicht-, Invaliden- und Arbeitslosenversicherung"
+        }
+      ]
+    },
+    {
+      "id": "ur-portale-statistico-dati",
+      "format": "dati",
+      "keyword": "Statistiche del Canton Uri: portale dati su popolazione, economia e lavoro, edilizia e abitazioni",
+      "angle": "Come usare il portale statistico del cantone per consultare dati su popolazione, lavoro e alloggi ed esportarli.",
+      "source": {
+        "url": "https://www.ur.ch/finanzen/4225",
+        "publisher": "Fachstelle Statistik Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il portale contiene i dati più richiesti su popolazione, economia e lavoro, edilizia e abitazioni.",
+          "evidence": "Das Datenportal enthält die am häufigsten nachgefragten Daten (Bevölkerung, Wirtschaft und Arbeit und Bau- und Wohnungswesen)"
+        },
+        {
+          "claim": "I dati si possono scaricare in Excel, PDF, PNG, JPG e CSV.",
+          "evidence": "diese als Excel, PDF, PNG, JPG und CSV heruntergeladen werden"
+        },
+        {
+          "claim": "L'offerta statistica è suddivisa in tematiche numerate, ad esempio 01 - Bevölkerung e 03 - Arbeit und Erwerb.",
+          "evidence": "01 - Bevölkerung 02 - Raum und Umwelt 03 - Arbeit und Erwerb"
+        }
+      ]
+    },
+    {
+      "id": "ur-integrazione",
+      "format": "approfondimento",
+      "keyword": "Integrazione in Uri: programma cantonale, servizio FIVU e aiuto a chi arriva da un altro Paese",
+      "angle": "Quali compiti ha la sezione Integrazione di Uri e a chi possono rivolgersi i nuovi arrivati.",
+      "source": {
+        "url": "https://www.ur.ch/familiesoziales/2083",
+        "publisher": "Abteilung Integration Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'integrazione è un compito condiviso di Confederazione, cantoni e comuni.",
+          "evidence": "Integration ist eine Verbundaufgabe von Bund, Kantonen und Gemeinden"
+        },
+        {
+          "claim": "La sezione attua il programma cantonale di integrazione e l'agenda per l'integrazione.",
+          "evidence": "Umsetzung Kantonales Integrationsprogramm"
+        },
+        {
+          "claim": "Chi arriva da un altro Paese può rivolgersi alla Fachstelle Integration und Vernetzung Uri (FIVU).",
+          "evidence": "Die Fachstelle Integration und Vernetzung Uri (FIVU)"
+        }
+      ]
+    },
+    {
+      "id": "ur-protezione-dei-lavoratori-e-mobbing",
+      "format": "guida",
+      "keyword": "Mobbing sul posto di lavoro in Uri: obblighi del datore di lavoro e a chi chiedere aiuto",
+      "angle": "Cosa conta come lesione della personalità sul lavoro e quale ufficio cantonale informa sulla protezione dei lavoratori.",
+      "source": {
+        "url": "https://www.ur.ch/arbeit/1441",
+        "publisher": "Abteilung Industrie und Gewerbe Uri",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il datore di lavoro è tenuto per legge a proteggere l'integrità personale.",
+          "evidence": "Der Arbeitgeber ist zum Schutz der persönlichen Integrität gesetzlich verpflichtet"
+        },
+        {
+          "claim": "Esempi di violazione sono mobbing, molestie sessuali e discriminazione.",
+          "evidence": "Mobbing, sexuelle Belästigung, Diskriminierung aufgrund des Geschlechts, der Rasse oder der Religion"
+        },
+        {
+          "claim": "Il mobbing consiste in vessazioni ripetute e prolungate da parte di superiori o colleghi.",
+          "evidence": "wiederholt und über längere Zeit schikaniert"
+        }
+      ]
+    }
+  ]
+}

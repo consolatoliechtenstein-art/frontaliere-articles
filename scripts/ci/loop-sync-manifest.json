@@ -3675,8 +3675,8 @@
       "reason": "La manopola Remote Config CANTON_NONNEWS_SECTIONS (F4.2 del piano cadenza 20 articoli per sezione): lista delle sezioni cantonali che, senza notizie, ripiegano su un pool di argomenti da pagine ufficiali del cantone invece di uscire con CANTON_EVERGREEN_POOL_DISABLED (stessa sintassi di CANTON_HIGH_CADENCE_SECTIONS, vuota = comportamento di prima). Contiene la scelta dell'argomento (fonte ufficiale HTTP 200 con almeno 3 citazioni verbatim, copertura a 90 giorni sul ledger delle fonti, guardia anti-template fra cantoni) e il SOURCE CONTENT della generazione. Corpus-only: il pool news, i profili e la generazione cantonale vivono solo qui; il sito consuma gli articoli pubblicati come JSON.",
       "baseline": {
         "site": null,
-        "corpus": "f86e651bd9b2dab4",
-        "alignedAt": "2026-11-28"
+        "corpus": "d636a28cf7a1ce88",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3685,8 +3685,8 @@
       "reason": "Verifica dei pool di argomenti non-news per cantone (F4.2): --check offline (schema, almeno 15 argomenti sulle sezioni pilota, host ufficiale, nessun clone fra cantoni) e --online (fonte HTTP 200 e citazioni verbatim nella pagina). Corpus-only: i pool sono dati del generatore del corpus.",
       "baseline": {
         "site": null,
-        "corpus": "e3361fda9447bbe7",
-        "alignedAt": "2026-11-28"
+        "corpus": "7751efedcf4f54f1",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3720,13 +3720,213 @@
       }
     },
     {
+      "path": "generator/data/canton-evergreen-topics/canton-ag.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ag (F4.2): pagine ufficiali del Canton Aargau (ag.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "ed5f2a8e4c4ef475",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-appenzello.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-appenzello (F4.2): pagine ufficiali del Canton Appenzello (Appenzello Interno ed Esterno) (ai.ch, ar.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "20acc19e0667c1a9",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-fr.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-fr (F4.2): pagine ufficiali del Canton Friburgo (fr.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "9f0beb5ec04acb37",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ge.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ge (F4.2): pagine ufficiali del Canton Ginevra (ge.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "f2e602617ba22c61",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-gl.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-gl (F4.2): pagine ufficiali del Canton Glarona (gl.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "f80155528ab614a6",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-gr.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-gr (F4.2): pagine ufficiali del Canton Grigioni (gr.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "470545da347ab2c4",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ju.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ju (F4.2): pagine ufficiali del Canton Giura (jura.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "9def57f3c95eb68c",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-lu.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-lu (F4.2): pagine ufficiali del Canton Lucerna (lu.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5267d4f0f350d571",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ne.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ne (F4.2): pagine ufficiali del Canton Neuchatel (ne.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "ff014263b4ceeda7",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-nw.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-nw (F4.2): pagine ufficiali del Canton Nidvaldo (nw.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "384bd52470da2e1b",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ow.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ow (F4.2): pagine ufficiali del Canton Obvaldo (ow.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5e61b7fae2cee539",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-sg.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-sg (F4.2): pagine ufficiali del Canton San Gallo (sg.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5c19dd9fe5d7bd50",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-so.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-so (F4.2): pagine ufficiali del Canton Soletta (so.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "fd7e1635acbe7397",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-sz.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-sz (F4.2): pagine ufficiali del Canton Svitto (sz.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "3acd64a10273c888",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-tg.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-tg (F4.2): pagine ufficiali del Canton Turgovia (tg.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "637ebccf64125600",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ti.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ti (F4.2): pagine ufficiali del Canton Ticino (ti.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "33c74114a8065fab",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ur.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ur (F4.2): pagine ufficiali del Canton Uri (ur.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5b7c0472517878cf",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-vd.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-vd (F4.2): pagine ufficiali del Canton Vaud (vd.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "9216e880a856b3b0",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-zg.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-zg (F4.2): pagine ufficiali del Canton Zugo (zg.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "c3fd74f30eb60eef",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-zh.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-zh (F4.2): pagine ufficiali del Canton Zurigo (zh.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5141d5dec126056b",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "generator/tests/canton-nonnews.test.mjs",
       "mode": "corpus-only",
       "reason": "Test della manopola CANTON_NONNEWS_SECTIONS e del pool non-news cantonale (F4.2): lista vuota = comportamento di oggi, candidato non-news senza notizie, copertura a 90 giorni, fonte non raggiungibile, guardia anti-template. Corpus-only come il codice che copre.",
       "baseline": {
         "site": null,
-        "corpus": "06751e1f813af725",
-        "alignedAt": "2026-11-28"
+        "corpus": "f46c85f3f6a7b414",
+        "alignedAt": "2026-12-05"
       }
     },
     {

@@ -20,7 +20,9 @@ import {
   buildNonNewsSourceContent,
   findCrossCantonTemplateClones,
   findTemplateClone,
+  decodeHtmlEntities,
   htmlToPlainText,
+  parseRetryAfterMs,
   isNonNewsSection,
   parseNonNewsSections,
   pickNonNewsTopic,
@@ -30,7 +32,7 @@ import {
   validateTopicPool,
   verifyTopicOnPage,
 } from '../scripts/lib/canton-nonnews.mjs';
-import { PILOT_SECTIONS, checkOffline, checkOnline, loadAllPools } from '../scripts/verify-canton-evergreen-topics.mjs';
+import { PILOT_SECTIONS, checkOffline, checkOnline, loadAllPools, withRateLimitRetry } from '../scripts/verify-canton-evergreen-topics.mjs';
 import { buildCantonProfile } from '../scripts/lib/canton-section-profile.mjs';
 import { EXPECTED_ABSENT_RC_KEYS, RC_TO_ENV } from '../scripts/load-rc-env.mjs';
 
@@ -157,6 +159,17 @@ test('fatti: il confronto e\' verbatim ma tollera apostrofi tipografici, spazi e
   const text = htmlToPlainText("<p>L'aide&nbsp;sociale vise</p><script>var x=1</script><b>hotline (français) 027</b> pass 13*");
   assert.equal(verifyTopicOnPage(t, text).ok, true);
   assert.deepEqual(verifyTopicOnPage(t, 'niente').found, []);
+});
+
+test('entita\': nomi it/fr/de, numeriche ed esadecimali in un solo passaggio', () => {
+  assert.equal(
+    htmlToPlainText('<p>&Eacute;t&eacute; &agrave; Gen&egrave;ve, c&oelig;ur, &laquo;Stra&szlig;e&raquo; &ndash; M&uuml;nchen &amp; Z&uuml;rich &mdash; 5&nbsp;&euro; l&rsquo;&eacute;cole &#233; &#xE9; &OElig;</p>'),
+    "\u00C9t\u00E9 \u00E0 Gen\u00E8ve, c\u0153ur, \u00ABStra\u00DFe\u00BB \u2013 M\u00FCnchen & Z\u00FCrich \u2014 5 \u20AC l\u2019\u00E9cole \u00E9 \u00E9 \u0152",
+  );
+  assert.equal(decodeHtmlEntities('&amp;eacute; &amp;amp; &#38;eacute;'), '&eacute; &amp; &eacute;');
+  assert.equal(decodeHtmlEntities('&inesistente; &#99999999; &#xD800; &eacute'), '&inesistente; &#99999999; &#xD800; &eacute');
+  assert.equal(decodeHtmlEntities('in&shy;formazione'), 'informazione');
+  assert.equal(decodeHtmlEntities('&Auml;&auml;&Ouml;&ouml;&Uuml;&uuml;&ccedil;&Ccedil;&icirc;&ocirc;&ecirc;&acirc;&ucirc;&euml;&iuml;'), '\u00C4\u00E4\u00D6\u00F6\u00DC\u00FC\u00E7\u00C7\u00EE\u00F4\u00EA\u00E2\u00FB\u00EB\u00EF');
 });
 
 test('fatti: servono almeno 3 citazioni trovate', () => {
@@ -315,6 +328,54 @@ test('script --check --online: scarta fonti irraggiungibili o con fatti mancanti
   assert.match(errors.join('\n'), /canton-vs\/b: solo 0\/3 citazioni/);
   assert.match(errors.join('\n'), /canton-vs\/c: fonte non raggiungibile \(HTTP 404\)/);
   assert.equal(okSections.size, 0);
+});
+
+test('429: tentativi limitati con attesa crescente, Retry-After rispettato, pausa per host', async () => {
+  const waits = [];
+  let clock = 1_000_000;
+  const calls = [];
+  const seq = [429, 429, 200];
+  const fetchPage = async (url) => {
+    calls.push(url);
+    const status = seq.shift();
+    return status === 429 ? { ok: false, status, text: '', error: 'HTTP 429', retryAfterMs: calls.length === 2 ? 60_000 : null } : { ok: true, status, text: 'x' };
+  };
+  const paced = withRateLimitRetry(fetchPage, {
+    delayMs: 100, baseMs: 1000, sleepImpl: async (ms) => { waits.push(ms); clock += ms; }, now: () => clock,
+  });
+  const r = await paced('https://a.example/1');
+  assert.equal(r.ok, true);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(waits, [1000, 60_000]); // base*2^0, poi Retry-After (> base*2^1)
+  // stessa host: pausa minima; host diversa: nessuna attesa
+  waits.length = 0;
+  await paced('https://a.example/2');
+  assert.deepEqual(waits, [100]);
+  await paced('https://b.example/1');
+  assert.deepEqual(waits, [100]);
+});
+
+test('429 persistente: non verificabile, non fallito, non timbrato, exit diverso da 0', async () => {
+  const a = topic('a', 'guida permessi lavoro stranieri');
+  const b = topic('b', 'imposta successione donazione franchigia');
+  const pools = { 'canton-vs': pool(a, b) };
+  let calls = 0;
+  const fetchPage = async (url) => {
+    if (url === a.source.url) return { ok: true, status: 200, text: pageFor(a) };
+    calls += 1;
+    return { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: 1 };
+  };
+  const res = await checkOnline(pools, { delayMs: 0, fetchPage, retry: { attempts: 3, baseMs: 1, sleepImpl: async () => {} } });
+  assert.equal(calls, 3);
+  assert.equal(res.errors.length, 0);
+  assert.equal(res.unverifiable.length, 1);
+  assert.match(res.unverifiable[0], /canton-vs\/b: non verificabile ora/);
+  assert.equal(res.okSections.size, 0);
+  assert.deepEqual(res.stats['canton-vs'], { topics: 2, ok: 1, failed: 0, unverifiable: 1 });
+  assert.equal(parseRetryAfterMs('7'), 7000);
+  assert.equal(parseRetryAfterMs('Wed, 01 Jan 2031 00:00:10 GMT', Date.parse('2031-01-01T00:00:00Z')), 10_000);
+  assert.equal(parseRetryAfterMs('boh'), null);
+  assert.equal(parseRetryAfterMs(null), null);
 });
 
 test('script: uso errato = exit 2; --check offline sui pool reali = exit 0', () => {

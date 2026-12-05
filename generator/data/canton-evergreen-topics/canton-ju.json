@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "jura.ch"
+  ],
+  "section": "canton-ju",
+  "sourceLanguage": "fr",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Giura (jura.ch).",
+  "topics": [
+    {
+      "id": "ju-calendario-scolastico-2026-2027",
+      "format": "dati",
+      "keyword": "Calendario scolastico giurassiano: Pasqua, estate, autunno e Natale tra il 2026 e il 2027",
+      "angle": "Le date ufficiali delle vacanze e dei giorni di congedo per l'anno scolastico 2026-2027 nel Canton Giura.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DFNS/SEN/Vacances-scolaires/Vacances-scolaires.html",
+        "publisher": "Service de l'enseignement, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le vacanze d'autunno 2026 vanno dal 5 al 16 ottobre.",
+          "evidence": "Vacances d'automne Du lundi 5 octobre 2026 au vendredi 16 octobre 2026"
+        },
+        {
+          "claim": "Le vacanze di Natale vanno dal 24 dicembre 2026 all'8 gennaio 2027.",
+          "evidence": "Vacances de Noël Du jeudi 24 décembre 2026 au vendredi 8 janvier 2027"
+        },
+        {
+          "claim": "La festa dell'indipendenza giurassiana, il 23 giugno 2026, è giorno di congedo.",
+          "evidence": "Fête de l'indépendance Mardi 23 juin 2026 (congé)"
+        },
+        {
+          "claim": "La rientrata scolastica 2027-2028 è fissata al 16 agosto 2027.",
+          "evidence": "Rentrée scolaire 2027-2028 Lundi 16 août 2027"
+        }
+      ]
+    },
+    {
+      "id": "ju-salario-minimo-cantonale",
+      "format": "guida",
+      "keyword": "Salario minimo nel Giura: 21.40 franchi l'ora e chi ne è escluso",
+      "angle": "Quanto vale il salario minimo orario giurassiano, da quando vale e quali contratti collettivi lo escludono.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DES/Economie-et-Emploi-SEE/Conditions-de-travail/Conditions-de-travail/Salaires-minimaux.html",
+        "publisher": "Service de l'économie et de l'emploi, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La legge sul salario minimo cantonale è in vigore dal 1° febbraio 2018.",
+          "evidence": "La loi sur le salaire minimum du canton du Jura est entrée en vigueur dès le 1er février 2018"
+        },
+        {
+          "claim": "Dal 1° luglio 2024 il salario orario minimo lordo è di 21.40 franchi, senza supplementi per vacanze e festivi.",
+          "evidence": "Depuis le 1er juillet 2024, le salaire horaire minimum brut impératif, sans les suppléments pour vacances et jours fériés payés, est fixé à CHF 21.40"
+        },
+        {
+          "claim": "La legge non riguarda le imprese di rami con un CCL esteso con salario minimo quantificato.",
+          "evidence": "Elle ne concerne pas les entreprises dans les branches soumises à une convention collective de travail (CCT) étendue comportant un salaire minimum chiffré"
+        },
+        {
+          "claim": "Il Governo può adeguare il salario minimo in base a costo della vita, congiuntura e mercato del lavoro.",
+          "evidence": "Le salaire minimum peut être adapté par le Gouvernement en fonction notamment de l’évolution du coût de la vie"
+        }
+      ]
+    },
+    {
+      "id": "ju-controllo-abitanti-annuncio-14-giorni",
+      "format": "guida",
+      "keyword": "Traslocare nel Giura: annuncio al comune entro 14 giorni e documenti richiesti",
+      "angle": "Obblighi di annuncio di chi arriva, cambia dato o lascia un comune giurassiano.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DSJP/SPOP/Controle-des-habitants/Controle-des-habitants.html",
+        "publisher": "Service de la population, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi si trasferisce deve annunciarsi di persona al preposto comunale entro 14 giorni.",
+          "evidence": "a l'obligation de s'annoncer personnellement auprès du préposé communal dans un délai de 14 jours"
+        },
+        {
+          "claim": "Per ogni persona interessata va depositato un certificato individuale di stato civile.",
+          "evidence": "un certificat individuel d'état civil pour chacune des personnes concernées"
+        },
+        {
+          "claim": "Chi lascia il comune deve annunciare la partenza al più tardi il giorno stesso.",
+          "evidence": "est tenue d'annoncer son départ le jour de celui-ci au plus tard"
+        },
+        {
+          "claim": "Il Servizio della popolazione vigila sui comuni e tiene il registro cantonale degli abitanti.",
+          "evidence": "Il est responsable de la tenue du registre cantonal des habitants"
+        }
+      ]
+    },
+    {
+      "id": "ju-polizia-degli-stranieri-permessi",
+      "format": "guida",
+      "keyword": "Polizia degli stranieri del Giura: permessi di soggiorno, domicilio e moduli per UE/AELE",
+      "angle": "Cosa fa la polizia degli stranieri giurassiana, a chi si rivolge e quali moduli esistono per frontalieri e permessi anticipati.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DSJP/SPOP/Police-des-etrangers/Police-des-etrangers.html",
+        "publisher": "Service de la population, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La polizia degli stranieri rilascia i permessi di soggiorno e di domicilio a chi vuole stabilirsi in Svizzera.",
+          "evidence": "La police des étrangers délivre les autorisations de séjour et d'établissement aux étrangers qui désirent s'installer en Suisse"
+        },
+        {
+          "claim": "Esiste un modulo per l'occupazione di manodopera frontaliera UE/AELE.",
+          "evidence": "Demande d'autorisation pour l'occupation de main-d'oeuvre frontalière UE/AELE"
+        },
+        {
+          "claim": "Esiste un modulo per la richiesta anticipata del permesso C.",
+          "evidence": "Demande de permis C anticipé"
+        },
+        {
+          "claim": "Sulla pagina c'è una sezione dedicata alla Brexit.",
+          "evidence": "Informations sur le Brexit"
+        }
+      ]
+    },
+    {
+      "id": "ju-assumere-personale-estero-permesso-g",
+      "format": "guida",
+      "keyword": "Assumere un lavoratore dall'UE nel Giura: annuncio fino a 90 giorni, permessi L, B e G",
+      "angle": "Quale procedura serve al datore di lavoro giurassiano per cittadini UE/AELE: annuncio, permesso breve, di soggiorno o frontaliero.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DES/Economie-et-Emploi-SEE/Autorisations-patentes-et-permis/Autorisation-patentes-et-permis/Engagement-de-personnel-etranger.html",
+        "publisher": "Service de l'économie et de l'emploi, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Un'attività salariata fino a 90 giorni per anno civile è soggetta alla procedura di annuncio.",
+          "evidence": "Activité lucrative salariée jusqu’à 90 jours par année civile. Soumis à la procédure d’annonce."
+        },
+        {
+          "claim": "Oltre 90 giorni servono un permesso L o B rilasciato dal Servizio della popolazione.",
+          "evidence": "Autorisation de courte durée (permis L) ou de séjour (permis B) délivrée par le Service de la population"
+        },
+        {
+          "claim": "Per la manodopera frontaliera il permesso G è rilasciato dal Servizio della popolazione.",
+          "evidence": "Autorisation frontalière (permis G) délivrée par le Service de la population"
+        },
+        {
+          "claim": "I titolari di permesso S (ucraini) devono far annunciare l'attività al Servizio della popolazione.",
+          "evidence": "personne titulaire d’un permis S (Ukrainien-ne)"
+        }
+      ]
+    },
+    {
+      "id": "ju-frontaliero-attivita-indipendente",
+      "format": "guida",
+      "keyword": "Frontaliere UE/AELE che apre un'attività in proprio nel Giura: permesso e requisiti",
+      "angle": "Cosa devono fare i frontalieri e gli stranieri con permesso C o ricongiungimento per esercitare un'attività indipendente nel Giura.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DSJP/SPOP/Police-des-etrangers/Ressortissants-d-un-pays-de-l-UE/Statut-d-independant-pour-personne-etrangere/Statut-d-independant-pour-personne-etrangere.html",
+        "publisher": "Service de la population, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "I frontalieri UE/AELE possono creare un'impresa ed esercitare un'attività indipendente nel Giura.",
+          "evidence": "Les frontaliers ressortissants des Etats membres de l'UE/AELE peuvent créer une entreprise et exercer une activité indépendante dans le canton du Jura"
+        },
+        {
+          "claim": "Lo straniero deve chiedere al Servizio della popolazione un'autorizzazione per l'attività lucrativa indipendente.",
+          "evidence": "doit faire une demande auprès du Service de la population afin d'obtenir une autorisation pour activité lucrative indépendante"
+        },
+        {
+          "claim": "I titolari di permesso C o di soggiorno per ricongiungimento familiare possono esercitare un'attività indipendente.",
+          "evidence": "Les titulaires d'une autorisation d'établissement C ainsi que les titulaires d'une autorisation de séjour obtenue par regroupement familial sont autorisés à exercer une activité lucrative indépendante"
+        },
+        {
+          "claim": "Per questi ultimi non va presentata alcuna richiesta.",
+          "evidence": "Aucune demande ne doit être déposée (art.46 LEI)"
+        }
+      ]
+    },
+    {
+      "id": "ju-procedura-annuncio-attivita-90-giorni",
+      "format": "approfondimento",
+      "keyword": "Lavorare in Svizzera fino a tre mesi senza permesso: la procedura di annuncio nel Giura",
+      "angle": "Come funziona l'accordo sulla libera circolazione per distaccati e impieghi brevi fino a 90 giorni per anno.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DES/Economie-et-Emploi-SEE/Conditions-de-travail/Conditions-de-travail/Procedure-d-annonce-pour-les-activites-lucratives-de-courte-duree.html",
+        "publisher": "Service de l'économie et de l'emploi, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "L'accordo sulla libera circolazione liberalizza le prestazioni transfrontaliere fino a 90 giorni lavorativi effettivi per anno civile.",
+          "evidence": "libéralise les prestations de services transfrontalières jusqu’à 90 jours de travail effectifs par année civile"
+        },
+        {
+          "claim": "La procedura di annuncio vale anche per impieghi in Svizzera con contratti fino a tre mesi.",
+          "evidence": "La procédure d’annonce est également utilisée pour des prises d’emploi auprès d’une entreprise en Suisse pour des contrats de travail d’une durée maximale de trois mois"
+        },
+        {
+          "claim": "Sono ammessi i lavoratori distaccati da imprese con sede in uno Stato UE-27/AELE, a prescindere dalla nazionalità.",
+          "evidence": "Les travailleurs détachés par une entreprise dont le siège se trouve dans un État membre de l’UE-27/AELE indépendamment de leur nationalité"
+        },
+        {
+          "claim": "I cittadini di Stati terzi possono essere distaccati solo dopo almeno dodici mesi di integrazione nel mercato del lavoro UE/AELE.",
+          "evidence": "(soit pendant au moins douze mois au bénéfice d’une carte de séjour ou d’une carte de séjour permanent)"
+        }
+      ]
+    },
+    {
+      "id": "ju-scadenze-dichiarazione-fiscale-e-acconti",
+      "format": "guida",
+      "keyword": "Dichiarazione d'imposta giurassiana 2025: solleciti, proroga al 31 ottobre e acconti con formula 120",
+      "angle": "Le scadenze di solleciti e diffide per la dichiarazione 2025 e come adattare gli acconti 2026 con la formula 120.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DFI/CTR/Service-des-contributions-CTR.html",
+        "publisher": "Service des contributions, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Per evitare la diffida le dichiarazioni vanno consegnate entro il 18 settembre 2026.",
+          "evidence": "Les déclarations doivent être déposées le 18 septembre 2026 au plus tard pour éviter l'envoi d'une sommation"
+        },
+        {
+          "claim": "Per la dichiarazione 2025 si può chiedere una proroga al 31 ottobre 2026.",
+          "evidence": "une prolongation de délai au 31 octobre 2026 peut être demandée"
+        },
+        {
+          "claim": "Chi ha cambiamenti importanti di reddito può adeguare gli acconti compilando la formula 120.",
+          "evidence": "peut remplir la formule 120"
+        },
+        {
+          "claim": "Le formule 120 inoltrate entro il 2 aprile 2026 influenzano gli acconti dal 5 al 12.",
+          "evidence": "Les formules 120 déposées jusqu’au 2 avril 2026 influenceront les acomptes 5 à 12 (de mai à décembre)"
+        }
+      ]
+    },
+    {
+      "id": "ju-juratax-online-dichiarazione",
+      "format": "guida",
+      "keyword": "JuraTax Online: come compilare e firmare la dichiarazione d'imposta con SwissID",
+      "angle": "Cosa offre lo sportello virtuale del Giura per dichiarazione, eRelevé e giustificativi da smartphone.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DFI/CTR/JuraTax/JuraTax.html",
+        "publisher": "Service des contributions, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La dichiarazione si compila online con JuraTax sullo sportello virtuale.",
+          "evidence": "Remplissez votre déclaration d'impôt avec JuraTax Online sur le Guichet virtuel"
+        },
+        {
+          "claim": "Con un account SwissID si firma elettronicamente la dichiarazione e si segue la tassazione.",
+          "evidence": "Créez un compte SwissID et vérifiez votre identité pour signer électroniquement votre déclaration d'impôt"
+        },
+        {
+          "claim": "Si possono importare gli eRelevé fiscali con compilazione automatica di conti e titoli.",
+          "evidence": "Importez vos eRelevés fiscaux dans JuraTax Online"
+        },
+        {
+          "claim": "Non serve installare alcun software.",
+          "evidence": "Aucune installation logicielle sur votre ordinateur"
+        }
+      ]
+    },
+    {
+      "id": "ju-borse-di-studio-scadenze-2026-2027",
+      "format": "guida",
+      "keyword": "Borse di studio nel Giura: scadenze 31 gennaio e 30 aprile 2027 e sportello virtuale",
+      "angle": "Quando e dove presentare la domanda di borsa o prestito per l'anno di formazione 2026-2027.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DFNS/Formation-postobligatoire-SFP/Bourses-et-prets-d-etudes/Bourses-et-prets-d-etudes.html",
+        "publisher": "Service de la formation postobligatoire, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le domande 2026-2027 si possono presentare dal 1° agosto 2026 sullo sportello virtuale.",
+          "evidence": "à partir du 1 er août 2026 sur le Guichet virtuel de la République et Canton du Jura"
+        },
+        {
+          "claim": "Per le formazioni che iniziano tra agosto e novembre 2026 il termine è il 31 gennaio 2027.",
+          "evidence": "le 31 janvier 2027 pour les formations débutant entre août et novembre 2026"
+        },
+        {
+          "claim": "Per le formazioni che iniziano a gennaio o febbraio 2027 il termine è il 30 aprile 2027.",
+          "evidence": "le 30 avril 2027 pour les formations débutant en janvier ou février 2027"
+        },
+        {
+          "claim": "Il termine va rispettato anche se le tassazioni fiscali determinanti non sono ancora disponibili.",
+          "evidence": "Le délai de dépôt doit être respecté même si les taxations fiscales déterminantes ne sont pas encore disponibles"
+        }
+      ]
+    },
+    {
+      "id": "ju-cambio-cantone-targhe-patente",
+      "format": "guida",
+      "keyword": "Trasferirsi nel Giura con l'auto: cambio targhe entro 14 giorni e indirizzo sulla patente",
+      "angle": "Documenti da inviare all'Ufficio dei veicoli giurassiano dopo l'iscrizione nel nuovo comune.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DEC/OVJ/Changement-de-canton/Changement-de-canton.html",
+        "publisher": "Office des véhicules, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Lo scambio delle targhe avviene entro 14 giorni dall'iscrizione nel nuovo comune.",
+          "evidence": "l’échange de vos plaques dans les 14 jours suivant l’inscription dans votre nouvelle commune"
+        },
+        {
+          "claim": "Serve un attestato di assicurazione elettronico per ogni veicolo.",
+          "evidence": "Une attestation d'assurance électronique pour chaque véhicule"
+        },
+        {
+          "claim": "Serve anche un attestato di domicilio.",
+          "evidence": "Une attestation de domicile"
+        },
+        {
+          "claim": "Chi ha la patente in formato carta di credito può comunicare il nuovo indirizzo per e-mail.",
+          "evidence": "vous pouvez nous communiquer votre nouvelle adresse par mail à conducteur.ovj@jura.ch"
+        }
+      ]
+    },
+    {
+      "id": "ju-immatricolazione-veicolo-passo-passo",
+      "format": "guida",
+      "keyword": "Immatricolare un veicolo nel Giura: numero di targa speciale, assicurazione RC e documenti",
+      "angle": "Procedura per la prima immatricolazione, con la richiesta di un numero di targa specifico un mese prima.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DEC/OVJ/Immatriculation/Immatriculation.html",
+        "publisher": "Office des véhicules, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il numero di targa è assegnato automaticamente e a caso.",
+          "evidence": "un numéro de plaque vous est attribué automatiquement et de manière aléatoire"
+        },
+        {
+          "claim": "Un numero specifico va richiesto almeno un mese prima dell'immatricolazione.",
+          "evidence": "Cette démarche doit être entreprise au moins un mois avant la date prévue de l'immatriculation"
+        },
+        {
+          "claim": "La riserva di un numero particolare vale solo per veicoli con targhe bianche.",
+          "evidence": "La réservation d’un numéro particulier est possible uniquement pour les véhicules et motocycles munis de plaques blanches"
+        },
+        {
+          "claim": "Chi arriva dall'estero deve presentare il permesso di soggiorno.",
+          "evidence": "Personne en provenance de l'étranger : permis de séjour"
+        }
+      ]
+    },
+    {
+      "id": "ju-licenza-allievo-conducente-corso-soccorso",
+      "format": "guida",
+      "keyword": "Licenza d'allievo conducente nel Giura: quando chiederla, foto e corso di primo soccorso",
+      "angle": "Requisiti e tempistiche per ottenere la licenza per allievi conducenti nel Canton Giura.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DEC/OVJ/Conducteurs-et-eleves-conducteurs/Conducteurs-et-eleves-conducteurs.html",
+        "publisher": "Office des véhicules, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La domanda si può presentare al più presto un mese prima dell'età minima legale.",
+          "evidence": "peut être déposée au plus tôt un mois avant l'âge minimal légal"
+        },
+        {
+          "claim": "Serve un certificato di partecipazione completa a un corso di primo soccorso, salvo le categorie F, G o M.",
+          "evidence": "un certificat attestant la participation complète à un cours de premiers secours (sauf pour les catégories F, G ou M)"
+        },
+        {
+          "claim": "Il corso di primo soccorso è valido 6 anni.",
+          "evidence": "Le cours 1er secours est valable durant 6 ans"
+        },
+        {
+          "claim": "Per le categorie professionali serve un estratto del casellario giudiziale non più vecchio di 3 mesi.",
+          "evidence": "un extrait du casier judiciaire (datant de moins de 3 mois)"
+        }
+      ]
+    },
+    {
+      "id": "ju-controlli-medici-conducenti-senior",
+      "format": "guida",
+      "keyword": "Controllo medico per conducenti nel Giura: ogni due anni dopo i 75 e convocazione quattro mesi prima",
+      "angle": "Chi deve sottoporsi ai controlli di medicina del traffico e come funziona la convocazione.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DEC/OVJ/Controles-medicaux/Controles-medicaux-subsequents.html",
+        "publisher": "Office des véhicules, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Per i titolari di permesso oltre i 75 anni il controllo è ogni due anni.",
+          "evidence": "aux titulaires de permis ayant plus de 75 ans, tous les deux ans"
+        },
+        {
+          "claim": "La convocazione arriva quattro mesi prima della scadenza dell'ultimo controllo.",
+          "evidence": "Envoi de la convocation quatres mois avant l'échéance de votre dernier contrôle médical"
+        },
+        {
+          "claim": "Gli esami vanno fatti solo da medici riconosciuti in Svizzera.",
+          "evidence": "doivent uniquement être effectués par des médecins reconnus en Suisse"
+        },
+        {
+          "claim": "I conducenti professionali fanno il controllo ogni cinque anni.",
+          "evidence": "Vous êtes un conducteur professionnel: vous devez passer un contrôle médical tous les cinq ans"
+        }
+      ]
+    },
+    {
+      "id": "ju-targhe-estere-veicolo-non-sdoganato",
+      "format": "approfondimento",
+      "keyword": "Auto con targhe estere in Svizzera: chi può guidarla e il limite di due giorni al mese",
+      "angle": "Le regole per i residenti in Svizzera che usano un veicolo non sdoganato, con la direttiva dell'Ufficio dei veicoli giurassiano.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DEC/OVJ/Utilisation-d-un-vehicule-avec-plaques-etrangeres/Utiliser-un-vehicules-avec-plaques-etrangeres.html",
+        "publisher": "Office des véhicules, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi è domiciliato nel territorio doganale di regola non può usare un veicolo non sdoganato senza il detentore estero.",
+          "evidence": "ne sont en principe pas autorisées à utiliser un véhicule non dédouané et non imposé en Suisse si elles ne sont pas accompagnées du détenteur étranger du véhicule"
+        },
+        {
+          "claim": "La dogana tollera il prestito gratuito per al massimo due giorni al mese.",
+          "evidence": "pendant au maximum deux jours dans le mois à une personne domiciliée en Suisse"
+        },
+        {
+          "claim": "Per guidare serve una patente della categoria corrispondente valida nel luogo di domicilio.",
+          "evidence": "il faut être au bénéfice d’un permis de conduire de la catégorie correspondante valable à l’endroit où l’on est légalement domicilié"
+        },
+        {
+          "claim": "Il veicolo deve essere immatricolato dove è in prevalenza posteggiato.",
+          "evidence": "le véhicule doit être immatriculé à l’endroit où il majoritairement stationné"
+        }
+      ]
+    },
+    {
+      "id": "ju-abbonamento-vagabond-jura-pass",
+      "format": "guida",
+      "keyword": "Abbonamento Vagabond nel Giura: zone, Noctambus e Jura-Pass gratuito per chi pernotta",
+      "angle": "Come funziona l'abbonamento dei trasporti pubblici giurassiani e a chi spetta il Jura-Pass.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DEC/SDT/Mobilite-et-transports/Offres-tarifaires/Offres-tarifaires.html",
+        "publisher": "Section de la mobilité et des transports, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "L'abbonamento Vagabond vale anche per Moutier, Tramelan e Delle.",
+          "evidence": "y compris vers Moutier, Tramelan ou Delle"
+        },
+        {
+          "claim": "Esiste mensile o annuale, per adulti o giovani, con o senza Noctambus.",
+          "evidence": "Mensuel ou annuel, pour les adultes ou les jeunes, avec ou sans les Noctambus (Vagabond+)"
+        },
+        {
+          "claim": "Chi pernotta almeno una notte in un albergo riceve gratuitamente il Jura-Pass.",
+          "evidence": "Chaque personne séjournant au minimum une nuit dans le Jura dans un établissement hôtelier ou parahôtelier reçoit gratuitement le"
+        },
+        {
+          "claim": "L'abbonamento permette l'uso illimitato dei trasporti pubblici nelle zone scelte.",
+          "evidence": "l'utilisation sans limite des transports publics dans les zones choisies"
+        }
+      ]
+    },
+    {
+      "id": "ju-trasporti-pubblici-giurassiani-numeri",
+      "format": "dati",
+      "keyword": "Trasporti pubblici giurassiani in numeri: linee, passeggeri e abbonamenti Vagabond",
+      "angle": "I dati ufficiali del Cantone sulla rete ferroviaria e degli autobus regionali.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DEC/SDT/Mobilite-et-transports/Transports-publics-jurassiens/Transports-publics-jurassiens.html",
+        "publisher": "Section de la mobilité et des transports, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La rete conta 5 linee ferroviarie su 115 km.",
+          "evidence": "5 lignes ferroviaires (115 km de réseau)"
+        },
+        {
+          "claim": "Ci sono 29 linee di autobus regionali su 350 km.",
+          "evidence": "29 lignes de bus régionales (350 km de réseau)"
+        },
+        {
+          "claim": "I passeggeri trasportati sono 9,6 milioni.",
+          "evidence": "9.6 millions de voyageurs transportés"
+        },
+        {
+          "claim": "Gli abbonamenti Vagabond sono 5'633.",
+          "evidence": "5’633 abonnements Vagabond"
+        }
+      ]
+    },
+    {
+      "id": "ju-naturalizzazione-diventare-svizzeri",
+      "format": "approfondimento",
+      "keyword": "Diventare svizzeri dal Giura: filiazione, naturalizzazione, adozione e doppia nazionalità",
+      "angle": "Come si acquisisce la nazionalità svizzera e cosa dice il Cantone sulla doppia cittadinanza.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DSJP/SPOP/Naturalisations/Naturalisations-Devenir-suisse.html",
+        "publisher": "Service de la population, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La naturalizzazione è l'atto con cui uno straniero acquisisce la nazionalità svizzera.",
+          "evidence": "La naturalisation est l'acte par lequel une personne de nationalité étrangère acquiert la nationalité suisse"
+        },
+        {
+          "claim": "La Svizzera accetta la doppia nazionalità.",
+          "evidence": "La Suisse accepte la double nationalité"
+        },
+        {
+          "claim": "La nazionalità si acquisisce anche per adozione da parte di un genitore svizzero.",
+          "evidence": "adoption par un parent suisse"
+        },
+        {
+          "claim": "Esiste un corso di preparazione al colloquio di naturalizzazione.",
+          "evidence": "Cours de préparation à l'entretien de naturalisation"
+        }
+      ]
+    },
+    {
+      "id": "ju-nidi-accoglienza-extrafamiliare",
+      "format": "guida",
+      "keyword": "Asilo nido e doposcuola nel Giura: tariffe uguali, libertà di scelta e sorveglianza cantonale",
+      "angle": "Come funziona l'accoglienza extrafamiliare nel Canton Giura e come si sceglie la struttura.",
+      "source": {
+        "url": "https://www.jura.ch/fr/Autorites/Administration/DSJP/SAS/Creches-et-accueil-extrafamilial/Creches-et-autres-formes-d-accueil-extrafamilial.html",
+        "publisher": "Service de l'action sociale, République et Canton du Jura",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il Servizio dell'azione sociale vigila su tutte le strutture di accoglienza diurna della prima infanzia.",
+          "evidence": "exerce une surveillance sur l'ensemble des structures d'accueil de jour de la petite enfance"
+        },
+        {
+          "claim": "Le tariffe sono identiche per tutte le strutture sovvenzionate.",
+          "evidence": "Les tarifs sont identiques pour toutes les structures subventionnées"
+        },
+        {
+          "claim": "Le tariffe dipendono dalla situazione finanziaria dei genitori.",
+          "evidence": "Ils s'établissent en lien avec la situation financière du ou des parent-e-s"
+        },
+        {
+          "claim": "I genitori hanno piena libertà di scelta.",
+          "evidence": "Les parents ont une totale liberté de choix"
+        }
+      ]
+    }
+  ]
+}

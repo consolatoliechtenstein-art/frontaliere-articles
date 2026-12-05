@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "nw.ch"
+  ],
+  "section": "canton-nw",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Nidvaldo (nw.ch).",
+  "topics": [
+    {
+      "id": "nw-migrazione-permessi-di-soggiorno",
+      "format": "guida",
+      "keyword": "Nidvaldo: chi rilascia i permessi di soggiorno e di dimora per chi vuole vivere nel cantone",
+      "angle": "Quale ufficio cantonale applica il diritto degli stranieri a Nidvaldo e che cosa rilascia, compresa l'autorizzazione per comprare immobili senza domicilio in Svizzera.",
+      "source": {
+        "url": "https://www.nw.ch/migration",
+        "publisher": "Amt für Justiz Nidwalden, Abteilung Migration",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La sezione Migrazione applica il diritto federale sugli stranieri ed è competente per chi vuole vivere a Nidvaldo.",
+          "evidence": "vollzieht das Ausländerrecht des Bundes und ist zuständig, wenn ausländische Personen in Nidwalden leben möchten"
+        },
+        {
+          "claim": "Rilascia permessi di breve durata, di dimora e di domicilio.",
+          "evidence": "Sie erteilt Kurzaufenthalts-, Aufenthalts- und Niederlassungsbewilligungen"
+        },
+        {
+          "claim": "Rilascia anche i visti di rientro e le autorizzazioni d'entrata.",
+          "evidence": "stellt Einreisebewilligungen und Rückreisevisa aus"
+        }
+      ]
+    },
+    {
+      "id": "nw-lavoratori-da-paesi-terzi",
+      "format": "guida",
+      "keyword": "Lavorare a Nidvaldo da cittadino extra UE/AELE: serve un permesso di lavoro e chi lo valuta",
+      "angle": "Cosa prevede il cantone per i lavoratori stranieri fuori da UE e AELE e come si collega all'accordo sulla libera circolazione.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/1293",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi non è svizzero e vuole lavorare in Svizzera ha bisogno di un permesso di soggiorno o di lavoro valido.",
+          "evidence": "benötigen eine gültige Aufenthaltsbewilligung bzw. eine Arbeitsbewilligung"
+        },
+        {
+          "claim": "L'accordo sulla libera circolazione prevede molte agevolazioni per entrambe le parti.",
+          "evidence": "insbesondere das Freizügigkeitsabkommen, welches viele Erleichterungen für beide Seiten vorsieht"
+        },
+        {
+          "claim": "Fra le basi giuridiche figura l'ordinanza sull'introduzione della libera circolazione delle persone.",
+          "evidence": "Verordnung über die Einführung des freien Personenverkehrs (VEP, SR 142.203"
+        }
+      ]
+    },
+    {
+      "id": "nw-croazia-libera-circolazione",
+      "format": "approfondimento",
+      "keyword": "Cittadini croati in Svizzera: libera circolazione piena, protocollo III e clausola di salvaguardia",
+      "angle": "Come è cambiata nel tempo la posizione dei lavoratori croati secondo l'accordo sulla libera circolazione, con le date indicate dal cantone.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/5494",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La Croazia è entrata nell'Unione europea il 1° luglio 2013.",
+          "evidence": "Am 1. Juli 2013 ist Kroatien der Europäischen Union (EU) beigetreten"
+        },
+        {
+          "claim": "Il protocollo III è entrato in vigore il 1° gennaio 2017.",
+          "evidence": "Das Protokoll III trat am 1. Januar 2017 in Kraft"
+        },
+        {
+          "claim": "Dal 1° gennaio 2022 valgono le stesse condizioni per tutti i cittadini UE/AELE, Croazia compresa.",
+          "evidence": "Seit dem 1. Januar 2022 gelten für alle Staatsangehörigen der EU/EFTA-Staaten inklusive Kroatien die gleichen Bedingungen"
+        }
+      ]
+    },
+    {
+      "id": "nw-misure-di-accompagnamento",
+      "format": "approfondimento",
+      "keyword": "Misure di accompagnamento alla libera circolazione: salari minimi e lavoratori distaccati in Svizzera",
+      "angle": "A cosa servono le misure di accompagnamento e cosa regolano per i lavoratori inviati da imprese con sede all'estero.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/5327",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il 1° giugno 2004 la libera circolazione fra Svizzera e UE è entrata in una nuova fase.",
+          "evidence": "Am 1. Juni 2004 ist die Einführung des freien Personenverkehrs zwischen der Schweiz und der EU in eine neue Phase getreten"
+        },
+        {
+          "claim": "Le misure regolano le condizioni minime di lavoro e di salario dei lavoratori distaccati da imprese con sede all'estero.",
+          "evidence": "Regelung der minimalen Arbeits- und Lohnbedingungen von Arbeitskräften, welche von Unternehmen mit Sitz im Ausland in die Schweiz entsandt werden"
+        },
+        {
+          "claim": "Le disposizioni modificate sono in vigore dal 1° aprile 2006.",
+          "evidence": "Die geänderten Bestimmungen sind seit 1. April 2006 in Kraft"
+        }
+      ]
+    },
+    {
+      "id": "nw-obbligo-di-annuncio-dei-posti",
+      "format": "guida",
+      "keyword": "Obbligo di annunciare i posti vacanti in Svizzera: professioni, RAV e multe",
+      "angle": "Come funziona l'obbligo di annuncio dei posti vacanti per le professioni con alta disoccupazione e cosa cambia per chi cerca lavoro.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/5410",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'obbligo vale dal 1° luglio 2018 per le professioni con disoccupazione nazionale elevata.",
+          "evidence": "Seit dem 1. Juli 2018 gilt die Stellenmeldepflicht"
+        },
+        {
+          "claim": "Dopo un termine di blocco di cinque giorni i posti possono essere pubblicati.",
+          "evidence": "Nach einer Sperrfrist von fünf Tagen können die Stellen öffentlich ausgeschrieben werden"
+        },
+        {
+          "claim": "Il RAV risponde al datore di lavoro entro tre giorni lavorativi.",
+          "evidence": "teilen den Arbeitgebern innert drei Arbeitstagen mit"
+        }
+      ]
+    },
+    {
+      "id": "nw-indennita-per-intemperie",
+      "format": "guida",
+      "keyword": "Indennità per intemperie in Svizzera: quali settori, 80 per cento e scadenza della domanda",
+      "angle": "Chi può ricevere l'indennità per intemperie, in quali settori e entro quando va presentata la richiesta.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/1299",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'indennità copre l'80 per cento della perdita di guadagno dovuta al maltempo, dopo un tempo di carenza.",
+          "evidence": "deckt 80 Prozent des Verdienstausfalls"
+        },
+        {
+          "claim": "Le richieste vanno presentate al più tardi il 5° giorno del mese successivo.",
+          "evidence": "Die Gesuche müssen spätestens am 5. Tag des Folgemonats eingereicht werden"
+        },
+        {
+          "claim": "Agricoltura e turismo non hanno diritto all'indennità.",
+          "evidence": "Kein Anrecht haben insbesondere die Landwirtschaft und der Tourismus"
+        }
+      ]
+    },
+    {
+      "id": "nw-lavoro-nero",
+      "format": "approfondimento",
+      "keyword": "Lavoro nero in Svizzera: cos'è, quali obblighi si eludono e quali conseguenze ci sono",
+      "angle": "Come definisce il lavoro nero il cantone e perché riguarda anche gli stranieri senza permesso e i lavoratori soggetti all'imposta alla fonte.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/2568",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il lavoro nero non è un reato bagatellare: violano la legge sia chi lo offre sia chi lo svolge.",
+          "evidence": "Schwarzarbeit ist kein Kavaliersdelikt"
+        },
+        {
+          "claim": "Nel lavoro nero non si versano i contributi sociali come AVS, AI e AD.",
+          "evidence": "keine Sozialabgaben entrichtet (AHV, IV, ALV usw.)"
+        },
+        {
+          "claim": "È lavoro nero anche impiegare lavoratori soggetti all'imposta alla fonte senza annunciarli al fisco.",
+          "evidence": "Die Beschäftigung von quellensteuerpflichtigen Arbeitnehmenden, die den Steuerbehörden nicht gemeldet werden"
+        }
+      ]
+    },
+    {
+      "id": "nw-consulenza-diritto-del-lavoro",
+      "format": "guida",
+      "keyword": "Consulenza gratuita sul diritto del lavoro a Nidvaldo: chi può chiederla e cosa non fa",
+      "angle": "Quando conviene rivolgersi all'ufficio del lavoro per un'informazione giuridica e quali sono i limiti del servizio.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/1195",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'ufficio fornisce per quanto possibile informazioni gratuite su tutto il diritto del lavoro.",
+          "evidence": "erteilt das Arbeitsamt soweit als möglich unentgeltlich Auskünfte über das gesamte Arbeitsrecht"
+        },
+        {
+          "claim": "Il servizio è per chi abita o lavora nel cantone di Nidvaldo.",
+          "evidence": "nur für Rechtssuchende, die im Kanton Nidwalden wohnen oder arbeiten"
+        },
+        {
+          "claim": "La consulenza si svolge in tedesco.",
+          "evidence": "Das Beratungsgespräch findet in deutscher Sprache statt"
+        }
+      ]
+    },
+    {
+      "id": "nw-rifugiati-e-ammessi-provvisoriamente-lavoro",
+      "format": "guida",
+      "keyword": "Rifugiati riconosciuti e ammessi provvisoriamente: dall'autorizzazione all'annuncio per iniziare a lavorare",
+      "angle": "Cosa cambia dal 2019 per i datori di lavoro che assumono persone con permesso B da rifugiato o F.",
+      "source": {
+        "url": "https://www.nw.ch/arbeitsamtdienste/5444",
+        "publisher": "Arbeitsamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Da gennaio 2019 l'obbligo di autorizzazione è stato sostituito da una procedura di annuncio.",
+          "evidence": "Seit Januar 2019 wird die bisherige Bewilligungspflicht"
+        },
+        {
+          "claim": "La procedura di annuncio è semplificata e senza tasse.",
+          "evidence": "durch ein vereinfachtes und gebührenfreies Meldeverfahren ersetzt"
+        },
+        {
+          "claim": "L'attività lucrativa può essere svolta in tutti i settori.",
+          "evidence": "Die Erwerbstätigkeit kann in allen Branchen ausgeübt werden"
+        }
+      ]
+    },
+    {
+      "id": "nw-cassa-disoccupazione-ow-nw",
+      "format": "guida",
+      "keyword": "Cassa di disoccupazione di Nidvaldo e Obvaldo: cosa paga e a chi rivolgersi",
+      "angle": "Quali prestazioni eroga la cassa pubblica comune di Nidvaldo e Obvaldo e che cosa non fa.",
+      "source": {
+        "url": "https://www.nw.ch/alk",
+        "publisher": "Arbeitslosenkasse Obwalden/Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I due cantoni gestiscono una cassa di disoccupazione pubblica comune a Hergiswil.",
+          "evidence": "gemeinsame öffentliche Arbeitslosenkasse in Hergiswil"
+        },
+        {
+          "claim": "L'assicurazione contro la disoccupazione è obbligatoria dal 1° gennaio 1984.",
+          "evidence": "Seit der Einführung der obligatorischen Arbeitslosenversicherung am 1. Januar 1984"
+        },
+        {
+          "claim": "La cassa versa indennità di disoccupazione, per insolvenza, per lavoro ridotto e per intemperie.",
+          "evidence": "Arbeitslosen-, Insolvenz-, Kurzarbeits-, Schlechtwetterentschädigungen aus"
+        }
+      ]
+    },
+    {
+      "id": "nw-tassa-sui-cani",
+      "format": "guida",
+      "keyword": "Annunciare un cane a Nidvaldo: scadenza di tre mesi, banca dati AMICUS e tassa",
+      "angle": "Cosa devono fare i detentori di cani che si trasferiscono o acquistano un animale nel cantone.",
+      "source": {
+        "url": "https://www.nw.ch/amtjustizdienste/581",
+        "publisher": "Amt für Justiz Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I cani vanno annunciati al più tardi tre mesi dopo la nascita.",
+          "evidence": "spätestens drei Monate nach der Geburt dem Amt für Justiz zu melden"
+        },
+        {
+          "claim": "La registrazione avviene nella banca dati dei cani AMICUS.",
+          "evidence": "Hundedatenbank AMICUS"
+        },
+        {
+          "claim": "L'ufficio si occupa anche di calcolare e riscuotere la tassa sui cani.",
+          "evidence": "zuständig für das Veranlagen und den Bezug der Hundesteuer"
+        }
+      ]
+    },
+    {
+      "id": "nw-sistema-scolastico",
+      "format": "guida",
+      "keyword": "Scuola a Nidvaldo: obbligo di dieci anni, scuola pubblica gratuita e inizio dell'anno scolastico",
+      "angle": "Come è organizzata la scuola dell'obbligo a Nidvaldo e cosa devono sapere le famiglie che arrivano da fuori.",
+      "source": {
+        "url": "https://www.nw.ch/amtschulesportdienste/2339",
+        "publisher": "Amt für Volksschulen und Sport Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La scuola dell'obbligo dura dieci anni, compreso il secondo anno di scuola dell'infanzia.",
+          "evidence": "Die obligatorische Schulpflicht beträgt zehn Jahre"
+        },
+        {
+          "claim": "L'insegnamento nelle scuole pubbliche è gratuito.",
+          "evidence": "Der Unterricht an den öffentlichen Volksschulen ist unentgeltlich"
+        },
+        {
+          "claim": "L'anno scolastico inizia a metà agosto e finisce all'inizio di luglio.",
+          "evidence": "Das Schuljahr beginnt Mitte August und endet Anfang Juli"
+        }
+      ]
+    },
+    {
+      "id": "nw-vacanze-scolastiche",
+      "format": "dati",
+      "keyword": "Vacanze scolastiche a Nidvaldo dal 2026/27: chi le decide e quando la scuola è chiusa",
+      "angle": "Chi stabilisce il calendario delle vacanze e come viene coordinato con Obvaldo e Lucerna.",
+      "source": {
+        "url": "https://www.nw.ch/biddirektionssekrdienste/520",
+        "publisher": "Bildungsdirektion Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il piano delle vacanze vale a partire dall'anno scolastico 2026/27.",
+          "evidence": "Schulferienplan ab 2026/27"
+        },
+        {
+          "claim": "La Direzione della formazione fissa l'inizio e la durata dell'anno scolastico e delle vacanze.",
+          "evidence": "legt die Bildungsdirektion den Beginn und die Dauer des Schuljahres und der Ferien fest"
+        },
+        {
+          "claim": "Il venerdì dopo l'Ascensione e il Corpus Domini è senza scuola.",
+          "evidence": "Der Freitag nach Auffahrt/Fronleichnam ist schulfrei"
+        }
+      ]
+    },
+    {
+      "id": "nw-annunciare-una-nascita",
+      "format": "guida",
+      "keyword": "Annunciare una nascita a Nidvaldo: entro quanti giorni e a quale ufficio dello stato civile",
+      "angle": "Primi passi dopo la nascita di un figlio nel cantone e a chi rivolgersi per nome e cittadinanza del bambino.",
+      "source": {
+        "url": "https://www.nw.ch/zsadienste/1457",
+        "publisher": "Zivilstandsamt und Bürgerrecht Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La nascita va annunciata entro 3 giorni all'ufficio dello stato civile del luogo di nascita.",
+          "evidence": "Die Geburt ist innert 3 Tagen beim Zivilstandsamt des Geburtsortes anzumelden"
+        },
+        {
+          "claim": "Il servizio informa su nascita in ospedale, in casa di maternità o a casa.",
+          "evidence": "Geburt im Spital / Geburtshaus Geburt zuhause"
+        },
+        {
+          "claim": "Il servizio è anche competente per la cittadinanza del bambino.",
+          "evidence": "Bürgerrecht des Kindes"
+        }
+      ]
+    },
+    {
+      "id": "nw-sposarsi-in-svizzera",
+      "format": "guida",
+      "keyword": "Sposarsi in Svizzera a Nidvaldo: requisiti, ufficio dello stato civile e luoghi per la cerimonia",
+      "angle": "Come iniziare la preparazione del matrimonio quando si risiede nel cantone e quali condizioni di base valgono.",
+      "source": {
+        "url": "https://www.nw.ch/zsadienste/1592",
+        "publisher": "Zivilstandsamt und Bürgerrecht Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi vuole sposarsi si rivolge di persona all'ufficio dello stato civile del domicilio.",
+          "evidence": "wenden Sie sich persönlich an das Zivilstandsamt am Wohnsitz"
+        },
+        {
+          "claim": "Entrambi i fidanzati devono avere almeno 18 anni.",
+          "evidence": "müssen Sie beide volljährig, also mindestens 18 Jahre alt sein"
+        },
+        {
+          "claim": "Le cerimonie si tengono a Stans, nell'ufficio di Marktgasse 3 o nello Höfli.",
+          "evidence": "Im Zivilstandsamt an der Marktgasse 3 in Stans"
+        }
+      ]
+    },
+    {
+      "id": "nw-trasporto-pubblico-e-passepartout",
+      "format": "approfondimento",
+      "keyword": "Trasporto pubblico a Nidvaldo: Zentralbahn, S4, S44 e comunità tariffale Passepartout",
+      "angle": "Come è organizzata la rete di trasporto pubblico del cantone e quali linee ne sono la spina dorsale.",
+      "source": {
+        "url": "https://www.nw.ch/verkehrsplanungdienste/1284",
+        "publisher": "Amt für Mobilität Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La spina dorsale del trasporto pubblico è la Zentralbahn con le linee S4 e S44 e il Luzern-Engelberg Express.",
+          "evidence": "Das Rückgrat des öV in Nidwalden bildet die zb Zentralbahn mit den S-Bahn-Linien S4 und S44"
+        },
+        {
+          "claim": "Il cantone fa parte della comunità tariffale Lucerna/Obvaldo/Nidvaldo.",
+          "evidence": "Tarifverbund Luzern/Obwalden/Nidwalden (Passepartout)"
+        },
+        {
+          "claim": "Autopostale e funivie servono le zone più periferiche.",
+          "evidence": "Daneben sorgen die Postauto-Linien und Luftseilbahnen für die Feinerschliessung im Kanton"
+        }
+      ]
+    },
+    {
+      "id": "nw-mercato-immobiliare-teso",
+      "format": "dati",
+      "keyword": "Mercato degli alloggi a Nidvaldo: perché è teso e che cos'è il tasso di abitazioni vuote",
+      "angle": "Come il cantone spiega la tensione sul mercato degli affitti e come si misura la disponibilità di alloggi.",
+      "source": {
+        "url": "https://www.nw.ch/vwddirektionssekrdienste/9562",
+        "publisher": "Volkswirtschaftsdirektion Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone descrive la situazione sul mercato degli alloggi come tesa, come in molte altre regioni.",
+          "evidence": "Die Situation auf dem Wohnungsmarkt ist derzeit in Nidwalden"
+        },
+        {
+          "claim": "Il tasso di abitazioni vuote è la quota di alloggi sfitti sul totale.",
+          "evidence": "Sie gibt den prozentualen Anteil der leerstehenden Wohnungen am Gesamtwohnungsbestand an"
+        },
+        {
+          "claim": "Il tasso viene rilevato ogni anno al 1° giugno.",
+          "evidence": "wird jährlich per 1. Juni erhoben"
+        }
+      ]
+    },
+    {
+      "id": "nw-corsi-gratuiti-competenze-di-base",
+      "format": "guida",
+      "keyword": "Corsi gratuiti di lettura e scrittura per adulti a Nidvaldo: competenze di base e requisiti",
+      "angle": "Chi può seguire gratuitamente i corsi di base per adulti e cosa comprendono.",
+      "source": {
+        "url": "https://www.nw.ch/amtberufmsdienste/7886",
+        "publisher": "Amt für Berufsbildung und Mittelschule Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I corsi sono pensati per chi parla tedesco almeno a livello B1.",
+          "evidence": "Sind Sie deutschsprachig (mind. B1)"
+        },
+        {
+          "claim": "Le persone residenti a Nidvaldo possono frequentarli gratuitamente.",
+          "evidence": "von Personen aus dem Kanton Nidwalden kostenlos besucht werden"
+        },
+        {
+          "claim": "Le competenze di base comprendono anche nozioni di matematica e uso delle tecnologie digitali.",
+          "evidence": "Grundkenntnisse der Mathematik Anwendung von Informations- und Kommunikationstechnologien"
+        }
+      ]
+    },
+    {
+      "id": "nw-alimenti-e-anticipo",
+      "format": "guida",
+      "keyword": "Anticipo degli alimenti per i figli a Nidvaldo: requisiti e aiuto all'incasso",
+      "angle": "Come funziona l'aiuto all'incasso e l'anticipo dei contributi di mantenimento per figli e ex coniugi.",
+      "source": {
+        "url": "https://www.nw.ch/alimentenhilfe",
+        "publisher": "Sozialamt Nidwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Serve un titolo di mantenimento passato in giudicato.",
+          "evidence": "Sie benötigen einen rechtskräftigen Unterhaltstitel"
+        },
+        {
+          "claim": "Hanno diritto all'aiuto all'incasso i figli e gli ex coniugi.",
+          "evidence": "Anspruch auf Inkassohilfe haben unterhaltsberechtigte Kinder sowie getrennt oder geschiedene Ehegatten"
+        },
+        {
+          "claim": "Gli arretrati e gli alimenti per gli ex coniugi non sono anticipati, ma danno diritto all'aiuto all'incasso.",
+          "evidence": "Rückständige Forderungen und Ehegattenalimente werden nicht bevorschusst"
+        }
+      ]
+    }
+  ]
+}
