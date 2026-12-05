@@ -1328,6 +1328,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-voto-polizia-appenzello': {
+    title: 'La legge di polizia di Appenzello Esterno va al voto',
+    description: 'Appenzello Esterno: revisione approvata il 24 agosto; il Governo conferma il referendum e il testo pubblico cita 300 firme necessarie e il numero 409.',
+    keywords: 'frontalieri, ticino, svizzera, italia, legge, polizia, appenzello, esterno',
+    ogTitle: 'La legge di polizia di Appenzello Esterno va al voto',
+    ogDescription: 'Appenzello Esterno porta al voto la revisione totale della legge di polizia, approvata dal Consiglio cantonale il 24 agosto.',
+    canonicalPath: '/articoli-appenzello/voto-polizia-appenzello/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "La legge di polizia di Appenzello Esterno va al voto",
+      "description": "Appenzello Esterno: revisione approvata il 24 agosto; il Governo conferma il referendum e il testo pubblico cita 300 firme necessarie e il numero 409.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-voto-polizia-appenzello.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-05T12:54:42+00:00",
+      "dateModified": "2026-12-05T12:54:42+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-appenzello/voto-polizia-appenzello/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

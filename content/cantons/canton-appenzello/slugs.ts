@@ -37,6 +37,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'teufen-finanziamento-tunnel': { it: 'teufen-finanziamento-tunnel', en: 'teufen-tunnel-investment-financing', de: 'teufen-tunnel-investitionen', fr: 'teufen-tunnel-investissements' },
  'appenzello-esterno-risparmio-verifica': { it: 'appenzello-esterno-risparmio-verifica', en: 'appenzell-ausserrhoden-saving-check', de: 'appenzell-ausserrhoden-ersparnis-pruefung', fr: 'appenzell-estern-verification-economique' },
  'vigilanza-stato-civile': { it: 'vigilanza-stato-civile', en: 'st-gallen-civil-registry-oversight', de: 'st-gallen-zivilstandsaufsicht-ausserrhoden', fr: 'saint-gall-surveillance-etat-civil' },
+ 'voto-polizia-appenzello': { it: 'voto-polizia-appenzello', en: 'appenzell-police-law-vote', de: 'appenzell-ausserrhoden-polizeigesetz-votum', fr: 'appenzell-loi-police-votation' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {
