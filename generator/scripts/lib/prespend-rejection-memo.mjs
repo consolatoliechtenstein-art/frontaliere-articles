@@ -118,6 +118,7 @@ export function isDefinitiveRejection(verdict) {
  * nella chiave: un item con lo stesso URL ma un contenuto diverso non e' un hit.
  * `classifierVersion` (da `classifierIdentity`) entra nella chiave: un classifier
  * diverso (modello, prompt o via di decisione) non e' un hit.
+ * `canReuse(item)` (opzionale) esclude l'item sia dalla lettura sia dalla scrittura del memo.
  * `versionForVerdict(verdict)` (opzionale) da' la versione con cui REGISTRARE un
  * "no": deve essere quella del percorso che ha davvero prodotto il verdetto (es.
  * il fallback LLM con l'API configurata ma giu'), non quella della lettura.
@@ -147,7 +148,9 @@ export async function classifyWithRejectionMemo(items, {
   });
   const newRejections = [];
   verdicts.forEach((verdict, i) => {
-    if (!urlKeys[i] || !isDefinitiveRejection(verdict)) return;
+    // Un item non riutilizzabile non si legge dal memo e non vi scrive: la sua
+    // chiave potrebbe cancellare (withoutOtherRevisions) il memo RSS dello stesso URL.
+    if (!urlKeys[i] || !canReuse(items[i]) || !isDefinitiveRejection(verdict)) return;
     const recordKey = memoUrlKey(normalizeUrl(items[i].url), fingerprint(items[i]), versionForVerdict(verdict) ?? classifierVersion);
     if (!newRejections.includes(recordKey)) newRejections.push(recordKey);
   });

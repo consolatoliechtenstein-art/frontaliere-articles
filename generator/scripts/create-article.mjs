@@ -77,7 +77,7 @@ import { readCanonicalPath } from '../../scripts/lib/seo-canonical-path.mjs';
 import { VALID_NAV_ACTIONS, sanitizeArticleMarkdownLinks } from '../../scripts/lib/article-link-contract.mjs';
 import { callLLM as _aiCallLLM, AI_MODELS, DEFAULT_CHAIN, getForcedModelChain, getPreferredModel, getProviderRosterStatus, providerRosterReady, isLocalLlmEnabled, getStats as getAiStats, initScoreStore, flushScoresBeforeExit, recordModelContentFailure, recordModelContentSuccess, isQuotaExhaustedError, printRunSummary, estimateRequestTokens, getDeclaredRequestTokenLimit, getProviderForModel, applyModelsPrefer, isModelAvailable, isPerRunCallCapReached } from './lib/ai-models.mjs';
 import { getLlmProviderRequestsByStage, resetLlmProviderRequests, withLlmCallStage } from './lib/llm-call-metrics.mjs';
-import { classifyWithDecisionsApi } from './lib/decisions-api.mjs';
+import { classifyWithDecisionsApi, DECISIONS_API_MODEL } from './lib/decisions-api.mjs';
 import { exitAfterDrain } from './lib/drain-stdio.mjs';
 import { fetchWithRefTimeout, releaseFetchWithRefTimeout } from './lib/fetch-with-ref-timeout.mjs';
 import { withFirestoreReadTimeout } from './lib/firestore-read-timeout.mjs';
@@ -1336,12 +1336,19 @@ Rispondi ESATTAMENTE in questo formato (una riga):
 relevant=<yes|no>; reason=<una frase di massimo 15 parole>`;
 }
 
-/** Identita' del classifier: un cambio di modello, istruzioni o via di decisione invalida il memo cross-run. */
+/** Istruzioni inviate alla Decisions API: fanno parte dell'identita' del classifier su quella via. */
+const PRESPEND_DECISIONS_API_INSTRUCTIONS = 'Use the editorial scope, inclusions and exclusions in the input. Evaluate its HEADLINE, FONTE and SOMMARIO, then choose relevant only when the described content satisfies that scope.';
+
+/**
+ * Identita' del classifier: un cambio di modello, istruzioni o via di decisione invalida il memo cross-run.
+ * Sulla via Decisions API contano il modello e le istruzioni EFFETTIVI di quella via, non `PRESPEND_GATE_MODEL`.
+ */
 function prespendClassifierIdentity(via = process.env.DECISION_API_ENABLED === '1' ? 'decisions-api' : 'llm') {
+  const api = via === 'decisions-api';
   return _classifierIdentity({
-    model: process.env.PRESPEND_GATE_MODEL || AI_MODELS.CODEX_CLI_PRIMARY,
+    model: api ? DECISIONS_API_MODEL : (process.env.PRESPEND_GATE_MODEL || AI_MODELS.CODEX_CLI_PRIMARY),
     promptTemplate: buildPrespendClassifierPrompt({ headline: '', sourceHint: '', summary: '' }),
-    extra: via,
+    extra: api ? `${via}\n${PRESPEND_DECISIONS_API_INSTRUCTIONS}` : via,
   });
 }
 
@@ -1447,7 +1454,7 @@ async function tryDecisionsApiClassifier(input, timeoutMs, sectionName) {
     return await classifyWithDecisionsApi({
       apiKey: process.env.DECISION_API_KEY,
       input,
-      instructions: 'Use the editorial scope, inclusions and exclusions in the input. Evaluate its HEADLINE, FONTE and SOMMARIO, then choose relevant only when the described content satisfies that scope.',
+      instructions: PRESPEND_DECISIONS_API_INSTRUCTIONS,
       timeoutMs,
     });
   } catch (err) {

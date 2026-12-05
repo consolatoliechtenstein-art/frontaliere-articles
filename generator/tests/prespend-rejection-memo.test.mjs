@@ -201,7 +201,7 @@ test('la chiave del memo include l\'identita\' del classifier: un cambio di mode
   const src = readFileSync(path.join(HERE, '../scripts/create-article.mjs'), 'utf8');
   assert.match(src, /classifierVersion: classifierIdentity,/);
   assert.match(src, /promptTemplate: buildPrespendClassifierPrompt\(/);
-  assert.match(src, /model: process\.env\.PRESPEND_GATE_MODEL \|\| AI_MODELS\.CODEX_CLI_PRIMARY,\n\s*promptTemplate/);
+  assert.match(src, /model: api \? DECISIONS_API_MODEL : \(process\.env\.PRESPEND_GATE_MODEL \|\| AI_MODELS\.CODEX_CLI_PRIMARY\),\n\s*promptTemplate/);
 });
 
 test('il "no" si registra con l\'identita\' del percorso che l\'ha prodotto: il rifiuto del fallback non vale con l\'API configurata', async () => {
@@ -272,4 +272,50 @@ test('un URL con molte revisioni di titolo occupa una sola voce: la nuova sostit
   tracker = recordPrespendRejectedUrls(tracker, [memoUrlKey('https://esempio.ch/altro', 'aaaaaaaa')], 'svizzera', NOW);
   tracker = recordPrespendRejectedUrls(tracker, [memoUrlKey(url, 'bbbbbbbb')], 'frontaliere', NOW);
   assert.equal(Object.keys(tracker.topicGateUrls).length, 3);
+});
+
+// Identita' vera di create-article.mjs (non importabile): la funzione e le sue
+// costanti sono estratte dal sorgente e rivalutate con modello/istruzioni diversi.
+function loadPrespendIdentity({ apiModel = 'api-m1', apiInstructions, env = {} } = {}) {
+  const src = readFileSync(path.join(HERE, '../scripts/create-article.mjs'), 'utf8');
+  const instructions = src.match(/^const PRESPEND_DECISIONS_API_INSTRUCTIONS = .*;$/m)[0]
+    .replace(/= .*;$/, `= ${JSON.stringify(apiInstructions ?? 'istruzioni api v1')};`);
+  const fn = src.match(/^function prespendClassifierIdentity\([\s\S]*?^}/m)[0];
+  return new Function('deps', `
+    const { process, AI_MODELS, DECISIONS_API_MODEL, _classifierIdentity } = deps;
+    const buildPrespendClassifierPrompt = () => 'prompt';
+    ${instructions}
+    ${fn}
+    return prespendClassifierIdentity;
+  `)({ process: { env }, AI_MODELS: { CODEX_CLI_PRIMARY: 'codex' }, DECISIONS_API_MODEL: apiModel, _classifierIdentity: classifierIdentity });
+}
+
+test('un cambio di modello o di istruzioni della Decisions API rende non riutilizzabile un rifiuto memorizzato', async () => {
+  const base = loadPrespendIdentity()('decisions-api');
+  const tracker = recordPrespendRejectedUrls({}, POOL.map((p) => memoUrlKey(norm(p.url), '', base)), 'svizzera', NOW);
+  const withId = (id) => run(tracker, { classifierVersion: id });
+  assert.equal((await withId(base)).selection, 0, 'stessa identita\': tutti memo hit');
+  assert.equal((await withId(loadPrespendIdentity({ apiModel: 'api-m2' })('decisions-api'))).selection, 10, 'modello API cambiato');
+  assert.equal((await withId(loadPrespendIdentity({ apiInstructions: 'istruzioni api v2' })('decisions-api'))).selection, 10, 'istruzioni API cambiate');
+  // PRESPEND_GATE_MODEL non muove l'identita' della via API, ma muove quella LLM.
+  assert.equal(loadPrespendIdentity({ env: { PRESPEND_GATE_MODEL: 'altro' } })('decisions-api'), base);
+  assert.notEqual(loadPrespendIdentity({ env: { PRESPEND_GATE_MODEL: 'altro' } })('llm'), loadPrespendIdentity()('llm'));
+  // Il modello/le istruzioni della via API non muovono l'identita' della via LLM.
+  assert.equal(loadPrespendIdentity({ apiModel: 'api-m2', apiInstructions: 'x' })('llm'), loadPrespendIdentity()('llm'));
+});
+
+test('canReuse=false esclude anche la scrittura: un item CMS non cancella il memo RSS dello stesso URL', async () => {
+  const url = 'https://esempio.ch/n/0';
+  const fp = (item) => contentFingerprint(item.title, item.summary);
+  const rss = { url, title: 'Titolo RSS', summary: '' };
+  const cms = { url, title: 'Titolo CMS diverso', summary: '', cms: true };
+  const no = async () => ({ relevant: false, reason: 'fuori tema', parsed: true });
+  const base = { section: 'svizzera', normalizeUrl: norm, classify: no, runAll, now: NOW, fingerprint: fp, classifierVersion: 'v1' };
+  const first = await classifyWithRejectionMemo([rss], base);
+  const tracker = recordPrespendRejectedUrls({}, first.newRejections, 'svizzera', NOW);
+  const second = await classifyWithRejectionMemo([cms], { ...base, tracker, canReuse: (i) => !i.cms });
+  assert.equal(second.memoHits, 0);
+  assert.deepEqual(second.newRejections, [], 'nessuna scrittura per l\'item non riutilizzabile');
+  const after = recordPrespendRejectedUrls(tracker, second.newRejections, 'svizzera', NOW);
+  assert.equal((await classifyWithRejectionMemo([rss], { ...base, tracker: after })).memoHits, 1, 'il memo RSS e\' intatto');
 });

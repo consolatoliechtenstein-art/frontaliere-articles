@@ -4255,7 +4255,7 @@
       "reason": "Memo cross-run dei verdetti negativi del classifier pre-spend, usato solo da create-article.mjs del corpus per ridurre le richieste LLM di selezione (F3.A.6). Il sito non esegue questi workflow.",
       "baseline": {
         "site": null,
-        "corpus": "99e46f6668a75ce1",
+        "corpus": "ff2fc47a414efe27",
         "alignedAt": "2026-12-05"
       }
     },
