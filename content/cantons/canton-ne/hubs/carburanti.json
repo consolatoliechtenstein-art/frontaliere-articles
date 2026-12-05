@@ -4,14 +4,14 @@
   "section": "canton-ne",
   "canton": "NE",
   "topic": "carburanti",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "1aae224070f9ee62735fb316416090ce9820b6088ea8ec319c3ea94cd898da35",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "7c043a537f23526aa7e08d6665c445b5ceb9d6de87ec5454d7bd4218c737a4d4",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-27T16:58:07.780Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2026-12-11T13:21:21.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,35 +42,41 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzina 95 — Francia",
-              "value": "2,003 EUR/l",
-              "detail": "media regionale: minimo 1,868 EUR/l, 93 stazioni rilevate",
-              "date": "2026-11-27T14:26:11.000Z"
+              "value": "1,987 EUR/l",
+              "detail": "media regionale: minimo 1,867 EUR/l, 92 stazioni rilevate",
+              "date": "2026-12-04T13:32:33.000Z"
             },
             {
               "label": "Diesel — Francia",
-              "value": "2,089 EUR/l",
-              "detail": "media regionale: minimo 1,969 EUR/l, 97 stazioni rilevate",
-              "date": "2026-11-27T15:34:05.000Z"
+              "value": "2,058 EUR/l",
+              "detail": "media regionale: minimo 1,970 EUR/l, 98 stazioni rilevate",
+              "date": "2026-12-04T13:21:21.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "La Chaux-de-Fonds cerca alloggi per il 2027",
+          "url": "/articoli-neuchatel/alloggi-chaux-de-fonds-2027/",
+          "excerpt": "Nel 2027 la città spera in un milione di visitatori: tra i progetti, 15 tende e una sauna, oltre a un'auberge municipale con 11 camere tematiche.",
+          "date": "2026-12-04T20:59:53.137Z"
+        },
         {
           "title": "Neuchâtel finanzia 3 progetti pilota per autonomia disabili",
           "url": "/articoli-neuchatel/neuchatel-supporto-progetti-piloti-disabili/",
@@ -94,12 +100,6 @@
           "url": "/articoli-neuchatel/fiscalita-coppie-sposate-voto/",
           "excerpt": "L'8 marzo scorso, gli svizzeri hanno accettato con il 54% l'imposizione individuale.",
           "date": "2026-11-11T07:48:47.468Z"
-        },
-        {
-          "title": "Frontalieri: aumento in vent'anni e pausa dalla dinamica dal 2023",
-          "url": "/articoli-neuchatel/frontalieri-aumento-pausa-2023/",
-          "excerpt": "L'Osservatorio statistico dell'Arc giurassiano (Ostaj) segnala che in vent'anni i frontalieri sono più che triplicati, con quasi 75.000 al giorno, ma la dinamica è in pausa dal 2023.",
-          "date": "2026-11-08T13:22:41.489Z"
         }
       ],
       "links": [
@@ -112,7 +112,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "NE",
@@ -122,14 +122,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -141,35 +141,41 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Petrol 95 — France",
-              "value": "2.003 EUR/l",
-              "detail": "regional average: lowest 1.868 EUR/l, 93 stations surveyed",
-              "date": "2026-11-27T14:26:11.000Z"
+              "value": "1.987 EUR/l",
+              "detail": "regional average: lowest 1.867 EUR/l, 92 stations surveyed",
+              "date": "2026-12-04T13:32:33.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2.089 EUR/l",
-              "detail": "regional average: lowest 1.969 EUR/l, 97 stations surveyed",
-              "date": "2026-11-27T15:34:05.000Z"
+              "value": "2.058 EUR/l",
+              "detail": "regional average: lowest 1.970 EUR/l, 98 stations surveyed",
+              "date": "2026-12-04T13:21:21.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "La Chaux-de-Fonds seeks accommodation for 2027",
+          "url": "/en/neuchatel-articles/chaux-de-fonds-2027-accommodation/",
+          "excerpt": "In 2027 the city hopes for one million visitors: among the projects, 15 tents and a sauna, as well as a municipal inn with 11 themed rooms.",
+          "date": "2026-12-04T20:59:53.137Z"
+        },
         {
           "title": "Neuchâtel funds 3 pilot projects for the autonomy of people with disabilities",
           "url": "/en/neuchatel-articles/neuchatel-support-pilot-disability-projects/",
@@ -193,12 +199,6 @@
           "url": "/en/neuchatel-articles/taxation-married-couples-vote/",
           "excerpt": "Last March 8, the Swiss approved individual taxation with 54%.",
           "date": "2026-11-11T07:48:47.468Z"
-        },
-        {
-          "title": "Cross-border commuters: 20-year rise pauses since 2023",
-          "url": "/en/neuchatel-articles/frontalieri-increase-pause-2023/",
-          "excerpt": "The Statistical Observatory of the Jura Arc (Ostaj) reports that over twenty years, cross-border workers have more than tripled, reaching nearly 75.000 per day, but the trend has been on hold since 2023.",
-          "date": "2026-11-08T13:22:41.489Z"
         }
       ],
       "links": [
@@ -211,7 +211,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "NE",
@@ -221,14 +221,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -240,35 +240,41 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzin 95 — Frankreich",
-              "value": "2.003 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.868 EUR/l, 93 erfasste Tankstellen",
-              "date": "2026-11-27T14:26:11.000Z"
+              "value": "1.987 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.867 EUR/l, 92 erfasste Tankstellen",
+              "date": "2026-12-04T13:32:33.000Z"
             },
             {
               "label": "Diesel — Frankreich",
-              "value": "2.089 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.969 EUR/l, 97 erfasste Tankstellen",
-              "date": "2026-11-27T15:34:05.000Z"
+              "value": "2.058 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.970 EUR/l, 98 erfasste Tankstellen",
+              "date": "2026-12-04T13:21:21.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "La Chaux-de-Fonds sucht Unterkünfte für 2027",
+          "url": "/de/neuenburg-artikel/chaux-de-fonds-2027-unterkunft/",
+          "excerpt": "Im Jahr 2027 hofft die Stadt auf eine Million Besucher: Zu den Projekten gehören 15 Zelte und eine Sauna sowie eine kommunale Herberge mit 11 Themenzimmern.",
+          "date": "2026-12-04T20:59:53.137Z"
+        },
         {
           "title": "Neuenburg finanziert 3 Pilotprojekte für Autonomie behinderter Menschen",
           "url": "/de/neuenburg-artikel/neuenburg-unterstuetzung-pilotprojekte-behinderte/",
@@ -292,12 +298,6 @@
           "url": "/de/neuenburg-artikel/besteuerung-verheirateter-paare-wahl/",
           "excerpt": "Am 8. März haben die Schweizer der Individualbesteuerung mit 54% zugestimmt.",
           "date": "2026-11-11T07:48:47.468Z"
-        },
-        {
-          "title": "Grenzgänger: Zunahme in zwanzig Jahren und Pause bei der Entwicklung seit 2023",
-          "url": "/de/neuenburg-artikel/frontalier-anstieg-pause-2023/",
-          "excerpt": "Das statistische Observatorium des Jurabogens (Ostaj) weist darauf hin, dass sich die Zahl der Grenzgänger in zwanzig Jahren mehr als verdreifacht hat und fast 75.000 von ihnen täglich die Grenze überqueren, die…",
-          "date": "2026-11-08T13:22:41.489Z"
         }
       ],
       "links": [
@@ -310,7 +310,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "NE",
@@ -320,14 +320,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -339,35 +339,41 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Essence 95 — France",
-              "value": "2,003 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,868 EUR/l, 93 stations relevées",
-              "date": "2026-11-27T14:26:11.000Z"
+              "value": "1,987 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,867 EUR/l, 92 stations relevées",
+              "date": "2026-12-04T13:32:33.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2,089 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,969 EUR/l, 97 stations relevées",
-              "date": "2026-11-27T15:34:05.000Z"
+              "value": "2,058 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,970 EUR/l, 98 stations relevées",
+              "date": "2026-12-04T13:21:21.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "La Chaux-de-Fonds cherche des hébergements pour 2027",
+          "url": "/fr/articles-neuchatel/hebergement-chaux-de-fonds-2027/",
+          "excerpt": "En 2027, la ville espère un million de visiteurs : parmi les projets, 15 tentes et un sauna, ainsi qu'une auberge municipale avec 11 chambres thématiques.",
+          "date": "2026-12-04T20:59:53.137Z"
+        },
         {
           "title": "Neuchâtel finance 3 projets pilotes pour l’autonomie des personnes handicapées",
           "url": "/fr/articles-neuchatel/neuchatel-soutient-projets-pilotes-handicap/",
@@ -391,12 +397,6 @@
           "url": "/fr/articles-neuchatel/fiscalite-couples-maries-vote/",
           "excerpt": "Le 8 mars dernier, les Suisses ont accepté l’imposition individuelle à 54 %.",
           "date": "2026-11-11T07:48:47.468Z"
-        },
-        {
-          "title": "Frontaliers : hausse en vingt ans et pause de la dynamique depuis 2023",
-          "url": "/fr/articles-neuchatel/frontaliers-hausse-stabilisation-2023/",
-          "excerpt": "L'Observatoire statistique de l'Arc jurassien (Ostaj) indique qu'en vingt ans, le nombre de frontaliers a plus que triplé, avec près de 75.000 par jour, mais que la dynamique est en pause depuis 2023.",
-          "date": "2026-11-08T13:22:41.489Z"
         }
       ],
       "links": [
@@ -409,7 +409,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

@@ -4,8 +4,8 @@
   "section": "canton-basilea",
   "canton": "BASILEA",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "527b3527b244f2806db335aadcd5a8f3728bd23565ac64a7695f9b4e5a53f5d7",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "7143c9d2eeaecbae6f3f100ce93c4a453879217da77edc269f75bafd4801117d",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,7 +14,22 @@
     },
     {
       "id": "farmacie-di-turno",
-      "updatedAt": "2026-11-27T14:17:23.364Z",
+      "updatedAt": "2026-12-05T06:07:19.666Z",
+      "keyFacts": 0
+    },
+    {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
+      "id": "avvisi-ufficiali",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -30,6 +45,11 @@
           "value": "680,20 CHF",
           "note": "regione di premio 1, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "4",
+          "note": "offerta mediana 540,50 CHF"
         }
       ],
       "dataBlocks": [
@@ -66,37 +86,105 @@
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Servizio ufficiale dei turni farmacia",
           "sourceUrl": "https://www.bs.ch/gd/md/hoheitliche-funktionen/kantonsapothekerin/liste-der-apotheken-basel-stadt",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "BL4098",
+              "value": "1002 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1182"
+            },
+            {
+              "label": "BL6974",
+              "value": "920 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1193"
+            },
+            {
+              "label": "BL43243",
+              "value": "161 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1184"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://eauktion.bl.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Basel",
+              "value": "1 °C",
+              "detail": "oggi da -1 a 4 °C"
+            },
+            {
+              "label": "Liestal",
+              "value": "0 °C",
+              "detail": "oggi da -2 a 4 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Avvisi ufficiali",
+          "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
+          "items": [
+            {
+              "label": "«Öffnungszeiten Gastronomie während der Fasnacht 2027»",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-gastronomie-waehrend-der-fasnacht-2027"
+            },
+            {
+              "label": "Öffnungszeiten Weihnachtstage 2026",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-weihnachtstage-2026"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -184,7 +272,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BASILEA",
@@ -197,6 +285,11 @@
           "value": "680.20 CHF",
           "note": "premium region 1, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "4",
+          "note": "typical bid 540.50 CHF"
         }
       ],
       "dataBlocks": [
@@ -233,37 +326,105 @@
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Official pharmacy duty service",
           "sourceUrl": "https://www.bs.ch/gd/md/hoheitliche-funktionen/kantonsapothekerin/liste-der-apotheken-basel-stadt",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "BL4098",
+              "value": "1,002 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1182"
+            },
+            {
+              "label": "BL6974",
+              "value": "920 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1193"
+            },
+            {
+              "label": "BL43243",
+              "value": "161 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1184"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://eauktion.bl.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Basel",
+              "value": "1 °C",
+              "detail": "today from -1 to 4 °C"
+            },
+            {
+              "label": "Liestal",
+              "value": "0 °C",
+              "detail": "today from -2 to 4 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Official notices",
+          "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
+          "items": [
+            {
+              "label": "«Öffnungszeiten Gastronomie während der Fasnacht 2027»",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-gastronomie-waehrend-der-fasnacht-2027"
+            },
+            {
+              "label": "Öffnungszeiten Weihnachtstage 2026",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-weihnachtstage-2026"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -343,7 +504,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BASILEA",
@@ -356,6 +517,11 @@
           "value": "680.20 CHF",
           "note": "Prämienregion 1, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "4",
+          "note": "mittleres Gebot 540.50 CHF"
         }
       ],
       "dataBlocks": [
@@ -392,37 +558,105 @@
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Offizieller Apotheken-Notfalldienst",
           "sourceUrl": "https://www.bs.ch/gd/md/hoheitliche-funktionen/kantonsapothekerin/liste-der-apotheken-basel-stadt",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "BL4098",
+              "value": "1’002 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1182"
+            },
+            {
+              "label": "BL6974",
+              "value": "920 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1193"
+            },
+            {
+              "label": "BL43243",
+              "value": "161 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1184"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://eauktion.bl.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Basel",
+              "value": "1 °C",
+              "detail": "heute -1 bis 4 °C"
+            },
+            {
+              "label": "Liestal",
+              "value": "0 °C",
+              "detail": "heute -2 bis 4 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Amtliche Mitteilungen",
+          "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
+          "items": [
+            {
+              "label": "«Öffnungszeiten Gastronomie während der Fasnacht 2027»",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-gastronomie-waehrend-der-fasnacht-2027"
+            },
+            {
+              "label": "Öffnungszeiten Weihnachtstage 2026",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-weihnachtstage-2026"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -502,7 +736,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BASILEA",
@@ -515,6 +749,11 @@
           "value": "680,20 CHF",
           "note": "région de primes 1, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "4",
+          "note": "offre centrale 540,50 CHF"
         }
       ],
       "dataBlocks": [
@@ -551,37 +790,105 @@
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "24 Stunden Apotheke Basel AG",
               "detail": "Basel, Basilea Città",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Service officiel des pharmacies de garde",
           "sourceUrl": "https://www.bs.ch/gd/md/hoheitliche-funktionen/kantonsapothekerin/liste-der-apotheken-basel-stadt",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "BL4098",
+              "value": "1 002 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1182"
+            },
+            {
+              "label": "BL6974",
+              "value": "920 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1193"
+            },
+            {
+              "label": "BL43243",
+              "value": "161 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://eauktion.bl.ch/ecari-auction/ui/app/details/app?id=1184"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://eauktion.bl.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Basel",
+              "value": "1 °C",
+              "detail": "aujourd’hui de -1 à 4 °C"
+            },
+            {
+              "label": "Liestal",
+              "value": "0 °C",
+              "detail": "aujourd’hui de -2 à 4 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
+          "id": "avvisi-ufficiali",
+          "title": "Avis officiels",
+          "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
+          "items": [
+            {
+              "label": "«Öffnungszeiten Gastronomie während der Fasnacht 2027»",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-gastronomie-waehrend-der-fasnacht-2027"
+            },
+            {
+              "label": "Öffnungszeiten Weihnachtstage 2026",
+              "date": "2026-12-04",
+              "url": "https://www.bs.ch/news/2026-oeffnungszeiten-weihnachtstage-2026"
+            }
+          ],
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -653,7 +960,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

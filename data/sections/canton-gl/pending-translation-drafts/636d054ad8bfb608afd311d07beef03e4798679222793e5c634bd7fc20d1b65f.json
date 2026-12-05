@@ -112,7 +112,8 @@
             "q": "Le 1% correspond-il à une augmentation garantie pour chaque employé ?",
             "a": "Non. Le 1% indique la part de la masse salariale inscrite au budget après la modification, et non un pourcentage d'augmentation garanti à chaque salarié. Le compte rendu ne quantifie pas l'effet sur les salaires individuels et n'indique pas comment les fonds seront répartis entre les différents ajustements. Il documente la réduction de l'enveloppe globale et le vote, mais pas les montants ou les critères appliqués à chaque personne."
           }
-        ]
+        ],
+        "body3": "### Dépenses, demandes de coupes et décision fiscale\nLors de la présentation du budget, à la fin septembre, le directeur des finances et Landamman Markus Heer (PS) avait déclaré que le programme d’allégements 2025+ avait temporairement freiné la hausse des coûts et amélioré les recettes. Il avait toutefois ajouté que les facteurs structurels à l’origine des dépenses subsistaient. Le compte rendu décrit donc un ralentissement temporaire, et non la disparition des pressions sur les coûts.\n\nLes hausses de dépenses les plus marquées concernent la santé. Parmi les postes mentionnés figurent les subventions aux primes et les contributions aux hôpitaux et aux soins de longue durée. Ce sont les domaines cités dans le compte rendu, qui ne fournit ni montants distincts ni variations annuelles pour chacun. Les données permettent donc d’identifier les catégories citées, mais pas de déterminer laquelle pèse le plus dans le total ni de combien un poste donné a augmenté.\n\nL’UDC avait demandé des réductions sur plusieurs postes du budget, mais ses demandes n’ont pas été acceptées. Le texte ne précise pas quels chapitres étaient concernés ni les montants proposés ; il n’est donc pas possible de les comparer entre eux. La nouvelle rapporte l’issue des demandes sans attribuer au Parlement un plan général de coupes.\n\nPour 2028, le Parlement entend maintenir le coefficient fiscal à 58 %. Il a rejeté la proposition de l’UDC de le réduire de 2 % par 40 voix contre 11 et une abstention. Le choix du Parlement n’est pas encore définitif : la décision finale revient à la Landsgemeinde, prévue en mai 2027. Le chiffre reflète donc l’orientation votée au Parlement, et non le résultat final. Le compte rendu ne fournit pas d’éléments permettant de calculer l’impôt dû par une personne ou une famille, ni l’effet individuel de la réduction rejetée."
       }
     },
     "seo": {
@@ -130,15 +131,14 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "en.body1",
     "de.body1",
-    "fr.body1",
-    "fr.body3"
+    "fr.body1"
   ],
   "createdAt": "2026-12-05T07:31:35.039Z",
-  "updatedAt": "2026-12-05T07:42:40.431Z",
+  "updatedAt": "2026-12-05T13:18:18.595Z",
   "verifiedAt": "2026-12-05T07:31:35.039Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -166,6 +166,7 @@
     "fr.title",
     "fr.excerpt",
     "fr.body2",
+    "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",
     "fr.faq[1].q",

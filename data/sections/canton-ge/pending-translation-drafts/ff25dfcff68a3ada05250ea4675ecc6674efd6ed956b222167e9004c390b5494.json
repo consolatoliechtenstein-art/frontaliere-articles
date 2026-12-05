@@ -111,7 +111,8 @@
             "q": "Comment ce projet s’inscrit-il dans le contexte des autres travaux prévus à Genève ?",
             "a": "Le report du chantier souterrain ne doit avoir de répercussions ni sur la mise aux normes du parking, obligatoire d’ici fin 2028, ni sur le chantier du pôle urbain, prévu au plus tard pour fin mars 2029. L’enchaînement des chantiers est rendu plus complexe par la cohabitation des bus, des tramways, des taxis et des voitures dans le même espace."
           }
-        ]
+        ],
+        "body3": "Les estimations des coûts et les perspectives des liaisons internationales sont deux autres éléments de ce dossier, mais elles concernent des bases différentes. Le Canton Ginevra évalue à plus de 8 milliards de francs, d’ici à 2050, le coût de la saturation si l’on n’investit pas dans les infrastructures. L’estimation indiquée à partir de cette année est de 250 millions de francs, dont 60 % sont imputables au contournement de Genève.\n\n### Estimations, liaisons et limites\n\nEn appliquant la part de 60 % aux 250 millions cités, on obtient 150 millions de francs. Il s’agit d’un calcul déductible des valeurs indiquées par la source ; ce n’est ni une estimation autonome ni une prévision supplémentaire. Le texte ne précise pas d’intervalle annuel pour les 250 millions, il n’est donc pas correct de les présenter comme un coût annuel. Les plus de 8 milliards d’ici à 2050 ne doivent pas non plus être confondus avec le coût du chantier de Cornavin : le chiffre cantonal concerne la saturation en l’absence d’investissements dans les infrastructures.\n\nSur un autre plan, les CFF estiment impossible d’anticiper l’effet que le retard dans le lancement aura sur le calendrier de livraison de l’ouvrage souterrain. L’entreprise ne prévoit pas de coûts supplémentaires globaux. Cette indication concerne le coût total du projet, tandis que l’évaluation cantonale concerne le coût de la saturation sans investissements : la source ne fournit pas de chiffre permettant d’additionner ou de comparer directement les deux montants.\n\nGinevra entend aussi développer les liaisons internationales. Le Canton Ginevra a présenté à l’Office fédéral des transports une candidature pour une ligne directe avec Londra, avec un temps indiqué de cinq heures et trente minutes. Une décision pourrait intervenir dans la seconde partie de l’année prochaine. Pour les liaisons avec Lione, le Canton juge encourageante l’extension de l’offre réalisée cette année avec des fonds privés ; l’année prochaine, un renforcement est prévu, avec un aller-retour quotidien en semaine et deux par jour le week-end.\n\nPierre Maudet a lié les retards observés dans le Canton à une question nationale concernant les politiques de transport. À son avis, les normes, les recours et les reports ont un coût ; sans davantage de capitaux, la facture pour les contribuables serait élevée et des modalités alternatives de financement seraient nécessaires. Il a également soutenu que Ginevra avait besoin de l’infrastructure et a exprimé des doutes sur le degré de sensibilisation de Berna. Il s’agit d’appréciations attribuées au conseiller d’État, et non de montants ou de décisions déjà adoptés. Pour la question de la mobilité, consultez [les transports publics](nav:transport)."
       }
     },
     "seo": {
@@ -129,15 +130,14 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "en.body2",
     "de.body1",
-    "de.body2",
-    "fr.body3"
+    "de.body2"
   ],
   "createdAt": "2026-12-05T07:40:55.503Z",
-  "updatedAt": "2026-12-05T07:55:41.049Z",
+  "updatedAt": "2026-12-05T13:44:50.212Z",
   "verifiedAt": "2026-12-05T07:40:55.503Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -165,6 +165,7 @@
     "fr.excerpt",
     "fr.body1",
     "fr.body2",
+    "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",
     "fr.faq[1].q",

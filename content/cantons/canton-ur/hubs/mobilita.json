@@ -4,17 +4,17 @@
   "section": "canton-ur",
   "canton": "UR",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T18:19:07.194Z",
-  "contentHash": "9661a9f4d94012074559529801ecf011e209d9e8b39046ad6f808bc5a4471e4c",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "6575616e3f3dcab3d9e7a5b294951cbc99f409d58b9c95a0f3f7577887f4c522",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -28,12 +28,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "1",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "3",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "4",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -53,38 +53,43 @@
               "date": "2026-11-17T23:46:00.000Z"
             },
             {
-              "label": "Altdorf UR, Tellsgasse, Altdorf in tutte le direzioni Situazione: problemi di traffico Causa: evento importante Limitazione del traffico: nuova viabilità",
-              "value": "Traffico",
-              "detail": "fine prevista: 28 novembre 2026",
-              "date": "2026-11-27T07:35:00.000Z"
-            },
-            {
               "label": "H2 Airolo <-> Göschenen tra Luogo Andermatt E Luogo Hospental Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Aggiunta 1: limite temporaneo larghezza Larghezza carreggiata [m] 4.0…",
               "value": "Cantiere",
-              "detail": "fine prevista: 31 dicembre 2026",
+              "detail": "fine prevista: 2 luglio 2027",
               "date": "2026-01-09T11:00:00.000Z"
             },
             {
               "label": "H2 Göschenen <-> Flüelen Svincolo autostradale Göschenen Situazione: problemi di traffico cantiere, lunghezza [km] 0.3 Limitazione del traffico: circolazione a corsie alternate Aggiunta 1: limite…",
               "value": "Cantiere",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-10-06T11:16:00.000Z"
+              "detail": "fine prevista: 23 dicembre 2026",
+              "date": "2026-10-12T05:00:00.000Z"
             },
             {
-              "label": "A2 S. Gottardo <-> Luzern tra Galleria Galleria Seelisberg E Raccordo autostradale Diramazione Altdorf Situazione: problemi di traffico cantiere, lunghezza [km] 2.4 Limitazione del traffico: corsie…",
+              "label": "A2 S. Gottardo <-> Luzern tra Raccordo autostradale Diramazione Altdorf E Svincolo autostradale Amsteg Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico: nuova…",
               "value": "Cantiere",
-              "detail": "fine prevista: 3 dicembre 2026",
-              "date": "2026-11-25T13:11:00.000Z"
+              "detail": "fine prevista: 11 dicembre 2026",
+              "date": "2026-12-02T05:32:00.000Z"
+            },
+            {
+              "label": "A2 S. Gottardo -> Luzern tra Raccordo autostradale Diramazione Altdorf E Galleria Galleria Seelisberg Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: nuova…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 10 dicembre 2026",
+              "date": "2026-12-02T05:32:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Vom Rohbau zum sicheren Tunnel: die Betriebs- und Sicherheitsanlagen",
+              "date": "2026-12-03",
+              "url": "https://gotthardtunnel.ch/news/betriebs-sicherheitsanlagen"
+            },
             {
               "label": "Ende der Bauarbeiten an der Bristenstrasse",
               "date": "2026-11-26",
@@ -109,14 +114,9 @@
               "label": "A4 Axenstrasse: Winterfahrplan Veloshuttle",
               "date": "2026-10-30",
               "url": "https://www.ur.ch/_rte/information/130696"
-            },
-            {
-              "label": "Verkehrsdaten werden aktualisiert",
-              "date": "2026-10-27",
-              "url": "https://www.ur.ch/_rte/information/138838"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -151,16 +151,16 @@
           "date": "2026-11-03T12:26:50.675Z"
         },
         {
-          "title": "Radweg Altdorf-Seedorf: Nessun servizio invernale su Byfangweg",
-          "url": "/articoli-uri/radweg-altdorf-seedorf-lavori/",
-          "excerpt": "La Baudirektion Uri ha comunicato regole speciali per il percorso ciclabile e pedonale tra Altdorf e Seedorf, ancora interessato da lavori.",
-          "date": "2026-11-21T11:01:17.886Z"
-        },
-        {
           "title": "Passo del Gottardo: chiusura invernale da giovedì",
           "url": "/articoli-uri/chiusura-invernale-gottardo/",
           "excerpt": "Da giovedì scatta la chiusura invernale del passo del Gottardo: tre dei cinque passi alpini urani saranno chiusi, mentre Oberalp e Klausenpass restano aperti.",
           "date": "2026-11-03T09:00:46.783Z"
+        },
+        {
+          "title": "Radweg Altdorf-Seedorf: Nessun servizio invernale su Byfangweg",
+          "url": "/articoli-uri/radweg-altdorf-seedorf-lavori/",
+          "excerpt": "La Baudirektion Uri ha comunicato regole speciali per il percorso ciclabile e pedonale tra Altdorf e Seedorf, ancora interessato da lavori.",
+          "date": "2026-11-21T11:01:17.886Z"
         },
         {
           "title": "Susten e Furka chiusi, San Gottardo percorribile di giorno",
@@ -180,7 +180,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "UR",
@@ -191,12 +191,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "1",
-          "note": "reports as of 27 November 2026"
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "3",
-          "note": "reports as of 27 November 2026"
+          "value": "4",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
@@ -216,38 +216,43 @@
               "date": "2026-11-17T23:46:00.000Z"
             },
             {
-              "label": "Altdorf UR, Tellsgasse, Altdorf in tutte le direzioni Situazione: problemi di traffico Causa: evento importante Limitazione del traffico: nuova viabilità",
-              "value": "Traffic",
-              "detail": "until 28 November 2026",
-              "date": "2026-11-27T07:35:00.000Z"
-            },
-            {
               "label": "H2 Airolo <-> Göschenen tra Luogo Andermatt E Luogo Hospental Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Aggiunta 1: limite temporaneo larghezza Larghezza carreggiata [m] 4.0…",
               "value": "Roadworks",
-              "detail": "until 31 December 2026",
+              "detail": "until 2 July 2027",
               "date": "2026-01-09T11:00:00.000Z"
             },
             {
               "label": "H2 Göschenen <-> Flüelen Svincolo autostradale Göschenen Situazione: problemi di traffico cantiere, lunghezza [km] 0.3 Limitazione del traffico: circolazione a corsie alternate Aggiunta 1: limite…",
               "value": "Roadworks",
-              "detail": "until 4 December 2026",
-              "date": "2026-10-06T11:16:00.000Z"
+              "detail": "until 23 December 2026",
+              "date": "2026-10-12T05:00:00.000Z"
             },
             {
-              "label": "A2 S. Gottardo <-> Luzern tra Galleria Galleria Seelisberg E Raccordo autostradale Diramazione Altdorf Situazione: problemi di traffico cantiere, lunghezza [km] 2.4 Limitazione del traffico: corsie…",
+              "label": "A2 S. Gottardo <-> Luzern tra Raccordo autostradale Diramazione Altdorf E Svincolo autostradale Amsteg Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico: nuova…",
               "value": "Roadworks",
-              "detail": "until 3 December 2026",
-              "date": "2026-11-25T13:11:00.000Z"
+              "detail": "until 11 December 2026",
+              "date": "2026-12-02T05:32:00.000Z"
+            },
+            {
+              "label": "A2 S. Gottardo -> Luzern tra Raccordo autostradale Diramazione Altdorf E Galleria Galleria Seelisberg Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: nuova…",
+              "value": "Roadworks",
+              "detail": "until 10 December 2026",
+              "date": "2026-12-02T05:32:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Vom Rohbau zum sicheren Tunnel: die Betriebs- und Sicherheitsanlagen",
+              "date": "2026-12-03",
+              "url": "https://gotthardtunnel.ch/news/betriebs-sicherheitsanlagen"
+            },
             {
               "label": "Ende der Bauarbeiten an der Bristenstrasse",
               "date": "2026-11-26",
@@ -272,14 +277,9 @@
               "label": "A4 Axenstrasse: Winterfahrplan Veloshuttle",
               "date": "2026-10-30",
               "url": "https://www.ur.ch/_rte/information/130696"
-            },
-            {
-              "label": "Verkehrsdaten werden aktualisiert",
-              "date": "2026-10-27",
-              "url": "https://www.ur.ch/_rte/information/138838"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -314,16 +314,16 @@
           "date": "2026-11-03T12:26:50.675Z"
         },
         {
-          "title": "Altdorf-Seedorf cycle path: No winter service on Byfangweg",
-          "url": "/en/uri-articles/altdorf-seedorf-path-works/",
-          "excerpt": "Baudirektion Uri has announced special rules for the cycle and pedestrian path between Altdorf and Seedorf, which is still affected by construction work.",
-          "date": "2026-11-21T11:01:17.886Z"
-        },
-        {
           "title": "Gotthard Pass: winter closure from Thursday",
           "url": "/en/uri-articles/gotthard-winter-closure/",
           "excerpt": "Starting Thursday, the winter closure of the Gotthard Pass takes effect: three of the five Alpine passes in Uri will be closed, while Oberalp and Klausenpass remain open.",
           "date": "2026-11-03T09:00:46.783Z"
+        },
+        {
+          "title": "Altdorf-Seedorf cycle path: No winter service on Byfangweg",
+          "url": "/en/uri-articles/altdorf-seedorf-path-works/",
+          "excerpt": "Baudirektion Uri has announced special rules for the cycle and pedestrian path between Altdorf and Seedorf, which is still affected by construction work.",
+          "date": "2026-11-21T11:01:17.886Z"
         },
         {
           "title": "Susten and Furka closed, Gotthard passable during the day",
@@ -343,7 +343,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "UR",
@@ -354,12 +354,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "1",
-          "note": "Meldungen vom 27. November 2026"
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "3",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "4",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -379,38 +379,43 @@
               "date": "2026-11-17T23:46:00.000Z"
             },
             {
-              "label": "Altdorf UR, Tellsgasse, Altdorf in beide Richtungen Sachlage: Verkehrsbehinderung Ursache: Veranstaltung Verkehrsführung: veränderte Verkehrsführung",
-              "value": "Verkehr",
-              "detail": "bis 28. November 2026",
-              "date": "2026-11-27T07:35:00.000Z"
-            },
-            {
               "label": "H2 Airolo <-> Göschenen zwischen Ortschaft Andermatt und Ortschaft Hospental Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.5 Zusatz 1: vorübergehende Begrenzung der Breite Fahrbahnbreite [m]…",
               "value": "Baustelle",
-              "detail": "bis 31. Dezember 2026",
+              "detail": "bis 2. Juli 2027",
               "date": "2026-01-09T11:00:00.000Z"
             },
             {
               "label": "H2 Göschenen <-> Flüelen Anschluss Göschenen Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.3 Verkehrsführung: wechselseitige Verkehrsführung Zusatz 1: vorübergehende Begrenzung der Breite…",
               "value": "Baustelle",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-10-06T11:16:00.000Z"
+              "detail": "bis 23. Dezember 2026",
+              "date": "2026-10-12T05:00:00.000Z"
             },
             {
-              "label": "A2 Gotthard <-> Luzern zwischen Tunnel Seelisberg-Tunnel und Autobahndreieck Verzweigung Altdorf Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 2.4 Verkehrsführung: Fahrbahnverengung auf einen…",
+              "label": "A2 Gotthard <-> Luzern zwischen Autobahndreieck Verzweigung Altdorf und Anschluss Amsteg Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.1 Verkehrsführung: veränderte Verkehrsführung auf einen…",
               "value": "Baustelle",
-              "detail": "bis 3. Dezember 2026",
-              "date": "2026-11-25T13:11:00.000Z"
+              "detail": "bis 11. Dezember 2026",
+              "date": "2026-12-02T05:32:00.000Z"
+            },
+            {
+              "label": "A2 Gotthard -> Luzern zwischen Autobahndreieck Verzweigung Altdorf und Tunnel Seelisberg-Tunnel Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.5 Verkehrsführung: veränderte Verkehrsführung…",
+              "value": "Baustelle",
+              "detail": "bis 10. Dezember 2026",
+              "date": "2026-12-02T05:32:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Vom Rohbau zum sicheren Tunnel: die Betriebs- und Sicherheitsanlagen",
+              "date": "2026-12-03",
+              "url": "https://gotthardtunnel.ch/news/betriebs-sicherheitsanlagen"
+            },
             {
               "label": "Ende der Bauarbeiten an der Bristenstrasse",
               "date": "2026-11-26",
@@ -435,14 +440,9 @@
               "label": "A4 Axenstrasse: Winterfahrplan Veloshuttle",
               "date": "2026-10-30",
               "url": "https://www.ur.ch/_rte/information/130696"
-            },
-            {
-              "label": "Verkehrsdaten werden aktualisiert",
-              "date": "2026-10-27",
-              "url": "https://www.ur.ch/_rte/information/138838"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -477,16 +477,16 @@
           "date": "2026-11-03T12:26:50.675Z"
         },
         {
-          "title": "Radweg Altdorf-Seedorf: Kein Winterdienst auf dem Byfangweg",
-          "url": "/de/uri-artikel/radweg-altdorf-seedorf-arbeiten/",
-          "excerpt": "Die Baudirektion Uri hat besondere Regeln für den Rad- und Fussweg zwischen Altdorf und Seedorf bekannt gegeben, an dem weiterhin gearbeitet wird.",
-          "date": "2026-11-21T11:01:17.886Z"
-        },
-        {
           "title": "Gotthardpass: Wintersperre ab Donnerstag",
           "url": "/de/uri-artikel/gotthard-wintersperre/",
           "excerpt": "Ab Donnerstag tritt die Wintersperre des Gotthardpasses in Kraft: Drei der fünf Urner Alpenpässe werden geschlossen sein, während Oberalp und Klausenpass vorerst offen bleiben.",
           "date": "2026-11-03T09:00:46.783Z"
+        },
+        {
+          "title": "Radweg Altdorf-Seedorf: Kein Winterdienst auf dem Byfangweg",
+          "url": "/de/uri-artikel/radweg-altdorf-seedorf-arbeiten/",
+          "excerpt": "Die Baudirektion Uri hat besondere Regeln für den Rad- und Fussweg zwischen Altdorf und Seedorf bekannt gegeben, an dem weiterhin gearbeitet wird.",
+          "date": "2026-11-21T11:01:17.886Z"
         },
         {
           "title": "Susten und Furka gesperrt, Gotthard tagsüber befahrbar",
@@ -506,7 +506,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "UR",
@@ -517,12 +517,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "1",
-          "note": "signalements au 27 novembre 2026"
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "3",
-          "note": "signalements au 27 novembre 2026"
+          "value": "4",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -542,38 +542,43 @@
               "date": "2026-11-17T23:46:00.000Z"
             },
             {
-              "label": "Altdorf UR, Tellsgasse, Altdorf dans les deux sens Situation: trafic perturbé Raison: événement majeur Gestion du trafic: nouveau plan de circulation",
-              "value": "Trafic",
-              "detail": "jusqu’au 28 novembre 2026",
-              "date": "2026-11-27T07:35:00.000Z"
-            },
-            {
               "label": "H2 Airolo <-> Göschenen entre Localité Andermatt et Localité Hospental Situation: trafic perturbé travaux, longueur [km] 0.5 Complément 1: limitation temporaire de largeur largeur de la voie [m] 4.0…",
               "value": "Chantier",
-              "detail": "jusqu’au 31 décembre 2026",
+              "detail": "jusqu’au 2 juillet 2027",
               "date": "2026-01-09T11:00:00.000Z"
             },
             {
               "label": "H2 Göschenen <-> Flüelen Jonction autoroutière Göschenen Situation: trafic perturbé travaux, longueur [km] 0.3 Gestion du trafic: circulation alternée à une voie Complément 1: limitation temporaire…",
               "value": "Chantier",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-10-06T11:16:00.000Z"
+              "detail": "jusqu’au 23 décembre 2026",
+              "date": "2026-10-12T05:00:00.000Z"
             },
             {
-              "label": "A2 St-Gothard <-> Lucerne entre Tunnel Tunnel du Seelisberg et Echangeur Echangeur d'Altdorf Situation: trafic perturbé travaux, longueur [km] 2.4 Gestion du trafic: rétrécissement des voies sur une…",
+              "label": "A2 St-Gothard <-> Lucerne entre Echangeur Echangeur d'Altdorf et Jonction autoroutière Amsteg Situation: trafic perturbé travaux, longueur [km] 0.1 Gestion du trafic: nouveau plan de circulation sur…",
               "value": "Chantier",
-              "detail": "jusqu’au 3 décembre 2026",
-              "date": "2026-11-25T13:11:00.000Z"
+              "detail": "jusqu’au 11 décembre 2026",
+              "date": "2026-12-02T05:32:00.000Z"
+            },
+            {
+              "label": "A2 St-Gothard -> Lucerne entre Echangeur Echangeur d'Altdorf et Tunnel Tunnel du Seelisberg Situation: trafic perturbé travaux, longueur [km] 0.5 Gestion du trafic: nouveau plan de circulation sur…",
+              "value": "Chantier",
+              "detail": "jusqu’au 10 décembre 2026",
+              "date": "2026-12-02T05:32:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Vom Rohbau zum sicheren Tunnel: die Betriebs- und Sicherheitsanlagen",
+              "date": "2026-12-03",
+              "url": "https://gotthardtunnel.ch/news/betriebs-sicherheitsanlagen"
+            },
             {
               "label": "Ende der Bauarbeiten an der Bristenstrasse",
               "date": "2026-11-26",
@@ -598,14 +603,9 @@
               "label": "A4 Axenstrasse: Winterfahrplan Veloshuttle",
               "date": "2026-10-30",
               "url": "https://www.ur.ch/_rte/information/130696"
-            },
-            {
-              "label": "Verkehrsdaten werden aktualisiert",
-              "date": "2026-10-27",
-              "url": "https://www.ur.ch/_rte/information/138838"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -640,16 +640,16 @@
           "date": "2026-11-03T12:26:50.675Z"
         },
         {
-          "title": "Piste cyclable Altdorf-Seedorf : Aucun service hivernal sur Byfangweg",
-          "url": "/fr/articles-uri/chemin-altdorf-seedorf-travaux/",
-          "excerpt": "La Baudirektion Uri a communiqué des règles spéciales pour la liaison cyclable et piétonne entre Altdorf et Seedorf, qui fait encore l'objet de travaux.",
-          "date": "2026-11-21T11:01:17.886Z"
-        },
-        {
           "title": "Col du Gothard : fermeture hivernale dès jeudi",
           "url": "/fr/articles-uri/fermeture-hivernale-gothard/",
           "excerpt": "À partir de jeudi, la fermeture hivernale du col du Gothard entre en vigueur : trois des cinq cols alpins uranais seront fermés, tandis que l’Oberalp et le Klausenpass restent ouverts.",
           "date": "2026-11-03T09:00:46.783Z"
+        },
+        {
+          "title": "Piste cyclable Altdorf-Seedorf : Aucun service hivernal sur Byfangweg",
+          "url": "/fr/articles-uri/chemin-altdorf-seedorf-travaux/",
+          "excerpt": "La Baudirektion Uri a communiqué des règles spéciales pour la liaison cyclable et piétonne entre Altdorf et Seedorf, qui fait encore l'objet de travaux.",
+          "date": "2026-11-21T11:01:17.886Z"
         },
         {
           "title": "Susten et Furka fermés, Saint-Gothard praticable de jour",
@@ -669,7 +669,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

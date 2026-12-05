@@ -1606,11 +1606,41 @@
     "de": "/de/krankenkassenpraemien/aargau/",
     "fr": "/fr/primes-assurance-maladie/argovie/"
    },
+   "AI": {
+    "it": "/premi-cassa-malati/appenzello-interno/",
+    "en": "/en/health-insurance-premiums/appenzell-innerrhoden/",
+    "de": "/de/krankenkassenpraemien/appenzell-innerrhoden/",
+    "fr": "/fr/primes-assurance-maladie/appenzell-rhodes-interieures/"
+   },
+   "AR": {
+    "it": "/premi-cassa-malati/appenzello-esterno/",
+    "en": "/en/health-insurance-premiums/appenzell-ausserrhoden/",
+    "de": "/de/krankenkassenpraemien/appenzell-ausserrhoden/",
+    "fr": "/fr/primes-assurance-maladie/appenzell-rhodes-exterieures/"
+   },
    "BE": {
     "it": "/premi-cassa-malati/berna/",
     "en": "/en/health-insurance-premiums/bern/",
     "de": "/de/krankenkassenpraemien/bern/",
     "fr": "/fr/primes-assurance-maladie/berne/"
+   },
+   "BS": {
+    "it": "/premi-cassa-malati/basilea-citta/",
+    "en": "/en/health-insurance-premiums/basel-stadt/",
+    "de": "/de/krankenkassenpraemien/basel-stadt/",
+    "fr": "/fr/primes-assurance-maladie/bale-ville/"
+   },
+   "BL": {
+    "it": "/premi-cassa-malati/basilea-campagna/",
+    "en": "/en/health-insurance-premiums/basel-landschaft/",
+    "de": "/de/krankenkassenpraemien/basel-landschaft/",
+    "fr": "/fr/primes-assurance-maladie/bale-campagne/"
+   },
+   "FR": {
+    "it": "/premi-cassa-malati/friborgo/",
+    "en": "/en/health-insurance-premiums/fribourg/",
+    "de": "/de/krankenkassenpraemien/freiburg/",
+    "fr": "/fr/primes-assurance-maladie/fribourg/"
    },
    "GE": {
     "it": "/premi-cassa-malati/ginevra/",
@@ -1733,6 +1763,12 @@
     "en": "/en/minimum-wage/",
     "de": "/de/mindestlohn/",
     "fr": "/fr/salaire-minimum/"
+   },
+   "BS": {
+    "it": "/salario-minimo/basilea-citta/",
+    "en": "/en/minimum-wage/basel-city/",
+    "de": "/de/mindestlohn/basel-stadt/",
+    "fr": "/fr/salaire-minimum/bale-ville/"
    },
    "GE": {
     "it": "/salario-minimo/ginevra/",

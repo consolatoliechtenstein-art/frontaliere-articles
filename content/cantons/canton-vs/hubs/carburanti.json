@@ -4,14 +4,14 @@
   "section": "canton-vs",
   "canton": "VS",
   "topic": "carburanti",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "7ac44d77e3159f4635ae304373849d94b951cafa9abe73275e5a06f82fedd1d0",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "fa68c7ee701ed6780baef3b0b163dd5b49d349881066748ef06da8ccd835dfee",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-27T16:58:07.780Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2026-12-10T06:56:54.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,35 +42,53 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
+            },
+            {
+              "label": "Benzina 95 — Italia",
+              "value": "1,921 EUR/l",
+              "detail": "media regionale: minimo 1,839 EUR/l, 100 stazioni rilevate",
+              "date": "2026-12-03T06:56:54.000Z"
+            },
+            {
+              "label": "Diesel — Italia",
+              "value": "2,195 EUR/l",
+              "detail": "media regionale: minimo 2,139 EUR/l, 98 stazioni rilevate",
+              "date": "2026-12-03T06:56:54.000Z"
             },
             {
               "label": "Benzina 95 — Francia",
-              "value": "1,966 EUR/l",
-              "detail": "media regionale: minimo 1,852 EUR/l, 112 stazioni rilevate",
-              "date": "2026-11-27T14:00:36.000Z"
+              "value": "1,960 EUR/l",
+              "detail": "media regionale: minimo 1,849 EUR/l, 112 stazioni rilevate",
+              "date": "2026-12-04T13:22:05.000Z"
             },
             {
               "label": "Diesel — Francia",
-              "value": "2,101 EUR/l",
-              "detail": "media regionale: minimo 1,953 EUR/l, 116 stazioni rilevate",
-              "date": "2026-11-27T14:07:59.000Z"
+              "value": "2,074 EUR/l",
+              "detail": "media regionale: minimo 1,965 EUR/l, 121 stazioni rilevate",
+              "date": "2026-12-04T13:22:05.000Z"
             }
           ],
-          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Sempione, più collegamenti e stop di tre settimane nel 2027",
+          "url": "/articoli-vallese/treni-sempione-visp-2027/",
+          "excerpt": "Il nuovo orario BLS entra in vigore il 13 dicembre. Potenziato il RegioExpress mattutino Domodossola-Visp.",
+          "date": "2026-12-04T23:55:22.369Z"
+        },
         {
           "title": "Grand Conseil accetta entrata in materia nuova legge scolastica vallesana",
           "url": "/articoli-vallese/grand-conseil-nuova-legge-scuola/",
@@ -94,12 +112,6 @@
           "url": "/articoli-vallese/lavoro-vallese-ottobre-2026/",
           "excerpt": "A fine ottobre 2026, 6.082 persone risultavano iscritte agli Uffici regionali di collocamento (ORP) del Vallese.",
           "date": "2026-11-07T03:35:00.194Z"
-        },
-        {
-          "title": "Stato del Vallese implementa piattaforma di intelligenza artificiale AVA",
-          "url": "/articoli-vallese/stato-vallese-intelligenza-artificiale/",
-          "excerpt": "AVA è accessibile al personale dello Stato del Vallese da giovedì; il costo operativo è di circa CHF 2 al mese per utente attivo.",
-          "date": "2026-11-06T11:13:23.591Z"
         }
       ],
       "links": [
@@ -128,7 +140,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "VS",
@@ -138,14 +150,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -157,35 +169,53 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
+            },
+            {
+              "label": "Petrol 95 — Italy",
+              "value": "1.921 EUR/l",
+              "detail": "regional average: lowest 1.839 EUR/l, 100 stations surveyed",
+              "date": "2026-12-03T06:56:54.000Z"
+            },
+            {
+              "label": "Diesel — Italy",
+              "value": "2.195 EUR/l",
+              "detail": "regional average: lowest 2.139 EUR/l, 98 stations surveyed",
+              "date": "2026-12-03T06:56:54.000Z"
             },
             {
               "label": "Petrol 95 — France",
-              "value": "1.966 EUR/l",
-              "detail": "regional average: lowest 1.852 EUR/l, 112 stations surveyed",
-              "date": "2026-11-27T14:00:36.000Z"
+              "value": "1.960 EUR/l",
+              "detail": "regional average: lowest 1.849 EUR/l, 112 stations surveyed",
+              "date": "2026-12-04T13:22:05.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2.101 EUR/l",
-              "detail": "regional average: lowest 1.953 EUR/l, 116 stations surveyed",
-              "date": "2026-11-27T14:07:59.000Z"
+              "value": "2.074 EUR/l",
+              "detail": "regional average: lowest 1.965 EUR/l, 121 stations surveyed",
+              "date": "2026-12-04T13:22:05.000Z"
             }
           ],
-          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Simplon, more connections and a three-week stoppage in 2027",
+          "url": "/en/valais-articles/simplon-trains-visp-2027/",
+          "excerpt": "The new BLS timetable comes into effect on December 13. The morning RegioExpress Domodossola-Visp has been enhanced.",
+          "date": "2026-12-04T23:55:22.369Z"
+        },
         {
           "title": "Grand Council agrees to consider new Valais school law",
           "url": "/en/valais-articles/grand-conseil-new-school-law/",
@@ -209,12 +239,6 @@
           "url": "/en/valais-articles/valais-labor-market-october-2026/",
           "excerpt": "At the end of October 2026, 6.082 people were registered with the Regional Employment Offices (ORP) in Valais.",
           "date": "2026-11-07T03:35:00.194Z"
-        },
-        {
-          "title": "State of Valais implements the AVA artificial intelligence platform",
-          "url": "/en/valais-articles/valais-state-artificial-intelligence/",
-          "excerpt": "AVA has been accessible to staff of the State of Valais since Thursday; the operating cost is approximately CHF 2 per month per active user.",
-          "date": "2026-11-06T11:13:23.591Z"
         }
       ],
       "links": [
@@ -243,7 +267,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "VS",
@@ -253,14 +277,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -272,35 +296,53 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
+            },
+            {
+              "label": "Benzin 95 — Italien",
+              "value": "1.921 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.839 EUR/l, 100 erfasste Tankstellen",
+              "date": "2026-12-03T06:56:54.000Z"
+            },
+            {
+              "label": "Diesel — Italien",
+              "value": "2.195 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 2.139 EUR/l, 98 erfasste Tankstellen",
+              "date": "2026-12-03T06:56:54.000Z"
             },
             {
               "label": "Benzin 95 — Frankreich",
-              "value": "1.966 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.852 EUR/l, 112 erfasste Tankstellen",
-              "date": "2026-11-27T14:00:36.000Z"
+              "value": "1.960 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.849 EUR/l, 112 erfasste Tankstellen",
+              "date": "2026-12-04T13:22:05.000Z"
             },
             {
               "label": "Diesel — Frankreich",
-              "value": "2.101 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.953 EUR/l, 116 erfasste Tankstellen",
-              "date": "2026-11-27T14:07:59.000Z"
+              "value": "2.074 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.965 EUR/l, 121 erfasste Tankstellen",
+              "date": "2026-12-04T13:22:05.000Z"
             }
           ],
-          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Simplon, mehr Verbindungen und eine dreiwöchige Unterbrechung im Jahr 2027",
+          "url": "/de/wallis-artikel/simplon-zuege-visp-2027/",
+          "excerpt": "Der neue BLS-Fahrplan tritt am 13. Dezember in Kraft. Der morgendliche RegioExpress Domodossola-Visp wird verstärkt.",
+          "date": "2026-12-04T23:55:22.369Z"
+        },
         {
           "title": "Grand Conseil nimmt neues Walliser Schulgesetz an",
           "url": "/de/wallis-artikel/grand-conseil-neues-schulgesetz/",
@@ -324,12 +366,6 @@
           "url": "/de/wallis-artikel/walliser-arbeitsmarkt-oktober-2026/",
           "excerpt": "Ende Oktober 2026 waren 6.082 Personen bei den Regionalen Arbeitsvermittlungszentren (RAV) des Wallis registriert.",
           "date": "2026-11-07T03:35:00.194Z"
-        },
-        {
-          "title": "Staat Wallis implementiert Plattform für künstliche Intelligenz AVA",
-          "url": "/de/wallis-artikel/staat-wallis-kunstliche-intelligenz/",
-          "excerpt": "AVA ist dem Personal des Staates Wallis seit Donnerstag zugänglich; die Betriebskosten betragen etwa CHF 2 pro Monat und aktivem Nutzer.",
-          "date": "2026-11-06T11:13:23.591Z"
         }
       ],
       "links": [
@@ -354,7 +390,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "VS",
@@ -364,14 +400,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -383,35 +419,53 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
+            },
+            {
+              "label": "Essence 95 — Italie",
+              "value": "1,921 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,839 EUR/l, 100 stations relevées",
+              "date": "2026-12-03T06:56:54.000Z"
+            },
+            {
+              "label": "Diesel — Italie",
+              "value": "2,195 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 2,139 EUR/l, 98 stations relevées",
+              "date": "2026-12-03T06:56:54.000Z"
             },
             {
               "label": "Essence 95 — France",
-              "value": "1,966 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,852 EUR/l, 112 stations relevées",
-              "date": "2026-11-27T14:00:36.000Z"
+              "value": "1,960 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,849 EUR/l, 112 stations relevées",
+              "date": "2026-12-04T13:22:05.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2,101 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,953 EUR/l, 116 stations relevées",
-              "date": "2026-11-27T14:07:59.000Z"
+              "value": "2,074 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,965 EUR/l, 121 stations relevées",
+              "date": "2026-12-04T13:22:05.000Z"
             }
           ],
-          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Simplon, davantage de liaisons et une interruption de trois semaines en 2027",
+          "url": "/fr/articles-valais/simplon-trains-visp-2027/",
+          "excerpt": "Le nouvel horaire BLS entre en vigueur le 13 décembre. Le RegioExpress matinal Domodossola-Viège est renforcé.",
+          "date": "2026-12-04T23:55:22.369Z"
+        },
         {
           "title": "Grand Conseil accepte loi scolaire valaisanne",
           "url": "/fr/articles-valais/grand-conseil-nouvelle-loi-ecole/",
@@ -435,12 +489,6 @@
           "url": "/fr/articles-valais/marche-travail-valais-octobre-2026/",
           "excerpt": "À fin octobre 2026, 6.082 personnes étaient inscrites auprès des Offices régionaux de placement (ORP) du Valais.",
           "date": "2026-11-07T03:35:00.194Z"
-        },
-        {
-          "title": "L'État du Valais met en œuvre la plateforme d'intelligence artificielle AVA",
-          "url": "/fr/articles-valais/etat-valais-intelligence-artificielle/",
-          "excerpt": "AVA est accessible au personnel de l'État du Valais depuis jeudi ; le coût opérationnel s'élève à environ CHF 2 par mois et par utilisateur actif.",
-          "date": "2026-11-06T11:13:23.591Z"
         }
       ],
       "links": [
@@ -469,7 +517,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }
