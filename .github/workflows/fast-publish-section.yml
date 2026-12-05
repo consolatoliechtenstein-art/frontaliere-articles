@@ -997,12 +997,7 @@ jobs:
           elif [ "$CLEANUP_INACTIVE_SURFACE" != 'true' ] && [ "$targeted" != 'true' ] \
             && [ -z "${API_RELEASE_COMMIT_INPUT:-}" ] \
             && [[ "${PREFLIGHT_HEAD:-}" =~ ^[a-f0-9]{40}$ ]]; then
-            # Any stage-less active target may have replaced a pending push,
-            # including landing/hub-only dispatches with ids=[]. Force a full
-            # latest-section recovery even when preflight already equals latest.
-            # Un dispatch API-only (api_release_commit) non entra qui: la release
-            # e' gia' pubblicata o attesa dal coordinator e il suo unico render
-            # full-section e' quello del finalize, senza restage prima.
+            # A stage-less live target needs a full restage unless API-only.
             stage_source="$PREFLIGHT_HEAD"
             force_full_section=true
             echo "::notice::target senza artifact stage: bootstrap full-section latest per $SECTION"
@@ -1146,12 +1141,26 @@ jobs:
           SECTION: ${{ matrix.target.section }}
         run: bash scripts/ci/retry-cmd.sh node scripts/ci/section-bootstrap-lock.mjs release --section "$SECTION"
 
+      - name: Pin finalization to the staged revision
+        id: final_source
+        if: steps.start_source.outputs.fresh == 'true'
+        env:
+          HEAD_START: ${{ steps.start_source.outputs.head }}
+          HEAD_STAGED: ${{ steps.recovery_stage.outputs.rendered_head }}
+          RESTAGE: ${{ steps.start_source.outputs.rebootstrap == 'true' && needs.resolve.outputs.dry != 'true' }}
+        run: |
+          head="$HEAD_START"
+          if [ "$RESTAGE" = true ]; then head="$HEAD_STAGED"; fi
+          [[ "$head" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" = "$head" ]] ||
+            { echo "::error::finalization checkout does not match the staged revision"; exit 1; }
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+
       - name: Resolve late API release after recovery stage
         id: late_api_recovery
         if: steps.start_source.outputs.fresh == 'true' && steps.start_source.outputs.rebootstrap == 'true' && needs.resolve.outputs.dry != 'true'
         env:
           SECTION: ${{ matrix.target.section }}
-          STAGED_HEAD: ${{ steps.recovery_stage.outputs.rendered_head }}
+          STAGED_HEAD: ${{ steps.final_source.outputs.head }}
           STAGE_BASELINE_COMMIT: ${{ steps.start_source.outputs.stage_source || needs.resolve.outputs.push_before }}
           API_BASELINE_COMMIT: ${{ needs.coordinate_api_release.outputs.api_baseline }}
           COORDINATOR_API_COMMIT: ${{ needs.coordinate_api_release.outputs.api_commit }}
@@ -1211,7 +1220,7 @@ jobs:
         env:
           SECTION: ${{ matrix.target.section }}
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/ci/section-bootstrap-lock.mjs acquire --section "$SECTION" --commit "${{ steps.start_source.outputs.head }}" --wait-ms 3300000 --retry-ms 20000
+        run: node scripts/ci/section-bootstrap-lock.mjs acquire --section "$SECTION" --commit "${{ steps.final_source.outputs.head }}" --wait-ms 3300000 --retry-ms 20000
 
       - name: Render and finalize latest section pages
         id: render
@@ -1227,7 +1236,7 @@ jobs:
           DRY: ${{ needs.resolve.outputs.dry }}
           EVENT_NAME: ${{ github.event_name }}
           PUSH_BEFORE: ${{ needs.resolve.outputs.push_before }}
-          PUSH_AFTER: ${{ steps.start_source.outputs.head }}
+          PUSH_AFTER: ${{ steps.final_source.outputs.head }}
           PREFLIGHT_HEAD: ${{ needs.resolve.outputs.preflight_head }}
           REMOVE_STALE_CANTON_RSS_FEEDS: ${{ matrix.target.removeStaleCantonRssFeeds || false }}
           CLEANUP_INACTIVE_SURFACE: ${{ matrix.target.cleanupInactiveSurface || false }}
@@ -1235,16 +1244,16 @@ jobs:
           ALLOW_DEFERRED_LIVE_RELEASE: false
           REPLAY_API_AFTER_PUBLISH: false
           COORDINATED_RECOVERY: ${{ inputs.coordinated_recovery }}
-          SOURCE_COMMIT: ${{ steps.start_source.outputs.head }}
-          SOURCE_MAIN_COMMIT: ${{ steps.start_source.outputs.head }}
-          PINNED_REPLAY_MAIN: ${{ steps.start_source.outputs.head }}
-          EXPECTED_MAIN_HEAD: ${{ steps.start_source.outputs.head }}
+          SOURCE_COMMIT: ${{ steps.final_source.outputs.head }}
+          SOURCE_MAIN_COMMIT: ${{ steps.final_source.outputs.head }}
+          PINNED_REPLAY_MAIN: ${{ steps.final_source.outputs.head }}
+          EXPECTED_MAIN_HEAD: ${{ steps.final_source.outputs.head }}
           DEFER_STALE_HANDOFF: true
           RECOVER_FINALIZE_API_ADVANCE: true
           DISPATCH_NONCE: ${{ inputs.dispatch_nonce }}
           DISPATCH_COHORT: ${{ inputs.dispatch_cohort }}
           REF: refs/heads/main
-          WORKFLOW_RUN_HEAD_SHA: ${{ steps.start_source.outputs.head }}
+          WORKFLOW_RUN_HEAD_SHA: ${{ steps.final_source.outputs.head }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SECTION_SOURCE_UNAFFECTED_HELPER: scripts/ci/section-source-unaffected.sh
@@ -1263,7 +1272,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           API_COMMIT: ${{ steps.render.outputs.api_mismatch_observed }}
           ADVANCE_FROM: ${{ steps.render.outputs.api_mismatch_expected }}
-          RENDER_SOURCE: ${{ steps.start_source.outputs.head }}
+          RENDER_SOURCE: ${{ steps.final_source.outputs.head }}
           GH_TOKEN: ${{ github.token }}
           PARENT_NONCE: ${{ inputs.dispatch_nonce }}
           TARGET_IDS_JSON: ${{ steps.start_source.outputs.rebootstrap == 'true' && '[]' || toJSON(matrix.target.ids || fromJSON('[]')) }}
