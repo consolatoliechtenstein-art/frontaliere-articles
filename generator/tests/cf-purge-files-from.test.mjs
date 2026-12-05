@@ -82,6 +82,7 @@ const nativeSetTimeout = globalThis.setTimeout;
 globalThis.setTimeout = (callback, delay, ...args) => {
   if (String(delay) === process.env.PURGE_STUB_EXPECTED_SETTLE_MS) {
     appendFileSync(process.env.PURGE_STUB_SETTLE_LOG, String(delay) + '\\n');
+    return nativeSetTimeout(callback, 0, ...args);
   }
   return nativeSetTimeout(callback, delay, ...args);
 };
@@ -232,6 +233,13 @@ test('la purge mirata attende la propagazione solo per chi verifica subito conte
   assert.deepEqual(defaultMode.settles, [], 'la modalita` mirata conserva il no-wait predefinito');
   assert.equal(liveProbeMode.status, 0, liveProbeMode.stderr);
   assert.deepEqual(liveProbeMode.settles, ['37'], 'il flag deve attendere usando il valore condiviso');
+
+  const defaultSettle = runPurge(dir, [`--files-from=${list}`, '--settle-targeted'], {
+    CF_PURGE_SETTLE_MS: '',
+    PURGE_STUB_EXPECTED_SETTLE_MS: '30000',
+  });
+  assert.equal(defaultSettle.status, 0, defaultSettle.stderr);
+  assert.deepEqual(defaultSettle.settles, ['30000'], 'il default copre la finestra di propagazione documentata');
 });
 
 test('righe vuote, spazi e fine riga di Windows non diventano URL', (t) => {
