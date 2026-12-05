@@ -63,6 +63,9 @@ const blogMetaCantonSzIt: Record<string, string> = {
     'blog.article.orario-svitto-tuggen-siebnen.title': 'Svitto, nuovi collegamenti mattutini da Tuggen e Immensee',
     'blog.article.orario-svitto-tuggen-siebnen.excerpt': 'A metà dicembre cambia l\'orario: da Tuggen si raggiunge Siebnen circa mezz\'ora prima; da Immensee è previsto un nuovo collegamento verso Küssnacht am Rigi.',
     'blog.article.orario-svitto-tuggen-siebnen.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.nuove-fermate-kobiboden-alpthal.title': 'Nuove fermate Kobiboden e collegamenti Alpthal',
+    'blog.article.nuove-fermate-kobiboden-alpthal.excerpt': 'Dal 13 dicembre nuove fermate a Kobiboden e miglior collegamento bus verso Alpthal nel distretto di Einsiedeln.',
+    'blog.article.nuove-fermate-kobiboden-alpthal.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonSzIt;

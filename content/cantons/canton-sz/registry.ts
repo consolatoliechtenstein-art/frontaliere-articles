@@ -226,4 +226,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'nuove-fermate-kobiboden-alpthal',
+ category: 'novita',
+ date: '2026-12-05T04:23:59.680Z',
+ image: '/images/blog/article-nuove-fermate-kobiboden-alpthal.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['SZ'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

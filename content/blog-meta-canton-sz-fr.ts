@@ -63,6 +63,9 @@ const blogMetaCantonSzFr: Record<string, string> = {
     'blog.article.orario-svitto-tuggen-siebnen.title': 'Schwyz, nouvelles liaisons matinales depuis Tuggen et Immensee',
     'blog.article.orario-svitto-tuggen-siebnen.excerpt': 'À la mi-décembre, l’horaire change : depuis Tuggen, Siebnen est accessible environ une demi-heure plus tôt ; depuis Immensee, une nouvelle liaison vers Küssnacht am Rigi est prévue.',
     'blog.article.orario-svitto-tuggen-siebnen.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.nuove-fermate-kobiboden-alpthal.title': 'Nouveaux arrêts à Kobiboden et liaisons vers Alpthal',
+    'blog.article.nuove-fermate-kobiboden-alpthal.excerpt': 'À partir du 13 décembre, nouveaux arrêts à Kobiboden et meilleure liaison en bus vers Alpthal dans le district d’Einsiedeln.',
+    'blog.article.nuove-fermate-kobiboden-alpthal.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonSzFr;
