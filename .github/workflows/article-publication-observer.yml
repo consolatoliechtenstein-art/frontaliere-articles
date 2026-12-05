@@ -28,6 +28,7 @@ jobs:
     # This is the only job in this workflow that dispatches the repair
     # publisher. Keep actions:write scoped here, not at workflow level.
     permissions:
+      id-token: write
       contents: read
       issues: write
       actions: write
@@ -78,19 +79,23 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — the observer cannot load the dispatch PAT"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Observe published article revisions
@@ -100,9 +105,9 @@ jobs:
           INPUT_DAYS: ${{ github.event.inputs.days || '7' }}
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing after the Remote Config load — refusing to dispatch a repair with GITHUB_TOKEN"
+            echo "::error::CORPUS_RUNTIME_PAT missing after the Remote Config load — refusing to dispatch a repair with GITHUB_TOKEN"
             exit 1
           fi
           export GH_TOKEN="$runtime_pat"

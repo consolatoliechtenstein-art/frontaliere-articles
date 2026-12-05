@@ -56,7 +56,7 @@ args=\"$*\"
 case \"$command\" in
   api)
     if [ \"$args\" = user ] || printf '%s' \"$args\" | grep -q -- '^user '; then
-      if [ \"\${GH_TOKEN:-}\" = nanako-token ]; then printf '%s\\n' \"\${FAKE_PAT_LOGIN-nanakokyobashi-rgb}\"; exit 0; fi
+      if [ \"\${GH_TOKEN:-}\" = nanako-token ]; then printf '%s\\n' \"\${FAKE_PAT_LOGIN-fixture-owner}\"; exit 0; fi
       printf '%s\\n' \"\${FAKE_OTHER_LOGIN:-frontaliere-automation[bot]}\"
       exit 0
     fi
@@ -211,8 +211,9 @@ function runScenario(overrides = {}) {
     BASH_ENV: '/dev/null',
     GH_TOKEN: 'base-token',
     REPO: 'owner/repo',
+    REPO_OWNER: 'fixture-owner',
     APP_TOKEN: 'runtime-token',
-    GITHUB_PAT_NANAKO: 'nanako-token',
+    CORPUS_RUNTIME_PAT: 'nanako-token',
     DRY_RUN: 'false',
     MAX_AGE_HOURS: '24',
     MAX_RECYCLES_PER_RUN: '5',
@@ -383,14 +384,14 @@ test('add fallito resta osservabile senza dichiarare il re-queue riuscito', () =
 });
 
 test('PAT assente blocca la prima azione distruttiva', () => {
-  const result = runScenario({ APP_TOKEN: '', GITHUB_PAT_NANAKO: '' });
+  const result = runScenario({ APP_TOKEN: '', CORPUS_RUNTIME_PAT: '' });
   const log = result.events.join('\n');
   assert.doesNotMatch(log, /^pr close 17/);
   assert.doesNotMatch(log, /--remove-label agent:fix/);
 });
 
 test('re-queue con il PAT ammesso dal sender gate di issue-fix, non con l\'App token', () => {
-  const result = runScenario({ APP_TOKEN: 'app-token', GITHUB_PAT_NANAKO: 'nanako-token' });
+  const result = runScenario({ APP_TOKEN: 'app-token', CORPUS_RUNTIME_PAT: 'nanako-token' });
   assert.match(result.output, /issue #77 ri-accodata/);
   const labelOps = result.tokens.filter((line) => /\|issue (edit|view) 77 .*(label|--json labels)/.test(line));
   assert.ok(labelOps.length >= 4);
@@ -400,9 +401,9 @@ test('re-queue con il PAT ammesso dal sender gate di issue-fix, non con l\'App t
 
 test('solo App token o PAT con identita\' non ammessa: nessuna close', () => {
   for (const overrides of [
-    { APP_TOKEN: 'app-token', GITHUB_PAT_NANAKO: '' },
-    { GITHUB_PAT_NANAKO: 'nanako-token', FAKE_PAT_LOGIN: 'frontaliere-automation[bot]' },
-    { GITHUB_PAT_NANAKO: 'nanako-token', FAKE_PAT_LOGIN: '' },
+    { APP_TOKEN: 'app-token', CORPUS_RUNTIME_PAT: '' },
+    { CORPUS_RUNTIME_PAT: 'nanako-token', FAKE_PAT_LOGIN: 'frontaliere-automation[bot]' },
+    { CORPUS_RUNTIME_PAT: 'nanako-token', FAKE_PAT_LOGIN: '' },
   ]) {
     const result = runScenario(overrides);
     const log = result.events.join('\n');

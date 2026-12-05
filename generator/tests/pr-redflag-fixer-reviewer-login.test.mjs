@@ -179,24 +179,24 @@ test('il push guard controlla il token che il push remote usa davvero', () => {
   const block = src.slice(at, next < 0 ? src.length : next);
   assert.match(block, /if: steps\.guard\.outputs\.proceed == 'true'/);
   assert.match(block, /push_token="\$\{APP_TOKEN:-\}"/);
-  assert.match(block, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\$\{GITHUB_PAT:-\}\}"/);
+  assert.match(block, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\$\{GITHUB_PAT:-\}\}"/);
   assert.match(block, /APP_TOKEN_WORKFLOWS/);
   assert.match(block, /git remote set-url origin "https:\/\/x-access-token:\$\{push_token\}@github\.com\/\$\{REPO\}\.git"/);
-  assert.doesNotMatch(block, /PUSH_TOKEN: \$\{\{ env\.GITHUB_PAT_NANAKO \}\}/);
+  assert.doesNotMatch(block, /PUSH_TOKEN: \$\{\{ env\.CORPUS_RUNTIME_PAT \}\}/);
 });
 
 test('il capability guard legge App e PAT dall ambiente runtime', () => {
   const at = src.indexOf('- name: Round cap + capability guard + tier');
   const end = src.indexOf('\n      - name: Configure git identity', at);
   const block = src.slice(at, end);
-  assert.match(block, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\$\{GITHUB_PAT:-\}\}"/);
-  assert.match(block, /workflow_pat="\$\{GITHUB_PAT_NANAKO:-\}"/);
+  assert.match(block, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\$\{GITHUB_PAT:-\}\}"/);
+  assert.match(block, /workflow_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   assert.match(block, /has_push_token=false/);
   assert.match(block, /has_workflows_token=false/);
   assert.match(block, /APP_TOKEN_WORKFLOWS/);
   assert.match(block, /if \[ -n "\$runtime_pat" \]/);
   assert.match(block, /if \[ -n "\$workflow_pat" \]/);
-  assert.doesNotMatch(block, /HAS_PAT: \$\{\{ env\.GITHUB_PAT_NANAKO != '' \}\}/);
+  assert.doesNotMatch(block, /HAS_PAT: \$\{\{ env\.CORPUS_RUNTIME_PAT != '' \}\}/);
 });
 
 test('l alert token-down è soppresso da qualunque token runtime operativo', () => {
@@ -204,7 +204,7 @@ test('l alert token-down è soppresso da qualunque token runtime operativo', () 
   const end = src.indexOf('\n      - name:', at + 1);
   const block = src.slice(at, end);
   assert.match(block, /if: always\(\)/);
-  assert.match(block, /if \[ -n "\$\{APP_TOKEN:-\}" \] \|\| \[ -n "\$\{GITHUB_PAT_NANAKO:-\$\{GITHUB_PAT:-\}\}" \]/);
+  assert.match(block, /if \[ -n "\$\{APP_TOKEN:-\}" \] \|\| \[ -n "\$\{CORPUS_RUNTIME_PAT:-\$\{GITHUB_PAT:-\}\}" \]/);
   assert.match(block, /nessun alert token-down/);
 });
 

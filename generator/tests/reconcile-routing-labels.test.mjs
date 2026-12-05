@@ -164,7 +164,7 @@ test('la riconciliazione non usa il PAT: rimuove una label, non deve svegliare n
     const step = wf(name).split('- name:').find((s) => s.includes('reconcile-routing-labels.mjs'));
     assert.ok(step, `${name}: step assente`);
     assert.match(step, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/, `${name}: il GITHUB_TOKEN e' deliberato`);
-    assert.ok(!/GITHUB_PAT_NANAKO/.test(step), `${name}: col PAT una rimozione emetterebbe eventi che nessuno deve ascoltare`);
+    assert.ok(!/CORPUS_RUNTIME_PAT/.test(step), `${name}: col PAT una rimozione emetterebbe eventi che nessuno deve ascoltare`);
     assert.match(step, /continue-on-error: true/, `${name}: una riconciliazione mancata non deve rendere rossa la run`);
   }
 });

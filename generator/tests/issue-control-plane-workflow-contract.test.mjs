@@ -60,7 +60,7 @@ test('il fixer conserva i cancelli stale, claim, lease e telemetria del verdetto
     /quota_lease/,
     /pr-delivery-evidence\.mjs/,
     /FIX_OUTCOME:/,
-    /GITHUB_PAT_NANAKO/,
+    /CORPUS_RUNTIME_PAT/,
   ]);
 });
 
@@ -72,7 +72,7 @@ test('il decomposer serializza l issue e riporta sempre un esito riarmabile', ()
     /quota_lease/,
     /DECOMPOSE_OUTCOME:/,
     /agent:decompose-queued/,
-    /GITHUB_PAT_NANAKO/,
+    /CORPUS_RUNTIME_PAT/,
   ]);
 });
 
@@ -80,6 +80,6 @@ test('fixer e decomposer mantengono la propria identità runtime e la chiave per
   for (const name of ['fix', 'decompose']) {
     const workflow = source(name);
     assert.match(workflow, /cancel-in-progress: false/, `${name}: concorrenza non fail-closed`);
-    assert.match(workflow, /GITHUB_PAT_NANAKO/, `${name}: identità runtime assente`);
+    assert.match(workflow, /CORPUS_RUNTIME_PAT/, `${name}: identità runtime assente`);
   }
 });

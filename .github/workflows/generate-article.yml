@@ -3193,7 +3193,7 @@ jobs:
       # quella pipeline e' rimasta ferma. Un file e' invece impostabile da qui,
       # si vede in un diff e si revoca con un revert. La variabile resta come
       # secondo strato per chi ha admin (che `valerielinc-ops` NON ha su questo
-      # repo: serve `bin/gh-nanako variable set CHAIN_ARMED false`).
+      # repo: serve l'identita' owner del repo, es. `bin/gh-frontaliere --identity <owner> variable set CHAIN_ARMED false --repo <owner>/frontaliere-articles`).
       # `vars.CHAIN_ARMED` non impostata = armato, come `FAST_PUBLISH_ARMED`.
       #
       # NIENTE Remote Config per il kill switch: `load-rc-env.mjs` esce 0 anche

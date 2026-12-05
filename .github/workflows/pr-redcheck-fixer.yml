@@ -128,20 +128,26 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials for rate-limit reads
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/redcheck-preflight-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/redcheck-preflight-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente — redcheck preflight resta sul GITHUB_TOKEN."
-          fi
+      - name: Authenticate Remote Config (workload identity) — for rate-limit reads
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config for rate-limit reads
         id: load_rc_env
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: PR azionabile, e il rosso e' ancora quello della HEAD?
@@ -157,8 +163,8 @@ jobs:
           RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -uo pipefail
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           skip() { echo "$1"; echo "actionable=false" >> "$GITHUB_OUTPUT"; exit 0; }
 
@@ -362,9 +368,9 @@ jobs:
           RATE_LIMIT_WORKFLOW: pr-redcheck-fixer
         run: |
           token_name=GITHUB_TOKEN
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
-            token_name=GITHUB_PAT_NANAKO
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+            token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
           fi
           RATE_LIMIT_TOKEN_NAME="$token_name" node scripts/ci/report-rate-limit-budget.mjs
 
@@ -463,8 +469,8 @@ jobs:
         run: |
           set -uo pipefail
           write_output() { printf '%s\n' "$1" >> "$GITHUB_OUTPUT"; }
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           if ! trusted_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha') \
             || ! printf '%s' "$trusted_sha" | grep -qE '^[a-f0-9]{40}$'; then
@@ -546,20 +552,26 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "⚠️ Nessuna Firebase SA — GITHUB_PAT_NANAKO non caricato; il push del fix userebbe GITHUB_TOKEN, che non ri-triggera la re-review."
-          fi
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth_2
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
-      - name: Load secrets from Remote Config (GITHUB_PAT_NANAKO)
+      - name: Load secrets from Remote Config (CORPUS_RUNTIME_PAT)
         id: load_rc_env
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth_2.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Ripristina drift identical prima di claim e quota
@@ -594,7 +606,7 @@ jobs:
           if [ "$count" -eq 0 ]; then
             exit 0
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
             echo "::error::Drift identical ripristinato localmente ma senza PAT non è possibile consegnare il branch: fail-closed, nessun agente."
             exit 1
           fi
@@ -606,7 +618,7 @@ jobs:
               fi
             done < <(git config --local --get-all "$inc_key")
           done < <({ git config --local --name-only --get-regexp '^includeif\.gitdir:' || true; } | sort -u)
-          git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/$REPO.git"
+          git remote set-url origin "https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/$REPO.git"
           git push origin "HEAD:refs/heads/$HEAD_REF"
           comment=$(printf '%s' "$result" | jq -er '.comment')
           gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$comment"
@@ -623,7 +635,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
             echo "Token operativo runtime disponibile: nessun alert token-down."
             exit 0
           fi
@@ -643,8 +655,8 @@ jobs:
           CLAIM_TTL_SEC: '3600'
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           node scripts/ci/redcheck-review-prefilter.mjs --claim
 
@@ -676,8 +688,8 @@ jobs:
         # Il lease è una scansione ad alto volume: preferisce il PAT runtime,
         # così non consuma il bucket REST dell'installation GITHUB_TOKEN.
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           node scripts/ci/check-quota-backoff.mjs
 
@@ -710,12 +722,12 @@ jobs:
         run: |
           set -uo pipefail
           write_output() { printf '%s\n' "$1" >> "$GITHUB_OUTPUT"; }
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           MAX_ROUNDS=2
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
-          workflow_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          workflow_pat="${CORPUS_RUNTIME_PAT:-}"
           has_push_token=false
           has_workflows_token=false
           if [ -n "$runtime_pat" ]; then
@@ -798,14 +810,14 @@ jobs:
               ;;
             body-stale)
               echo "::notice::Snapshot bodyRevision cambiato dopo il preflight → riavvio concreto di pr-redcheck-fixer sullo snapshot corrente."
-              if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-                echo "::error::Retry body-only non dispatchabile: GITHUB_PAT_NANAKO assente. Stato retryable fail-closed."
+              if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+                echo "::error::Retry body-only non dispatchabile: CORPUS_RUNTIME_PAT assente. Stato retryable fail-closed."
                 write_output "proceed=false"
                 write_output "marker_verified=false"
                 write_output "retryable=true"
                 exit 1
               fi
-              if ! GH_TOKEN="$GITHUB_PAT_NANAKO" gh workflow run pr-redcheck-fixer.yml \
+              if ! GH_TOKEN="$CORPUS_RUNTIME_PAT" gh workflow run pr-redcheck-fixer.yml \
                 --repo "$REPO" --ref "$HEAD_REF" --field "pr=$PR_NUMBER" \
                 --field "head_ref=$HEAD_REF"; then
                 echo "::error::Retry body-only non dispatchato: gh workflow run non verificato. Stato retryable fail-closed."
@@ -941,7 +953,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          push_token="${GITHUB_PAT_NANAKO:-}"
+          push_token="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$push_token" ]; then
             echo "::error::Nessun token operativo runtime disponibile per il push del redcheck fixer."
             exit 1
@@ -988,8 +1000,8 @@ jobs:
           PR_NUMBER: ${{ needs.preflight.outputs.pr_number }}
         run: |
           set -uo pipefail
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           # Baseline dei commenti PRE-Claude (dopo il marker del round): serve al
@@ -1078,8 +1090,8 @@ jobs:
           HEAD_REF: ${{ needs.preflight.outputs.head_ref }}
         run: |
           set -uo pipefail
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           OUT="$RUNNER_TEMP/redcheck"
           mkdir -p "$OUT"
@@ -1185,8 +1197,8 @@ jobs:
           QUOTA_BEACON_PEER_REPO: valerielinc-ops/frontaliere-si-o-no
           CODEX_FALLBACK_MODE: '1'
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           node scripts/ci/check-quota-backoff.mjs
 
@@ -1211,8 +1223,8 @@ jobs:
           TRUSTED_MARKER_HELPER: ${{ steps.trusted_marker.outputs.path }}
         run: |
           set -euo pipefail
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           if ! node "$TRUSTED_MARKER_HELPER" --verify-current \
             --repo "$REPO" --pr "$PR_NUMBER" \
@@ -1248,8 +1260,8 @@ jobs:
           # il remote (`replaceCheckoutCredentials()`), buttando via quello
           # appena configurato — e ogni fix su `.github/workflows/**` morirebbe
           # al push nonostante il capability guard lo avesse lasciato passare.
-          github_token: ${{ env.GITHUB_PAT_NANAKO }}
-          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          github_token: ${{ env.CORPUS_RUNTIME_PAT }}
+          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}
           prompt: |
             Il branch e' gia' checkoutato sulla head della PR #${{ needs.preflight.outputs.pr_number }}, che ha il **check richiesto ROSSO**.
 
@@ -1412,8 +1424,8 @@ jobs:
           TRUSTED_MARKER_HELPER: ${{ steps.trusted_marker.outputs.path }}
         run: |
           set -uo pipefail
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           HEAD_NOW=$(git rev-parse HEAD 2>/dev/null || echo "")
           # La PR può essere mergiata/chiusa mentre Codex è ancora in esecuzione
@@ -1709,8 +1721,8 @@ jobs:
           GUARD_PROCEED: ${{ steps.guard.outputs.proceed }}
           CODEX_OUTCOME: ${{ steps.codex_fix.outcome }}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           if [ -n "${CLAIM_STATUS:-}" ]; then
             echo "CLAIM_STATUS ereditato dal classify ($CLAIM_STATUS)"
@@ -1753,8 +1765,8 @@ jobs:
           QUOTA_LEASE_TARGET: ${{ needs.preflight.outputs.pr_number }}
           QUOTA_LEASE_TOKEN: ${{ steps.quota_lease.outputs.lease_token }}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           node scripts/ci/release-quota-lease.mjs
 
@@ -1769,8 +1781,8 @@ jobs:
           RATE_LIMIT_WORKFLOW: pr-redcheck-fixer
         run: |
           token_name=GITHUB_TOKEN
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
-            token_name=GITHUB_PAT_NANAKO
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+            token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
           fi
           RATE_LIMIT_TOKEN_NAME="$token_name" node scripts/ci/report-rate-limit-budget.mjs

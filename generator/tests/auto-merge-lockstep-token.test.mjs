@@ -7,7 +7,7 @@
  *
  * 1. Il token. In Remote Config ci sono due PAT e non sono intercambiabili —
  *    `GITHUB_PAT` è un token integration senza Actions write (403 su dispatch,
- *    vedi l'intestazione di generate-article.yml), `GITHUB_PAT_NANAKO` è un PAT
+ *    vedi l'intestazione di generate-article.yml), `CORPUS_RUNTIME_PAT` è un PAT
  *    classico con scope `repo` + `workflow`. Peggio ancora sarebbe ricadere su
  *    `GITHUB_TOKEN`: un merge autenticato con quello NON fa scattare
  *    `publish-api.yml` (regola anti-ricorsione), quindi la PR risulterebbe
@@ -42,8 +42,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const WORKFLOW = resolve(here, '../../.github/workflows/auto-merge-engine-lockstep.yml');
 const wf = readFileSync(WORKFLOW, 'utf8');
 
-test('mergia con GITHUB_PAT_NANAKO, non con l\'altro PAT', () => {
-  assert.match(wf, /GITHUB_PAT_NANAKO/, 'deve usare il PAT che ha Actions write');
+test('mergia con CORPUS_RUNTIME_PAT, non con l\'altro PAT', () => {
+  assert.match(wf, /CORPUS_RUNTIME_PAT/, 'deve usare il PAT che ha Actions write');
   // `GITHUB_PAT` può comparire solo in prosa esplicativa, mai come valore usato.
   const righeAttive = wf
     .split('\n')
@@ -70,7 +70,7 @@ test('non ricade MAI su GITHUB_TOKEN per il merge', () => {
   // E il caso "PAT assente" deve essere un errore esplicito, non un ripiego silenzioso.
   assert.match(
     wf,
-    /GITHUB_PAT_NANAKO:-\}" \]; then[\s\S]{0,400}exit 1/,
+    /CORPUS_RUNTIME_PAT:-\}" \]; then[\s\S]{0,400}exit 1/,
     'senza il PAT deve fallire, non mergiare in un modo che non pubblica',
   );
 });

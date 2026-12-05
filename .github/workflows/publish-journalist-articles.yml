@@ -81,6 +81,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
@@ -112,7 +113,7 @@ jobs:
           # `http.https://github.com/.extraheader`, and that header takes
           # PRECEDENCE over credentials embedded in a push URL. So the push
           # below authenticated as GITHUB_TOKEN — which this job grants only
-          # `contents: read` — instead of as GITHUB_PAT_NANAKO, and was rejected five
+          # `contents: read` — instead of as CORPUS_RUNTIME_PAT, and was rejected five
           # times over. The article had already been generated and committed
           # locally by then, so it was simply lost.
           persist-credentials: false
@@ -162,26 +163,41 @@ jobs:
             dedup-store-v1-secondary-
             dedup-store-v1-frontaliere-
 
-      - name: Prepare Firebase credentials
+      - name: Skip workload-identity auth off main (dry self-test)
+        if: github.ref != 'refs/heads/main' && steps.mode.outputs.dry == 'true'
         env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          REF_NAME: ${{ github.ref }}
         run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — it is both the Firestore credential and the only source of the provider keys"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          echo "::notice::Workload identity federation is accepted only for refs/heads/main. Ref $REF_NAME skips Remote Config and the steps that need it."
+
+      # corpus-actions-ci ha roles/datastore.user dal 2026-12-05 (decisione del
+      # proprietario): l'ADC federato di questo step legge e scrive Firestore.
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        if: github.ref == 'refs/heads/main' || steps.mode.outputs.dry != 'true'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
+        if: github.ref == 'refs/heads/main' || steps.mode.outputs.dry != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # Dry mode stops here on purpose: this script has no --dry-run flag, and
       # its first side effect is a Firestore write. Proving the queue is
       # reachable is as far as a self-test may safely go.
       - name: Report the queue (dry run — no publish)
-        if: steps.mode.outputs.dry == 'true'
+        if: steps.mode.outputs.dry == 'true' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           node -e "
@@ -317,8 +333,8 @@ jobs:
             echo "no journalist-article changes"
             exit 0
           fi
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — a GITHUB_TOKEN push would not fire publish-api.yml"
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::CORPUS_RUNTIME_PAT missing — a GITHUB_TOKEN push would not fire publish-api.yml"
             exit 1
           fi
 
@@ -342,7 +358,7 @@ jobs:
           fi
 
           TARGET="${{ github.ref_name }}"
-          REMOTE="https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${{ github.repository }}.git"
+          REMOTE="https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/${{ github.repository }}.git"
           push_target() {
             if [ "$TARGET" = 'main' ]; then
               node scripts/ci/guard-main-tree-shrink.mjs --push-main --remote "$REMOTE" --target main --after HEAD

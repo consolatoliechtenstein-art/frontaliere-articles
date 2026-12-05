@@ -615,7 +615,7 @@ test('workflow: trigger a orario e a mano, e il job dei trasporti resta sul solo
   const head = workflowHead();
   assert.match(head, /\n  schedule:\n\s+- cron: '\d+ \*\/6 \* \* \*'\n/);
   assert.match(head, /\n  workflow_dispatch:\n\s+inputs:\n\s+paths:[\s\S]*?\n\s+site_prs:[\s\S]*?\n\s+dry_run:/);
-  assert.match(head, /\npermissions:\n\s+contents: write\n\s+pull-requests: read\n/);
+  assert.match(head, /\npermissions:\n\s+id-token: write\n\s+contents: write\n\s+pull-requests: read\n/);
   assert.match(jobBlock('realign'), /github\.event\.pull_request\.merged == true/);
   assert.match(jobBlock('realign-adapted'), /\n    if: github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\n/);
 });
@@ -632,7 +632,7 @@ test('workflow: il push e\' condizionato al diff del SOLO manifest (e del ratche
   assert.match(job, /for attempt in 1 2 3; do/);
   // Il checkout non deve persistere il token del job: coprirebbe il PAT del push.
   assert.match(job, /persist-credentials: false/);
-  assert.match(job, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"/);
+  assert.match(job, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   // Gli input del dispatch arrivano come env, mai interpolati in `run:`.
   const runStart = job.indexOf('        run: |\n          set -euo pipefail\n          args=()');
   assert.ok(runStart >= 0, 'step di riallineamento non trovato: il controllo sugli input sarebbe vacuo');

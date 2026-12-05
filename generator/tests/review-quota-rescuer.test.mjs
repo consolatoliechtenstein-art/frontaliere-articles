@@ -857,9 +857,9 @@ test('il wiring reagisce al completamento dei consumer e rilascia reservation es
     'il comando rerun non può essere marcato confirmed prima di osservare un attempt nuovo',
   );
   assert.match(workflow, /Retry deferred\/transient reviews/);
-  assert.match(workflow, /Prepare Firebase credentials/);
+  assert.match(workflow, /Authenticate Remote Config \(workload identity\)/);
   assert.match(workflow, /Load secrets from Remote Config/);
-  assert.match(workflow, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"/);
+  assert.match(workflow, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   assert.match(workflow, /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs/);
   const quotaStepStart = workflow.indexOf('- name: Retry tests runs red for GITHUB_TOKEN quota (built-in token only)');
   const generalStepStart = workflow.indexOf('- name: Retry deferred/transient reviews');
@@ -870,7 +870,7 @@ test('il wiring reagisce al completamento dei consumer e rilascia reservation es
   assert.match(quotaStep, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   assert.match(quotaStep, /REVIEW_RATE_LIMIT_ONLY: 'true'/);
   assert.match(quotaStep, /REVIEW_RATE_LIMIT_SCAN: 'true'/);
-  assert.match(quotaStep, /run: env -u GITHUB_PAT_NANAKO node scripts\/ci\/review-quota-rescuer\.mjs/);
+  assert.match(quotaStep, /run: env -u CORPUS_RUNTIME_PAT node scripts\/ci\/review-quota-rescuer\.mjs/);
   assert.doesNotMatch(quotaStep, /runtime_pat|Remote Config/);
   assert.match(workflow, /checks: read[\s\S]*actions: write/);
   const generalStep = workflow.slice(

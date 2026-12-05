@@ -5,13 +5,18 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import {
-  CORPUS_REPOSITORY,
   isMutatingGhArgs,
   resolveGhScope,
   validatePrBodyContract,
   validateGhArgs,
 } from '../../.github/actions/claude-codex-fallback/gh-bridge-server.mjs';
 import { isMutatingGitArgs } from '../../.github/actions/claude-codex-fallback/git-bridge-server.mjs';
+
+// Fixture owner: the bridge derives its corpus from the runner environment, so
+// the test pins the environment instead of a hard-coded production account.
+const CORPUS_REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
+delete process.env.GITHUB_REPOSITORY;
+process.env.CODEX_GH_CORPUS_REPOSITORY = CORPUS_REPOSITORY;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const action = fs.readFileSync(path.join(ROOT, '.github/actions/claude-codex-fallback/action.yml'), 'utf8');
@@ -164,9 +169,11 @@ test('the restored corpus recognizes its explicit current repo without adding cr
   assert.equal(scope.token, 'restored-fixture');
   assert.equal(scope.allowedCommandSet.has('pr'), true);
   assert.match(resolveGhScope(['--repo', site, 'issue', 'create'], options).error, /credential is unavailable/);
-  assert.match(resolveGhScope(['--repo', CORPUS_REPOSITORY, 'issue', 'create'], options).error, /credential is unavailable/);
+  // The current corpus is the corpus: with no dedicated PAT it keeps the runner token, with one it uses that PAT.
+  assert.equal(resolveGhScope(['--repo', CORPUS_REPOSITORY, 'issue', 'create'], options).token, 'restored-fixture');
+  assert.equal(resolveGhScope(['--repo', CORPUS_REPOSITORY, 'issue', 'create'], { ...options, corpusToken: 'corpus-pat' }).token, 'corpus-pat');
   assert.match(resolveGhScope(['--repo', 'unrelated/frontaliere-articles', 'pr', 'create'], options).error, /restricted/);
-  assert.match(resolveGhScope(args, { ...options, repository: site }).error, /restricted/);
+  assert.match(resolveGhScope(args, { ...options, repository: site }).error, /restricted|credential is unavailable/);
 });
 
 test('the corpus checkout keeps current calls on the runner and routes explicit cross-repo targets', () => {
@@ -286,7 +293,7 @@ test('the Git bridge marks delivery and local-state-changing operations', () => 
 
 test('la credenziale corrente recupera il token runtime quando il with-input e vuoto', () => {
   assert.ok(action.includes('codex_github_auth="${CODEX_GH_AUTH:-}"'));
-  assert.ok(action.includes('runtime_pat="${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}"'));
+  assert.ok(action.includes('runtime_pat="${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}"'));
   assert.ok(action.includes('APP_TOKEN_WORKFLOWS'));
   assert.ok(action.includes('codex_github_auth="$APP_TOKEN"'));
   assert.ok(action.includes('codex_github_auth="$runtime_pat"'));
@@ -305,9 +312,9 @@ test('Claude fallback is suppressed when Codex side effects are possible', () =>
   assert.notEqual(fallbackStart, -1);
   assert.notEqual(cleanupStart, -1);
   const fallback = action.slice(fallbackStart, cleanupStart);
-  assert.match(fallback, /      env:\n        GITHUB_PAT: ''\n        GITHUB_PAT_NANAKO: ''\n        GITHUB_PAT_SITE: ''/);
+  assert.match(fallback, /      env:\n        GITHUB_PAT: ''\n        CORPUS_RUNTIME_PAT: ''\n        GITHUB_PAT_SITE: ''/);
   assert.doesNotMatch(action, /echo 'GITHUB_PAT='/);
-  assert.doesNotMatch(action, /echo 'GITHUB_PAT_NANAKO='/);
+  assert.doesNotMatch(action, /echo 'CORPUS_RUNTIME_PAT='/);
   assert.doesNotMatch(action, /echo 'GITHUB_PAT_SITE='/);
   assert.match(action, /Cleanup Claude fallback GitHub bridge/);
   assert.match(action, /restore_sanitized_git_config/);
@@ -410,21 +417,21 @@ test('un verdetto Codex postato nell ultimo turno riceve evidenza effimera verif
 
 test('il bridge corpus resta host-side anche quando il PAT arriva da GITHUB_ENV', () => {
   assert.ok(
-    action.includes('codex_corpus_github_auth="${CODEX_CORPUS_GH_AUTH:-${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}}"'),
+    action.includes('codex_corpus_github_auth="${CODEX_CORPUS_GH_AUTH:-${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}}"'),
     'il bridge deve usare il PAT caricato dal runtime se l input statico è vuoto',
   );
   assert.ok(
     action.includes('codex_site_github_auth="${CODEX_SITE_GH_AUTH:-${GITHUB_PAT_SITE:-${GITHUB_PAT:-}}}"'),
     'il bridge deve poter usare il PAT Valerie host-side per un target sito dal checkout corpus',
   );
-  assert.match(action, /unset CODEX_GH_AUTH CODEX_CORPUS_GH_AUTH CODEX_SITE_GH_AUTH GITHUB_PAT_NANAKO GITHUB_PAT GITHUB_PAT_SITE/);
+  assert.match(action, /unset CODEX_GH_AUTH CODEX_CORPUS_GH_AUTH CODEX_SITE_GH_AUTH CORPUS_RUNTIME_PAT GITHUB_PAT GITHUB_PAT_SITE/);
 
   const start = followupWorkflow.indexOf('Per Valerie usa SEMPRE');
   const end = followupWorkflow.indexOf('Parse PR body', start);
   assert.ok(start >= 0 && end > start, 'blocco di routing corpus non trovato');
   const routing = followupWorkflow.slice(start, end);
   assert.match(routing, /gh issue create --repo valerielinc-ops\/frontaliere-si-o-no/);
-  assert.match(routing, /gh issue create --repo nanakokyobashi-rgb\/frontaliere-articles/);
+  assert.match(routing, /gh issue create --repo \$\{\{ github\.repository \}\}/);
   assert.doesNotMatch(routing, /GH_TOKEN=\"\$GITHUB_PAT\"/,
     'Codex deve usare il wrapper gh del bridge, non una variabile che il sandbox non riceve');
 });
@@ -432,22 +439,22 @@ test('il bridge corpus resta host-side anche quando il PAT arriva da GITHUB_ENV'
 test('the corpus review loads its host-side PAT before invoking Codex', () => {
   const reviewStep = workflowStep(testsWorkflow, 'Run Codex Luna Max review');
   const followupStep = workflowStep(followupWorkflow, 'Run Codex Luna Max follow-up triage (batch)');
-  const firebaseStep = workflowStep(followupWorkflow, 'Prepare Firebase credentials for follow-up routing');
+  const firebaseStep = workflowStep(followupWorkflow, 'Authenticate Remote Config (workload identity) — for follow-up routing');
   const credentialsStep = workflowStep(followupWorkflow, 'Load cross-repo follow-up credentials');
   assert.match(firebaseStep, /if: always\(\)/,
     'il recovery dei gate deve poter ripristinare il routing anche con batch_count=0');
   assert.match(credentialsStep, /if: always\(\)/,
     'il PAT cross-repo deve essere disponibile anche nel percorso di recovery');
-  assert.match(testsWorkflow, /Prepare Firebase credentials for Codex review/);
+  assert.match(testsWorkflow, /Authenticate Remote Config \(workload identity\) — for Codex review/);
   assert.match(testsWorkflow, /Load cross-repo Codex credentials/);
   assert.match(testsWorkflow, /node generator\/scripts\/load-rc-env\.mjs/);
   assert.doesNotMatch(reviewStep, /claude_code_oauth_token:/,
     'la review del corpus deve restare sulla corsia Codex senza fallback Claude implicito');
   assert.match(reviewStep, /codex_github_token: \$\{\{ secrets\.GITHUB_TOKEN \}\}/,
     'la review corrente deve essere pubblicata dall’identità bot riconosciuta dal gate');
-  assert.match(reviewStep, /codex_corpus_github_token: \$\{\{ env\.GITHUB_PAT_NANAKO \|\| env\.GITHUB_PAT \}\}/);
+  assert.match(reviewStep, /codex_corpus_github_token: \$\{\{ env\.CORPUS_RUNTIME_PAT \|\| env\.GITHUB_PAT \}\}/);
   assert.doesNotMatch(reviewStep, /GITHUB_PAT:\s*\$\{\{ env\.GITHUB_PAT \}\}/);
-  assert.match(followupStep, /codex_corpus_github_token: \$\{\{ env\.GITHUB_PAT_NANAKO \|\| env\.GITHUB_PAT \}\}/);
+  assert.match(followupStep, /codex_corpus_github_token: \$\{\{ env\.CORPUS_RUNTIME_PAT \|\| env\.GITHUB_PAT \}\}/);
   assert.match(followupStep, /codex_site_github_token: \$\{\{ env\.GITHUB_PAT \}\}/);
   assert.doesNotMatch(followupStep, /GITHUB_PAT:\s*\$\{\{ env\.GITHUB_PAT \}\}/);
   assert.match(followupWorkflow, /SITE_REPO: valerielinc-ops\/frontaliere-si-o-no/);
@@ -467,9 +474,9 @@ test('the corpus review loads its host-side PAT before invoking Codex', () => {
   assert.match(followupWorkflow, /sparse-checkout:\s*\|\n\s+\.github\/workflows\n\s+scripts\/ci/);
   assert.match(followupWorkflow, /cd \.site-gate/);
   assert.match(followupWorkflow, /GATE_PR_TOKEN="\$corpus_token"/);
-  assert.match(followupWorkflow, /gh issue list --repo nanakokyobashi-rgb\/frontaliere-articles/);
+  assert.match(followupWorkflow, /gh issue list --repo \$\{\{ github\.repository \}\}/);
   assert.match(followupWorkflow, /gh issue list --repo valerielinc-ops\/frontaliere-si-o-no/);
-  assert.doesNotMatch(followupWorkflow, /GITHUB_PAT_NANAKO:\s*\$\{\{ env\.GITHUB_PAT_NANAKO/);
+  assert.doesNotMatch(followupWorkflow, /CORPUS_RUNTIME_PAT:\s*\$\{\{ env\.CORPUS_RUNTIME_PAT/);
   assert.match(issueDecomposeWorkflow, /codex_site_github_token: \$\{\{ env\.GITHUB_PAT \}\}/);
   assert.match(issueDecomposeWorkflow, /gh api --repo valerielinc-ops\/frontaliere-si-o-no repos\/valerielinc-ops\/frontaliere-si-o-no\/contents\/VISION\.md/);
   assert.match(needsHumanWorkflow, /codex_site_github_token: \$\{\{ env\.GITHUB_PAT \}\}/);
@@ -502,7 +509,7 @@ test('ogni caller Codex usa una credenziale operativa esplicita e senza fallback
         );
         assert.doesNotMatch(
           tokenLines[0],
-          /\|\||env\.GITHUB_PAT_NANAKO|github\.token/,
+          /\|\||env\.CORPUS_RUNTIME_PAT|github\.token/,
           `${relativePath}: il token bot della review non deve avere fallback o identità alternativa`,
         );
         const corpusTokenLines = activeCaller.match(/^ {10}codex_corpus_github_token:\s*.+$/gm) ?? [];
@@ -510,13 +517,13 @@ test('ogni caller Codex usa una credenziale operativa esplicita e senza fallback
           `${relativePath}: il caller deve separare il PAT dalle operazioni corpus/cross-repo`);
         assert.match(
           corpusTokenLines[0],
-          /\$\{\{\s*env\.GITHUB_PAT_NANAKO\s*\|\|\s*env\.GITHUB_PAT\s*\}\}/,
+          /\$\{\{\s*env\.CORPUS_RUNTIME_PAT\s*\|\|\s*env\.GITHUB_PAT\s*\}\}/,
           `${relativePath}: il bridge corpus deve usare il PAT esplicito caricato da Remote Config`,
         );
       } else {
         assert.match(
           tokenLines[0],
-          /\$\{\{\s*env\.GITHUB_PAT_NANAKO\s*\}\}/,
+          /\$\{\{\s*env\.CORPUS_RUNTIME_PAT\s*\}\}/,
           `${relativePath}: il bridge Codex deve usare il PAT corpus esplicito`,
         );
         assert.doesNotMatch(
@@ -547,7 +554,7 @@ test('#1312/#1288: Lessons harvester conserva la lane Codex e il PAT operativo',
     'il Lessons harvester deve usare l’action provider-neutral con Codex primario');
   assert.match(draft, /codex_auth_json: \$\{\{ secrets\.CODEX_AUTH_JSON \}\}/,
     'il workflow deve fornire l’autenticazione subscription al provider primario');
-  assert.match(draft, /codex_github_token: \$\{\{ env\.GITHUB_PAT_NANAKO \}\}/,
+  assert.match(draft, /codex_github_token: \$\{\{ env\.CORPUS_RUNTIME_PAT \}\}/,
     'il provider primario deve avere il PAT esplicito per il bridge');
   assert.match(lessonsWorkflow, /Load current-repository Codex credentials/,
     'il PAT del bridge deve provenire dal loader Remote Config');

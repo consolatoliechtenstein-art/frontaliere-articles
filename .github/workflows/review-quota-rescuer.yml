@@ -15,7 +15,7 @@ name: Review quota rescuer (zero-Claude)
 # immediato di `tests`, quando il bucket puo' essere ancora esaurito.
 #
 # Le letture e le mutazioni del rescuer usano l'identità operativa del corpus,
-# `GITHUB_PAT_NANAKO`, caricata dal solo ponte Remote Config. Il token automatico
+# `CORPUS_RUNTIME_PAT`, caricata dal solo ponte Remote Config. Il token automatico
 # dell'installation (`secrets.GITHUB_TOKEN`) ha una quota separata e può
 # rispondere 403 già sulla probe read-only (#1623), lasciando il retry non
 # verificato. Il passaggio avviene dalla shell dopo `$GITHUB_ENV`: il contesto
@@ -46,6 +46,7 @@ on:
         default: false
 
 permissions:
+  id-token: write
   contents: read
   checks: read
   actions: write
@@ -109,20 +110,24 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON non configurato — impossibile caricare il PAT operativo da Remote Config."
-            exit 1
-          fi
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Retry deferred/transient reviews (deterministic, zero-Claude)
@@ -133,9 +138,9 @@ jobs:
           REVIEW_RATE_LIMIT_SCAN: 'false'
         run: |
           set -uo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::error::GITHUB_PAT_NANAKO mancante dopo il caricamento Remote Config — rescuer fermato fail-closed, senza fallback su GITHUB_TOKEN."
+            echo "::error::CORPUS_RUNTIME_PAT mancante dopo il caricamento Remote Config — rescuer fermato fail-closed, senza fallback su GITHUB_TOKEN."
             exit 1
           fi
           GH_TOKEN="$runtime_pat" node scripts/ci/review-quota-rescuer.mjs
@@ -146,7 +151,7 @@ jobs:
       # Recovery della quota installation senza PAT personale/operativo. Eseguito
       # dopo il rescuer generale, ma anche se quello fallisce (non dopo cancel).
       # Il token built-in ha actions:write per il rerun e checks:read per annotation;
-      # il processo non eredita neppure GITHUB_PAT_NANAKO. Solo cron/dispatch:
+      # il processo non eredita neppure CORPUS_RUNTIME_PAT. Solo cron/dispatch:
       # workflow_run arriva mentre il bucket puo' essere ancora esaurito.
       - name: Retry tests runs red for GITHUB_TOKEN quota (built-in token only)
         if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
@@ -156,14 +161,14 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           REVIEW_RATE_LIMIT_ONLY: 'true'
           REVIEW_RATE_LIMIT_SCAN: 'true'
-        run: env -u GITHUB_PAT_NANAKO node scripts/ci/review-quota-rescuer.mjs
+        run: env -u CORPUS_RUNTIME_PAT node scripts/ci/review-quota-rescuer.mjs
 
       - name: Report rate-limit budget
         if: always()
         run: |
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           RATE_LIMIT_WORKFLOW=review-quota-rescuer \
-            RATE_LIMIT_TOKEN_NAME=GITHUB_PAT_NANAKO \
+            RATE_LIMIT_TOKEN_NAME=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART \
             RATE_LIMIT_RESOURCES=core,graphql \
             GH_TOKEN="$runtime_pat" \
             node scripts/ci/report-rate-limit-budget.mjs

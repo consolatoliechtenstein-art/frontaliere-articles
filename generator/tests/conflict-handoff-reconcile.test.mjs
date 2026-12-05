@@ -408,7 +408,7 @@ describe('wiring nel workflow autonomo di questo repo', () => {
     );
     expect(block).toContain('continue-on-error: true');
     expect(block).toContain('GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}');
-    expect(block).toContain('runtime_pat="${GITHUB_PAT_NANAKO:-}"');
+    expect(block).toContain('runtime_pat="${CORPUS_RUNTIME_PAT:-}"');
     expect(block).toContain('if [ -z "$runtime_pat" ]; then');
     expect(block).toContain('GH_TOKEN="$runtime_pat" node scripts/ci/reconcile-conflict-handoffs.mjs');
     expect(workflow.indexOf('run: node generator/scripts/load-rc-env.mjs')).toBeLessThan(step);

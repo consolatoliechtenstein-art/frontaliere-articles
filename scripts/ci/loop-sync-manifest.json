@@ -5627,7 +5627,7 @@
       "reason": "Watchdog manuale della coda translate del corpus storico: censisce active/pending con sole GET bounded, separa la copertura storica troncabile e segnala il queue SLO. La preservazione rerun schedule e provata da workflow 347680591, run 33550046319, artifact 9817045831, schema v1 e token hash sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91; il recovery resta manuale per policy e il rerun autorizzato e protetto da claim/successor guard live.",
       "baseline": {
         "site": null,
-        "corpus": "5c94cf8f29aa3cce",
+        "corpus": "2501c94b7846d635",
         "alignedAt": "2026-09-01"
       }
     },
@@ -7603,8 +7603,8 @@
       "reason": "Rigenera il vocabolario di domanda per sezione cantonale leggendo le query Search Console degli ultimi 28 giorni sulle pagine di ciascuna sezione nelle quattro lingue. Strumento del corpus che scrive un JSON sotto generator/data/; il sito non lo esegue ne' lo importa.",
       "baseline": {
         "site": null,
-        "corpus": "0d36980fe9e175cf",
-        "alignedAt": "2026-11-28"
+        "corpus": "be2a3788cf16dcd8",
+        "alignedAt": "2026-12-05"
       }
     },
     {

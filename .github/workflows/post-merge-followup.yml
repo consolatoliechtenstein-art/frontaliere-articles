@@ -114,14 +114,15 @@ jobs:
       - name: Collect follow-up batch
         id: collect
         env:
-          # Autori ammessi per questo repo: mantiene il filtro esplicito anche
-          # quando il collector viene eseguito su un checkout senza il default
-          # di modulo (es. sandbox/test del workflow).
-          FOLLOWUP_ELIGIBLE_AUTHORS: 'nanakokyobashi-rgb,valerielinc-ops,claude,github-actions'
+          # Autori ammessi per questo repo: l'owner corrente (non un nome scritto a
+          # mano) piu' i login storici, cosi' le PR vecchie restano idonee.
+          # Mantiene il filtro esplicito anche quando il collector viene eseguito
+          # su un checkout senza il default di modulo (es. sandbox/test).
+          FOLLOWUP_ELIGIBLE_AUTHORS: '${{ github.repository_owner }},nanakokyobashi-rgb,valerielinc-ops,claude,github-actions'
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           FOLLOWUP_SITE_REPO: valerielinc-ops/frontaliere-si-o-no
-          FOLLOWUP_CORPUS_REPO: nanakokyobashi-rgb/frontaliere-articles
+          FOLLOWUP_CORPUS_REPO: ${{ github.repository }}
           # Dispatch inputs reach the shell as DATA, never as script text.
           INPUT_PR_NUMBER: ${{ github.event.inputs.pr_number }}
         run: |
@@ -159,27 +160,33 @@ jobs:
 
       # Il follow-up puo' trovare un file che appartiene al producer del corpus,
       # anche quando la PR sorgente e' nel sito. In quel caso l'issue deve nascere
-      # su nanako: il token operativo del bridge deve essere il PAT esplicito,
+      # sul corpus: il token operativo del bridge deve essere il PAT esplicito,
       # non il GITHUB_TOKEN del run, che non emette l'evento issues:opened.
       # Carichiamo i PAT cross-repo anche senza un batch: i gate finali fanno
       # recovery di bucket gia' coniati e devono poterli sigillare nella finestra
       # successiva, senza dipendere da una nuova PR raccolta.
 
-      - name: Prepare Firebase credentials for follow-up routing
+      - name: Authenticate Remote Config (workload identity) — for follow-up routing
+        id: corpus_rc_auth
         if: always()
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente: routing verso nanako non disponibile"
-          fi
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load cross-repo follow-up credentials
         if: always()
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # Prefetch zero-provider (token-lever, stesso bundle di tests.yml/pr-review-loop):
@@ -289,12 +296,12 @@ jobs:
           codex_auth_json: ${{ secrets.CODEX_AUTH_JSON }}
           # The runner GITHUB_TOKEN is kept for zero-agent collection; the
           # operational bridge uses the PAT loaded from Remote Config.
-          github_token: ${{ env.GITHUB_PAT_NANAKO }}
-          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          github_token: ${{ env.CORPUS_RUNTIME_PAT }}
+          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}
           # The corpus PAT is a separate host-side bridge scope. It is never
           # included in the Codex child environment and is accepted only for
-          # nanakokyobashi-rgb/frontaliere-articles issue operations.
-          codex_corpus_github_token: ${{ env.GITHUB_PAT_NANAKO || env.GITHUB_PAT }}
+          # issue operations on this corpus repository (github.repository).
+          codex_corpus_github_token: ${{ env.CORPUS_RUNTIME_PAT || env.GITHUB_PAT }}
           # A corpus PR can contain actionable follow-ups whose target file
           # belongs to the site. Keep Valerie's cross-repo PAT in the
           # host-side site scope; Codex receives neither PAT.
@@ -334,7 +341,7 @@ jobs:
             1. Leggi `FOLLOWUP.md` — contratto operativo completo (parse rules, filtro scopo, dedup, issue format, closing comment).
             2. Leggi `REVIEW.md → "Scopo progetto"` per il filtro funnel.
             3. Per il dedup prepara una lista `number,title` separata per ciascun repository target, entrambe in sola lettura:
-               `gh issue list --repo nanakokyobashi-rgb/frontaliere-articles --label follow-up --state all --json number,title --limit 300`
+               `gh issue list --repo ${{ github.repository }} --label follow-up --state all --json number,title --limit 300`
                e `gh issue list --repo valerielinc-ops/frontaliere-si-o-no --label follow-up --state all --json number,title --limit 300`.
                Il bulk overview serve per la vista d'insieme; il dedup vero è item-level e il body va letto solo per i bucket daily candidati. Riusa la lista del repository target corretto per tutte le PR del batch.
             4. Il contesto per-PR del batch è già prefetchato in `${{ runner.temp }}/followup-ctx/followup-bundle.md`: leggilo con `Read` — contiene, per ciascuna PR #N del batch, `gh pr view` (number/title/body/mergedAt/mergeCommit/url/author) + le review, e l'elenco delle PR aperte con i rispettivi file (per l'In-flight PR overlap sotto). Non ripetere queste chiamate per-PR a meno che la sezione della PR risulti vuota/incompleta nel bundle.
@@ -380,7 +387,7 @@ jobs:
             - **Risolvi il repository PRIMA di creare qualunque issue.** Il repo della PR
               sorgente NON decide il repo dell'issue: lo decide il primo file realmente
               modificabile indicato dall'item. Mappa indicativa (le `routes` di `## Candidate bullets` prevalgono):
-              - `nanakokyobashi-rgb/frontaliere-articles`: `generator/**`,
+              - `${{ github.repository }}` (il corpus): `generator/**`,
                 `generator/tests/**`, `generator/scripts/**`, `content/**`,
                 `data/blog-articles/**`, `data/article-source-urls.json`,
                 `data/batch-faq-progress.json` e i workflow del corpus che generano/pubblicano articoli
@@ -400,8 +407,8 @@ jobs:
               (`repo`/`targetPath` → `Target repository`/`Target file`). Esistere QUI non basta: un
               `identical` va nel sito col `sitePath`. `unknown` → repository della PR, nota `route-unverified`.
               Per Valerie usa SEMPRE `gh issue create --repo valerielinc-ops/frontaliere-si-o-no ...`.
-              Per Nanako usa SEMPRE `gh` con il repository esplicito:
-              `gh issue create --repo nanakokyobashi-rgb/frontaliere-articles ...`.
+              Per il corpus usa SEMPRE `gh` con il repository esplicito:
+              `gh issue create --repo ${{ github.repository }} ...`.
               Nel processo Codex non cercare né interpolare `GITHUB_PAT` o `GH_TOKEN`:
               il token resta nel bridge host-side della action e il wrapper `gh` lo
               seleziona per lo scope sito o corpus. Se il bridge risponde che il
@@ -455,10 +462,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
           BATCH_PRS: ${{ steps.collect.outputs.batch_prs }}
           FOLLOWUP_SITE_REPO: valerielinc-ops/frontaliere-si-o-no
-          FOLLOWUP_CORPUS_REPO: nanakokyobashi-rgb/frontaliere-articles
+          FOLLOWUP_CORPUS_REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ] && [ -z "${GITHUB_PAT_SITE:-${GITHUB_PAT:-}}" ]; then
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ] && [ -z "${GITHUB_PAT_SITE:-${GITHUB_PAT:-}}" ]; then
             echo "::warning::Source repair saltato: nessun PAT cross-repo disponibile; il verifier resta fail-closed."
             exit 1
           fi
@@ -488,7 +495,7 @@ jobs:
           # del corpus con target un file del sito conia NEL SITO, quindi la
           # verifica deve poter leggere entrambi.
           FOLLOWUP_SITE_REPO: valerielinc-ops/frontaliere-si-o-no
-          FOLLOWUP_CORPUS_REPO: nanakokyobashi-rgb/frontaliere-articles
+          FOLLOWUP_CORPUS_REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
           complete=false
@@ -612,13 +619,13 @@ jobs:
         run: GATE_ALT_PR_TOKEN="${GITHUB_PAT_SITE:-${GITHUB_PAT:-}}" node scripts/ci/gate-minted-followups.mjs
 
       # Le follow-up che riguardano il producer vengono coniate sul corpus, non sul
-      # sito. Il gate deve quindi leggere/scrivere le issue su Nanako ma commentare la
+      # sito. Il gate deve quindi leggere/scrivere le issue sul corpus ma commentare la
       # PR sorgente qui: `GATE_PR_REPO` separa i due repository nel gate.
       - name: Gate sul conio — corpus (zero-provider)
         if: always()
         continue-on-error: true
         env:
-          GH_REPO: nanakokyobashi-rgb/frontaliere-articles
+          GH_REPO: ${{ github.repository }}
           GATE_PR_REPO: ${{ github.repository }}
           GATE_ALT_PR_REPO: valerielinc-ops/frontaliere-si-o-no
           BATCH_PRS: ${{ steps.collect.outputs.batch_prs }}
@@ -626,9 +633,9 @@ jobs:
           COLLECTION_OK: ${{ steps.collect.outputs.collection_ok }}
           TRIAGE_COMPLETE: ${{ steps.triage_complete.outputs.triage_complete }}
         run: |
-          corpus_token="${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}"
+          corpus_token="${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}"
           if [ -z "$corpus_token" ]; then
-            echo "::warning::Gate sul conio corpus saltato: GITHUB_PAT_NANAKO/GITHUB_PAT assente; issue lasciate intatte."
+            echo "::warning::Gate sul conio corpus saltato: CORPUS_RUNTIME_PAT/GITHUB_PAT assente; issue lasciate intatte."
             exit 0
           fi
           GH_TOKEN="$corpus_token" GATE_PR_TOKEN="$corpus_token" \
@@ -673,7 +680,7 @@ jobs:
             echo "::warning::Gate sul conio sito saltato: GITHUB_PAT/GITHUB_PAT_SITE assente; issue lasciate intatte."
             exit 0
           fi
-          corpus_token="${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}"
+          corpus_token="${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}"
           if [ -z "$corpus_token" ]; then
             echo "::warning::Gate sul conio sito senza token PR corpus; issue lasciate intatte."
             exit 0

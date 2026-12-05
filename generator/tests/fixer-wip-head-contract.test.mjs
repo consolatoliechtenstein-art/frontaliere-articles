@@ -98,9 +98,9 @@ for (const { file, kind, finalize, after, before } of FIXERS) {
     assert.ok(clean > 0 && commit > clean, 'il controllo dell\'albero pulito precede il commit');
     assert.match(run, /working tree non pulito — nessun commit\/push/u);
     if (kind === 'issue-fix') {
-      const pat = run.indexOf('if [ -z "${GITHUB_PAT_NANAKO:-}" ]');
+      const pat = run.indexOf('if [ -z "${CORPUS_RUNTIME_PAT:-}" ]');
       assert.ok(pat > 0 && pat < commit, 'senza PAT niente commit e niente push, prima del commit');
-      assert.doesNotMatch(run, /if \[ -n "\$\{GITHUB_PAT_NANAKO:-\}" \]; then/u, 'nessun fallback sulle credenziali di checkout');
+      assert.doesNotMatch(run, /if \[ -n "\$\{CORPUS_RUNTIME_PAT:-\}" \]; then/u, 'nessun fallback sulle credenziali di checkout');
     } else {
       assert.match(step.text, /^ {8}if: .*steps\.identical_restore\.outcome == 'success'/mu);
     }
@@ -217,7 +217,7 @@ for (const { file, kind, finalize } of FIXERS.filter((fixer) => fixer.kind !== '
           REPO: 'o/r',
           ISSUE: '77',
           ISSUE_TITLE: 'Titolo della issue',
-          GITHUB_PAT_NANAKO: pat,
+          CORPUS_RUNTIME_PAT: pat,
         },
         stdio: 'pipe',
       });
@@ -230,7 +230,7 @@ for (const { file, kind, finalize } of FIXERS.filter((fixer) => fixer.kind !== '
     }
   };
 
-  test('issue-fix.yml: senza GITHUB_PAT_NANAKO nessun commit e nessun push (niente fallback su GITHUB_TOKEN)', () => {
+  test('issue-fix.yml: senza CORPUS_RUNTIME_PAT nessun commit e nessun push (niente fallback su GITHUB_TOKEN)', () => {
     const result = execIssueFix({ pat: '' });
     assert.equal(result.commits, 0);
     assert.equal(result.remoteUnchanged, true);

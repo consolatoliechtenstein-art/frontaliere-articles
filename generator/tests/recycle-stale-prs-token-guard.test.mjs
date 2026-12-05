@@ -2,10 +2,10 @@
  * Il guard token-down di recycle-stale-prs.yml deve misurare la capacita' che
  * il workflow usa davvero.
  *
- * Il preflight del recycle ammette SOLO `GITHUB_PAT_NANAKO` con un login nel
+ * Il preflight del recycle ammette SOLO `CORPUS_RUNTIME_PAT` con un login nel
  * set del sender gate di issue-fix: l'App token chiude la PR ma non ritriggera
  * il fixer, quindi non e' un sostituto. Finche' il guard accettava
- * `${APP_TOKEN:-${GITHUB_PAT_NANAKO:-}}`, lo scenario "App token presente, PAT
+ * `${APP_TOKEN:-${CORPUS_RUNTIME_PAT:-}}`, lo scenario "App token presente, PAT
  * assente o con login non ammesso" usciva 0 su TUTTI i fronti: niente close,
  * niente re-queue e niente alert. Questi test eseguono il blocco reale dello
  * step con un `gh` e un `node` finti e pinnano quando l'alert deve partire.
@@ -39,7 +39,7 @@ set -eu
 printf 'gh %s\\n' "$*" >>"\${FAKE_LOG:?}"
 if [ "\${1:-}" = api ] && [ "\${2:-}" = user ]; then
   case "\${GH_TOKEN:-}" in
-    nanako-token) printf '%s\\n' "\${FAKE_PAT_LOGIN-nanakokyobashi-rgb}" ;;
+    nanako-token) printf '%s\\n' "\${FAKE_PAT_LOGIN-fixture-owner}" ;;
     app-token) printf '%s\\n' 'frontaliere-automation[bot]' ;;
     *) exit 1 ;;
   esac
@@ -70,6 +70,7 @@ function runAlert(overrides = {}) {
     BASH_ENV: '/dev/null',
     GH_TOKEN: 'base-token',
     GH_REPO: 'owner/repo',
+    REPO_OWNER: 'fixture-owner',
     FAKE_LOG: log,
     ...overrides,
   };
@@ -88,22 +89,22 @@ function runAlert(overrides = {}) {
 }
 
 test('PAT ammesso dal sender gate: nessun alert', () => {
-  const result = runAlert({ GITHUB_PAT_NANAKO: 'nanako-token', APP_TOKEN: '' });
+  const result = runAlert({ CORPUS_RUNTIME_PAT: 'nanako-token', APP_TOKEN: '' });
   assert.equal(result.alerted, false, result.output);
   assert.match(result.output, /nessun alert token-down/);
 });
 
 test('App token presente ma PAT assente: l\'alert parte lo stesso', () => {
-  const result = runAlert({ APP_TOKEN: 'app-token', GITHUB_PAT_NANAKO: '' });
+  const result = runAlert({ APP_TOKEN: 'app-token', CORPUS_RUNTIME_PAT: '' });
   assert.equal(result.alerted, true, result.output);
-  assert.match(result.output, /GITHUB_PAT_NANAKO assente/);
+  assert.match(result.output, /CORPUS_RUNTIME_PAT assente/);
 });
 
 test('PAT presente ma con login non ammesso: l\'alert parte', () => {
   for (const login of ['frontaliere-automation[bot]', '']) {
     const result = runAlert({
       APP_TOKEN: 'app-token',
-      GITHUB_PAT_NANAKO: 'nanako-token',
+      CORPUS_RUNTIME_PAT: 'nanako-token',
       FAKE_PAT_LOGIN: login,
     });
     assert.equal(result.alerted, true, `${login}: ${result.output}`);
@@ -116,6 +117,6 @@ test('il guard non accetta piu\' l\'App token come capacita\' sufficiente', () =
     WORKFLOW.indexOf('- name: Alert token-down (dedup, zero-Claude)'),
     WORKFLOW.indexOf('- name: Recycle deeply-stale stale-review PRs'),
   );
-  assert.doesNotMatch(step, /\$\{APP_TOKEN:-\$\{GITHUB_PAT_NANAKO:-\}\}/);
-  assert.match(step, /nanakokyobashi-rgb\|valerielinc-ops\|claude\*/);
+  assert.doesNotMatch(step, /\$\{APP_TOKEN:-\$\{CORPUS_RUNTIME_PAT:-\}\}/);
+  assert.match(step, /"\$REPO_OWNER"\|valerielinc-ops\|claude\*/);
 });

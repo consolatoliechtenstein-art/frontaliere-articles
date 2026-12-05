@@ -890,5 +890,5 @@ test('lo step del workflow INVOCA il predicato invece di riscriverlo', () => {
   }
   // I due repository in cui può vivere un bucket devono raggiungere lo script.
   assert.match(yml, /FOLLOWUP_SITE_REPO: valerielinc-ops\/frontaliere-si-o-no/);
-  assert.match(yml, /FOLLOWUP_CORPUS_REPO: nanakokyobashi-rgb\/frontaliere-articles/);
+  assert.match(yml, /FOLLOWUP_CORPUS_REPO: \$\{\{ github\.repository \}\}/);
 });

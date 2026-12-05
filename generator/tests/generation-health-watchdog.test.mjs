@@ -1843,7 +1843,7 @@ describe('il cablaggio esiste davvero — non solo nei commenti', () => {
     // Il PAT: una issue aperta col GITHUB_TOKEN non emette `issues: opened` e
     // nasce fuori dal triage; una label applicata col GITHUB_TOKEN non fa
     // partire il fixer.
-    assert.match(src, /GITHUB_PAT_NANAKO/, 'lo scanner deve ricevere il PAT, non il solo GITHUB_TOKEN');
+    assert.match(src, /CORPUS_RUNTIME_PAT/, 'lo scanner deve ricevere il PAT, non il solo GITHUB_TOKEN');
     // Le label di routing non si creano da sole.
     assert.match(src, /ensure-loop-labels\.mjs/, 'senza questo step il routing sarebbe inerte');
   });
