@@ -326,9 +326,19 @@ function entryIdentity(open, entry) {
     const href = /\bhref\s*=\s*["']([^"']*)["']/i.exec(attrs)?.[1];
     if (href && (!rel || rel === 'alternate')) urls.push(href.replace(/&amp;/g, '&'));
   }
-  for (const match of entry.matchAll(new RegExp(`<(${NS}(?:link|guid|id))\\b[^>]*>([\\s\\S]*?)</\\1>`, 'gi'))) {
-    const value = unwrapCdata(match[2]).replace(/&amp;/g, '&');
-    if (value) urls.push(value);
+  for (const match of entry.matchAll(new RegExp(`<(${NS}(?:link|guid|id))\\b([^>]*)>([\\s\\S]*?)</\\1>`, 'gi'))) {
+    const isLink = /^(?:[\w.-]+:)?link$/i.test(match[1]);
+    const value = unwrapCdata(match[3]).replace(/&amp;/g, '&');
+    if (!value) continue;
+    if (!isLink) {
+      // `guid` e `id` sono identificatori, non indirizzi: un `guid isPermaLink="false"`
+      // e' opaco, e un valore che non e' un URL assoluto («123») non si risolve
+      // contro l'URL richiesto, o ogni voce con `guid` uguale all'ultimo segmento
+      // passerebbe per la notizia richiesta. L'identita' si prova con i link effettivi.
+      if (/\bisPermaLink\s*=\s*["']false["']/i.test(match[2])) continue;
+      if (!/^https?:\/\//i.test(value)) continue;
+    }
+    urls.push(value);
   }
   const title = unwrapCdata(new RegExp(`<${NS}title\\b[^>]*>([\\s\\S]*?)</${NS}title>`, 'i').exec(entry)?.[1] || '');
   return { urls, title: htmlToText(title.includes('&lt;') ? title.replace(/&lt;/g, '<').replace(/&gt;/g, '>') : title) };

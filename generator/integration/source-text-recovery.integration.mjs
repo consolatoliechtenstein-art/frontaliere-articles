@@ -95,6 +95,37 @@ test('feed RSS: corrispondenza su guid e, in mancanza di URL, sul titolo identic
   assert.doesNotMatch(extractFeedText(byTitle, { headline: HEADLINE }), /valico|Sito/);
 });
 
+test('feed RSS: un guid opaco (isPermaLink="false") non e\' un URL e non identifica la notizia richiesta', () => {
+  // Rilievo della review: con URL richiesto `.../news/123`, un item con link a un'altra
+  // notizia e `guid isPermaLink="false">123` veniva risolto sul percorso richiesto.
+  const requested = 'https://www.example.ch/news/123';
+  const item = (link, guid, body) => `<item><title>Altra notizia</title><link>${link}</link>${guid}<description><![CDATA[<p>${body.repeat(3)}</p>]]></description></item>`;
+  const rss = (items) => `<rss version="2.0"><channel><title>Sito</title>${items.join('')}</channel></rss>`;
+  const opaque = rss([item('https://www.example.ch/news/altra', '<guid isPermaLink="false">123</guid>', OTHER_FACT)]);
+  assert.equal(extractFeedText(opaque, { sourceUrl: requested }), '');
+  assert.equal(extractArticleTextRecovering(opaque, { sourceUrl: requested }).usable, false);
+  // Anche senza l'attributo (isPermaLink e' true per default) un valore non assoluto non si risolve sull'URL richiesto.
+  const bare = rss([item('https://www.example.ch/news/altra', '<guid>123</guid>', OTHER_FACT)]);
+  assert.equal(extractFeedText(bare, { sourceUrl: requested }), '');
+  // Un guid opaco con apici singoli o in CDATA resta opaco.
+  const single = rss([item('https://www.example.ch/news/altra', "<guid isPermaLink='false'><![CDATA[123]]></guid>", OTHER_FACT)]);
+  assert.equal(extractFeedText(single, { sourceUrl: requested }), '');
+  // Un guid isPermaLink="false" non vale nemmeno se ha la forma di un URL uguale a quello richiesto.
+  const fake = rss([item('https://www.example.ch/news/altra', `<guid isPermaLink="false">${requested}</guid>`, OTHER_FACT)]);
+  assert.equal(extractFeedText(fake, { sourceUrl: requested }), '');
+  // Il link effettivo prova l'identita', anche con un guid opaco sulla stessa voce.
+  const real = rss([
+    item('https://www.example.ch/news/altra', '<guid isPermaLink="false">1</guid>', OTHER_FACT),
+    item(requested, '<guid isPermaLink="false">123</guid>', FACT),
+  ]);
+  const text = extractFeedText(real, { sourceUrl: requested });
+  assert.match(text, /credito di 120 000/);
+  assert.doesNotMatch(text, /valico/);
+  // Atom: un <id> opaco (urn:, tag:) non identifica la voce.
+  const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Altra</title><id>123</id><link rel="alternate" href="https://www.example.ch/news/altra"/><content type="html">&lt;p&gt;${OTHER_FACT.repeat(3)}&lt;/p&gt;</content></entry></feed>`;
+  assert.equal(extractFeedText(atom, { sourceUrl: requested }), '');
+});
+
 test('feed senza voce corrispondente, con due voci ambigue o senza riferimento: rifiutato', () => {
   const none = feedOf([
     atomEntry({ title: 'Uno', href: 'https://www.example.ch/news/uno', body: FACT }),
