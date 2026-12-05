@@ -236,6 +236,7 @@ test('la purge mirata attende la propagazione solo per chi verifica subito conte
 
   const defaultSettle = runPurge(dir, [`--files-from=${list}`, '--settle-targeted'], {
     CF_PURGE_SETTLE_MS: '',
+    CF_PURGE_API_TIMEOUT_MS: '1234',
     PURGE_STUB_EXPECTED_SETTLE_MS: '30000',
   });
   assert.equal(defaultSettle.status, 0, defaultSettle.stderr);
