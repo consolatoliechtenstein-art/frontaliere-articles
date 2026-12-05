@@ -101,8 +101,10 @@
  * Una dispatch esplicita dei publisher rapidi puo' invece passare
  * `PREFLIGHT_ARTICLE_IDS` (array JSON) e `PREFLIGHT_SECTION`: i pavimenti
  * restano globali, ma i transform sono limitati ai quattro corpi del target
- * che il publisher renderizzera'. Un array vuoto non definisce uno scope e
- * conserva la scansione piena della sezione.
+ * che il publisher renderizzera'. Solo il nonce verificabile del refresh puo'
+ * ammettere i tre ID Frontaliere catalogati quando tutti e quattro i corpi
+ * mancano; copertura parziale e target sconosciuti restano errori. Un array
+ * vuoto non definisce uno scope e conserva la scansione piena della sezione.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -117,7 +119,7 @@ import {
   missingCorpusMessage,
 } from '../lib/corpus-floors.mjs';
 import { CORPUS_SECTIONS } from '../lib/corpus-sections.mjs';
-import { bodyFilesForArticleIds } from './check-blog-body-links.mjs';
+import { resolvePublisherBodyTargets } from './check-blog-body-links.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -407,16 +409,36 @@ export async function run({
 
   const scanMode = env.PREFLIGHT_SCAN_MODE === 'changed' ? 'changed' : 'full';
   let targetFiles = null;
+  let targetSeoFallbackIds = [];
   const explicitTargetIds = String(env.PREFLIGHT_ARTICLE_IDS || '').trim();
   if (explicitTargetIds) {
+    let articleIds;
     try {
-      const articleIds = JSON.parse(explicitTargetIds);
+      articleIds = JSON.parse(explicitTargetIds);
       if (!Array.isArray(articleIds)) throw new Error('deve essere un array JSON');
-      const requestedFiles = bodyFilesForArticleIds(env.PREFLIGHT_SECTION, articleIds);
-      if (requestedFiles.length > 0) targetFiles = requestedFiles;
     } catch (parseError) {
       error(`::error::preflight blog-body — PREFLIGHT_ARTICLE_IDS non valido: ${parseError?.message || parseError}`);
       return 1;
+    }
+    if (articleIds.length > 0) {
+      let targetResolution;
+      try {
+        targetResolution = resolvePublisherBodyTargets(env.PREFLIGHT_SECTION, articleIds, { root, env });
+      } catch (targetError) {
+        error(`::error::preflight blog-body — PREFLIGHT_ARTICLE_IDS non valido: ${targetError?.message || targetError}`);
+        return 1;
+      }
+      if (scanMode !== 'changed' && targetResolution.missingFiles.length > 0) {
+        error(
+          '::error::preflight blog-body — target esplicito non trovato nel checkout: ' +
+            targetResolution.missingFiles.join(', '),
+        );
+        return 1;
+      }
+      if (scanMode !== 'changed') {
+        targetFiles = targetResolution.files;
+        targetSeoFallbackIds = targetResolution.seoFallbackIds;
+      }
     }
   }
   let changedFiles = [];
@@ -444,6 +466,9 @@ export async function run({
       return 1;
     }
     log(`preflight blog-body: dispatch esplicita, ${files.length} corpo/i target analizzati`);
+    if (targetSeoFallbackIds.length > 0) {
+      log(`preflight blog-body: SEO fallback autorizzato dal refresh per ${targetSeoFallbackIds.join(', ')}`);
+    }
   }
 
   if (scanMode === 'changed') {
@@ -452,7 +477,9 @@ export async function run({
   }
 
   if (files.length === 0) {
-    log('preflight blog-body: nessun corpo da analizzare per questo push');
+    log(effectiveTargetFiles !== null
+      ? 'preflight blog-body: nessun body target presente da analizzare'
+      : 'preflight blog-body: nessun corpo da analizzare per questo push');
     return 0;
   }
 
