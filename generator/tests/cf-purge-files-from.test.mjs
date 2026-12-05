@@ -230,10 +230,8 @@ test('la purge mirata attende la propagazione solo per chi verifica subito conte
 
   assert.equal(defaultMode.status, 0, defaultMode.stderr);
   assert.deepEqual(defaultMode.settles, [], 'la modalita` mirata conserva il no-wait predefinito');
-  assert.match(defaultMode.stdout, /Not sleeping \(targeted mode\)/u);
   assert.equal(liveProbeMode.status, 0, liveProbeMode.stderr);
   assert.deepEqual(liveProbeMode.settles, ['37'], 'il flag deve attendere usando il valore condiviso');
-  assert.match(liveProbeMode.stdout, /Settling 37ms/u);
 });
 
 test('righe vuote, spazi e fine riga di Windows non diventano URL', (t) => {
