@@ -1,0 +1,580 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "so.ch"
+  ],
+  "section": "canton-so",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Soletta (so.ch).",
+  "topics": [
+    {
+      "id": "so-grenzgaenger-eu-efta-bewilligung",
+      "format": "guida",
+      "keyword": "Grenzgänger aus der EU in Solothurn: wann es eine Bewilligung braucht und wann die Meldung genügt",
+      "angle": "Wann Grenzgängerinnen und Grenzgänger aus EU/EFTA-Staaten im Kanton Solothurn eine Bewilligung brauchen und welche Pflichten gelten.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/arbeit/eu-efta/grenzgaenger/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Eine Grenzgängerbewilligung gibt es, wenn die Erwerbstätigkeit drei Monate überschreitet.",
+          "evidence": "erhalten Sie eine Grenzgängerbewilligung, wenn die Dauer Ihrer Erwerbstätigkeit drei Monate überschreitet"
+        },
+        {
+          "claim": "Bei weniger als drei Monaten genügt die Anmeldung durch den Arbeitgeber beim Amt für Wirtschaft und Arbeit.",
+          "evidence": "Arbeiten Sie weniger als drei Monate in der Schweiz, muss Ihr Arbeitgeber Sie lediglich beim Amt für Wirtschaft und Arbeit des Kantons Solothurn anmelden"
+        },
+        {
+          "claim": "Der Stellenantritt darf erst nach Vorliegen der Bewilligung erfolgen.",
+          "evidence": "Der Stellenantritt darf erst erfolgen, sobald die Bewilligung vorliegt"
+        },
+        {
+          "claim": "Mindestens einmal wöchentlich ist die Rückkehr an den Wohnort im Ausland Pflicht.",
+          "evidence": "Mindestens einmal wöchentlich müssen Sie an ihren Wohnort im Ausland zurückkehren"
+        }
+      ]
+    },
+    {
+      "id": "so-grenzgaengerbewilligung-g-drittstaaten",
+      "format": "approfondimento",
+      "keyword": "Ausweis G im Kanton Solothurn: Grenzzone, sechs Monate Wohnsitz und Drittstaatsangehörige",
+      "angle": "Was die Grenzgängerbewilligung G bedeutet und unter welchen Bedingungen sie Drittstaatsangehörige erhalten.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/aufenthalt-und-integration/bewilligungen/grenzgaengerbewilligung-g/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Grenzgänger kehren in der Regel täglich oder mindestens einmal wöchentlich an den ausländischen Hauptwohnsitz zurück.",
+          "evidence": "kehren in der Regel täglich oder mindestens einmal wöchentlich an ihren ausländischen Hauptwohnsitz zurück"
+        },
+        {
+          "claim": "Als Grenzgänger gelten EU/EFTA-Staatsangehörige, die in einem EU/EFTA-Staat wohnen und in der Schweiz arbeiten.",
+          "evidence": "Als Grenzgängerin und Grenzgänger werden Staatsangehörige der EU/EFTA bezeichnet"
+        },
+        {
+          "claim": "Drittstaatsangehörige brauchen ein dauerhaftes Anwesenheitsrecht in einem Nachbarstaat und sechs Monate Wohnsitz in der Grenzzone.",
+          "evidence": "wenn sie ein dauerhaftes Anwesenheitsrecht in einem Nachbarstaat der Schweiz besitzen und seit mindestens sechs Monaten in der Grenzzone"
+        },
+        {
+          "claim": "Sie müssen in der benachbarten Grenzzone der Schweiz erwerbstätig sein.",
+          "evidence": "Sie müssen zudem innerhalb der benachbarten Grenzzone der Schweiz erwerbstätig sein"
+        }
+      ]
+    },
+    {
+      "id": "so-kurzaufenthaltsbewilligung-l",
+      "format": "guida",
+      "keyword": "Kurzaufenthaltsbewilligung L in Solothurn: Dauer, Zweck und Gültigkeit bis zu einem Jahr",
+      "angle": "Wer eine Bewilligung L erhält und wie lange sie gilt.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/aufenthalt-und-integration/bewilligungen/kurzaufenthaltsbewilligung-l/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Gültigkeitsdauer beträgt bis zu einem Jahr.",
+          "evidence": "Die Gültigkeitsdauer der Kurzaufenthaltsbewilligung beträgt bis zu einem Jahr"
+        },
+        {
+          "claim": "Der Aufenthalt dauert in der Regel weniger als ein Jahr.",
+          "evidence": "Dieser Aufenthalt dauert in der Regel weniger als ein Jahr"
+        },
+        {
+          "claim": "Der Aufenthalt ist befristet und zweckgebunden, mit oder ohne Erwerbstätigkeit.",
+          "evidence": "sich befristet für einen bestimmten Aufenthaltszweck mit oder ohne Erwerbstätigkeit in der Schweiz aufhalten"
+        }
+      ]
+    },
+    {
+      "id": "so-aufenthaltsbewilligung-b",
+      "format": "guida",
+      "keyword": "Aufenthaltsbewilligung B im Kanton Solothurn: ein bis fünf Jahre gültig und wofür",
+      "angle": "Was die Aufenthaltsbewilligung B ist und wie lange sie gilt.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/aufenthalt-und-integration/bewilligungen/aufenthaltsbewilligung-b/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Gültigkeitsdauer beträgt ein bis fünf Jahre.",
+          "evidence": "Die Gültigkeitsdauer der Aufenthaltsbewilligung beträgt ein bis fünf Jahre"
+        },
+        {
+          "claim": "Aufenthalter halten sich für einen bestimmten Zweck längerfristig in der Schweiz auf.",
+          "evidence": "die sich für einen bestimmten Zweck längerfristig mit oder ohne Erwerbstätigkeit in der Schweiz aufhalten"
+        },
+        {
+          "claim": "Es gibt je ein Infoblatt für EU- und Drittstaatsangehörige.",
+          "evidence": "Info Aufenthaltsbewilligung Drittstaat"
+        }
+      ]
+    },
+    {
+      "id": "so-niederlassungsbewilligung-c",
+      "format": "guida",
+      "keyword": "Niederlassungsbewilligung C in Solothurn: nach fünf oder zehn Jahren und vorzeitige Erteilung",
+      "angle": "Wann die Niederlassungsbewilligung C erteilt wird und welche Voraussetzungen für die vorzeitige Erteilung gelten.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/aufenthalt-und-integration/bewilligungen/niederlassungsbewilligung-c/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Bewilligung wird nach fünf oder zehn Jahren Aufenthalt erteilt.",
+          "evidence": "Die Niederlassungsbewilligung wird nach einem Aufenthalt von fünf oder zehn Jahren in der Schweiz erteilt"
+        },
+        {
+          "claim": "Sie ist unbefristet, mit einer Kontrollfrist alle fünf Jahre.",
+          "evidence": "Sie ist unbefristet, unterliegt jedoch einer Kontrollfrist alle fünf Jahre"
+        },
+        {
+          "claim": "Staaten mit Niederlassungsvereinbarung erhalten sie schon nach fünf Jahren.",
+          "evidence": "Staatsangehörige von Staaten mit einer Niederlassungsvereinbarung erhalten schon nach fünf Jahren die Niederlassungsbewilligung"
+        },
+        {
+          "claim": "Für die vorzeitige Erteilung braucht es fünf Jahre Aufenthaltsbewilligung.",
+          "evidence": "seit fünf Jahren im Besitz einer Aufenthaltsbewilligung"
+        }
+      ]
+    },
+    {
+      "id": "so-kantonswechsel-aufenthaltsbewilligung",
+      "format": "guida",
+      "keyword": "Kantonswechsel mit Ausländerausweis: Anspruch, Voraussetzungen und Zuständigkeit",
+      "angle": "Was bei einem Umzug in oder aus dem Kanton Solothurn mit Bewilligung L, B oder C gilt.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/aufenthalt-und-integration/kantonswechsel/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Bewilligungen L, B und C gelten nur für den ausstellenden Kanton.",
+          "evidence": "Kurzaufenthalts-, Aufenthalts- und Niederlassungsbewilligungen gelten nur für den Kanton, der sie ausgestellt hat"
+        },
+        {
+          "claim": "Das Gesuch ist im Voraus zu stellen und der Entscheid abzuwarten.",
+          "evidence": "Ein Gesuch ist im Voraus zu stellen und der Entscheid im aktuellen Wohnkanton abzuwarten"
+        },
+        {
+          "claim": "Mit Aufenthaltsbewilligung darf man nicht arbeitslos sein.",
+          "evidence": "dass sie nicht arbeitslos sind bzw. einer Erwerbstätigkeit nachgehen"
+        },
+        {
+          "claim": "Die Zuständigkeit wechselt erst mit der Bewilligung des Kantonswechsels.",
+          "evidence": "erst mit der Bewilligung des Kantonswechsels vom alten Wohnkanton auf den neuen über"
+        }
+      ]
+    },
+    {
+      "id": "so-familiennachzug-eu-efta",
+      "format": "guida",
+      "keyword": "Familiennachzug aus der EU in den Kanton Solothurn: Ehegatten, Kinder unter 21 und Eltern",
+      "angle": "Wer als Familienangehöriger von EU/EFTA-Bürgern nachziehen darf.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/einreise/familiennachzug/gesuchstellende-eu-efta/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Kinder oder Grosskinder unter 21 Jahren oder mit Unterhalt dürfen nachziehen.",
+          "evidence": "Kinder oder Grosskinder unter 21 Jahren oder denen Unterhalt gewährt wird"
+        },
+        {
+          "claim": "Eltern und Grosseltern dürfen nachziehen, wenn ihnen Unterhalt gewährt wird.",
+          "evidence": "Eltern und Grosseltern, sofern ihnen Unterhalt gewährt wird"
+        },
+        {
+          "claim": "Die nachziehende Person darf nach Erteilung der Bewilligung arbeiten.",
+          "evidence": "Die nachzuziehende Person darf in der Schweiz arbeiten, sobald ihr die Bewilligung erteilt worden ist"
+        },
+        {
+          "claim": "Zur Heiratsvorbereitung kann der Aufenthalt für drei Monate bewilligt werden.",
+          "evidence": "kann für drei Monate bewilligt werden, um die Heirat vorzubereiten"
+        }
+      ]
+    },
+    {
+      "id": "so-selbstaendige-erwerbstaetigkeit-eu-efta",
+      "format": "guida",
+      "keyword": "Selbständig in Solothurn als EU-Bürger: Bewilligung, AHV-Anmeldung und Aufenthaltsrecht",
+      "angle": "Was EU/EFTA-Staatsangehörige für eine selbständige Erwerbstätigkeit im Kanton Solothurn brauchen.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/arbeit/eu-efta/selbstaendige-erwerbstaetigkeit/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Neueinreisende brauchen eine Bewilligung für die selbständige Erwerbstätigkeit.",
+          "evidence": "EU/EFTA-Staatsangehörige brauchen eine Bewilligung, wenn sie eine selbständige Erwerbstätigkeit aufnehmen wollen"
+        },
+        {
+          "claim": "Als Nachweis genügt ein Unternehmen mit effektiver, existenzsichernder Geschäftstätigkeit.",
+          "evidence": "Als Nachweis genügt die Errichtung eines Unternehmens oder einer Betriebsstätte mit effektiver und existenzsichernder Geschäftstätigkeit in der Schweiz"
+        },
+        {
+          "claim": "Die Anmeldung bei der AHV-Ausgleichskasse ist unumgänglich.",
+          "evidence": "Ebenso ist die Anmeldung an die AHV (Ausgleichskasse) als selbständig erwerbstätige Person unumgänglich"
+        },
+        {
+          "claim": "Wer von der Sozialhilfe abhängig wird, verliert das Aufenthaltsrecht.",
+          "evidence": "Sie verlieren Ihr Aufenthaltsrecht, wenn Sie die eigenen Mittel nicht mehr selber aufbringen und von der Sozialhilfe abhängig werden"
+        }
+      ]
+    },
+    {
+      "id": "so-dienstleistungen-bis-90-tage-meldeverfahren",
+      "format": "approfondimento",
+      "keyword": "Arbeiten bis 90 Tage ohne Bewilligung: Meldeverfahren und Entsendung im Kanton Solothurn",
+      "angle": "Wann entsandte Arbeitnehmende aus der EU keine Bewilligung brauchen und wann ein Gesuch nötig ist.",
+      "source": {
+        "url": "https://so.ch/verwaltung/departement-des-innern/migrationsamt/arbeit/eu-efta/dienstleistungen/",
+        "publisher": "Migrationsamt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Bis 90 Arbeitstage pro Kalenderjahr ist keine Bewilligung nötig.",
+          "evidence": "für einen Aufenthalt von höchstens 90 Arbeitstagen pro Kalenderjahr keine Bewilligung"
+        },
+        {
+          "claim": "Dienstleistungen über 90 Tage sind bewilligungspflichtig.",
+          "evidence": "Dienstleistungen über 90 Tage im Kalenderjahr sind bewilligungspflichtig"
+        },
+        {
+          "claim": "Der Arbeitgeber reicht das Gesuch beim Migrationsamt ein.",
+          "evidence": "Der Arbeitgeber muss ein entsprechendes Gesuch beim Migrationsamt einreichen"
+        },
+        {
+          "claim": "Es braucht einen konkreten Auftrag eines schweizerischen Unternehmens.",
+          "evidence": "Für die Dienstleistung muss ein konkreter Auftrag eines schweizerischen Unternehmens bestehen"
+        }
+      ]
+    },
+    {
+      "id": "so-schweizer-pass-id-beantragen",
+      "format": "guida",
+      "keyword": "Pass oder Identitätskarte im Kanton Solothurn beantragen: Termin, Dokumente und Zustellung",
+      "angle": "Das Vorgehen beim Ausweiszentrum Solothurn von der Terminvereinbarung bis zur Zustellung.",
+      "source": {
+        "url": "https://so.ch/services/schweizer-pass-oder-kombi-pass-id-beantragen/",
+        "publisher": "Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Voraussetzung sind Wohnsitz in einer Solothurner Gemeinde und Schweizer Staatsangehörigkeit.",
+          "evidence": "Anmeldung/Wohnsitz bei einer Solothurner Gemeinde erforderlich und im Besitz der Schweizer Staatsangehörigkeit"
+        },
+        {
+          "claim": "Die Gebühr wird direkt vor Ort bezahlt.",
+          "evidence": "Bezahlung der Gebühr direkt vor Ort"
+        },
+        {
+          "claim": "Der Ausweis wird in der Regel eingeschrieben an die private Adresse zugestellt.",
+          "evidence": "Die beantragte Ausweisschrift wird i. d. R. mit eingeschriebener Post an die private Adresse zugestellt"
+        },
+        {
+          "claim": "Je nach Fall braucht es ein Zivilstandsdokument oder einen Einbürgerungsentscheid.",
+          "evidence": "Zivilstandsdokument (bspw. Geburtsschein, Namensänderung usw.) oder Einbürgerungsentscheid"
+        }
+      ]
+    },
+    {
+      "id": "so-gesetzliche-feiertage-2026",
+      "format": "dati",
+      "keyword": "Feiertage 2026 im Kanton Solothurn: Daten, Bucheggberg und Fristberechnung",
+      "angle": "Die gesetzlichen Feiertage 2026 und der Hinweis, wofür sie gelten.",
+      "source": {
+        "url": "https://so.ch/allgemeine-informationen/gesetzliche-feiertage/",
+        "publisher": "Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Feiertage dienen zur Berechnung von rechtlichen Fristen.",
+          "evidence": "Die hier aufgeführten Feiertage dienen zur Berechnung von rechtlichen Fristen"
+        },
+        {
+          "claim": "Der 1. Mai gilt ab 12.00 Uhr.",
+          "evidence": "Tag der Arbeit, 1. Mai (ab 12.00 Uhr)"
+        },
+        {
+          "claim": "Der Bundesfeiertag fällt 2026 auf einen Samstag.",
+          "evidence": "01.08. Samstag Bundesfeiertag, 1. August"
+        },
+        {
+          "claim": "Einige Feiertage gelten nicht im Bezirk Bucheggberg.",
+          "evidence": "nicht im Bezirk Bucheggberg"
+        }
+      ]
+    },
+    {
+      "id": "so-feiertage-arbeitsrecht-sonntagsarbeit",
+      "format": "guida",
+      "keyword": "Feiertage und Arbeitsrecht in Solothurn: acht kantonale Feiertage und Bewilligung für Sonntagsarbeit",
+      "angle": "Welche Feiertage den Sonntagen gleichgestellt sind und was Betriebe beachten müssen.",
+      "source": {
+        "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/arbeitsbedingungen/arbeitsinspektorat/feiertage/",
+        "publisher": "Amt für Wirtschaft und Arbeit Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Der 1. August ist ein dem Sonntag gleichgestellter bezahlter Feiertag.",
+          "evidence": "ist der Bundesfeiertag (1. August) ein dem Sonntag gleichgestellter bezahlter Feiertag"
+        },
+        {
+          "claim": "Die Kantone können höchstens acht weitere Feiertage gleichstellen.",
+          "evidence": "Die Kantone können höchstens acht weitere Feiertage im Jahr den Sonntagen gleichstellen"
+        },
+        {
+          "claim": "Für den Bezirk Bucheggberg gilt eine kürzere Liste.",
+          "evidence": "Für den Bezirk Bucheggberg sind folgende Feiertage den Sonntagen gleichgestellt"
+        },
+        {
+          "claim": "Betriebe brauchen für Arbeit an diesen Feiertagen eine Sonntagsarbeitsbewilligung.",
+          "evidence": "benötigen Betriebe, die dem Arbeitsgesetz unterstehen, eine Bewilligung für Sonntagsarbeit"
+        }
+      ]
+    },
+    {
+      "id": "so-arbeitslosenentschaedigung-anspruch",
+      "format": "guida",
+      "keyword": "Arbeitslosenentschädigung im Kanton Solothurn: Anmeldung beim RAV, Formulare und Anspruch",
+      "angle": "Wie man sich arbeitslos meldet, welche Formulare nötig sind und wer Anspruch hat.",
+      "source": {
+        "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/arbeitslosenkasse/arbeitslosenentschaedigung/",
+        "publisher": "Amt für Wirtschaft und Arbeit Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Anmeldung beim RAV muss spätestens am ersten Tag der Arbeitslosigkeit erfolgen.",
+          "evidence": "Melden Sie sich spätestens am ersten Tag Ihrer Arbeitslosigkeit auf dem zuständigen RAV an"
+        },
+        {
+          "claim": "Arbeitgeberbescheinigungen müssen von allen Arbeitgebenden der letzten zwei Jahre ausgefüllt werden.",
+          "evidence": "muss von allen Arbeitgebenden der letzten zwei Jahren ausgefüllt werden"
+        },
+        {
+          "claim": "Anspruch hat, wer die Voraussetzungen kumulativ erfüllt, unter anderem Wohnsitz in der Schweiz.",
+          "evidence": "Anspruch auf ALE hat, wer folgenden Voraussetzungen kumulativ erfüllt"
+        },
+        {
+          "claim": "Die Entschädigung wird während längstens 2 Jahren ausgerichtet.",
+          "evidence": "Arbeitslosenentschädigung während längstens 2 Jahren"
+        }
+      ]
+    },
+    {
+      "id": "so-steuererlass-existenzminimum",
+      "format": "guida",
+      "keyword": "Steuererlass im Kanton Solothurn: Gründe, Existenzminimum und zuständige Erlassabteilung",
+      "angle": "Wann Steuern oder Gebühren ganz oder teilweise erlassen werden.",
+      "source": {
+        "url": "https://so.ch/verwaltung/finanzdepartement/departementssekretariat/erlass-von-steuern-und-gebuehren/",
+        "publisher": "Finanzdepartement Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Erlass gibt es, wenn die Steuerschuld trotz Einschränkung auf das Existenzminimum nicht beglichen werden kann.",
+          "evidence": "wenn sie die Steuerschuld trotz Einschränkung der Lebenshaltungskosten auf das Existenzminimum in absehbarer Zeit nicht vollumfänglich begleichen können"
+        },
+        {
+          "claim": "Das Existenzminimum richtet sich nach den Richtlinien der Aufsichtsbehörde für Schuldbetreibung und Konkurs.",
+          "evidence": "richtet sich nach den Richtlinien der Aufsichtsbehörde für Schuldbetreibung und Konkurs des Kantons Solothurn"
+        },
+        {
+          "claim": "Erlassgründe sind unter anderem Krankheit, Arbeitslosigkeit und Todesfall.",
+          "evidence": "Naturereignisse, Todesfall, Unglück, Krankheit, Arbeitslosigkeit, geschäftliche Rückschläge und dergleichen"
+        },
+        {
+          "claim": "Über Erlassgesuche zu Staats- und Bundessteuern entscheidet die Erlassabteilung.",
+          "evidence": "Über Erlassgesuche von Staats- und Bundessteuern sowie Gebühren entscheidet die Erlassabteilung"
+        }
+      ]
+    },
+    {
+      "id": "so-alimentenhilfe-bevorschussung-inkasso",
+      "format": "guida",
+      "keyword": "Alimentenhilfe im Kanton Solothurn: Bevorschussung und Inkassohilfe bei ausbleibendem Unterhalt",
+      "angle": "Wer Alimentenhilfe beantragen kann und was Bevorschussung und Inkassohilfe unterscheidet.",
+      "source": {
+        "url": "https://so.ch/services/alimentenbevorschussung-oder-alimenteninkasso-beantragen/",
+        "publisher": "Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Alimentenhilfe gibt es, wenn Unterhaltsbeiträge unvollständig, unregelmässig oder gar nicht bezahlt werden.",
+          "evidence": "Alimentenhilfe kann in Anspruch genommen werden, wenn Unterhaltsbeiträge unvollständig, unregelmässig oder gar nicht bezahlt werden"
+        },
+        {
+          "claim": "Sie umfasst Alimentenbevorschussung und Inkassohilfe.",
+          "evidence": "Zur Alimentenhilfe gehören die Alimentenbevorschussung und die Inkassohilfe"
+        },
+        {
+          "claim": "Die Inkassohilfe unterstützt bei der rechtlichen Durchsetzung des Unterhaltsanspruchs.",
+          "evidence": "Mit der Inkassohilfe werden unterhaltsberechtigte Personen bei der (rechtlichen) Durchsetzung ihres Unterhaltsanspruchs unterstützt"
+        },
+        {
+          "claim": "Es gibt ein eigenes Formular für volljährige Kinder.",
+          "evidence": "Alimentenhilfe für volljährige Kinder"
+        }
+      ]
+    },
+    {
+      "id": "so-erbenbescheinigung-erbschaftsamt",
+      "format": "guida",
+      "keyword": "Erbenbescheinigung im Kanton Solothurn: welche Amtschreiberei für den Nachlass zuständig ist",
+      "angle": "Wer für die Abwicklung eines Nachlasses zuständig ist und welche Erbschaftsämter es gibt.",
+      "source": {
+        "url": "https://so.ch/verwaltung/finanzdepartement/erbschaftsaemter/",
+        "publisher": "Finanzdepartement Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Zuständig ist die Amtschreiberei am letzten Wohnsitz des Erblassers.",
+          "evidence": "in deren Amtskreis der Erblasser oder die Erblasserin den letzten Wohnsitz hatte"
+        },
+        {
+          "claim": "Die Erbschaftsämter stellen Erbenbescheinigungen aus.",
+          "evidence": "Ausstellen von Erbenbescheinigungen"
+        },
+        {
+          "claim": "Es gibt ein Erbschaftsamt in Grenchen-Bettlach.",
+          "evidence": "Amtschreiberei Grenchen-Bettlach Erbschaftsamt"
+        },
+        {
+          "claim": "Es gibt ein Erbschaftsamt in der Region Solothurn.",
+          "evidence": "Amtschreiberei Region Solothurn Erbschaftsamt"
+        }
+      ]
+    },
+    {
+      "id": "so-fahrzeug-neueinloesung-kantonswechsel",
+      "format": "guida",
+      "keyword": "Auto ummelden im Kanton Solothurn: Neueinlösung, Versicherungsnachweis und Anmeldung bei der Gemeinde",
+      "angle": "Welche Schritte und Dokumente für Neueinlösung oder Kantonswechsel eines Fahrzeugs nötig sind.",
+      "source": {
+        "url": "https://so.ch/verwaltung/bau-und-justizdepartement/motorfahrzeugkontrolle/fahrzeuge/fahrzeug-einloesen/neueinloesung-kantonswechsel/",
+        "publisher": "Motorfahrzeugkontrolle Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Vor der Immatrikulation muss man sich bei der Einwohnergemeinde des neuen Wohnorts anmelden.",
+          "evidence": "Sie sich vor der Immatrikulation Ihres Fahrzeuges bei der Einwohnergemeinde Ihres neuen Wohnortes anmelden müssen"
+        },
+        {
+          "claim": "Die Neueinlösung geht in einer Prüfstelle oder per Post.",
+          "evidence": "in einer unserer Prüfstellen vornehmen oder per Post erledigen"
+        },
+        {
+          "claim": "Der Versicherungsnachweis darf höchstens 30 Tage zurückliegen.",
+          "evidence": "dessen Gültigkeitsbereich max. 30 Tage in der Vergangenheit liegen darf"
+        },
+        {
+          "claim": "Ausländer legen den Ausländerausweis vor.",
+          "evidence": "Bei Ausländern: Ausländerausweis"
+        }
+      ]
+    },
+    {
+      "id": "so-fuehrerausweis-kantonswechsel-adresse",
+      "format": "guida",
+      "keyword": "Führerausweis bei Umzug in den Kanton Solothurn: blauer Ausweis, Kreditkartenformat und Adressmeldung",
+      "angle": "Wie der Führerausweis bei Kantonswechsel oder Wohnortwechsel angepasst wird.",
+      "source": {
+        "url": "https://so.ch/verwaltung/bau-und-justizdepartement/motorfahrzeugkontrolle/fuehrerinnen-und-fuehrer/fahrzeugfuehrerinnen-und-fahrzeugfuehrer/kantonswechsel/",
+        "publisher": "Motorfahrzeugkontrolle Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Unterlagen können in einer Prüfstelle abgegeben oder per Post gesendet werden.",
+          "evidence": "in einer unserer Prüfstellen abgeben oder uns per Post zustellen"
+        },
+        {
+          "claim": "Beim blauen Ausweis braucht es ein farbiges Passfoto.",
+          "evidence": "1 farbiges Passfoto"
+        },
+        {
+          "claim": "Beim Kreditkartenformat genügt die Meldung der neuen Adresse über das Kontaktformular.",
+          "evidence": "Melden Sie uns die neue Adresse über unser Kontaktformular"
+        },
+        {
+          "claim": "Die Adressänderung geht auch schriftlich oder per E-Mail.",
+          "evidence": "Sie können die Adressänderung auch schriftlich oder mit Email vornehmen"
+        }
+      ]
+    },
+    {
+      "id": "so-fahreignung-ab-75-jahren",
+      "format": "guida",
+      "keyword": "Fahreignungsuntersuchung ab 75 Jahren: kontrollärztliche Untersuchung alle zwei Jahre im Kanton Solothurn",
+      "angle": "Seit wann Seniorinnen und Senioren erst ab 75 zur verkehrsmedizinischen Untersuchung müssen.",
+      "source": {
+        "url": "https://so.ch/verwaltung/bau-und-justizdepartement/motorfahrzeugkontrolle/fuehrerinnen-und-fuehrer/fahreignungsuntersuchungen-mit-75-jahren-ab-1-januar-2019/",
+        "publisher": "Motorfahrzeugkontrolle Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Seniorinnen und Senioren müssen erst ab 75 alle zwei Jahre zur Untersuchung.",
+          "evidence": "sich Seniorinnen und Senioren neu erst ab dem Alter von 75 Jahren alle zwei Jahre einer verkehrsmedizinischen Fahreignungsuntersuchung unterziehen müssen"
+        },
+        {
+          "claim": "Die Regelung gilt seit dem 1. Januar 2019.",
+          "evidence": "ist seit dem 1. Januar 2019 in Kraft"
+        },
+        {
+          "claim": "National- und Ständerat haben die Änderung beschlossen.",
+          "evidence": "National- und Ständerat haben beschlossen"
+        }
+      ]
+    },
+    {
+      "id": "so-steueramt-online-services",
+      "format": "guida",
+      "keyword": "Steueramt Solothurn online: Fristverlängerung, Steuerrechner, Steuerkonto und eQST für Arbeitgeber",
+      "angle": "Die Online-Dienste des Steueramts für Privatpersonen und Arbeitgeber.",
+      "source": {
+        "url": "https://so.ch/verwaltung/finanzdepartement/steueramt/",
+        "publisher": "Steueramt Kanton Solothurn",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Fristverlängerung kann online beantragt werden.",
+          "evidence": "Online Fristverlängerung beantragen. Schnell und unkompliziert"
+        },
+        {
+          "claim": "Arbeitgeber füllen die Quellensteuerabrechnung online aus.",
+          "evidence": "Quellensteuerabrechnungen online ausfüllen für Arbeitgeber"
+        },
+        {
+          "claim": "Es gibt einen Steuerrechner für natürliche Personen.",
+          "evidence": "Steuerrechner für Natürliche Personen"
+        },
+        {
+          "claim": "Das Steuerbuch zeigt die Steuerpraxis im Überblick.",
+          "evidence": "Die Steuerpraxis des Kantons Solothurn im Überblick"
+        }
+      ]
+    }
+  ]
+}

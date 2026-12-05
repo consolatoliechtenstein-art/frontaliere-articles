@@ -1440,6 +1440,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-san-gallo-mandato-cellulari-scuola': {
+    title: 'San Gallo: mandato per una legge sui cellulari a scuola',
+    description: 'Il Consiglio cantonale incarica il governo di preparare una legge per vietare i cellulari nell\'intero perimetro delle scuole dell\'obbligo.',
+    keywords: 'frontalieri, ticino, svizzera, italia, gallo, mandato, legge, cellulari',
+    ogTitle: 'San Gallo: mandato per una legge sui cellulari a scuola',
+    ogDescription: 'Il Consiglio cantonale ha incaricato il governo di elaborare una legge per le scuole dell\'obbligo. La mozione SVP includeva lezioni, pause e strutture diurne; le sue eccezioni non sono ancora disposizioni definitive del testo.',
+    canonicalPath: '/articoli-san-gallo/san-gallo-mandato-cellulari-scuola/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "San Gallo: mandato per una legge sui cellulari a scuola",
+      "description": "Il Consiglio cantonale incarica il governo di preparare una legge per vietare i cellulari nell'intero perimetro delle scuole dell'obbligo.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-consiglio-gruppo-caldo-scuola.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-05T16:42:33+00:00",
+      "dateModified": "2026-12-05T16:42:33+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-san-gallo/san-gallo-mandato-cellulari-scuola/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

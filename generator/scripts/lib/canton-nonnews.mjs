@@ -178,16 +178,50 @@ export function normalizeEvidenceText(text) {
     .toLowerCase();
 }
 
-const ENTITIES = { '&nbsp;': ' ', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&apos;': "'", '&rsquo;': "'", '&lsquo;': "'", '&#x27;': "'", '&lt;': '<', '&gt;': '>' };
+const LATIN1_ENTITY_NAMES = (
+  'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para '
+  + 'middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave '
+  + 'Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc '
+  + 'Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc '
+  + 'iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml'
+).split(' ');
+
+/** Entita' con nome (HTML 4, nomi sensibili alle maiuscole) usate in it/fr/de. */
+const NAMED_ENTITIES = new Map([
+  ['amp', '&'], ['lt', '<'], ['gt', '>'], ['quot', '"'], ['apos', "'"],
+  ...LATIN1_ENTITY_NAMES.map((name, i) => [name, String.fromCodePoint(160 + i)]),
+  ['OElig', '\u0152'], ['oelig', '\u0153'], ['Scaron', '\u0160'], ['scaron', '\u0161'], ['Yuml', '\u0178'],
+  ['ensp', '\u2002'], ['emsp', '\u2003'], ['thinsp', '\u2009'],
+  ['ndash', '\u2013'], ['mdash', '\u2014'], ['lsquo', '\u2018'], ['rsquo', '\u2019'], ['sbquo', '\u201A'],
+  ['ldquo', '\u201C'], ['rdquo', '\u201D'], ['bdquo', '\u201E'], ['bull', '\u2022'], ['hellip', '\u2026'],
+  ['prime', '\u2032'], ['lsaquo', '\u2039'], ['rsaquo', '\u203A'], ['euro', '\u20AC'], ['trade', '\u2122'],
+]);
+
+/**
+ * Decodifica le entita' HTML in UN solo passaggio: `&amp;eacute;` diventa
+ * `&eacute;` (il risultato non viene riesaminato). Un'entita' sconosciuta o un
+ * codice fuori intervallo restano com'erano. Il trattino morbido (`&shy;`) si
+ * toglie, perche' spezzerebbe le parole nel confronto verbatim.
+ */
+export function decodeHtmlEntities(text) {
+  return String(text ?? '').replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]{1,9}));/g, (m, dec, hex, name) => {
+    if (name) {
+      const v = NAMED_ENTITIES.get(name);
+      if (v === undefined) return m;
+      return name === 'shy' ? '' : v;
+    }
+    const cp = dec ? Number(dec) : parseInt(hex, 16);
+    if (!Number.isInteger(cp) || cp < 1 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) return m;
+    return cp === 0xad ? '' : String.fromCodePoint(cp);
+  });
+}
 
 /** Testo leggibile di una pagina HTML (senza script/stile/tag). */
 export function htmlToPlainText(html) {
-  return String(html ?? '')
+  return decodeHtmlEntities(String(html ?? '')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&(nbsp|amp|quot|#39|apos|rsquo|lsquo|#x27|lt|gt);/g, (m) => ENTITIES[m] ?? m)
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -209,12 +243,21 @@ export function verifyTopicOnPage(topic, pageText, minFacts = MIN_VERIFIED_FACTS
   return { found, missing, ok: found.length >= minFacts };
 }
 
+/** `Retry-After` (secondi o data HTTP) in millisecondi; `null` se assente o illeggibile. */
+export function parseRetryAfterMs(value, now = Date.now()) {
+  if (value == null || String(value).trim() === '') return null;
+  const text = String(value).trim();
+  if (/^\d+$/.test(text)) return Number(text) * 1000;
+  const at = Date.parse(text);
+  return Number.isFinite(at) ? Math.max(0, at - now) : null;
+}
+
 /**
  * Scarica la fonte ufficiale. `fetchImpl` e' iniettabile (test, script).
  *
  * @returns {Promise<{ ok: boolean, status: number, text: string, error?: string }>}
  */
-export async function fetchSourcePage(url, { fetchImpl = globalThis.fetch, timeoutMs = 25_000 } = {}) {
+export async function fetchSourcePage(url, { fetchImpl = globalThis.fetch, timeoutMs = FETCH_TIMEOUT_MS } = {}) {
   try {
     const res = await fetchImpl(url, {
       headers: { 'user-agent': NONNEWS_USER_AGENT, accept: 'text/html,application/xhtml+xml', 'accept-language': 'de,fr;q=0.8,it;q=0.5' },
@@ -222,7 +265,7 @@ export async function fetchSourcePage(url, { fetchImpl = globalThis.fetch, timeo
       signal: AbortSignal.timeout(timeoutMs),
     });
     const status = Number(res?.status) || 0;
-    if (status !== 200) return { ok: false, status, text: '', error: `HTTP ${status}` };
+    if (status !== 200) return { ok: false, status, text: '', error: `HTTP ${status}`, retryAfterMs: parseRetryAfterMs(res?.headers?.get?.('retry-after')) };
     return { ok: true, status, text: htmlToPlainText(await res.text()) };
   } catch (e) {
     return { ok: false, status: 0, text: '', error: String(e?.message || e) };
@@ -247,6 +290,70 @@ function cantonNameTokens() {
     for (const part of folded.split(/[^a-z0-9]+/)) if (part.length > 2) tokens.add(part);
   }
   return tokens;
+}
+
+export const MAX_RATE_LIMIT_ATTEMPTS = 5;
+const RATE_LIMIT_BASE_MS = 5_000;
+const RATE_LIMIT_MAX_WAIT_MS = 120_000;
+
+/** Timeout di un singolo fetch di fonte. */
+export const FETCH_TIMEOUT_MS = 25_000;
+
+/** Pausa minima fra due richieste allo stesso host. */
+export const POLITE_DELAY_MS = 400;
+
+/**
+ * Budget ridotto per la generazione: il run ha una scadenza, quindi pochi
+ * tentativi e attese brevi (max ~2 s + 4 s, tetto 15 s per attesa).
+ */
+export const GENERATION_RATE_LIMIT_RETRY = Object.freeze({ attempts: 3, baseMs: 2_000, maxWaitMs: 15_000 });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Avvolge `fetchPage` con: pausa minima per host fra due richieste e, su HTTP
+ * 429, nuovi tentativi limitati con attesa crescente (base * 2^n) che non e'
+ * mai inferiore a `Retry-After`. Esauriti i tentativi restituisce l'ultima
+ * risposta con `rateLimited: true`.
+ */
+export function withRateLimitRetry(fetchPage, {
+  delayMs = POLITE_DELAY_MS, attempts = MAX_RATE_LIMIT_ATTEMPTS, baseMs = RATE_LIMIT_BASE_MS,
+  maxWaitMs = RATE_LIMIT_MAX_WAIT_MS, sleepImpl = sleep, now = Date.now, log = () => {},
+  deadlineMs = null, fetchTimeoutMs = FETCH_TIMEOUT_MS,
+} = {}) {
+  const nextFreeAt = new Map();
+  const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
+  const deadline = () => (typeof deadlineMs === 'function' ? deadlineMs() : deadlineMs);
+  const remaining = () => { const d = deadline(); return Number.isFinite(d) ? d - now() : Infinity; };
+  const timedOut = () => ({ ok: false, status: 0, text: '', error: 'deadline', deadlineExceeded: true });
+  return async (url) => {
+    const host = hostOf(url);
+    let page;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      // Con una scadenza ne' attese ne' tentativi (ne' il timeout del fetch)
+      // possono superarla: l'ultima risposta utile resta, altrimenti `deadline`.
+      const pause = (nextFreeAt.get(host) ?? 0) - now();
+      if (pause > 0) {
+        if (pause >= remaining()) return page ? { ...page, rateLimited: page.status === 429, deadlineExceeded: true } : timedOut();
+        await sleepImpl(pause);
+      }
+      const left = remaining();
+      if (left <= 0) return page ? { ...page, rateLimited: page.status === 429, deadlineExceeded: true } : timedOut();
+      page = await fetchPage(url, Number.isFinite(left) ? { timeoutMs: Math.max(1, Math.min(fetchTimeoutMs, left)) } : undefined);
+      nextFreeAt.set(host, now() + delayMs);
+      if (page?.status !== 429) return page;
+      const wait = Math.min(maxWaitMs, Math.max(baseMs * 2 ** (attempt - 1), page.retryAfterMs ?? 0));
+      if (attempt === attempts) {
+        // Budget esaurito: il cooldown dell'host indicato da Retry-After resta.
+        if (page.retryAfterMs) nextFreeAt.set(host, now() + Math.min(maxWaitMs, Math.max(delayMs, page.retryAfterMs)));
+        break;
+      }
+      if (wait >= remaining()) return { ...page, rateLimited: true, deadlineExceeded: true };
+      log(`… ${host} HTTP 429, tentativo ${attempt}/${attempts}, attendo ${Math.round(wait / 1000)}s`);
+      nextFreeAt.set(host, now() + wait);
+    }
+    return { ...page, rateLimited: true };
+  };
 }
 
 /**
@@ -364,11 +471,13 @@ export function rotationStart(section, now, size) {
  * @param {(topic: any) => boolean} [args.isPreflightDuplicate]
  * @param {(url: string) => Promise<{ok: boolean, status: number, text: string, error?: string}>} args.fetchPage
  * @param {Set<string>} [args.excludeIds] gia' tentati in questo run
- * @returns {Promise<{ topic: any, pageText: string, verified: string[], skipped: Array<{id: string, reason: string, detail?: string}> } | null>}
+ * @param {() => boolean} [args.hasTimeLeft] riserva di tempo ancora sufficiente (ricontrollata dopo ogni fetch)
+ * @returns {Promise<{ timeExhausted: true, topic: null, skipped: Array<any> } | { topic: any, pageText: string, verified: string[], skipped: Array<{id: string, reason: string, detail?: string}> } | null>}
  */
 export async function pickNonNewsTopic({
   section, pool, now = Date.now(), isRejected = () => false, isCovered = () => false,
   otherCantonArticles = [], isPreflightDuplicate = () => false, fetchPage, excludeIds = new Set(),
+  hasTimeLeft = () => true,
 }) {
   const topics = Array.isArray(pool?.topics) ? pool.topics : [];
   const skipped = [];
@@ -382,6 +491,9 @@ export async function pickNonNewsTopic({
     if (clone) { skipped.push({ id: topic.id, reason: 'template-clone', detail: clone.id }); continue; }
     if (isPreflightDuplicate(topic)) { skipped.push({ id: topic.id, reason: 'preflight-duplicate' }); continue; }
     const page = await fetchPage(topic.source.url);
+    // La riserva si ricontrolla dopo il fetch (che puo' aver speso minuti):
+    // senza tempo per generare il candidato non si accetta.
+    if (!hasTimeLeft()) return { timeExhausted: true, topic: null, skipped };
     if (!page?.ok) { skipped.push({ id: topic.id, reason: 'source-unreachable', detail: page?.error || `HTTP ${page?.status}` }); continue; }
     const check = verifyTopicOnPage(topic, page.text);
     if (!check.ok) { skipped.push({ id: topic.id, reason: 'facts-unverified', detail: `${check.found.length}/${MIN_VERIFIED_FACTS}` }); continue; }

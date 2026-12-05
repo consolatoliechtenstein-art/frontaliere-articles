@@ -27,7 +27,16 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.loop_clock != '
 #
 # ── ADATTAMENTI (manifest: `adapted`) ───────────────────────────────────────
 #  - Nessun `npm ci`; ponte RC in `generator/scripts/load-rc-env.mjs`.
-#  - Identità di promozione: `CORPUS_RUNTIME_PAT` (niente GitHub App qui).
+#  - Identità di promozione: `CORPUS_RUNTIME_PAT`, sempre: il gate `sender` di
+#    `issue-fix.yml`/`issue-decompose.yml` ammette l'owner, `valerielinc-ops` e
+#    `claude*`, non l'App, e un `labeled` dell'App non farebbe partire il fixer.
+#    Le LETTURE passano dal token d'installazione della GitHub App
+#    `frontaliere-automation` (`GH_READ_TOKEN`, bucket proprio: il PAT, 5.000/ora
+#    condivise con tutto il ciclo, si esauriva ogni ora, misurato il 2026-12-05),
+#    con il PAT come riserva (conio fallito o token rifiutato). La scelta e' per
+#    chiamata, in `scripts/ci/lib/gh-token-routing.mjs`; nel dubbio una chiamata
+#    e' una scrittura e resta sul PAT. La chiave dell'App entra solo nello step
+#    di conio, che gira solo su `main`: il drainer non esegue codice di una PR.
 #  - Il clock esterno attiva `corpus-followup-drainer` ogni 20 minuti.
 #  - Il drainer resta agganciato al clock per il recupero durevole, con wake-up
 #    `issues`/`workflow_run` bounded; il mutex del job `drain` è condiviso
@@ -131,6 +140,17 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
           create_credentials_file: false
           export_environment_variables: false
+
+      # Letture del drain sul token d'installazione dell'App (vedi l'intestazione).
+      # Solo su `main`: la chiave non entra mai in un run di un altro ref.
+      - name: Mint GitHub App token (reads, PAT fallback)
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/mint-app-token.mjs
 
       - name: Alert token-down (dedup, zero-Claude)
         if: always() && steps.corpus_rc_auth.outcome != 'skipped'
@@ -247,6 +267,21 @@ jobs:
             echo "::warning::Nessun PAT usabile → drainer inerte (la promozione non farebbe partire il fixer)."
             exit 0
           fi
+          # `APP_TOKEN_WORKFLOWS` descrive l'App, ma issue-fix pusha col PAT: se
+          # arrivasse al drainer, il pre-flight crederebbe pushabili i fix che
+          # toccano `.github/workflows/**` (capacita' del PAT: PAT_WORKFLOWS_SCOPE).
+          unset APP_TOKEN_WORKFLOWS
+          # Letture sul token App solo se l'installazione le serve davvero:
+          # sonda di una lettura issue e una PR (GraphQL), altrimenti PAT.
+          if [ -n "${APP_TOKEN:-}" ] && [ "${APP_TOKEN_ACTIONS:-}" = 'true' ] && [ "${APP_TOKEN_DATA_REFRESH:-}" = 'true' ] \
+              && GH_TOKEN="$APP_TOKEN" gh issue list --repo "$GITHUB_REPOSITORY" --limit 1 --json number > /dev/null \
+              && GH_TOKEN="$APP_TOKEN" gh pr list --repo "$GITHUB_REPOSITORY" --limit 1 --json number > /dev/null; then
+            export GH_READ_TOKEN="$APP_TOKEN"
+            echo "[token] followup-drainer: letture sull'installation token della GitHub App, scritture sul PAT."
+          else
+            echo "::warning::[token] followup-drainer: token App non disponibile o non idoneo alle letture — letture sul PAT operativo."
+          fi
+          unset APP_TOKEN APP_TOKEN_ACTIONS APP_TOKEN_DATA_REFRESH
           GH_TOKEN="$runtime_pat" node scripts/ci/followup-drainer.mjs
           rc=$?
           unset runtime_pat
@@ -265,4 +300,12 @@ jobs:
             RATE_LIMIT_RESOURCES=core,graphql \
             GH_TOKEN="$runtime_pat" \
             node scripts/ci/report-rate-limit-budget.mjs
+          # Stessa riga per il bucket dell'App: confronto PAT/App per la misura.
+          if [ -n "${APP_TOKEN:-}" ]; then
+            RATE_LIMIT_WORKFLOW=followup-drainer \
+              RATE_LIMIT_TOKEN_NAME=GITHUB_APP_INSTALLATION_TOKEN \
+              RATE_LIMIT_RESOURCES=core,graphql \
+              GH_TOKEN="$APP_TOKEN" \
+              node scripts/ci/report-rate-limit-budget.mjs
+          fi
           unset runtime_pat

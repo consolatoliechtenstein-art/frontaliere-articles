@@ -1,0 +1,620 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "tg.ch"
+  ],
+  "section": "canton-tg",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "topics": [
+    {
+      "id": "tg-lavorare-in-turgovia",
+      "format": "guida",
+      "keyword": "Lavorare in Turgovia dall'estero: annuncio ai servizi abitanti entro 14 giorni e regole per Stati terzi",
+      "angle": "Cosa devono fare cittadini UE/AELS e di Stati terzi che iniziano un lavoro nel Canton Turgovia.",
+      "source": {
+        "url": "https://migrationsamt.tg.ch/einreise-und-aufenthalt/einreise-mit-erwerbstaetigkeit.html/11464",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I cittadini UE/AELS possono accettare un lavoro in Svizzera grazie alla libera circolazione.",
+          "evidence": "EU/EFTA-Staatsangehörige sind aufgrund der Personenfreizügigkeit zwischen der Schweiz und der Europäischen Union berechtigt, eine Arbeitsstelle in der Schweiz aufzunehmen"
+        },
+        {
+          "claim": "Per soggiorni oltre 90 giorni ci si annuncia entro 14 giorni dall'ingresso al servizio abitanti del nuovo comune.",
+          "evidence": "innert 14 Tagen nach erfolgter Einreise bei den zuständigen Einwohnerdiensten der neuen Wohngemeinde anzumelden"
+        },
+        {
+          "claim": "Gli Stati terzi hanno bisogno di un permesso fin dal primo giorno.",
+          "evidence": "benötigen unabhängig von der Dauer ihres Aufenthalts eine ausländerrechtliche Bewilligung ab dem ersten Tag"
+        },
+        {
+          "claim": "Per gli Stati terzi serve anche un'abitazione adeguata.",
+          "evidence": "eine bedarfsgerechte Wohnung vorhanden ist"
+        }
+      ]
+    },
+    {
+      "id": "tg-ricongiungimento",
+      "format": "guida",
+      "keyword": "Ricongiungimento familiare in Turgovia: cinque anni, dodici mesi per i figli oltre i dodici anni e diritto per UE/AELS",
+      "angle": "Scadenze e diritti secondo il servizio migrazione turgoviese.",
+      "source": {
+        "url": "https://migrationsamt.tg.ch/einreise-und-aufenthalt/familiennachzug.html/11470",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il diritto va fatto valere entro cinque anni dalla nascita del vincolo familiare.",
+          "evidence": "innerhalb von fünf Jahren geltend gemacht werden"
+        },
+        {
+          "claim": "I figli sopra i dodici anni vanno fatti venire entro dodici mesi.",
+          "evidence": "Kinder über zwölf Jahre müssen innerhalb von zwölf Monaten nachgezogen werden"
+        },
+        {
+          "claim": "Coniugi e figli sotto i 18 anni di cittadini svizzeri hanno diritto al permesso.",
+          "evidence": "Kinder unter 18 Jahren von Schweizer Staatsangehörigen haben Anspruch auf Erteilung und Verlängerung der Aufenthaltsbewilligung"
+        },
+        {
+          "claim": "Per un cittadino UE/AELS dipendente in Svizzera il diritto non dipende dai mezzi finanziari.",
+          "evidence": "unabhängig von den vorhandenen finanziellen Mittel"
+        }
+      ]
+    },
+    {
+      "id": "tg-trasloco-permesso",
+      "format": "guida",
+      "keyword": "Trasloco in Turgovia con permesso: per UE/AELS basta cambiare indirizzo, per Stati terzi serve una nuova domanda",
+      "angle": "Differenza fra cittadini UE/AELS e di Stati terzi nel cambio di cantone verso la Turgovia.",
+      "source": {
+        "url": "https://migrationsamt.tg.ch/einreise-und-aufenthalt/kantonswechsel.html/17031",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per permessi UE/AELS il cambio di cantone è un semplice cambio d'indirizzo.",
+          "evidence": "stellt ein Kantonswechsel eine einfache Adressänderung dar"
+        },
+        {
+          "claim": "Ci si annuncia nel vecchio e nel nuovo comune entro 14 giorni.",
+          "evidence": "innerhalb von 14 Tagen bei der alten Wohngemeinde ab- und bei der neuen Wohngemeinde anzumelden"
+        },
+        {
+          "claim": "Per gli Stati terzi il permesso vale solo per il cantone che l'ha rilasciato.",
+          "evidence": "nur für den Kanton gültig, der sie ausgestellt hat"
+        },
+        {
+          "claim": "L'ufficio si trova a Frauenfeld, Langfeldstrasse 53a.",
+          "evidence": "Langfeldstrasse 53a"
+        }
+      ]
+    },
+    {
+      "id": "tg-domicilio-c",
+      "format": "guida",
+      "keyword": "Permesso di domicilio C in Turgovia: controllo ogni cinque anni, livello A2 orale e A1 scritto",
+      "angle": "Requisiti linguistici e di soggiorno per il permesso C secondo il servizio migrazione turgoviese.",
+      "source": {
+        "url": "https://migrationsamt.tg.ch/einreise-und-aufenthalt/niederlassungsbewilligung-c.html/11471",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il permesso C è a tempo indeterminato e non può essere vincolato a condizioni.",
+          "evidence": "unbefristet und kann nicht mit Bedingungen verknüpft werden"
+        },
+        {
+          "claim": "Esiste un termine di controllo di cinque anni da prolungare prima della scadenza.",
+          "evidence": "Kontrollfrist von fünf Jahren"
+        },
+        {
+          "claim": "Servono almeno livello A2 orale e A1 scritto.",
+          "evidence": "Referenzniveau A2 mündlich und A1 schriftlich"
+        },
+        {
+          "claim": "Coniugi di svizzeri o di titolari di C hanno diritto dopo cinque anni di soggiorno ininterrotto.",
+          "evidence": "nach einem ordnungsgemässen und ununterbrochenen Aufenthalt von fünf Jahren Anspruch"
+        }
+      ]
+    },
+    {
+      "id": "tg-indennita-disoccupazione",
+      "format": "guida",
+      "keyword": "Indennità di disoccupazione in Turgovia: quadro di due anni e taggeld al 70 o 80 per cento",
+      "angle": "Come si calcola il guadagno assicurato e quali sono le percentuali della prestazione.",
+      "source": {
+        "url": "https://awa.tg.ch/arbeitslos-und-stellensuchend/finanzielle-leistung/arbeitslosenentschaedigung.html/3289",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il periodo quadro è di regola di due anni.",
+          "evidence": "Die in der Regel 2-jährige Rahmenfrist"
+        },
+        {
+          "claim": "L'indennità giornaliera è il 70 o l'80 per cento del guadagno assicurato.",
+          "evidence": "70% oder 80% des versicherten Verdienstes"
+        },
+        {
+          "claim": "Il guadagno assicurato si basa normalmente sugli ultimi 6 o 12 mesi.",
+          "evidence": "während den letzten 6 oder 12 Monaten festgesetzt"
+        },
+        {
+          "claim": "Chi ha finito la formazione può essere assicurato senza periodo di contribuzione.",
+          "evidence": "von der Erfüllung der Beitragszeit befreite Personen"
+        }
+      ]
+    },
+    {
+      "id": "tg-iscrizione-urc",
+      "format": "guida",
+      "keyword": "Iscriversi all'URC in Turgovia: Amriswil, Frauenfeld o Kreuzlingen e termine dopo la disdetta",
+      "angle": "Quando e dove ci si annuncia alla disoccupazione nel Canton Turgovia.",
+      "source": {
+        "url": "https://awa.tg.ch/arbeitslos-und-stellensuchend/arbeitslos-was-tun/erste-schritte.html/2999",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'iscrizione si fa di persona all'URC o online.",
+          "evidence": "entweder persönlich im RAV oder online erfolgen"
+        },
+        {
+          "claim": "Gli URC competenti sono ad Amriswil, Frauenfeld e Kreuzlingen.",
+          "evidence": "in Amriswil, Frauenfeld oder Kreuzlingen"
+        },
+        {
+          "claim": "Si consiglia di iscriversi al più tardi il primo giorno lavorativo dopo la scadenza del termine di disdetta.",
+          "evidence": "spätestens jedoch bis zum ersten Werktag nach Ablauf der Kündigungsfrist"
+        },
+        {
+          "claim": "Le prestazioni sono dovute al più presto dalla data dell'iscrizione.",
+          "evidence": "frühestens ab dem Datum beziehen, an dem Sie sich beim RAV angemeldet haben"
+        }
+      ]
+    },
+    {
+      "id": "tg-guadagno-intermedio",
+      "format": "guida",
+      "keyword": "Guadagno intermedio in Turgovia: lavorare durante la disoccupazione e compensazione mensile",
+      "angle": "Quali redditi contano come guadagno intermedio e come li verifica la cassa.",
+      "source": {
+        "url": "https://awa.tg.ch/arbeitslos-und-stellensuchend/finanzielle-leistung/zwischenverdienst.html/3291",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ogni reddito durante la disoccupazione è guadagno intermedio.",
+          "evidence": "Jedes während der Arbeitslosigkeit erzielte Einkommen aus selbstständiger oder unselbstständiger Erwerbstätigkeit stellt einen Zwischenverdienst dar"
+        },
+        {
+          "claim": "L'attività deve essere retribuita secondo gli usi di luogo e professione.",
+          "evidence": "Die Tätigkeit muss orts- und berufsüblich entschädigt werden"
+        },
+        {
+          "claim": "La cassa verifica ogni mese la perdita di guadagno.",
+          "evidence": "prüft die Arbeitslosenkasse monatlich Ihren Verdienstausfall"
+        },
+        {
+          "claim": "I contributi sociali vanno conteggiati regolarmente.",
+          "evidence": "Die Sozialversicherungsbeiträge müssen regulär abgerechnet"
+        }
+      ]
+    },
+    {
+      "id": "tg-notifica-90-giorni",
+      "format": "guida",
+      "keyword": "Lavoro breve in Turgovia fino a 90 giorni: notifica online gratuita e preavviso di otto giorni",
+      "angle": "Quando serve la procedura di notifica per cittadini UE/AELS e distaccati.",
+      "source": {
+        "url": "https://awa.tg.ch/arbeitnehmende/arbeitsbewilligung/eu-27-staatenefta.html/3306",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per un'attività breve fino a 90 giorni per anno civile c'è l'obbligo di notifica.",
+          "evidence": "bei kurzfristiger Erwerbstätigkeit in der Schweiz (bis 90 Tage pro Kalenderjahr) eine Meldepflicht"
+        },
+        {
+          "claim": "La notifica online è gratuita.",
+          "evidence": "Diese kostenlose Online-Meldung"
+        },
+        {
+          "claim": "L'impiego va notificato di regola 8 giorni prima dell'inizio.",
+          "evidence": "8 Tage vor Aufnahme der Erwerbstätigkeit"
+        },
+        {
+          "claim": "Il servizio risponde allo +41 58 345 56 32.",
+          "evidence": "Telefon +41 58 345 56 32"
+        }
+      ]
+    },
+    {
+      "id": "tg-proroga-dichiarazione",
+      "format": "guida",
+      "keyword": "Proroga della dichiarazione d'imposta in Turgovia: la chiedi all'ufficio comunale, anche online",
+      "angle": "Quale ufficio è competente per la proroga e come presentare la richiesta.",
+      "source": {
+        "url": "https://steuerverwaltung.tg.ch/hauptrubrik-1/veranlagung-und-bezug/fristverlaengerungen.html/2884",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Gli uffici delle imposte comunali sono competenti per la procedura di dichiarazione.",
+          "evidence": "sind die Steuerämter der politischen Gemeinden zuständig für das Steuererklärungsverfahren"
+        },
+        {
+          "claim": "Per chi risiede nel cantone è competente l'ufficio del comune di domicilio.",
+          "evidence": "ist das Gemeindesteueramt der Wohngemeinde zuständig"
+        },
+        {
+          "claim": "I comuni permettono di chiedere la proroga online sui loro siti.",
+          "evidence": "die Möglichkeit, eine Fristverlängerung online über Internet zu beantragen"
+        },
+        {
+          "claim": "I requisiti dettagliati sono nella prassi fiscale StP 155 n. 2.",
+          "evidence": "StP 155 Nr. 2"
+        }
+      ]
+    },
+    {
+      "id": "tg-rate-imposte",
+      "format": "guida",
+      "keyword": "Pagare le imposte in Turgovia: tre rate al 31 maggio, 31 agosto e 31 ottobre",
+      "angle": "Calendario delle rate provvisorie e termine per il saldo finale.",
+      "source": {
+        "url": "https://steuerverwaltung.tg.ch/hauptrubrik-1/steuerbezug/staats-und-gemeindesteuern.html/7483",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le rate sono il 31 maggio, il 31 agosto e il 31 ottobre.",
+          "evidence": "für die 1. Rate der 31. Mai, für die 2. Rate der 31. August und für die 3. Rate der 31. Oktober der Steuerperiode"
+        },
+        {
+          "claim": "La riscossione passa dagli uffici delle imposte dei comuni politici.",
+          "evidence": "erfolgt gesamthaft über die Steuerämter der Politischen Gemeinden"
+        },
+        {
+          "claim": "Per un saldo dalla fattura finale il termine legale è di 30 giorni.",
+          "evidence": "beträgt die gesetzliche Zahlungsfrist 30 Tage"
+        },
+        {
+          "claim": "Con la fattura finale si calcolano gli interessi compensativi.",
+          "evidence": "Ausgleichszinsen zu Gunsten und zu Lasten der steuerpflichtigen Person"
+        }
+      ]
+    },
+    {
+      "id": "tg-patente-estera",
+      "format": "guida",
+      "keyword": "Convertire la patente estera in Turgovia: scade dopo un anno dall'ingresso in Svizzera",
+      "angle": "Termini e procedura per sostituire la patente straniera con una svizzera.",
+      "source": {
+        "url": "https://strassenverkehrsamt.tg.ch/fuehrerzulassung/fuehrerausweis/umtausch-auslaendischer-fuehrerausweis.html/13128",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La patente estera va convertita entro un anno dall'ingresso.",
+          "evidence": "innerhalb eines Jahres ab Einreisedatum in die Schweiz in einen Schweizer Führerausweis umschreiben lassen"
+        },
+        {
+          "claim": "L'abilitazione con la patente estera decade in Svizzera dopo un anno.",
+          "evidence": "Die Fahrberechtigung mit dem ausländischen Führerausweis verfällt in der Schweiz nach einem Jahr ab Einreisedatum"
+        },
+        {
+          "claim": "La domanda si compila al computer e si stampa con il pulsante blu.",
+          "evidence": "über den blauen «Drucken-Button» ausdrucken"
+        },
+        {
+          "claim": "Il modulo è intitolato Umtausch ausländischer Führerausweis.",
+          "evidence": "Umtausch ausländischer Führerausweis - Gesuch"
+        }
+      ]
+    },
+    {
+      "id": "tg-novita-patente-2027",
+      "format": "guida",
+      "keyword": "Patente in Turgovia dal 2027: corso di teoria del traffico prima dell'esame e test della vista digitale",
+      "angle": "Cosa cambia il 1° gennaio 2027 per chi vuole la licenza per allievi.",
+      "source": {
+        "url": "https://strassenverkehrsamt.tg.ch/ihr-lernfahrausweis/gesuch-einreichen.html/18337",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 1° gennaio 2027 il percorso verso la patente viene ridisegnato e digitalizzato.",
+          "evidence": "Ab dem 1. Januar 2027 wird der Weg zum Führerausweis neu gestaltet und digitalisiert"
+        },
+        {
+          "claim": "Il corso di teoria del traffico va fatto prima dell'esame teorico.",
+          "evidence": "Der Verkehrskundeunterricht (VKU) muss vor der Theorieprüfung absolviert werden"
+        },
+        {
+          "claim": "Chi ottiene l'ammissione entro il 31 dicembre 2026 può fare l'esame senza corso nei due anni di validità.",
+          "evidence": "Wer die Zulassung für den Lernfahrausweis bis zum 31. Dezember 2026 erhält"
+        },
+        {
+          "claim": "Corso di pronto soccorso e test della vista saranno registrati digitalmente.",
+          "evidence": "Nothilfekurs und Sehtest werden ab 2027 digital erfasst"
+        }
+      ]
+    },
+    {
+      "id": "tg-licenza-allievo-digitale",
+      "format": "guida",
+      "keyword": "Licenza per allievi elettronica in Turgovia: eLFA gratuita nel wallet con l'app swiyu",
+      "angle": "Come ottenere la versione digitale della licenza per allievi e cosa portare all'esame pratico.",
+      "source": {
+        "url": "https://strassenverkehrsamt.tg.ch/ihr-lernfahrausweis/elektronischer-lernfahrausweis.html/17768",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'eLFA è la versione digitale della licenza per allievi su carta.",
+          "evidence": "Der elektronische Lernfahrausweis (eLFA) ist die digitale Form des Lernfahrausweises auf Papier"
+        },
+        {
+          "claim": "È gratuita e vale in tutta la Svizzera e nel Liechtenstein.",
+          "evidence": "Der eLFA ist kostenlos und in der ganzen Schweiz und im Fürstentum Liechtenstein gültig"
+        },
+        {
+          "claim": "Serve l'app swiyu sullo smartphone.",
+          "evidence": "Installieren Sie die swiyu App auf Ihrem Smartphone"
+        },
+        {
+          "claim": "All'esame pratico si porta la licenza fisica.",
+          "evidence": "der physische Lernfahrausweis zur praktischen Führerprüfung mitgenommen werden muss"
+        }
+      ]
+    },
+    {
+      "id": "tg-patente-prova",
+      "format": "guida",
+      "keyword": "Patente a prova in Turgovia: tre anni, corso di un giorno entro dodici mesi e frenata d'emergenza",
+      "angle": "Chi riceve la patente a prova e che cosa insegna il corso obbligatorio.",
+      "source": {
+        "url": "https://strassenverkehrsamt.tg.ch/fuehrerzulassung/fuehrerausweis/fak.html/3622",
+        "publisher": "Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La prova dura tre anni.",
+          "evidence": "Die Probezeit dauert drei Jahre"
+        },
+        {
+          "claim": "Il corso dura un giorno e va seguito entro 12 mesi dall'esame.",
+          "evidence": "Der Weiterbildungskurs dauert einen Tag und muss innerhalb von 12 Monaten nach der bestandenen Führerprüfung absolviert werden"
+        },
+        {
+          "claim": "I contenuti obbligatori sono frenata completa e guida ecologica.",
+          "evidence": "Vorgeschriebene Hauptinhalte sind die Vollbremsung und das umweltschonende und energieeffiziente Fahren"
+        },
+        {
+          "claim": "Vale per chi chiede la prima licenza per allievi A o B dal 1° dicembre 2005.",
+          "evidence": "am 1. Dezember 2005 oder später erstmals ein Gesuch für einen Lernfahrausweis der Kategorie A (Motorräder) oder B (Personenwagen) einreichen"
+        }
+      ]
+    },
+    {
+      "id": "tg-popolazione-300mila",
+      "format": "dati",
+      "keyword": "La Turgovia supera i 300'000 abitanti: crescita 2025 e comuni con più 2 per cento",
+      "angle": "I dati ufficiali sulla popolazione residente permanente a fine 2025.",
+      "source": {
+        "url": "https://statistik.tg.ch/themen-und-daten/bevoelkerung-und-haushalte/bevoelkerungsstand-und-struktur/bevoelkerungsstand.html/6332",
+        "publisher": "Amt für Daten und Statistik Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "A fine 2025 la popolazione permanente è di 300'097 persone.",
+          "evidence": "Ende 2025 zählten im Kanton Thurgau 300'097 Personen zur ständigen Wohnbevölkerung"
+        },
+        {
+          "claim": "La crescita è stata dell'1,1 per cento, pari a 3'286 persone.",
+          "evidence": "Das sind 1.1 % oder 3'286 Personen mehr als ein Jahr zuvor"
+        },
+        {
+          "claim": "Il ritmo è sceso dall'1,3 per cento del 2024.",
+          "evidence": "von 1.3 % im Jahr 2024 auf 1.1 % im Jahr 2025"
+        },
+        {
+          "claim": "19 comuni su 80 sono cresciuti di almeno il 2 per cento.",
+          "evidence": "19 der 80 Thurgauer Gemeinden um mindestens 2 % zu"
+        }
+      ]
+    },
+    {
+      "id": "tg-scenari-2055",
+      "format": "dati",
+      "keyword": "Previsioni di popolazione turgoviese al 2055: scenario medio a 357'100 abitanti",
+      "angle": "Gli scenari bassi, medi e alti del servizio statistico, aggiornati a ottobre 2026.",
+      "source": {
+        "url": "https://statistik.tg.ch/themen-und-daten/bevoelkerung-und-haushalte/zunkuenftige-bevoelkerungsentwicklung/bevoelkerungsszenarien.html/7042",
+        "publisher": "Amt für Daten und Statistik Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nello scenario medio si passa da 300'100 nel 2025 a 357'100 nel 2055 (+19 per cento).",
+          "evidence": "von 300'100 (2025) auf 357'100 Personen im Jahr 2055 (+19 %)"
+        },
+        {
+          "claim": "Nello scenario basso la crescita è dell'8 per cento, in quello alto del 30 per cento.",
+          "evidence": "Im tiefen Szenario beträgt der Zuwachs 8 %, im hohen Szenario 30 %"
+        },
+        {
+          "claim": "Gli over 65 aumentano del 63 per cento nello scenario medio.",
+          "evidence": "Die Zahl der über 65-Jährigen nimmt bis 2055 im mittleren Szenario um 63 % zu"
+        },
+        {
+          "claim": "Gli scenari aggiornati sono disponibili da ottobre 2026 a livello di distretto e comune.",
+          "evidence": "seit Oktober 2026 aktualisierte Bevölkerungsszenarien auf Bezirks- und Gemeindeebene"
+        }
+      ]
+    },
+    {
+      "id": "tg-frontalieri-6800",
+      "format": "dati",
+      "keyword": "Frontalieri in Turgovia: oltre 6'800 a fine 2025, quasi il 90 per cento dalla Germania",
+      "angle": "Numeri e provenienza dei frontalieri che lavorano in Turgovia secondo il servizio statistico cantonale.",
+      "source": {
+        "url": "https://statistik.tg.ch/themen-und-daten/wirtschaft-und-arbeit/arbeit-und-erwerb/grenzgaenger.html/6698",
+        "publisher": "Amt für Daten und Statistik Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "A fine 2025 oltre 6'800 frontalieri lavoravano in Turgovia.",
+          "evidence": "Ende 2025 waren gut 6'800 Grenzgängerinnen und Grenzgänger aus dem Ausland im Thurgau beschäftigt"
+        },
+        {
+          "claim": "La crescita rispetto al 2024 è stata dell'1,4 per cento.",
+          "evidence": "1.4 % mehr als Ende 2024"
+        },
+        {
+          "claim": "Quasi il 90 per cento viene dalla Germania.",
+          "evidence": "Fast 90 % der Grenzgängerinnen und Grenzgänger stammen aus Deutschland"
+        },
+        {
+          "claim": "Il frontaliere tipico è un uomo che abita nel circondario di Costanza.",
+          "evidence": "Der typische Grenzgänger ist männlich und wohnt im Landkreis Konstanz"
+        }
+      ]
+    },
+    {
+      "id": "tg-disoccupazione-ottobre",
+      "format": "dati",
+      "keyword": "Disoccupazione in Turgovia a ottobre 2026: 3'507 persone e tasso del 2,2 per cento",
+      "angle": "Dati ufficiali sul mercato del lavoro turgoviese con confronto annuale.",
+      "source": {
+        "url": "https://statistik.tg.ch/themen-und-daten/wirtschaft-und-arbeit/arbeit-und-erwerb/arbeitslosigkeit.html/6697",
+        "publisher": "Amt für Daten und Statistik Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "A ottobre 2026 erano registrati come disoccupati 3'507 persone, 146 meno dell'anno prima.",
+          "evidence": "Im Oktober 2026 waren 3'507 Personen bei einem Thurgauer RAV als arbeitslos gemeldet, 146 Personen weniger als im Vorjahr"
+        },
+        {
+          "claim": "Il tasso di disoccupazione è del 2,2 per cento.",
+          "evidence": "Die Arbeitslosenquote lag bei 2.2 %"
+        },
+        {
+          "claim": "Il numero di persone in cerca di lavoro è invece salito.",
+          "evidence": "Die Zahl der Stellensuchenden stieg innert Jahresfrist hingegen an"
+        },
+        {
+          "claim": "L'edilizia si è ripresa nettamente.",
+          "evidence": "Am stärksten erholte sich der Arbeitsmarkt im Baugewerbe markant"
+        }
+      ]
+    },
+    {
+      "id": "tg-pendolari",
+      "format": "dati",
+      "keyword": "Pendolari turgoviesi: 42'000 lavorano fuori cantone e due su tre usano l'auto",
+      "angle": "Come e dove si spostano i lavoratori turgoviesi secondo i dati ufficiali.",
+      "source": {
+        "url": "https://statistik.tg.ch/themen-und-daten/wirtschaft-und-arbeit/arbeit-und-erwerb/pendler.html/6702",
+        "publisher": "Amt für Daten und Statistik Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Circa 42'000 residenti lavorano fuori dal cantone, oltre 75'000 dentro.",
+          "evidence": "Rund 42'000 Thurgauerinnen und Thurgauer pendeln an einen Arbeitsort ausserhalb des Kantons, gut 75'000 pendeln innerhalb der Kantonsgrenze"
+        },
+        {
+          "claim": "Circa due terzi dei pendolari usano l'auto.",
+          "evidence": "Rund zwei Drittel der Thurgauer Arbeitspendler setzt für den Arbeitsweg auf das Auto"
+        },
+        {
+          "claim": "Sette su dieci impiegano meno di mezz'ora.",
+          "evidence": "Sieben von zehn Pendlerinnen und Pendler sind weniger als eine halbe Stunde unterwegs"
+        },
+        {
+          "claim": "Da Arbon molti vanno a San Gallo.",
+          "evidence": "Erwerbstätige aus dem Bezirk Arbon pendeln in grosser Zahl in die Stadt St. Gallen"
+        }
+      ]
+    },
+    {
+      "id": "tg-moltiplicatori-2026",
+      "format": "dati",
+      "keyword": "Moltiplicatori d'imposta in Turgovia 2026: 72 comuni su 80 non cambiano",
+      "angle": "Quanti comuni turgoviesi hanno alzato o abbassato il moltiplicatore negli ultimi cinque anni.",
+      "source": {
+        "url": "https://statistik.tg.ch/themen-und-daten/staat-und-politik/steuern/steuerfuesse.html/6031",
+        "publisher": "Amt für Daten und Statistik Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Su 80 comuni politici 72 hanno mantenuto il moltiplicatore nel 2026.",
+          "evidence": "Von den 80 Politischen Gemeinden hielten 2026 72 Gemeinden an den Steuerfüssen des Vorjahres fest"
+        },
+        {
+          "claim": "Quattro comuni l'hanno alzato e quattro l'hanno abbassato.",
+          "evidence": "4 Politische Gemeinden erhöhten ihren Steuerfuss, ebenso viele Gemeinden senkten ihn"
+        },
+        {
+          "claim": "Nel 2022 i comuni con riduzione erano 25.",
+          "evidence": "2022 sogar 25 Politische Gemeinden ihren Steuerfuss herabgesetzt"
+        },
+        {
+          "claim": "Per le imposte scolastiche gli aumenti superano le riduzioni.",
+          "evidence": "Bei den Schulsteuerfüssen kommt es wie im Vorjahr zu mehr Erhöhungen als Senkungen"
+        }
+      ]
+    },
+    {
+      "id": "tg-cantone-in-cifre",
+      "format": "dati",
+      "keyword": "La Turgovia in breve: 80 comuni, 991 km quadrati, tasso di stranieri del 27,2 per cento",
+      "angle": "Le cifre di base del cantone nella scheda statistica ufficiale.",
+      "source": {
+        "url": "https://statistik.tg.ch/thurgau-auf-einen-blick/thurgau-auf-einen-blick.html/6311",
+        "publisher": "Amt für Daten und Statistik Kanton Thurgau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone ha 5 distretti e 80 comuni politici.",
+          "evidence": "Bezirke 5 Politische Gemeinden 80"
+        },
+        {
+          "claim": "La quota di stranieri nel 2025 è del 27,2 per cento.",
+          "evidence": "Ausländeranteil 2025 27.2 %"
+        },
+        {
+          "claim": "Il tasso di disoccupazione 2025 è del 2,3 per cento.",
+          "evidence": "Arbeitslosenquote 2025 2.3 %"
+        },
+        {
+          "claim": "Il PIL pro capite provvisorio 2024 è di 62'163 franchi.",
+          "evidence": "Bruttoinlandprodukt pro Kopf 2024 (provisorisch) 62'163 Franken"
+        }
+      ]
+    }
+  ]
+}

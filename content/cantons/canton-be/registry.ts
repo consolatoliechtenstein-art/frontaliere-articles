@@ -358,4 +358,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'berna-linea-10-zweisimmen',
+ category: 'novita',
+ date: '2026-12-05T18:52:05.116Z',
+ image: '/images/blog/article-berna-linea-10-zweisimmen.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['BE'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

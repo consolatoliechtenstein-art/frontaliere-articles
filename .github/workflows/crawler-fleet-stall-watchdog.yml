@@ -28,8 +28,8 @@ name: Crawler fleet stall watchdog
 #   va tenuto lontano da quelli del sito (:15/:17/:20/:23) e da quelli già
 #   occupati qui (:09/:39 per workflow-failure-issues, :44 per
 #   generation-health, :33 per lockstep-stall, :31 7 per loop-drift).
-# · La frequenza. Le ondate dei crawler sono 1-2 al giorno e la finestra di
-#   copertura è di 24 ore: un controllo più fitto riproporrebbe lo stesso
+# · La frequenza. Dal 2026-12-05 l'ondata dei crawler è UNA al giorno (21:00
+#   UTC) e la finestra di copertura è di 36 ore: un controllo più fitto riproporrebbe lo stesso
 #   verdetto senza aggiungere informazione. Due ore bastano perché l'allarme
 #   arrivi entro un'ondata dal guasto, invece delle 124 ore misurate.
 #

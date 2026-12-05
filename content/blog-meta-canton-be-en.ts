@@ -99,6 +99,9 @@ const blogMetaCantonBeEn: Record<string, string> = {
     'blog.article.gran-consiglio-divieti-balneari.title': 'Grand Council refers motion on bathing bans',
     'blog.article.gran-consiglio-divieti-balneari.excerpt': 'The Grand Council has referred the motion on temporary bathing bans; the quality complaint regarding Spital Thun remains pending.',
     'blog.article.gran-consiglio-divieti-balneari.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.berna-linea-10-zweisimmen.title': 'Bern: line 10 split, more direct trains to Zweisimmen',
+    'blog.article.berna-linea-10-zweisimmen.excerpt': 'BLS adds direct trains between Bern and Zweisimmen and expands S5, S52 and S31; the headline announces the split of bus line 10.',
+    'blog.article.berna-linea-10-zweisimmen.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonBeEn;
