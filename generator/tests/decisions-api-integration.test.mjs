@@ -9,7 +9,7 @@ const createArticle = fs.readFileSync(path.join(ROOT, 'generator', 'scripts', 'c
 const loadRemoteConfig = fs.readFileSync(path.join(ROOT, 'generator', 'scripts', 'load-rc-env.mjs'), 'utf8');
 
 test('il gate pre-spend usa Decisions API solo dietro flag e conserva il percorso LLM storico', () => {
-  assert.match(createArticle, /import \{ classifyWithDecisionsApi \} from '\.\/lib\/decisions-api\.mjs';/);
+  assert.match(createArticle, /import \{ classifyWithDecisionsApi, DECISIONS_API_MODEL \} from '\.\/lib\/decisions-api\.mjs';/);
   assert.match(createArticle, /process\.env\.DECISION_API_ENABLED === '1'/);
   assert.match(createArticle, /tryDecisionsApiClassifier\(prompt, classifierCallTimeout, SECTION_NAME\)/);
   assert.match(createArticle, /timeoutMs,\n\s*\}\);/);
@@ -51,7 +51,8 @@ function makeClassifier({
     const IS_FRONTALIERE = false;
     const SECTION_PROFILE = {};
     const classifierSourceHint = () => '';
-    const cantonClassifierPrompt = () => 'prompt di prova';
+    const buildPrespendClassifierPrompt = () => 'prompt di prova';
+    const PRESPEND_DECISIONS_API_INSTRUCTIONS = 'istruzioni di prova';
     let _decisionApiCircuitOpen = false;
     let _decisionApiMissingKeyLogged = false;
     ${classifierSource}
@@ -213,4 +214,17 @@ test('senza un no precedente, un errore o un testo irriconoscibile mantiene il f
 test('senza un no precedente, il parser storico accetta un verdetto nel testo libero', async () => {
   const { classify } = makeClassifier({ text: async () => 'Verdetto: relevant=no; reason=fuori tema' });
   assert.deepEqual(await classify(), { relevant: false, reason: 'fuori tema', parsed: true });
+});
+
+test('F3.A.6: il no incerto restituito dal fallback e\' marcato `uncertain`, quello confermato dal testo no', async () => {
+  const kept = makeClassifier({ decisions: [negative(0.12)], text: async () => null });
+  assert.equal((await kept.classify()).uncertain, true, 'scadenza/illeggibile: resta il no incerto, marcato');
+  const failed = makeClassifier({ decisions: [negative(0.12)], text: async () => { throw new Error('x'); } });
+  assert.equal((await failed.classify()).uncertain, true);
+  const deadline = makeClassifier({ decisions: [negative(0.12)], apiElapsedMs: 10_000 });
+  assert.equal((await deadline.classify()).uncertain, true);
+  const confirmed = makeClassifier({ decisions: [negative(0.12)], text: async () => 'relevant=no; reason=fuori tema' });
+  assert.equal((await confirmed.classify()).uncertain, undefined, 'il testo conferma il no: e\' un verdetto vero');
+  const sure = makeClassifier({ decisions: [negative(0.9)] });
+  assert.equal((await sure.classify()).uncertain, undefined);
 });

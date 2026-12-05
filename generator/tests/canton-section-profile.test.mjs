@@ -507,7 +507,7 @@ test('create-article: i rami cantonali leggono il profilo, e le storiche restano
   assert.match(CREATE_ARTICLE, /const IS_FRONTALIERE = SECTION_PROFILE\.kind === 'frontaliere';/);
   assert.match(CREATE_ARTICLE, /const IS_CANTON = SECTION_PROFILE\.kind === 'canton';/);
   for (const site of [
-    /const prompt = IS_CANTON\n\s+\? cantonClassifierPrompt\(SECTION_PROFILE,/,
+    /(?:const prompt =|return) IS_CANTON\n\s+\? cantonClassifierPrompt\(SECTION_PROFILE,/,
     /if \(IS_CANTON\) \{\n\s+return cantonHeadlineSelectionPrompt\(SECTION_PROFILE,/,
     /const topicalRelevanceGate = IS_CANTON\n\s+\? CANTON_LINES\.topicalRelevanceGate/,
     /const systemRoleLine = IS_CANTON\n\s+\? CANTON_LINES\.systemRoleLine/,

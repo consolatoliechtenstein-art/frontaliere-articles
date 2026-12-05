@@ -38,7 +38,9 @@
  *      `section_gate` lo conferma al registro Firestore senza generare, cosi' lo
  *      scheduler non lo ridispaccia a ogni tick nei 16 minuti di tolleranza.
  *   2. C'E' ANCORA BUDGET? (D19) I commit `Generate blog article (<sezione>)`
- *      delle ultime 24 ore sul ramo di destinazione, contro `dailyBudget` del
+ *      delle ultime 24 ore sul ramo di destinazione (lette con `git fetch
+ *      --shallow-since` + `git log` in un repository temporaneo, senza REST: con
+ *      l'alta cadenza la paginazione REST dei commit saturava il token), contro `dailyBudget` del
  *      profilo (`generator/data/canton-sections.json`; `HIGH_CADENCE_DAILY_BUDGET`
  *      per le sezioni in `CANTON_HIGH_CADENCE_SECTIONS`), eventualmente abbassato
  *      da `vars.CANTON_DAILY_BUDGET_CAP` (override di rollout che può solo ridurre il budget).
@@ -309,7 +311,7 @@ export function slotWithinBaseHours(slotHour, baseHours, tolerance = 0) {
  *   activeSections?: Record<string, unknown>,
  *   profiles?: any,
  *   readArticleSubjects: () => string[] | null,
- *   readInFlightRuns: () => Array<{ id: number, path: string, created_at: string, status?: string }> | null,
+ *   readInFlightRuns: (options?: { stopWhen?: (runs: Array<object>) => boolean }) => Array<{ id: number, path: string, created_at: string, status?: string }> | null,
  *   readQuotaBeacon: () => { active: boolean, resetsAt?: number | null },
  *   selfId?: number | string,
  *   parentId?: number | string,
@@ -407,7 +409,15 @@ export function decideCantonAdmission({
   }
 
   const cap = positiveInt(env?.CANTON_GENERATION_MAX_PARALLEL, DEFAULT_MAX_PARALLEL);
-  const runs = readInFlightRuns();
+  // `stopWhen` lascia al lettore la sola scorciatoia che non cambia l'esito: con
+  // questa run gia' nell'elenco, `older` non puo' che crescere leggendo altri
+  // stati, quindi un tetto gia' raggiunto resta raggiunto.
+  const runs = readInFlightRuns({
+    stopWhen: (partial) => {
+      const seen = olderCantonRuns(partial, selfId, parentId);
+      return seen.selfSeen && seen.older >= cap;
+    },
+  });
   if (!Array.isArray(runs)) {
     return {
       proceed: false,
@@ -470,12 +480,85 @@ function gh(args, env = process.env) {
   }
 }
 
-function readArticleSubjectsFromGitHub(repo, ref) {
-  const since = new Date(Date.now() - BUDGET_WINDOW_HOURS * 3_600_000).toISOString();
-  const raw = gh(['api', '--paginate',
+export function readArticleSubjectsFromGitHub(repo, ref, { readGh = gh, nowMs = Date.now() } = {}) {
+  const since = new Date(nowMs - BUDGET_WINDOW_HOURS * 3_600_000).toISOString();
+  const raw = readGh(['api', '--paginate',
     `repos/${repo}/commits?sha=${encodeURIComponent(ref)}&since=${encodeURIComponent(since)}&per_page=100`,
     '--jq', '.[] | .commit.message | split("\n")[0]']);
   return raw === null ? null : raw.split('\n').filter(Boolean);
+}
+
+/** Separatore (RS, 0x1e) fra i messaggi di `git log --format=%x1e%B`: un messaggio puo' avere righe vuote. */
+const COMMIT_MESSAGE_SEPARATOR = '\u001e';
+
+/** Prima riga di ogni messaggio, come `split("\n")[0]` della lettura REST; le righe vuote cadono. */
+export function parseCommitFirstLines(raw) {
+  return String(raw ?? '')
+    .split(COMMIT_MESSAGE_SEPARATOR)
+    .map((message) => message.split('\n')[0])
+    .filter(Boolean);
+}
+
+function git(args, { env = process.env, timeout = 120_000 } = {}) {
+  try {
+    return execFileSync('git', args, {
+      encoding: 'utf8',
+      env,
+      timeout,
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    console.warn(`::warning::canton-admit: git ${args.find((arg) => !arg.startsWith('-')) ?? ''} fallito: ${String(error?.stderr || error?.message || error).trim().slice(0, 200)}`);
+    return null;
+  }
+}
+
+/**
+ * Le prime righe dei commit delle ultime 24 ore su `ref`, senza REST.
+ *
+ * La lettura REST paginata costava ceil(commit/100) richieste con il
+ * `GITHUB_TOKEN` (1.000/ora per repository) a OGNI ammissione. Qui sono due
+ * comandi git in un repository bare temporaneo: `fetch --shallow-since
+ * --filter=tree:0` porta solo i commit della finestra (niente alberi ne' blob) e
+ * `git log --since` li legge. Il checkout del job e' sparse e superficiale
+ * (profondita' 1) e non si tocca: la punta del ramo si legge qui, viva come la
+ * lettura REST, non allo SHA che ha avviato la run.
+ *
+ * `--shallow-since` e `--since` filtrano per data del committer, come il
+ * parametro `since` dell'API commits.
+ *
+ * `null` se git non riesce (rete, permessi, nessun commit nella finestra: il
+ * server rifiuta uno shallow vuoto): il chiamante ripiega sulla lettura REST,
+ * che distingue una finestra vuota da un errore.
+ */
+export function readArticleSubjectsFromGit(remoteUrl, ref, { token = '', nowMs = Date.now(), runGit = git } = {}) {
+  const sinceSec = Math.floor(nowMs / 1000) - BUDGET_WINDOW_HOURS * 3600;
+  const dir = mkdtempSync(path.join(tmpdir(), 'canton-admit-log-'));
+  try {
+    const env = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
+    if (token && /^https:\/\//u.test(remoteUrl)) {
+      // Come actions/checkout: l'intestazione sta in env, non in argv ne' nell'URL.
+      env.GIT_CONFIG_COUNT = '1';
+      env.GIT_CONFIG_KEY_0 = `http.${new URL(remoteUrl).origin}/.extraheader`;
+      env.GIT_CONFIG_VALUE_0 = `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`;
+    }
+    if (runGit(['init', '-q', '--bare', dir], { env }) === null) return null;
+    if (runGit(['-C', dir, 'fetch', '-q', '--no-tags', '--filter=tree:0',
+      `--shallow-since=@${sinceSec}`, remoteUrl, ref], { env }) === null) return null;
+    const raw = runGit(['-C', dir, 'log', `--since=@${sinceSec}`, '--format=%x1e%B', 'FETCH_HEAD'], { env });
+    return raw === null ? null : parseCommitFirstLines(raw);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function readArticleSubjects(repo, ref) {
+  const server = (process.env.GITHUB_SERVER_URL || 'https://github.com').replace(/\/+$/u, '');
+  const fromGit = readArticleSubjectsFromGit(`${server}/${repo}.git`, ref, { token: process.env.GH_TOKEN || '' });
+  if (fromGit !== null) return fromGit;
+  console.warn('::warning::canton-admit: lettura dei commit via git non riuscita, ripiego sulla lettura REST');
+  return readArticleSubjectsFromGitHub(repo, ref);
 }
 
 /** Istante `created` (secondi, UTC, senza millisecondi) come lo vuole il filtro dell'API Actions. */
@@ -483,7 +566,29 @@ export function runsCreatedUpperBound(nowMs) {
   return new Date(nowMs).toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-export function readInFlightRunsFromGitHub(repo, { readGh = gh, warn = console.warn, nowMs = Date.now() } = {}) {
+/**
+ * Ordine di lettura per l'ammissione: dal piu' popolato. Questa run e' certamente
+ * `in_progress` (e' il job section_gate in esecuzione), quindi `stopWhen` la vede
+ * subito; `queued`/`pending` sono la coda sotto saturazione; `waiting` e
+ * `requested` sono quasi sempre vuoti. Stessi cinque stati di IN_FLIGHT_STATUSES.
+ */
+export const ADMISSION_READ_ORDER = Object.freeze(['in_progress', 'queued', 'pending', 'waiting', 'requested']);
+
+/**
+ * @param {string} repo
+ * @param {{
+ *   readGh?: Function, warn?: Function, nowMs?: number,
+ *   statuses?: readonly string[],
+ *   stopWhen?: (runs: Array<object>) => boolean,
+ * }} [options] `statuses`: stati da leggere, nell'ordine (default IN_FLIGHT_STATUSES).
+ *   `stopWhen`: dopo ogni stato letto, se risponde `true` con le run raccolte fin li'
+ *   si restituisce l'elenco parziale e gli stati restanti non si leggono (una
+ *   richiesta REST ciascuno). Lo decide il chiamante: deve valere solo quando
+ *   le run in piu' non possono cambiare l'esito.
+ */
+export function readInFlightRunsFromGitHub(repo, {
+  readGh = gh, warn = console.warn, nowMs = Date.now(), statuses = IN_FLIGHT_STATUSES, stopWhen = null,
+} = {}) {
   // Le run create DOPO l'istante di lettura sono piu' recenti di quella che
   // chiede l'ammissione e `olderCantonRuns` non le conta: escluderle dalla
   // lista la rende stabile in testa. Senza il filtro ogni run nuova spostava
@@ -507,7 +612,7 @@ export function readInFlightRunsFromGitHub(repo, { readGh = gh, warn = console.w
 
   const byId = new Map();
   let duplicateRetries = 0;
-  for (const status of IN_FLIGHT_STATUSES) {
+  for (const status of statuses) {
     let result = readStatus(status);
     while (result.duplicate && duplicateRetries < MAX_DUPLICATE_RETRIES) {
       duplicateRetries += 1;
@@ -518,6 +623,7 @@ export function readInFlightRunsFromGitHub(repo, { readGh = gh, warn = console.w
     for (const run of filterInFlightRuns(result.rows)) {
       if (!byId.has(run.id)) byId.set(run.id, run);
     }
+    if (stopWhen && stopWhen([...byId.values()])) break;
   }
   return [...byId.values()];
 }
@@ -581,8 +687,10 @@ if (isMain()) {
       parentId: process.env.PARENT_RUN_ID || 0,
       slotHour: cadenceSlotHour(process.env),
       slotToleranceHours: cadenceSlotToleranceHours(process.env),
-      readArticleSubjects: () => (repo ? readArticleSubjectsFromGitHub(repo, ref) : null),
-      readInFlightRuns: () => (repo ? readInFlightRunsFromGitHub(repo) : null),
+      readArticleSubjects: () => (repo ? readArticleSubjects(repo, ref) : null),
+      readInFlightRuns: ({ stopWhen } = {}) => (repo
+        ? readInFlightRunsFromGitHub(repo, { statuses: ADMISSION_READ_ORDER, stopWhen })
+        : null),
       readQuotaBeacon: readQuotaBeaconFromScript,
     });
   } catch (error) {

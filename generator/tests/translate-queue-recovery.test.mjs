@@ -1094,7 +1094,7 @@ test('workflow e runtime sono read-only/dry-run per costruzione', () => {
 });
 
 test('target, workflow generato e manifest sono pinning corpus-only esatti', () => {
-  assert.equal(TARGET_WORKFLOW_ID, 342441975);
+  assert.equal(TARGET_WORKFLOW_ID, 437312949);
   assert.equal(TARGET_WORKFLOW_PATH, '.github/workflows/translate-pending.yml');
   // Il pin conserva la guardia sul contenuto esattamente revisionato, ma il
   // workflow e' generato dal sito: questo confronto fa fallire il check nello
@@ -1105,6 +1105,7 @@ test('target, workflow generato e manifest sono pinning corpus-only esatti', () 
     artifactId: '9817045831',
     runId: '33550046319',
     schema: 'translate-queue-rerun-preservation-proof/v1',
+    sourceRepository: 'nanakokyobashi-rgb/frontaliere-articles',
     tokenHash: 'sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91',
     workflowId: 347680591,
   });

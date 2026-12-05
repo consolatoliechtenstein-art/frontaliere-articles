@@ -183,3 +183,26 @@ test('la bootstrap valida gli helper comuni prima del mv', () => {
   assert.match(source, /node --check "\$destination"/);
   assert.match(source, /mv "\$vitest_tmp" "\$helper_dir\/lib\/vitestCheck\.mjs"/);
 });
+
+test('il ponte post-review arruola col token App, senza WIF fuori da main', () => {
+  // Il provider WIF accetta solo `main`: dal ponte chiamato da tests.yml
+  // (`refs/pull/N/merge`) falliva con unauthorized_client (run 47517828547)
+  // e la PR restava senza auto-merge. Il token App funziona in ogni contesto.
+  const mint = source.slice(source.indexOf('- name: Mint GitHub App token'));
+  assert.match(mint, /APP_ID: \$\{\{ secrets\.APP_ID \}\}/);
+  assert.match(mint, /APP_PRIVATE_KEY: \$\{\{ secrets\.APP_PRIVATE_KEY \}\}/);
+  assert.match(source, /'scripts\/ci\/mint-app-token\.mjs' "\$helper_dir\/app\/scripts\/ci\/mint-app-token\.mjs"/);
+  assert.match(source, /'scripts\/lib\/githubApiHeaders\.mjs' "\$helper_dir\/app\/scripts\/lib\/githubApiHeaders\.mjs"/);
+  const auth = source.slice(source.indexOf('- name: Authenticate Remote Config (workload identity)'));
+  assert.match(auth.split('\n')[2], /github\.ref == 'refs\/heads\/main'/);
+  assert.ok(
+    source.indexOf('- name: Mint GitHub App token') < source.indexOf('- name: Authenticate Remote Config (workload identity)'),
+    'il token App e\' l\'identita\' primaria',
+  );
+  const gate = source.slice(source.indexOf('- name: Enable GitHub auto-merge after verified verdict'));
+  assert.ok(gate.indexOf('tokens+=("$APP_TOKEN")') < gate.indexOf('tokens+=("$CORPUS_RUNTIME_PAT")'));
+  assert.match(gate, /APP_TOKEN_DATA_REFRESH:-\}" = 'true'/);
+  assert.match(gate, /for token in "\$\{tokens\[@\]\}"; do/);
+  assert.match(gate, /CALLED_FROM_TESTS" = 'true'/);
+  assert.doesNotMatch(source, /GH_TOKEN: \$\{\{ (?:secrets\.GITHUB_TOKEN|github\.token) \}\}/);
+});
