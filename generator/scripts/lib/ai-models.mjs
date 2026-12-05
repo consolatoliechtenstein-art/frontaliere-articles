@@ -410,7 +410,9 @@ export const AI_MODELS = Object.freeze({
  * (Cerebras, Together, Fireworks, HuggingFace, SambaNova and Mistral are
  * retired since 2026-09-25: see RETIRED_FREE_PROVIDERS).
  *
- * Total: 70 models across 9+ providers for maximum translation capacity.
+ * Total: 44 models since 2026-12-05 (was 70). Six Groq ids and twenty OpenRouter
+ * `:free` ids that answered HTTP 404 in every sampled corpus run, with zero
+ * successes, left the chain: see the `removed — HTTP 404` lines below.
  * Initial order: quality-based (best first), with provider diversity.
  * During a run, models that succeed frequently rise; models that
  * fail repeatedly (rate-limited, down) sink to the bottom.
@@ -437,14 +439,14 @@ export const DEFAULT_CHAIN = [
   // AI_MODELS.GPT_5_NANO removed — GitHub Models HTTP 400 "unavailable_model" (2026-05-18)
   AI_MODELS.COHERE_CMD_A,       // 15. Cohere latest          (GitHub Models)
   // AI_MODELS.MISTRAL_SMALL removed — Mistral HTTP 402 "Check your subscription" (2026-09-25, smoke-test run 35995800618: 8/8); provider spento, vedi RETIRED_FREE_PROVIDERS
-  AI_MODELS.GROQ_LLAMA_3_3,     // 17. Llama 3.3 70B          (Groq)
+  // AI_MODELS.GROQ_LLAMA_3_3 removed — Groq HTTP 404 "model_not_found: does not exist or you do not have access" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // AI_MODELS.COHERE_CMD_R_PLUS removed chain — GitHub Models HTTP 400 "unknown_model: Cohere-command-r-plus-08-2024" (2026-07-05, confirmed retired live, 14x in 30-run sample)
   AI_MODELS.COH_CMD_A,          // 18b. Cohere Command A      (Cohere direct - 1000/month)
   AI_MODELS.COH_CMD_R_PLUS,     // 18c. Cohere Command R+     (Cohere direct - 1000/month)
   AI_MODELS.CF_LLAMA_3_3_70B,   // 19. Llama 3.3 70B FP8     (Cloudflare Workers AI)
   // AI_MODELS.LLAMA_3_1_405B removed chain — GitHub Models HTTP 400 "unknown_model: Meta-Llama-3.1-405B-Instruct" (2026-07-05, confirmed retired live, 20x in 30-run sample)
   // MISTRAL_MEDIUM_3 removed — GitHub Models HTTP 404 "unknown_model" (2026-04)
-  AI_MODELS.GROQ_QWEN3_32B,      // 22. Qwen3 32B              (Groq - ultra fast)
+  // AI_MODELS.GROQ_QWEN3_32B removed — Groq HTTP 404 "model_not_found: does not exist or you do not have access" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // AI_MODELS.CB_QWEN3_235B removed — Cerebras HTTP 402 "payment_required" (2026-09-25, smoke-test run 35995800618: 2/2); provider spento, vedi RETIRED_FREE_PROVIDERS
   // CB_GLM_47 removed — Cerebras HTTP 404 "Model zai-glm-4.7 does not exist" (2026-04)
   // GEMMA_3_12B removed from chain — Gemini API dropped Gemma 3.x (2026-05-18); OR_GEMMA_3_12B / CF_GEMMA_3_12B mirrors still in chain
@@ -462,7 +464,7 @@ export const DEFAULT_CHAIN = [
   // CF_KIMI_K2_5 removed — returns empty responses (2026-04)
   AI_MODELS.CF_NV_NEMOTRON_120B,// 28c. Nemotron 120B MoE     (Cloudflare Workers AI)
   AI_MODELS.DEEPSEEK_V3,        // 29. DeepSeek V3            (GitHub Models)
-  AI_MODELS.OR_LLAMA_3_3,       // 30. Llama 3.3 70B          (OpenRouter free)
+  // AI_MODELS.OR_LLAMA_3_3 removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   AI_MODELS.CF_GPT_OSS_120B,    // 31. GPT-OSS 120B           (Cloudflare Workers AI)
   AI_MODELS.PHI_4,              // 32. Microsoft Phi-4        (GitHub Models)
   AI_MODELS.GPT_4_1_NANO,       // 33. GPT 4.1 Nano           (GitHub Models)
@@ -471,7 +473,7 @@ export const DEFAULT_CHAIN = [
   // CB_LLAMA_3_3_70B removed — Cerebras 404 (model deprecated 2026-03)
   // AI_MODELS.GROK_3_MINI removed — GitHub Models HTTP 400 "unknown_model: grok-3-mini" (2026-05-18)
   AI_MODELS.COH_CMD_A_REASON,   // 38. Cohere reasoning       (Cohere direct)
-  AI_MODELS.OR_GEMMA_3_27B,     // 39. Gemma 3 27B instruct   (OpenRouter free)
+  // AI_MODELS.OR_GEMMA_3_27B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // CB_LLAMA_3_1_70B removed — Cerebras 404 (model deprecated 2026-03)
   AI_MODELS.COH_CMD_A_TRANSLATE,// 40. Cohere translate       (Cohere direct)
   // AI_MODELS.COHERE_CMD_R removed — GitHub Models HTTP 400 "unknown_model: Cohere-command-r-08-2024" (2026-07-05, confirmed retired live)
@@ -480,7 +482,7 @@ export const DEFAULT_CHAIN = [
   AI_MODELS.CF_MISTRAL_SM_31,   // 42. Mistral Small 3.1      (Cloudflare Workers AI)
   AI_MODELS.DEEPSEEK_R1_0528,   // 43. DeepSeek R1 0528       (GitHub Models)
   AI_MODELS.DEEPSEEK_R1,        // 44. DeepSeek R1 reasoning  (GitHub Models)
-  AI_MODELS.GROQ_LLAMA_4_SCT,   // 45. Llama 4 Scout          (Groq)
+  // AI_MODELS.GROQ_LLAMA_4_SCT removed — Groq HTTP 404 "model_not_found: does not exist or you do not have access" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   AI_MODELS.COH_AYA_32B,        // 46. Aya Expanse 32B        (Cohere direct)
   AI_MODELS.OR_GEMMA_4_31B,     // 47. Gemma 4 31B             (OpenRouter free — replaces Mistral Small 3.1)
   // OR_MISTRAL_SM removed from OpenRouter free list (2026-04)
@@ -488,10 +490,10 @@ export const DEFAULT_CHAIN = [
   // AI_MODELS.O4_MINI removed — GitHub Models HTTP 400 "unavailable_model" (2026-05-18)
   AI_MODELS.CODESTRAL,          // 50. Mistral Codestral      (GitHub Models)
   AI_MODELS.CF_QWEN3_30B,       // 52. Qwen3 30B              (Cloudflare Workers AI)
-  AI_MODELS.OR_QWEN3_CODER,     // 53. Qwen3 Coder            (OpenRouter free)
+  // AI_MODELS.OR_QWEN3_CODER removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // CB_GPT_OSS_120B removed — Cerebras HTTP 404 "Model gpt-oss-120b does not exist" (2026-04)
   // GROQ_GEMMA2_9B removed — Groq HTTP 400 "model has been decommissioned" (2026-04)
-  AI_MODELS.GROQ_LLAMA_3_1_8B,  // 54. Llama 3.1 8B instant   (Groq)
+  // AI_MODELS.GROQ_LLAMA_3_1_8B removed — Groq HTTP 404 "model_not_found: does not exist or you do not have access" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   AI_MODELS.GROQ_GPT_OSS_SAFE,  // 54b. GPT-OSS Safeguard 20B (Groq — 1000/day)
   // MISTRAL_SM_31_GH removed — GitHub Models HTTP 404 "unknown_model" (2026-04)
   AI_MODELS.PHI_4_MINI_INST,    // 54d. Phi-4 mini instruct   (GitHub Models)
@@ -512,9 +514,9 @@ export const DEFAULT_CHAIN = [
   // itself was retired (HTTP 402, see RETIRED_FREE_PROVIDERS).
   // AI_MODELS.MISTRAL_NEMO removed — Mistral HTTP 402 "Check your subscription" (2026-09-25, smoke-test run 35995800618: 8/8); provider spento, vedi RETIRED_FREE_PROVIDERS
   AI_MODELS.PHI_4_MINI_REASON,  // 63. Phi-4 mini reasoning   (GitHub Models)
-  AI_MODELS.OR_TRINITY,         // 64. Arcee Trinity Large    (OpenRouter free)
+  // AI_MODELS.OR_TRINITY removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // AI_MODELS.MISTRAL_8B removed — Mistral HTTP 402 "Check your subscription" (2026-09-25, smoke-test run 35995800618: 8/8); provider spento, vedi RETIRED_FREE_PROVIDERS
-  AI_MODELS.OR_DOLPHIN_24B,     // 66. Dolphin Mistral 24B     (OpenRouter free — replaces Mistral Nemo)
+  // AI_MODELS.OR_DOLPHIN_24B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // OR_MISTRAL_NEMO removed from OpenRouter free list (2026-04)
   // CF_GEMMA_3_12B removed — Cloudflare Workers AI HTTP 400 "Model has been deprecated: This model was deprecated on 2026-05-30." (2026-06-15, run 27544487773); OR_GEMMA_3_12B mirror still in chain
   // AI_MODELS.CB_LLAMA_3_1_8B removed — Cerebras HTTP 402 "payment_required" (2026-09-25, smoke-test run 35995800618: 2/2); provider spento, vedi RETIRED_FREE_PROVIDERS
@@ -531,16 +533,16 @@ export const DEFAULT_CHAIN = [
   // HF_MISTRAL_7B removed — HuggingFace HTTP 400 "not a chat model" (2026-04)
   // HF_ZEPHYR_7B removed — HuggingFace HTTP 400 "not supported by any provider" (2026-04)
   // ── Extended capacity: new OpenRouter free models (200 req/day each) ──
-  AI_MODELS.OR_QWEN3_NEXT_80B,   // 75. Qwen3 Next 80B         (OpenRouter free)
-  AI_MODELS.OR_STEPFUN_FLASH,    // 76. StepFun 3.5 Flash       (OpenRouter free)
-  AI_MODELS.OR_NV_NEMOTRON_30B,  // 77. NVIDIA Nemotron 30B    (OpenRouter free)
-  AI_MODELS.OR_MINIMAX_M25,      // 78. MiniMax M2.5            (OpenRouter free)
-  AI_MODELS.OR_GPT_OSS_120B,     // 79. GPT-OSS 120B            (OpenRouter free)
-  AI_MODELS.OR_HERMES_405B,      // 80. Hermes 3 405B           (OpenRouter free)
-  AI_MODELS.OR_GLM_45_AIR,       // 81. GLM 4.5 Air             (OpenRouter free)
-  AI_MODELS.OR_GEMMA_3_12B,      // 82. Gemma 3 12B             (OpenRouter free)
-  AI_MODELS.OR_NV_NEMOTRON_9B,   // 83. NVIDIA Nemotron 9B     (OpenRouter free)
-  AI_MODELS.OR_TRINITY_MINI,     // 84. Arcee Trinity Mini      (OpenRouter free)
+  // AI_MODELS.OR_QWEN3_NEXT_80B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_STEPFUN_FLASH removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_NV_NEMOTRON_30B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_MINIMAX_M25 removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_GPT_OSS_120B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_HERMES_405B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_GLM_45_AIR removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_GEMMA_3_12B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_NV_NEMOTRON_9B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_TRINITY_MINI removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // ── Extended capacity: additional Groq models (1000 req/day each) ──
   // AI_MODELS.GROQ_LLAMA3_8B removed — Groq HTTP 400 "model `llama3-8b-8192` has been decommissioned" (2026-05-18)
   // AI_MODELS.GROQ_LLAMA3_70B removed — Groq HTTP 400 "model `llama3-70b-8192` has been decommissioned" (2026-05-18)
@@ -548,14 +550,14 @@ export const DEFAULT_CHAIN = [
   // ── Extended capacity: new models (2026-04) ──
   AI_MODELS.COH_CMD_R7B,         // 88. Cohere R7B              (Cohere direct)
   // ── Extended capacity: new OpenRouter free models (2026-04, replacing removed models) ──
-  AI_MODELS.OR_GPT_OSS_20B,      // 89. GPT-OSS 20B              (OpenRouter free — replaces DeepSeek V3)
-  AI_MODELS.OR_NV_NEMOTRON_12B_VL, // 90. Nemotron 12B VL         (OpenRouter free — replaces Qwen 2.5 72B)
-  AI_MODELS.OR_GEMMA_3N_E4B,     // 91. Gemma 3n E4B              (OpenRouter free — replaces Phi-4)
+  // AI_MODELS.OR_GPT_OSS_20B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_NV_NEMOTRON_12B_VL removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_GEMMA_3N_E4B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // OR_DEEPSEEK_V3, OR_QWEN_2_5_72B, OR_PHI_4, OR_PHI_4_REASON removed from OpenRouter free list (2026-04)
   // OR_KIMI_K2, OR_DEEPSEEK_R1, OR_LLAMA_4_MAVERICK, OR_MISTRAL_SM_31 removed from OpenRouter free list (2026-04)
   // AI_MODELS.GROQ_LLAMA_4_MAV removed — Groq HTTP 404 "model `meta-llama/llama-4-maverick-17b-128e-instruct` does not exist" (2026-05-18)
   // AI_MODELS.GROQ_QWQ_32B removed — Groq HTTP 404 "model `qwen/qwq-32b` does not exist" (2026-05-18)
-  AI_MODELS.GROQ_COMPOUND,       // 94. Compound Beta             (Groq)
+  // AI_MODELS.GROQ_COMPOUND removed — Groq HTTP 404 "model_not_found: does not exist or you do not have access" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // AI_MODELS.HF_LLAMA_3_3_70B removed — HuggingFace HTTP 402 "depleted your monthly included credits" (2026-09-25, smoke-test run 35995800618: 3/3); provider spento, vedi RETIRED_FREE_PROVIDERS
   // AI_MODELS.HF_QWEN_2_5_72B removed — HuggingFace HTTP 402 "depleted your monthly included credits" (2026-09-25, smoke-test run 35995800618: 3/3); provider spento, vedi RETIRED_FREE_PROVIDERS
   // AI_MODELS.HF_GEMMA_3_27B removed — HuggingFace HTTP 402 "depleted your monthly included credits" (2026-09-25, smoke-test run 35995800618: 3/3); provider spento, vedi RETIRED_FREE_PROVIDERS
@@ -587,10 +589,10 @@ export const DEFAULT_CHAIN = [
   // ── Replacements for the 33 models pruned 2026-05-18 (each smoke-tested live) ──
   // Gemini "always latest stable" aliases — retired from the active chain.
   // Groq compound full (not just mini)
-  AI_MODELS.GROQ_COMPOUND_FULL,
+  // AI_MODELS.GROQ_COMPOUND_FULL removed — Groq HTTP 404 "model_not_found: does not exist or you do not have access" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // OpenRouter free additions
-  AI_MODELS.OR_DEEPSEEK_V4_FLASH,       // DeepSeek V4 flash on OR :free
-  AI_MODELS.OR_LLAMA_3_2_3B,            // Llama 3.2 3B small/fast on OR :free
+  // AI_MODELS.OR_DEEPSEEK_V4_FLASH removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
+  // AI_MODELS.OR_LLAMA_3_2_3B removed — OpenRouter HTTP 404 "no longer available / unavailable for free" (2026-12-05, corpus runs 47523670789 / 47537992006 / 47523513048: 404 in every run that reached it, 0 successes)
   // AI_MODELS.MISTRAL_MEDIUM / MISTRAL_MAGISTRAL_SMALL / MISTRAL_DEVSTRAL_MEDIUM / MISTRAL_3B removed — Mistral HTTP 402 "Check your subscription" (2026-09-25, smoke-test run 35995800618: 8/8); provider spento, vedi RETIRED_FREE_PROVIDERS
 
   // ── Candidate additions (2026-05-27) — pending smoke-test validation ──
@@ -5415,6 +5417,33 @@ export function markModelExhausted(modelId, reason = 'quota', detail = '', { rec
 }
 
 /**
+ * Esaurisce per il resto della run ogni id di `provider` presente in catena
+ * (piu' quello che ha preso il 429), per un tetto di quota che e' dell'account
+ * e non del modello (vedi PROVIDER_QUOTA_CAP_BODY_RE). Stessa causa `quota` e
+ * stesso vocabolario di skip di un 429 giornaliero: il voto transitorio resta
+ * quello di prima, cambia solo che i fratelli non vengono piu' chiamati.
+ *
+ * @returns {string[]} gli id marcati ora (vuoto se erano gia' tutti fuori)
+ */
+function _exhaustProviderForQuotaCap(modelId, { recordScore = true } = {}) {
+  const provider = getProvider(modelId);
+  const marked = [];
+  for (const id of new Set([modelId, ...DEFAULT_CHAIN])) {
+    if (typeof id !== 'string' || getProvider(id) !== provider) continue;
+    if (_isLastResortProvider(id)) continue;
+    const key = _normalizeMemoModelKey(id);
+    if (!key || _exhaustedModels.has(key)) continue;
+    markModelExhausted(id, 'quota', 'provider quota cap', { recordScore });
+    marked.push(id);
+  }
+  _stats.exhausted += marked.length;
+  if (marked.length) {
+    console.warn(`🚫 [${provider}] tetto di quota dell'account raggiunto: ${marked.length} id esauriti per il resto della run`);
+  }
+  return marked;
+}
+
+/**
  * Human-and-classifier readable cause for a model that is being skipped because
  * it is exhausted.
  *
@@ -6100,8 +6129,41 @@ function isDailyLimitError(status, bodyText = '') {
     b.includes('check your plan and billing details') || // Gemini/OpenAI-style quota exhaustion
     b.includes('free-models-per-day') ||    // OpenRouter free-tier hard cap
     b.includes('free models per day') ||    // OpenRouter variants
-    b.includes('tokens_remaining_day')      // Groq daily
+    b.includes('tokens_remaining_day') ||   // Groq daily
+    DAILY_CAP_BODY_RE.test(b)               // Groq «on tokens per day (TPD)», quota_exceeded
   );
+}
+
+/**
+ * Forme di corpo che dicono «tetto GIORNALIERO raggiunto» senza usare le parole
+ * `daily limit`. Misurato sulla run 47523670789 del corpus (2026-12-05), Groq:
+ *
+ *   Rate limit reached for model `openai/gpt-oss-120b` ... on tokens per day (TPD)
+ *
+ * Quel corpo non contiene `daily limit`, `daily quota` ne' `tokens_remaining_day`,
+ * quindi `isDailyLimitError` non lo riconosceva e il ramo «fast path» (che lo
+ * riconosceva con la stessa regex di qui) usciva con un errore `Daily quota` che
+ * il catch locale NON rilanciava: ogni modello Groq a tetto giornaliero pagava
+ * `Error retry 1/2` + backoff + una seconda chiamata identica, e solo dopo due
+ * 429 di fila veniva marcato esaurito. Un'unica sorgente per la forma: i due
+ * punti che la usavano non possono piu' divergere.
+ */
+const DAILY_CAP_BODY_RE = /tokens?\s*per\s*day|requests?\s*per\s*day|daily.*limit|quota_exceeded|daily.*quota/i;
+
+/**
+ * Tetto di QUOTA dell'account, non del modello: una chiave Cohere Trial risponde
+ * a ogni id Cohere con `429 You are using a Trial key, which is limited to 1000
+ * API calls / month`. Il limite al minuto della stessa chiave dice `/ minute` e
+ * NON passa di qui: quello si ricarica da solo, questo no per giorni.
+ *
+ * Misurato su tre run del corpus (2026-12-05): 3/3 con le stesse sette righe
+ * 429 Cohere, ognuna dopo `429 retry 1/2 — wait 7500ms`, e il cooldown di 60s
+ * del provider scadeva a meta' run, cosi' i fratelli ripagavano il 429.
+ */
+const PROVIDER_QUOTA_CAP_BODY_RE = /trial key[^.]{0,120}limited to\s+[\d.,]+\s+api calls\s*\/\s*month/i;
+
+export function isProviderQuotaCapError(status, bodyText = '') {
+  return status === 429 && PROVIDER_QUOTA_CAP_BODY_RE.test(String(bodyText));
 }
 
 /**
@@ -7358,6 +7420,21 @@ async function _callOpenAICompatible(apiModel, messages, opts, { endpoint, apiKe
         // route through here (trackAs: model), so an HTTP-shaped failure
         // (daily-limit-looking response, stale local/OmniRoute auth 401) must
         // never hard-ban a last-resort provider. See _isLastResortProvider.
+        // Tetto di quota dell'ACCOUNT (chiave Cohere Trial, 1000 chiamate/mese):
+        // vale per ogni id del provider, quindi il primo 429 esaurisce tutti i
+        // fratelli — senza, ciascuno ripagava `429 retry 1/2 — wait 7500ms` e
+        // un secondo 429, e il cooldown di 60s scadeva a meta' run. Il messaggio
+        // resta `HTTP 429: ...` come prima, cosi' il voto transitorio/persistente
+        // di `classifyExhaustionCause` non cambia.
+        if (isProviderQuotaCapError(res.status, raw)) {
+          if (!_suppressExhaustionMark && !_isLastResortProvider(modelForTracking)) {
+            _exhaustProviderForQuotaCap(modelForTracking, { recordScore: _shouldRecordScore(opts) });
+          }
+          throw Object.assign(new Error(`[${displayModel}] HTTP ${res.status}: ${raw.slice(0, 300)}`), {
+            exhausted: true,
+            providerQuotaCap: true,
+          });
+        }
         if (isDailyLimitError(res.status, raw)) {
           if (!_suppressExhaustionMark && !_isLastResortProvider(modelForTracking)) {
             // `recordScore` sul PARAMETRO, non sulla chiamata (#846): il flag
@@ -7405,13 +7482,11 @@ async function _callOpenAICompatible(apiModel, messages, opts, { endpoint, apiKe
         // Retryable error — wait and retry (use double backoff for 429 rate limits)
         if (isRetryableError(res.status, raw) && attempt < opts.maxRetriesPerModel) {
           const is429 = res.status === 429;
-          // FAST PATH: daily quota exceeded → mark exhausted immediately, don't waste 2 min retrying.
-          // These errors won't resolve until the quota resets (typically midnight).
-          const isDailyQuota = is429 && /tokens?\s*per\s*day|daily.*limit|quota_exceeded|daily.*quota/i.test(raw);
-          if (isDailyQuota) {
-            console.log(`🚫 [${displayModel}] Daily quota exhausted — skipping retries`);
-            throw Object.assign(new Error(`[${displayModel}] Daily quota: ${raw.slice(0, 150)}`), { exhausted: true });
-          }
+          // Il «fast path» del tetto giornaliero (marchio immediato, niente
+          // retry) vive ora nel ramo `isDailyLimitError` piu' in alto, che usa
+          // la stessa DAILY_CAP_BODY_RE. Qui c'era una copia che usciva con
+          // `Daily quota: ...`, messaggio che il catch locale non rilanciava:
+          // il modello veniva ritentato lo stesso.
           _stats.retries++;
           // On 429: cool down the entire provider so sibling models are skipped.
           // Skip the cooldown when the caller can rotate credentials (GitHub
@@ -7483,6 +7558,9 @@ async function _callOpenAICompatible(apiModel, messages, opts, { endpoint, apiKe
       }
       // Re-throw daily limit errors (already marked)
       if (e.message?.includes('Daily request limit')) throw e;
+      // Tetto di quota dell'account: tutti i fratelli sono gia' marcati, un
+      // secondo tentativo identico e' un 429 certo.
+      if (e.providerQuotaCap) throw e;
       // Re-throw non-retryable errors immediately (unknown model, context limit)
       if (e.nonRetryable) throw e;
       // HTTP 200 with malformed/empty/non-string content is deterministic for

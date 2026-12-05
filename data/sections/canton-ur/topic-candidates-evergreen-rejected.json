@@ -348,6 +348,30 @@
       "firstSeenAt": "2026-11-28T20:31:33.676Z",
       "lastValidatedAt": "2026-11-28T20:31:33.676Z",
       "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Uri importi e domanda",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:7c7ff24bab8d4659",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-05T17:08:53.653Z",
+      "lastValidatedAt": "2026-12-05T17:08:53.653Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "premi cassa malati canton Uri e riduzione premi",
+      "section": "canton-ur",
+      "pool": "evergreen",
+      "poolEpoch": "canton-ur:evergreen:7c7ff24bab8d4659",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-05T17:12:48.306Z",
+      "lastValidatedAt": "2026-12-05T17:12:48.306Z",
+      "expiresAt": null
     }
   ],
   "strikes": [
