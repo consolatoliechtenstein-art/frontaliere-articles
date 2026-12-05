@@ -389,6 +389,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
+          REPO_OWNER: ${{ github.repository_owner }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           TARGET_PR: ${{ github.event.inputs.pr }}
           EXPECTED_HEAD_SHA: ${{ github.event.inputs.expected_head_sha }}
@@ -1074,11 +1075,11 @@ jobs:
               echo "PR #$N: stato dei commenti non verificabile — nessun rescue o mutation."
               continue
             fi
-            DEFERRED_FOR_HEAD=$(echo "$deferred_comments" | jq -r --arg head "$HEAD" --arg owner "${REPO%%/*}" '
+            DEFERRED_FOR_HEAD=$(echo "$deferred_comments" | jq -r --arg head "$HEAD" '
               def trusted:
                 ((.user.login // "") == ""
                   or ((.user.login // "") | test("^(github-actions\\[bot\\]|frontaliere-automation(\\[bot\\])?|claude(\\[bot\\])?|nanakokyobashi-rgb|valerielinc-ops)$"; "i"))
-                  or ((.user.login // "") | ascii_downcase) == ($owner | ascii_downcase));
+                  or ((.user.login // "") == $ENV.REPO_OWNER));
               def rank:
                 [(.created_at // ""), ((.id // 0) | tonumber? // 0)];
               def newer($a; $b):
@@ -1280,11 +1281,11 @@ jobs:
             # «se il rosso e' REALE va fixato a mano»: un invito a cercare un
             # test rotto che non esiste (#3812: 3/3 review in timeout).
             # Illeggibile o malformato = false: si resta sulla classe C.
-            REVIEW_GATE_DEATH=$(printf '%s' "$deferred_comments" | jq -r --arg head "$HEAD" --arg owner "${REPO%%/*}" '
+            REVIEW_GATE_DEATH=$(printf '%s' "$deferred_comments" | jq -r --arg head "$HEAD" '
               def trusted:
                 ((.user.login // "") == ""
                   or ((.user.login // "") | test("^(github-actions\\[bot\\]|frontaliere-automation(\\[bot\\])?|claude(\\[bot\\])?|nanakokyobashi-rgb|valerielinc-ops)$"; "i"))
-                  or ((.user.login // "") | ascii_downcase) == ($owner | ascii_downcase));
+                  or ((.user.login // "") == $ENV.REPO_OWNER));
               def claim:
                 (.body // "")
                 | try (capture("PR_REVIEW_CLAIM: (?<payload>\\{[^\\n]*\\}) -->").payload | fromjson) catch null;
