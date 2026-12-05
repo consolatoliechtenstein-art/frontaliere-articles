@@ -114,7 +114,8 @@
             "q": "Is the increase in Swiss taxes offset in Italy?",
             "a": "Not necessarily. New cross-border workers and non-tax cross-border workers declare their Swiss employment income in Italy and can use a tax credit for taxes already paid in Switzerland; however, any offset depends on the Italian tax due. If that tax has already been reduced to zero by other deductions, the credit may be partial or unusable. For those who opt into the Decreto Omnibus regime, the source indicates an Italian substitute tax equal to 25% of the Swiss withholding taxes already paid."
           }
-        ]
+        ],
+        "body2": "## The Swiss withholding tax and the tax credit in Italy\n\nThe effect on the payslip must be distinguished from the overall tax outcome between the two countries. The source explains that new cross-border commuters and non-tax cross-border commuters declare in Italy the employment income received in Switzerland and may benefit from a tax credit for taxes already paid to the Swiss tax authorities. In theory, the higher tax burden in Ticino may therefore correspond to lower Italian tax: the text describes this offset as a possibility, not as an identical result for everyone.\n\nThe most immediate difference concerns timing. Withholding tax is deducted from salary each month, while recovery through the tax credit takes place when filing the Italian tax return. Therefore, the worker may receive a lower net salary each month and recover part of the difference later. This time lag between withholding and offset is distinct from any overall tax balance: the source provides no individual amounts and does not allow calculation of how much each individual family will lose.\n\n### When the credit may not offset the tax\n\nThe offset may be partial or may be absent entirely if the Italian tax due has already been reduced to zero by other deductions. The source cites, among the examples, deductions for renovations, energy savings and the Superbonus. If no Italian tax remains to be reduced, the credit for amounts paid in Switzerland cannot be used to the extent envisaged; for these cases, according to the text, the reform entails an actual increase in the total tax burden. This is the limit indicated to the theoretical possibility of neutralizing the increase and to the mechanism that should prevent double taxation of income.\n\nA further treatment is described for cross-border commuters who opt into the regime of the so-called Decreto Omnibus. The Canton Ticino classifies them as non-tax cross-border commuters and in Italy they pay a substitute tax calculated at 25% of the withholding taxes already paid in Switzerland. The source illustrates the relationship with a direct calculation: every 100 francs of additional taxes paid in Ticino correspond to another 25 francs due to the Italian tax authorities. In this case, the higher Swiss tax burden does not produce the Italian savings described for the ordinary offset and is added to a further burden.\n\nFor the tax credit and the rules on cross-border commuters, the official reference indicated is the [page of the Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). The journalistic source, however, does not report the individual 2027 rates or information that would allow the 25% ratio to be converted into a monthly estimate for each worker. The comparison between Swiss tax and the Italian tax credit should therefore be read as a description of the mechanisms, not as a forecast of a personal tax balance."
       },
       "de": {
         "title": "Kinderabzüge für einige Grenzgänger ab 2027 gekürzt",
@@ -153,7 +154,8 @@
             "q": "L’augmentation des impôts suisses est-elle compensée en Italie ?",
             "a": "Pas nécessairement. Les nouveaux frontaliers et les frontaliers non fiscaux déclarent en Italie les revenus de leur travail en Suisse et peuvent utiliser un crédit d’impôt pour les impôts déjà versés en Suisse ; l’éventuelle compensation dépend toutefois de l’impôt italien dû. Si celui-ci est déjà ramené à zéro par d’autres déductions, le crédit peut être partiel ou inutilisable. Pour les personnes qui adhèrent au régime du Decreto Omnibus, la source indique un impôt italien de substitution égal à 25 % des impôts à la source suisses déjà payés."
           }
-        ]
+        ],
+        "body2": "## La retenue à la source suisse et le crédit en Italie\n\nL’effet sur le salaire doit être distingué du résultat fiscal global entre les deux pays. La source explique que les nouveaux frontaliers et les frontaliers non fiscaux déclarent en Italie les revenus du travail perçus en Suisse et peuvent bénéficier d’un crédit d’impôt pour les impôts déjà versés au fisc suisse. En théorie, le prélèvement plus élevé au Tessin peut donc correspondre à un impôt italien moins élevé : le texte décrit cette compensation comme une possibilité, et non comme un résultat identique pour tout le monde.\n\nLa différence la plus immédiate concerne le calendrier. L’impôt à la source est retenu chaque mois sur le salaire, tandis que la récupération par le biais du crédit intervient au moment de la déclaration de revenus en Italie. C’est pourquoi le travailleur peut percevoir chaque mois un montant net inférieur et récupérer ensuite une partie de la différence. Ce décalage entre la retenue et la compensation est distinct de l’éventuel solde fiscal global : la source ne fournit pas de montants individuels et ne permet pas de calculer combien chaque famille perdra.\n\n### Quand le crédit peut ne pas compenser\n\nLa compensation peut être partielle ou faire totalement défaut si l’impôt italien dû est déjà ramené à zéro par d’autres réductions d’impôt. La source cite, entre autres exemples, les réductions d’impôt pour les rénovations, les économies d’énergie et le superbonus. S’il ne reste plus d’impôt italien à réduire, le crédit pour les sommes versées en Suisse ne peut pas être utilisé dans la mesure envisagée ; dans ces cas, selon le texte, la réforme entraîne une hausse effective de la charge fiscale totale. C’est la limite indiquée à la possibilité théorique de neutraliser la hausse et au mécanisme qui devrait éviter une double imposition sur le revenu.\n\nUn traitement supplémentaire est décrit pour les travailleurs frontaliers qui adhèrent au régime dit du Decreto Omnibus. Le canton du Tessin les classe comme travailleurs frontaliers non fiscaux et ils paient en Italie un impôt de substitution calculé à 25 % des impôts à la source déjà versés en Suisse. La source illustre le rapport par un calcul direct : chaque tranche de 100 francs d’impôts supplémentaires versés au Tessin correspond à 25 francs supplémentaires dus au fisc italien. Dans ce cas, le prélèvement suisse plus élevé ne produit pas l’économie d’impôt en Italie décrite pour la compensation ordinaire et s’ajoute à une charge supplémentaire.\n\nPour le crédit d’impôt et les règles concernant les travailleurs frontaliers, la référence officielle indiquée est la [page de l’Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). La source journalistique ne rapporte toutefois ni les taux individuels de 2027 ni les éléments permettant de convertir la proportion de 25 % en une estimation mensuelle pour chaque travailleur. La comparaison entre l’impôt suisse et le crédit d’impôt italien doit donc être comprise comme une description des mécanismes, et non comme une prévision d’un solde personnel."
       }
     },
     "seo": {
@@ -171,15 +173,13 @@
       "linkedinUrl": "https://www.linkedin.com/in/marco-ferrari-frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body2",
     "de.body1",
-    "de.body2",
-    "fr.body2"
+    "de.body2"
   ],
   "createdAt": "2026-12-05T12:23:26.722Z",
-  "updatedAt": "2026-12-05T12:33:11.635Z",
+  "updatedAt": "2026-12-05T13:36:28.707Z",
   "verifiedAt": "2026-12-05T12:23:26.722Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -187,6 +187,7 @@
     "en.title",
     "en.excerpt",
     "en.body1",
+    "en.body2",
     "en.body3",
     "en.faq[0].q",
     "en.faq[0].a",
@@ -206,6 +207,7 @@
     "fr.title",
     "fr.excerpt",
     "fr.body1",
+    "fr.body2",
     "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",
