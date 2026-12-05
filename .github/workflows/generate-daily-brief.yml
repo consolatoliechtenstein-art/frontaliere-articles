@@ -147,8 +147,16 @@ jobs:
       # Needed BEFORE generation in every mode: the data snapshot reads
       # Firestore over REST with this service account. Missing SA = config
       # error = red run (a data outage, by contrast, only degrades blocks).
+      - name: Skip workload-identity auth off main (dry self-test; the snapshot refresh reads Firestore and is skipped too)
+        if: github.ref != 'refs/heads/main' && steps.mode.outputs.dry == 'true'
+        env:
+          REF_NAME: ${{ github.ref }}
+        run: |
+          echo "::notice::Workload identity federation is accepted only for refs/heads/main. Ref $REF_NAME skips Remote Config and the steps that need it."
+
       - name: Authenticate Remote Config (workload identity)
         id: corpus_rc_auth
+        if: github.ref == 'refs/heads/main' || steps.mode.outputs.dry != 'true'
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
           project_id: frontaliere-ticino
@@ -179,6 +187,7 @@ jobs:
       # see the header of `reportDegradationAlarms`.
       - name: Refresh the day's data snapshot
         id: refresh
+        if: github.ref == 'refs/heads/main' || steps.mode.outputs.dry != 'true'
         env:
           DRY_RUN: ${{ steps.mode.outputs.dry == 'true' && '1' || '0' }}
         run: node generator/scripts/refresh-daily-brief-data.mjs

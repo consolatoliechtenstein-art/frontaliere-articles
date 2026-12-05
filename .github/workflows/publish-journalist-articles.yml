@@ -163,8 +163,16 @@ jobs:
             dedup-store-v1-secondary-
             dedup-store-v1-frontaliere-
 
+      - name: Skip workload-identity auth off main (dry self-test)
+        if: github.ref != 'refs/heads/main' && steps.mode.outputs.dry == 'true'
+        env:
+          REF_NAME: ${{ github.ref }}
+        run: |
+          echo "::notice::Workload identity federation is accepted only for refs/heads/main. Ref $REF_NAME skips Remote Config and the steps that need it."
+
       - name: Authenticate Remote Config (workload identity)
         id: corpus_rc_auth
+        if: github.ref == 'refs/heads/main' || steps.mode.outputs.dry != 'true'
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
           project_id: frontaliere-ticino
@@ -176,6 +184,7 @@ jobs:
           export_environment_variables: true
 
       - name: Load secrets from Remote Config
+        if: github.ref == 'refs/heads/main' || steps.mode.outputs.dry != 'true'
         env:
           CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
@@ -186,7 +195,7 @@ jobs:
       # its first side effect is a Firestore write. Proving the queue is
       # reachable is as far as a self-test may safely go.
       - name: Report the queue (dry run — no publish)
-        if: steps.mode.outputs.dry == 'true'
+        if: steps.mode.outputs.dry == 'true' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           node -e "
