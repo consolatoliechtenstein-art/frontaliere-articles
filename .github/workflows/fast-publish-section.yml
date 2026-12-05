@@ -468,9 +468,7 @@ jobs:
         run: |
           bash scripts/ci/fast-publish-section-resolve.sh
 
-      # Tieni l'arming del replay fuori dal run monolitico di resolve: GitHub
-      # rifiuta workflow con espressioni oltre 21.000 caratteri. I valori
-      # calcolati da plan restano la base per dispatch, bootstrap e replay.
+      # Arming separato per rispettare il limite delle espressioni GitHub.
       - name: Arm normal push staged replay
         id: replay_mode
         env:
@@ -690,10 +688,7 @@ jobs:
           path: ${{ runner.temp }}/fast-publish-stage-${{ matrix.target.section }}.json
           if-no-files-found: error
 
-      # Una gamba FALLITA (non sostituita ne' cancellata) lascia un marcatore: il
-      # coordinator la distingue da una gamba sostituita dal pending piu' recente
-      # (che resta alla run che la possiede) e dispaccia un replay full-section.
-      # Il nome non coincide con l'artifact di stage `fast-publish-stage-<canton>`.
+      # Il marcatore di fallimento, distinto dallo stage, abilita il replay full-section.
       - name: Record failed stage marker
         if: failure()
         env:
@@ -728,10 +723,7 @@ jobs:
       actions: write
       id-token: write
     outputs:
-      # Keep the per-section finalize jobs unmaterialized while this global
-      # barrier is active. Once the coordinator completes, each target joins
-      # the same queue:single group as stage, preserving the 1 running + 1
-      # pending limit across phases.
+      # Il finalize entra nello stesso slot dello stage dopo la barriera globale.
       final_matrix: ${{ steps.decision.outputs.final_matrix }}
       staged_sections: ${{ steps.decision.outputs.staged_sections }}
       failed_sections: ${{ steps.decision.outputs.failed_sections }}
@@ -752,11 +744,7 @@ jobs:
         with:
           node-version: '22'
 
-      # Il download puo' fallire per un errore transitorio: un errore non deve
-      # diventare «tutte le sezioni scartate». Tre tentativi con attesa, poi il
-      # coordinator verifica con l'elenco degli artifact del run se il fallimento
-      # e' reale (artifact presenti ma non scaricabili: errore esplicito) o se
-      # semplicemente nessuna gamba ha prodotto uno stage.
+      # Riprova il download e distingui artifact assenti da errori di rete.
       - name: Download all completed stage artifacts
         id: download_stage_1
         if: needs.resolve.outputs.stage_any == 'true'
@@ -872,10 +860,7 @@ jobs:
           FAILED_SECTIONS: ${{ steps.decision.outputs.failed_sections }}
         run: |
           set -euo pipefail
-          # Una gamba fallita non ha artifact ne' un'altra run proprietaria: il
-          # dispatch senza ID e' un recupero full-section sotto lo slot (senza
-          # API). Il nonce e' legato al run, non al tentativo: un rerun ritrova
-          # il replay gia' accettato invece di accodarne un secondo.
+          # Replay full-section senza API, deduplicato dal nonce del run.
           replayed=()
           failed=()
           while IFS= read -r section; do
@@ -963,6 +948,7 @@ jobs:
           TARGET_BOOTSTRAP: ${{ matrix.target.bootstrap || false }}
           TARGET_IDS_JSON: ${{ toJSON(matrix.target.ids || fromJSON('[]')) }}
           TARGET_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.missingPagePaths || fromJSON('[]')) }}
+          DISPATCH_NONCE: ${{ inputs.dispatch_nonce }}
           PINNED_SOURCE: ${{ needs.resolve.outputs.source_commit || inputs.source_commit }}
           API_RELEASE_COMMIT_INPUT: ${{ inputs.api_release_commit }}
           DRY: ${{ needs.resolve.outputs.dry }}
@@ -998,12 +984,7 @@ jobs:
             --argjson ids "${TARGET_IDS_JSON:-[]}" --argjson missingPagePaths "${TARGET_MISSING_PAGE_PATHS_JSON:-[]}" \
             '{eventName:$eventName,bootstrap:$bootstrap,ids:$ids,missingPagePaths:$missingPagePaths}' \
             | node scripts/ci/fast-publish-section.mjs r2-targeted-dispatch)"
-          # Un dispatch reale condivide il gruppo `fast-publish-<sezione>`
-          # (queue: single) con i finalize dei push: entrando in coda puo' aver
-          # sostituito un finalize pending di un push e renderebbe solo i propri
-          # ids. Il render mirato vale solo se la sostituzione e' ESCLUSA; se non
-          # si puo' escludere (run push vivi/cancellati, probe illeggibile) il
-          # finalize fa full-section: nessuna pagina del push va persa.
+          # Render mirato solo quando il dispatch non può aver sostituito un finalize.
           if [ "$targeted" = 'true' ] && [ "$DRY" != 'true' ]; then
             can_exclude="$(bash "$RUNNER_TEMP/fast-publish-section-pending-probe.sh")"
             if [ "$can_exclude" != 'true' ]; then
@@ -1042,6 +1023,16 @@ jobs:
             pinned="$PINNED_SOURCE"
             if bash scripts/ci/section-source-unaffected.sh --section "$SECTION" "$pinned" "$observed"; then
               pinned_unaffected=true
+            elif [[ "$DISPATCH_NONCE" =~ ^readiness-recovery-g[1-3]-api- ]]; then
+              if ! git merge-base --is-ancestor "$pinned" "$observed"; then
+                echo '::error::la sorgente della recovery API non è più verificabile su main'
+                exit 1
+              fi
+              # This API release can no longer be paired with the latest
+              # section. Stage the changed section and coordinate its release.
+              stage_source="$pinned"
+              section_changed=true
+              targeted=false
             fi
           fi
           recovery_decision="$(jq -cn \
@@ -1186,14 +1177,7 @@ jobs:
           FAST_PUBLISH_API_WAIT_MS: '5400000'
         run: node scripts/ci/wait-fast-publish-api-readiness.mjs
 
-      # publish-api rimasto in coda oltre il tetto di 90 minuti: la readiness
-      # termina con `readiness-timeout`, il render salta e il push API tardivo
-      # sarebbe scartato dal listener (lo attribuisce a Fast Publish). Accoda una
-      # recovery della sezione con la release API attesa: nonce legato al run
-      # (idempotente al rerun), al massimo 3 generazioni (g1..g3) cosi' una coda
-      # che non si smaltisce non genera una catena infinita.
-      # Con un'altra run viva sulla sezione la recovery non si accoda: vedi
-      # scripts/ci/live-fast-publish-sections.mjs (--guard-section).
+      # Dopo il timeout API, accoda fino a tre recovery senza contenderne una attiva.
       - name: Skip readiness recovery when the section already has a live run
         id: readiness_live_guard
         if: always() && needs.resolve.outputs.dry != 'true' && (steps.wait_recovered_api.outputs.readiness_timeout == 'true' || steps.wait_slot_api.outputs.readiness_timeout == 'true')
@@ -1256,6 +1240,7 @@ jobs:
           PINNED_REPLAY_MAIN: ${{ steps.start_source.outputs.head }}
           EXPECTED_MAIN_HEAD: ${{ steps.start_source.outputs.head }}
           DEFER_STALE_HANDOFF: true
+          RECOVER_FINALIZE_API_ADVANCE: true
           DISPATCH_NONCE: ${{ inputs.dispatch_nonce }}
           DISPATCH_COHORT: ${{ inputs.dispatch_cohort }}
           REF: refs/heads/main
@@ -1270,6 +1255,24 @@ jobs:
         env:
           SECTION: ${{ matrix.target.section }}
         run: bash scripts/ci/retry-cmd.sh node scripts/ci/section-bootstrap-lock.mjs release --section "$SECTION"
+
+      - name: Queue recovery after API changed during finalization
+        if: failure() && !cancelled() && needs.resolve.outputs.dry != 'true' && steps.render.outputs.api_mismatch_observed != ''
+        env:
+          SECTION: ${{ matrix.target.section }}
+          REPOSITORY: ${{ github.repository }}
+          API_COMMIT: ${{ steps.render.outputs.api_mismatch_observed }}
+          ADVANCE_FROM: ${{ steps.render.outputs.api_mismatch_expected }}
+          RENDER_SOURCE: ${{ steps.start_source.outputs.head }}
+          GH_TOKEN: ${{ github.token }}
+          PARENT_NONCE: ${{ inputs.dispatch_nonce }}
+          TARGET_IDS_JSON: ${{ steps.start_source.outputs.rebootstrap == 'true' && '[]' || toJSON(matrix.target.ids || fromJSON('[]')) }}
+          TARGET_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.missingPagePaths || fromJSON('[]')) }}
+          TARGET_KNOWN_MISSING_PAGE_PATHS_JSON: ${{ toJSON(matrix.target.knownMissingPagePaths || fromJSON('[]')) }}
+          TARGET_BOOTSTRAP: ${{ matrix.target.bootstrap || steps.start_source.outputs.rebootstrap == 'true' }}
+          TARGET_REMOVE_STALE: ${{ matrix.target.removeStaleCantonRssFeeds || false }}
+          TARGET_CLEANUP: ${{ matrix.target.cleanupInactiveSurface || false }}
+        run: bash scripts/ci/fast-publish-section-readiness-recovery.sh
 
       - name: Promote explicit bootstrap section
         if: success() && github.event_name == 'workflow_dispatch' && inputs.bootstrap == true && steps.render.outputs.rendered_head != ''
