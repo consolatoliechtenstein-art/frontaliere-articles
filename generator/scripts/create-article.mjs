@@ -12070,10 +12070,11 @@ async function scanNewsSources() {
         droppedAnchor += 1;
         continue;
       }
-      // canton-ti ammette lo sport locale del Ticino: il filtro «fuori tema» lo
-      // sa solo se gli si dice la sezione e come si riconosce un luogo del cantone.
+      // canton-ti ammette lo sport del Ticino: il filtro «fuori tema» lo sa solo se
+      // gli si dice la sezione. Il criterio e' quello dell'ammissione
+      // (isTicinoLocalNews: la squadra o l'atleta, non la sola sede), non un luogo.
       const offTopicOptions = IS_CANTON && SECTION_PROFILE.localNews
-        ? { section: SECTION_NAME, isInCantonArea: (_code, text) => SECTION_PROFILE.isLocalArea(text) }
+        ? { section: SECTION_NAME }
         : undefined;
       if (dropNonTopical && (!hasAdmissionSignal(gateText) || isOffTopicHeadline(h.headline || '', offTopicOptions))) {
         droppedTopic += 1;

@@ -829,6 +829,10 @@ export function buildCantonProfile(section, deps) {
   const hasSourceGroundedLocalEvidence = (text, sourceUrl, cantonFilterBy) => {
     if (String(cantonFilterBy || '').trim().toUpperCase() === code) return true;
     if (isLocalArea(text) || termHits(text, institutionNames) > 0 || hasFrontalieriSignal(text)) return true;
+    // canton-ti: the local-news reader that admits («l'Ambrì batte il Lugano»: a
+    // club, which the canton matcher does not read as a place) anchors too, or the
+    // scan would drop what the admission lets through.
+    if (localNews && isTicinoLocalNews(text)) return true;
     const configuredSource = sourceUrlCanonicalKey(sourceUrl);
     // The publisher's host alone is not evidence about the candidate.
     if (!configuredSource || sourceUrlMap().get(configuredSource) !== code) return false;
@@ -981,17 +985,17 @@ export function cantonLocalNewsText(p) {
   if (p.localNews === true) {
     return Object.freeze({
       /** Voce dell'elenco «rilevante» (classifier, selezione). */
-      relevant: `Cronaca locale del Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi che avvengono nel Canton ${name}, anche senza impatto pratico e senza un nesso con i frontalieri (decisione del proprietario del 2026-12-05).`,
+      relevant: `Cronaca locale del Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi che avvengono nel Canton ${name}, anche senza impatto pratico e senza un nesso con i frontalieri (decisione del proprietario del 2026-12-05). Per lo sport conta la squadra o l'atleta del Ticino: una partita o una gara fra squadre e atleti estranei al Ticino, giocata solo in Ticino, non lo è.`,
       /** Voce dell'elenco «non rilevante» del classifier. */
-      notRelevant: `Cronaca, incidenti, sport, cultura ed eventi FUORI dal Canton ${name}, comprese le province italiane di confine`,
+      notRelevant: `Cronaca, incidenti, sport, cultura ed eventi FUORI dal Canton ${name}, comprese le province italiane di confine, e lo sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino`,
       /** Cosa il classifier scarta come gossip. */
       gossip: 'Gossip, intrattenimento e necrologi',
       /** Criterio 5 della selezione. */
-      selection: `CRONACA LOCALE: cronaca nera, incidenti, sport, cultura ed eventi che avvengono nel Canton ${name} sono ammessi anche senza impatto pratico; a parità di rilievo preferisci i punti 1-3. Niente cronaca di altri cantoni o delle province italiane, niente gossip`,
+      selection: `CRONACA LOCALE: cronaca nera, incidenti, sport, cultura ed eventi che avvengono nel Canton ${name} sono ammessi anche senza impatto pratico; a parità di rilievo preferisci i punti 1-3. Niente cronaca di altri cantoni o delle province italiane, niente gossip; per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`,
       /** Esempio di nesso reale per REGOLA #0 e fact-check. */
-      realLink: `cronaca locale NEL Canton ${name} (cronaca nera, incidenti stradali, sport, cultura ed eventi), anche senza impatto pratico, purché i fatti siano documentati dalla fonte`,
+      realLink: `cronaca locale NEL Canton ${name} (cronaca nera, incidenti stradali, sport, cultura ed eventi), anche senza impatto pratico, purché i fatti siano documentati dalla fonte; per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`,
       /** Cosa REGOLA #0 e fact-check NON accettano. */
-      notRealLink: `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, fatti di altri cantoni o paesi senza ricadute sul cantone, gossip`,
+      notRealLink: `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino, fatti di altri cantoni o paesi senza ricadute sul cantone, gossip`,
     });
   }
   return Object.freeze({
@@ -1094,12 +1098,12 @@ Prima di scrivere, valuta se la fonte ha un nesso REALE e VERIFICABILE con chi v
 - Casa e affitti, costo della vita nel cantone
 - Mobilità: strade, cantieri, chiusure, deviazioni, treni e bus, valichi di confine
 - ${p.localNews === true
-      ? `Cronaca locale NEL Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico (decisione del proprietario del 2026-12-05)`
+      ? `Cronaca locale NEL Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico (decisione del proprietario del 2026-12-05); per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`
       : 'Cronaca locale NEL cantone con un impatto pratico documentato (strada chiusa, servizio interrotto, evacuazione)'}
 ${contextLine(p)}
 ${cantonSourceGroundingRule(name)}
 NON sono nesso reale: ${p.localNews === true
-      ? `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, fatti di altri cantoni o paesi senza ricadute sul cantone.`
+      ? `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino, fatti di altri cantoni o paesi senza ricadute sul cantone.`
       : 'cronaca nera, sport, cultura ed eventi senza impatto pratico, fatti di altri cantoni o paesi senza ricadute sul cantone.'}
 
 Se il nesso NON c'è, RIFIUTATI e restituisci SOLTANTO:

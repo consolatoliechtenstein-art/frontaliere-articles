@@ -51,8 +51,13 @@ import { fileURLToPath } from 'node:url';
 
 import { hasDomainAnchor } from '../scripts/lib/discovery/domainAnchor.mjs';
 import { countLocalNewsHits, isLocalNews } from '../scripts/lib/local-news.mjs';
-import { isOffTopicHeadline } from '../scripts/lib/article-relevance-gate.mjs';
-import { buildCantonProfile, cantonPromptLines } from '../scripts/lib/canton-section-profile.mjs';
+import { classifyArticleRelevance, isOffTopicHeadline } from '../scripts/lib/article-relevance-gate.mjs';
+import {
+  buildCantonProfile,
+  cantonClassifierPrompt,
+  cantonHeadlineSelectionPrompt,
+  cantonPromptLines,
+} from '../scripts/lib/canton-section-profile.mjs';
 import { ARTICLE_SIGNAL_LOG_HELPERS } from './lib/article-signal-log-harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -654,4 +659,41 @@ test('canton-ti: lo sport del Ticino non e\' «fuori tema» nemmeno senza un\'an
   assert.deepEqual(ZH.filterByAnchor([zhSport]), []);
   assert.match(SRC, /const offTopicOptions = IS_CANTON && SECTION_PROFILE\.localNews/);
   assert.match(SRC, /isOffTopicHeadline\(h\.headline \|\| '', offTopicOptions\)/);
+});
+
+// Revisione della PR #106 del corpus: ammissione, filtro di scan e gate finale
+// leggono lo stesso criterio (isTicinoLocalNews) sullo sport: la sede non basta.
+test('canton-ti: ammissione, filtro «fuori tema» di scan e gate finale danno lo stesso verdetto sullo sport', () => {
+  const rows = [
+    // [titolo, sport del Ticino?]
+    ['Tennis: Novara batte Monza a Tenero', false],
+    ["Hockey: l'Ambrì batte il Lugano alla Valascia", true],
+    ['Tennis: il ticinese Rossi vince a Tenero', true],
+    ['Calcio, la Valle Maggia vince il derby del Malcantone', true],
+    ["Hockey, l'HC Lugano batte l'Ambrì Piotta nel derby", true],
+  ];
+  const isInCantonArea = (_code, text) => TI.cantonProfile.isLocalArea(text);
+  for (const [title, ticino] of rows) {
+    const item = { headline: title, url: 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml' };
+    // 1. ammissione deterministica e gate di scan (anchor + topical + fuori tema).
+    assert.equal(TI.cantonProfile.localAdmits(title), ticino, `localAdmits: ${title}`);
+    assert.equal(TI.filterByAnchor([item]).length === 1, ticino, `filterByAnchor: ${title}`);
+    // 2. filtro «fuori tema» e gate finale della sezione: stesso verdetto.
+    assert.equal(isOffTopicHeadline(title, { section: 'canton-ti', isInCantonArea }), !ticino, `isOffTopicHeadline: ${title}`);
+    const final = classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title, isInCantonArea });
+    assert.equal(final.relevant, ticino, `gate finale: ${title}`);
+  }
+  // 3. REGOLA #0, pre-spend, selezione e fact-check dicono la stessa cosa a parole.
+  const lines = cantonPromptLines(TI.cantonProfile);
+  const judges = {
+    classifier: cantonClassifierPrompt(TI.cantonProfile, { headline: 'x', sourceHint: '', summary: '' }),
+    selection: cantonHeadlineSelectionPrompt(TI.cantonProfile, { headlineList: 'H1 » x', recentArticles: '', jsonQuoteSafetyRule: '' }),
+    regola0: lines.topicalRelevanceGate,
+    factCheck: lines.factCheckRelevance(false),
+  };
+  for (const [name, text] of Object.entries(judges)) {
+    assert.match(text, /conta la squadra o l'atleta del Canton Ticino, non la sola sede|squadre e atleti estranei al Canton Ticino/, `${name} non dice che la sede non basta`);
+  }
+  // Gli altri 23 cantoni: nessun cambiamento di verdetto sul gate finale.
+  assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'sport', title: 'Tennis: Novara batte Monza a Tenero', isInCantonArea }).relevant, false);
 });

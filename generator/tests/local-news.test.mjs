@@ -332,3 +332,31 @@ test('the frontaliere reading still takes the border names, the provinces being 
     assert.equal(isLocalNews(text), true, text);
   }
 });
+
+// Revisione della PR #106 del corpus: la sede non e' sport del Ticino.
+test('Ticino only: sport is the club or the athlete of Ticino, never the venue alone', () => {
+  // Estranei giocati in Ticino: fuori, come sulla sezione frontaliere.
+  for (const text of [
+    'Tennis: Novara batte Monza a Tenero',
+    'Calcio: il Basilea batte lo Young Boys a Lugano',
+    'Tennis: Rossi vince il torneo a Tenero',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), false, `sport estraneo giocato in Ticino: ${text}`);
+    assert.equal(isLocalNews(text), false, `presupposto: lo stesso per la sezione frontaliere: ${text}`);
+  }
+  // La squadra o l'atleta e' ticinese.
+  for (const text of [
+    "Hockey: l'Ambrì batte il Lugano alla Valascia",
+    'Tennis: il ticinese Rossi vince a Tenero',
+    "Hockey, l'HC Lugano batte l'Ambrì Piotta nel derby",
+    'Il Lugano pareggia a Basilea nel campionato di calcio',
+    'Calcio, la Valle Maggia vince il derby del Malcantone',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), true, `sport ticinese non riconosciuto: ${text}`);
+  }
+  // L'atleta ticinese conta con la sede nel cantone, come prima non conta da solo o altrove.
+  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince a Parigi'), false);
+  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince'), false);
+  // E la lettura della sezione frontaliere non guadagna la regola dell'atleta.
+  assert.equal(isLocalNews('Tennis: il ticinese Rossi vince a Tenero'), false);
+});

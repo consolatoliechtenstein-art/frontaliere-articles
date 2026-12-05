@@ -43,17 +43,20 @@
  *
  * Ticino e' un'eccezione dichiarata (decisione del proprietario del
  * 2026-12-05): canton-ti ammette lo sport locale del Ticino, quindi per quella
- * sezione un titolo di sport che nomina un luogo del Ticino non e' `fuori-tema`
- * anche se il luogo non e' fra le ancore SWITZERLAND (un comune minore). Vale
- * per `TICINO_LOCAL_NEWS_SECTIONS` e per il solo Ticino: lo sport delle province
- * italiane e degli altri cantoni resta fuori come prima.
+ * sezione un titolo di sport che il matcher di ammissione riconosce come sport
+ * del Ticino (`isTicinoLocalNews`: la squadra o l'atleta e' del Ticino, non la
+ * sola sede) non e' `fuori-tema` anche se non ha un'ancora SWITZERLAND forte (un
+ * comune minore). Lo stesso criterio dell'ammissione, non uno piu' largo:
+ * «Novara batte Monza a Tenero» e' sport estraneo giocato in Ticino e resta
+ * fuori. Vale per `TICINO_LOCAL_NEWS_SECTIONS` e per il solo Ticino: lo sport
+ * delle province italiane e degli altri cantoni resta fuori come prima.
  *
  * Modulo puro: niente I/O. Il generatore passa il matcher cantonale gia'
  * caricato prima della pubblicazione. Lo usano il generatore e
  * `scripts/audit-article-relevance.mjs` per il ledger degli articoli esistenti.
  */
 import { normalizeText } from './profession-taxonomy.mjs';
-import { isInLocalNewsArea, isInTicinoNewsArea, isTicinoLocalNewsSection } from './local-news.mjs';
+import { isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
 const wordStartRe = (stems) => new RegExp(`(?:^| )(?:${stems.join('|')})`);
@@ -173,7 +176,7 @@ export function classifyArticleRelevance({ section = 'frontaliere', id = '', tit
   const declaredHasGenericNexus = hasGenericNexus(declared);
   const foreignLocalException = offTopic?.family === 'esteri' && BORDER_PROVINCE_RE.test(declared);
   const ticinoLocalSport = offTopic?.family === 'sport' && isTicinoLocalNewsSection(section)
-    && (isInTicinoNewsArea(title) || hasCantonLocalAnchor(section, title, isInCantonArea));
+    && isTicinoLocalNews(title);
   if (offTopic && !declaredHasStrongNexus && !foreignLocalException && !ticinoLocalSport) {
     return { relevant: false, rule: 'fuori-tema', ...offTopic };
   }

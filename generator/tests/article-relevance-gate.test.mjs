@@ -11,6 +11,7 @@ import {
   isOffTopicHeadline,
 } from '../scripts/lib/article-relevance-gate.mjs';
 import { isInCantonArea } from '../scripts/lib/canton-classifier.mjs';
+import { isInTicinoNewsArea } from '../scripts/lib/local-news.mjs';
 import { AUDITED_ARTICLE_SECTIONS } from '../../scripts/audit-article-relevance.mjs';
 
 const FILLER_FRONTALIERI = 'I frontalieri del Ticino e la Svizzera seguono il tema. '.repeat(10);
@@ -200,4 +201,41 @@ test('canton-ti: giochi ed esteri restano fuori tema anche con la cronaca locale
   const iran = classifyArticleRelevance({ section: 'canton-ti', id: 'blackout-iran', title: 'Blackout internet in Iran: 70 giorni di disconnessione', isInCantonArea });
   assert.equal(iran.relevant, false);
   assert.equal(iran.family, 'esteri');
+});
+
+// Revisione della PR #106 del corpus: il gate finale usa lo stesso criterio
+// dell'ammissione (isTicinoLocalNews), non «un luogo del Ticino nel titolo».
+test('canton-ti: «Novara batte Monza a Tenero» e\' sport estraneo giocato in Ticino, fuori tema', () => {
+  const title = 'Tennis: Novara batte Monza a Tenero';
+  const verdict = classifyArticleRelevance({ section: 'canton-ti', id: 'tennis-novara-monza', title, isInCantonArea });
+  assert.equal(verdict.relevant, false);
+  assert.equal(verdict.rule, 'fuori-tema');
+  assert.equal(verdict.family, 'sport');
+  assert.equal(isOffTopicHeadline(title, { section: 'canton-ti', isInCantonArea }), true);
+  assert.equal(isInTicinoNewsArea(title), true, 'presupposto: la sede e\' del Ticino, ed e\' proprio il punto');
+  assert.throws(
+    () => assertArticleRelevance({ id: 'tennis-novara-monza', content: { it: { title, excerpt: '', body1: 'Testo.' } } }, 'canton-ti', { isInCantonArea }),
+    (error) => error.topicGateAbort === true && /fuori-tema/.test(error.message),
+  );
+});
+
+test('canton-ti: squadra o atleta del Ticino passano, per gli altri cantoni nulla cambia', () => {
+  for (const title of [
+    "Hockey: l'Ambrì batte il Lugano alla Valascia",
+    'Tennis: il ticinese Rossi vince a Tenero',
+    'Calcio, la Valle Maggia vince il derby del Malcantone',
+  ]) {
+    assert.equal(classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title, isInCantonArea }).relevant, true, title);
+    assert.equal(isOffTopicHeadline(title, { section: 'canton-ti', isInCantonArea }), false, title);
+  }
+  // Il giudizio degli altri cantoni sullo stesso titolo e' quello di prima, con o senza il matcher.
+  for (const section of ['canton-zh', 'canton-gr', 'svizzera']) {
+    for (const [title, relevant] of [
+      ['Tennis: Novara batte Monza a Tenero', false],
+      ['Calcio, la Valle Maggia vince il derby del Malcantone', false],
+      ["Hockey: l'Ambrì batte il Lugano alla Valascia", true],
+    ]) {
+      assert.equal(classifyArticleRelevance({ section, id: 'sport', title, isInCantonArea }).relevant, relevant, `${section}: ${title}`);
+    }
+  }
 });

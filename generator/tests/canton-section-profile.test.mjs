@@ -681,3 +681,18 @@ test('create-article: il gate di scan e i testi di prompt leggono lo stesso flag
   assert.match(CREATE_ARTICLE, /CANTON_LINES\.topicalRelevanceGate/);
   assert.match(CREATE_ARTICLE, /CANTON_LINES\.factCheckRelevance\(isEvergreenArticle\)/);
 });
+
+// Revisione della PR #106 del corpus: l'ancora di scan legge lo stesso criterio
+// dell'ammissione. «il Lugano» e' una squadra per il matcher cantonale, non un luogo.
+test('canton-ti: l\'ancora di scan accetta lo sport che l\'ammissione accetta, per squadra o atleta del Ticino', () => {
+  const url = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  for (const title of ["Hockey: l'Ambrì batte il Lugano alla Valascia", 'Tennis: il ticinese Rossi vince a Tenero']) {
+    assert.equal(TI_PROFILE.localAdmits(title), true, title);
+    assert.equal(TI_PROFILE.anchors(title, url), true, title);
+  }
+  // La sede non basta, ne' per l'ammissione ne' per l'ancora.
+  assert.equal(TI_PROFILE.localAdmits('Tennis: Novara batte Monza a Tenero'), false);
+  // Gli altri cantoni: l'ancora e' quella di prima.
+  const zh = buildCantonProfile('canton-zh', PROMPT_DEPS);
+  assert.equal(zh.anchors("Hockey: il Lugano batte l'Ambrì", 'https://www.example.ch/a'), false);
+});

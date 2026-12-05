@@ -180,6 +180,9 @@ const AREAS = Object.freeze({
     placeNames: namesRegExp(TICINO_PLACE_NAMES.filter((n) => !BORDER_AMBIGUOUS.includes(n))),
     provinces: new Set(),
     borderAmbiguous: true,
+    // canton-ti: a Ticino athlete or club (a demonym in the sentence) playing at
+    // a venue of the canton is Ticino sport; the venue alone never is.
+    adjectives: namesRegExp(TICINO_ADJECTIVES),
   }),
 });
 
@@ -503,7 +506,13 @@ function localStemHits(text, area = AREAS.local) {
         continue;
       }
       if (hit.sport) {
-        if (clubPlace) count += 1;
+        // The venue alone is not enough («Novara batte Monza a Tenero»): the club
+        // is in the area, or — canton-ti only — the athlete or club is Ticino's
+        // («il tennista ticinese vince a Tenero») and the venue is too.
+        const ticinoAthleteAtHome = area.adjectives !== undefined
+          && area.adjectives.test(normalizeText(sentence))
+          && places.some((place) => place.event && place.inArea);
+        if (clubPlace || ticinoAthleteAtHome) count += 1;
         continue;
       }
       if (places.length === 0) continue;
