@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { planRendererRefresh } from '../../scripts/ci/renderer-refresh-plan.mjs';
 import {
   carryRendererRefreshLedger,
+  confirmPublishedPages,
   pickRendererRefreshLedgerArtifact,
   recordRendererRefreshBatch,
   rendererRefreshLedgerArtifactName,
@@ -145,7 +146,7 @@ test('un lotto fallito non avanza il registro', () => {
   const continuation = publisher.split('  continue_renderer_refresh:\n')[1];
   assert.match(continuation, /needs\.publish\.result == 'success' && needs\.publish\.outputs\.refresh_verified == 'true'/);
   assert.match(continuation, /Match the published batch[\s\S]*?Record the confirmed batch in the tranche ledger[\s\S]*?Upload the tranche ledger[\s\S]*?Continue the verified renderer refresh/);
-  assert.match(publisher, /refresh_confirmed_paths: \$\{\{ steps\.verify_served_fingerprint\.outputs\.confirmed_paths \}\}/);
+  assert.match(publisher, /refresh_confirmed_paths: \$\{\{ steps\.refresh_pages\.outputs\.confirmed_paths \}\}/);
 });
 
 test('conteggio finale: la catena completa chiude 59/59 e 7462/7462, i replay non gonfiano', () => {
@@ -250,7 +251,7 @@ test('i passi del workflow passano il registro dal refresh al publisher e ritorn
     });
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.equal(readFileSync(output, 'utf8').trim(), `artifact_name=renderer-refresh-ledger-all-${planCommit}`);
-    assert.match(readFileSync(summary, 'utf8'), /^- tranche 1\/59, pagine confermate 128\/7462 \(percorsi scritti 512, confermati sull'origine 512; 128 confermate \+ 7334 rimanenti = 7462\)/);
+    assert.match(readFileSync(summary, 'utf8'), /^- tranche 1\/59, pagine confermate 128\/7462 \(percorsi scritti 512, confermati sull'origine 512, somma dei lotti registrati; 128 confermate \+ 7334 rimanenti = 7462\)/);
     const next = JSON.parse(readFileSync(join(temp, 'renderer-refresh-ledger-next', 'renderer-refresh-ledger.json'), 'utf8'));
     assert.equal(next.updatedByRun, '4242');
     assert.equal(next.cursor, plan.nextCursor);
@@ -301,4 +302,36 @@ gh() {
       rmSync(temp, { recursive: true, force: true });
     }
   }
+});
+
+test('confirm-pages conta ogni pagina scritta, non solo gli articoli, e non conferma oltre la scadenza', async () => {
+  const record = (path, locale = 'it') => ({ url: `https://x/${path}`, path, sha: 'a'.repeat(64), origin: '', locale, shard: 'frontaliere' });
+  const records = [record('art/index.html'), record('bridge/index.html'), record('archivio/2/index.html'),
+    record('hub/index.html'), record('art/index.html', 'de')];
+  const pushState = new Map([['frontaliere\tde', 'remote-newer'], ['frontaliere\tit', 'pushed']]);
+  const seen = [];
+  const all = await confirmPublishedPages({
+    records, pushState, deadlineMs: 1000, now: () => 0,
+    waitOne: async (r) => { seen.push(r.path); if (r.path.startsWith('archivio')) throw new Error('Timed out waiting for GitHub Pages origin\nmore'); },
+  });
+  assert.deepEqual(seen.sort(), ['archivio/2/index.html', 'art/index.html', 'bridge/index.html', 'hub/index.html']);
+  assert.equal(all.written, 4);
+  assert.equal(all.confirmed, 3);
+  assert.equal(all.superseded, 1);
+  assert.equal(all.failures[0].reason, 'Timed out waiting for GitHub Pages origin');
+
+  const late = await confirmPublishedPages({ records, deadlineMs: 0, now: () => 1, waitOne: async () => {} });
+  assert.deepEqual([late.written, late.confirmed], [5, 0]);
+
+  // The ledger then refuses the batch: 3 of 4 pages is not a confirmed batch.
+  const { plan, carried } = refreshRun(null);
+  assert.throws(() => recordRendererRefreshBatch(carried, {
+    handoff: handoffFor(plan, 'renderer-refresh-5-1'), childRunId: '6', writtenPaths: all.written, confirmedPaths: all.confirmed,
+  }), /3\/4 written paths/);
+
+  const step = publisher.split('      - name: Confirm every published page for the renderer refresh ledger\n')[1].split('\n      - name: ')[0];
+  assert.match(step, /if: steps\.verify_served_fingerprint\.outcome == 'success' && startsWith\(inputs\.dispatch_nonce, 'renderer-refresh-'\)/);
+  assert.match(step, /confirm-pages[\s\S]*?published-fingerprints\.tsv[\s\S]*?published-push-state\.tsv/);
+  assert.doesNotMatch(step, /continue-on-error/);
+  assert.match(publisher, /refresh_written_paths: \$\{\{ steps\.refresh_pages\.outputs\.written_paths \}\}/);
 });

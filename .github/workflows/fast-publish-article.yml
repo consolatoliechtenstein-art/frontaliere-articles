@@ -651,8 +651,8 @@ jobs:
     needs: resolve
     outputs:
       refresh_verified: ${{ steps.verify_served_fingerprint.outcome == 'success' }}
-      refresh_written_paths: ${{ steps.verify_served_fingerprint.outputs.written_paths }}
-      refresh_confirmed_paths: ${{ steps.verify_served_fingerprint.outputs.confirmed_paths }}
+      refresh_written_paths: ${{ steps.refresh_pages.outputs.written_paths }}
+      refresh_confirmed_paths: ${{ steps.refresh_pages.outputs.confirmed_paths }}
     if: needs.resolve.outputs.skip != 'true'
     runs-on: ubuntu-latest
     # A shard publish can spend ~50 minutes in the Pages/CDN push after the
@@ -1733,10 +1733,6 @@ jobs:
             [ -n "$PAGES_STATUS" ] || PAGES_STATUS=unknown
           }
 
-          # The renderer refresh ledger records a batch only when every written
-          # article path answered 200 here (written_paths == confirmed_paths).
-          written_paths="$(jq '[.shards[].articlePaths[]] | length' "$summary")"
-          confirmed_paths=0
           echo "── origin (hard gate)"
           declare -A pages_rebuild_requested=()
           declare -A origin_locale_gate_started=()
@@ -1753,7 +1749,6 @@ jobs:
             if [ -n "${origin_locale_gate_started[$loc]:-}" ]; then
               if poll_batch_member "$u"; then
                 echo "  200  $u"
-                confirmed_paths=$((confirmed_paths + 1))
               else
                 echo "::error::$u answers $POLL_CODE after the locale deployment gate passed"
                 fail=1
@@ -1764,7 +1759,6 @@ jobs:
 
             if poll_origin_for "$u" "$PAGES_BUILD_WAIT_WINDOW_SECONDS"; then
               echo "  200  $u"
-              confirmed_paths=$((confirmed_paths + 1))
               continue
             fi
 
@@ -1821,7 +1815,6 @@ jobs:
 
             if poll_origin_for "$u" "$PAGES_BUILD_WAIT_WINDOW_SECONDS"; then
               echo "  200  $u  (recovered after the second poll)"
-              confirmed_paths=$((confirmed_paths + 1))
               continue
             fi
 
@@ -1854,8 +1847,25 @@ jobs:
             else echo "::warning::$u still answers $POLL_CODE through the Worker on a cache-busted probe — so this is the apex routing or the shard origin itself, not a stale edge entry"; fi
           done < <(jq -r '.shards[].urls[]' "$summary")
 
-          printf 'written_paths=%s\nconfirmed_paths=%s\n' "$written_paths" "$confirmed_paths" >> "$GITHUB_OUTPUT"
           [ "$fail" = "0" ] || exit 1
+
+      # The hard gate above probes article URLs and one fingerprint sample per
+      # locale. A renderer refresh batch also rewrites bridges, archive pages
+      # and hub landings, so its tranche ledger counts every page this run
+      # pushed and confirms each one's bytes on the origin. It never fails the
+      # publish; a shortfall makes the ledger refuse the batch instead.
+      - name: Confirm every published page for the renderer refresh ledger
+        id: refresh_pages
+        if: steps.verify_served_fingerprint.outcome == 'success' && startsWith(inputs.dispatch_nonce, 'renderer-refresh-')
+        env:
+          SHARD: ${{ matrix.target.shard }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/renderer-refresh-ledger.mjs confirm-pages \
+            --fingerprints "$RUNNER_TEMP/published-fingerprints.tsv" \
+            --push-state "$RUNNER_TEMP/published-push-state.tsv" \
+            --timeout-seconds "$PAGES_BUILD_WAIT_BUDGET_SECONDS" --deadline-epoch "$CI_JOB_DEADLINE_EPOCH" \
+            --run-key "${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}.${SHARD}.ledger" >> "$GITHUB_OUTPUT"
 
       - name: Re-purge the edge cache after the verification
         # `always()`, and that is the load-bearing part: the run this exists for

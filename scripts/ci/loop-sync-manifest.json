@@ -337,7 +337,7 @@
       "reason": "Registro della tranche del refresh del renderer condiviso: artefatto per scope e commit di piano, scritto dal job continue_renderer_refresh di fast-publish-article.yml solo dopo il gate sull'origine del lotto, letto da refresh-shared-renderer.yml per riprendere dall'ultimo cursore confermato e per il conteggio pagine confermate + rimanenti = totale. Il sito non possiede questo publisher ne' il relativo workflow.",
       "baseline": {
         "site": null,
-        "corpus": "12edd89e31d4c344",
+        "corpus": "e50ca4de3969eca0",
         "alignedAt": "2026-12-05"
       }
     },

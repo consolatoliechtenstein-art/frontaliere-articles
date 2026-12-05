@@ -14,6 +14,12 @@
  * (`renderer-refresh-ledger-<scope>-<planCommit>`). Committing it to main
  * would add ~59 orchestration pushes per tranche, each one waking every
  * push-triggered workflow in a runner queue that is already the bottleneck.
+ * Every confirmed batch uploads a fresh copy with 90-day retention; if a
+ * tranche sits idle longer, the ledger expires and the next dispatch starts
+ * from the beginning (republishing is idempotent). The tranche key includes
+ * the scope on purpose: `frontaliere` and `all` are different plans.
+ * writtenPaths/confirmedPaths are sums over recorded batches, replays
+ * included; pages are counted once per article via the article set.
  *
  * WHEN IT ADVANCES. Only `record`, run by the publisher's continuation job,
  * appends a batch, and that job runs only after the publish job succeeded
@@ -33,6 +39,16 @@
  *   record --ledger <file> --handoff <file> --child-run <id>
  *          --written <n> --confirmed <n> --out <file> [--summary <file>]
  *   status --ledger <file>
+ *   confirm-pages --fingerprints <tsv> [--push-state <tsv>] --timeout-seconds <n>
+ *          [--deadline-epoch <s>] [--run-key <key>]
+ *
+ * WHAT "CONFIRMED" MEANS. The publish job's hard gate probes article URLs
+ * and its fingerprint wait samples one page per shard/locale. A refresh batch
+ * also rewrites bridges, archive pages and hub landings, so `confirm-pages`
+ * checks the bytes of EVERY page in published-fingerprints.tsv on the origin
+ * (pages of a locale left to a newer remote publish are reported as
+ * superseded, not written). `record` refuses a batch unless written equals
+ * confirmed, and the publisher's continuation records before dispatching.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -262,7 +278,79 @@ export function rendererRefreshLedgerSummaryLine(ledger) {
     ? `${s.confirmedArticles} confermate + ${s.remainingCount} rimanenti = ${s.total}`
     : `INCOERENTE: ${s.confirmedArticles} confermate + ${of(s.remainingCount)} rimanenti != ${of(s.total)}`;
   return `- tranche ${s.confirmedBatches}/${of(s.batchCount)}, pagine confermate ${s.confirmedArticles}/${of(s.total)}`
-    + ` (percorsi scritti ${s.writtenPaths}, confermati sull'origine ${s.confirmedPaths}; ${check})`;
+    + ` (percorsi scritti ${s.writtenPaths}, confermati sull'origine ${s.confirmedPaths}, somma dei lotti registrati; ${check})`;
+}
+
+const ORIGIN_POLL_MS = 15 * 1000;
+const DEADLINE_RESERVE_MS = 10 * 60 * 1000;
+
+function pushStateKey(record) {
+  return `${record.shard || 'unknown-shard'}\t${record.locale || 'unknown-locale'}`;
+}
+
+/**
+ * Confirm every published page on the origin with a bounded worker pool.
+ * `waitOne(record, remainingMs)` resolves when the origin serves the
+ * recorded bytes and rejects on mismatch or timeout. Never throws for a page:
+ * the counts are the result, and `record` decides.
+ */
+export async function confirmPublishedPages({
+  records, pushState = null, waitOne, deadlineMs, now = Date.now, concurrency = 8,
+}) {
+  if (!Array.isArray(records)) fail('published page records must be an array');
+  const superseded = records.filter((record) => pushState?.get?.(pushStateKey(record)) === 'remote-newer');
+  const targets = records.filter((record) => !superseded.includes(record));
+  const failures = [];
+  let confirmed = 0;
+  let next = 0;
+  const worker = async () => {
+    while (next < targets.length) {
+      const record = targets[next];
+      next += 1;
+      const remaining = deadlineMs - now();
+      if (remaining <= 0) {
+        failures.push({ record, reason: 'confirmation budget exhausted' });
+        continue;
+      }
+      try {
+        await waitOne(record, remaining);
+        confirmed += 1;
+      } catch (error) {
+        failures.push({ record, reason: String(error?.message ?? error).split('\n')[0] });
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, worker));
+  return { written: targets.length, confirmed, superseded: superseded.length, failures };
+}
+
+async function confirmPagesCommand(args, log) {
+  const fingerprint = await import('./verify-served-fingerprint.mjs');
+  const records = fingerprint.readFingerprintFile(args.fingerprints);
+  const pushState = args['push-state'] && existsSync(args['push-state'])
+    ? fingerprint.readPushStateFile(args['push-state'])
+    : null;
+  const timeoutMs = count(args['timeout-seconds'], 'timeout seconds') * 1000;
+  let deadlineMs = Date.now() + timeoutMs;
+  if (args['deadline-epoch']) {
+    deadlineMs = Math.min(deadlineMs, count(args['deadline-epoch'], 'deadline epoch') * 1000 - DEADLINE_RESERVE_MS);
+  }
+  const fetchImpl = fingerprint.createCurlFetch();
+  const runKey = args['run-key'] || 'local';
+  const result = await confirmPublishedPages({
+    records,
+    pushState,
+    deadlineMs,
+    waitOne: (record, remaining) => fingerprint.waitForOrigin({
+      records: [record], fetchImpl, timeoutMs: remaining, pollIntervalMs: ORIGIN_POLL_MS, runKey,
+    }),
+  });
+  for (const { record, reason } of result.failures.slice(0, 20)) {
+    log.error(`::warning::renderer refresh page not confirmed on the origin: ${record.locale} ${record.path}: ${reason}`);
+  }
+  if (result.failures.length > 20) log.error(`::warning::${result.failures.length - 20} more unconfirmed page(s)`);
+  log.error(`[renderer-refresh-ledger] pages written=${result.written} confirmed=${result.confirmed} superseded=${result.superseded}`);
+  log.log(`written_paths=${result.written}\nconfirmed_paths=${result.confirmed}\nsuperseded_paths=${result.superseded}`);
 }
 
 function writeJson(file, value) {
@@ -281,7 +369,7 @@ function parseArgs(argv) {
   return args;
 }
 
-export function main(argv = process.argv.slice(2), { stdin = () => readFileSync(0, 'utf8'), log = console } = {}) {
+export async function main(argv = process.argv.slice(2), { stdin = () => readFileSync(0, 'utf8'), log = console } = {}) {
   const [command, ...rest] = argv;
   const args = parseArgs(rest);
   const expected = () => ({ planCommit: args['plan-commit'], scope: args.scope });
@@ -329,6 +417,9 @@ export function main(argv = process.argv.slice(2), { stdin = () => readFileSync(
       log.log(`artifact_name=${rendererRefreshLedgerArtifactName(next)}`);
       return;
     }
+    case 'confirm-pages':
+      await confirmPagesCommand(args, log);
+      return;
     case 'status': {
       const ledger = readLedgerFile(args.ledger);
       if (!ledger) fail(`no renderer refresh ledger at ${args.ledger}`);
@@ -336,15 +427,13 @@ export function main(argv = process.argv.slice(2), { stdin = () => readFileSync(
       return;
     }
     default:
-      fail('usage: renderer-refresh-ledger.mjs artifact-name|pick-artifact|resume|carry|record|status [--options]');
+      fail('usage: renderer-refresh-ledger.mjs artifact-name|pick-artifact|resume|carry|record|status|confirm-pages [--options]');
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch (error) {
+  main().catch((error) => {
     console.error(`::error::[renderer-refresh-ledger] ${error.message}`);
     process.exitCode = 1;
-  }
+  });
 }
