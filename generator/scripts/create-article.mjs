@@ -17394,7 +17394,7 @@ async function translateArticle(data) {
       }
       return masked + value.slice(cursor);
     };
-    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null, sourceFigures = null } = {}) => {
+    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null, sourceFigures = null, locale = null } = {}) => {
       // URLs and code spans are source-owned atoms, not numeric facts. Mask
       // them before matching numbers so `/123` in a link target or ``123`` in
       // code cannot create an association that a normal label translation
@@ -17428,6 +17428,81 @@ async function translateArticle(data) {
       // Separators that belong to one figure: grouping/decimal marks and the
       // colon/`h` of a clock time. Digits only remain after removing them.
       const numberSeparators = /[.,'’\u00a0\u202f :hH]/gu;
+      // The VALUE of a figure, not its digits: `33,3` (it/de/fr) = `33.3` (en),
+      // but `33,3` is neither `3,33` nor `333`. Each text is read with the
+      // separators of its own language: it/de/fr write the decimal with `,`
+      // and group thousands with `.`, `'`, `’` or a (thin) space; en writes the
+      // decimal with `.` and groups with `,` (or `'`, a space). A mark whose
+      // group size is not a thousands group (`22.50` in an Italian text,
+      // `33,3` in an English one) is a decimal in either language. When the
+      // reading is ambiguous the figure keeps the digits-only value it always
+      // had: a lone `.` or `,` followed by exactly three digits after at most
+      // three (`1.000`, `1,000`, `35,308`), which is a thousands group in one
+      // reading and a decimal in the other and which published texts write
+      // both ways in either language, and any text without a known language.
+      // Trailing zeros after the decimal mark carry no value (`12,50` =
+      // `12.5`); clock times (`15.45`, `15:45`, `15h45`) read as hour.minutes
+      // so they still match.
+      const canonicalFigure = (rawToken, hour = null) => {
+        const legacy = rawToken.replace(numberSeparators, '');
+        const canon = (integerPart, fraction) => {
+          const whole = integerPart.replace(/^0+(?=\d)/u, '');
+          const decimals = fraction.replace(/0+$/u, '');
+          return decimals ? `${whole}.${decimals}` : whole;
+        };
+        if (hour) return canon(hour.hour, hour.minutes ?? '');
+        const clock = rawToken.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u);
+        if (clock) return canon(clock[1], clock[2]);
+        if (!locale) return legacy;
+        const marks = rawToken.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
+        if (marks.length === 0 || /[^\d.,'’\u00a0\u202f ]/u.test(rawToken)) return legacy;
+        const groups = rawToken.split(/[.,'’\u00a0\u202f ]/u);
+        const decimalMark = locale === 'en' ? '.' : ',';
+        const isGroupMark = (mark) => mark === ',' || mark === '.' || /['’\u00a0\u202f ]/u.test(mark);
+        const head = groups.slice(0, -1);
+        const lastMark = marks.at(-1);
+        const lastGroup = groups.at(-1);
+        const headIsThousands = head.length === 1
+          || (head[0].length <= 3 && head.slice(1).every((group) => group.length === 3));
+        let decimal = false;
+        if (lastGroup.length !== 3) {
+          // Not a thousands group: the last mark is the decimal in either
+          // language, even beside a group mark of the other convention
+          // (`1'050.00` in an Italian text, `20'000,00` or `1,000,00`).
+          decimal = headIsThousands && marks.slice(0, -1).every(isGroupMark);
+        } else if (marks.length > 1) {
+          // Three digits after the last mark: a decimal only when it is the
+          // language's decimal mark and the earlier marks are group marks of
+          // another kind (`1.234,567`); `1,234,567` is a thousands run.
+          decimal = lastMark === decimalMark && headIsThousands
+            && marks.slice(0, -1).every((mark) => mark !== lastMark && isGroupMark(mark));
+        }
+        return decimal ? canon(head.join(''), lastGroup) : legacy;
+      };
+      // Articles, prepositions, conjunctions and plain determiners/pronouns of
+      // the four languages are capitalised only because they open a sentence
+      // (`La`, `Il`, `Le`, `In`, `Die`, `The`), and the same word often opens a
+      // sentence in the translation too. Such a word names nothing the source
+      // owns, so it is never an anchor; the content words around it (a proper
+      // name, `CHF`, a term kept in the target) still are.
+      const functionWordAnchors = new Set([
+        'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una', 'di', 'da', 'in', 'con', 'su', 'per', 'tra', 'fra',
+        'a', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'del', 'dello', 'della', 'dei', 'degli', 'delle', 'dal',
+        'dallo', 'dalla', 'dai', 'dagli', 'dalle', 'nel', 'nello', 'nella', 'nei', 'negli', 'nelle', 'sul', 'sullo',
+        'sulla', 'sui', 'sugli', 'sulle', 'e', 'ed', 'o', 'ma', 'che', 'se', 'non', 'come', 'anche', 'questo',
+        'questa', 'questi', 'queste', 'ogni', 'tutti', 'tutte', 'entro', 'fino', 'dopo', 'prima', 'durante', 'secondo',
+        'the', 'an', 'on', 'at', 'for', 'from', 'by', 'with', 'of', 'to', 'as', 'and', 'or', 'but', 'this', 'that',
+        'these', 'those', 'it', 'its', 'he', 'she', 'they', 'we', 'there', 'here', 'all', 'each', 'every', 'since',
+        'until', 'between', 'after', 'before', 'during', 'about', 'into', 'over', 'under', 'within',
+        'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'im', 'am', 'zu', 'zum',
+        'zur', 'vom', 'von', 'bei', 'mit', 'nach', 'vor', 'für', 'fur', 'auf', 'aus', 'um', 'bis', 'seit', 'und',
+        'oder', 'aber', 'dass', 'wie', 'wenn', 'als', 'auch', 'nicht', 'es', 'er', 'sie', 'wir', 'ab', 'an', 'durch',
+        'gegen', 'zwischen', 'während', 'alle', 'dieser', 'diese', 'dieses',
+        'les', 'une', 'des', 'du', 'de', 'au', 'aux', 'en', 'dans', 'sur', 'pour', 'par', 'avec', 'sans', 'et', 'ou',
+        'mais', 'ce', 'cet', 'cette', 'ces', 'il', 'elle', 'ils', 'elles', 'on', 'nous', 'tous', 'tout', 'toute',
+        'toutes', 'selon', 'dès', 'depuis', 'entre', 'vers', 'après', 'avant', 'jusqu', 'comme', 'aussi', 'ne', 'pas',
+      ]);
+      const elidedFunctionPrefix = /^(?:l|d|dell|all|nell|sull|dall|un|qu|n|s|j|c)['’](.+)$/iu;
       const spanBoundary = (char) => char === '\n' || ',;!?|'.includes(char);
       // Keep the inline-date lexicon aligned with the headline date forms:
       // source and target may use full names, dotted abbreviations, or
@@ -17859,14 +17934,14 @@ async function translateArticle(data) {
         // A 12-hour clock time names the same figure as the 24-hour one:
         // `9 p.m.`/`9:30 p.m.` is `21`/`2130`. Only the exact shift is
         // accepted, so `8 p.m.` still differs from `21`.
-        let figureDigits = unsigned.replace(numberSeparators, '');
+        let figureDigits = canonicalFigure(unsigned);
         if (meridiem) {
           const clock = unsigned.match(/^(\d{1,2})(?:[:.h\u00a0\u202f ]+(\d{2}))?$/u);
           if (clock) {
             let hour = Number(clock[1]);
             if (meridiem === 'p' && hour < 12) hour += 12;
             if (meridiem === 'a' && hour === 12) hour = 0;
-            figureDigits = `${hour}${clock[2] ?? ''}`;
+            figureDigits = canonicalFigure(unsigned, { hour: String(hour), minutes: clock[2] ?? null });
           }
         }
         const tokenEnd = candidate.end
@@ -18213,7 +18288,13 @@ async function translateArticle(data) {
           /(?<![\p{L}\p{N}_])(?:franchi|francs?|Franken|euros?)(?![\p{L}\p{N}_-])/giu,
         )].map(([word]) => (/^euro/iu.test(word) ? 'eur' : 'chf'));
         const anchorTokens = [...anchorText.matchAll(/(?<![\p{L}\p{N}_])[\p{Lu}](?:[\p{L}\p{N}]|[_’'-](?=[\p{L}\p{N}]))*/gu)]
-          .map(([anchor]) => anchor.toLowerCase())
+          .flatMap(([anchor]) => {
+            // `L'Aia` keeps `aia`; `L'avviso` (a capital only because it opens
+            // the sentence) names nothing.
+            const elided = anchor.match(elidedFunctionPrefix);
+            if (elided) return /^\p{Lu}/u.test(elided[1]) ? [elided[1].toLowerCase()] : [];
+            return functionWordAnchors.has(anchor.toLowerCase()) ? [] : [anchor.toLowerCase()];
+          })
           .concat(currencyTokens);
         let currencyAnchor = null;
         if (numberRanges.length === 1) {
@@ -18249,10 +18330,12 @@ async function translateArticle(data) {
         legacyAssociations,
       };
     };
-    const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans);
+    // The source is Italian: figures are read with each text's own separators.
+    const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans, { locale: 'it' });
     const joinedNumericContract = numericContract(joined, joinedLinkContract.codeSpans, {
       sourceDateOrdinals: sourceNumericContract.dateOrdinals,
       sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
+      locale: targetLang,
     });
     if (!joinedNumericContract) return reject('localized-calendar');
     const numericFactSequence = (contract) => contract.factSequence || contract.values.map((value, index) => (
@@ -18431,8 +18514,8 @@ async function translateArticle(data) {
     // provider kept the facts in their original columns. A header row directly
     // followed by a separator may exceed that cap only after the opaque
     // per-column markers above have round-tripped in their original cells.
-    const tableCellProof = (cell, sourceDateOrdinals = null) => {
-      const contract = numericContract(cell, [], { sourceDateOrdinals });
+    const tableCellProof = (cell, sourceDateOrdinals = null, locale = null) => {
+      const contract = numericContract(cell, [], { sourceDateOrdinals, locale });
       return {
         opaque: opaqueSpanSignature(cell),
         numeric: contract?.values || null,
@@ -18472,12 +18555,12 @@ async function translateArticle(data) {
         return {
           sourceCell,
           joinedCell,
-          sourceProof: tableCellProof(sourceCell),
+          sourceProof: tableCellProof(sourceCell, null, 'it'),
           joinedProof: null,
         };
       });
       for (const entry of cellEntries) {
-        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals);
+        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals, targetLang);
       }
       const changedProofCounts = new Map();
       for (const { sourceCell, joinedCell, sourceProof } of cellEntries) {
