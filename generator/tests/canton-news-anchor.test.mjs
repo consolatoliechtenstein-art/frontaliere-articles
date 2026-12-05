@@ -1,0 +1,280 @@
+/**
+ * canton-news-anchor.test.mjs — l'ancora geografica dello scan cantonale in
+ * tedesco e francese (`generator/scripts/lib/canton-news-anchor.mjs`). `node
+ * --test`, offline.
+ *
+ * Cosa prova:
+ *   - i titoli REALI che il gate scartava (campione dei feed Google News delle
+ *     24 sezioni, 2026-12-04/05) ora sono ancorati al loro cantone;
+ *   - demonimi, nomi e forme «Kanton X»/«Stadt X»/«canton de X»/«ville de X»;
+ *   - i FALSI AMICI NON ancorano: «Zug» treno, «Bern»/«Bundesbern» politica
+ *     federale, «Jura» massiccio, «Freiburg im Breisgau», «Basel III», «Genfer
+ *     Konvention», «Uri Geller», «Schwyzerdütsch»;
+ *   - `buildCantonProfile(...).anchors` somma la nuova ancora senza cambiare
+ *     `isInCantonArea` (che alimenta registro e hub) e senza ancorare un alias
+ *     condiviso come «Unterwalden».
+ */
+import '../../host/cantonSectionsBootstrap.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  CANTON_NEWS_ANCHOR_CODES,
+  findCantonNewsAnchor,
+  hasCantonNewsAnchor,
+} from '../scripts/lib/canton-news-anchor.mjs';
+import { CANTON_DISPLAY_NAMES, buildCantonProfile } from '../scripts/lib/canton-section-profile.mjs';
+import { isInCantonArea } from '../scripts/lib/canton-classifier.mjs';
+
+const sectionOf = (code) => `canton-${code.toLowerCase()}`;
+const profileOf = (code) => buildCantonProfile(sectionOf(code), { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
+
+/** Titoli reali dei feed (R1, 2026-12-04/05) che nominano il cantone e che l'ancora vecchia perdeva. */
+const REAL_TITLES = [
+  ['ZG', 'Zug verteilt 150 Millionen – die Nachfrage liegt bei über einer Milliarde'],
+  ['ZG', 'Zug will 900 Millionen Franken mit einem Zukunftskapital sichern'],
+  ['ZG', 'In Zug finden selbst gut Qualifizierte keinen Job mehr'],
+  ['ZG', 'Unbekannte verschmieren frisch renoviertes Zuger Schloss'],
+  ['ZG', 'Zuger Mitte-Ständerat Peter Hegglin tritt 2027 nicht mehr an'],
+  ['ZG', 'Wegen Kraneinsatz: Poststrasse in Zug in beiden Richtungen gesperrt'],
+  ['LU', 'Mercosur-Gegner scheitern im Luzerner Kantonsrat'],
+  ['LU', 'Massnahme gegen Hitze: Luzerns Stadtrat will Sprühnebel-Anlagen aufstellen'],
+  ['ZH', 'Zürcher Parteien wollen Sonnenblumen-Bändel überall im Kanton'],
+  ['ZH', 'Zürcher Kantonsrat berät Budget 2027: Streit um Bildung, Verkehr und Digitales'],
+  ['NE', 'Un troisième candidat pour succéder à Laurent Favre au gouvernement neuchâtelois'],
+  ['NE', 'Une intelligence artificielle pour guider les Neuchâtelois en difficultés financières'],
+  ['NE', 'Des poissons contaminés aux PFAS dans une rivière neuchâteloise'],
+  ['SO', 'Solothurner Unternehmerpreis 2027: Diese drei Newcomer sind nominiert'],
+  ['SO', 'Solothurns Grundwasser erholt sich – aber im Gäu weiter nur langsam'],
+  ['SG', 'In St.Galler Schulen wird das Handy bald verboten'],
+  ['SG', 'St. Galler Kantonsrat beschliesst Auflagen für den Bau von Moscheen'],
+  ['GL', 'Glarner Landrat spricht weniger Geld für Lohnerhöhungen'],
+  ['GL', 'Abzockerpreise? So teuer ist Parkieren im Glarnerland verglichen mit dem Rest der Schweiz'],
+  ['OW', 'Obwaldner Parlament gibt Budget mit Sparauftrag an Regierung zurück'],
+  ['UR', 'Urner GLP, SP und Grüne bedauern Nein zu höheren Strassenverkehrssteuern'],
+  ['SZ', 'Schwyzer Jäger erlegen 453 Rothirsche und 367 Gämsen'],
+  ['SZ', 'Neue Rektorin des Heilpädagogischen Zentrums Ausserschwyz bestimmt'],
+  ['TG', 'Thurgauer Parlament beschliesst das Budget für 2027'],
+  ['AG', '21 Aargauer Gemeinden erhöhen die Steuern für 2027 – nur vier senken sie'],
+  ['GR', 'Bündner SVP fordert eine erneute Steuersenkung'],
+  ['GR', 'Spotify Wrapped 2026: Wie bündnerisch ist dein Musikgeschmack?'],
+  ['BE', 'Berner Grosser Rat will temporäre Badeverbote bei Hitze'],
+  ['BE', 'Die Gewinner*innen des Berner Sozialpreises 2026'],
+  ['BE', 'Samichlaus-Auftritt im Berner Rathaus: «Eigentlich seid ihr eine flotte Truppe»'],
+  ['FR', 'Neuf moutons tués par le loup et le lynx dans les pâturages fribourgeois en 2026'],
+  ['FR', 'Spotify: quel titre est le plus écouté par les Fribourgeois?'],
+  ['VD', 'Pourquoi l\'économie vaudoise envoie des signaux d\'alarme'],
+  ['VD', 'L\'alliance centriste lance sa campagne pour les élections vaudoises de 2027'],
+  ['VS', 'Thomas Burgener, ancien conseiller d\'Etat valaisan, est décédé à 72 ans'],
+  ['VS', 'Pour les défenseurs du patrimoine, «de nombreuses communes valaisannes refusent de respecter la loi»'],
+  ['APPENZELLO', 'Wer sich in St.Gallen und dem Appenzellerland noch gegen Covid impfen lässt'],
+  ['APPENZELLO', 'Innerrhoden beteiligt sich an Justiz-Digitalisierung'],
+  ['BASILEA', 'Basler Polizei verstärkt nach Vorfällen ihre Präsenz bei Schulen'],
+];
+
+test('titoli reali dei feed: ora ancorati al cantone della loro sezione', () => {
+  for (const [code, title] of REAL_TITLES) {
+    assert.equal(hasCantonNewsAnchor(code, title), true, `${code}: ${title}`);
+    assert.equal(profileOf(code).anchors(title, 'https://example.invalid/a', 'https://example.invalid/feed'), true, `profilo ${code}: ${title}`);
+  }
+});
+
+test('le 24 chiavi coincidono con i gruppi URL delle sezioni cantonali', () => {
+  assert.deepEqual([...CANTON_NEWS_ANCHOR_CODES].sort(), Object.keys(CANTON_DISPLAY_NAMES).sort());
+});
+
+test('demonimi tedeschi e francesi dell\'elenco del compito', () => {
+  const cases = {
+    ZG: ['Zuger'], BE: ['Berner', 'bernois'], LU: ['Luzerner'], ZH: ['Zürcher'], SO: ['Solothurner'],
+    SG: ['St. Galler', 'St.Galler'], GL: ['Glarner'], OW: ['Obwaldner'], NW: ['Nidwaldner'], UR: ['Urner'],
+    SZ: ['Schwyzer'], TG: ['Thurgauer'], AG: ['Aargauer'], SH: ['Schaffhauser'], GR: ['Bündner'],
+    BASILEA: ['Basler'], APPENZELLO: ['Appenzeller'], VS: ['Walliser', 'valaisan'], FR: ['Freiburger', 'fribourgeois'],
+    GE: ['genevois'], VD: ['vaudois'], NE: ['neuchâtelois'], JU: ['jurassien'],
+  };
+  for (const [code, demonyms] of Object.entries(cases)) {
+    for (const d of demonyms) {
+      const found = findCantonNewsAnchor(code, `Der ${d} Kantonsrat entscheidet`);
+      assert.equal(found?.kind, 'demonym', `${code}: ${d}`);
+    }
+  }
+});
+
+test('desinenze e genitivo: Zürcherinnen, genevoises, Luzerns', () => {
+  assert.equal(hasCantonNewsAnchor('ZH', 'Zürcherinnen streiken'), true);
+  assert.equal(hasCantonNewsAnchor('GE', 'Les Genevoises votent'), true);
+  assert.equal(hasCantonNewsAnchor('LU', 'Luzerns Budget'), true);
+  assert.equal(hasCantonNewsAnchor('VD', 'Les élections vaudoises'), true);
+  assert.equal(hasCantonNewsAnchor('ZH', 'Zürich: Neue Regeln'), true);
+  assert.equal(hasCantonNewsAnchor('ZH', 'Zuerich: Neue Regeln'), true);
+});
+
+test('forme formali: Kanton X, Stadt X, canton de X, ville de X', () => {
+  const formal = [
+    ['BE', 'Kanton Bern senkt die Steuern'],
+    ['BE', 'Die Stadt Bern erhöht die Kulturgelder'],
+    ['BE', 'Le canton de Berne réduit les impôts'],
+    ['BE', 'La ville de Berne ferme la route'],
+    ['ZG', 'Kanton Zug erhöht den Steuerfuss'],
+    ['ZG', 'Stadt Zug baut ein neues Schulhaus'],
+    ['ZG', 'Der Zug entgleist im Kanton Zug'],
+    ['FR', 'Kanton Freiburg erhöht die Prämienverbilligung'],
+    ['FR', 'Stadt Freiburg plant ein neues Quartier'],
+    ['FR', 'Le canton de Fribourg adopte son budget'],
+    ['JU', 'Kanton Jura erhöht den Mindestlohn'],
+    ['JU', 'Le canton du Jura adopte son budget'],
+    ['JU', 'La République et canton du Jura publie un communiqué'],
+    ['UR', 'Kanton Uri senkt die Steuern'],
+    ['UR', 'Le canton d\'Uri adopte son budget'],
+  ];
+  for (const [code, text] of formal) {
+    assert.equal(hasCantonNewsAnchor(code, text), true, `${code}: ${text}`);
+  }
+  assert.equal(findCantonNewsAnchor('BE', 'Kanton Bern senkt die Steuern')?.kind, 'formal');
+});
+
+test('«Zug» treno: non e\' il cantone', () => {
+  const trains = [
+    'Der Zug entgleist bei Zürich',
+    'Zug entgleist: Strecke gesperrt',
+    'Im Zug nach Basel gestürzt',
+    'Zug nach Luzern fällt aus',
+    'Passagiere im Zug eingeschlossen',
+    'Zug erfasst Auto auf Bahnübergang',
+    'Ein Zug der SBB hat Verspätung',
+    'Zug um Zug zum Erfolg',
+    'Jetzt ist der Bundesrat am Zug',
+    'Das Parlament kommt zum Zug',
+    'Neuer Güterzug fährt durch den Gotthard',
+  ];
+  for (const text of trains) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // Il treno non ancora nemmeno quando e' nominato un altro cantone.
+  assert.equal(hasCantonNewsAnchor('LU', 'Der Zug entgleist bei Zürich'), false);
+});
+
+test('«Bern»/«Bundesbern»: la politica federale non e\' il cantone', () => {
+  const federal = [
+    'Bundesbern streicht Subventionen für die Landwirtschaft',
+    'Bern will die Zuwanderung begrenzen',
+    'Entscheid aus Bern: Der Bundesrat lehnt die Initiative ab',
+    'Le Conseil fédéral à Berne veut limiter les frontaliers',
+    'Berne et Bruxelles négocient un accord',
+    'Bundesrat und Bern uneins über die Armeebotschaft',
+  ];
+  for (const text of federal) {
+    assert.equal(hasCantonNewsAnchor('BE', text), false, text);
+  }
+  assert.equal(hasCantonNewsAnchor('BE', 'Der Berner Sennenhund gewinnt den Preis'), false);
+  assert.equal(hasCantonNewsAnchor('BE', 'Die Berner Konvention schützt Wölfe'), false);
+  assert.equal(hasCantonNewsAnchor('BE', 'La Convention de Berne protège le loup'), false);
+});
+
+test('«Jura»: massiccio e Jura bernese non sono il cantone', () => {
+  const notJu = [
+    'Le Jura français est recouvert de neige',
+    'Randonnée dans l\'arc jurassien',
+    'Le massif jurassien accueille des lynx',
+    'Un accident dans le Jura bernois',
+    'Un tremblement de terre secoue le Jura souabe',
+    'Il giudice giura fedeltà',
+  ];
+  for (const text of notJu) {
+    assert.equal(hasCantonNewsAnchor('JU', text), false, text);
+  }
+});
+
+test('«Freiburg» tedesco e Friburgo in Brisgovia non sono il cantone', () => {
+  const notFr = [
+    'Freiburg im Breisgau eröffnet ein neues Stadion',
+    'Der SC Freiburg gewinnt in der Bundesliga',
+    'Stadt Freiburg in Baden-Württemberg erhöht die Gebühren',
+    'Freiburg i. Br. plant einen neuen Radweg',
+    'Fribourg-en-Brisgau accueille un colloque',
+    'Freiburger Studenten im Schwarzwald unterwegs',
+    'Freiburg verbietet Laubbläser',
+  ];
+  for (const text of notFr) {
+    assert.equal(hasCantonNewsAnchor('FR', text), false, text);
+  }
+});
+
+test('«Basel» (BS e BL nello stesso gruppo) contro Basilea III e gli omonimi', () => {
+  for (const text of [
+    'Basel: Neue Tramlinie eröffnet',
+    'Basel-Landschaft erhöht den Steuerfuss',
+    'Kanton Basel-Stadt senkt die Prämien',
+    'Baselbieter Regierung beschliesst Budget',
+    'Le canton de Bâle-Campagne adopte son budget',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('BASILEA', text), true, text);
+  }
+  for (const text of [
+    'Die Banken erfüllen Basel III',
+    'Basel IV belastet die Kapitalquoten',
+    'Das Basler Komitee veröffentlicht neue Regeln',
+    'Les règles de Bâle III entrent en vigueur',
+    'Art Basel Miami Beach öffnet seine Tore',
+    'Christian Bale spielt die Hauptrolle',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('BASILEA', text), false, text);
+  }
+  assert.equal(hasCantonNewsAnchor('ZH', 'Basel: Neue Tramlinie eröffnet'), false, 'Basel non ancora Zurigo');
+});
+
+test('«St. Gallen» citta\' e cantone ancorano SG; St. Gallenkirch no', () => {
+  assert.equal(hasCantonNewsAnchor('SG', 'Stadt St. Gallen baut ein neues Schulhaus'), true);
+  assert.equal(hasCantonNewsAnchor('SG', 'Kanton St. Gallen erhöht den Steuerfuss'), true);
+  assert.equal(hasCantonNewsAnchor('SG', 'St.Gallen: Neue Regeln für Velofahrer'), true);
+  assert.equal(hasCantonNewsAnchor('SG', 'Sankt Gallen: Neue Regeln für Velofahrer'), true);
+  assert.equal(hasCantonNewsAnchor('SG', 'Skiunfall in St. Gallenkirch im Montafon'), false);
+  assert.equal(hasCantonNewsAnchor('SG', 'Fest Gallen'), false);
+  assert.equal(hasCantonNewsAnchor('APPENZELLO', 'Kanton St. Gallen erhöht den Steuerfuss'), false);
+});
+
+test('altri omonimi: Genfer Konvention, Uri Geller, Schwyzerdütsch, Neuenburg am Rhein, Lucerne, Wallis', () => {
+  assert.equal(hasCantonNewsAnchor('GE', 'Die Genfer Konvention schützt Flüchtlinge'), false);
+  assert.equal(hasCantonNewsAnchor('GE', 'La Convention de Genève est violée'), false);
+  assert.equal(hasCantonNewsAnchor('UR', 'Uri Geller verbiegt wieder Löffel'), false);
+  assert.equal(hasCantonNewsAnchor('SZ', 'Schwyzerdütsch wird zum Schulfach'), false);
+  assert.equal(hasCantonNewsAnchor('NE', 'Neuenburg am Rhein erhält eine neue Brücke'), false);
+  assert.equal(hasCantonNewsAnchor('LU', 'Lucerne ist reich an Eiweiss'), true, 'iniziale maiuscola: la citta\' francese/inglese');
+  assert.equal(hasCantonNewsAnchor('LU', 'La culture de la lucerne progresse'), false, 'minuscola: la pianta');
+  assert.equal(hasCantonNewsAnchor('VS', 'Wallis and Futuna wählt ein neues Parlament'), false);
+  assert.equal(hasCantonNewsAnchor('TI', 'Il fiume Ticino esonda a Pavia'), false);
+  assert.equal(hasCantonNewsAnchor('TI', 'Il Parco del Ticino ospita nuove specie'), false);
+});
+
+test('alias condiviso Unterwalden e feed regionali: nessuna ancora da soli', () => {
+  for (const code of ['NW', 'OW']) {
+    assert.equal(hasCantonNewsAnchor(code, 'Unterwalden: Ski-Asse starten im Winter'), false, code);
+    assert.equal(profileOf(code).anchors('Unterwalden: Ski-Asse starten im Winter', 'https://www.unterwalden24.ch/ski', 'https://www.unterwalden24.ch/feed/'), false, code);
+  }
+  assert.equal(hasCantonNewsAnchor('OW', 'Wildunfall-Gefahr im Herbst in Ob- und Nidwalden'), true);
+  assert.equal(hasCantonNewsAnchor('NW', 'Wildunfall-Gefahr im Herbst in Ob- und Nidwalden'), true);
+});
+
+test('nessun cantone ancora il testo di un altro', () => {
+  const text = 'Zürcher Parteien wollen Sonnenblumen-Bändel überall im Kanton';
+  const hits = CANTON_NEWS_ANCHOR_CODES.filter((code) => hasCantonNewsAnchor(code, text));
+  assert.deepEqual(hits, ['ZH']);
+  assert.equal(profileOf('GR').anchors(text, 'https://example.invalid/a', 'https://example.invalid/feed'), false);
+  assert.deepEqual(
+    CANTON_NEWS_ANCHOR_CODES.filter((code) => hasCantonNewsAnchor(code, 'Schaffhauser Polizei meldet neue Informationen aus Thayngen')),
+    ['SH'],
+  );
+});
+
+test('input vuoti o codici ignoti: nessuna ancora, nessuna eccezione', () => {
+  assert.equal(findCantonNewsAnchor('ZH', ''), null);
+  assert.equal(findCantonNewsAnchor('ZH', null), null);
+  assert.equal(findCantonNewsAnchor('XX', 'Zürcher Parteien'), null);
+  assert.equal(findCantonNewsAnchor(undefined, 'Zürcher Parteien'), null);
+});
+
+test('isInCantonArea condivisa non e\' toccata: continua a non vedere il demonimo tedesco', () => {
+  // Alimenta il campo `canton` del registro e gli hub: la nuova ancora vive solo nel gate dello scan.
+  assert.equal(isInCantonArea('ZG', 'Zuger Schloss verschmiert'), false);
+  assert.equal(profileOf('ZG').isLocalArea('Zuger Schloss verschmiert'), false);
+  assert.equal(profileOf('ZG').anchors('Zuger Schloss verschmiert', 'https://example.invalid/a'), true);
+});

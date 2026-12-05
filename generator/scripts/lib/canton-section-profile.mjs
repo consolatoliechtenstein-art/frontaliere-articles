@@ -51,6 +51,7 @@ import {
 } from '../../../engine/shared/articleSectionCore.mjs';
 import { corpusPath } from './corpus-paths.mjs';
 import { buildSourceDomainMap, isInCantonArea, registrableHost } from './canton-classifier.mjs';
+import { hasCantonNewsAnchor } from './canton-news-anchor.mjs';
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
 
@@ -869,10 +870,13 @@ export function buildCantonProfile(section, deps) {
     /**
      * Il gate geografico dello scan: il testo o il sommario nominano un luogo
      * del cantone, un'istituzione del cantone o i suoi frontalieri. Un dominio
-     * locale, da solo, non e' una prova del nesso della notizia.
+     * locale, da solo, non e' una prova del nesso della notizia. In piu'
+     * (`canton-news-anchor.mjs`): nome, demonimo e forme «Kanton X»/«canton de
+     * X» in tedesco e francese, che `isInCantonArea` (italiano) non vede.
      */
     anchors(text, _url, sourceUrl, cantonFilterBy) {
-      return hasSourceGroundedLocalEvidence(text, sourceUrl, cantonFilterBy);
+      return hasSourceGroundedLocalEvidence(text, sourceUrl, cantonFilterBy)
+        || hasCantonNewsAnchor(code, text);
     },
   });
 }
