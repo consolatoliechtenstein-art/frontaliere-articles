@@ -25702,10 +25702,11 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // The primary path writes directly and does not pass through
   // registerArticleFiles(); this is the last identity check after every slug
   // derivation and immediately before the first corpus write.
-  assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  // Il rigetto per budget SEO deve avvenire qui, PRIMA del lock e di ogni
-  // scrittura: dentro modifySeoService() lascerebbe una registrazione parziale.
+  // Il rigetto per budget SEO deve avvenire PRIMA del controllo d'identita' e
+  // del lock, senza scritture: dentro modifySeoService() lascerebbe una
+  // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
   preflightSeoEntryBudgets(data);
+  assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
   beginRegisterLock(data.id);
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
@@ -26911,10 +26912,11 @@ export async function registerArticleFiles(data, opts = {}) {
   assertSeoEntryNotRegistered(data.id);
   // Secondary producers may have derived localized slugs above. Keep the
   // publish-boundary check immediately adjacent to their write lock too.
-  assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  // Il rigetto per budget SEO deve avvenire qui, PRIMA del lock e di ogni
-  // scrittura: dentro modifySeoService() lascerebbe una registrazione parziale.
+  // Il rigetto per budget SEO deve avvenire PRIMA del controllo d'identita' e
+  // del lock, senza scritture: dentro modifySeoService() lascerebbe una
+  // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
   preflightSeoEntryBudgets(data);
+  assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
   beginRegisterLock(data.id);
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);

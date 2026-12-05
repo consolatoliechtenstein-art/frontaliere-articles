@@ -107,7 +107,9 @@ describe('enforceSeoEntryBudgets (punto di scrittura dell\'entry SEO)', () => {
   });
 
   it('il rigetto avviene prima del lock e di ogni scrittura, in entrambi gli ingressi', () => {
-    const lockCall = 'beginRegisterLock(data.id);\n  modifyRouterTs(data);';
+    // Ordine: preflight, poi il controllo d'identita' (resta l'ultimo prima del
+    // lock, come richiede canton-classifier), poi il lock e le scritture.
+    const lockCall = 'assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });\n  beginRegisterLock(data.id);\n  modifyRouterTs(data);';
     const entries = [];
     for (let at = SRC.indexOf(lockCall); at !== -1; at = SRC.indexOf(lockCall, at + 1)) entries.push(at);
     assert.equal(entries.length, 2, 'attesi due ingressi di scrittura (flusso AI primario e registerArticleFiles)');
