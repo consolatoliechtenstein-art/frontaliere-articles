@@ -3994,7 +3994,7 @@
       "reason": "Test della manopola CANTON_NONNEWS_SECTIONS e del pool non-news cantonale (F4.2): lista vuota = comportamento di oggi, candidato non-news senza notizie, copertura a 90 giorni, fonte non raggiungibile, guardia anti-template. Corpus-only come il codice che copre.",
       "baseline": {
         "site": null,
-        "corpus": "372f0cda0a802869",
+        "corpus": "c39fd13053d7844a",
         "alignedAt": "2026-12-05"
       }
     },
