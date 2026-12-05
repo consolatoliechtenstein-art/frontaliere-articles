@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-uri-rincaro-statali-2027.webp",
-      "sha256": "ea83c6c8f2bd0cf0edda8eda9adb8525d714b0edc9bc91b7da2fc12cf89e0343"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-uri-rincaro-statali-2027-480w.webp",
-      "sha256": "47cead3fcece416f79307db6d19be34fc01a51fceff17143bf2e370534dd98b2"
-    }
-  ]
+  "items": []
 }
