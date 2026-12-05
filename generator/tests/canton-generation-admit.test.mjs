@@ -12,13 +12,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  ADMISSION_READ_ORDER,
   BUDGET_WINDOW_HOURS,
   CANTON_WORKFLOW_PATH_RE,
   CANTON_GATE_RECEIPT_FILENAME,
@@ -39,9 +40,12 @@ import {
   filterInFlightRuns,
   flattenPaginatedInFlightRuns,
   olderCantonRuns,
+  parseCommitFirstLines,
   parseQuotaBeaconOutput,
   positiveInt,
   projectCantonGateReceipt,
+  readArticleSubjectsFromGit,
+  readArticleSubjectsFromGitHub,
   readInFlightRunsFromGitHub,
   runsCreatedUpperBound,
   remoteConfigLoaded,
@@ -431,6 +435,218 @@ test('il lettore puo usare entrambi i retry sullo stesso stato prima di fallire 
     [firstStatus, cleanSnapshot],
     ...IN_FLIGHT_STATUSES.slice(1).map((status) => [status, emptySnapshot]),
   ], [repeatSnapshotRun], [firstStatus, firstStatus]);
+});
+
+// ── Letture leggere: commit via git, run con uscita anticipata ──────────────
+
+const READ_NOW_MS = Date.parse('2026-12-05T12:00:00Z');
+const HOUR_MS = 3_600_000;
+const ARTICLE = (section) => articleCommitSubject(section);
+
+/** Un repository git locale con commit a data fissata (ore prima di READ_NOW_MS), come «origin». */
+function makeOrigin(t, commits) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'canton-admit-origin-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (args, env = {}) => execFileSync('git', ['-C', dir, ...args], {
+    encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  git(['init', '-q', '-b', 'main']);
+  git(['config', 'user.email', 'test@example.invalid']);
+  git(['config', 'user.name', 'test']);
+  git(['config', 'uploadpack.allowFilter', 'true']);
+  git(['config', 'commit.gpgsign', 'false']);
+  // Dal piu' vecchio al piu' recente.
+  for (const { message, hoursAgo } of [...commits].sort((a, b) => b.hoursAgo - a.hoursAgo)) {
+    const date = new Date(READ_NOW_MS - hoursAgo * HOUR_MS).toISOString();
+    git(['commit', '-q', '--allow-empty', '-m', message], { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
+  }
+  return `file://${dir}`;
+}
+
+/** La lettura REST che sostituiamo, simulata sullo stesso insieme di commit: conta le richieste, non i processi. */
+function fakeRestCommits(commits, counter) {
+  return (args) => {
+    assert.equal(args[0], 'api');
+    const since = READ_NOW_MS - BUDGET_WINDOW_HOURS * HOUR_MS;
+    const inWindow = commits.filter((c) => READ_NOW_MS - c.hoursAgo * HOUR_MS > since);
+    counter.requests += Math.max(1, Math.ceil(inWindow.length / 100));
+    return `${inWindow.map((c) => c.message.split('\n')[0]).join('\n')}\n`;
+  };
+}
+
+test('commit via git: stesse prime righe della lettura REST, anche con messaggi su piu\' righe', (t) => {
+  const commits = [
+    { message: `${ARTICLE(SECTION)}\n\nCorpo`, hoursAgo: 1 },
+    { message: `${ARTICLE(SECTION)}\nsenza riga vuota (%s unirebbe le righe)`, hoursAgo: 2 },
+    { message: ARTICLE('canton-gr'), hoursAgo: 3 },
+    { message: 'Merge branch x', hoursAgo: 4 },
+    { message: `${ARTICLE(SECTION)}`, hoursAgo: 23.5 },
+    // Fuori finestra: la REST (`since`) e git (`--shallow-since`/`--since`) li escludono entrambi.
+    { message: `${ARTICLE(SECTION)}`, hoursAgo: 24.5 },
+    { message: `${ARTICLE(SECTION)}`, hoursAgo: 100 },
+  ];
+  const origin = makeOrigin(t, commits);
+  const viaGit = readArticleSubjectsFromGit(origin, 'main', { nowMs: READ_NOW_MS });
+  const viaRest = readArticleSubjectsFromGitHub('owner/corpus', 'main', {
+    readGh: fakeRestCommits(commits, { requests: 0 }), nowMs: READ_NOW_MS,
+  });
+  assert.deepEqual(viaGit, viaRest);
+  assert.equal(countSectionArticles(viaGit, SECTION), 3);
+  assert.equal(viaGit.length, 5);
+});
+
+test('commit via git: le stesse decisioni di ammissione sul bordo del budget', (t) => {
+  const budget = PROFILES.cantons.find((c) => c.section === SECTION).dailyBudget;
+  for (const produced of [budget - 1, budget]) {
+    const commits = Array.from({ length: produced }, (_, i) => ({ message: ARTICLE(SECTION), hoursAgo: 1 + i * 0.1 }));
+    commits.push({ message: ARTICLE(SECTION), hoursAgo: 30 });
+    const origin = makeOrigin(t, commits);
+    const outcome = (readArticleSubjects) => decide({}, { ...readers(), readArticleSubjects });
+    const viaGit = outcome(() => readArticleSubjectsFromGit(origin, 'main', { nowMs: READ_NOW_MS }));
+    const viaRest = outcome(() => readArticleSubjectsFromGitHub('owner/corpus', 'main', {
+      readGh: fakeRestCommits(commits, { requests: 0 }), nowMs: READ_NOW_MS,
+    }));
+    assert.equal(viaGit.reason, viaRest.reason);
+    assert.equal(viaGit.proceed, viaRest.proceed);
+    assert.equal(viaGit.reason, produced >= budget ? 'daily-budget' : 'admitted');
+  }
+});
+
+test('commit via git: errore o finestra vuota danno null (il chiamante ripiega sulla REST), mai una lista vuota', (t) => {
+  const quiet = makeOrigin(t, [{ message: ARTICLE(SECTION), hoursAgo: 48 }]);
+  assert.equal(readArticleSubjectsFromGit(quiet, 'main', { nowMs: READ_NOW_MS, runGit: undefined }), null);
+  assert.equal(readArticleSubjectsFromGit(`file://${path.join(tmpdir(), 'canton-admit-non-esiste')}`, 'main', { nowMs: READ_NOW_MS }), null);
+  assert.deepEqual(parseCommitFirstLines('\u001eA\n\n\u001e\n\u001eB\nC\n'), ['A', 'B']);
+  assert.deepEqual(parseCommitFirstLines(''), []);
+});
+
+test('commit via git: il token passa in env, mai in argv, e solo per un remoto https', () => {
+  const seen = [];
+  const runGit = (args, { env }) => {
+    seen.push({ args, env });
+    return args.includes('log') ? '\u001eGenerate blog article (canton-ti)\n' : '';
+  };
+  const token = 'ghs_TOKEN_DI_PROVA';
+  const subjects = readArticleSubjectsFromGit('https://github.com/owner/corpus.git', 'main', { token, nowMs: READ_NOW_MS, runGit });
+  assert.deepEqual(subjects, ['Generate blog article (canton-ti)']);
+  assert.deepEqual(seen.map(({ args }) => args.find((a) => ['init', 'fetch', 'log'].includes(a))), ['init', 'fetch', 'log']);
+  for (const { args, env } of seen) {
+    assert.equal(args.join(' ').includes(token), false, 'il token non deve stare in argv');
+    assert.equal(args.join(' ').includes(Buffer.from(`x-access-token:${token}`).toString('base64')), false);
+    assert.equal(env.GIT_CONFIG_KEY_0, 'http.https://github.com/.extraheader');
+    assert.equal(env.GIT_CONFIG_VALUE_0, `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`);
+    assert.equal(env.GIT_TERMINAL_PROMPT, '0');
+  }
+  const fetchArgs = seen[1].args;
+  assert.ok(fetchArgs.includes('--filter=tree:0'), 'solo commit: niente alberi ne\' blob');
+  assert.ok(fetchArgs.includes(`--shallow-since=@${READ_NOW_MS / 1000 - BUDGET_WINDOW_HOURS * 3600}`));
+
+  seen.length = 0;
+  readArticleSubjectsFromGit('file:///tmp/qualunque', 'main', { token, nowMs: READ_NOW_MS, runGit });
+  assert.equal(seen.every(({ env }) => env.GIT_CONFIG_COUNT === process.env.GIT_CONFIG_COUNT), true, 'nessun header su un remoto non https');
+});
+
+/** Una finta API Actions: pagine da 100 per stato, richieste contate come fa il REST (una per pagina). */
+function fakeRunsApi(byStatus, counter) {
+  return (args) => {
+    const status = /[?&]status=([a-z_]+)/u.exec(args[args.length - 1])[1];
+    const rows = byStatus[status] ?? [];
+    const pages = [];
+    for (let i = 0; i < Math.max(rows.length, 1); i += RUNS_PER_PAGE) {
+      pages.push({ total_count: rows.length, workflow_runs: rows.slice(i, i + RUNS_PER_PAGE) });
+    }
+    counter.requests += pages.length;
+    counter.statuses.push(status);
+    return JSON.stringify(pages);
+  };
+}
+
+const sectionRuns = (n, status, firstId, createdAt) => Array.from({ length: n }, (_, i) => ({
+  ...apiRun(firstId + i, `generate-article-${PROFILES.cantons[i % PROFILES.cantons.length].section.replace(/^canton-/, '')}.yml`, createdAt, status),
+}));
+
+test('run in volo: stessi stati, ordine di lettura dell\'ammissione diverso solo per il costo', () => {
+  assert.deepEqual([...ADMISSION_READ_ORDER].sort(), [...IN_FLIGHT_STATUSES].sort());
+  assert.equal(ADMISSION_READ_ORDER[0], 'in_progress', 'questa run e\' in_progress: stopWhen la vede alla prima lettura');
+});
+
+test('run in volo: uscita anticipata solo con questa run vista e il tetto raggiunto, stessa decisione della lettura completa', () => {
+  const selfRun = { ...apiRun(100, 'generate-article-ti.yml', '2026-12-05T11:00:10Z', 'in_progress') };
+  const scenarios = [
+    // Sotto il tetto: si leggono tutti e cinque gli stati.
+    { label: 'sotto il tetto', cap: 8, byStatus: { in_progress: [selfRun, ...sectionRuns(5, 'in_progress', 10, '2026-12-05T10:00:00Z')], queued: sectionRuns(2, 'queued', 50, '2026-12-05T10:30:00Z') }, reason: 'admitted', requests: 5 },
+    // Tetto raggiunto gia' da in_progress: una sola lettura.
+    { label: 'tetto da in_progress', cap: 8, byStatus: { in_progress: [selfRun, ...sectionRuns(8, 'in_progress', 10, '2026-12-05T10:00:00Z')], queued: sectionRuns(68, 'queued', 50, '2026-12-05T10:30:00Z') }, reason: 'parallel-cap', requests: 1 },
+    // Il tetto lo raggiungono le run in coda: due letture.
+    { label: 'tetto da queued', cap: 8, byStatus: { in_progress: [selfRun, ...sectionRuns(3, 'in_progress', 10, '2026-12-05T10:00:00Z')], queued: sectionRuns(5, 'queued', 50, '2026-12-05T10:30:00Z') }, reason: 'parallel-cap', requests: 2 },
+    // Le run piu' recenti di questa non contano: niente uscita, niente rifiuto.
+    { label: 'solo run piu\' recenti', cap: 2, byStatus: { in_progress: [selfRun, ...sectionRuns(6, 'in_progress', 10, '2026-12-05T11:30:00Z')] }, reason: 'admitted', requests: 5 },
+    // Questa run non e' nell'elenco: si legge tutto (il verso prudente di olderCantonRuns).
+    { label: 'questa run non visibile', cap: 3, byStatus: { in_progress: sectionRuns(4, 'in_progress', 10, '2026-12-05T10:00:00Z') }, reason: 'parallel-cap', requests: 5 },
+  ];
+  for (const { label, cap, byStatus, reason, requests } of scenarios) {
+    const env = { ...ENV_ON, CANTON_GENERATION_MAX_PARALLEL: String(cap) };
+    const outcome = (options) => {
+      const counter = { requests: 0, statuses: [] };
+      const verdict = decide({ env, selfId: 100 }, {
+        ...readers(),
+        readInFlightRuns: ({ stopWhen } = {}) => readInFlightRunsFromGitHub('owner/corpus', {
+          readGh: fakeRunsApi(byStatus, counter), nowMs: READ_NOW_MS, ...options(stopWhen),
+        }),
+      });
+      return { verdict, counter };
+    };
+    const full = outcome(() => ({}));
+    const light = outcome((stopWhen) => ({ statuses: ADMISSION_READ_ORDER, stopWhen }));
+    assert.equal(light.verdict.proceed, full.verdict.proceed, label);
+    assert.equal(light.verdict.reason, full.verdict.reason, label);
+    assert.equal(light.verdict.reason, reason, label);
+    assert.equal(full.counter.requests, 5, `${label}: prima, sempre cinque letture`);
+    assert.equal(light.counter.requests, requests, `${label}: dopo`);
+  }
+});
+
+test('chiamate REST per ammissione: prima e dopo (commit di 24 ore + run in volo)', (t) => {
+  // Una giornata ad alta cadenza: ~600 articoli cantonali piu' il resto dei
+  // commit di main (traduzioni, hub, pubblicazioni).
+  const commits = Array.from({ length: 1500 }, (_, i) => ({
+    message: i % 3 === 0 ? ARTICLE(PROFILES.cantons[i % PROFILES.cantons.length].section) : `chore: aggiornamento ${i}`,
+    hoursAgo: 0.01 + (i * 23.9) / 1500,
+  }));
+  const selfRun = apiRun(100, 'generate-article-ti.yml', '2026-12-05T11:00:10Z', 'in_progress');
+  const admitted = { in_progress: [selfRun, ...sectionRuns(5, 'in_progress', 10, '2026-12-05T10:00:00Z')], queued: sectionRuns(40, 'queued', 50, '2026-12-05T11:30:00Z') };
+  const saturated = { in_progress: [selfRun, ...sectionRuns(12, 'in_progress', 10, '2026-12-05T10:00:00Z')], queued: sectionRuns(68, 'queued', 50, '2026-12-05T11:30:00Z') };
+  const cap = positiveInt('8', DEFAULT_MAX_PARALLEL);
+
+  const before = (byStatus) => {
+    const counter = { requests: 0, statuses: [] };
+    readArticleSubjectsFromGitHub('owner/corpus', 'main', { readGh: fakeRestCommits(commits, counter), nowMs: READ_NOW_MS });
+    readInFlightRunsFromGitHub('owner/corpus', { readGh: fakeRunsApi(byStatus, counter), nowMs: READ_NOW_MS });
+    return counter.requests;
+  };
+  const after = (byStatus) => {
+    const counter = { requests: 0, statuses: [] };
+    // Commit: 0 richieste REST (git fetch + git log, non contano nel limite REST del token).
+    readInFlightRunsFromGitHub('owner/corpus', {
+      readGh: fakeRunsApi(byStatus, counter),
+      nowMs: READ_NOW_MS,
+      statuses: ADMISSION_READ_ORDER,
+      stopWhen: (partial) => {
+        const seen = olderCantonRuns(partial, 100, 0);
+        return seen.selfSeen && seen.older >= cap;
+      },
+    });
+    return counter.requests;
+  };
+  const measured = {
+    ammessa: { prima: before(admitted), dopo: after(admitted) },
+    'tetto raggiunto': { prima: before(saturated), dopo: after(saturated) },
+  };
+  t.diagnostic(`richieste REST per ammissione (beacon di quota escluso, invariato): ${JSON.stringify(measured)}`);
+  assert.deepEqual(measured, {
+    ammessa: { prima: 15 + 5, dopo: 5 },
+    'tetto raggiunto': { prima: 15 + 5 + 0, dopo: 1 },
+  });
 });
 
 test('il gate e il core condividono stati, conclusioni e dimensione pagina', () => {

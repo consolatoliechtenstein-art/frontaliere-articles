@@ -317,8 +317,8 @@
       "reason": "Ammissione di una sezione cantonale alla generazione (P8 del piano sezioni cantonali, D15/D16/D19): gate Remote Config con controllo esplicito del caricamento, sezione attiva nel core, budget giornaliero sui commit delle ultime 24h, tetto globale sulle run non terminali dei chiamanti cantonali letto paginando ogni stato e seguendo i link di paginazione e validando in modo fail-closed gli id univoci e la forma delle run (inclusi stato/conclusione e timestamp ISO) prima di deduplicarle fra stati, cessione al beacon di quota; con CANTON_HIGH_CADENCE_SECTIONS (Remote Config) budget 24 per le sezioni in lista e skip admit-cadence (slot consumato nel registro senza generare) per gli slot orari fuori dalla cadenza di base di 6 ore delle altre. Se un id si ripete nella paginazione, l'intera osservazione ambigua viene scartata e si rilegge lo stesso stato con un solo tentativo aggiuntivo in totale per ammissione. Se l'ambiguita' persiste, l'ammissione resta chiusa. Lo esegue il job section_gate di generate-article-core.yml. Esiste solo qui perche' la generazione degli articoli vive solo nel corpus: il sito non ha ne' i chiamanti ne' il profilo canton-sections.json.",
       "baseline": {
         "site": null,
-        "corpus": "6c122bb4827e9470",
-        "alignedAt": "2026-10-05"
+        "corpus": "fd8e12e7f5be09db",
+        "alignedAt": "2026-12-05"
       }
     },
     {
