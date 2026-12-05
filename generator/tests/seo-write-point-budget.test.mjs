@@ -105,4 +105,33 @@ describe('enforceSeoEntryBudgets (punto di scrittura dell\'entry SEO)', () => {
     assert.ok(enforceAt < plainAt);
     assert.ok(plainAt < templateAt);
   });
+
+  it('il rigetto avviene prima del lock e di ogni scrittura, in entrambi gli ingressi', () => {
+    const lockCall = 'beginRegisterLock(data.id);\n  modifyRouterTs(data);';
+    const entries = [];
+    for (let at = SRC.indexOf(lockCall); at !== -1; at = SRC.indexOf(lockCall, at + 1)) entries.push(at);
+    assert.equal(entries.length, 2, 'attesi due ingressi di scrittura (flusso AI primario e registerArticleFiles)');
+    for (const lockAt of entries) {
+      const before = SRC.slice(Math.max(0, lockAt - 1200), lockAt);
+      const preflightAt = before.lastIndexOf('preflightSeoEntryBudgets(data);');
+      assert.notEqual(preflightAt, -1, 'preflight mancante prima del lock');
+      // Tra preflight e lock nessuna scrittura: solo il lock stesso.
+      assert.doesNotMatch(before.slice(preflightAt), /\bmodify[A-Z]\w*\(|writeFileSync|renameSync/);
+    }
+  });
+
+  it('il preflight decodifica le entita\' come modifySeoService e poi applica il budget', () => {
+    const body = slice('function preflightSeoEntryBudgets(data) {', /\n\}\n/);
+    assert.ok(body.indexOf('decodeSeoEntities(data);') < body.indexOf('enforceSeoEntryBudgets(data);'));
+  });
+
+  it('un rigetto del preflight non lascia scritture: il dato resta intatto e il lancio precede il lock', () => {
+    const noSentence = 'parola '.repeat(60).trim() + '.';
+    const data = { id: 'x', seo: { description: 'Ok.', ogDescription: noSentence } };
+    const calls = [];
+    const flow = (d) => { enforceSeoEntryBudgets(d); calls.push('lock'); calls.push('write'); };
+    assert.throws(() => flow(data), (error) => error.qualityReject === true);
+    assert.deepEqual(calls, []);
+    assert.equal(data.seo.ogDescription, noSentence);
+  });
 });

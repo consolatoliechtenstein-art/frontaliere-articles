@@ -21399,6 +21399,8 @@ function decodeSeoEntities(data) {
 
 function modifySeoService(data) {
   decodeSeoEntities(data);
+  // Gia' garantito da preflightSeoEntryBudgets() prima del lock: su dati gia'
+  // normalizzati e' un no-op (idempotente) e non puo' lanciare.
   enforceSeoEntryBudgets(data);
   // Validate the stored fields against the final editorial title, after
   // generation, rewriting and entity normalization have finished.
@@ -25701,6 +25703,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // registerArticleFiles(); this is the last identity check after every slug
   // derivation and immediately before the first corpus write.
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
+  // Il rigetto per budget SEO deve avvenire qui, PRIMA del lock e di ogni
+  // scrittura: dentro modifySeoService() lascerebbe una registrazione parziale.
+  preflightSeoEntryBudgets(data);
   beginRegisterLock(data.id);
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
@@ -26727,6 +26732,18 @@ function enforceSeoEntryBudgets(data) {
 }
 
 /**
+ * Preflight del budget SEO, da eseguire PRIMA di `beginRegisterLock()` in
+ * entrambi gli ingressi di scrittura (flusso AI primario e
+ * `registerArticleFiles()`). Normalizza le entita' come fa `modifySeoService`
+ * e applica `enforceSeoEntryBudgets`: un `qualityReject` esce quindi prima del
+ * lock e di qualunque scrittura, senza registrazione parziale.
+ */
+function preflightSeoEntryBudgets(data) {
+  decodeSeoEntities(data);
+  enforceSeoEntryBudgets(data);
+}
+
+/**
  * All descriptive values must be plain before any shared writer touches the
  * corpus. Primary generation normalizes them in `optimizeSeoMetadata`, but
  * deterministic producers call `registerArticleFiles()` directly and must
@@ -26895,6 +26912,9 @@ export async function registerArticleFiles(data, opts = {}) {
   // Secondary producers may have derived localized slugs above. Keep the
   // publish-boundary check immediately adjacent to their write lock too.
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
+  // Il rigetto per budget SEO deve avvenire qui, PRIMA del lock e di ogni
+  // scrittura: dentro modifySeoService() lascerebbe una registrazione parziale.
+  preflightSeoEntryBudgets(data);
   beginRegisterLock(data.id);
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
