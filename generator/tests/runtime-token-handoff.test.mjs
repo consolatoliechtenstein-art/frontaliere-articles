@@ -428,3 +428,28 @@ test('gli eventi della nuova identità raggiungono fixer e decomposer solo dal s
   assert.match(drainer, /shell: node scripts\/ci\/run-corpus-routing-with-pat\.mjs \{0\}/);
   assert.doesNotMatch(drainer, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
 });
+
+test('--agent-step aggiunge solo pipefail: nessun ramo per il repository dell account precedente', async () => {
+  const env = {
+    GITHUB_REPOSITORY: 'consolatoliechtenstein-art/frontaliere-articles',
+    GITHUB_REF: 'refs/heads/main',
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'google-fixture',
+  };
+  const spawnImpl = (executable, args, options) => {
+    assert.equal(executable, 'bash');
+    assert.deepEqual(args, ['--noprofile', '--norc', '-e', '-o', 'pipefail', '/tmp/runner-fixture.sh']);
+    assert.equal(options.env.CORPUS_RUNTIME_PAT, 'repo-fixture');
+    const child = new EventEmitter();
+    queueMicrotask(() => child.emit('exit', 0));
+    return child;
+  };
+  assert.equal(await runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env, readPat: async () => 'repo-fixture', spawnImpl, agentStep: true,
+  }), 0);
+  await assert.rejects(runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env: { ...env, GITHUB_REPOSITORY: 'former-owner/frontaliere-articles' },
+    readPat: async () => assert.fail('a foreign repository read a PAT'),
+    spawnImpl: () => assert.fail('a foreign repository invoked the shell'),
+    agentStep: true,
+  }), /authorized restored corpus workflow/);
+});
