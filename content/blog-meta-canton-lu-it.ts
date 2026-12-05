@@ -99,6 +99,9 @@ const blogMetaCantonLuIt: Record<string, string> = {
     'blog.article.lucerna-prova-corsie-autobus.title': 'Lucerna prova corsie bus e modifiche alle fermate',
     'blog.article.lucerna-prova-corsie-autobus.excerpt': 'Da metà dicembre il Cantone prova corsie bus, una corsia riservata agli autobus e modifiche alle fermate Weggismatt, Seefeldstrasse e St. Klemens.',
     'blog.article.lucerna-prova-corsie-autobus.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.lucerna-ap30-riserve-prezzi.title': 'Lucerna sostiene l\'AP30+ con riserve sui prezzi',
+    'blog.article.lucerna-ap30-riserve-prezzi.excerpt': 'Il Consiglio di Stato lucernese sostiene in linea di principio l\'AP30+, ma respinge interventi statali sui prezzi e tagli ai pagamenti diretti.',
+    'blog.article.lucerna-ap30-riserve-prezzi.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonLuIt;

@@ -73,6 +73,27 @@ export const HUB_THEMES = ['fisco', 'mobilita', 'pensioni', 'servizi', 'carburan
 export const FUEL_HUB_CANTONS = new Set(['TI', 'GR', 'VS']);
 const BORDER_COUNTRIES = new Set(['como', 'varese', 'verbano', 'germania', 'francia', 'austria', 'liechtenstein', 'italia']);
 
+// Le pagine tematiche per cantone (premi, salario minimo) non sempre usano lo slug di `canton-url-slugs.json`:
+// Friburgo e' `friborgo` nel sito, e i gruppi URL BASILEA e APPENZELLO hanno una pagina per mezzo cantone
+// (`basilea-citta`, `basilea-campagna`, `appenzello-interno`, `appenzello-esterno`). Codice del gruppo ->
+// [chiave della tabella, slug della pagina]: la chiave e' il codice del mezzo cantone, il matcher sceglie
+// dalla frase. Una pagina che non c'e' in sitemap (es. salario minimo di BL) semplicemente non entra.
+export const TOPIC_PAGE_SLUGS = {
+  FR: [['FR', 'friborgo']],
+  BASILEA: [['BS', 'basilea-citta'], ['BL', 'basilea-campagna']],
+  APPENZELLO: [['AI', 'appenzello-interno'], ['AR', 'appenzello-esterno']],
+};
+
+/** [percorso IT, chiave della tabella] da cercare in sitemap: hub nazionale, slug dell'elenco e alias del sito. */
+export function topicPageCandidates(hubPath, codeByItSlug) {
+  const out = [[hubPath, 'CH']];
+  for (const [slug, code] of codeByItSlug) {
+    for (const [key, alias] of TOPIC_PAGE_SLUGS[code] || []) out.push([`${hubPath}${alias}/`, key]);
+    out.push([`${hubPath}${slug}/`, code]);
+  }
+  return out;
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function get(url, { retries = 3 } = {}) {
@@ -206,9 +227,8 @@ export async function build({
   for (const [topic, sitemap, hubPath] of topics) {
     const itPaths = sitemapLocs(await readXml(sitemap)).map(toPath).filter((p) => localeOfPath(p) === 'it');
     const table = {};
-    const wanted = [[hubPath, 'CH'], ...[...codeByItSlug].map(([slug, code]) => [`${hubPath}${slug}/`, code])];
-    for (const [itPath, code] of wanted) {
-      if (!itPaths.includes(itPath)) continue;
+    for (const [itPath, code] of topicPageCandidates(hubPath, codeByItSlug)) {
+      if (!itPaths.includes(itPath) || table[code]) continue;
       const alternates = await readAlternates(itPath);
       if (LOCALES.every((l) => alternates[l])) table[code] = Object.fromEntries(LOCALES.map((l) => [l, alternates[l]]));
     }

@@ -206,20 +206,89 @@ function topicMatchers(locale) {
   }
   return compiledTopics.get(locale);
 }
-const compiledCantonMentions = new Map();
-/** Primo cantone (con pagina del tema) nominato nella frase, altrimenti null. */
-function cantonInSentence(sentence, locale, available) {
-  if (!compiledCantonMentions.has(locale)) {
-    compiledCantonMentions.set(locale, Object.keys(CANTON_DISPLAY_NAMES).map((code) => ({ code, re: word(alt(cantonNames(code, locale))) })));
+// Mezzi cantoni dei gruppi URL (BASILEA = BS+BL, APPENZELLO = AI+AR): le pagine tematiche (premi, salario minimo) sono
+// per mezzo cantone, quindi il cantone si risolve dalla FRASE. Il nome del gruppo da solo («Basilea», «Appenzello») non basta.
+const HALF_CANTON_NAMES = {
+  BS: {
+    it: ['Basilea Città', 'Basilea-Città', 'Basilea Citta', 'Basilea Stadt', 'Basel-Stadt', 'Basel Stadt'],
+    en: ['Basel-Stadt', 'Basel Stadt', 'Basel-City', 'Basel City'],
+    de: ['Basel-Stadt', 'Basel Stadt'],
+    fr: ['Bâle-Ville', 'Bâle Ville', 'Basel-Stadt'],
+  },
+  BL: {
+    it: ['Basilea Campagna', 'Basilea-Campagna', 'Basilea Landschaft', 'Basel-Landschaft', 'Basel Landschaft', 'Baselland', 'Basel-Land', 'Baselbiet'],
+    en: ['Basel-Landschaft', 'Basel Landschaft', 'Basel-Country', 'Basel Country', 'Baselland', 'Basel-Land', 'Baselbiet'],
+    de: ['Basel-Landschaft', 'Basel Landschaft', 'Baselland', 'Basel-Land', 'Baselbiet'],
+    fr: ['Bâle-Campagne', 'Bâle Campagne', 'Basel-Landschaft'],
+  },
+  AI: {
+    it: ['Appenzello Interno', 'Appenzello Rhodes Interne', 'Appenzello Innerrhoden', 'Appenzell Innerrhoden'],
+    en: ['Appenzell Innerrhoden', 'Appenzell Inner Rhodes', 'Appenzell Inner-Rhodes'],
+    de: ['Appenzell Innerrhoden', 'Innerrhoden'],
+    fr: ['Appenzell Rhodes-Intérieures', 'Appenzell Rhodes Intérieures', 'Appenzell Innerrhoden'],
+  },
+  AR: {
+    it: ['Appenzello Esterno', 'Appenzello Rhodes Esterne', 'Appenzello Ausserrhoden', 'Appenzell Ausserrhoden', 'Appenzell Außerrhoden'],
+    en: ['Appenzell Ausserrhoden', 'Appenzell Außerrhoden', 'Appenzell Outer Rhodes', 'Appenzell Outer-Rhodes'],
+    de: ['Appenzell Ausserrhoden', 'Appenzell Außerrhoden', 'Ausserrhoden', 'Außerrhoden'],
+    fr: ['Appenzell Rhodes-Extérieures', 'Appenzell Rhodes Extérieures', 'Appenzell Ausserrhoden'],
+  },
+};
+const HALF_CANTON_GROUP = { BS: 'BASILEA', BL: 'BASILEA', AI: 'APPENZELLO', AR: 'APPENZELLO' };
+// Se la frase non nomina il mezzo cantone, il gruppo della SEZIONE puo' avere un mezzo cantone di riferimento per il tema:
+// il salario minimo esiste solo a Basilea Città (BS); i premi hanno una pagina per ciascun mezzo cantone, quindi senza
+// il mezzo cantone nella frase non si sceglie: resta l'hub nazionale, come prima (mai un mezzo cantone a caso).
+const GROUP_TOPIC_DEFAULT = { 'minimum-wage': { BASILEA: 'BS' } };
+const compiledLocalities = new Map();
+function localityMatchers(locale) {
+  if (!compiledLocalities.has(locale)) {
+    const halves = Object.entries(HALF_CANTON_NAMES).map(([code, byLocale]) => ({ code, kind: 'half', re: word(alt([...byLocale[locale]].sort((a, b) => b.length - a.length))) }));
+    const rest = Object.keys(CANTON_DISPLAY_NAMES).map((code) => ({ code, kind: Object.values(HALF_CANTON_GROUP).includes(code) ? 'group' : 'canton', re: word(alt(cantonNames(code, locale))) }));
+    compiledLocalities.set(locale, [...halves, ...rest]);
   }
-  let best = null;
-  for (const { code, re } of compiledCantonMentions.get(locale)) {
-    if (!available[code]) continue;
+  return compiledLocalities.get(locale);
+}
+/**
+ * TUTTE le localita' cantonali nominate nella frase: mezzi cantoni (BS, BL, AI, AR), gruppi URL generici
+ * (BASILEA, APPENZELLO) e cantoni. Un nome di gruppo dentro il nome di un mezzo cantone («Basilea» in «Basilea
+ * Città») non e' una localita' a parte.
+ */
+function localitiesInSentence(sentence, locale) {
+  const spans = [];
+  for (const { code, kind, re } of localityMatchers(locale)) {
     re.lastIndex = 0;
-    const m = re.exec(sentence);
-    if (m && (!best || m.index < best.index)) best = { code, index: m.index };
+    for (const m of sentence.matchAll(re)) spans.push({ code, kind, start: m.index, end: m.index + m[0].length });
   }
-  return best?.code || null;
+  const halfSpans = spans.filter((x) => x.kind === 'half');
+  const found = new Map();
+  for (const x of spans) {
+    if (x.kind !== 'half' && halfSpans.some((h) => x.start >= h.start && x.end <= h.end)) continue;
+    found.set(x.code, x.kind);
+  }
+  return found;
+}
+/**
+ * Cantone di una pagina tematica per cantone. La frase decide: se nomina una sola localita' cantonale, la
+ * destinazione e' la sua pagina (un mezzo cantone o un cantone senza pagina = nessun link; il nome generico di un
+ * gruppo vale solo nella sezione del gruppo: default del tema o pagina nazionale). Se ne nomina piu' di una, la
+ * frase e' un confronto o e' ambigua: nessun link. Solo se la frase non nomina nessuna localita' vale la sezione
+ * (default del tema per i gruppi), poi il Ticino per la sezione frontaliere, poi la pagina nazionale.
+ */
+function resolveTopicCanton({ topic, sentence, locale, available, cantonCode, sectionName }) {
+  const found = localitiesInSentence(sentence, locale);
+  if (found.size > 1) return null;
+  if (found.size === 1) {
+    const [[code, kind]] = found;
+    if (kind === 'group') return code === cantonCode ? (GROUP_TOPIC_DEFAULT[topic]?.[code] || 'CH') : null;
+    return available[code] ? code : null;
+  }
+  if (cantonCode && Object.values(HALF_CANTON_GROUP).includes(cantonCode)) {
+    const fallback = GROUP_TOPIC_DEFAULT[topic]?.[cantonCode];
+    return fallback && available[fallback] ? fallback : 'CH';
+  }
+  if (cantonCode && available[cantonCode]) return cantonCode;
+  if (sectionName === 'frontaliere' && available.TI) return 'TI';
+  return 'CH';
 }
 
 // Frasi che negano o escludono un effetto («non sono documentati effetti su salario
@@ -232,7 +301,7 @@ const DISCLAIMER = {
 };
 // Il salario minimo ha una pagina per cantone solo per alcuni cantoni: nelle altre
 // sezioni cantonali il termine compare quasi solo in elenchi di temi o in contesti diversi.
-const MINIMUM_WAGE_SECTIONS = new Set(['frontaliere', 'svizzera', 'canton-ge', 'canton-ne', 'canton-ju']);
+const MINIMUM_WAGE_SECTIONS = new Set(['frontaliere', 'svizzera', 'canton-ge', 'canton-ne', 'canton-ju', 'canton-basilea']);
 
 function sentenceAround(text, start, end) {
   let a = start;
@@ -308,15 +377,12 @@ export function createBodyLinkMatcher({ sectionName = 'frontaliere', destination
       }
     }
     for (const { topic, re } of topicMatchers(locale)) {
-      const available = Object.fromEntries(Object.keys(CANTON_DISPLAY_NAMES).filter((c) => paths[`topic:${topic}:${c}`]).map((c) => [c, true]));
+      const available = Object.fromEntries([...Object.keys(CANTON_DISPLAY_NAMES), ...Object.keys(HALF_CANTON_GROUP)].filter((c) => paths[`topic:${topic}:${c}`]).map((c) => [c, true]));
       for (const m of text.matchAll(re)) {
         const start = m.index; const end = start + m[0].length;
-        const code = cantonInSentence(sentenceAround(text, start, end), locale, available)
-          || (cantonCode && available[cantonCode] ? cantonCode : null)
-          || (sectionName === 'frontaliere' && available.TI ? 'TI' : null)
-          || 'CH';
-        const id = `topic:${topic}:${code}`;
-        if (paths[id]) matches.push({ id, start, end, target: paths[id] });
+        const code = resolveTopicCanton({ topic, sentence: sentenceAround(text, start, end), locale, available, cantonCode, sectionName });
+        const id = code && `topic:${topic}:${code}`;
+        if (id && paths[id]) matches.push({ id, start, end, target: paths[id] });
       }
     }
     if (cantonCode) matches.push(...cantonTopicMatches(text, locale, cantonCode, paths, topicCtx));
