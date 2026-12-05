@@ -821,6 +821,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-brunnen-viabilita-stazione': {
+    title: 'Brunnen: nuova viabilità alla stazione dal 13 dicembre',
+    description: 'A Brunnen la fase 2a parte il 13 dicembre 2026: viabilità adeguata gradualmente e rotatoria provvisoria per mantenere il traffico su due corsie.',
+    keywords: 'frontalieri, ticino, svizzera, italia, brunnen, nuova, viabilità, alla',
+    ogTitle: 'Brunnen: nuova viabilità alla stazione dal 13 dicembre',
+    ogDescription: 'Dal 13 dicembre 2026 parte la fase 2a nell\'area della stazione di Brunnen. La Rosengartenstrasse sarà a doppio senso nel tratto indicato; per gli autobus sono previste fermate provvisorie presso l\'attuale Park+Rail delle FFS.',
+    canonicalPath: '/articoli-svitto/brunnen-viabilita-stazione/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Brunnen: nuova viabilità alla stazione dal 13 dicembre",
+      "description": "A Brunnen la fase 2a parte il 13 dicembre 2026: viabilità adeguata gradualmente e rotatoria provvisoria per mantenere il traffico su due corsie.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-brunnen-viabilita-stazione.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-05T10:42:05+00:00",
+      "dateModified": "2026-12-05T10:42:05+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-svitto/brunnen-viabilita-stazione/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

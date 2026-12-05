@@ -66,6 +66,9 @@ const blogMetaCantonSzDe: Record<string, string> = {
     'blog.article.nuove-fermate-kobiboden-alpthal.title': 'Neue Haltestellen in Kobiboden und Verbindungen nach Alpthal',
     'blog.article.nuove-fermate-kobiboden-alpthal.excerpt': 'Ab dem 13. Dezember neue Haltestellen in Kobiboden und bessere Busverbindungen nach Alpthal im Bezirk Einsiedeln.',
     'blog.article.nuove-fermate-kobiboden-alpthal.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.brunnen-viabilita-stazione.title': 'Brunnen: neue Verkehrsführung am Bahnhof ab dem 13. Dezember',
+    'blog.article.brunnen-viabilita-stazione.excerpt': 'In Brunnen beginnt die Phase 2a am 13. Dezember 2026; in den Tagen davor wird die Verkehrsführung schrittweise angepasst und ein provisorischer Kreisverkehr eingerichtet.',
+    'blog.article.brunnen-viabilita-stazione.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonSzDe;
