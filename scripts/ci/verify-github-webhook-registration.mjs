@@ -2,12 +2,16 @@
 /**
  * Verifica fail-closed della registrazione webhook usata dal coordinatore
  * event-driven del corpus. Non legge né stampa il secret del webhook.
+ *
+ * Il receiver è quello del coordinatore `default` (config/github-event-routing.json
+ * della root instrada il corpus su `default`): il receiver dedicato dell'account
+ * precedente è dismesso dal 2026-12-05. `FRONTALIERE_GH_WEBHOOK_URL` sovrascrive.
  */
 import { execFileSync } from 'node:child_process';
 import { corpusRepository } from '../lib/corpus-repository.mjs';
 
 export const DEFAULT_REPOSITORY = corpusRepository();
-export const DEFAULT_WEBHOOK_URL = 'https://gh-nanako.frontaliereticino.ch/github/webhook';
+export const DEFAULT_WEBHOOK_URL = 'https://gh-default.frontaliereticino.ch/github/webhook';
 export const REQUIRED_EVENTS = Object.freeze([
   // `deployment_status` contiene anche il deployment associato ed è il
   // segnale terminale atteso dal broker; l'evento iniziale `deployment` non è

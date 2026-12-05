@@ -4,13 +4,45 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-fr::https://www.laliberte.ch/articles/regions/economie-regionale/dans-une-situation-financiere-critique-la-start-up-marlinoise-revario-est-sauvee-1495846": {
+    "canton-fr::prespend-relevance:4fb64b04:https://www.fr.ch/diaf/sfn/actualites/lynx-loup-et-chat-sauvages-presents-dans-le-canton-de-fribourg-en-2026#7f77ffe8": {
       "section": "canton-fr",
-      "ts": 1795788300538
+      "ts": 1796500313176
     },
-    "canton-fr::https://www.laliberte.ch/articles/regions/gruyere/lintegration-et-la-mise-en-exploitation-de-nouveaux-ems-font-grimper-les-couts-1495799": {
+    "canton-fr::prespend-relevance:4fb64b04:https://www.fr.ch/de/ilfd/wna/news/luchs-wolf-und-wildkatze-im-kanton-freiburg-im-jahr-2026#f0ee3ff6": {
       "section": "canton-fr",
-      "ts": 1795853208172
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://www.frapp.ch/fr/articles/stories/les-routes-fermees-font-des-remous-a-estavayer#11fae173": {
+      "section": "canton-fr",
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://www.frapp.ch/fr/articles/stories/bulle-continue-a-investir-malgre-un-budget-preoccupant#27bb92cf": {
+      "section": "canton-fr",
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://www.24heures.ch/fribourg-saint-nicolas-attire-30000-personnes-pour-son-cortege-940978799501#bb30077d": {
+      "section": "canton-fr",
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://latele.ch/emissions/info-fribourg/info-fribourg-s-2026-e-156?s=3#050ab6a1": {
+      "section": "canton-fr",
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://latele.ch/emissions/info-fribourg/info-fribourg-s-2026-e-156?s=1#f6bcaaf1": {
+      "section": "canton-fr",
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://www.laliberte.ch/articles/regions/ville-de-fribourg/saint-nicolas-se-rejouit-de-la-majorite-feminine-au-conseil-d-etat-1501772#1591b575": {
+      "section": "canton-fr",
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://www.laliberte.ch/articles/regions/economie-regionale/le-tribunal-cantonal-de-zurich-mise-sur-une-solution-fribourgeoise-1499919#acf994a7": {
+      "section": "canton-fr",
+      "ts": 1796500313176
+    },
+    "canton-fr::prespend-relevance:4fb64b04:https://www.laliberte.ch/articles/regions/economie-regionale/nouveaux-locaux-pour-propaysages-et-etter-pavage-1499833#6b539531": {
+      "section": "canton-fr",
+      "ts": 1796500313176
     }
   }
 }

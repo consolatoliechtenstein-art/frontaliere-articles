@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "zh.ch"
+  ],
+  "section": "canton-zh",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Cantone di Zurigo (zh.ch e sottodomini).",
+  "topics": [
+    {
+      "id": "zh-grenzgaengerbewilligung",
+      "format": "guida",
+      "keyword": "Permesso G a Zurigo: chi può ottenerlo e come si presenta la richiesta online",
+      "angle": "Requisiti del permesso per frontalieri dell'UE/AELS a Zurigo e della richiesta tramite il portale EasyGov.",
+      "source": {
+        "url": "https://www.zh.ch/de/migration-integration/grenzgaengerbewilligung.html",
+        "publisher": "Kanton Zürich – Migrationsamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il permesso G si ottiene se si risiede in uno Stato UE/AELS, si è assunti da un datore di lavoro svizzero e si rientra almeno una volta a settimana al domicilio estero.",
+          "evidence": "mindestens einmal wöchentlich an ihren ausländischen Hauptwohnsitz zurückkehren"
+        },
+        {
+          "claim": "L'attività deve superare i 90 giorni all'anno, altrimenti si applica la procedura di notifica.",
+          "evidence": "mehr als 90 Tage im Jahr betragen"
+        },
+        {
+          "claim": "Per i cittadini di Stati terzi serve una residenza di almeno sei mesi in una zona di frontiera riconosciuta in Germania.",
+          "evidence": "seit mindestens sechs Monaten in einer anerkannten Grenzzone in Deutschland wohnen"
+        },
+        {
+          "claim": "La richiesta per cittadini UE/AELS si può inoltrare tramite il portale online EasyGov.",
+          "evidence": "können via Online-Schalter EasyGov eingereicht werden"
+        }
+      ]
+    },
+    {
+      "id": "zh-aufenthalt-eu-efta",
+      "format": "guida",
+      "keyword": "Trasferirsi a Zurigo dall'UE: annuncio al comune e permesso di dimora per cittadini UE/AELS",
+      "angle": "Cosa fare dopo l'arrivo nel Canton Zurigo: controllo abitanti, termini e domanda di permesso.",
+      "source": {
+        "url": "https://www.zh.ch/de/migration-integration/aufenthalt/aufenthalt-fuer-euefta-staatsangehoerige.html",
+        "publisher": "Kanton Zürich – Migrationsamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I cittadini UE/AELS possono spostare il domicilio nel Cantone in qualsiasi momento.",
+          "evidence": "können sie ihren Wohnsitz jederzeit in die Schweiz bzw. in den Kanton Zürich verlegen"
+        },
+        {
+          "claim": "Dopo l'ingresso ci si annuncia di persona al controllo abitanti se il soggiorno supera tre mesi o 90 giorni lavorativi.",
+          "evidence": "länger als drei Monate oder 90 Arbeitstage dauern soll"
+        },
+        {
+          "claim": "Un trasloco va annunciato entro 14 giorni al controllo abitanti del nuovo comune.",
+          "evidence": "innert 14 Tagen bei der Einwohnerkontrolle der neuen Wohngemeinde gemeldet werden"
+        },
+        {
+          "claim": "L'ufficio della migrazione rilascia il documento di soggiorno quando i requisiti sono soddisfatti.",
+          "evidence": "stellt das Migrationsamt den entsprechenden Ausländerausweis aus"
+        }
+      ]
+    },
+    {
+      "id": "zh-auslaenderausweis-erfassung",
+      "format": "guida",
+      "keyword": "Carta di soggiorno a Zurigo: rilevamento dei dati, appuntamento e consegna per posta",
+      "angle": "Come funziona dopo la domanda comunale: appuntamento al Migrationsamt, dati raccolti e spedizione del documento.",
+      "source": {
+        "url": "https://www.zh.ch/de/migration-integration/aufenthalt/aufenthalt-fuer-euefta-staatsangehoerige/auslaenderausweis-beantragen.html",
+        "publisher": "Kanton Zürich – Migrationsamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La domanda di permesso si presenta di persona al controllo abitanti del comune.",
+          "evidence": "muss bei der Einwohnerkontrolle persönlich vorgesprochen werden"
+        },
+        {
+          "claim": "Per i cittadini UE/AELS si rilevano solo foto del volto e firma, e il documento non ha chip.",
+          "evidence": "lediglich um das Gesichtsbild und die Unterschrift"
+        },
+        {
+          "claim": "Il documento in formato carta di credito viene prodotto da una ditta esterna e spedito a casa.",
+          "evidence": "im Kreditkartenformat bei einer externen Firma in Produktion"
+        },
+        {
+          "claim": "Il Migrationsamt è aperto dal lunedì al venerdì dalle 8.00 alle 16.30.",
+          "evidence": "Montag bis Freitag 08.00 bis 16.30 Uhr"
+        }
+      ]
+    },
+    {
+      "id": "zh-niederlassungsbewilligung-c",
+      "format": "guida",
+      "keyword": "Permesso di domicilio C a Zurigo: requisiti dopo dieci anni o cinque anni",
+      "angle": "Quando si può chiedere il permesso C nel Canton Zurigo e cosa serve in termini di soggiorno e integrazione.",
+      "source": {
+        "url": "https://www.zh.ch/de/migration-integration/niederlassungsbewilligung.html",
+        "publisher": "Kanton Zürich – Migrationsamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dopo oltre dieci anni in Svizzera si può chiedere il permesso di domicilio C.",
+          "evidence": "Wenn Sie mehr als zehn Jahre in der Schweiz leben"
+        },
+        {
+          "claim": "Alcune persone possono ottenerlo già dopo cinque anni.",
+          "evidence": "Manche Personen können die Bewilligung schon nach fünf Jahren bekommen"
+        },
+        {
+          "claim": "Negli ultimi cinque anni si deve aver avuto sempre un permesso di dimora.",
+          "evidence": "in den letzten fünf Jahren immer eine Aufenthaltsbewilligung gehabt haben"
+        },
+        {
+          "claim": "Occorre soddisfare i criteri di integrazione.",
+          "evidence": "Sie müssen die Integrationskriterien erfüllen"
+        }
+      ]
+    },
+    {
+      "id": "zh-familiennachzug",
+      "format": "guida",
+      "keyword": "Ricongiungimento familiare a Zurigo: termini di cinque anni e dodici mesi",
+      "angle": "Le scadenze del ricongiungimento per coniugi e figli secondo l'ufficio della migrazione zurighese.",
+      "source": {
+        "url": "https://www.zh.ch/de/migration-integration/aufenthalt/familiennachzug-von-drittstaatsangehoerigen.html",
+        "publisher": "Kanton Zürich – Migrationsamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il termine per coniugi e figli sotto i 12 anni è di cinque anni.",
+          "evidence": "für Kinder unter 12 Jahre liegt bei fünf Jahren"
+        },
+        {
+          "claim": "I figli sopra i 12 anni vanno fatti venire entro 12 mesi.",
+          "evidence": "Kinder über 12 Jahre müssen innerhalb von 12 Monaten nachgezogen werden"
+        },
+        {
+          "claim": "Il termine decorre dal matrimonio, dall'unione registrata o dalla nascita del figlio.",
+          "evidence": "mit der Heirat bzw. der Eintragung der Partnerschaft oder mit der Geburt des Kindes"
+        },
+        {
+          "claim": "I cittadini UE/AELS possono far venire familiari di Stati terzi secondo l'accordo sulla libera circolazione.",
+          "evidence": "können Familienmitglieder aus Drittstaaten in die Schweiz nachziehen"
+        }
+      ]
+    },
+    {
+      "id": "zh-quellensteuer",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a Zurigo: chi la paga e chi è competente per i frontalieri",
+      "angle": "Come funziona la Quellensteuer nel Canton Zurigo, chi è assoggettato e quale ufficio tratta i frontalieri.",
+      "source": {
+        "url": "https://www.zh.ch/de/steuern-finanzen/steuern/quellensteuer.html",
+        "publisher": "Kantonales Steueramt Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'imposta alla fonte è una forma di imposta sul reddito versata dal datore di lavoro direttamente all'ufficio delle imposte.",
+          "evidence": "Die Quellensteuer in der Schweiz ist eine Art Einkommensteuer"
+        },
+        {
+          "claim": "Riguarda soprattutto i lavoratori stranieri senza permesso C.",
+          "evidence": "keine Niederlassungsbewilligung (C) haben und in der Schweiz arbeiten"
+        },
+        {
+          "claim": "L'aliquota varia da Cantone a Cantone.",
+          "evidence": "Die Höhe der Quellensteuer ist in jedem Kanton unterschiedlich"
+        },
+        {
+          "claim": "Dipende da stato civile, numero di figli e reddito.",
+          "evidence": "vom Zivilstand (ob man verheiratet ist oder nicht), der Anzahl der Kinder und vom Einkommen ab"
+        },
+        {
+          "claim": "La legge riveduta sull'imposta alla fonte vale dal 1° gennaio 2021.",
+          "evidence": "ab 1. Januar 2021"
+        }
+      ]
+    },
+    {
+      "id": "zh-online-steuererklaerung",
+      "format": "guida",
+      "keyword": "Dichiarazione d'imposta online a Zurigo: vantaggi, senza firma e con allegati elettronici",
+      "angle": "Come inoltrare la dichiarazione dei redditi nel Canton Zurigo interamente per via elettronica.",
+      "source": {
+        "url": "https://www.zh.ch/de/steuern-finanzen/steuern/steuern-natuerliche-personen/steuererklaerung-natuerliche-personen.html",
+        "publisher": "Kantonales Steueramt Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La dichiarazione si può inoltrare completamente in forma elettronica.",
+          "evidence": "Sie können die Steuererklärung komplett elektronisch einreichen"
+        },
+        {
+          "claim": "La firma non è necessaria e gli allegati possono essere trasmessi in formato elettronico.",
+          "evidence": "Die Unterschrift ist nicht nötig"
+        },
+        {
+          "claim": "Il servizio importa i dati dell'anno precedente.",
+          "evidence": "Import der Vorjahresdaten"
+        },
+        {
+          "claim": "L'ufficio raccomanda l'invio online.",
+          "evidence": "Wir empfehlen Ihnen die Steuererklärung online einzureichen"
+        }
+      ]
+    },
+    {
+      "id": "zh-praemienverbilligung-ipv",
+      "format": "guida",
+      "keyword": "Riduzione dei premi di cassa malati a Zurigo (IPV): chi ne ha diritto e come si ottiene",
+      "angle": "Obbligo di assicurazione, tre regioni di premio e funzionamento della riduzione individuale dei premi nel Canton Zurigo.",
+      "source": {
+        "url": "https://www.zh.ch/de/gesundheit/praemienverbilligung_krankenversicherung.html",
+        "publisher": "Kanton Zürich – Gesundheitsdirektion",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I premi per i bambini sono ridotti di almeno l'80 per cento.",
+          "evidence": "Für Kinder werden sie um mindestens 80 %"
+        },
+        {
+          "claim": "I giovani adulti in formazione hanno una riduzione di almeno il 50 per cento.",
+          "evidence": "für junge Erwachsene in Ausbildung um mindestens 50 %"
+        },
+        {
+          "claim": "La riduzione si ottiene solo su richiesta.",
+          "evidence": "Die IPV bekommt nur, wer sie beantragt"
+        },
+        {
+          "claim": "Il sistema attuale dipende da reddito e patrimonio.",
+          "evidence": "Das neue System richtet sich nach dem Einkommen und dem Vermögen"
+        },
+        {
+          "claim": "I comuni sono suddivisi in tre regioni di premio.",
+          "evidence": "Gemeinden im Kanton Zürich in drei Prämienregionen eingeteilt"
+        }
+      ]
+    },
+    {
+      "id": "zh-lernfahrausweis",
+      "format": "guida",
+      "keyword": "Licenza per allievi conducenti a Zurigo: accompagnatore, corsi e limite dei permessi",
+      "angle": "Regole per le guide di pratica nel Canton Zurigo: categoria B, corso di teoria del traffico e numero massimo di licenze.",
+      "source": {
+        "url": "https://www.zh.ch/de/mobilitaet/fuehrerausweis-fahren-lernen/fahren-lernen/lernfahrausweis.html",
+        "publisher": "Strassenverkehrsamt Kanton Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per la categoria B serve un accompagnatore di almeno 23 anni con patente B da almeno tre anni.",
+          "evidence": "mindestens 23 Jahre alt ist und seit drei Jahren den Führerausweis der Kategorie B besitzt"
+        },
+        {
+          "claim": "Per l'esame delle categorie A1, A, B1 o B serve prima il corso di teoria del traffico di 8 ore.",
+          "evidence": "Verkehrskundeunterricht (VKU) von 8 Stunden"
+        },
+        {
+          "claim": "Si possono chiedere al massimo due licenze per allievi della stessa categoria.",
+          "evidence": "maximal zwei Lernfahrausweise der gleichen Kategorie"
+        },
+        {
+          "claim": "Il terzo permesso richiede due anni di attesa o una perizia psicologica del traffico positiva.",
+          "evidence": "nach einer Wartefrist von zwei Jahren"
+        },
+        {
+          "claim": "Sul veicolo deve esserci sempre il contrassegno «L».",
+          "evidence": "muss immer ein «L» am Fahrzeug befestigt sein"
+        }
+      ]
+    },
+    {
+      "id": "zh-lernfahrausweis-kantonswechsel",
+      "format": "guida",
+      "keyword": "Cambio di Cantone verso Zurigo: nuova licenza di condurre o per allievi, documenti e tempi",
+      "angle": "Come far emettere una nuova licenza dopo un trasloco nel Canton Zurigo e quanto tempo serve.",
+      "source": {
+        "url": "https://www.zh.ch/de/mobilitaet/fuehrerausweis-fahren-lernen/kantonswechsel-lernfahrausweis.html",
+        "publisher": "Strassenverkehrsamt Kanton Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Non serve una nuova foto: viene ripresa quella della licenza per allievi attuale.",
+          "evidence": "Wir übernehmen Ihr aktuelles Lernfahrausweisfoto"
+        },
+        {
+          "claim": "Servono la vecchia licenza in originale e il modulo di richiesta.",
+          "evidence": "Alter Lernfahrausweis im Original Gesuchsformular"
+        },
+        {
+          "claim": "La nuova licenza arriva per posta entro 5–10 giorni lavorativi.",
+          "evidence": "innerhalb von 5–10 Arbeitstagen per Post"
+        },
+        {
+          "claim": "Nel frattempo si consiglia di non andare all'estero.",
+          "evidence": "nicht ins Ausland zu fahren"
+        }
+      ]
+    },
+    {
+      "id": "zh-schulferien",
+      "format": "dati",
+      "keyword": "Vacanze scolastiche a Zurigo: calendario perpetuo e giorni liberi dei comuni",
+      "angle": "Come sono fissate le vacanze nelle scuole zurighesi: settimane, inizio dell'anno scolastico e giorni liberi in più.",
+      "source": {
+        "url": "https://www.zh.ch/de/bildung/bildungssystem/schulferien.html",
+        "publisher": "Bildungsdirektion Kanton Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le vacanze estive occupano le settimane da 29 a 33.",
+          "evidence": "Sommerferien Wochen 29 bis und mit 33"
+        },
+        {
+          "claim": "Il primo giorno di scuola è il lunedì della 34a settimana di calendario.",
+          "evidence": "Montag in der 34. Kalenderwoche (verbindlich)"
+        },
+        {
+          "claim": "Le vacanze autunnali sono le settimane 41 e 42.",
+          "evidence": "Herbstferien Wochen 41 und 42"
+        },
+        {
+          "claim": "I comuni hanno a disposizione quattro giorni liberi aggiuntivi.",
+          "evidence": "vier unterrichtsfreie Tage zur Verfügung"
+        },
+        {
+          "claim": "Le vacanze sportive durano due settimane.",
+          "evidence": "Sportferien 2 Wochen (individuell)"
+        }
+      ]
+    },
+    {
+      "id": "zh-familienzulagen",
+      "format": "dati",
+      "keyword": "Assegni familiari a Zurigo: importi mensili per figli e formazione",
+      "angle": "Gli importi degli assegni per figli e di formazione nel Canton Zurigo e fino a quale età spettano.",
+      "source": {
+        "url": "https://www.zh.ch/de/soziales/familienzulagen.html",
+        "publisher": "Kanton Zürich – Sozialamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'assegno per figli è di 215 franchi al mese fino al 12° compleanno.",
+          "evidence": "beträgt monatlich 215 Franken bis zum 12. Geburtstag"
+        },
+        {
+          "claim": "Dopo il 12° compleanno sale a 268 franchi.",
+          "evidence": "danach erhöht sie sich auf 268 Franken"
+        },
+        {
+          "claim": "L'assegno di formazione è di 268 franchi al mese.",
+          "evidence": "Die Ausbildungszulage löst die Kinderzulage ab und beträgt monatlich 268 Franken"
+        },
+        {
+          "claim": "Il diritto all'assegno di formazione termina al più tardi al 25° compleanno.",
+          "evidence": "spätestens jedoch mit dem 25. Geburtstag"
+        },
+        {
+          "claim": "Le persone senza attività lucrativa possono chiedere gli assegni alla SVA Zurigo.",
+          "evidence": "Nichterwerbstätige können Familienzulagen bei der Sozialversicherungsanstalt Zürich (SVA) beantragen"
+        }
+      ]
+    },
+    {
+      "id": "zh-bevoelkerung-bestand",
+      "format": "dati",
+      "keyword": "Quanti abitanti ha il Canton Zurigo: crescita, immigrazione e struttura della popolazione",
+      "angle": "I dati ufficiali del Canton Zurigo su popolazione, crescita decennale e peso dell'immigrazione.",
+      "source": {
+        "url": "https://www.zh.ch/de/soziales/bevoelkerungszahlen/bestand-struktur.html",
+        "publisher": "Statistisches Amt Kanton Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il Cantone conta circa 1'628'000 abitanti.",
+          "evidence": "zählte der Kanton Zürich rund 1'628'000 Einwohnerinnen und Einwohner"
+        },
+        {
+          "claim": "In dieci anni la popolazione è cresciuta dell'11 per cento, cioè di 165'000 persone.",
+          "evidence": "um 11 Prozent respektive 165'000 Personen gewachsen"
+        },
+        {
+          "claim": "Circa quattro quinti della crescita decennale vengono dal saldo migratorio con l'estero.",
+          "evidence": "etwa vier Fünftel des Wachstums aus"
+        },
+        {
+          "claim": "Fra le regioni la crescita maggiore è nell'Unterland con il 16 per cento.",
+          "evidence": "das Unterland mit 16 Prozent"
+        }
+      ]
+    },
+    {
+      "id": "zh-bevoelkerungsprognose",
+      "format": "dati",
+      "keyword": "Previsioni demografiche del Canton Zurigo fino al 2055: tre scenari ufficiali",
+      "angle": "Gli scenari alto, di riferimento e basso del servizio statistico cantonale e il loro orizzonte.",
+      "source": {
+        "url": "https://www.zh.ch/de/soziales/bevoelkerungszahlen/zukuenftige_entwicklung.html",
+        "publisher": "Statistisches Amt Kanton Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'orizzonte della previsione è stato esteso al 2055.",
+          "evidence": "Der Prognosehorizont wurde bis 2055 ausgeweitet"
+        },
+        {
+          "claim": "La previsione parte dalla popolazione al 31 dicembre 2024.",
+          "evidence": "Bevölkerung per 31. Dezember 2024"
+        },
+        {
+          "claim": "Si calcolano ora tre scenari demografici.",
+          "evidence": "berechnet der Kanton Zürich neu drei unterschiedliche Bevölkerungsszenarien"
+        },
+        {
+          "claim": "Lo scenario di riferimento sostituisce il precedente «Trend ZH».",
+          "evidence": "Trend ZH"
+        }
+      ]
+    },
+    {
+      "id": "zh-geburten-sterbefaelle",
+      "format": "dati",
+      "keyword": "Nascite e decessi nel Canton Zurigo: circa 15'000 nati l'anno e saldo ancora positivo",
+      "angle": "Dati ufficiali su nascite, decessi e saldo naturale, con il ruolo dell'immigrazione dopo la libera circolazione.",
+      "source": {
+        "url": "https://www.zh.ch/de/soziales/bevoelkerungszahlen/geburten-sterbefaelle.html",
+        "publisher": "Statistisches Amt Kanton Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ogni anno nascono circa 15'000 bambini.",
+          "evidence": "etwa 15'000 Kinder pro Jahr geboren"
+        },
+        {
+          "claim": "Ogni anno muoiono circa 11'500 persone.",
+          "evidence": "sterben jährlich etwa 11'500 Menschen"
+        },
+        {
+          "claim": "Le nascite sono diminuite in modo sostanziale dal 2022.",
+          "evidence": "Im Jahr 2022 ist sie aber substanziell zurückgegangen"
+        },
+        {
+          "claim": "Il saldo naturale è ancora positivo.",
+          "evidence": "nach wie vor positiv"
+        }
+      ]
+    },
+    {
+      "id": "zh-arbeitslosenkasse",
+      "format": "guida",
+      "keyword": "Cassa disoccupazione del Canton Zurigo: indennità, lavoro ridotto e insolvenza",
+      "angle": "Cosa paga la cassa pubblica di disoccupazione di Zurigo e a chi spetta l'indennità.",
+      "source": {
+        "url": "https://www.zh.ch/de/volkswirtschaftsdirektion/amt-fuer-arbeit/arbeitslosenkasse-kanton-zuerich.html",
+        "publisher": "Amt für Arbeit Kanton Zürich",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La cassa eroga indennità di disoccupazione, insolvenza, intemperie e lavoro ridotto.",
+          "evidence": "Wir entrichten die Arbeitslosen-, Insolvenz-, Schlechtwetter- und Kurzarbeitsentschädigung"
+        },
+        {
+          "claim": "Ha diritto all'indennità chi vive in Svizzera, è dipendente e perde il lavoro, se i requisiti sono soddisfatti.",
+          "evidence": "Wer in der Schweiz wohnt, unselbständig erwerbstätig ist und arbeitslos wird"
+        },
+        {
+          "claim": "La cassa verifica i requisiti secondo la legge sull'assicurazione contro la disoccupazione (LADI).",
+          "evidence": "im Rahmen des Arbeitslosenversicherungsgesetzes (AVIG)"
+        }
+      ]
+    },
+    {
+      "id": "zh-ueberbrueckungsleistungen",
+      "format": "approfondimento",
+      "keyword": "Prestazioni transitorie per disoccupati anziani a Zurigo: requisiti e limiti di patrimonio",
+      "angle": "Chi può ottenere le prestazioni transitorie dopo i 60 anni e quali soglie si applicano.",
+      "source": {
+        "url": "https://www.zh.ch/de/soziales/ueberbrueckungsleistungen-fuer-aeltere-arbeitslose.html",
+        "publisher": "Kanton Zürich – Sozialamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Servono almeno 20 anni di assicurazione AVS, di cui almeno cinque dopo i 50 anni.",
+          "evidence": "mindestens 20 Jahre in der Alters- und Hinterlassenenversicherung (AHV) der Schweiz versichert waren"
+        },
+        {
+          "claim": "Il patrimonio deve essere inferiore a 50'000 franchi per i singoli e 100'000 per le coppie.",
+          "evidence": "Vermögen von weniger als 50 000 Franken (Alleinstehende) bzw. 100 000 Franken (Ehepaare)"
+        },
+        {
+          "claim": "Possono richiederle persone esaurite dal diritto all'indennità dal mese del 60° compleanno.",
+          "evidence": "frühestens im Monat, in dem sie ihr 60. Altersjahr erreichen, ausgesteuert werden"
+        },
+        {
+          "claim": "Il domicilio può essere in Svizzera o in uno Stato UE/AELS.",
+          "evidence": "in einem Mitgliedstaat der EU oder EFTA haben"
+        }
+      ]
+    },
+    {
+      "id": "zh-biometrischer-ausweis",
+      "format": "approfondimento",
+      "keyword": "Carta di soggiorno biometrica per cittadini di Stati terzi: cosa contiene il chip",
+      "angle": "Dati registrati sul chip del permesso per cittadini extra UE/AELS e per quanto tempo sono conservati.",
+      "source": {
+        "url": "https://www.zh.ch/de/migration-integration/aufenthalt/biometrische-auslaenderausweise.html",
+        "publisher": "Kanton Zürich – Migrationsamt",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 12 dicembre 2008 la Svizzera rilascia il documento di soggiorno in formato carta di credito.",
+          "evidence": "seit dem 12. Dezember 2008 einen Ausländerausweis im Kreditkartenformat"
+        },
+        {
+          "claim": "Dal 24 gennaio 2011 vi si registrano dati biometrici.",
+          "evidence": "Seit dem 24. Januar 2011 werden auf diesen Ausweisen biometrische Daten gespeichert"
+        },
+        {
+          "claim": "Sul chip si trovano due impronte digitali, foto del volto e firma.",
+          "evidence": "zwei digitale Fingerabdrücke Gesichtsbild Unterschrift"
+        },
+        {
+          "claim": "I dati sono conservati per cinque anni nel sistema centrale ZEMIS.",
+          "evidence": "während fünf Jahren im zentralen Migrationsinformationssystem (ZEMIS) gespeichert"
+        }
+      ]
+    }
+  ]
+}

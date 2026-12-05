@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "gr.ch"
+  ],
+  "section": "canton-gr",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Grigioni (gr.ch e sottodomini, inclusa la SVA Graubünden).",
+  "topics": [
+    {
+      "id": "gr-patente-cambio-dati-14-giorni",
+      "format": "guida",
+      "keyword": "Patente e licenza di condurre nei Grigioni: cambio indirizzo, nome o cantone entro 14 giorni",
+      "angle": "Cosa comunicare all'Ufficio della circolazione dopo un trasloco o un cambio di nome e quali documenti allegare.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/djsg/stva/fuehrerausweis/Seiten/default.aspx",
+        "publisher": "Strassenverkehrsamt Graubünden (Ufficio della circolazione)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi ha una licenza deve comunicare entro 14 giorni le modifiche dei dati riportati.",
+          "evidence": "uns innert 14 Tagen Änderungen der im Ausweis eingetragenen Daten zu melden"
+        },
+        {
+          "claim": "Dopo un trasferimento di domicilio basta anche una comunicazione telefonica.",
+          "evidence": "telefonische Mitteilung genügt"
+        },
+        {
+          "claim": "Per il cambio di cantone serve la copia della conferma di domicilio del nuovo comune.",
+          "evidence": "Fotokopie des Schriftenempfangsscheines oder der Wohnsitzbestätigung der neuen Wohngemeinde"
+        }
+      ]
+    },
+    {
+      "id": "gr-patente-estera-e-auto-dall-estero",
+      "format": "guida",
+      "keyword": "Trasferirsi nei Grigioni dall'estero: scambio della patente dopo 12 mesi e immatricolazione dell'auto estera",
+      "angle": "Il termine di 12 mesi per la patente estera e quello di un anno per l'immatricolazione di un veicolo importato.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/djsg/stva/ueberuns/Seiten/H%C3%A4ufige-Fragen.aspx",
+        "publisher": "Strassenverkehrsamt Graubünden (Ufficio della circolazione)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Una licenza nazionale estera valida si può usare in Svizzera al massimo 12 mesi.",
+          "evidence": "Ein gültiger nationaler ausländischer Führerausweis darf in der Schweiz während höchstens 12 Monaten verwendet werden"
+        },
+        {
+          "claim": "Un veicolo va immatricolato in Svizzera quando vi si trova da almeno un anno.",
+          "evidence": "Das Fahrzeug ist in der Schweiz zu immatrikulieren, wenn sich sein Standort seit mindestens einem Jahr hier befindet"
+        },
+        {
+          "claim": "Se ci si annuncia alla dogana, questa comunica l'importazione con il modulo 15.30.",
+          "evidence": "Zollbewilligung (Formular 15.30)"
+        },
+        {
+          "claim": "Le licenze non UE/AELS vanno scambiate subito per chi guida professionalmente veicoli delle categorie C, C1, D, D1 o BPT.",
+          "evidence": "müssen sofort gegen einen schweizerischen Führerausweis umgetauscht werden"
+        }
+      ]
+    },
+    {
+      "id": "gr-immatricolare-veicolo-prova-assicurativa",
+      "format": "guida",
+      "keyword": "Immatricolare un veicolo nei Grigioni: prova assicurativa elettronica e documenti richiesti",
+      "angle": "Quali documenti servono per immatricolare un'auto nuova o usata e perché serve la prova elettronica di assicurazione.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/djsg/stva/fahrzeugausweis/Seiten/default.aspx",
+        "publisher": "Strassenverkehrsamt Graubünden (Ufficio della circolazione)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nessun veicolo può circolare prima della stipula di un'assicurazione di responsabilità civile.",
+          "evidence": "Kein Fahrzeug darf in den öffentlichen Verkehr gebracht werden, bevor eine Haftpflichtversicherung abgeschlossen ist"
+        },
+        {
+          "claim": "Non si accettano prove assicurative scadute da più di 30 giorni al momento dell'immatricolazione.",
+          "evidence": "mehr als 30 Tage zurückliegen"
+        },
+        {
+          "claim": "Per un veicolo nuovo serve il rapporto di collaudo modulo 13.20A.",
+          "evidence": "Prüfungsbericht \"Formular 13.20A\""
+        },
+        {
+          "claim": "Si può immatricolare per posta o allo sportello.",
+          "evidence": "per Post oder bei uns am Schalter erledigen"
+        }
+      ]
+    },
+    {
+      "id": "gr-ritiro-patente-durata-minima",
+      "format": "approfondimento",
+      "keyword": "Ritiro della patente nei Grigioni: ammonimento, un mese o quattro mesi a seconda dell'infrazione",
+      "angle": "Differenza fra infrazione lieve, media e grave e durate minime di ritiro indicate dall'Ufficio della circolazione.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/djsg/stva/administrativmassnahmen/Seiten/F%c3%bchrerausweisentzug.aspx",
+        "publisher": "Strassenverkehrsamt Graubünden (Ufficio della circolazione)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dopo un'infrazione lieve si pronuncia un ammonimento se negli ultimi due anni non c'è stato un ritiro.",
+          "evidence": "Nach einer leichten Widerhandlung wird eine Verwarnung ausgesprochen"
+        },
+        {
+          "claim": "Il ritiro minimo per un'infrazione media è di un mese.",
+          "evidence": "Die Mindestentzugsdauer des Führerausweises bei einer mittelschweren Widerhandlung beträgt einen Monat"
+        },
+        {
+          "claim": "Con un precedente ritiro negli ultimi due anni la durata minima sale ad almeno 4 mesi.",
+          "evidence": "beträgt die Entzugsdauer mindestens 4 Monate"
+        }
+      ]
+    },
+    {
+      "id": "gr-tassa-circolazione-2027-nuovo-calcolo",
+      "format": "dati",
+      "keyword": "Nuova imposta sul traffico stradale nei Grigioni dal 1° gennaio 2027: cosa cambia e dove calcolarla",
+      "angle": "La riforma della tassa di circolazione cantonale e lo strumento di calcolo online.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/djsg/stva/ueberuns/steuern-gebuehren/Seiten/Gesetzliche%20Grundlagen%20und%20Steuertabellen.aspx",
+        "publisher": "Strassenverkehrsamt Graubünden (Ufficio della circolazione)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 1° gennaio 2027 l'imposta è riscossa con nuove basi di calcolo.",
+          "evidence": "Ab 1. Januar 2027 wird die Strassenverkehrssteuer nach neuen Bemessungsgrundlagen erhoben"
+        },
+        {
+          "claim": "Il sito offre un calcolatore dell'imposta.",
+          "evidence": "Nutzen Sie den Verkehrssteuer-Rechner"
+        },
+        {
+          "claim": "La pagina rimanda anche a coordinate di pagamento e tariffe.",
+          "evidence": "Zahlungsdetails und Rechnungen"
+        }
+      ]
+    },
+    {
+      "id": "gr-imposta-alla-fonte-tariffe-frontalieri-italia",
+      "format": "dati",
+      "keyword": "Imposta alla fonte nei Grigioni 2026: tariffe R, S, T, U e V per i frontalieri italiani",
+      "angle": "Le tariffe cantonali dell'imposta alla fonte per frontalieri dall'Italia, per stato civile e tipo di reddito.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dfg/stv/berechnen/Seiten/quellensteuer.aspx",
+        "publisher": "Steuerverwaltung Graubünden (Amministrazione delle imposte)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Esistono tariffe dedicate ai frontalieri dall'Italia, come la tariffa R per le persone sole.",
+          "evidence": "Tarif R Grenzgänger Italien / Alleinstehende"
+        },
+        {
+          "claim": "La tariffa T riguarda i coniugati con doppio reddito.",
+          "evidence": "Tarif T Grenzgänger Italien / verheiratete Doppelverdiener"
+        },
+        {
+          "claim": "La tariffa U riguarda le persone sole con figli nella stessa economia domestica.",
+          "evidence": "Tarif U Grenzgänger Italien / Alleinstehende mit Kindern im gleichen Haushalt"
+        },
+        {
+          "claim": "La pagina pubblica le basi di calcolo per il periodo fiscale 2026.",
+          "evidence": "Steuerperiode 2026"
+        }
+      ]
+    },
+    {
+      "id": "gr-calcolatore-imposte-reddito-sostanza",
+      "format": "guida",
+      "keyword": "Calcolatore delle imposte nei Grigioni: reddito, sostanza, comune e confessione",
+      "angle": "Come usare il calcolatore cantonale e quali casi particolari possono falsare il risultato.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dfg/stv/berechnen",
+        "publisher": "Steuerverwaltung Graubünden (Amministrazione delle imposte)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il Cantone offre un calcolatore online per imposta sul reddito e sulla sostanza.",
+          "evidence": "Online-Steuerrechner für die Einkommens- und Vermögenssteuer im Kanton Graubünden"
+        },
+        {
+          "claim": "Dimora settimanale o imposizione in più comuni possono portare a scarti rispetto al risultato.",
+          "evidence": "Besondere Verhältnisse (z.B. Wochenaufenthalt, Steuerpflicht in mehreren Gemeinden / Kantonen) haben Abweichungen"
+        },
+        {
+          "claim": "Esiste anche un calcolatore per l'imposta sul guadagno immobiliare.",
+          "evidence": "Online-Steuerrechner für Grundstückgewinnsteuer im Kanton Graubünden"
+        }
+      ]
+    },
+    {
+      "id": "gr-moltiplicatori-comunali-chiesa-2026",
+      "format": "dati",
+      "keyword": "Moltiplicatori d'imposta comunali e di chiesa nei Grigioni 2026: come confrontare i comuni",
+      "angle": "Dove trovare l'elenco dei moltiplicatori comunali e come confrontarli con un valore di riferimento.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dfg/stv/berechnen/Seiten/gemeindesteuerfuesse.aspx",
+        "publisher": "Steuerverwaltung Graubünden (Amministrazione delle imposte)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I valori sono quelli comunicati all'Amministrazione cantonale da comuni e chiese.",
+          "evidence": "die der kantonalen Steuerverwaltung durch die betreffende Steuerhoheit (Gemeinde, Kirche) gemeldeten Steuerfüsse"
+        },
+        {
+          "claim": "Si può filtrare l'elenco dei comuni con moltiplicatore inferiore, uguale o superiore a un valore.",
+          "evidence": "Liste der Gemeinden mit aktuellem Steuerfuss tiefer als"
+        },
+        {
+          "claim": "Il PDF ufficiale è dedicato ai moltiplicatori 2026.",
+          "evidence": "Gemeinde und Kirchensteuerfüsse 2026"
+        }
+      ]
+    },
+    {
+      "id": "gr-rateazione-imposte-differimento",
+      "format": "guida",
+      "keyword": "Pagare le imposte a rate nei Grigioni: rateazione, differimento e interessi di mora",
+      "angle": "Quando l'Amministrazione cantonale può concedere agevolazioni di pagamento e cosa costano.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dfg/stv/bezahlen/Seiten/gesuch_ratenzahlung_stundung.aspx",
+        "publisher": "Steuerverwaltung Graubünden (Amministrazione delle imposte)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'Amministrazione può concedere un'agevolazione di pagamento.",
+          "evidence": "kann die Steuerverwaltung eine Zahlungserleichterung bewilligen"
+        },
+        {
+          "claim": "Non esiste un diritto legale a ottenerla.",
+          "evidence": "Einen Rechtsanspruch darauf kann nicht geltend gemacht werden"
+        },
+        {
+          "claim": "Durante l'agevolazione maturano interessi di mora.",
+          "evidence": "Verzugszinsen"
+        }
+      ]
+    },
+    {
+      "id": "gr-cassa-disoccupazione-insolvenza-frontalieri",
+      "format": "guida",
+      "keyword": "Cassa disoccupazione dei Grigioni: indennità di insolvenza anche per frontalieri e modulo PDU1",
+      "angle": "Chi può rivolgersi alla Cassa di disoccupazione cantonale e per quali prestazioni.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dvs/kiga/alk/Seiten/default.aspx",
+        "publisher": "KIGA Graubünden (Ufficio dell'industria, delle arti e mestieri e del lavoro)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'indennità per insolvenza è versata anche ai frontalieri.",
+          "evidence": "Insolvenzentschädigung wird auch an Grenzgängerinnen und Grenzgänger ausgerichtet"
+        },
+        {
+          "claim": "La Cassa rilascia le conferme PDU1 per chi si trasferisce nello spazio UE/AELS.",
+          "evidence": "Erstellen von Bestätigungen ( PDU1 )"
+        },
+        {
+          "claim": "Lo sportello è aperto senza appuntamento al mattino e al pomeriggio.",
+          "evidence": "zwischen 8:30 und 11 Uhr und zwischen 14 und 16 Uhr"
+        }
+      ]
+    },
+    {
+      "id": "gr-lavoro-ridotto-preannuncio",
+      "format": "guida",
+      "keyword": "Lavoro ridotto nei Grigioni: preannuncio online, clienti assenti per il meteo e conteggio",
+      "angle": "Come preannunciare il lavoro ridotto e quali moduli valgono per le assenze dovute al maltempo.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dvs/kiga/dokumentation/Seiten/Kurzarbeit.aspx",
+        "publisher": "KIGA Graubünden (Ufficio dell'industria, delle arti e mestieri e del lavoro)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il preannuncio si fa idealmente online.",
+          "evidence": "Idealerweise machen Sie Ihre «Voranmeldung von Kurzarbeit» online"
+        },
+        {
+          "claim": "Le ore perse per clientela assente a causa del meteo possono essere indennizzate come lavoro ridotto.",
+          "evidence": "können die infolge dessen ausgefallenen Arbeitsstunden ebenfalls über Kurzarbeit entschädigt werden"
+        },
+        {
+          "claim": "Per i casi meteo valgono moduli diversi.",
+          "evidence": "Allerdings sind dafür andere Formulare vorgesehen"
+        }
+      ]
+    },
+    {
+      "id": "gr-uffici-regionali-collocamento-eures",
+      "format": "guida",
+      "keyword": "Uffici regionali di collocamento nei Grigioni: consulenza, misure e mobilità UE/AELS (EURES)",
+      "angle": "Cosa fanno i RAV grigionesi per persone in cerca di impiego e datori di lavoro.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dvs/kiga/RAV/Seiten/default.aspx",
+        "publisher": "KIGA Graubünden (Ufficio dell'industria, delle arti e mestieri e del lavoro)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I RAV offrono consulenza e mediazione per un reinserimento rapido e duraturo.",
+          "evidence": "Beratung und Vermittlung von Stellensuchenden mit dem Ziel einer raschen und dauerhaften Wiedereingliederung"
+        },
+        {
+          "claim": "Offrono consulenza sulla mobilità del lavoro nello spazio UE/AELS (EURES).",
+          "evidence": "Beratung rund um die Arbeitsmarktmobilität im EU- und EFTA-Raum (EURES)"
+        },
+        {
+          "claim": "Assistono datori e lavoratori in caso di chiusura di aziende.",
+          "evidence": "Unterstützung von Arbeitgebern und Arbeitnehmern bei Betriebsschliessungen"
+        }
+      ]
+    },
+    {
+      "id": "gr-vigilanza-mercato-lavoro-misure-accompagnamento",
+      "format": "approfondimento",
+      "keyword": "Vigilanza sul mercato del lavoro nei Grigioni: permessi di lavoro, lavoro nero e misure collaterali",
+      "angle": "I compiti dell'ufficio cantonale su permessi, lavoro nero, misure collaterali e obbligo di annuncio dei posti.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/dvs/kiga/arbeitsbedingungen/Seiten/default.aspx",
+        "publisher": "KIGA Graubünden (Ufficio dell'industria, delle arti e mestieri e del lavoro)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'ufficio gestisce i permessi di lavoro per manodopera straniera.",
+          "evidence": "Arbeitsbewilligungen für ausländische Arbeitskräfte"
+        },
+        {
+          "claim": "Applica le misure collaterali alla libera circolazione.",
+          "evidence": "Vollzug der flankierenden Massnahmen"
+        },
+        {
+          "claim": "Controlla il rispetto dell'obbligo di annunciare i posti vacanti.",
+          "evidence": "Prüfung über die Einhaltung der Stellenmeldepflicht"
+        },
+        {
+          "claim": "Applica la legge contro il lavoro nero.",
+          "evidence": "Vollzug Schwarzarbeitsgesetz"
+        }
+      ]
+    },
+    {
+      "id": "gr-permessi-ue-efta-moduli-famiglia",
+      "format": "guida",
+      "keyword": "Permessi di soggiorno UE/AELS nei Grigioni: moduli A1, A2 e dichiarazione su precedenti penali",
+      "angle": "Moduli per cittadini UE/AELS, ricongiungimento familiare e cosa cambia con l'autodichiarazione.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/djsg/afm/dokumente/Einreise_Aufenthalt/Gesuchsformulare/Seiten/default.aspx",
+        "publisher": "Amt für Migration und Zivilrecht Graubünden (Ufficio della migrazione)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I moduli UE/AELS valgono per i cittadini di tutti gli Stati UE/AELS e i loro familiari.",
+          "evidence": "Angehörige aller EU/EFTA-Staaten und deren Familienangehörige unabhängig von der Staatsangehörigkeit"
+        },
+        {
+          "claim": "Per lavoratori distaccati oltre 90 giorni nell'anno civile servono i moduli UE/AELS.",
+          "evidence": "über 90 Tage im Kalenderjahr"
+        },
+        {
+          "claim": "I moduli A1, A2, B1 e B2 chiedono ora un'autodichiarazione su precedenti e procedimenti penali.",
+          "evidence": "Angaben zu Vorstrafen sowie zu laufenden Strafuntersuchungen"
+        },
+        {
+          "claim": "Tacere fatti essenziali può portare alla revoca del permesso.",
+          "evidence": "Verschweigen wesentlicher Tatsachen"
+        }
+      ]
+    },
+    {
+      "id": "gr-borse-di-studio-scadenza-tre-mesi",
+      "format": "guida",
+      "keyword": "Borse di studio nei Grigioni: scadenza dei tre mesi e portale online",
+      "angle": "Quando presentare la domanda di borsa di studio e perché non si può chiedere in anticipo.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/ekud/dd/themen/stipendien/gesuchsformular",
+        "publisher": "Fachstelle Stipendien del Cantone dei Grigioni",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La domanda va presentata entro 3 mesi dall'inizio della formazione o dell'anno scolastico.",
+          "evidence": "innerhalb von 3 Monaten nach Ausbildungs- bzw. Schuljahresbeginn einzureichen"
+        },
+        {
+          "claim": "La borsa va richiesta di nuovo ogni anno di formazione.",
+          "evidence": "Stipendien sind für jedes Ausbildungsjahr neu zu beantragen"
+        },
+        {
+          "claim": "Prima dell'inizio della formazione non si possono presentare domande.",
+          "evidence": "Vor Ausbildungsbeginn bzw. vor Beginn des Schuljahres können keine Gesuche eingereicht werden"
+        }
+      ]
+    },
+    {
+      "id": "gr-piano-di-studio-21-scuola-dell-obbligo",
+      "format": "approfondimento",
+      "keyword": "Piano di studio nelle scuole dei Grigioni: Lehrplan 21 e glossari tedesco-romancio",
+      "angle": "Cosa regola il piano di studio cantonale e dove trovare tabelle orarie e glossari.",
+      "source": {
+        "url": "https://www.gr.ch/DE/institutionen/verwaltung/ekud/avs/Schulbetrieb/lehrplan/Seiten/default.aspx",
+        "publisher": "Amt für Volksschule und Sport Graubünden (Ufficio della scuola popolare)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nell'asilo, nella scuola primaria e nella secondaria I vale il Lehrplan 21 Graubünden.",
+          "evidence": "gilt für den Kindergarten, die Primarstufe und die Sekundarschule I der Lehrplan 21 Graubünden"
+        },
+        {
+          "claim": "Le tabelle orarie descrivono il tempo di insegnamento settimanale per materia.",
+          "evidence": "die wöchentliche Unterrichtszeit für die Schülerinnen und Schüler"
+        },
+        {
+          "claim": "Esiste un glossario tedesco, rumantsch grischun, vallader e sursilvan.",
+          "evidence": "Glossari tudestg – rumantsch grischun – vallader – sursilvan"
+        }
+      ]
+    },
+    {
+      "id": "gr-assegni-familiari-sva",
+      "format": "guida",
+      "keyword": "Assegni familiari nei Grigioni: assegni per i figli e di formazione e comunicazioni alla cassa",
+      "angle": "A cosa servono gli assegni familiari e come comunicare ingressi, uscite e modifiche.",
+      "source": {
+        "url": "https://www.sva.gr.ch/familienzulagen-fak-flg.html",
+        "publisher": "SVA Graubünden (Sozialversicherungsanstalt del Cantone dei Grigioni)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Gli assegni compensano in parte i costi di mantenimento dei figli.",
+          "evidence": "Die Familienzulagen sollen die Kosten, die den Eltern durch den Unterhalt ihrer Kinder entstehen, teilweise ausgleichen"
+        },
+        {
+          "claim": "Comprendono assegni per i figli e assegni di formazione.",
+          "evidence": "Sie umfassen Kinder- und Ausbildungszulagen"
+        },
+        {
+          "claim": "Esistono assegni specifici nell'agricoltura.",
+          "evidence": "Familienzulagen in der Landwirtschaft"
+        }
+      ]
+    },
+    {
+      "id": "gr-riduzione-premi-cassa-malati",
+      "format": "guida",
+      "keyword": "Riduzione individuale dei premi di cassa malati nei Grigioni: a chi spetta e come annunciarsi",
+      "angle": "Cos'è la riduzione individuale dei premi e quali documenti la SVA indica per l'annuncio.",
+      "source": {
+        "url": "https://www.sva.gr.ch/praemienverbilligung.html",
+        "publisher": "SVA Graubünden (Sozialversicherungsanstalt del Cantone dei Grigioni)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La riduzione è un contributo al premio dell'assicurazione malattie obbligatoria.",
+          "evidence": "Die individuelle Prämienverbilligung ist ein finanzieller Beitrag an die Prämie für die obligatorische Krankenversicherung"
+        },
+        {
+          "claim": "Alleggerisce persone e famiglie in condizioni economiche modeste.",
+          "evidence": "Personen und Haushalte in wirtschaftlich bescheidenen Verhältnissen entlastet"
+        },
+        {
+          "claim": "Esiste un modulo di iscrizione per ottenere la riduzione.",
+          "evidence": "Anmeldung zum Bezug der Prämienverbilligung"
+        }
+      ]
+    },
+    {
+      "id": "gr-prestazioni-complementari-importi-2027",
+      "format": "dati",
+      "keyword": "Prestazioni complementari AVS/AI nei Grigioni: importi 2027 e cosa coprono",
+      "angle": "Chi ha diritto a prestazioni complementari e dove trovare importi per i residenti grigionesi.",
+      "source": {
+        "url": "https://www.sva.gr.ch/ergaenzungsleistungen-el.html",
+        "publisher": "SVA Graubünden (Sozialversicherungsanstalt del Cantone dei Grigioni)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi è bisognoso ha un diritto legale a una prestazione supplementare.",
+          "evidence": "Wer bedürftig ist, hat somit einen Rechtsanspruch auf eine zusätzliche Leistung"
+        },
+        {
+          "claim": "Le prestazioni complementari sono finanziate interamente dall'ente pubblico.",
+          "evidence": "Die Ergänzungsleistungen werden vollumfänglich durch die öffentliche Hand finanziert"
+        },
+        {
+          "claim": "La SVA pubblica importi e aliquote per i residenti nei Grigioni per il 2027.",
+          "evidence": "Beträge/Ansätze für Personen mit Wohnsitz im Kanton Graubünden 2027"
+        }
+      ]
+    },
+    {
+      "id": "gr-indennita-maternita-14-settimane",
+      "format": "guida",
+      "keyword": "Indennità di maternità nei Grigioni: 14 settimane, 80 % del reddito e calcolatore",
+      "angle": "Quanto dura l'indennità, a quanto ammonta e quali moduli servono.",
+      "source": {
+        "url": "https://www.sva.gr.ch/mutterschafts-entschaedigung-mse.html",
+        "publisher": "SVA Graubünden (Sozialversicherungsanstalt del Cantone dei Grigioni)",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le madri attive hanno diritto all'indennità per le prime 14 settimane dopo il parto.",
+          "evidence": "für die ersten 14 Wochen nach der Geburt des Kindes Anspruch auf eine Mutterschaftsentschädigung"
+        },
+        {
+          "claim": "L'indennità è pari all'80 % del reddito medio precedente.",
+          "evidence": "80 % des durchschnittlichen früheren Erwerbseinkommens"
+        },
+        {
+          "claim": "Esiste un calcolatore online provvisorio.",
+          "evidence": "Online-Rechner für die provisorische Berechnung der Mutterschaftsentschädigung"
+        }
+      ]
+    }
+  ]
+}

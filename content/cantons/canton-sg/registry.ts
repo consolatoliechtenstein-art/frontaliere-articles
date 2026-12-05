@@ -413,4 +413,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'san-gallo-mandato-cellulari-scuola',
+ category: 'novita',
+ date: '2026-12-05T16:42:33.480Z',
+ image: '/images/blog/article-consiglio-gruppo-caldo-scuola.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['SG'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

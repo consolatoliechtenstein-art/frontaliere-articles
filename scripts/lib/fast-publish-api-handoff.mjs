@@ -35,6 +35,13 @@ export const API_HANDOFF_FILE = 'fast-publish-api-handoff.json';
 /** Attesa breve sotto lo slot prima della consegna. */
 export const DEFAULT_API_HANDOFF_WAIT_MS = 3 * 60 * 1000;
 /** Oltre questa eta' un marker non consumato e' segnalato dal reconcile. */
+// Finestra delle run vive lette prima di un risveglio o di una segnalazione:
+// sopra la catena piu' lunga di fast-publish-section.yml (resolve 10 + stage
+// 360 + coordinate 190 + await 45 + finalize 360 = 965 minuti) piu' un pending
+// accodato dietro una run di quella durata. Il default di 6 ore dello script
+// delle run vive perderebbe un finalize lungo e il dispatch sostituirebbe il
+// pending di `queue: single`.
+export const API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS = 48;
 export const DEFAULT_API_HANDOFF_STALE_MS = 2 * 60 * 60 * 1000;
 export const API_HANDOFF_MAX_RUNS = 10;
 

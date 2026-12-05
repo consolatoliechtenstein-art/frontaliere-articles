@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   API_HANDOFF_FILE,
+  API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS,
   apiHandoffKey,
   apiHandoffNonce,
   apiHandoffRenderDecision,
@@ -685,3 +686,45 @@ test('pending-probe invariato: stesso verdetto con e senza interruttore, nessun 
   assert.doesNotMatch(read('scripts/ci/fast-publish-section-pending-probe.sh'), /handoff|HANDOFF/u);
   assert.doesNotMatch(read('scripts/ci/live-fast-publish-sections.mjs'), /handoff|HANDOFF/u);
 }));
+
+test('run vive: la finestra di lettura supera la catena piu lunga di job del workflow e passa a entrambi i lettori', () => {
+  // Rilievo di review: con il default di 6 ore un finalize lungo (stage e
+  // finalize hanno 360 minuti ciascuno) sparisce e il dispatch sostituisce il pending.
+  const jobs = {};
+  let job = null;
+  for (const line of sectionWorkflow.split('\n')) {
+    const name = line.match(/^  ([a-z_]+):$/u);
+    if (name) job = name[1];
+    const timeout = line.match(/^    timeout-minutes: (\d+)$/u);
+    if (timeout && job) jobs[job] = Number(timeout[1]);
+  }
+  const chain = ['resolve', 'stage', 'coordinate_api_release', 'await_api_release', 'finalize'];
+  for (const name of chain) assert.ok(Number.isFinite(jobs[name]), `timeout del job ${name}`);
+  const longestMinutes = chain.reduce((sum, name) => sum + jobs[name], 0);
+  assert.ok(
+    API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS * 60 >= 2 * longestMinutes,
+    `finestra ${API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS} h contro ${longestMinutes} min di catena (piu un pending dietro)`,
+  );
+  for (const file of ['scripts/ci/fast-publish-api-handoff.mjs', 'scripts/reconcile-section-pages.mjs']) {
+    assert.match(read(file), /'--max-age-hours', String\(API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS\)/u, file);
+  }
+});
+
+test('reconcile: senza GH_TOKEN o REPOSITORY le run vive risultano illeggibili, non assenti', async () => {
+  const lines = [];
+  const saved = { GH_TOKEN: process.env.GH_TOKEN, REPOSITORY: process.env.REPOSITORY };
+  delete process.env.GH_TOKEN;
+  delete process.env.REPOSITORY;
+  try {
+    await reportStaleApiHandoffs({
+      sections: ['canton-ti'],
+      fetchHandoffImpl: async (section) => ({ section, state: 'ok', doc: { section, apiCommit: A, createdAt: new Date(0).toISOString(), runs: ['1'] } }),
+      now: 10 * 3_600_000,
+      log: (line) => lines.push(line),
+    });
+  } finally {
+    for (const [key, value] of Object.entries(saved)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
+  }
+  assert.ok(lines.some((line) => /run vive non leggibili \(GH_TOKEN o REPOSITORY mancanti\)/u.test(line)), lines.join('\n'));
+});
+
