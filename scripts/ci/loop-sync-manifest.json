@@ -557,7 +557,7 @@
       "reason": "Contratto del marker di consegna API (edge/sections/_api-handoffs/<sezione>.json): allowlist dell'interruttore, nonce deterministico, unione delle consegne, decisione di salto del render e segnalazione dei marker orfani per fast-publish-section e reconcile-section-pages. Corpus-only: la pubblicazione R2 delle sezioni vive solo qui.",
       "baseline": {
         "site": null,
-        "corpus": "0225dc997a4ffb79",
+        "corpus": "0d12aa55ad4ff3ff",
         "alignedAt": "2026-12-05"
       }
     },
