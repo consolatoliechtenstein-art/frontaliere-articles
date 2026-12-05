@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "ow.ch"
+  ],
+  "section": "canton-ow",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Obvaldo (ow.ch).",
+  "topics": [
+    {
+      "id": "ow-imposta-alla-fonte",
+      "format": "guida",
+      "keyword": "Imposta alla fonte in Obvaldo: chi la paga, permessi G, B e L e novità dal 2021",
+      "angle": "Quali lavoratori stranieri sono assoggettati all'imposta alla fonte in Obvaldo, compresi i frontalieri con permesso G, e cosa è cambiato con la revisione del 2021.",
+      "source": {
+        "url": "https://www.ow.ch/steuern/3517",
+        "publisher": "Steuerverwaltung Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Sono assoggettati all'imposta alla fonte i lavoratori stranieri senza permesso C che hanno domicilio o dimora fiscale nel cantone.",
+          "evidence": "welche die Niederlassungsbewilligung (Ausweis C) nicht besitzen, im Kanton Obwalden jedoch steuerrechtlichen Wohnsitz oder Aufenthalt haben"
+        },
+        {
+          "claim": "L'elenco comprende anche i frontalieri UE/AELE con permesso G.",
+          "evidence": "Grenzgänger EG/EFTE (Ausweis G)"
+        },
+        {
+          "claim": "Con la revisione del 1° gennaio 2021 è stata abolita la correzione di tariffa (domanda di rimborso).",
+          "evidence": "die Tarifkorrektur (Antrag auf Rückvergütung der Quellensteuer) abgeschafft wurde"
+        }
+      ]
+    },
+    {
+      "id": "ow-calcolatori-fiscali",
+      "format": "guida",
+      "keyword": "Calcolatore delle imposte in Obvaldo: reddito, patrimonio, imposta alla fonte e capitale di previdenza",
+      "angle": "Quali calcolatori ufficiali mette a disposizione il cantone per stimare imposte su reddito, patrimonio, prestazioni in capitale e imposta alla fonte.",
+      "source": {
+        "url": "https://www.ow.ch/steuern/4873",
+        "publisher": "Steuerverwaltung Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Esiste un calcolatore per le imposte sul reddito e sul patrimonio.",
+          "evidence": "Steuerrechner Einkommens- und Vermögenssteuern"
+        },
+        {
+          "claim": "Esiste un calcolatore per le prestazioni in capitale della previdenza.",
+          "evidence": "Steuerrechner Kapitalleistungen aus Vorsorge"
+        },
+        {
+          "claim": "Esiste anche un calcolatore per l'imposta alla fonte.",
+          "evidence": "Steuerrechner Quellensteuer"
+        }
+      ]
+    },
+    {
+      "id": "ow-imposta-di-successione-abolita",
+      "format": "approfondimento",
+      "keyword": "Imposta di successione e donazione in Obvaldo: abolita dal 2017 e cosa vale per i casi precedenti",
+      "angle": "Dal 2017 Obvaldo non tassa più successioni e donazioni; cosa resta per i casi anteriori e quali parentele erano esenti.",
+      "source": {
+        "url": "https://www.ow.ch/steuern/4861",
+        "publisher": "Steuerverwaltung Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'imposta di successione è stata abolita il 1° gennaio 2017.",
+          "evidence": "Die Erbschaftssteuer wurde per 01.01.2017 abgeschafft"
+        },
+        {
+          "claim": "Le successioni del 2016 o precedenti sono ancora soggette all'imposta.",
+          "evidence": "Erbschaften aus dem Jahr 2016 oder früher unterliegen noch der Erbschaftssteuer"
+        },
+        {
+          "claim": "Fino al 31.12.2016 l'aliquota era del 20 per cento del valore nei casi diversi da zii e nipoti.",
+          "evidence": "20% des Wertes der Zuwendung in allen übrigen Fällen"
+        }
+      ]
+    },
+    {
+      "id": "ow-obbligo-assicurazione-malattia",
+      "format": "guida",
+      "keyword": "Assicurazione malattia obbligatoria in Obvaldo: termine di tre mesi, esenzioni e domanda online",
+      "angle": "Chi deve assicurarsi, entro quando e come si chiede l'esenzione dall'obbligo, anche per chi lavora in Svizzera ma abita all'estero.",
+      "source": {
+        "url": "https://www.ow.ch/gesundheitsoziales/4951",
+        "publisher": "Gesundheitsamt Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi ha domicilio in Svizzera deve assicurarsi per le cure mediche entro 3 mesi dal trasferimento o dalla nascita.",
+          "evidence": "muss sich innert 3 Monaten nach der Wohnsitznahme oder der Geburt in der Schweiz für Krankenpflege versichern"
+        },
+        {
+          "claim": "L'obbligo può essere esteso a persone senza domicilio in Svizzera che vi lavorano o vi soggiornano a lungo.",
+          "evidence": "in der Schweiz tätig sind oder sich längere Zeit dort aufhalten"
+        },
+        {
+          "claim": "Dal 1° luglio 2023 le domande di esenzione vanno presentate solo per via elettronica.",
+          "evidence": "ab 1. Juli 2023 ohne Ausnahme elektronisch über das Webportal der Gemeinsamen Einrichtung KVG eingereicht werden"
+        }
+      ]
+    },
+    {
+      "id": "ow-rav-e-cassa-disoccupazione",
+      "format": "guida",
+      "keyword": "Cercare lavoro e disoccupazione in Obvaldo: RAV di Hergiswil e cassa di disoccupazione",
+      "angle": "A chi rivolgersi per il collocamento e per le indennità di disoccupazione, lavoro ridotto, intemperie e insolvenza.",
+      "source": {
+        "url": "https://www.ow.ch/wirtschaft/3442",
+        "publisher": "Kanton Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il RAV di Obvaldo e Nidvaldo offre sostegno professionale per il collocamento di lavoratori e datori di lavoro.",
+          "evidence": "bietet professionelle Unterstützung bei der Stellenvermittlung für Arbeitnehmende und Arbeitgebende an"
+        },
+        {
+          "claim": "La cassa pubblica verifica i requisiti e versa le prestazioni dell'assicurazione contro la disoccupazione.",
+          "evidence": "für die Prüfung von Anspruchsvoraussetzungen und Auszahlungen von Leistungen aus der Arbeitslosenversicherung"
+        },
+        {
+          "claim": "La cassa è il punto di contatto per indennità di disoccupazione, lavoro ridotto, intemperie e insolvenza.",
+          "evidence": "Arbeitslosenentschädigung, Kurzarbeitsentschädigung, Schlechtwetterentschädigung oder Insolvenzentschädigung"
+        }
+      ]
+    },
+    {
+      "id": "ow-passaporto-e-carta-d-identita-biometrica",
+      "format": "guida",
+      "keyword": "Passaporto e carta d'identità in Obvaldo: nuova carta biometrica dal 2 novembre 2026",
+      "angle": "Come chiedere documenti d'identità svizzeri in Obvaldo e cosa cambia con la nuova carta d'identità con chip.",
+      "source": {
+        "url": "https://www.ow.ch/ausweise/4445",
+        "publisher": "Passbüro Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 2 novembre 2026 si può chiedere la nuova carta d'identità biometrica.",
+          "evidence": "Ab 2. November 2026 können Sie die neue biometrische Identitätskarte beantragen"
+        },
+        {
+          "claim": "Il chip contiene un'immagine del volto e due impronte digitali.",
+          "evidence": "ein Gesichtsbild und zwei Fingerabdrücke enthält"
+        },
+        {
+          "claim": "La tassa per la carta biometrica resta uguale a quella della carta attuale senza chip.",
+          "evidence": "Die Gebühr für die biometrische Identitätskarte bleibt gleich wie bei der heutigen Identitätskarte ohne Chip"
+        }
+      ]
+    },
+    {
+      "id": "ow-smarrimento-documenti",
+      "format": "guida",
+      "keyword": "Documento d'identità perso o rubato in Obvaldo: dove denunciare e come ottenere quello nuovo",
+      "angle": "Chi riceve la denuncia di smarrimento o furto di carta d'identità e passaporto e perché serve per averne uno nuovo.",
+      "source": {
+        "url": "https://www.ow.ch/ausweise/5152",
+        "publisher": "Passbüro Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La perdita va annunciata di persona all'ufficio passaporti, il furto a un posto di polizia svizzero.",
+          "evidence": "muss persönlich beim Passbüro (Verlust) oder bei einer Schweizer Polizeistelle (Diebstahl) gemeldet werden"
+        },
+        {
+          "claim": "La denuncia va esibita quando si chiede un nuovo documento.",
+          "evidence": "Die Verlustmeldung ist bei der Beantragung eines neuen Ausweises vorzuweisen"
+        },
+        {
+          "claim": "Senza denuncia non viene emesso alcun nuovo documento.",
+          "evidence": "Ohne Verlustmeldung wird kein neuer Ausweis ausgestellt"
+        }
+      ]
+    },
+    {
+      "id": "ow-scuola-dell-obbligo",
+      "format": "guida",
+      "keyword": "Scuola dell'obbligo in Obvaldo: primaria, scuola di orientamento e ginnasio dopo la sesta classe",
+      "angle": "Come è strutturato il percorso scolastico in Obvaldo e dove si frequentano le diverse scuole.",
+      "source": {
+        "url": "https://www.ow.ch/bildung/3467",
+        "publisher": "Amt für Volks- und Mittelschulen Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dopo la 6a classe i giovani passano alla scuola di orientamento o al ginnasio.",
+          "evidence": "In die Orientierungsschule oder ins Gymnasium wechseln die Jugendlichen nach der 6. Klasse"
+        },
+        {
+          "claim": "La scuola di orientamento comprende dalla 7a alla 9a classe.",
+          "evidence": "Die Orientierungsschule (7. - 9. Klasse)"
+        },
+        {
+          "claim": "La formazione liceale si svolge alla Kantonsschule di Sarnen; da Engelberg si va alla Stiftsschule.",
+          "evidence": "Die gymnasiale Bildung wird an der Kantonsschule"
+        }
+      ]
+    },
+    {
+      "id": "ow-borse-di-studio-e-prestiti",
+      "format": "guida",
+      "keyword": "Borse di studio in Obvaldo: chi può chiederle, stranieri e prestiti senza interessi",
+      "angle": "Chi ha diritto agli aiuti alla formazione in Obvaldo, comprese le condizioni per i cittadini UE/AELE e stranieri con permesso B o C.",
+      "source": {
+        "url": "https://www.ow.ch/bildung/4766",
+        "publisher": "Amt für Berufsbildung Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le borse di studio non devono essere né tassate né rimborsate.",
+          "evidence": "Stipendien werden pro Ausbildungsjahr zugesprochen und müssen weder versteuert noch zurückbezahlt werden"
+        },
+        {
+          "claim": "Cittadini UE/AELE sono ammessi; gli stranieri con permesso B dopo cinque anni di domicilio nel cantone.",
+          "evidence": "seit fünf Jahren Wohnsitz im Kanton Obwalden haben und über eine Aufenthaltsbewilligung B verfügen"
+        },
+        {
+          "claim": "Il cantone non prevede un limite di età.",
+          "evidence": "Der Kanton Obwalden kennt keine Altersgrenze"
+        }
+      ]
+    },
+    {
+      "id": "ow-calendario-vacanze-scolastiche",
+      "format": "dati",
+      "keyword": "Vacanze scolastiche in Obvaldo 2026/2027: date di autunno, Natale, carnevale, Pasqua ed estate",
+      "angle": "Il calendario ufficiale delle vacanze per l'anno scolastico 2026/2027 e i principi con cui si fissa.",
+      "source": {
+        "url": "https://www.ow.ch/bildung/4790",
+        "publisher": "Amt für Volks- und Mittelschulen Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'anno scolastico 2026/2027 inizia lunedì 17 agosto 2026 (scuole del cantone esclusa Engelberg).",
+          "evidence": "Schuljahresbeginn MO, 17. August 2026"
+        },
+        {
+          "claim": "Le vacanze di Natale vanno dal 24 dicembre 2026 al 6 gennaio 2027.",
+          "evidence": "Weihnachtsferien DO, 24. Dezember 2026 MI, 06. Januar 2027"
+        },
+        {
+          "claim": "Le vacanze estive durano sei settimane e iniziano fra il 2 e il 10 luglio.",
+          "evidence": "Sommerferien: beginnen zwischen dem 2. bis 10. Juli; dauern sechs Wochen"
+        }
+      ]
+    },
+    {
+      "id": "ow-buono-formazione-500-franchi",
+      "format": "guida",
+      "keyword": "Buono formazione da 500 franchi in Obvaldo: corsi di lettura, scrittura e informatica per adulti",
+      "angle": "Chi può usare il buono per corsi di competenze di base e quali condizioni valgono.",
+      "source": {
+        "url": "https://www.ow.ch/bildung/6256",
+        "publisher": "Amt für Berufsbildung Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il buono dà fino a 500 franchi di sconto sui corsi.",
+          "evidence": "erhalten Sie bis zu 500 Franken Rabatt"
+        },
+        {
+          "claim": "È per chi ha tra 18 e 65 anni, abita in Obvaldo e non è in un apprendistato.",
+          "evidence": "sind zwischen 18 und 65 Jahre alt und aktuell nicht in einer Berufslehre"
+        },
+        {
+          "claim": "Il buono è valido solo con almeno il 60 per cento delle lezioni frequentate; due buoni all'anno.",
+          "evidence": "Der Gutschein ist nur gültig, wenn Sie mindestens 60% der Kurslektionen besuchen"
+        }
+      ]
+    },
+    {
+      "id": "ow-aiuto-sociale",
+      "format": "guida",
+      "keyword": "Aiuto sociale in Obvaldo: servizio sociale regionale, domanda e decisione del comune",
+      "angle": "Come si presenta la domanda di aiuto sociale economico e chi decide l'importo e la durata.",
+      "source": {
+        "url": "https://www.ow.ch/familie/5447",
+        "publisher": "Regionaler Sozialdienst Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il servizio sociale regionale aiuta a presentare la domanda di aiuto sociale economico.",
+          "evidence": "unterstützt Sie bei der Gesuchsstellung für die wirtschaftliche Sozialhilfe"
+        },
+        {
+          "claim": "Verifica la situazione finanziaria, professionale, familiare e personale e calcola il fabbisogno.",
+          "evidence": "berechnet den Unterstützungsbedarf und stellt das Gesuch an die Sozialbehörde der Gemeinde"
+        },
+        {
+          "claim": "Il comune competente decide importo e durata dell'aiuto.",
+          "evidence": "verfügt die zuständige Gemeinde die Höhe und Dauer der wirtschaftlichen Sozialhilfe"
+        }
+      ]
+    },
+    {
+      "id": "ow-naturalizzazione",
+      "format": "guida",
+      "keyword": "Naturalizzazione in Obvaldo: ordinaria, agevolata e reintegrazione, a chi rivolgersi",
+      "angle": "Quali vie esistono per ottenere la cittadinanza svizzera e quale ente è competente.",
+      "source": {
+        "url": "https://www.ow.ch/familie/4921",
+        "publisher": "Kanton Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La cittadinanza si può ottenere con naturalizzazione ordinaria, agevolata o reintegrazione.",
+          "evidence": "Ordentliche Einbürgerung Erleichterte Einbürgerung Wiedereinbürgerung"
+        },
+        {
+          "claim": "Per la naturalizzazione agevolata e la reintegrazione è competente la Segreteria di Stato della migrazione.",
+          "evidence": "ist das Staatssekretariat für Migration"
+        },
+        {
+          "claim": "Per il primo contatto e i moduli ci si rivolge al comune di residenza.",
+          "evidence": "wenden Sie sich bitte an Ihre Wohngemeinde"
+        }
+      ]
+    },
+    {
+      "id": "ow-integrazione-consulenza-per-stranieri",
+      "format": "guida",
+      "keyword": "Integrazione in Obvaldo: consulenza gratuita per chi si trasferisce, corsi e calendario eventi",
+      "angle": "Quali servizi di integrazione offre il cantone a cittadini UE/AELE e di Paesi terzi: consulenza, sussidi ai corsi di lingua e calendario.",
+      "source": {
+        "url": "https://www.ow.ch/familie/5953",
+        "publisher": "Fachstelle Integration Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone offre sussidi ai corsi di lingua, informazioni e consulenze.",
+          "evidence": "Sprachkurssubventionen, Informationen und unterschiedliche Beratungen stehen bei uns im Angebot"
+        },
+        {
+          "claim": "Un referente è dedicato a persone da UE, AELE e Stati terzi.",
+          "evidence": "(EU, EFTA und Drittstaaten)"
+        },
+        {
+          "claim": "La consulenza per i migranti è riservata e gratuita.",
+          "evidence": "Wir beraten Sie als zugewanderte Person oder Familie vertraulich und kostenlos zu allen Themen der Integration"
+        }
+      ]
+    },
+    {
+      "id": "ow-engelbergertal-traffico-e-mobilita",
+      "format": "approfondimento",
+      "keyword": "Traffico in Engelberg e Valle di Engelberg: sette misure per ridurre le code nei fine settimana",
+      "angle": "Cosa hanno deciso Obvaldo, Nidvaldo e i comuni per decongestionare la strada e migliorare il trasporto pubblico verso Engelberg.",
+      "source": {
+        "url": "https://www.ow.ch/mobilitaet/5002",
+        "publisher": "Amt für Raumentwicklung und Energie Obwalden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nel semestre invernale, nei fine settimana, la rete stradale della valle ha a tratti dei colli di bottiglia.",
+          "evidence": "treten an schönen Wochenenden im Winterhalbjahr zeitweise Engpässe auf dem Strassennetz auf"
+        },
+        {
+          "claim": "Sono state definite sette misure prioritarie, tra cui parcheggi e trasporto pubblico.",
+          "evidence": "sieben prioritäre Massnahmen definiert"
+        },
+        {
+          "claim": "Dall'inverno 2022/2023 un monitoraggio verifica l'efficacia delle misure.",
+          "evidence": "Seit dem Winter 2022/2023 wird mittels eines Monitorings gemessen"
+        }
+      ]
+    }
+  ]
+}

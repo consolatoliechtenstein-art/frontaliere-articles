@@ -314,4 +314,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'gruyere-solare-prezzi-mercato',
+ category: 'novita',
+ date: '2026-12-05T19:58:34.433Z',
+ image: '/images/blog/article-gruyere-solare-prezzi-mercato.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['FR'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

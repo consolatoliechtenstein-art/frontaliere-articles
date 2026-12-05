@@ -45,7 +45,8 @@ export const OPERATIONAL_TOKEN_KEYS = Object.freeze([
 ]);
 
 const KEY_ALT = OPERATIONAL_TOKEN_KEYS.join('|');
-const TOKEN_ENV_ALT = 'APP_TOKEN|CORPUS_RUNTIME_PAT|GITHUB_PAT(?:_NANAKO|_CONSOLATOLIECHTENSTEIN_ART)?';
+// `GITHUB_PAT_<OWNER>`: il PAT di qualunque owner del corpus, presente, passato o futuro.
+const TOKEN_ENV_ALT = 'APP_TOKEN|CORPUS_RUNTIME_PAT|GITHUB_PAT(?:_[A-Z0-9_]+)?';
 
 /**
  * `if:` che decide la presenza del token dal contesto `env`.
@@ -56,7 +57,7 @@ export const IF_ENV_TOKEN_RE = new RegExp(
 );
 
 /**
- * Handoff interpolato: `GH_TOKEN: ${{ env.GITHUB_PAT_NANAKO }}` e anche la
+ * Handoff interpolato: `GH_TOKEN: ${{ env.GITHUB_PAT_<OWNER> }}` e anche la
  * forma con fallback `|| secrets.GITHUB_TOKEN`, che è il degrado silenzioso
  * quando il contesto `env` è vuoto. Lookbehind: non matchare `GITHUB_PAT:`.
  */
@@ -71,7 +72,7 @@ export const PROBE_ENV_PUSH_TOKEN_RE = new RegExp(
 
 /** Forma runtime che la sonda accetta: variabile di shell, non espressione YAML. */
 export const PROBE_SHELL_PUSH_TOKEN_RE =
-  /PUSH_TOKEN="\$\{?(?:GITHUB_PAT_NANAKO|GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART|GITHUB_PAT|APP_TOKEN|CORPUS_RUNTIME_PAT|runtime_pat|push_token|workflow_pat)/;
+  /PUSH_TOKEN="\$\{?(?:GITHUB_PAT(?:_[A-Z0-9_]+)?|APP_TOKEN|CORPUS_RUNTIME_PAT|runtime_pat|push_token|workflow_pat)/;
 
 export const PROBE_SCRIPT = 'probe-workflow-scope.mjs';
 

@@ -55,4 +55,5 @@ jobs:
           WORKFLOW_RUN_EVENT: ${{ github.event.workflow_run.event }}
           WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           WORKFLOW_RUN_DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
+          FAST_PUBLISH_API_HANDOFF: ${{ vars.FAST_PUBLISH_API_HANDOFF }}
         run: bash scripts/ci/fast-publish-api-only-listener.sh

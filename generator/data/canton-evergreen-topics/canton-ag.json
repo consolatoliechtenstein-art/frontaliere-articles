@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "ag.ch"
+  ],
+  "section": "canton-ag",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "topics": [
+    {
+      "id": "ag-frontalieri-numeri",
+      "format": "dati",
+      "keyword": "Frontalieri che lavorano in Argovia: quanti sono, da dove arrivano e quanto crescono",
+      "angle": "Il dato trimestrale sui frontalieri esteri attivi in Argovia, con provenienza e quota maschile.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/staat-politik/statistik/themen/wirtschaft-und-arbeit/arbeit-und-erwerb",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nel terzo trimestre 2026 i frontalieri stranieri attivi in Argovia erano 16'019.",
+          "evidence": "Quartal 2026 pendelten 16'019"
+        },
+        {
+          "claim": "Rispetto al trimestre dell'anno prima la crescita è di 1,7 per cento, pari a 261 persone.",
+          "evidence": "Plus von 1,7 Prozent beziehungsweise 261 Personen"
+        },
+        {
+          "claim": "La grande maggioranza viene dalla Germania, con il 79,5 per cento.",
+          "evidence": "Die grosse Mehrheit stammt aus Deutschland (79,5 %)"
+        },
+        {
+          "claim": "La disoccupazione registrata 2025 in Argovia è del 3,2 per cento.",
+          "evidence": "im Kanton Aargau 3,2 Prozent"
+        }
+      ]
+    },
+    {
+      "id": "ag-popolazione-2025",
+      "format": "dati",
+      "keyword": "Quanti abitanti ha l'Argovia: popolazione residente a fine 2025, quota di stranieri ed età media",
+      "angle": "I numeri ufficiali sulla popolazione residente permanente e sulla sua evoluzione dal 1980.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/staat-politik/statistik/themen/bevoelkerung/bevoelkerungsbestand-und-bevoelkerungsbewegung",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "A fine 2025 vivono in Argovia 743'643 persone.",
+          "evidence": "743'643 Personen wohnen im Aargau per Ende 2025"
+        },
+        {
+          "claim": "La quota di stranieri nel 2025 è del 28,1 per cento.",
+          "evidence": "28,1 % beträgt der Ausländeranteil 2025"
+        },
+        {
+          "claim": "L'età media è di 42,5 anni.",
+          "evidence": "42,5 Jahre ist 2025 das Durchschnittsalter der Aargauer/innen"
+        },
+        {
+          "claim": "Rispetto al 1980 la popolazione è cresciuta di 290'857 persone.",
+          "evidence": "Zuwachs von 290'857 Personen"
+        }
+      ]
+    },
+    {
+      "id": "ag-proiezione-demografica",
+      "format": "dati",
+      "keyword": "Argovia 2055: la proiezione ufficiale dei residenti e il sorpasso degli over 64 sotto i 20 anni",
+      "angle": "Che cosa prevede il modello cantonale aggiornato al 2026 per crescita e invecchiamento.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/staat-politik/statistik/themen/bevoelkerung/bevoelkerungsprojektion",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nello scenario di riferimento nel 2055 vivranno circa 897'000 persone.",
+          "evidence": "Ca. 897'000 Personen leben 2055 im Aargau"
+        },
+        {
+          "claim": "La crescita proiettata fino al 2055 è del 20,6 per cento.",
+          "evidence": "+20,6 % Wachstum"
+        },
+        {
+          "claim": "Nel 2027 gli over 64 dovrebbero superare per la prima volta gli under 20.",
+          "evidence": "2027 voraussichtlich erstmals mehr Aargauer/innen"
+        },
+        {
+          "claim": "Il modello 2026 prevede una crescita minore di quella del modello 2020.",
+          "evidence": "mit weniger starkem Anstieg als im Modell von 2020"
+        }
+      ]
+    },
+    {
+      "id": "ag-alloggi-sfitti",
+      "format": "dati",
+      "keyword": "Mercato degli affitti in Argovia: alloggi vuoti in calo da sei anni e tasso all'1,05 per cento",
+      "angle": "Dati ufficiali sugli alloggi sfitti al 1° giugno 2026 e sull'andamento dal massimo del 2020.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/staat-politik/statistik/themen/gesellschaft/bauen-und-wohnen",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nel 2026 il tasso di alloggi vuoti argoviese è 1,05.",
+          "evidence": "1,05 beträgt 2026 die Aargauer Leerwohnungsziffer"
+        },
+        {
+          "claim": "Gli alloggi vuoti sono scesi del 10,2 per cento rispetto al 2025.",
+          "evidence": "leer stehende Wohnungen im Jahr 2026 gegenüber 2025"
+        },
+        {
+          "claim": "Il massimo del 2020 era di 8'733 alloggi sfitti.",
+          "evidence": "8'733 leer stehenden Wohnungen im Jahr 2020"
+        },
+        {
+          "claim": "Nel 2024 sono state costruite 3'407 nuove abitazioni.",
+          "evidence": "3'407 neue Wohnungen entstanden 2024"
+        }
+      ]
+    },
+    {
+      "id": "ag-parco-veicoli",
+      "format": "dati",
+      "keyword": "Auto in Argovia: parco veicoli, età media e quota di immatricolazioni elettriche nel 2026",
+      "angle": "Statistica cantonale sui veicoli a motore con data di riferimento 30 settembre 2026.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/staat-politik/statistik/themen/umwelt-und-verkehr/mobilitaet-und-verkehr",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Al 30 settembre 2026 si contano 583,6 automobili ogni 1'000 abitanti.",
+          "evidence": "583,6 Personenwagen pro 1'000 Einwohner/innen waren per 30.9.2026 registriert"
+        },
+        {
+          "claim": "L'età mediana delle auto registrate è di 9,8 anni.",
+          "evidence": "9,8 Jahre beträgt 2026 das Medianalter aller registrierten Personenwagen"
+        },
+        {
+          "claim": "Il 32 per cento delle auto nuove immatricolate nel 2026 è solo elettrico.",
+          "evidence": "32 % der 2026 neu zugelassenen Personenwagen fahren rein elektrisch"
+        },
+        {
+          "claim": "I veicoli a motore e rimorchi registrati sono 624'622.",
+          "evidence": "624'622 Motorfahrzeuge und Anhänger registriert , Motorfahrräder und Schiffe ausgenommen."
+        }
+      ]
+    },
+    {
+      "id": "ag-statistica-fiscale",
+      "format": "dati",
+      "keyword": "Imposte in Argovia: moltiplicatori comunali 2026 e gettito normalizzato per abitante",
+      "angle": "Che cosa dice la statistica fiscale cantonale su comuni che abbassano o alzano il moltiplicatore.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/staat-politik/statistik/themen/staat-und-politik/steuern",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per il 2026 nove comuni hanno abbassato il moltiplicatore d'imposta.",
+          "evidence": "neun Gemeinden ihren Steuerfuss gesenkt"
+        },
+        {
+          "claim": "Il gettito normalizzato cumulato 2024 è di 3'100 franchi per abitante.",
+          "evidence": "Normsteuerertrag liegt im Jahr 2024 bei 3'100 Franken pro Einwohner/in"
+        },
+        {
+          "claim": "137 comuni hanno un gettito normalizzato inferiore alla media.",
+          "evidence": "137 Gemeinden haben einen tieferen"
+        },
+        {
+          "claim": "Nel 2022 il reddito imponibile medio delle persone fisiche è rimasto stabile.",
+          "evidence": "durchschnittlichen steuerbaren Einkommen der natürlichen Personen stabil, während das steuerbare Vermögen zurückging."
+        }
+      ]
+    },
+    {
+      "id": "ag-imposta-alla-fonte",
+      "format": "guida",
+      "keyword": "Imposta alla fonte in Argovia: chi è assoggettato, frontalieri compresi, e come si conteggia",
+      "angle": "Chi paga l'imposta alla fonte nel Canton Argovia, quali redditi riguarda e che cosa fa il datore di lavoro.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/steuern-finanzen/steuern/quellensteuern-abwickeln",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'imposta è dovuta da chi ha domicilio fiscale in Argovia senza permesso C o non ha domicilio in Svizzera, come i frontalieri.",
+          "evidence": "ohne Niederlassungsbewilligung (Ausweis C)"
+        },
+        {
+          "claim": "Il debitore della prestazione imponibile riceve una provvigione del 2 per cento dell'importo.",
+          "evidence": "Bezugsprovision von 2 % des Quellensteuerbetrags"
+        },
+        {
+          "claim": "L'abbonamento al conteggio avviene tramite il portale eQUST.",
+          "evidence": "eQUST-Portal"
+        },
+        {
+          "claim": "Fra le prestazioni imponibili ci sono salari, indennità sostitutive e onorari di amministratori stranieri.",
+          "evidence": "Lohnzahlungen an quellensteuerpflichtige Arbeitnehmende"
+        }
+      ]
+    },
+    {
+      "id": "ag-obbligo-cassa-malati",
+      "format": "guida",
+      "keyword": "Obbligo di assicurazione malattia per chi vive o lavora in Argovia: soggiorno oltre tre mesi ed esenzione",
+      "angle": "Chi deve assicurarsi, cosa fanno i comuni e a chi si chiede l'esenzione per dimoranti e frontalieri.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/gesundheit/gesundheitsversorgung/krankenversicherungspflicht-in-der-schweiz",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi ha domicilio o soggiorno oltre tre mesi in Svizzera deve assicurarsi.",
+          "evidence": "Jede Person mit Wohnsitz und/oder Aufenthalt von mehr als drei Monaten in der Schweiz untersteht dem Krankenversicherungsobligatorium"
+        },
+        {
+          "claim": "L'assicurazione di base si può stipulare presso ogni assicuratore del cantone di domicilio.",
+          "evidence": "bei jedem Krankenversicherer im Kanton des Wohnortes abgeschlossen werden"
+        },
+        {
+          "claim": "Le richieste di esenzione di dimoranti e frontalieri sono trattate dalla Gemeinsame Einrichtung KVG di Soletta.",
+          "evidence": "Gemeinsame Einrichtung KVG in Solothurn"
+        },
+        {
+          "claim": "I comuni controllano il rispetto dell'obbligo di assicurazione.",
+          "evidence": "Gemeinden die Einhaltung der Versicherungspflicht"
+        }
+      ]
+    },
+    {
+      "id": "ag-licenza-allievo",
+      "format": "guida",
+      "keyword": "Licenza per allievo conducente in Argovia: tempi di 4-6 settimane e novità dal 1° gennaio 2027",
+      "angle": "Come funziona la richiesta della licenza di condurre per allievi e quali regole cambiano nel 2027.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/mobilitaet-verkehr/strassenverkehr/lernfahrausweis-beantragen",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il trattamento di ogni richiesta dura 4-6 settimane.",
+          "evidence": "jede Gesuchs-Bearbeitung 4-6 Wochen dauert"
+        },
+        {
+          "claim": "Le richieste non si possono anticipare.",
+          "evidence": "keine Gesuche vorgezogen werden"
+        },
+        {
+          "claim": "Allo sportello non si rilasciano licenze per allievi.",
+          "evidence": "Am Schalter werden keine Lernfahrausweise"
+        },
+        {
+          "claim": "Dal 1° gennaio 2027 corso di pronto soccorso e test della vista passano in digitale all'ufficio.",
+          "evidence": "Ab dem 01.01.2027 wird der Nothilfekurs und Sehtest digital an das Strassenverkehrsamt"
+        }
+      ]
+    },
+    {
+      "id": "ag-dichiarazione-etax",
+      "format": "guida",
+      "keyword": "Dichiarazione d'imposta online in Argovia: eTAX AARGAU per il periodo 2025 e accesso con AGOV",
+      "angle": "Il nuovo servizio per le persone fisiche, il login senza password e l'alternativa cartacea.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/steuern-finanzen/steuern/steuererklaerung-einreichen/etax-aargau",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per il periodo fiscale 2025 si usa per la prima volta eTAX AARGAU.",
+          "evidence": "erstmals eTAX AARGAU zur Verfügung."
+        },
+        {
+          "claim": "L'accesso avviene con il servizio senza password AGOV.",
+          "evidence": "passwortlosen Authentifizierungsdienst AGOV"
+        },
+        {
+          "claim": "I dati dell'anno precedente si importano da EasyTax.",
+          "evidence": "Der Import der Vorjahresdaten aus EasyTax"
+        },
+        {
+          "claim": "La dichiarazione 2024 si compila ancora con EasyTax.",
+          "evidence": "2024 für natürliche Personen wird noch mit EasyTax ausgefüllt"
+        }
+      ]
+    },
+    {
+      "id": "ag-proroga-dichiarazione",
+      "format": "guida",
+      "keyword": "Proroga del termine della dichiarazione d'imposta in Argovia: cosa serve per chiederla online",
+      "angle": "Quando e con quali dati si chiede più tempo per consegnare la dichiarazione.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/steuern-finanzen/steuern/steuererklaerung-einreichen/frist-verlaengern",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La proroga si chiede online all'interno del termine di consegna.",
+          "evidence": "beantragen Sie innerhalb der Einreichefrist"
+        },
+        {
+          "claim": "Per le persone fisiche servono il numero di indirizzo e il codice di accesso, oppure la data di nascita.",
+          "evidence": "Ihre Adressnummer sowie den Zugangscode"
+        },
+        {
+          "claim": "Le persone giuridiche usano il numero IDI e il codice.",
+          "evidence": "Ihre UID -Nummer sowie den Zugangscode"
+        },
+        {
+          "claim": "Persone fisiche e giuridiche possono presentare la domanda online.",
+          "evidence": "Fristverlängerungsgesuch für Ihre Steuererklärung online"
+        }
+      ]
+    },
+    {
+      "id": "ag-tassa-veicoli-2026",
+      "format": "guida",
+      "keyword": "Tassa di circolazione in Argovia dal 2026: calcolo su peso e potenza, sconto per auto elettriche",
+      "angle": "La riforma della tassa sui veicoli a motore, scadenze di fatturazione e riduzioni per elettriche e ibride plug-in.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/mobilitaet-verkehr/strassenverkehr/steuern-gebuehren/neue-verkehrssteuer-2026",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 1° gennaio 2026 la tassa si calcola con nuove basi.",
+          "evidence": "Ab 1. Januar 2026 wird die Verkehrssteuer nach neuen Bemessungsgrundlagen erhoben"
+        },
+        {
+          "claim": "Il termine di pagamento è sempre il 31 gennaio.",
+          "evidence": "Die Zahlungsfrist ist jeweils der 31. Januar des entsprechenden Jahres"
+        },
+        {
+          "claim": "Per elettriche e idrogeno si deduce il 20 per cento dal peso e il 30 per cento dalla potenza normalizzata.",
+          "evidence": "Abzug von 20 % und bei der Normleistung ein Abzug von 30 %"
+        },
+        {
+          "claim": "La nuova legge non prevede né bonus né malus.",
+          "evidence": "weder ein Malus noch ein Bonus vorgesehen"
+        }
+      ]
+    },
+    {
+      "id": "ag-indennita-disoccupazione",
+      "format": "guida",
+      "keyword": "Indennità di disoccupazione in Argovia: requisiti, due giorni di perdita e dove si incassa se si vive all'estero",
+      "angle": "Chi ha diritto all'indennità e come si regola il caso di chi lavora in Svizzera ma abita all'estero.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/wirtschaft-arbeit/stellensuche-arbeitslosigkeit/arbeitslosenentschaedigung",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Tutti i dipendenti, esclusi gli indipendenti, sono assicurati obbligatoriamente contro la disoccupazione.",
+          "evidence": "alle Arbeitnehmerinnen und Arbeitnehmer obligatorisch gegen Arbeitslosigkeit versichert"
+        },
+        {
+          "claim": "Serve una perdita minima di due giorni lavorativi e una perdita di salario.",
+          "evidence": "Mindestausfall von zwei Arbeitstagen"
+        },
+        {
+          "claim": "Chi vive all'estero e lavora in Svizzera riceve l'indennità nel Paese di residenza.",
+          "evidence": "Wenn Sie im Ausland wohnen und in der Schweiz arbeiten, beziehen Sie Ihre Arbeitslosenentschädigung im Wohnsitzland."
+        },
+        {
+          "claim": "Si è considerati disoccupati solo dopo l'iscrizione personale al RAV.",
+          "evidence": "wenn Sie sich persönlich beim zuständigen RAV angemeldet haben."
+        }
+      ]
+    },
+    {
+      "id": "ag-orario-fricktal",
+      "format": "approfondimento",
+      "keyword": "Orario ferroviario in Argovia: più treni IR36 a Möhlin e Stein-Säckingen e S-Bahn ogni 15 minuti",
+      "angle": "Cosa cambia per i pendolari con il cambio d'orario: Fricktal, Wynental, Suhrental e linee serali.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/mobilitaet-verkehr/oeffentlicher-verkehr/fahrplanwechsel",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I pendolari del Fricktal e delle altre valli beneficiano di un'offerta nettamente migliore.",
+          "evidence": "Die Fahrgäste im Fricktal, im Wynen- und Suhrental sowie auf der Bremgarten-Dietikon-Bahn profitieren von einem deutlich besseren Angebot"
+        },
+        {
+          "claim": "Sulle due linee S-Bahn della AVA la sera e la domenica pomeriggio la cadenza è di 15 minuti.",
+          "evidence": "wird von Montag bis Samstag am Abend und am Sonntagnachmittag zu einem 15-Minuten.-Takt verdichtet"
+        },
+        {
+          "claim": "Sulle linee S28 e S23 la sera si introduce la cadenza di 30 minuti.",
+          "evidence": "30-Minuten-Takt am Abend"
+        },
+        {
+          "claim": "Il cantone punta sul traffico del tempo libero.",
+          "evidence": "Freizeitverkehr"
+        }
+      ]
+    },
+    {
+      "id": "ag-trasporti-pubblici-tariffe",
+      "format": "guida",
+      "keyword": "Trasporti pubblici in Argovia: A-Welle, Z-Pass e comunità tariffale Nordwestschweiz",
+      "angle": "Quali comunità tariffali coprono il cantone e come si collegano a Zurigo e Basilea.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/mobilitaet-verkehr/oeffentlicher-verkehr/liniennetz-und-tarife",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La A-Welle copre tutto il cantone tranne il Fricktal.",
+          "evidence": "Die A-Welle deckt das gesamte Kantonsgebiet mit Ausnahme des Fricktals ab"
+        },
+        {
+          "claim": "Il sistema tariffario integrato va da Sins a Balsthal e da Zofingen a Bad Zurzach.",
+          "evidence": "von Sins bis Balsthal und von Zofingen bis Bad Zurzach"
+        },
+        {
+          "claim": "Lo Z-Pass collega la A-Welle alla comunità zurighese.",
+          "evidence": "verbindet der Z-Pass die A-Welle"
+        },
+        {
+          "claim": "Il Fricktal fa parte della comunità tariffale Nordwestschweiz.",
+          "evidence": "Tarifverbundes Nordwestschweiz (TNW)"
+        }
+      ]
+    },
+    {
+      "id": "ag-misure-di-accompagnamento",
+      "format": "approfondimento",
+      "keyword": "Misure di accompagnamento alla libera circolazione in Argovia: commissione tripartita e dumping salariale",
+      "angle": "Come il cantone controlla salari e distacco di lavoratori e quali strumenti ha la commissione tripartita.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/wirtschaft-arbeit/leistungen-fuer-arbeitgebende-und-unternehmen/arbeits-und-aufenthaltsbewilligung/flankierende-massnahmen-und-tpk",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La commissione tripartita include rappresentanti di lavoratori, datori di lavoro e autorità.",
+          "evidence": "Die Tripartite Kommission setzt sich aus Interessenvertretungen der Arbeitnehmenden, der Arbeitgebenden"
+        },
+        {
+          "claim": "Osserva il mercato del lavoro e riceve segnalazioni di sottooccupazione salariale.",
+          "evidence": "Die TPK beobachtet unter anderem den Arbeitsmarkt und nimmt Meldungen"
+        },
+        {
+          "claim": "Può incaricare il Consiglio di Stato di emanare un contratto normale di lavoro.",
+          "evidence": "einen Normalarbeitsvertrag (NAV) zu erlassen"
+        },
+        {
+          "claim": "La segreteria è presso l'Ufficio per la migrazione e l'integrazione.",
+          "evidence": "TPK ist beim Amt für Migration und Integration angegliedert."
+        }
+      ]
+    },
+    {
+      "id": "ag-dati-salute",
+      "format": "dati",
+      "keyword": "Salute degli argoviesi: fumo, consumo di alcol e solitudine nei dati ufficiali 2022",
+      "angle": "Che cosa mostrano l'indagine svizzera sulla salute e quella sugli scolari per l'Argovia.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/gesundheit/gesundheitsfoerderung-praevention/daten-zur-gesundheit-der-aargauer-bevoelkerung",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Circa un quarto della popolazione argoviese fuma ogni giorno o occasionalmente.",
+          "evidence": "Rund ein Viertel der Aargauer"
+        },
+        {
+          "claim": "Fra il 2007 e il 2022 l'abuso episodico di alcol è salito dall'8,8 al 12,2 per cento.",
+          "evidence": "Zwischen 2007 und 2022 ist der Anteil von 8.8 % auf 12.2 % gestiegen"
+        },
+        {
+          "claim": "Il 4,2 per cento è esposto ogni giorno ad almeno un'ora di fumo passivo.",
+          "evidence": "4.2 % der Aargauerinnen und Aargauer"
+        },
+        {
+          "claim": "L'indagine svizzera sulla salute si svolge dal 1992 ogni cinque anni.",
+          "evidence": "wird seit 1992 alle fünf Jahre durchgeführt."
+        }
+      ]
+    },
+    {
+      "id": "ag-cantone-in-cifre",
+      "format": "dati",
+      "keyword": "L'Argovia in cifre: 196 comuni, 11 distretti e quarto cantone svizzero per popolazione",
+      "angle": "Le principali cifre di struttura del cantone dalla pagina ufficiale di statistica.",
+      "source": {
+        "url": "https://www.ag.ch/de/themen/staat-politik/statistik/kanton-aargau-in-zahlen",
+        "publisher": "Kanton Aargau",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone ha 196 comuni raggruppati in undici distretti.",
+          "evidence": "196 Gemeinden gibt es im Aargau"
+        },
+        {
+          "claim": "La superficie è di 140'380 ettari.",
+          "evidence": "140'380 Hektaren gross ist der Kanton"
+        },
+        {
+          "claim": "Baden è il distretto più popoloso con 155'798 persone.",
+          "evidence": "mit 155'798 Personen ist Baden der bevölkerungs-reichste Bezirk"
+        },
+        {
+          "claim": "Per numero di abitanti è il quarto cantone svizzero.",
+          "evidence": "der viertgrösste Kanton der Schweiz."
+        }
+      ]
+    }
+  ]
+}

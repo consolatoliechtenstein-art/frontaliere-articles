@@ -78,6 +78,9 @@ const blogMetaCantonGrEn: Record<string, string> = {
     'blog.article.taf-ricorsi-grono-san-vittore.title': 'Taf: Appeals by Grono and San Vittore Partly Upheld',
     'blog.article.taf-ricorsi-grono-san-vittore.excerpt': 'Grono pays CHF 6\'000 in expenses and retains future maintenance of the two overpasses; in San Vittore, Ustra will have to review the costs.',
     'blog.article.taf-ricorsi-grono-san-vittore.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.orario-chur-west-bus.title': 'Timetable: new bus routes in Chur West and more night trains',
+    'blog.article.orario-chur-west-bus.excerpt': 'The new timetable comes into effect on December 13: new bus routes to Chur West, more night trains from Zurich, and some fewer connections.',
+    'blog.article.orario-chur-west-bus.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonGrEn;

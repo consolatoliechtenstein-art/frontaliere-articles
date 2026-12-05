@@ -10,14 +10,22 @@
 export const TRANSPORT_MANIFEST_PATH = 'scripts/ci/loop-sync-manifest.json';
 // Autonomo: questo modulo e' scaricato da main senza il resto dell'albero (sweep/gate), quindi non
 // importa `scripts/lib/corpus-repository.mjs`. Stessa regola di quel modulo: owner corrente da
-// GITHUB_REPOSITORY, owner storico (account sospeso) accanto e mai al suo posto.
+// GITHUB_REPOSITORY; l'account storico (sospeso) non e' un autore fidato.
 const CURRENT_OWNER = String(process.env.GITHUB_REPOSITORY || '').split('/')[0];
 /** Autore corrente delle PR di trasporto: l'owner del corpus ('' fuori da Actions). */
 export const TRANSPORT_WORKFLOW_AUTHOR = CURRENT_OWNER;
-/** Autori riconosciuti: l'owner corrente e quelli storici (PR di trasporto gia' aperte). */
-export const TRANSPORT_WORKFLOW_AUTHORS = Object.freeze([...new Set([CURRENT_OWNER, 'nanakokyobashi-rgb'].filter(Boolean))]);
-export function isTransportWorkflowAuthor(login) {
-  return TRANSPORT_WORKFLOW_AUTHORS.includes(String(login || ''));
+/** Autori riconosciuti: l'owner corrente (il repo ripristinato non ha PR di trasporto dell'account storico). */
+export const TRANSPORT_WORKFLOW_AUTHORS = Object.freeze([CURRENT_OWNER].filter(Boolean));
+/**
+ * `repository` (owner/repo della PR, se il chiamante lo conosce) ammette anche il suo owner:
+ * il workflow apre la PR col PAT dell'owner del repo in cui gira.
+ */
+export function isTransportWorkflowAuthor(login, repository = '') {
+  const value = String(login || '');
+  if (!value) return false;
+  if (TRANSPORT_WORKFLOW_AUTHORS.includes(value)) return true;
+  const owner = String(repository || '').split('/')[0];
+  return Boolean(owner) && String(repository).split('/').length === 2 && value === owner;
 }
 export const TRANSPORT_BRANCH_RE = /^transport\/identical-twins-\d+$/u;
 export const TRANSPORT_EXCEPTION_PHRASE =
@@ -97,7 +105,9 @@ export function transportPrDisposition({
     .filter((file) => file !== TRANSPORT_MANIFEST_PATH && identical.has(file));
 
   if (!filesComplete) failures.push('elenco file della PR non completo');
-  if (!isTransportWorkflowAuthor(author)) failures.push(`autore non è ${TRANSPORT_WORKFLOW_AUTHORS.join(' né ')}`);
+  if (!isTransportWorkflowAuthor(author, repository)) {
+    failures.push(`autore non è ${[...new Set([...TRANSPORT_WORKFLOW_AUTHORS, String(repository || '').split('/')[0]].filter(Boolean))].join(' né ')}`);
+  }
   if (!TRANSPORT_BRANCH_RE.test(branch)) failures.push('branch non prodotto dal workflow di trasporto');
   if (base !== 'main') failures.push('base diversa da main');
   if (repository && headRepository !== repository) {

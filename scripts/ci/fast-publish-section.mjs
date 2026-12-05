@@ -48,7 +48,7 @@
 import '../../host/cantonSectionsBootstrap.mjs';
 import { articleIndexExclusionKey, parseArticleIndexExclusions } from '../../engine/shared/articleIndexExclusions.mjs';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -100,6 +100,7 @@ const FAST_PUBLISH_TRIGGER_REFRESH_PATHS = new Set([
   'scripts/ci/resolve-workflow-run-push-range.mjs',
   'scripts/ci/fetch-push-base-if-missing.sh',
   'scripts/ci/section-source-unaffected.sh',
+  'scripts/ci/fast-publish-section-push-range.sh',
   'scripts/ci/fast-publish-section-resolve.sh',
   'scripts/ci/fast-publish-section-edge-candidate.sh',
   'scripts/ci/fast-publish-section-preflight.sh',
@@ -1493,6 +1494,65 @@ export function r2FinalizeIsTargetedDispatch({
 }
 
 /**
+ * Decisione del 2026-12-05 del proprietario: un push normale ripubblica SOLO le
+ * pagine toccate (`r2-plan-range`); il render full-section resta per il
+ * rebootstrap, per la prima pubblicazione e per il passaggio notturno.
+ *
+ * Questo e' il sostituto, per i push, di `forceFullSection` nel finalize: un
+ * push senza stage artifact, senza input API e senza attesa API differita non
+ * ha bisogno di un restage «prima della readiness API» e non puo' essere
+ * allargato a full-section solo perche' manca lo stage. Lo scope e' quello del
+ * piano del resolver: gli ID toccati (incrementale), oppure `bootstrap: true`
+ * quando il piano stesso lo chiede (render condiviso, registry), che il
+ * finalize rende UNA volta e non due. La pending probe resta l'ultima guardia:
+ * se non esclude un finalize sostituito, o se il manifest pubblicato non
+ * contiene le voci attese, il chiamante ricade sul full-section.
+ */
+export function r2FinalizeIsIncrementalPush({
+  eventName = '',
+  stageStaged = false,
+  stageAny = false,
+  deferApiWait = false,
+  cleanup = false,
+  apiReleaseCommit = false,
+  apiDataChanged = true,
+} = {}) {
+  if (eventName !== 'push') return false;
+  if (stageStaged === true || stageAny === true || deferApiWait === true) return false;
+  if (cleanup === true || apiReleaseCommit === true) return false;
+  return apiDataChanged === false;
+}
+
+/** I fatti che il finalize espone nell'ambiente dello step di lettura di main. */
+export function r2IncrementalPushFacts(env = process.env, {
+  fileSize = (file) => (existsSync(file) ? statSync(file).size : 0),
+  readEvent = (file) => JSON.parse(readFileSync(file, 'utf8')),
+  apiDataBetween = r2RangeHasApiDataInputsBetween,
+} = {}) {
+  const facts = {
+    eventName: env.EVENT_NAME ?? '',
+    stageAny: env.STAGE_ANY === 'true',
+    stageStaged: env.STAGE_ANY === 'true' && Boolean(env.STAGE_ARTIFACT) && fileSize(env.STAGE_ARTIFACT) > 0,
+    deferApiWait: env.DEFER_API_WAIT === 'true',
+    cleanup: env.CLEANUP_INACTIVE_SURFACE === 'true',
+    apiReleaseCommit: Boolean(env.API_RELEASE_COMMIT_INPUT),
+    // Sconosciuto = vero: nel dubbio il push resta sul percorso full-section.
+    apiDataChanged: true,
+  };
+  if (facts.eventName !== 'push') return facts;
+  try {
+    const event = readEvent(env.GITHUB_EVENT_PATH ?? '');
+    const before = /^0+$/.test(event.before ?? '') ? '' : event.before;
+    if (/^[a-f0-9]{40,64}$/i.test(before ?? '') && /^[a-f0-9]{40,64}$/i.test(event.after ?? '')) {
+      facts.apiDataChanged = apiDataBetween(before, event.after) !== false;
+    }
+  } catch {
+    facts.apiDataChanged = true;
+  }
+  return facts;
+}
+
+/**
  * Gruppo di concorrenza per target. Dry-run e target non eleggibili non
  * devono occupare lo slot pending di un push reale: con `queue: single` un
  * dispatch sostituirebbe il run in coda e ne perderebbe il lavoro.
@@ -1690,7 +1750,11 @@ if (isMain()) {
       console.log(JSON.stringify(r2LateFinalizeRecoveryDecision(input)));
     }
     else if (cmd === 'r2-targeted-dispatch') {
-      console.log(String(r2FinalizeIsTargetedDispatch(JSON.parse(readFileSync(0, 'utf8')))));
+      const target = JSON.parse(readFileSync(0, 'utf8'));
+      // Un push incrementale e' trattato come un target mirato: stesso percorso
+      // (pending probe, nessun restage), scope del piano del resolver.
+      console.log(String(r2FinalizeIsTargetedDispatch(target)
+        || r2FinalizeIsIncrementalPush(r2IncrementalPushFacts())));
     }
     else if (cmd === 'r2-annotate-slots') {
       const matrix = JSON.parse(readFileSync(0, 'utf8'));

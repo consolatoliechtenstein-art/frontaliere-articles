@@ -3,6 +3,31 @@
 # state through the environment; keeping the orchestration here prevents the
 # workflow scalar from reintroducing GitHub's parser-size failure.
 set -euo pipefail
+# Consegna al listener API (FAST_PUBLISH_API_HANDOFF, vedi
+# scripts/lib/fast-publish-api-handoff.mjs). Senza interruttore nessuno dei due
+# rami scatta: il file esiste solo se l'attesa ha consegnato la sezione e i
+# nonce `api-handoff-*` li crea solo il listener a interruttore acceso.
+if [ -f "${RUNNER_TEMP:-/nonexistent}/fast-publish-api-handoff.json" ]; then
+  echo "::notice::finalize di $SECTION consegnato al listener API: nessun render sotto questo slot"
+  echo 'api_handoff=true' >> "$GITHUB_OUTPUT"
+  exit 0
+fi
+if [[ "${DISPATCH_NONCE:-}" =~ ^api-handoff- ]] && [ "${DRY:-}" != 'true' ]; then
+  if [ "$(node scripts/ci/fast-publish-api-handoff.mjs render-gate)" = 'skip' ]; then
+    echo 'api_handoff_skipped=true' >> "$GITHUB_OUTPUT"
+    exit 0
+  fi
+  # Il marker si consuma solo dopo un render produttivo di questo step.
+  api_handoff_clear() {
+    local rc=$?
+    if [ "$rc" = 0 ] && grep -q '^rendered_head=' "$GITHUB_OUTPUT" \
+      && ! grep -q '^stale_handoff=true' "$GITHUB_OUTPUT"; then
+      node scripts/ci/fast-publish-api-handoff.mjs clear-after-render || true
+    fi
+    return "$rc"
+  }
+  trap api_handoff_clear EXIT
+fi
 article_ids_file="$RUNNER_TEMP/fast-section-article-ids.json"
 missing_page_paths_file="$RUNNER_TEMP/fast-section-missing-page-paths.json"
 known_missing_page_paths_file="$RUNNER_TEMP/fast-section-known-missing-page-paths.json"
@@ -309,6 +334,34 @@ acquire_dynamic_bootstrap_lock() {
   dynamic_bootstrap_lock='true'
   echo "dynamic_bootstrap_lock=true" >> "$GITHUB_OUTPUT"
 }
+# Decisione del proprietario (2026-12-05): un push normale ripubblica solo le
+# pagine toccate. Dopo un render incrementale il manifest pubblicato deve avere
+# tutte le pagine articolo attese (gli ID di un push sostituito dalla coda
+# `queue: single` non vengono resi da nessuno); se ne manca anche una, o se non
+# e' verificabile, la sezione viene resa per intero sotto il lock di bootstrap
+# (rilasciato dallo step del workflow via `dynamic_bootstrap_lock`).
+verify_incremental_manifest() {
+  [ "$EVENT_NAME" = 'push' ] && [ "$BOOTSTRAP" != 'true' ] \
+    && [ "${TARGET_BOOTSTRAP:-false}" != 'true' ] \
+    && [ "${FULL_SECTION_LATEST_RECOVERY:-false}" != 'true' ] || return 0
+  local verdict=''
+  if verdict="$(node scripts/ci/section-manifest-completeness.mjs --section "$SECTION" --phase post --format bool)" \
+    && [ "$verdict" = 'true' ]; then
+    echo "::notice::manifest di $SECTION completo dopo il render incrementale"
+    return 0
+  fi
+  echo "::notice::manifest di $SECTION incompleto o non verificabile dopo il render incrementale: ricado sul full-section"
+  BOOTSTRAP=true
+  acquire_dynamic_bootstrap_lock
+  build_publish_args false
+  bash scripts/ci/retry-cmd.sh npx -y tsx@4.23.15 scripts/publish-section-pages.mjs "${args[@]}" | tee "$RUNNER_TEMP/fast-section-full-fallback.log"
+  if ! verdict="$(node scripts/ci/section-manifest-completeness.mjs --section "$SECTION" --phase post --format bool)" \
+    || [ "$verdict" != 'true' ]; then
+    echo "::error::manifest di $SECTION ancora incompleto dopo il full-section"
+    return 1
+  fi
+}
+
 if [ "$normal_dispatch" != 'true' ]; then
   # Attraverso il wrapper di retry (issue #98): `npx -y` scarica tsx
   # dal registro a ogni run. Ritentare l'intero comando e' sicuro:
@@ -360,6 +413,7 @@ if [ "$normal_dispatch" != 'true' ]; then
     exit 0
   fi
   if [ "$attempt_dry" != 'true' ]; then
+    verify_incremental_manifest
     echo "rendered_head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   else
     echo "::notice::render completato in dry-run: nessuna HEAD produttiva per il replay API"

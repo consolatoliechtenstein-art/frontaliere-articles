@@ -14,7 +14,6 @@
  * dopo il reset letto dalle sue annotation (vedi `rescueRateLimitedTests`).
  */
 
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,6 +32,7 @@ import {
 import { latestRedcheckFixClaims } from './redcheck-review-prefilter.mjs';
 import { normalizeReviewInputRevision, PR_BODY_JQ } from './review-test-policy.mjs';
 import { isPrimaryRateLimitError, parseRateLimitMarker } from './lib/gh-rate-limit.mjs';
+import { execGhRouted } from './lib/gh-token-routing.mjs';
 import { VITEST_CHECK_NAME } from './lib/constants.mjs';
 import {
   REVIEW_GATE_FAILURE_STEP_NAME,
@@ -70,7 +70,9 @@ function positiveInt(value, fallback) {
 
 function gh(args, { allowFail = false } = {}) {
   try {
-    return execFileSync('gh', args, {
+    // Token d'installazione dell'App come primario, PAT come riserva solo su un
+    // rifiuto del token (`GH_FALLBACK_TOKEN`): vedi `lib/gh-token-routing.mjs`.
+    return execGhRouted(args, {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     });

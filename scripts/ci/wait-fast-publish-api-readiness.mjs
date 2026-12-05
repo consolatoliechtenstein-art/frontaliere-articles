@@ -1,15 +1,28 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-import { reconcile } from '../reconcile-section-pages.mjs';
+import { CDN_BASE, reconcile } from '../reconcile-section-pages.mjs';
+import {
+  API_HANDOFF_FILE,
+  DEFAULT_API_HANDOFF_WAIT_MS,
+  apiHandoffEnabledFor,
+  apiHandoffTarget,
+  buildApiHandoffMarker,
+  clearApiHandoff,
+  fetchApiHandoff,
+  isApiHandoffNonce,
+  writeApiHandoff,
+} from '../lib/fast-publish-api-handoff.mjs';
 
 const SHA_RE = /^[a-f0-9]{40}$/u;
-// Tetto dello slot di sezione: oltre 90 minuti il finalize fallisce con un
-// esito dichiarato invece di tenere lo slot fino al timeout del job.
-const DEFAULT_WAIT_MS = 90 * 60 * 1000;
+// Tetto di attesa: oltre 25 minuti l'attesa fallisce con un esito dichiarato
+// (`readiness-timeout`) invece di tenere il runner; la recovery accodata dal
+// finalize riprende la sezione. Nelle run D-DUR (47522740794) i finalize
+// aspettavano 23-59 minuti senza produrre nulla.
+const DEFAULT_WAIT_MS = 25 * 60 * 1000;
 const DEFAULT_ATTEMPT_BUDGET_MS = 60 * 1000;
 const DEFAULT_RETRY_DELAY_MS = 30 * 1000;
 
@@ -223,6 +236,124 @@ export async function sectionsBehindRelease({
   return { expectedCommit, behind: behind.map((entry) => entry.section).sort(), reasons: behind };
 }
 
+const R2_ENV = ['R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_S3_ENDPOINT', 'R2_BUCKET'];
+
+/**
+ * Contesto della consegna al listener API, oppure `null`: allora l'attesa e'
+ * quella di sempre (la verifica sotto slot del finalize con il tetto del suo
+ * step, dopo l'attesa fuori slot di await_api_release; poi readiness-timeout e
+ * recovery). Serve la sezione nella allowlist `FAST_PUBLISH_API_HANDOFF`, un
+ * solo target non di cleanup, le credenziali R2 del finalize e un run che non
+ * sia gia' un risveglio `api-handoff-*` (il risveglio aspetta e basta: la
+ * release e' gia' stata servita, consegnarlo di nuovo non avrebbe un evento).
+ */
+export function apiHandoffContext(env = process.env, sections = []) {
+  if (!Array.isArray(sections) || sections.length !== 1) return null;
+  const [section] = sections;
+  if (!apiHandoffEnabledFor(section, env.FAST_PUBLISH_API_HANDOFF)) return null;
+  if (R2_ENV.some((name) => !env[name]) || !env.RUNNER_TEMP || !env.GITHUB_OUTPUT) return null;
+  let nonce = '';
+  if (env.GITHUB_EVENT_PATH) {
+    try {
+      nonce = String(JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'))?.inputs?.dispatch_nonce ?? '');
+    } catch {
+      return null;
+    }
+  }
+  if (isApiHandoffNonce(nonce)) return null;
+  let target;
+  try {
+    target = JSON.parse(env.API_HANDOFF_TARGET || '{}');
+  } catch {
+    return null;
+  }
+  if (target?.cleanupInactiveSurface === true) return null;
+  return {
+    section,
+    // Il ramo di restage ha id step `wait_recovered_api` e finalizza la sezione intera.
+    target: apiHandoffTarget(target, { rebootstrap: env.GITHUB_ACTION === 'wait_recovered_api' }),
+    runId: env.GITHUB_RUN_ID ?? '',
+    runnerTemp: env.RUNNER_TEMP,
+    outputFile: env.GITHUB_OUTPUT,
+  };
+}
+
+/**
+ * Attesa breve, poi consegna. Dopo aver scritto il marker la release viene
+ * riletta una volta: se il manifest API e' gia' sul commit, publish-api puo'
+ * aver gia' svegliato il listener prima del marker, quindi il finalize resta
+ * e aspetta come sempre. Ogni passo che non si puo' dimostrare (marker
+ * precedente illeggibile, PUT non confermato, rilettura fallita) ricade
+ * nell'attesa normale per il tempo rimasto.
+ */
+export async function waitWithApiHandoff({
+  context,
+  expectedCommit,
+  waitMs = DEFAULT_WAIT_MS,
+  handoffWaitMs = DEFAULT_API_HANDOFF_WAIT_MS,
+  attemptBudgetMs = DEFAULT_ATTEMPT_BUDGET_MS,
+  retryDelayMs = DEFAULT_RETRY_DELAY_MS,
+  reconcileImpl = reconcile,
+  isDescendant = isCommitDescendantOf,
+  fetchHandoffImpl = (section) => fetchApiHandoff(section, { cdnBase: CDN_BASE }),
+  writeHandoffImpl = (marker) => writeApiHandoff(marker, { tmpDir: context.runnerTemp }),
+  clearHandoffImpl = (section) => clearApiHandoff(section),
+  sleepImpl = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  now = Date.now,
+  log = console.log,
+} = {}) {
+  const { section } = context;
+  const startedAt = now();
+  const wait = (ms) => waitForFastPublishApiReadiness({
+    sections: [section], expectedCommit, waitMs: ms, attemptBudgetMs, retryDelayMs,
+    reconcileImpl, isDescendant, sleepImpl, now, log,
+  });
+  const waitRemaining = (why) => {
+    const remaining = waitMs - (now() - startedAt);
+    log(`::notice::consegna API di ${section} non applicata (${why}): attesa normale per ${Math.max(remaining, 0)}ms`);
+    if (remaining <= 0) {
+      throw new Error(`esito=readiness-timeout: readiness API Fast Publish non verificata entro ${waitMs}ms (sezioni ${section}, atteso ${expectedCommit}): ${why}`);
+    }
+    return wait(remaining);
+  };
+  try {
+    return await wait(Math.min(handoffWaitMs, waitMs));
+  } catch (error) {
+    if (!/esito=readiness-timeout/u.test(error?.message ?? '')) throw error;
+  }
+  const previous = await fetchHandoffImpl(section);
+  if (previous?.state !== 'ok' && previous?.state !== 'absent') {
+    return waitRemaining(`marker precedente non verificabile: ${previous?.reason ?? 'stato sconosciuto'}`);
+  }
+  const marker = buildApiHandoffMarker({
+    section,
+    apiCommit: expectedCommit,
+    runId: context.runId,
+    target: context.target,
+    previous: previous.state === 'ok' ? previous.doc : null,
+    now: now(),
+    isDescendant,
+  });
+  if (!writeHandoffImpl(marker)) return waitRemaining('marker non confermato su R2');
+  let apiCommit = null;
+  try {
+    const report = await reconcileImpl({ sectionIds: [section], checkLandingContent: false, budgetMs: attemptBudgetMs });
+    apiCommit = report?.apiCommit ?? null;
+  } catch (error) {
+    if (previous.state === 'absent') clearHandoffImpl(section);
+    return waitRemaining(`rilettura della release fallita: ${error?.message ?? error}`);
+  }
+  if (apiCommit === expectedCommit || isDescendant(apiCommit, expectedCommit) === true) {
+    // Il marker unito a una consegna precedente resta: copre ancora quel target.
+    if (previous.state === 'absent') clearHandoffImpl(section);
+    return waitRemaining(`manifest API gia' su ${apiCommit}`);
+  }
+  writeFileSync(path.join(context.runnerTemp, API_HANDOFF_FILE), `${JSON.stringify({ section, apiCommit: marker.apiCommit, runId: context.runId })}\n`);
+  appendFileSync(context.outputFile, 'api_handoff=true\n');
+  log(`::notice::finalize di ${section} consegnato al listener API: release ${marker.apiCommit} non ancora servita (manifest ${apiCommit ?? 'assente'}); slot liberato`);
+  return { ready: false, handoff: true, marker };
+}
+
 /** Il finalize dichiara il timeout alla pipeline: chi lo riprende lo legge qui. */
 export function markReadinessTimeout(error, outputFile = process.env.GITHUB_OUTPUT) {
   if (!/esito=readiness-timeout/u.test(error?.message ?? '') || !outputFile) return false;
@@ -230,7 +361,10 @@ export function markReadinessTimeout(error, outputFile = process.env.GITHUB_OUTP
   return true;
 }
 
-export async function main(env = process.env, argv = process.argv.slice(2)) {
+export async function main(env = process.env, argv = process.argv.slice(2), {
+  waitImpl = waitForFastPublishApiReadiness,
+  handoffImpl = waitWithApiHandoff,
+} = {}) {
   const sections = env.SECTIONS_JSON ? JSON.parse(env.SECTIONS_JSON) : [env.SECTION].filter(Boolean);
   const expectedCommit = env.EXPECTED_API_COMMIT;
   if (argv.includes('--probe-once')) {
@@ -251,14 +385,22 @@ export async function main(env = process.env, argv = process.argv.slice(2)) {
     process.stdout.write(`${JSON.stringify(result)}\n`);
     return result;
   }
+  const timing = {
+    waitMs: positiveInteger(env.FAST_PUBLISH_API_WAIT_MS, 'FAST_PUBLISH_API_WAIT_MS', DEFAULT_WAIT_MS),
+    attemptBudgetMs: positiveInteger(env.FAST_PUBLISH_API_ATTEMPT_BUDGET_MS, 'FAST_PUBLISH_API_ATTEMPT_BUDGET_MS', DEFAULT_ATTEMPT_BUDGET_MS),
+    retryDelayMs: positiveInteger(env.FAST_PUBLISH_API_RETRY_DELAY_MS, 'FAST_PUBLISH_API_RETRY_DELAY_MS', DEFAULT_RETRY_DELAY_MS),
+  };
+  const handoff = apiHandoffContext(env, sections);
   try {
-    return await waitForFastPublishApiReadiness({
-      sections,
-      expectedCommit,
-      waitMs: positiveInteger(env.FAST_PUBLISH_API_WAIT_MS, 'FAST_PUBLISH_API_WAIT_MS', DEFAULT_WAIT_MS),
-      attemptBudgetMs: positiveInteger(env.FAST_PUBLISH_API_ATTEMPT_BUDGET_MS, 'FAST_PUBLISH_API_ATTEMPT_BUDGET_MS', DEFAULT_ATTEMPT_BUDGET_MS),
-      retryDelayMs: positiveInteger(env.FAST_PUBLISH_API_RETRY_DELAY_MS, 'FAST_PUBLISH_API_RETRY_DELAY_MS', DEFAULT_RETRY_DELAY_MS),
-    });
+    if (handoff) {
+      return await handoffImpl({
+        context: handoff,
+        expectedCommit,
+        handoffWaitMs: positiveInteger(env.FAST_PUBLISH_API_HANDOFF_WAIT_MS, 'FAST_PUBLISH_API_HANDOFF_WAIT_MS', DEFAULT_API_HANDOFF_WAIT_MS),
+        ...timing,
+      });
+    }
+    return await waitImpl({ sections, expectedCommit, ...timing });
   } catch (error) {
     markReadinessTimeout(error, env.GITHUB_OUTPUT);
     throw error;

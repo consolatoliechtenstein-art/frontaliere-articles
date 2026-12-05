@@ -199,14 +199,15 @@ jobs:
             fi
           else
             # `pull_requests` del workflow_run e' spesso vuoto: la via robusta e'
-            # cercare la PR aperta con questo head branch. Paginata (oltre 100
-            # PR aperte la prima pagina non basta) e senza `--slurp`, che il gh
-            # reale rifiuta insieme a `--jq`; la prima riga si prende in bash.
-            # Una lista illeggibile fa fallire il job invece di sembrare
-            # «nessuna PR» (sul sito questo fallback ha nascosto per 5 giorni un
-            # preflight rotto: valerielinc-ops/frontaliere-si-o-no#9797).
-            if ! PR_MATCHES=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --paginate \
-              --jq ".[] | select(.head.ref==\"$RUN_BRANCH\") | .number"); then
+            # cercare la PR aperta con questo head branch. Dal 2026-12-05 la
+            # lettura e' `commits/{sha}/pulls`, UNA chiamata, invece della lista
+            # paginata di tutte le PR aperte ad ogni rosso; il filtro resta
+            # PR aperta + head branch della run. Una lista illeggibile fa
+            # fallire il job invece di sembrare «nessuna PR» (sul sito questo
+            # fallback ha nascosto per 5 giorni un preflight rotto:
+            # valerielinc-ops/frontaliere-si-o-no#9797).
+            if ! PR_MATCHES=$(gh api "repos/$REPO/commits/$RUN_SHA/pulls" \
+              --jq ".[] | select(.state==\"open\" and .head.ref==\"$RUN_BRANCH\") | .number"); then
               echo "::error::Lista PR aperte illeggibile per il branch '$RUN_BRANCH': non la tratto come «nessuna PR»."
               exit 1
             fi
