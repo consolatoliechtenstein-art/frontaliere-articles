@@ -180,8 +180,8 @@ jobs:
           service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
-          create_credentials_file: true
-          export_environment_variables: true
+          create_credentials_file: false
+          export_environment_variables: false
 
       # ~90 keys: every LLM/translation provider the generator can reach, plus
       # CORPUS_RUNTIME_PAT. Values are masked by the script itself before being written

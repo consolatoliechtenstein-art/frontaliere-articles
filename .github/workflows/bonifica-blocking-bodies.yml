@@ -104,8 +104,8 @@ jobs:
           service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
-          create_credentials_file: true
-          export_environment_variables: true
+          create_credentials_file: false
+          export_environment_variables: false
 
       - name: Load current-repository API credentials for open-proposal guard
         continue-on-error: true
@@ -289,8 +289,8 @@ jobs:
           service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
-          create_credentials_file: true
-          export_environment_variables: true
+          create_credentials_file: false
+          export_environment_variables: false
 
       # Chiavi della cascata MT e `CORPUS_RUNTIME_PAT` per il push.
       - name: Load secrets from Remote Config

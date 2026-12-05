@@ -7603,8 +7603,8 @@
       "reason": "Rigenera il vocabolario di domanda per sezione cantonale leggendo le query Search Console degli ultimi 28 giorni sulle pagine di ciascuna sezione nelle quattro lingue. Strumento del corpus che scrive un JSON sotto generator/data/; il sito non lo esegue ne' lo importa.",
       "baseline": {
         "site": null,
-        "corpus": "0d36980fe9e175cf",
-        "alignedAt": "2026-11-28"
+        "corpus": "be2a3788cf16dcd8",
+        "alignedAt": "2026-12-05"
       }
     },
     {

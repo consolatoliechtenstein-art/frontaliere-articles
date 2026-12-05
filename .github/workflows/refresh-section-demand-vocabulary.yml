@@ -85,8 +85,8 @@ jobs:
           service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
-          create_credentials_file: true
-          export_environment_variables: true
+          create_credentials_file: false
+          export_environment_variables: false
 
       # Il loader esce 0 anche quando non carica niente: il controllo di
       # successo e' esplicito nello step dopo.
