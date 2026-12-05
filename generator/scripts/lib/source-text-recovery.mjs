@@ -319,7 +319,7 @@ function isFeedDocument(raw) {
 function entryIdentity(open, entry) {
   const urls = [];
   const about = /\b(?:[\w.-]+:)?about\s*=\s*["']([^"']*)["']/i.exec(open)?.[1];
-  if (about) urls.push(about);
+  if (about) urls.push(about.replace(/&amp;/g, '&'));
   for (const match of entry.matchAll(new RegExp(`<${NS}link\\b([^>]*?)/?>`, 'gi'))) {
     const attrs = match[1];
     const rel = /\brel\s*=\s*["']([^"']*)["']/i.exec(attrs)?.[1];

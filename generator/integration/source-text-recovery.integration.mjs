@@ -416,3 +416,37 @@ test('recupero: i filtri antirumore sono quelli dell\'estrattore principale, non
   assert.doesNotMatch(recoverySource, /const JUNK_PATTERNS|\/cookie\\s\*polic|\[class\*="cookie" i\]/);
   assert.match(recoverySource, /import \{ isTrackingParam \} from '\.\/source-url-ledger\.mjs'/);
 });
+
+test('RDF: l\'URL in rdf:about con &amp; e\' decodificato come link e guid prima del confronto', () => {
+  const url = 'https://www.example.ch/news/credito?id=7&lang=it';
+  const rdf = (about) => `<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/">`
+    + `<item rdf:about="${about}"><title>Altra voce</title><description>${FEED_BODY()}</description></item></rdf:RDF>`;
+  const ref = { sourceUrl: url, headline: 'Titolo diverso dalla voce' };
+  assert.ok(extractFeedText(rdf('https://www.example.ch/news/credito?id=7&amp;lang=it'), ref).length > 200);
+  // Un URL davvero diverso resta rifiutato.
+  assert.equal(extractFeedText(rdf('https://www.example.ch/news/credito?id=8&amp;lang=it'), ref), '');
+  // Lo stesso vale per link e guid (comportamento gia' presente).
+  const rss = `<?xml version="1.0"?><rss version="2.0"><channel><item><title>X</title><guid>https://www.example.ch/news/credito?id=7&amp;lang=it</guid><description>${FEED_BODY()}</description></item></channel></rss>`;
+  assert.ok(extractFeedText(rss, ref).length > 200);
+});
+
+test('create-article: nessun ritorno vuoto di fetchPageContent arriva al prompt senza fonte', () => {
+  const source = fs.readFileSync(CREATE_ARTICLE, 'utf8');
+  const start = source.indexOf('async function fetchPageContent(');
+  const end = source.indexOf('// ── Date filtering: only articles from the last 3 days');
+  assert.ok(start > 0 && end > start);
+  const body = source.slice(start, end);
+  // Ogni `return '';` e' preceduto, nello stesso blocco, dal segno di fonte inutilizzabile.
+  const emptyReturns = [...body.matchAll(/return '';/g)];
+  assert.ok(emptyReturns.length >= 2, 'attesi almeno i ritorni vuoti per HTML non attendibile e pagina non scaricata');
+  for (const match of emptyReturns) {
+    const before = body.slice(Math.max(0, match.index - 400), match.index);
+    assert.match(before, /lastSourceUnusableChars = 0;\s+lastSourceUnusableCause = '[^']+';\s+(?:\/\/[^\n]*\n\s+)*(?:console\.error\([^\n]*\);\s+)?$|lastSourceUnusableChars = 0;\s+lastSourceUnusableCause = '[^']+';\s*$/,
+      `ritorno vuoto senza segno di fonte inutilizzabile: ${before.slice(-160)}`);
+  }
+  // Il chiamante scarta prima della bozza con la causa e senza ricordare l'URL.
+  const guard = source.indexOf('error.sourceUnusable = true');
+  const fetchCall = source.indexOf('const pageContent = await fetchPageContent(url, sourceContext);');
+  assert.ok(guard > fetchCall);
+  assert.match(source.slice(fetchCall, guard), /cause\s*\?\s*`source-unusable: \$\{cause\}`/);
+});

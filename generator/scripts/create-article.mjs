@@ -10335,6 +10335,11 @@ let lastSourcePageTitle = '';
 // generateAndValidateArticle) invece di far giudicare «fuori tema» al
 // topic-gate un menu o un feed letto male.
 let lastSourceUnusableChars = -1;
+// Perche' la fonte e' inutilizzabile quando NON e' un'estrazione corta: HTML non
+// attendibile o pagina non scaricata. Ogni ritorno vuoto di fetchPageContent per
+// un URL vero lo valorizza, cosi' nessun candidato arriva al prompt «page content
+// unavailable» senza fonte verificabile.
+let lastSourceUnusableCause = '';
 // I CMS pubblici di SH restituiscono, insieme alla lista JSON, il corpo
 // editoriale della riga; il permalink e' invece una shell comune che il server
 // puo' reindirizzare alla lista. Il contenuto viene passato alla fetch tramite
@@ -10364,6 +10369,7 @@ async function fetchPageContent(url, sourceContext = null) {
   lastSourcePublishedAt = '';
   lastSourcePageTitle = '';
   lastSourceUnusableChars = -1;
+  lastSourceUnusableCause = '';
   const suppliedCantonSourceContent = pendingCantonSourceContent;
   const suppliedCantonSourcePublishedAt = pendingCantonSourcePublishedAt;
   const suppliedCantonSourceTitle = pendingCantonSourceTitle;
@@ -10490,6 +10496,8 @@ async function fetchPageContent(url, sourceContext = null) {
         console.error(`   📄 Uso il corpo CMS già verificato dallo scanner JSON: ${suppliedCantonSourceContent.length} chars`);
         return suppliedCantonSourceContent;
       }
+      lastSourceUnusableChars = 0;
+      lastSourceUnusableCause = 'struttura HTML non attendibile, nessun testo estratto';
       return '';
     }
     const { text, method, paragraphCount, publishedAt, recovered, usable } = extractArticleTextRecovering(isolation.html, {
@@ -10535,7 +10543,11 @@ async function fetchPageContent(url, sourceContext = null) {
       console.error(`   📄 Uso il corpo CMS già verificato dallo scanner JSON: ${suppliedCantonSourceContent.length} chars`);
       return suppliedCantonSourceContent;
     }
-    console.error('   L\'articolo verrà generato senza contesto dalla pagina web.');
+    // Mai una bozza «generate based on URL topic»: senza testo della fonte il
+    // candidato non e' verificabile; lo scarto avviene prima della bozza.
+    lastSourceUnusableChars = 0;
+    lastSourceUnusableCause = 'pagina della fonte non scaricata';
+    console.error('   Fonte non disponibile: la headline sara\' scartata prima della bozza.');
     return '';
   }
 }
@@ -24112,14 +24124,18 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // deve trovare l'URL bloccato. Esito dichiarato nel run report.
   if (lastSourceUnusableChars >= 0) {
     const chars = lastSourceUnusableChars;
+    const cause = lastSourceUnusableCause;
     lastSourceUnusableChars = -1;
+    lastSourceUnusableCause = '';
     console.error(
-      `\n⏭️  Estrazione della fonte inutilizzabile (${chars} caratteri utili < ${MIN_USEFUL_SOURCE_CHARS}) `
+      `\n⏭️  Fonte inutilizzabile (${cause || `${chars} caratteri utili < ${MIN_USEFUL_SOURCE_CHARS}`}) `
       + `(URL: ${safeSignalSourceUrlForLog(url, sourceContext)}). Headline scartata prima della bozza, URL non ricordato.`,
     );
-    RUN_REPORT.notes.push(`Source skipped pre-LLM: extraction unusable, ${chars} useful chars (url=${url})`);
+    RUN_REPORT.notes.push(`Source skipped pre-LLM: ${cause ? 'source unavailable' : 'extraction unusable'}, ${chars} useful chars (url=${url})`);
     RUN_REPORT.sourceUnusableDiscards = (RUN_REPORT.sourceUnusableDiscards || 0) + 1;
-    const error = qualityRejectError(`source-unusable: estrazione della fonte sotto ${MIN_USEFUL_SOURCE_CHARS} caratteri utili (${chars})`);
+    const error = qualityRejectError(cause
+      ? `source-unusable: ${cause}`
+      : `source-unusable: estrazione della fonte sotto ${MIN_USEFUL_SOURCE_CHARS} caratteri utili (${chars})`);
     error.sourceUnusable = true;
     throw error;
   }
