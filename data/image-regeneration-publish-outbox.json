@@ -8,6 +8,18 @@
     {
       "articleId": "uri-targhe-collaudo-auto",
       "section": "svizzera"
+    },
+    {
+      "articleId": "autorizzazione-edilizia-cantone-svitto",
+      "section": "svizzera"
+    },
+    {
+      "articleId": "voto-federale-iniziative-referendum",
+      "section": "svizzera"
+    },
+    {
+      "articleId": "lucerna-prova-corsie-autobus",
+      "section": "canton-lu"
     }
   ]
 }

@@ -302,13 +302,23 @@
       }
     },
     {
+      "path": "scripts/ci/pool-empty.jq",
+      "mode": "corpus-only",
+      "reason": "Filtro jq del run report di un tentativo senza articolo: prova che il pool era gia' vuoto (poolKnownEmpty, pool evergreen saturo o rifiuto totale del pre-spend gate senza ripristino dei backstop D/E). Lo legge solo lo step di generazione di generate-article.yml (e del core cantonale) per calcolare pool_empty e non riaprire l'anello della catena sullo stesso pool (F3.A.6). Il sito non esegue questi workflow.",
+      "baseline": {
+        "site": null,
+        "corpus": "e1ae343f8bde1fb4",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "scripts/ci/canton-generation-admit.mjs",
       "mode": "corpus-only",
       "reason": "Ammissione di una sezione cantonale alla generazione (P8 del piano sezioni cantonali, D15/D16/D19): gate Remote Config con controllo esplicito del caricamento, sezione attiva nel core, budget giornaliero sui commit delle ultime 24h, tetto globale sulle run non terminali dei chiamanti cantonali letto paginando ogni stato e seguendo i link di paginazione e validando in modo fail-closed gli id univoci e la forma delle run (inclusi stato/conclusione e timestamp ISO) prima di deduplicarle fra stati, cessione al beacon di quota; con CANTON_HIGH_CADENCE_SECTIONS (Remote Config) budget 24 per le sezioni in lista e skip admit-cadence (slot consumato nel registro senza generare) per gli slot orari fuori dalla cadenza di base di 6 ore delle altre. Se un id si ripete nella paginazione, l'intera osservazione ambigua viene scartata e si rilegge lo stesso stato con un solo tentativo aggiuntivo in totale per ammissione. Se l'ambiguita' persiste, l'ammissione resta chiusa. Lo esegue il job section_gate di generate-article-core.yml. Esiste solo qui perche' la generazione degli articoli vive solo nel corpus: il sito non ha ne' i chiamanti ne' il profilo canton-sections.json.",
       "baseline": {
         "site": null,
-        "corpus": "6c122bb4827e9470",
-        "alignedAt": "2026-10-05"
+        "corpus": "fd8e12e7f5be09db",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -2877,8 +2887,8 @@
       "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
       "baseline": {
         "site": null,
-        "corpus": "4d5fccf5a77310ce",
-        "alignedAt": "2026-12-04"
+        "corpus": "cd5481799bc8e849",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -4280,6 +4290,16 @@
       }
     },
     {
+      "path": "generator/scripts/lib/prespend-rejection-memo.mjs",
+      "mode": "corpus-only",
+      "reason": "Memo cross-run dei verdetti negativi del classifier pre-spend, usato solo da create-article.mjs del corpus per ridurre le richieste LLM di selezione (F3.A.6). Il sito non esegue questi workflow.",
+      "baseline": {
+        "site": null,
+        "corpus": "ff2fc47a414efe27",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "generator/scripts/lib/llm-payload-diagnostics.mjs",
       "sitePath": "scripts/lib/llm-payload-diagnostics.mjs",
       "mode": "adapted",
@@ -5554,9 +5574,9 @@
       "sitePath": ".github/corpus-workflows/translate-pending.yml",
       "mode": "identical",
       "baseline": {
-        "site": "83c4952a2e7494e4",
-        "corpus": "83c4952a2e7494e4",
-        "alignedAt": "2026-12-01"
+        "site": "73f55a76e1b5aac0",
+        "corpus": "73f55a76e1b5aac0",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -5566,8 +5586,8 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "f0e82d75032a7a10",
-        "corpus": "f0e82d75032a7a10",
+        "site": "53bc287adef55e0f",
+        "corpus": "53bc287adef55e0f",
         "alignedAt": "2026-12-05"
       }
     },
@@ -5667,7 +5687,7 @@
       "reason": "Watchdog manuale della coda translate del corpus storico: censisce active/pending con sole GET bounded, separa la copertura storica troncabile e segnala il queue SLO. La preservazione rerun schedule e provata da workflow 347680591, run 33550046319, artifact 9817045831, schema v1 e token hash sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91; il recovery resta manuale per policy e il rerun autorizzato e protetto da claim/successor guard live.",
       "baseline": {
         "site": null,
-        "corpus": "2501c94b7846d635",
+        "corpus": "6cfb6ecf31029e7e",
         "alignedAt": "2026-09-01"
       }
     },
@@ -5677,7 +5697,7 @@
       "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, non riclassifica come pending una run workflow-level ancora `in_progress` quando il job `translate` e' gia' terminale e resta attivo solo il recovery/post-processing, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
       "baseline": {
         "site": null,
-        "corpus": "ffeface9e587c7b3",
+        "corpus": "cdce5fed61bd35cd",
         "alignedAt": "2026-12-05"
       }
     },
@@ -5697,7 +5717,7 @@
       "reason": "Recovery manuale corpus-only della coda translate: workflow_dispatch osserva per default in target-only e mantiene claim/executor separati; claim_and_rerun usa un claim immutabile e un successor guard effectively-once blob-bound. Lo schedule resta assente per policy anche con preservazione provata.",
       "baseline": {
         "site": null,
-        "corpus": "7c64e6bcc3f521d5",
+        "corpus": "512a402383f9fd25",
         "alignedAt": "2026-09-01"
       }
     },
@@ -5764,7 +5784,7 @@
     {
       "path": ".github/workflows/enable-native-automerge.yml",
       "mode": "adapted",
-      "reason": "Gemello del workflow del sito che arruola le PR nell'auto-merge nativo di GitHub. Adattato su due punti non copiabili: (1) il ponte Remote Config e' generator/scripts/load-rc-env.mjs, non scripts/load-rc-env.mjs, e i due file raw scaricati sono quelli; (2) l'identita' di merge e' GITHUB_PAT_NANAKO, non GITHUB_PAT — questo repo e' di un altro account. Il secondo punto e' anche la ragione per cui l'auto-merge nativo QUI e' diventato possibile: l'obiezione registrata sulle voci rimosse in questa stessa PR (\"non puo' abilitare il nativo con l'identita' corretta perche' manca la GitHub App del sito\") confondeva due cose — il nativo mergia con l'identita' di CHI lo abilita, e un PAT owner basta, quindi publish-api.yml continua a scattare.",
+      "reason": "Gemello del workflow del sito che arruola le PR nell'auto-merge nativo di GitHub. Adattato su due punti non copiabili: (1) il ponte Remote Config e' generator/scripts/load-rc-env.mjs, non scripts/load-rc-env.mjs, e i due file raw scaricati sono quelli; (2) l'identita' di merge e' il token della GitHub App del corpus (APP_ID/APP_PRIVATE_KEY, mint via scripts/ci/mint-app-token.mjs scaricato da main) con il PAT owner da Remote Config come riserva, solo su main perche' il provider WIF rifiuta gli altri ref (dal 2026-12-05). Il nativo mergia con l'identita' di CHI lo abilita: App e PAT non sono GITHUB_TOKEN, quindi publish-api.yml continua a scattare.",
       "baseline": {
         "site": "6a0eaccfdaf1330d",
         "corpus": "1b2cde79e60f98e2",
@@ -7211,8 +7231,8 @@
       "reason": "Matcher del generatore corpus per i link nel corpo verso landing lavoro del cantone, landing per professione e pagine tematiche per cantone (premi cassa malati, salario minimo): le URL vengono solo da generator/data/body-link-destinations.json, l'ancora e' sempre testo gia' presente nell'articolo. Il sito non genera articoli e non importa questo modulo; il confine col sito e' HTTP (le sitemap pubblicate).",
       "baseline": {
         "site": null,
-        "corpus": "ece332354c4330d2",
-        "alignedAt": "2026-11-28"
+        "corpus": "de1961c5e7d2b2c4",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7251,8 +7271,8 @@
       "reason": "Costruisce e verifica (HTTP 200 + canonical) l'elenco versionato generator/data/body-link-destinations.json leggendo le sitemap pubblicate del sito e gli hreflang delle pagine IT. Strumento del corpus: il sito pubblica le sitemap e non possiede ne' l'elenco ne' il suo consumatore nel generatore.",
       "baseline": {
         "site": null,
-        "corpus": "0282723abfc47b08",
-        "alignedAt": "2026-11-28"
+        "corpus": "bf02bfacd3d25356",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7263,6 +7283,26 @@
         "site": null,
         "corpus": "cbceaf82ae1f9e87",
         "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/tests/body-link-topic-page-aliases.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test degli alias di slug e della risoluzione per frase delle pagine tematiche per cantone (premi di cassa malati, salario minimo) nei link del corpo (O3 PR-2). Il generatore degli articoli vive solo nel corpus; il sito non ha questo matcher.",
+      "baseline": {
+        "site": null,
+        "corpus": "b1e19ababc167ea4",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/tests/body-link-topic-page-hub-priority.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test del tetto di 2 destinazioni e della priorita' pagina specifica (premi, salario minimo) > hub tematico cantonale nei link del corpo, nei due ordini di scrittura (O3 PR-1 + PR-2). Il generatore degli articoli vive solo nel corpus; il sito non ha questo matcher.",
+      "baseline": {
+        "site": null,
+        "corpus": "92f2adef14010b7d",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7663,7 +7703,7 @@
       "reason": "Rinnovo mensile del vocabolario di domanda per sezione cantonale (F6.2): rigenera generator/data/section-demand-vocabulary.json da Search Console con il filtro di privacy e apre una PR di soli dati. Il sito non ha ne' il builder ne' il ranker di sezione.",
       "baseline": {
         "site": null,
-        "corpus": "e8b9684ae3f550b6",
+        "corpus": "01583bf5f5a23a58",
         "alignedAt": "2026-11-28"
       }
     },

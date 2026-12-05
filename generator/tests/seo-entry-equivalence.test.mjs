@@ -158,18 +158,26 @@ test('le voci recenti del main sono byte-identiche al builder condiviso', () => 
   // `buildSeoEntry` requires provenance by construction, so this equivalence
   // sample is over the recent entries it can actually reconstruct rather than
   // turning that separate cover contract into a builder failure.
-  const governedEntries = entries
-    .filter(({ match }) => {
-      const block = seoSource.slice(match.lineStart, match.closeIdx + 1);
-      const imagePath = block.match(/"url"\s*:\s*`\$\{BASE_URL\}(\/images\/[^`\r\n]+)`/)?.[1];
-      if (!imagePath) return false;
-      const generatedRecord = generated.find((record) => record.imageUrl === imagePath);
-      const editorialRecord = editorial.find((record) => record.cover === imagePath);
-      return Boolean(credits.get(imagePath) || generatedRecord || editorialRecord
-        || imageRecordForPath(ROOT, imagePath, { strict: false }));
-    })
-    .slice(0, SAMPLE_SIZE)
-    .map(({ match }) => completeEntry(seoSource, match));
+  //
+  // The sample is the first SAMPLE_SIZE governed entries in date order, so the
+  // scan stops as soon as it has them. Filtering the whole file first gave the
+  // same sample but called `imageRecordForPath` (which re-reads the registries
+  // and the credit tree on every call) for every older entry: ~5-8 minutes of
+  // `generator-ci`, on the critical path of every PR that waits for it.
+  const isGoverned = ({ match }) => {
+    const block = seoSource.slice(match.lineStart, match.closeIdx + 1);
+    const imagePath = block.match(/"url"\s*:\s*`\$\{BASE_URL\}(\/images\/[^`\r\n]+)`/)?.[1];
+    if (!imagePath) return false;
+    const generatedRecord = generated.find((record) => record.imageUrl === imagePath);
+    const editorialRecord = editorial.find((record) => record.cover === imagePath);
+    return Boolean(credits.get(imagePath) || generatedRecord || editorialRecord
+      || imageRecordForPath(ROOT, imagePath, { strict: false }));
+  };
+  const governedEntries = [];
+  for (const entry of entries) {
+    if (governedEntries.length >= SAMPLE_SIZE) break;
+    if (isGoverned(entry)) governedEntries.push(completeEntry(seoSource, entry.match));
+  }
 
   assert.equal(governedEntries.length, SAMPLE_SIZE, 'equivalence sample is smaller than the required fixed sample');
   const identical = [];
