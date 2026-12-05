@@ -902,7 +902,8 @@ test('i publisher rapidi eseguono il syntax gate con lo stesso fallback full', (
     'il parent deve coniare il nonce che il preflight usa per riconoscere il refresh');
   assert.match(refreshWorkflow, /inputs\[dispatch_nonce\]=\$HANDOFF_NONCE/,
     'il dispatch del publisher deve inoltrare il nonce del parent');
-  const continuationNoncePattern = refreshWorkflow.match(
+  const publisherWorkflow = fs.readFileSync(FAST_ARTICLE_WORKFLOW, 'utf8');
+  const continuationNoncePattern = publisherWorkflow.match(
     /\[\[ "\$HANDOFF_NONCE" =~ ([^\n]+?) \]\]/u,
   )?.[1]?.trim();
   assert.ok(continuationNoncePattern, 'il gate di continuazione deve dichiarare la grammatica del nonce');

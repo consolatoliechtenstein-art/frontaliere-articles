@@ -526,6 +526,8 @@ test('il refresh ammette solo i fallback SEO catalogati con copertura body tutta
       seoFallbackIds: [],
     });
 
+    rmSync(partialPath);
+
     const regularId = 'ordinary-refresh-target';
     const regularFiles = bodyFilesForArticleIds('frontaliere', [regularId]);
     for (const relative of regularFiles) {
