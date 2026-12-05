@@ -9,7 +9,7 @@ export const COVER_DRAIN_UPSTREAM_PATHS = Object.freeze({
   generator: '.github/workflows/generate-article.yml',
 });
 
-const PRODUCTION_CLOCK_RUN_NAME_RE = /^\[dispatch-source-key=auto-scan\] \[dispatch-mode=production\] \[loop-clock corpus-generation-slot-(frontaliere|svizzera)@[^]]+\] \[generation-slot generate-article\/(frontaliere|svizzera)\/[^]]+\] Generate Blog Article$/u;
+const PRODUCTION_CLOCK_RUN_NAME_RE = /^\[dispatch-source-key=auto-scan\] \[dispatch-mode=production\] \[loop-clock corpus-generation-slot-(frontaliere|svizzera)@[^\]]+\] \[generation-slot generate-article\/(frontaliere|svizzera)\/[^\]]+\] Generate Blog Article$/u;
 
 function decision(shouldDrain, message) {
   return { shouldDrain, message };
