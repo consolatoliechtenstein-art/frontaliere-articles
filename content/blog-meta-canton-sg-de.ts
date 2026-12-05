@@ -114,6 +114,9 @@ const blogMetaCantonSgDe: Record<string, string> = {
     'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'Neues Gesetz für Bushaltestellen: separate Busbuchten auf Kantonsstraßen',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'Der Kantonsrat von St. Gallen unterstützt die Änderung des Straßengesetzes, um Busbuchten bei neuen Bushaltestellen an Kantonsstraßen zur Regel zu machen.',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.san-gallo-mandato-cellulari-scuola.title': 'St. Gallen: Auftrag für ein Gesetz zu Mobiltelefonen an Schulen',
+    'blog.article.san-gallo-mandato-cellulari-scuola.excerpt': 'Der Kantonsrat beauftragt die Regierung, ein Gesetz vorzubereiten, das Mobiltelefone im gesamten Bereich der obligatorischen Schulen verbietet.',
+    'blog.article.san-gallo-mandato-cellulari-scuola.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonSgDe;

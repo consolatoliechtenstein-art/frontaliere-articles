@@ -40,7 +40,7 @@ test('un workflow_run su main resta un no-op, mentre una PR da fork chiamata mai
     .trim();
   assert.equal(
     condition,
-    "(github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch != '' && github.event.workflow_run.head_repository.full_name != '' && !(github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_branch == github.event.repository.default_branch))) && (github.event_name == 'workflow_run' || inputs.pr_number != '' || (github.event_name == 'pull_request_review' && github.event.pull_request.draft == false) || (github.event_name == 'pull_request_target' && github.event.pull_request.draft == false))",
+    "(github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch != '' && github.event.workflow_run.head_repository.full_name != '' && !(github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_branch == github.event.repository.default_branch))) && (github.event_name == 'workflow_run' || inputs.pr_number != '' || (github.event_name == 'pull_request_review' && github.event.pull_request.draft == false) || (github.event_name == 'pull_request_target' && github.event.pull_request.draft == false))",
   );
   const trigger = source.slice(source.indexOf('\n  workflow_run:\n'));
   assert.doesNotMatch(trigger, /\n {4}branches-ignore:/);
