@@ -115,10 +115,10 @@ jobs:
         id: collect
         env:
           # Autori ammessi per questo repo: l'owner corrente (non un nome scritto a
-          # mano) piu' i login storici, cosi' le PR vecchie restano idonee.
+          # mano), il sito e le automazioni; l'account storico non e' piu' un autore.
           # Mantiene il filtro esplicito anche quando il collector viene eseguito
           # su un checkout senza il default di modulo (es. sandbox/test).
-          FOLLOWUP_ELIGIBLE_AUTHORS: '${{ github.repository_owner }},nanakokyobashi-rgb,valerielinc-ops,claude,github-actions'
+          FOLLOWUP_ELIGIBLE_AUTHORS: '${{ github.repository_owner }},valerielinc-ops,claude,github-actions'
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           FOLLOWUP_SITE_REPO: valerielinc-ops/frontaliere-si-o-no

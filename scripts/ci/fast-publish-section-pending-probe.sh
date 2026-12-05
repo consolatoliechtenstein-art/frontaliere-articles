@@ -16,7 +16,22 @@
 #    sostituzione puo' avvenire solo quando il run corrente entra nel gruppo,
 #    cioe' dopo il suo avvio; 5 minuti di margine coprono lo sfasamento degli
 #    orologi.
+#
+# Anche un PUSH incrementale (decisione del proprietario 2026-12-05: i push
+# normali ripubblicano solo le pagine toccate) passa da qui, con due differenze:
+#  - se il target e' gia' full-section (TARGET_BOOTSTRAP=true) il render copre
+#    ogni pagina e non c'e' niente da perdere: stampa `true` senza leggere i run;
+#  - dopo il controllo dei run verifica con section-manifest-completeness.mjs
+#    che il manifest pubblicato, piu' gli ID che il giro rende (TARGET_IDS_JSON),
+#    contenga tutte le pagine articolo attese. Un manifest assente (prima
+#    pubblicazione), incompleto o illeggibile stampa `false`: full-section.
 set -euo pipefail
+
+if [ "${EVENT_NAME:-}" = 'push' ] && [ "${TARGET_BOOTSTRAP:-false}" = 'true' ]; then
+  echo "::notice::push con target full-section: il render copre ogni pagina, nessun finalize sostituito puo' perdere lavoro" >&2
+  echo true
+  exit 0
+fi
 
 : "${REPO:?REPO is required}"
 : "${CURRENT_RUN_ID:?CURRENT_RUN_ID is required}"
@@ -104,6 +119,16 @@ done <<<"$candidates"
 
 if [ "$suspects" = '0' ]; then
   echo "::notice::nessun run push con jobs di $section vivi o cancellati dopo l'inizio del run corrente: sostituzione di un finalize pending esclusa" >&2
+  if [ "${EVENT_NAME:-}" = 'push' ]; then
+    if complete="$(node scripts/ci/section-manifest-completeness.mjs --section "$section" --phase pre \
+        --ids-json "${TARGET_IDS_JSON:-[]}" --format bool)" && [ "$complete" = 'true' ]; then
+      echo "::notice::manifest di $section completo con gli ID del giro: render incrementale" >&2
+    else
+      echo "::notice::manifest di $section assente, incompleto o non verificabile: render full-section" >&2
+      echo false
+      exit 0
+    fi
+  fi
   echo true
 else
   echo "::notice::$suspects run push con jobs di $section da considerare: non escludo la sostituzione di un finalize pending, render full-section" >&2

@@ -787,12 +787,14 @@ import {
   CANTON_NONNEWS_POOL_ID,
   COVERAGE_WINDOW_DAYS as NONNEWS_COVERAGE_WINDOW_DAYS,
   buildNonNewsSourceContent,
+  GENERATION_RATE_LIMIT_RETRY as NONNEWS_RATE_LIMIT_RETRY,
   fetchSourcePage as fetchNonNewsSourcePage,
   isNonNewsSection,
   loadTopicPool as loadNonNewsTopicPool,
   pickNonNewsTopic,
   sourceCoveredWithin,
   validateTopicPool as validateNonNewsTopicPool,
+  withRateLimitRetry as withNonNewsRateLimitRetry,
 } from './lib/canton-nonnews.mjs';
 // Selezione per domanda di ricerca nelle sezioni cantonali (F6.2): locale, senza LLM.
 import {
@@ -23677,6 +23679,20 @@ async function main() {
       RUN_REPORT.evergreenPool.ran = true;
       RUN_REPORT.evergreenPool.size = nonNewsPool.topics.length;
       const nonNewsTried = new Set();
+      // Stesso wrapper della verifica (429: retry limitato + pausa per host), con
+      // budget ridotto: il run ha una scadenza. Uno per run, cosi' la pausa per
+      // host vale fra un tentativo e l'altro.
+      const nonNewsPagedFetch = withNonNewsRateLimitRetry(
+        (pageUrl, fetchOpts) => fetchNonNewsSourcePage(pageUrl, fetchOpts),
+        {
+          ...NONNEWS_RATE_LIMIT_RETRY,
+          // Nessuna attesa, tentativo o timeout oltre il tempo residuo meno la riserva.
+          deadlineMs: () => _sigtermStopRequested
+            ? Date.now()
+            : RUN_START_MS + RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS,
+          log: (m) => console.error(m),
+        },
+      );
       for (let attempt = 1; attempt <= NONNEWS_MAX_ATTEMPTS; attempt++) {
         if (newAttemptWallExceeded()) {
           console.error('⏱️  Budget wall-clock superato — interrompo i tentativi non-news; deferito al prossimo run.');
@@ -23701,8 +23717,19 @@ async function main() {
           ),
           otherCantonArticles: otherCantonRecentArticles,
           isPreflightDuplicate: (topic) => preFlightEvergreenCheck({ keyword: topic.keyword }).duplicate === true,
-          fetchPage: (pageUrl) => fetchNonNewsSourcePage(pageUrl),
+          fetchPage: nonNewsPagedFetch,
+          hasTimeLeft: () => !_sigtermStopRequested
+            && RUN_WALL_BUDGET_MS - (Date.now() - RUN_START_MS) >= MIN_VIABLE_ATTEMPT_MS,
         });
+        if (_sigtermStopRequested) {
+          RUN_REPORT.notes.push('Canton non-news loop stopped after SIGTERM');
+          break;
+        }
+        if (pick?.timeExhausted) {
+          // Stesso esito dichiarato della riserva controllata a inizio tentativo.
+          RUN_REPORT.notes.push(`Canton non-news loop stopped early: minimum-viable-attempt reserve (attempt=${attempt})`);
+          break;
+        }
         if (!pick) {
           // Riga propria e non `reportEvergreenPoolSaturation`: quella e' il
           // contratto del pool evergreen nazionale (watchdog e denominatore).

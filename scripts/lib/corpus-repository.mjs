@@ -20,9 +20,11 @@ import { fileURLToPath } from 'node:url';
 export const FALLBACK_REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
 
 /**
- * Account storico del corpus (sospeso il 2026-11-29). Resta riconosciuto SOLO
- * per le PR/commenti storici nelle allowlist di autori fidati, accanto al
- * nuovo owner, mai al suo posto.
+ * Account storico del corpus (sospeso il 2026-11-29). Serve SOLO a leggere i
+ * riferimenti storici scritti nel testo (`<owner>/frontaliere-articles#N`) e a
+ * etichettare prove raccolte su quel repo. NON e' un attore fidato: il repo
+ * ripristinato non ha PR ne' commenti di quell'account, e un login che non
+ * controlliamo piu' non deve poter firmare claim, lease o PR del ciclo.
  */
 export const HISTORICAL_CORPUS_OWNERS = Object.freeze(['nanakokyobashi-rgb']);
 
@@ -66,9 +68,9 @@ export function corpusPat(env = process.env) {
   return String(env?.[corpusPatEnvName(env)] || env?.CORPUS_RUNTIME_PAT || '');
 }
 
-/** Owner correnti + storici, per le allowlist di autori/attori fidati. */
+/** Owner corrente, per le allowlist di autori/attori fidati (lo storico no). */
 export function corpusTrustedOwners(env = process.env) {
-  return [...new Set([corpusOwner(env), ...HISTORICAL_CORPUS_OWNERS])];
+  return [corpusOwner(env)];
 }
 
 function escapeRegExp(text) {
@@ -77,13 +79,14 @@ function escapeRegExp(text) {
 
 /**
  * Regex di attori fidati del ciclo: i bot/automazioni fissi, `valerielinc-ops`
- * e gli owner del corpus (corrente + storico).
- * `owners` sostituisce l'elenco di default (owner corrente + storici).
+ * e l'owner corrente del corpus.
+ * `owners` sostituisce l'elenco di default (l'owner corrente).
  */
 export function trustedActorRegExp({ flags = 'i', env = process.env, owners: ownerList } = {}) {
-  const owners = (ownerList ?? corpusTrustedOwners(env)).map(escapeRegExp).join('|');
+  // `valerielinc-ops` chiude l'elenco: mai un'alternativa vuota, che accetterebbe il login ''.
+  const owners = [...(ownerList ?? corpusTrustedOwners(env)).filter(Boolean), 'valerielinc-ops'].map(escapeRegExp).join('|');
   return new RegExp(
-    `^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${owners}|valerielinc-ops)$`,
+    `^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${owners})$`,
     flags,
   );
 }

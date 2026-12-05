@@ -152,7 +152,7 @@ test('ogni consumer critico re-inietta il token runtime nel comando che muta Git
     'issue-fix.yml': /SITE_TOKEN="\$\{GITHUB_PAT:-\}" node scripts\/ci\/handoff-to-site\.mjs/,
     'issue-triage-sweep.yml': /GITHUB_PAT="\$runtime_pat" node scripts\/ci\/triage-sweep\.mjs/,
     'pr-autorebase.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/pr-autorebase\.mjs/,
-    'review-quota-rescuer.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs/,
+    'review-quota-rescuer.yml': /GH_TOKEN="\$rescuer_token" GH_FALLBACK_TOKEN="\$fallback_pat" node scripts\/ci\/review-quota-rescuer\.mjs/,
     'pr-redcheck-fixer.yml': /push_token="\$\{CORPUS_RUNTIME_PAT:-\}"/,
     // Il re-queue di recycle deve passare il sender gate di issue-fix: PAT
     // con identita' verificata, non l'App token (frontaliere-automation[bot]).
@@ -214,19 +214,18 @@ test('i consumer del lease usano il PAT runtime per il bucket REST separato', ()
   }
 });
 
-test('issue-fix legge il set identical trusted con il PAT runtime, senza fallback silenzioso', () => {
+test('issue-fix legge il ref main del set identical trusted con git ls-remote, senza quota REST', () => {
   const yaml = source('issue-fix.yml');
   const start = yaml.indexOf('      - name: Materialize trusted identical fixer set from main');
   assert.ok(start >= 0, 'step trusted identical mancante');
   const end = yaml.indexOf('\n      - name:', start + 1);
   const step = yaml.slice(start, end < 0 ? yaml.length : end);
-  const exportAt = step.indexOf('export GH_TOKEN="$runtime_pat"');
-  const lookupAt = step.indexOf('trusted_sha=$(timeout --kill-after=1s 60s gh api');
   assert.match(step, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   assert.match(step, /if \[ -z "\$runtime_pat" \]; then[\s\S]*available=false/);
-  assert.ok(exportAt >= 0, 'il PAT operativo non viene esportato nel preflight trusted');
-  assert.ok(lookupAt > exportAt, 'la lettura del ref main deve avvenire dopo il passaggio al PAT');
-  assert.match(step, /never silently fall back to GITHUB_TOKEN/);
+  assert.match(step, /trusted_sha=\$\(timeout --kill-after=1s 60s git ls-remote origin refs\/heads\/main \| cut -f1\)/);
+  assert.doesNotMatch(step, /gh api "repos\/\$REPO\/git\/ref\/heads\/main"/,
+    'la lettura del ref main non deve consumare quota REST (il PAT si esaurisce ogni ora)');
+  assert.match(step, /git fetch --no-tags origin "\$trusted_sha"/);
 });
 
 test('issue-fix passa la capability workflows dalla shell runtime al prompt', () => {
@@ -252,7 +251,7 @@ test('i consumer che puliscono runtime_pat conservano l’exit status del comand
     'pr-autorebase: unset non deve mascherare un errore del consumer');
 
   const rescuer = source('review-quota-rescuer.yml');
-  assert.match(rescuer, /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs\n\s+rc=\$\?\n\s+unset runtime_pat\n\s+exit "\$rc"/,
+  assert.match(rescuer, /GH_TOKEN="\$rescuer_token" GH_FALLBACK_TOKEN="\$fallback_pat" node scripts\/ci\/review-quota-rescuer\.mjs\n\s+rc=\$\?\n\s+unset runtime_pat rescuer_token fallback_pat\n\s+exit "\$rc"/,
     'review-quota-rescuer: unset non deve mascherare il fallimento della probe o del rerun');
 });
 
@@ -427,4 +426,29 @@ test('gli eventi della nuova identità raggiungono fixer e decomposer solo dal s
   assert.match(drainer, /^  id-token: write$/m);
   assert.match(drainer, /shell: node scripts\/ci\/run-corpus-routing-with-pat\.mjs \{0\}/);
   assert.doesNotMatch(drainer, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
+});
+
+test('--agent-step aggiunge solo pipefail: nessun ramo per il repository dell account precedente', async () => {
+  const env = {
+    GITHUB_REPOSITORY: 'consolatoliechtenstein-art/frontaliere-articles',
+    GITHUB_REF: 'refs/heads/main',
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'google-fixture',
+  };
+  const spawnImpl = (executable, args, options) => {
+    assert.equal(executable, 'bash');
+    assert.deepEqual(args, ['--noprofile', '--norc', '-e', '-o', 'pipefail', '/tmp/runner-fixture.sh']);
+    assert.equal(options.env.CORPUS_RUNTIME_PAT, 'repo-fixture');
+    const child = new EventEmitter();
+    queueMicrotask(() => child.emit('exit', 0));
+    return child;
+  };
+  assert.equal(await runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env, readPat: async () => 'repo-fixture', spawnImpl, agentStep: true,
+  }), 0);
+  await assert.rejects(runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
+    env: { ...env, GITHUB_REPOSITORY: 'former-owner/frontaliere-articles' },
+    readPat: async () => assert.fail('a foreign repository read a PAT'),
+    spawnImpl: () => assert.fail('a foreign repository invoked the shell'),
+    agentStep: true,
+  }), /authorized restored corpus workflow/);
 });
