@@ -1,0 +1,191 @@
+/**
+ * numeric-contract-type-marks.test.mjs — terza review della PR #95: una
+ * marcatura di tipo nella traduzione equivale alla cifra semplice SOLO se
+ * anche la fonte ha lo stesso tipo.
+ *
+ * LA REGOLA. Ordinale, orario, decennio e valuta sono tipi. Il confronto
+ * scartava il suffisso ordinale fuori dalle date (`7` e `7th` diventavano
+ * `7`), convertiva `9` in `9 a.m.` senza che il sorgente parlasse di un
+ * orario e lasciava passare `25h` come `25`. Ora:
+ * - un ordinale (`7th`, `7ème`, `7°`, `7ª`) vale solo contro un ordinale del
+ *   sorgente; il punto ordinale tedesco (`7.`) non si distingue da un punto
+ *   fermo e vale solo dove il sorgente scrive `ª`; `12°` contro `12.` resta
+ *   rigettato (un grado non e' un ordinale);
+ * - un orario (`9 a.m.`, `15h45`, `21h`) vale solo se il sorgente esprime un
+ *   orario per quella cifra (`alle 9`, `ore 9:00`, una forma `9:00`); le ore
+ *   oltre 23 (`25h`) sono una durata e chiedono le «ore» del sorgente;
+ * - il decennio (`1970s`) vale solo contro un decennio del sorgente; la
+ *   valuta resta un conflitto se diversa su entrambi i lati, ma una valuta
+ *   nominata per chiarezza dalla traduzione e' ammessa (richiederla al
+ *   sorgente rigettava 68 campi pubblicati);
+ * - eccezioni misurate sul replay: il giorno del mese scritto come numero
+ *   (`il 27`, `fino al 20`) puo' avere l'ordinale nel target (`27th`), `50er`
+ *   tedesco e' un aggettivo e non un ordinale, un orario puo' avere due
+ *   estremi (`dalle 8 alle 16-17`).
+ *
+ * COME GIRA. Stessa tecnica di numeric-contract-format-variants.test.mjs.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { translatedStringOrNull, isSourcePassthrough } from '../scripts/lib/article-free-mt.mjs';
+import { detectTruncation } from '../scripts/lib/article-factuality-gates.mjs';
+import {
+  balanceMarkdownMarkers,
+  hasSameLineSkeleton,
+  lineStructuralSignature,
+  opaqueSpanSignature,
+} from '../scripts/lib/free-translate.mjs';
+import { tableHeaderColumnPipeAmbiguity } from '../scripts/lib/html-tag-scanner.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const src = readFileSync(path.resolve(HERE, '../scripts/create-article.mjs'), 'utf-8');
+globalThis.__frontaliereTableHeaderColumnPipeAmbiguity = tableHeaderColumnPipeAmbiguity;
+
+function extractFunctionSource(startMarker) {
+  const start = src.indexOf(startMarker);
+  assert.notEqual(start, -1, `${startMarker} non trovata in create-article.mjs`);
+  const end = src.indexOf('\n}\n', start);
+  assert.notEqual(end, -1, `fine di ${startMarker} non trovata in create-article.mjs`);
+  return src.slice(start, end + 2);
+}
+
+const COUNT_WORDS_SRC = extractFunctionSource("function countWords(text = '') {");
+const SPLIT_TRANSLATION_CHUNKS_SRC = extractFunctionSource(
+  'function splitIntoTranslationChunks(bodyText, chunkTarget, keepDefaultProtectedCap = false) {',
+);
+const realChunker = new Function(
+  'lineStructuralSignature',
+  `${COUNT_WORDS_SRC}\n${SPLIT_TRANSLATION_CHUNKS_SRC}\nreturn splitIntoTranslationChunks;`,
+)(lineStructuralSignature);
+
+const TABLE_HEADER_MARKER_HELPERS_SRC = (() => {
+  const start = src.indexOf('const TABLE_HEADER_COLUMN_MARKER_NONCE_KEY =');
+  assert.notEqual(start, -1, 'helper dei marker per le colonne non trovato');
+  const end = src.indexOf('\n// Thin in-script wrapper: bind the lib field-translator', start);
+  assert.notEqual(end, -1, 'fine degli helper dei marker per le colonne non trovata');
+  return `const tableHeaderColumnPipeAmbiguity = globalThis.__frontaliereTableHeaderColumnPipeAmbiguity;\n${src.slice(start, end)}`;
+})();
+const TRANSLATE_IN_CHUNKS_SRC = (() => {
+  const start = src.indexOf('  async function translateInChunks(\n    bodyText,\n    fieldKey,\n    makeChunkPrompt,\n    labelPrefix,\n    targetLang,\n    { pretranslatedResult = null, forceLegacy =');
+  assert.notEqual(start, -1, 'translateInChunks non trovata in create-article.mjs');
+  const end = src.indexOf('\n  }\n', start);
+  assert.notEqual(end, -1, 'fine di translateInChunks non trovata in create-article.mjs');
+  return `${TABLE_HEADER_MARKER_HELPERS_SRC}\n${src.slice(start, end + 4)}`;
+})();
+const makeTranslator = new Function(
+  'splitIntoTranslationChunks', 'callWithRetry', 'countWords', 'translatedStringOrNull', 'isSourcePassthrough', 'balanceMarkdownMarkers', 'hasSameLineSkeleton', 'lineStructuralSignature', 'detectTruncation', 'opaqueSpanSignature',
+  `${TRANSLATE_IN_CHUNKS_SRC}\nreturn translateInChunks;`,
+);
+
+/** Il validatore vero davanti a una traduzione fissa; null = rigettata. */
+async function validated(source, translated, locale) {
+  const original = console.error;
+  console.error = () => {};
+  try {
+    const translateInChunks = makeTranslator(
+      (bodyText) => realChunker(bodyText, 100000),
+      async () => ({ body1: translated }),
+      (text) => String(text).trim().split(/\s+/u).filter(Boolean).length,
+      translatedStringOrNull,
+      isSourcePassthrough,
+      balanceMarkdownMarkers,
+      hasSameLineSkeleton,
+      lineStructuralSignature,
+      detectTruncation,
+      opaqueSpanSignature,
+    );
+    return await translateInChunks(source, 'body1', (chunk) => chunk, 'test-format-variants', locale);
+  } finally {
+    console.error = original;
+  }
+}
+
+async function accepts(source, translated, locale, message) {
+  assert.equal(await validated(source, translated, locale), translated, message);
+}
+
+async function rejects(source, translated, locale, message) {
+  assert.equal(await validated(source, translated, locale), null, message);
+}
+
+
+test('un ordinale nella traduzione vale solo contro un ordinale del sorgente', async () => {
+  const quantity = 'Ci sono 7 casi aperti.';
+  await rejects(quantity, 'There are 7th cases open.', 'en', 'una quantita\' non diventa un ordinale (7th)');
+  await rejects(quantity, 'Il y a 7ème cas ouverts.', 'fr', '7ème');
+  await rejects(quantity, 'Il y a 7e cas ouverts.', 'fr', '7e');
+  await accepts(
+    'Gli alunni di 7° anno partecipano.',
+    'The pupils of the 7th year take part.',
+    'en',
+    '7° → 7th',
+  );
+  await accepts(
+    'Gli alunni di 7° anno partecipano.',
+    'Les élèves de 7ème année participent.',
+    'fr',
+    '7° → 7ème',
+  );
+  const feminine = 'La 7ª edizione si tiene a maggio.';
+  await accepts(feminine, 'Die 7. Ausgabe findet im Mai statt.', 'de', '7ª → 7. (punto ordinale tedesco)');
+  await accepts(feminine, 'The 7th edition takes place in May.', 'en', '7ª → 7th');
+  await accepts(feminine, 'La 7ème édition a lieu en mai.', 'fr', '7ª → 7ème');
+  await rejects(
+    'Temperatura misurata a 12° dopo altre parole.',
+    'Temperatur gemessen bei 12. nach anderen Wörtern.',
+    'de',
+    '12° → 12. resta rigettato',
+  );
+  await accepts('Ci sono 7 edizioni a maggio.', 'Es gibt 7 Ausgaben im Mai.', 'de', 'una quantita\' resta una quantita\'');
+});
+
+test('il giorno del mese scritto come numero puo\' avere l\'ordinale nel target; 50er non e\' un ordinale', async () => {
+  await accepts('Il termine scade fino al 20 del mese.', 'The deadline runs until the 20th of the month.', 'en', 'fino al 20 → 20th');
+  await accepts('Evento martedì 27 in piazza.', 'Event on Tuesday 27th in the square.', 'en', 'martedì 27 → 27th');
+  await rejects('Ci sono 27 eventi in piazza.', 'There are 27th events in the square.', 'en', 'una quantita\' non e\' un giorno');
+  await accepts('Negli anni \'50 nacque la ditta.', 'Die Firma entstand in den 50er-Jahren.', 'de', 'anni \'50 → 50er');
+  await accepts('Riguarda le zone 30 della città.', 'Es betrifft die 30er-Zonen der Stadt.', 'de', 'zone 30 → 30er-Zonen');
+  await accepts('Dalle 8 alle 16-17 con pausa.', 'De 8h à 16h-17h avec pause.', 'fr', 'estremi di un intervallo di orari');
+  await accepts('La 14ª sessione si apre.', 'Die 14. (ordentliche) Sitzung beginnt.', 'de', '14ª → 14. seguito da una parentesi');
+});
+
+test('un orario nella traduzione vale solo se il sorgente esprime un orario', async () => {
+  await rejects('Sono 9 persone presenti.', 'There are 9 a.m. people present.', 'en', '9 → 9 a.m. (conteggio)');
+  await rejects('Sono 12 persone presenti.', 'There are 12 p.m. people present.', 'en', '12 → 12 p.m. (conteggio)');
+  await accepts('Inizio alle 9.', 'Starts at 9 a.m.', 'en', 'alle 9 → 9 a.m.');
+  await accepts('Inizio ore 9:00.', 'Starts at 9 a.m.', 'en', 'ore 9:00 → 9 a.m.');
+  await accepts('Pranzo alle 12.', 'Lunch at 12 p.m.', 'en', 'alle 12 → 12 p.m.');
+  await accepts('Fine fino alle 21 circa.', 'Ends until about 9 p.m.', 'en', 'alle 21 → 9 p.m.');
+  await rejects('Sono 9 persone presenti.', 'Il y a 9h personnes présentes.', 'fr', '9 → 9h (conteggio)');
+  await accepts('Inizio alle 9.', 'Début à 9h.', 'fr', 'alle 9 → 9h');
+  await rejects('Il prezzo è 16,30 franchi.', 'Le prix est de 16h30 francs.', 'fr', '16,30 → 16h30 (non un orario)');
+  await accepts('Inizio alle 16.30.', 'Début à 16h30.', 'fr', 'alle 16.30 → 16h30');
+  await accepts('Pubblicato ore 15.45.', 'Publié à 15 h 45.', 'fr', 'ore 15.45 → 15 h 45');
+  await accepts('Orario: 6.00-20.00 al giorno.', 'Horaire : 6h00-20h00 par jour.', 'fr', 'una forma 6.00 e\' gia\' un orario');
+});
+
+test('le ore oltre 23 sono una durata: 25h vale 25 solo se il sorgente dice 25 ore', async () => {
+  await rejects('Sono 25 persone presenti.', 'Il y a 25h personnes.', 'fr', '25 → 25h (caso della review)');
+  await rejects('Sono 24 persone presenti.', 'Il y a 24h personnes.', 'fr', '24 → 24h');
+  await accepts('Un turno di 25 ore.', 'Un service de 25h.', 'fr', '25 ore → 25h');
+  await accepts('Un turno di 12 ore.', 'Un service de 12h.', 'fr', '12 ore → 12h');
+});
+
+test('anche decennio, valuta e percentuale seguono la regola del tipo', async () => {
+  await rejects('Nel 1970 fu fondata la società.', 'The company was founded in the 1970s.', 'en', 'nel 1970 → 1970s');
+  await accepts('Negli anni 1970 fu fondata.', 'It was founded in the 1970s.', 'en', 'anni 1970 → 1970s');
+  await rejects('Costa CHF 5.', 'Coûte 5 euros.', 'fr', 'CHF 5 → 5 euros: un\'altra valuta');
+  await accepts(
+    'Costa 5 milioni al giorno.',
+    'Coûte 5 millions de francs par jour.',
+    'fr',
+    'una valuta nominata per chiarezza resta ammessa (68 campi pubblicati la nominano)',
+  );
+  await accepts('Costa CHF 5.', 'Coûte 5 francs.', 'fr', 'CHF 5 → 5 francs');
+  await rejects('Sono 38 persone.', '38 percent are persons.', 'en', '38 → 38 percent');
+  await accepts('Il 38% è soddisfatto.', '38 percent are satisfied.', 'en', '38% → 38 percent');
+});

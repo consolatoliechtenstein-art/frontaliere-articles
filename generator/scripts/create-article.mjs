@@ -17394,7 +17394,9 @@ async function translateArticle(data) {
       }
       return masked + value.slice(cursor);
     };
-    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null, sourceFigures = null, sourceDecades = null, locale = null } = {}) => {
+    const numericContract = (text, codeSpans = [], {
+      sourceDateOrdinals = null, sourceFigures = null, sourceDecades = null, sourceOrdinals = null, sourceDays = null, sourceTimes = null, locale = null,
+    } = {}) => {
       // URLs and code spans are source-owned atoms, not numeric facts. Mask
       // them before matching numbers so `/123` in a link target or ``123`` in
       // code cannot create an association that a normal label translation
@@ -17461,6 +17463,7 @@ async function translateArticle(data) {
           return Number(clock[1]) <= 23 && Number(clock[2]) <= 59 ? canon(clock[1], clock[2]) : `${rawToken}!`;
         }
         if (/[:hH]/u.test(rawToken) && !/^\d+[hH]$/u.test(rawToken)) return `${rawToken}!`;
+        if (/^\d+[hH]$/u.test(rawToken)) return legacy;
         if (!locale) return legacy;
         const marks = rawToken.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
         if (marks.length === 0 || /[^\d.,'’\u00a0\u202f ]/u.test(rawToken)) return legacy;
@@ -17939,14 +17942,22 @@ async function translateArticle(data) {
         const dateMonth = dateOrdinal ? dateMonthForCandidate(candidateIndex) : null;
         const dateRangeEndpoint = hasDateRangeBefore(candidateIndex) || hasDateRangeAfter(candidateIndex);
         const normalizedSign = dateOrdinal && dateRangeEndpoint && (sign === '-' || sign === '−') ? '' : sign;
-        // Outside a date, the feminine ordinal marker `ª` (`13ª rendita` →
-        // `13. Rente`, `13th`) and a localized ordinal suffix (`7ème`, `34th`)
-        // add no figure: only the digits are source-owned. `°`/`º` stay a
-        // degree unit, because `12°` → `12.` must keep being rejected, and a
-        // percentage keeps its unit.
-        const normalizedUnit = dateOrdinal
+        // A type mark (ordinal, clock time, decade, currency) in one text only
+        // equals the plain figure when the OTHER text has the same type: `7`
+        // is not `7th`/`7ème`, `9` is not `9 a.m.`, `25h` is not `25`, `nel
+        // 1970` is not `1970s`. The ordinal marks `°`, `º`, `ª` and the
+        // localized suffixes (`7ème`, `34th`) are one type; the German
+        // ordinal dot (`13. Rente`) cannot be told from a full stop, so it is
+        // read as ordinal only where the source wrote `ª`. `12°` → `12.`
+        // keeps being rejected (a degree is no ordinal), and a percentage keeps
+        // its unit.
+        // German `50er`/`30er-Zonen` is an adjective suffix, not an ordinal.
+        const suffixIsOrdinal = Boolean(candidate.ordinalSuffix)
+          && !(locale === 'de' && /^er$/iu.test(candidate.ordinalSuffix));
+        const ordinalMarked = unit === '°' || unit === 'º' || unit === 'ª' || suffixIsOrdinal;
+        let normalizedUnit = dateOrdinal
           ? 'date-ordinal:' + dateMonth
-          : lineLeadingOrdinal ? '.' : unit === '%' ? '%' : unit === '°' || unit === 'º' ? '°'
+          : lineLeadingOrdinal ? '.' : unit === '%' ? '%' : ordinalMarked ? 'ord'
             : keepsDecadeSuffix ? 'decade' : '';
         // A 12-hour clock time names the same figure as the 24-hour one:
         // `9 p.m.`/`9:30 p.m.` is `21`/`2130`. Only the exact shift is
@@ -17964,6 +17975,28 @@ async function translateArticle(data) {
           } else {
             figureDigits = `${unsigned}!${meridiem}m`;
           }
+        }
+        // The time marks (`9 a.m.`, `15h45`, `16:30`, `21h`) only equal the
+        // plain figure when the source expresses a time for that figure: a
+        // time cue (`alle 9`, `ore 9:00`), a clock form, or hours (`25 ore`).
+        // Hours past 23 are a duration and need the source's `ore`.
+        if (sourceTimes && !figureDigits.endsWith('!') && !figureDigits.includes('!')
+          && (meridiem || /[:hH]/u.test(unsigned))) {
+          const hourOnly = /^\d+[hH]$/u.test(unsigned);
+          const provenTime = hourOnly && Number(figureDigits) > 23
+            ? sourceTimes.hours.has(figureDigits)
+            : sourceTimes.clock.has(figureDigits) || (hourOnly && sourceTimes.hours.has(figureDigits));
+          if (!provenTime) figureDigits = `${figureDigits}~time`;
+        }
+        if (!normalizedUnit && locale === 'de' && sourceOrdinals && !unit && sourceOrdinals.has(figureDigits)
+          && /^\.[\s\u00a0]+[\p{L}(«"]/u.test(value.slice(candidate.end))) {
+          normalizedUnit = 'ord';
+        }
+        // A day of the month the source wrote as a plain number (`il 27`,
+        // `martedì 27`, `fino al 20`) may carry the ordinal in the target
+        // (`27th`, `20th`, `1er`).
+        if (normalizedUnit === 'ord' && suffixIsOrdinal && !unit && sourceDays && sourceDays.has(figureDigits)) {
+          normalizedUnit = '';
         }
         const tokenEnd = candidate.end
           + ((lineLeadingOrdinal || dateOrdinal) && value[match.index + token.length] === '.' ? 1 : 0);
@@ -18336,6 +18369,38 @@ async function translateArticle(data) {
           currencyAnchor,
         };
       });
+      // What the text itself marks, so the other text's marks can be proved:
+      // a feminine ordinal (`13ª`) and a time (`alle 9`, `ore 9:00`, `9:00`,
+      // `25 ore`).
+      const ordinalFigures = new Set();
+      const timeCue = /(?:\b(?:alle|dalle|delle|nelle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|per\s+le|le|ore|ora|h|um|ab|bis|à|vers|von|at|from|until|by)\s+(?:le\s+)?|\bl['’])$/iu;
+      const hourWordAfter = /^\s*(?:ore|ora|h|heures?|hours?|stunden|uhr)(?![\p{L}\p{N}_])/iu;
+      const dayCue = /(?:\b(?:il|al|dal|del|nel|entro\s+il|fino\s+al|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\s+|\b(?:l|all|dall|dell)['’])$/iu;
+      const timeClock = new Set();
+      const timeHours = new Set();
+      const dayFigures = new Set();
+      const markedOrdinals = new Set();
+      let previousHadTime = false;
+      for (const [index, candidate] of numberCandidates.entries()) {
+        const figure = numberEntries[index].value.split(':')[0];
+        if (candidate.unit === 'ª') ordinalFigures.add(figure);
+        if (candidate.unit === 'ª' || candidate.unit === '°' || candidate.unit === 'º') markedOrdinals.add(figure);
+        if (!candidate.unit && !candidate.ordinalSuffix && /^\d{1,2}$/u.test(figure) && Number(figure) >= 1 && Number(figure) <= 31
+          && dayCue.test(value.slice(Math.max(0, candidate.start - 14), candidate.start))) dayFigures.add(figure);
+        const clockForm = candidate.unsigned.match(/^(\d{1,2})[:.h](\d{2})$/u);
+        const validClock = clockForm && Number(clockForm[1]) <= 23 && Number(clockForm[2]) <= 59;
+        // `dalle 8 alle 16-17`, `le 7-9`: the second end of a range of times.
+        const rangeAfterTime = previousHadTime && index > 0
+          && /^\s*(?:-|–|—|e|a|fino\s+alle|alle)\s*$/iu.test(value.slice(numberCandidates[index - 1].end, candidate.start));
+        const hasTime = Boolean(validClock) || rangeAfterTime
+          || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start));
+        if (hasTime) timeClock.add(figure);
+        previousHadTime = hasTime;
+        if (hourWordAfter.test(value.slice(candidate.end, candidate.end + 10))) timeHours.add(figure);
+      }
+      // A figure the source also marks as an ordinal (`14ª`) is an ordinal, not
+      // a day, wherever else it appears as a plain number.
+      for (const figure of markedOrdinals) dayFigures.delete(figure);
       // Figures the text itself writes as a decade: a decade suffix, or the
       // word for years/decade right before the four digits (`anni 1970`).
       const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
@@ -18386,6 +18451,9 @@ async function translateArticle(data) {
         associations,
         legacyAssociations,
         decadeFigures,
+        ordinalFigures,
+        dayFigures,
+        timeEvidence: { clock: timeClock, hours: timeHours },
       };
     };
     // The source is Italian: figures are read with each text's own separators.
@@ -18394,6 +18462,9 @@ async function translateArticle(data) {
       sourceDateOrdinals: sourceNumericContract.dateOrdinals,
       sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
       sourceDecades: sourceNumericContract.decadeFigures,
+      sourceOrdinals: sourceNumericContract.ordinalFigures,
+      sourceDays: sourceNumericContract.dayFigures,
+      sourceTimes: sourceNumericContract.timeEvidence,
       locale: targetLang,
     });
     if (!joinedNumericContract) return reject('localized-calendar');
@@ -18435,9 +18506,11 @@ async function translateArticle(data) {
     }
     // The currency beside each amount is compared explicitly: the anchors only
     // see a currency that survives in both texts, so `CHF 5` → `EUR 5` would
-    // otherwise pass. `CHF` = `Fr.` = `francs` = `franchi` = `Franken`; an
-    // amount without a currency on one side is not a conflict (a translation
-    // may name the unit for clarity), a different currency on both is.
+    // otherwise pass. `CHF` = `Fr.` = `francs` = `franchi` = `Franken`. A
+    // different currency on both sides is a conflict. An amount whose currency
+    // only one side writes is not: translations name the unit for clarity
+    // (`5 milioni` → `CHF 5 million`), measured on 68 published fields that a
+    // stricter rule would reject.
     if (sourceNumericContract.entries.length === joinedNumericContract.entries.length) {
       const currencyConflict = sourceNumericContract.entries.findIndex((entry, index) => {
         const other = joinedNumericContract.entries[index];
@@ -18592,13 +18665,23 @@ async function translateArticle(data) {
     // provider kept the facts in their original columns. A header row directly
     // followed by a separator may exceed that cap only after the opaque
     // per-column markers above have round-tripped in their original cells.
-    const tableCellProof = (cell, sourceDateOrdinals = null, locale = null, sourceDecades = null) => {
-      const contract = numericContract(cell, [], { sourceDateOrdinals, sourceDecades, locale });
+    const tableCellProof = (cell, sourceDateOrdinals = null, locale = null, sourceProof = null) => {
+      const contract = numericContract(cell, [], {
+        sourceDateOrdinals,
+        sourceDecades: sourceProof?.decadeFigures ?? null,
+        sourceOrdinals: sourceProof?.ordinalFigures ?? null,
+        sourceDays: sourceProof?.dayFigures ?? null,
+        sourceTimes: sourceProof?.timeEvidence ?? null,
+        locale,
+      });
       return {
         opaque: opaqueSpanSignature(cell),
         numeric: contract?.values || null,
         dateOrdinals: contract?.dateOrdinals || null,
         decadeFigures: contract?.decadeFigures || null,
+        ordinalFigures: contract?.ordinalFigures || null,
+        dayFigures: contract?.dayFigures || null,
+        timeEvidence: contract?.timeEvidence || null,
         factSequence: contract?.factSequence || null,
       };
     };
@@ -18639,7 +18722,7 @@ async function translateArticle(data) {
         };
       });
       for (const entry of cellEntries) {
-        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals, targetLang, entry.sourceProof.decadeFigures);
+        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals, targetLang, entry.sourceProof);
       }
       const changedProofCounts = new Map();
       for (const { sourceCell, joinedCell, sourceProof } of cellEntries) {
