@@ -129,6 +129,7 @@ import { extractMetaArticleId } from './lib/article-meta-ids.mjs';
 import { LOCALES, SECTIONS, expectedShardPath } from './reconcile-article-shards.mjs';
 import { CORPUS_SECTIONS } from './lib/corpus-sections.mjs';
 import { articleShardOriginUrl } from './lib/article-shard-origin.mjs';
+import { corpusPagesBase } from './lib/corpus-repository.mjs';
 import {
   ANNOUNCED_SURFACE_FILES,
   ANNOUNCED_SURFACE_MAX_ATTEMPTS,
@@ -151,7 +152,7 @@ export {
   AnnouncedSurfaceIncoherentError,
 };
 
-const API_BASE_DEFAULT = 'https://cdn.frontaliereticino.ch/edge/articles-api';
+const API_BASE_DEFAULT = corpusPagesBase();
 
 /**
  * Rifiuta una superficie pubblica troncata o composta da insiemi diversi.

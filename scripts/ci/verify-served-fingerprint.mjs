@@ -6,6 +6,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { articleShardOriginUrl } from '../lib/article-shard-origin.mjs';
+import { corpusPagesBase } from '../lib/corpus-repository.mjs';
 
 const execFileAsync = promisify(execFile);
 const TSV_HEADER = ['url', 'path', 'sha', 'origin', 'locale', 'shard'].join('\t');
@@ -110,7 +111,7 @@ export function restoreCloudflareEmails(html) {
 }
 
 // locale-router.js prepends this exact API bootstrap to the apex HTML head.
-const APEX_ARTICLES_API_SCRIPT = '<script>window.__ARTICLES_API_BASE__=window.__ARTICLES_API_BASE__||"https://consolatoliechtenstein-art.github.io/frontaliere-articles"</script>';
+const APEX_ARTICLES_API_SCRIPT = `<script>window.__ARTICLES_API_BASE__=window.__ARTICLES_API_BASE__||"${corpusPagesBase()}"</script>`;
 
 function stripApexArticlesApiScript(html) {
   const head = /<head(?:\s[^>]*)?>/iu.exec(html);

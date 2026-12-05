@@ -111,12 +111,24 @@ export const REVIEW_QUOTA_SOURCE_EVENTS_BY_ROLE = Object.freeze({
   redflag: Object.freeze(['pull_request_review', 'workflow_dispatch']),
   redcheck: Object.freeze(['workflow_run', 'workflow_dispatch']),
 });
-export const REVIEW_QUOTA_TRUSTED_ACTOR_RE = /^(?:github-actions\[bot\]|frontaliere-automation(?:\[bot\])?|claude(?:\[bot\])?|nanakokyobashi-rgb|valerielinc-ops)$/i;
+// Autonomo per costruzione: questo file e' scaricato da main senza il resto
+// dell'albero (bootstrap dei gate), quindi non importa `scripts/lib/corpus-repository.mjs`.
+// Stessa regola di quel modulo: owner corrente da GITHUB_REPOSITORY, owner storico accanto, mai al suo posto.
+const HISTORICAL_CORPUS_OWNERS = ['nanakokyobashi-rgb'];
+const CURRENT_CORPUS_OWNER = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/u.test(String(process.env.GITHUB_REPOSITORY || '').split('/')[0])
+  ? String(process.env.GITHUB_REPOSITORY).split('/')[0]
+  : '';
+function trustedActorRegExp(owners = [CURRENT_CORPUS_OWNER, ...HISTORICAL_CORPUS_OWNERS]) {
+  const alt = owners.filter(Boolean).map((o) => o.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|');
+  return new RegExp(`^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${alt}|valerielinc-ops)$`, 'i');
+}
+export const REVIEW_QUOTA_TRUSTED_ACTOR_RE = trustedActorRegExp();
 const QUOTA_LEASE_STATES = new Set(['reserved', 'active', 'consumed', 'released']);
 const QUOTA_LEASE_LIVE_STATES = new Set(['reserved', 'active', 'consumed']);
 const QUOTA_LEASE_TARGET_TYPES = new Set(['issue', 'pr']);
-const QUOTA_LEASE_TRUSTED_ACTOR_RE = /^(?:github-actions\[bot\]|frontaliere-automation(?:\[bot\])?|claude(?:\[bot\])?|nanakokyobashi-rgb|valerielinc-ops)$/i;
-const RESTORED_CORPUS_LEASE_ACTOR = 'consolatoliechtenstein-art';
+// Il lease dell'owner corrente passa SOLO con login (da GITHUB_REPOSITORY) + ID account
+// (sotto): per nome restano ammessi i bot e gli owner storici.
+const QUOTA_LEASE_TRUSTED_ACTOR_RE = trustedActorRegExp(HISTORICAL_CORPUS_OWNERS);
 const RESTORED_CORPUS_LEASE_ACTOR_ID = '363408394';
 const QUOTA_LEASE_RE = /<!-- CLAUDE_QUOTA_LEASE:\s*(\{[\s\S]*?\})\s*-->/;
 const REVIEW_QUOTA_DEFERRED_RE = /<!-- REVIEW_QUOTA_DEFERRED:\s*(\{[\s\S]*?\})\s*-->/;
@@ -223,7 +235,7 @@ export function parseQuotaLeaseMarker(body) {
 export function quotaLeaseEvents(comments = []) {
   return (comments || []).map((comment, index) => {
     const login = String(comment?.user?.login || comment?.author?.login || '');
-    const restoredOwner = login.toLowerCase() === RESTORED_CORPUS_LEASE_ACTOR
+    const restoredOwner = login.toLowerCase() === CURRENT_CORPUS_OWNER.toLowerCase()
       && String(comment?.user?.id) === RESTORED_CORPUS_LEASE_ACTOR_ID;
     if (login && !restoredOwner && !QUOTA_LEASE_TRUSTED_ACTOR_RE.test(login)) return null;
     const event = parseQuotaLeaseMarker(comment?.body);

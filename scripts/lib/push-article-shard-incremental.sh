@@ -243,7 +243,7 @@ esac
 # Script-relative, not cwd-relative. `$(pwd)` silently resolved
 # section-shard-owners.json to nothing when invoked from anywhere but the repo
 # root, and jq's `// "valerielinc-ops"` default then sent the push to the WRONG
-# OWNER — these shards belong to nanakokyobashi-rgb. Actions happens to run
+# OWNER — these shards belong to the corpus owner. Actions happens to run
 # with cwd = repo root, so this never bit in CI, but it is one `cd` away from
 # doing so. Falls back to the old behaviour if the layout ever moves.
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)"
@@ -271,7 +271,7 @@ fi
 
 # Select the PAT from the same owner-aware resolver used by the fallback. The
 # direct HTTPS path must not silently fall back to the site's GITHUB_PAT for a
-# shard owned by nanakokyobashi-rgb.
+# shard owned by the corpus owner.
 editorial_auth=0
 shard_push_token=''
 if shard_uses_editorial_server_auth "$SHARD_REPO"; then
@@ -293,9 +293,9 @@ key_val="${!key_var:-}"
 # another owner and the only write credential was an SSH deploy key.
 #
 # It is wrong now: scripts/lib/section-shard-owners.json puts both article
-# sections under nanakokyobashi-rgb, this repo, and Remote Config's GITHUB_PAT
+# sections under the corpus owner, this repo, and Remote Config's GITHUB_PAT
 # token is selected by shard_push_token_for_repo for the canonical shard owner
-# (GITHUB_PAT_NANAKO for nanakokyobashi-rgb).
+# (the owner PAT named by `corpus-repository.mjs pat-env`).
 #
 # The migration doc's §10.2 says `shard_pat_push`'s "$SHARD_PUSH_PAT, else
 # $GITHUB_PAT" fallback already makes the deploy keys irrelevant here. It does

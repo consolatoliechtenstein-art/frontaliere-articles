@@ -28,7 +28,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SCRIPT_REL = 'scripts/ci/loop-health-report.mjs';
 const WORKFLOW_REL = '.github/workflows/loop-health-report.yml';
-const CORPUS_REPO = 'nanakokyobashi-rgb/frontaliere-articles';
+const CORPUS_REPO = 'example-owner/frontaliere-articles';
+// Il report associa il revisore del corpus al repo in cui gira (GITHUB_REPOSITORY).
+process.env.GITHUB_REPOSITORY = CORPUS_REPO;
 const FAILURE = 'Loop health: tracker del corpus dichiarato senza un workflow che lo alimenta';
 
 const read = (rel) => {

@@ -40,12 +40,13 @@ import { deriveRegistryUpdatedAtSources } from './content-updated-at.mjs';
 import { filterEntriesByImagePostcondition } from './article-image-postcondition.mjs';
 import { heldArticlesWithoutOnlinePage, releaseArticlesWithNothingToProtect } from './article-online-image-probe.mjs';
 import { CDN_BASE, fetchDeclaredImage } from './declared-image-fetch.mjs';
+import { corpusPagesBase } from './corpus-repository.mjs';
 
 export { CDN_BASE, fetchDeclaredImage };
 
 const SITE_ORIGIN = 'https://frontaliereticino.ch';
 const IMAGE_FETCH_CONCURRENCY = 4;
-const PUBLISHED_API_BASE = process.env.FRONTALIERE_API_BASE || 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
+const PUBLISHED_API_BASE = process.env.FRONTALIERE_API_BASE || corpusPagesBase();
 
 function mergeGenericFallbacks(...groups) {
   const byImage = new Map();

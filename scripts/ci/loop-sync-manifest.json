@@ -179,6 +179,16 @@
       }
     },
     {
+      "path": "scripts/lib/corpus-repository.mjs",
+      "mode": "corpus-only",
+      "reason": "Identita' unica del repo corpus (owner/repo, base Pages, nome del PAT dell'owner, allowlist di attori fidati): letta da `GITHUB_REPOSITORY` con ripiego su una costante. Sul sito l'equivalente e' `scripts/lib/corpus-identity.json`.",
+      "baseline": {
+        "site": null,
+        "corpus": "ad86b1940f7e7752",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "scripts/lib/corpus-owner-git-auth.sh",
       "mode": "corpus-only",
       "reason": "Configurazione in memoria del credential helper per il push dal corpus.",
@@ -5627,8 +5637,8 @@
       "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, non riclassifica come pending una run workflow-level ancora `in_progress` quando il job `translate` e' gia' terminale e resta attivo solo il recovery/post-processing, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
       "baseline": {
         "site": null,
-        "corpus": "6113545acbbce352",
-        "alignedAt": "2026-10-23"
+        "corpus": "ffeface9e587c7b3",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -5637,8 +5647,8 @@
       "reason": "Contratto Node deterministico corpus-only per watchdog e workflow translate: copre censimento corrente indipendente da oltre 200 run storiche, eta' dei rerun pending dall'attempt corrente, timestamp futuri oltre la tolleranza di skew, discovery troncata, budget, prova schedule redatta, assenza by construction di scritture remote e drift del pin blob contro il workflow generato.",
       "baseline": {
         "site": null,
-        "corpus": "6545d0a1ffeb18ac",
-        "alignedAt": "2026-09-24"
+        "corpus": "d388d9b82b8ae5c7",
+        "alignedAt": "2026-12-05"
       }
     },
     {

@@ -65,6 +65,18 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
+// Autonomo: lo script e' copiato da solo in una directory temporanea (solo builtin Node),
+// quindi non importa `scripts/lib/corpus-repository.mjs`. Stessa regola di quel modulo:
+// il corpus e' il repo in cui gira (GITHUB_REPOSITORY), l'owner storico sta accanto e mai al suo posto.
+const HISTORICAL_CORPUS_OWNERS = ['nanakokyobashi-rgb'];
+const ownerOf = (repo) => String(repo || '').split('/')[0];
+const corpusRepository = (env = process.env) => String(env.GITHUB_REPOSITORY || '');
+const corpusPat = (env = process.env) => {
+  const owner = ownerOf(corpusRepository(env));
+  return String((owner && env[`GITHUB_PAT_${owner.replace(/[^A-Za-z0-9]/gu, '_').toUpperCase()}`]) || env.CORPUS_RUNTIME_PAT || '');
+};
+const corpusTrustedOwners = (env = process.env) => [ownerOf(corpusRepository(env)), ...HISTORICAL_CORPUS_OWNERS].filter(Boolean);
+
 // The collector is also copied into an isolated gate-fault sandbox by the
 // corpus tests. Prefer the shared parser in a real checkout, but keep this
 // small bootstrap fallback so a missing sibling is reported by the collector
@@ -178,7 +190,7 @@ const repoArgs = REPO
 const BUCKET_REPOS = [...new Set([
   REPO,
   process.env.FOLLOWUP_SITE_REPO || 'valerielinc-ops/frontaliere-si-o-no',
-  process.env.FOLLOWUP_CORPUS_REPO || 'nanakokyobashi-rgb/frontaliere-articles',
+  process.env.FOLLOWUP_CORPUS_REPO || corpusRepository(),
 ].filter(Boolean))];
 
 function gh(args, token = '') {
@@ -239,9 +251,9 @@ export function ghBucketRead(args, token = '', exec = execFileSync) {
  */
 export function bucketRepoToken(repo, env = process.env) {
   const site = env.FOLLOWUP_SITE_REPO || 'valerielinc-ops/frontaliere-si-o-no';
-  const corpus = env.FOLLOWUP_CORPUS_REPO || 'nanakokyobashi-rgb/frontaliere-articles';
+  const corpus = env.FOLLOWUP_CORPUS_REPO || corpusRepository(env);
   if (repo === site) return env.GITHUB_PAT_SITE || env.GITHUB_PAT || env.GH_TOKEN || '';
-  if (repo === corpus) return env.GITHUB_PAT_NANAKO || env.GITHUB_PAT || env.GH_TOKEN || '';
+  if (repo === corpus) return corpusPat(env) || env.GITHUB_PAT || env.GH_TOKEN || '';
   return env.GH_TOKEN || env.GITHUB_PAT || '';
 }
 
@@ -260,7 +272,7 @@ export function bucketRepoToken(repo, env = process.env) {
  * allowing tests/workflows to override the set explicitly.
  */
 const ELIGIBLE_AUTHORS = new Set(
-  (process.env.FOLLOWUP_ELIGIBLE_AUTHORS || 'nanakokyobashi-rgb,valerielinc-ops,claude,github-actions')
+  (process.env.FOLLOWUP_ELIGIBLE_AUTHORS || [...corpusTrustedOwners(), 'valerielinc-ops', 'claude', 'github-actions'].join(','))
     .split(',')
     .map((s) => canonicalLogin(s))
     .filter(Boolean),

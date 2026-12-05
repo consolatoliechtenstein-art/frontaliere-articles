@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Re-dispatch stale or mixed section releases from the current main revision.
 set -euo pipefail
-runtime_pat="${GITHUB_PAT_NANAKO:-}"
+corpus_pat_env="$(node "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../lib" && pwd)/corpus-repository.mjs" pat-env)"
+runtime_pat="${CORPUS_RUNTIME_PAT:-${!corpus_pat_env:-}}"
 if [ -z "$runtime_pat" ]; then
-  echo "::error::GITHUB_PAT_NANAKO non caricato: recovery staged impossibile"
+  echo "::error::$corpus_pat_env non caricato: recovery staged impossibile"
   exit 1
 fi
 if ! [[ "$CURRENT_MAIN" =~ ^[a-f0-9]{40}$ ]]; then

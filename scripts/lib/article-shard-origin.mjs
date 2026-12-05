@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { corpusOwner } from './corpus-repository.mjs';
 
 const owners = JSON.parse(readFileSync(new URL('./section-shard-owners.json', import.meta.url), 'utf8'));
 
@@ -6,7 +7,7 @@ const owners = JSON.parse(readFileSync(new URL('./section-shard-owners.json', im
 // publisher. The owner map also supports the historical custom-domain shards.
 export function articleShardOriginUrl(shard, locale, relativePath) {
   const owner = owners[shard];
-  const projectPages = owner === 'consolatoliechtenstein-art'
+  const projectPages = owner === corpusOwner()
     && (shard === 'articolifrontaliere' || shard === 'articolisvizzera');
   const root = projectPages
     ? `https://${owner}.github.io/frontaliere-${shard}-${locale}/`

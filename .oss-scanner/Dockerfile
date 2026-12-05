@@ -9,6 +9,11 @@ RUN apt-get update \
 
 WORKDIR /src
 
+# Repo del corpus da cui prendere il commit. Passare
+# `--build-arg CORPUS_REPOSITORY=<owner/repo>` (= scripts/lib/corpus-repository.mjs);
+# il ripiego e' lo stesso valore di quel modulo.
+ARG CORPUS_REPOSITORY=consolatoliechtenstein-art/frontaliere-articles
+
 # Keep only HEAD and refs in the build context, then fetch that exact commit
 # shallowly instead of transferring the repository's full Git object store.
 COPY .git/ /tmp/frontaliere-articles-git/
@@ -30,7 +35,7 @@ RUN set -eu; \
     esac; \
     [ "${#commit}" -eq 40 ] || [ "${#commit}" -eq 64 ]; \
     git init --quiet /src; \
-    git -C /src remote add origin https://github.com/nanakokyobashi-rgb/frontaliere-articles.git; \
+    git -C /src remote add origin "https://github.com/${CORPUS_REPOSITORY}.git"; \
     git -C /src fetch --quiet --no-tags --depth=1 origin "$commit"; \
     git -C /src checkout --quiet --detach FETCH_HEAD; \
     test "$(git -C /src rev-parse HEAD)" = "$commit"; \

@@ -2,9 +2,10 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 
 export const REPORT_SCHEMA = 'translate-queue-recovery-watchdog/v1';
-export const TARGET_REPOSITORY = 'nanakokyobashi-rgb/frontaliere-articles';
+export const TARGET_REPOSITORY = corpusRepository();
 export const TARGET_WORKFLOW_ID = 342441975;
 export const TARGET_WORKFLOW_PATH = '.github/workflows/translate-pending.yml';
 export const TARGET_WORKFLOW_BLOB_SHA = 'b1505815dd4a2bd13797b47e5be21f66c10e20ec';

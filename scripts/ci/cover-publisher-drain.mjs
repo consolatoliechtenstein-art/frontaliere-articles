@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { corpusPat } from '../lib/corpus-repository.mjs';
 
 export const PUBLISH_OUTBOX_SCHEMA = 1;
 export const RUN_LOOKUP_ATTEMPTS = 20;
@@ -599,7 +600,7 @@ async function main() {
     outbox,
     repo: options.repo,
     deadlineAt: options.deadlineAt,
-    token: process.env.GH_TOKEN || process.env.GITHUB_PAT_NANAKO,
+    token: process.env.GH_TOKEN || corpusPat(),
   });
   writeJson(options.status, status);
   console.log(JSON.stringify(status.counts));

@@ -174,11 +174,56 @@ export async function exchangeAssertionForToken(assertion) {
 }
 
 /**
- * Convenience: creds + scope -> access token.
- * @param {{client_email: string, private_key: string}} creds
+ * Credential Google riconosciute da questo helper:
+ *   - chiave classica di service account (`client_email` + `private_key`),
+ *     firmata a mano con `node:crypto`;
+ *   - credenziale ADC `external_account` (Workload Identity Federation, quella
+ *     che `google-github-actions/auth` scrive in GOOGLE_APPLICATION_CREDENTIALS):
+ *     non ha chiave privata, il token si ottiene con google-auth-library.
+ */
+export function isServiceAccountKey(creds) {
+  return Boolean(creds?.client_email && creds?.private_key);
+}
+
+export function isExternalAccountCredential(creds) {
+  return creds?.type === 'external_account';
+}
+
+/** Vero se `creds` e' un formato che `getServiceAccountAccessToken` sa usare. */
+export function isUsableGoogleCredential(creds) {
+  return isServiceAccountKey(creds) || isExternalAccountCredential(creds);
+}
+
+async function defaultAuthFactory({ credentials, scopes }) {
+  // Import dinamico: transitiva di firebase-admin, serve solo nel ramo ADC.
+  const { GoogleAuth } = await import('google-auth-library');
+  return new GoogleAuth({ credentials, scopes });
+}
+
+/**
+ * Token da una credenziale `external_account` via google-auth-library.
+ * `authFactory` e' iniettabile per i test (nessuna rete).
+ */
+export async function getExternalAccountAccessToken(creds, scope, { authFactory = defaultAuthFactory } = {}) {
+  const auth = await authFactory({ credentials: creds, scopes: [scope] });
+  const client = await auth.getClient();
+  const result = await client.getAccessToken();
+  const token = typeof result === 'string' ? result : result?.token;
+  if (!token) throw new Error('external_account credential produced no access token');
+  return token;
+}
+
+/**
+ * Convenience: creds + scope -> access token. Accetta sia la chiave di un
+ * service account sia una credenziale `external_account` (WIF).
+ * @param {object} creds
  * @param {string} scope
+ * @param {{authFactory?: Function}} [deps]
  * @returns {Promise<string>}
  */
-export async function getServiceAccountAccessToken(creds, scope) {
+export async function getServiceAccountAccessToken(creds, scope, deps = {}) {
+  if (isServiceAccountKey(creds)) return exchangeAssertionForToken(createJwtAssertion(creds, scope));
+  if (isExternalAccountCredential(creds)) return getExternalAccountAccessToken(creds, scope, deps);
+  // Stesso errore di prima per le credenziali non riconosciute.
   return exchangeAssertionForToken(createJwtAssertion(creds, scope));
 }

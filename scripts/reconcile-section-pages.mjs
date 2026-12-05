@@ -67,8 +67,9 @@ import {
   parseRetryAfterHeader,
   parseStrictRetryAfterValue as parseStrictRetryAfterValueShared,
 } from '../generator/scripts/lib/retry-after.mjs';
+import { corpusPagesBase } from './lib/corpus-repository.mjs';
 
-export const API_BASE_DEFAULT = 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
+export const API_BASE_DEFAULT = corpusPagesBase();
 export const CDN_BASE = 'https://cdn.frontaliereticino.ch';
 const LOCALES = ['it', 'en', 'de', 'fr'];
 // The renderer owns this contract in TypeScript. The reconciler runs under

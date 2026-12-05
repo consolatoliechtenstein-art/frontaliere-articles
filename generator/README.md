@@ -123,8 +123,8 @@ against both trees:
 
 ```
 node generator/tests/parity/run.mjs --root ../frontaliere-si-o-no/scripts > /tmp/main.json
-node generator/tests/parity/run.mjs > /tmp/nanako.json
-diff /tmp/main.json /tmp/nanako.json
+node generator/tests/parity/run.mjs > /tmp/corpus.json
+diff /tmp/main.json /tmp/corpus.json
 ```
 
 That diff is currently empty — 32 calls across 8 modules, byte-identical. CI
@@ -138,4 +138,4 @@ result and `--check` compares against it.
   candidates (`sitemap-news-candidates.xml`) — see §7 of the migration doc for
   the exact contract — but nothing here writes them. Main tolerates their
   absence by design until `--require-new` is set.
-- **No nanako-side secrets or workflows for generation.** Plan §6 question 3.
+- **No corpus-side secrets or workflows for generation.** Plan §6 question 3.

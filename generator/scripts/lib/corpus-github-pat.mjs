@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
+import { corpusPatEnvName } from '../../../scripts/lib/corpus-repository.mjs';
 import { getServiceAccountAccessToken } from './google-service-account-token.mjs';
 import { REMOTE_CONFIG_SCOPE, remoteConfigTemplateUrl } from './remote-config-template-url.mjs';
 
 export function readCorpusGitHubPat(env = process.env, dependencies) {
-  return readGitHubPat('firebase-server', 'GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART', env, dependencies);
+  return readGitHubPat('firebase-server', corpusPatEnvName(env), env, dependencies);
 }
 
 export function readSitePublisherGitHubPat(env = process.env, dependencies) {
@@ -21,7 +22,8 @@ async function readGitHubPat(namespace, parameterName, env, {
     if (!accessToken) {
       const credentials = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON
         || await readFile(env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
-      projectId = credentials.project_id;
+      // external_account (WIF) non porta `project_id`: lo danno le variabili di google-github-actions/auth.
+      projectId = credentials.project_id || env.GOOGLE_CLOUD_PROJECT || env.GCLOUD_PROJECT || env.GCP_PROJECT_ID;
       accessToken = await getAccessToken(credentials, REMOTE_CONFIG_SCOPE);
     }
 

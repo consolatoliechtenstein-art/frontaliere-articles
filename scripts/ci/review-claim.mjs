@@ -49,7 +49,15 @@ const CLAIM_CAUSE_SET = new Set([
   'verdict_posted',
 ]);
 const CLAIM_MARKER_RE = /<!-- PR_REVIEW_CLAIM:\s*(\{[\s\S]*?\})\s*-->/;
-const CLAIM_ACTOR_RE = /^(?:github-actions\[bot\]|frontaliere-automation(?:\[bot\])?|claude(?:\[bot\])?|nanakokyobashi-rgb|valerielinc-ops)$/iu;
+// Autonomo: scaricato da main senza il resto dell'albero (bootstrap dei gate), quindi non importa
+// `scripts/lib/corpus-repository.mjs`. Stessa regola di quel modulo: owner corrente da
+// GITHUB_REPOSITORY, owner storico (account sospeso) accanto e mai al suo posto.
+const TRUSTED_CORPUS_OWNERS = [
+  ...(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/u.test(String(process.env.GITHUB_REPOSITORY || '').split('/')[0])
+    ? [String(process.env.GITHUB_REPOSITORY).split('/')[0]] : []),
+  'nanakokyobashi-rgb',
+].map((owner) => owner.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|');
+const CLAIM_ACTOR_RE = new RegExp(`^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${TRUSTED_CORPUS_OWNERS}|valerielinc-ops)$`, 'iu');
 const SHA_RE = /^[0-9a-f]{40}$/iu;
 const PR_RE = /^[1-9][0-9]*$/u;
 const FINGERPRINT_RE = /^[0-9a-f]{64}$/iu;

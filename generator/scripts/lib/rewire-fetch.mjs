@@ -8,9 +8,11 @@
  *   REWIRE_FIXTURE_ON_403=1 write may copy the offline fixture (dry self-test)
  * rewire-contract-watch.yml sets neither: a 403 there stays a hard fail.
  */
+import { corpusRepository } from '../../../scripts/lib/corpus-repository.mjs';
+
 export const REWIRE_FETCH_HEADERS = {
   'user-agent':
-    'frontaliere-articles-rewire/1 (+https://github.com/nanakokyobashi-rgb/frontaliere-articles)',
+    `frontaliere-articles-rewire/1 (+https://github.com/${corpusRepository()})`,
   accept: 'application/json',
 };
 const DEFAULT_REWIRE_FETCH_TIMEOUT_MS = 30_000;

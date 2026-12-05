@@ -71,13 +71,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 import { ghostVerdict, sha256, siteFile, repoHistoryMatch } from './loop-drift-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MANIFEST_REL = 'scripts/ci/loop-sync-manifest.json';
 const SITE_REPO = process.env.SITE_REPO || 'valerielinc-ops/frontaliere-si-o-no';
 const SITE_REF = process.env.SITE_REF || 'main';
-const CORPUS_REPO = process.env.GITHUB_REPOSITORY || 'nanakokyobashi-rgb/frontaliere-articles';
+const CORPUS_REPO = corpusRepository();
 const CORPUS_REF = process.env.HEAD_SHA || process.env.GITHUB_SHA || 'HEAD';
 const BASE = process.env.BASE_SHA || process.env.BASE_REF || 'origin/main';
 const JSON_OUT = process.argv.includes('--json');
