@@ -1,29 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-autorizzazione-edilizia-cantone-svitto.webp",
-      "sha256": "ab6b1b25f336f77311dbd652d798c1b1f213bb25319fd21cfeb1eae63b19b92e"
-    },
-    {
-      "path": "public/images/blog/article-lucerna-prova-corsie-autobus.webp",
-      "sha256": "08d6f950d2bcfd35bc4cddc2147eecc1ae6d1c5c3b4aa6bebd396c0b888bc92d"
-    },
-    {
-      "path": "public/images/blog/article-voto-federale-iniziative-referendum.webp",
-      "sha256": "28470be5f578972daeebd3ada97f9ed5081bc610b075f580a49375bb9c7686b1"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-autorizzazione-edilizia-cantone-svitto-480w.webp",
-      "sha256": "5f0d299a31029905691693733c6e3474b812bc195f4f4c447789603d23cc5198"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-lucerna-prova-corsie-autobus-480w.webp",
-      "sha256": "fcb0edd9b9c7cea4249641a478a500d7ef0d4e0078f76f047b49c517a08de224"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-voto-federale-iniziative-referendum-480w.webp",
-      "sha256": "31e668c448f5d504333dad1c7b2694ce2919e81917d4755c824194c1ce5d940f"
-    }
-  ]
+  "items": []
 }
