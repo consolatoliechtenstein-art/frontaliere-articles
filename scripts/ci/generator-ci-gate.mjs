@@ -69,25 +69,38 @@
  * tetto. L'ultima attesa e' tagliata sulla scadenza, quindi il verdetto finale
  * si legge ancora esattamente alla scadenza: la semantica del tetto non cambia.
  *
- * Le letture passano da `lib/gh-rate-limit.mjs`: un 403 da rate limit primario
- * attende il reset (entro 15 min e mai oltre la scadenza del gate, che parte
- * prima della lettura dei file) e riprova una volta; altrimenti il gate esce
- * ROSSO nominando il rate limit e il reset, invece di scambiarlo per «file
- * illeggibili» o per un `generator-ci` lento.
+ * Le letture passano da `lib/gh-rate-limit.mjs`: un rate limit attende il
+ * reset (mai oltre la scadenza del gate, che parte prima della lettura dei
+ * file) e riprova una volta, invece di scambiarlo per «file illeggibili» o per
+ * un `generator-ci` lento. Fino al 2026-12-05 l'attesa arrivava a 15 min e poi
+ * il gate usciva ROSSO; ora vale la sezione qui sotto.
+ *
+ * ## Quota esaurita: fail-open (2026-12-05)
+ *
+ * Il 2026-12-05 alle 15:22Z questo gate e' diventato rosso su #94, #100 e #110
+ * per un reset a 22 minuti. Per scelta del proprietario (velocita'
+ * dell'auto-merge prima della severita' del check) le letture usano
+ * `GATE_RATE_LIMIT_OPTIONS`: attesa solo se il reset arriva entro 3 minuti,
+ * secondario e 429 compresi; altrimenti il gate esce VERDE con un
+ * `::warning::` esplicito, il summary dello step e l'output `fail_open=true`.
+ * Un verdetto letto (`generator-ci` = failure, o non concluso entro il tetto)
+ * resta rosso come prima.
  *
  * Uso:  node scripts/ci/generator-ci-gate.mjs
  * Env:  GH_TOKEN, GITHUB_REPOSITORY, PR_NUMBER, PR_BASE_SHA, HEAD_SHA,
  *       GENERATOR_CI_GATE_TIMEOUT_MS (opzionale, default 30 min)
- * Exit: 0 non applicabile o success · 1 fallito/pending oltre il tetto
+ * Exit: 0 non applicabile, success o fail-open per quota · 1 fallito/pending oltre il tetto
  */
 import { execFileSync } from 'node:child_process';
 import { touchesGeneratorCiPaths } from './auto-merge-eval.mjs';
 import { GENERATOR_CI_JOB_NAME } from './lib/constants.mjs';
 import { latestCompletedConclusionByName } from './lib/vitestCheck.mjs';
 import {
+  GATE_RATE_LIMIT_MAX_WAIT_MS,
+  GATE_RATE_LIMIT_OPTIONS,
   GitHubRateLimitError,
   ghWithRateLimitRetry,
-  RATE_LIMIT_MAX_WAIT_MS,
+  reportGateFailOpen,
 } from './lib/gh-rate-limit.mjs';
 
 /**
@@ -189,9 +202,20 @@ const BASE_SHA = process.env.PR_BASE_SHA || '';
 const HEAD_SHA = process.env.HEAD_SHA || '';
 const TIMEOUT_MS = Number(process.env.GENERATOR_CI_GATE_TIMEOUT_MS || 30 * 60 * 1000);
 
-function gh(args, { json = true, maxWaitMs = RATE_LIMIT_MAX_WAIT_MS } = {}) {
-  const out = ghWithRateLimitRetry(args, { context: 'generator-ci-gate', maxWaitMs });
+function gh(args, { json = true, maxWaitMs = GATE_RATE_LIMIT_MAX_WAIT_MS } = {}) {
+  const out = ghWithRateLimitRetry(args, { context: 'generator-ci-gate', ...GATE_RATE_LIMIT_OPTIONS, maxWaitMs });
   return json ? JSON.parse(out) : out;
+}
+
+/** Verde esplicito: il gate non ha potuto leggere per quota, non ha letto un rosso. */
+function failOpen(error, detail) {
+  reportGateFailOpen({
+    gate: 'generator-ci-gate',
+    subject: `'${GENERATOR_CI_JOB_NAME}' di generator-ci non verificato`,
+    error,
+    detail: `${detail}; PR #${PR}, HEAD ${HEAD_SHA}`,
+  });
+  process.exit(0);
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -205,7 +229,7 @@ async function main() {
   // quella lettura consuma lo stesso tetto, quindi lo step intero resta entro
   // `TIMEOUT_MS` anche col bucket esaurito (review della PR #1865).
   const deadline = Date.now() + TIMEOUT_MS;
-  const readBudgetMs = () => Math.max(0, Math.min(RATE_LIMIT_MAX_WAIT_MS, deadline - Date.now()));
+  const readBudgetMs = () => Math.max(0, Math.min(GATE_RATE_LIMIT_MAX_WAIT_MS, deadline - Date.now()));
   let files;
   try {
     if (BASE_SHA) {
@@ -231,8 +255,8 @@ async function main() {
     if (BASE_SHA) {
       console.log(`::error::generator-ci-gate: diff locale della PR non verificabile (${String(e).slice(0, 160)}).`);
     } else {
-      const cause = e instanceof GitHubRateLimitError ? 'rate limit del token' : String(e).slice(0, 160);
-      console.log(`::error::generator-ci-gate: file della PR illeggibili (${cause}).`);
+      if (e instanceof GitHubRateLimitError) failOpen(e, 'file della PR illeggibili per rate limit del token');
+      console.log(`::error::generator-ci-gate: file della PR illeggibili (${String(e).slice(0, 160)}).`);
     }
     process.exit(1);
   }
@@ -260,8 +284,7 @@ async function main() {
       checkRuns = (cr && cr.check_runs) || [];
     } catch (e) {
       if (e instanceof GitHubRateLimitError) {
-        console.log(`::error::generator-ci-gate: check-run di '${GENERATOR_CI_JOB_NAME}' illeggibili per rate limit del token — nessun merge su uno stato ignoto.`);
-        process.exit(1);
+        failOpen(e, `check-run di '${GENERATOR_CI_JOB_NAME}' illeggibili per rate limit del token`);
       }
       console.log(`generator-ci-gate: check-runs illeggibili (${String(e).slice(0, 120)}) — riprovo.`);
     }

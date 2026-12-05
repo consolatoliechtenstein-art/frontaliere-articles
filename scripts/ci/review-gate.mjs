@@ -51,10 +51,23 @@
  * commit precedente col contributo invariato, resta bloccante: quello e' un
  * verdetto ancora vivo, non un 401.
  *
+ * ## Quota API esaurita: fail-open (2026-12-05)
+ *
+ * Se una lettura incontra il rate limit del `GITHUB_TOKEN` (primario,
+ * secondario o 429) e il reset non arriva entro 3 minuti, il gate NON resta
+ * rosso: esce 0 con un `::warning::` esplicito («review non verificata: quota
+ * API esaurita, fail-open per scelta del proprietario»), il summary dello step
+ * e l'output `fail_open=true`. Vale solo quando il gate non ha letto un
+ * verdetto negativo: una review letta senza `## LGTM`, con un `🔴 Important`,
+ * malformata, superata da un contributo cambiato, o l'assenza di qualunque
+ * review restano rosse come prima. Il native auto-merge gate legge lo step
+ * marcatore che `tests.yml` accende su `fail_open=true` e non arruola la HEAD
+ * se la LGTM non e' sulla HEAD stessa.
+ *
  * Uso:  node scripts/ci/review-gate.mjs
  * Env:  GH_TOKEN, GITHUB_REPOSITORY, PR_NUMBER, HEAD_SHA, REVIEW_REVISION,
  *       RUN_URL (opzionale)
- * Exit: 0 approvato · 1 non approvato (il check-run diventa rosso)
+ * Exit: 0 approvato o fail-open per quota · 1 non approvato (check rosso)
  */
 import {
   findTestOnlyApproval,
@@ -89,7 +102,13 @@ import {
   reviewBodyDefects,
   stableFindingId,
 } from './lib/review-findings.mjs';
-import { ghWithRateLimitRetry } from './lib/gh-rate-limit.mjs';
+import {
+  GATE_RATE_LIMIT_OPTIONS,
+  GitHubRateLimitError,
+  ghWithRateLimitRetry,
+  readRateLimitReset,
+  reportGateFailOpen,
+} from './lib/gh-rate-limit.mjs';
 
 const REPO = process.env.GITHUB_REPOSITORY || '';
 const PR = process.env.PR_NUMBER || '';
@@ -110,6 +129,16 @@ const BODY_CONTRACT_PASSED = process.env.BODY_CONTRACT_OUTCOME === 'success' ? t
 const MARKER = '<!-- REVIEW_GATE_NO_LGTM -->';
 const STALE_BODY_MARKER_PREFIX = 'REVIEW_GATE_STALE_BODY_FINDING:';
 let gateFailureKind = 'verdict';
+/** Primo rate limit incontrato da una lettura del gate (null = nessuno). */
+let rateLimitError = null;
+/**
+ * Il gate ha LETTO un verdetto negativo (review non LGTM, 🔴, malformata,
+ * stantia, o nessuna review): da quel momento un rate limit successivo non
+ * puo' piu' trasformare il rosso in un fail-open.
+ */
+let negativeVerdictRead = false;
+/** `/pulls/{n}/reviews` letto una sola volta per processo. */
+let reviewsCache;
 
 /**
  * Il check richiesto deve restare rosso anche quando l'API è degradata, ma il
@@ -153,13 +182,64 @@ function writeGateOutput(name, value) {
  * errore di lettura: `markTransientFailure()`, mai un verdetto.
  */
 function gh(args, { json = true } = {}) {
-  const out = ghWithRateLimitRetry(args, { context: 'review-gate' });
+  let out;
+  try {
+    out = ghWithRateLimitRetry(args, { context: 'review-gate', ...GATE_RATE_LIMIT_OPTIONS });
+  } catch (error) {
+    if (error instanceof GitHubRateLimitError && !rateLimitError) rateLimitError = error;
+    throw error;
+  }
   return json ? JSON.parse(out) : out;
 }
 
+/**
+ * Una lettura nascosta dentro un helper che inghiotte l'errore (il fingerprint
+ * del contributo torna `null`) non passa da `gh()`: `api rate_limit` non
+ * consuma quota e dice se il bucket e' davvero a zero.
+ */
+function noteRateLimitIfExhausted() {
+  if (rateLimitError) return;
+  const state = readRateLimitReset({ resource: 'core' });
+  if (state && state.remaining === 0) {
+    rateLimitError = new GitHubRateLimitError('review-gate: bucket REST `core` a zero durante il fingerprint', {
+      resource: 'core',
+      resetAt: state.resetAt,
+    });
+  }
+}
+
+/**
+ * Fail-open per quota: verde con warning, summary e `fail_open=true`, ma solo
+ * se un rate limit ha davvero impedito la lettura e nessun verdetto negativo e'
+ * gia' stato letto. Altrimenti torna e il chiamante resta sul suo rosso.
+ */
+function failOpenIfRateLimited(detail) {
+  if (!rateLimitError || negativeVerdictRead) return;
+  reportGateFailOpen({
+    gate: 'review-gate',
+    subject: 'review non verificata',
+    error: rateLimitError,
+    detail: `${detail}; PR #${PR}, HEAD ${HEAD_SHA}`,
+  });
+  process.exit(0);
+}
+
+/** Le review della PR, lette una sola volta: ogni consumer del gate le condivide. */
+function readReviews() {
+  if (reviewsCache === undefined) {
+    reviewsCache = gh(['api', `repos/${REPO}/pulls/${PR}/reviews`, '--paginate']) || [];
+  }
+  return reviewsCache;
+}
+
+/** Fingerprint per SHA, calcolato una volta: ogni calcolo costa due compare REST. */
+const fingerprintCache = new Map();
 function fingerprint(sha) {
-  const fp = prContributionFingerprint(sha);
-  return fp == null ? null : createHash('sha256').update(fp).digest('hex');
+  if (!fingerprintCache.has(sha)) {
+    const fp = prContributionFingerprint(sha);
+    fingerprintCache.set(sha, fp == null ? null : createHash('sha256').update(fp).digest('hex'));
+  }
+  return fingerprintCache.get(sha);
 }
 
 /** Read the trusted PR HEAD and body revision as one review-input snapshot. */
@@ -238,7 +318,7 @@ function compareReviewOrder(left, right) {
 function historicalNonApprovingBlocksDriftFallback() {
   let reviews;
   try {
-    reviews = gh(['api', `repos/${REPO}/pulls/${PR}/reviews`, '--paginate']) || [];
+    reviews = readReviews();
   } catch (error) {
     markTransientFailure();
     console.log(`drift-fallback: impossibile verificare i finding storici (${String(error).slice(0, 160)}) — no fallback.`);
@@ -314,7 +394,7 @@ function lastBotReview() {
     // `--slurp` sarebbero pagine annidate, e un `.filter` diretto leggerebbe
     // zero review su ogni PR con piu' di una pagina — cioe' un gate che
     // approva o blocca su un insieme vuoto senza dirlo.
-    reviews = gh(['api', `repos/${REPO}/pulls/${PR}/reviews`, '--paginate']) || [];
+    reviews = readReviews();
   } catch (e) {
     markTransientFailure();
     console.log(`review-gate: impossibile leggere le review (${String(e).slice(0, 160)}).`);
@@ -451,7 +531,13 @@ function reviewAppliesToHead(last) {
   if (last.commit_id === HEAD_SHA) return true;
   const headFp = fingerprint(HEAD_SHA);
   const revFp = fingerprint(last.commit_id);
-  if (!headFp || !revFp) markTransientFailure();
+  if (!headFp || !revFp) {
+    markTransientFailure();
+    noteRateLimitIfExhausted();
+  } else if (headFp !== revFp) {
+    // Contributo cambiato dopo la review: e' un verdetto letto («stantia»).
+    negativeVerdictRead = true;
+  }
   return Boolean(headFp && revFp && headFp === revFp);
 }
 
@@ -470,6 +556,7 @@ async function main() {
   try {
     currentContext = currentReviewInputContext();
   } catch (error) {
+    failOpenIfRateLimited('HEAD e body della PR non letti');
     markTransientFailure();
     writeFailureKind();
     console.error(`::error::review-gate: impossibile verificare HEAD + REVIEW_REVISION del body PR (${String(error).slice(0, 160)}).`);
@@ -500,6 +587,7 @@ async function main() {
     // comunque significa approvare o bloccare su un'illusione; scartarlo
     // lascia al ciclo di re-review il compito di rifare la review.
     if (isMalformedReviewBody(body)) {
+      negativeVerdictRead = true;
       const defects = reviewBodyDefects(body).join(', ');
       // `gateFailureKind` resta `verdict` (il default): e' un verdetto
       // rifiutato, non un guasto infrastrutturale, quindi il classificatore a
@@ -510,6 +598,12 @@ async function main() {
     }
     const applies = reviewAppliesToHead(last);
     const hasRedflag = REDFLAG_IMPORTANT_RE.test(body);
+    // Una review letta che non e' un `## LGTM` pulito e' un verdetto negativo
+    // letto davvero: anche se una lettura successiva incontra il rate limit,
+    // il check resta rosso come prima del fail-open.
+    if (!(reviewStateAllowsApproval(last) && body.includes('## LGTM') && !hasRedflag)) {
+      negativeVerdictRead = true;
+    }
     let scope = null;
     if (applies && hasRedflag) {
       if (!reviewInputContextStillCurrent()) {
@@ -582,6 +676,7 @@ async function main() {
       || codexReviewWasPreviouslyAccepted(last);
     if (approving && applies && codexCarryApproved) {
       if (!reviewInputContextStillCurrent()) {
+        failOpenIfRateLimited('LGTM letta, ma HEAD e body non riletti prima dell\'approvazione');
         writeFailureKind();
         process.exit(1);
       }
@@ -631,6 +726,7 @@ async function main() {
       }
     }
   } else if (last === null) {
+    negativeVerdictRead = true;
     console.log("review-gate: nessuna review del bot reviewer su questa PR.");
     if (driftFallbackApproves()
       && reviewInputContextStillCurrent()
@@ -639,6 +735,9 @@ async function main() {
     }
   }
 
+  failOpenIfRateLimited(last === undefined
+    ? 'review della PR non lette'
+    : 'LGTM letta, conferma non completata');
   commentOnce(
     `${MARKER}\n⚠️ **Review gate bloccato** — sulla head \`${HEAD_SHA}\` non c'e' una review Claude approvante per la revisione \`${REVIEW_REVISION}\`, con \`## LGTM\` e senza \`🔴 Important\`. Il merge resta bloccato finche' non ne arriva una.${RUN_URL ? `\n\nRun: ${RUN_URL}` : ''}`,
   );
@@ -650,6 +749,7 @@ async function main() {
 }
 
 main().catch((error) => {
+  failOpenIfRateLimited(`errore durante la valutazione (${String(error).slice(0, 120)})`);
   markTransientFailure();
   writeFailureKind();
   console.error(`review-gate: errore non gestito (${String(error).slice(0, 240)}).`);
