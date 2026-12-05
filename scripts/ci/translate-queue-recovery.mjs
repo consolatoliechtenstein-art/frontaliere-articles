@@ -2,19 +2,44 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { corpusRepository } from '../lib/corpus-repository.mjs';
+
+// Autonomo per costruzione: i workflow translate-queue-recovery(-watchdog) scaricano
+// questo file DA SOLO in `runner.temp` (un solo GET di bootstrap, solo builtin Node),
+// quindi non puo' importare `scripts/lib/corpus-repository.mjs`: l'import relativo
+// risolverebbe fuori dalla directory e il watchdog morirebbe con ERR_MODULE_NOT_FOUND
+// (run 47539298451, 2026-12-05). Stessa regola di quel modulo: GITHUB_REPOSITORY ben
+// formato vince, il ripiego serve solo fuori da Actions. Un test fissa queste due
+// costanti a FALLBACK_REPOSITORY e HISTORICAL_CORPUS_OWNERS del modulo d'identita'.
+export const FALLBACK_CORPUS_REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
+export const HISTORICAL_CORPUS_OWNERS = Object.freeze(['nanakokyobashi-rgb']);
+const CORPUS_REPOSITORY_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/u;
+
+function corpusRepository(env = process.env) {
+  const value = String(env?.GITHUB_REPOSITORY ?? '').trim();
+  return CORPUS_REPOSITORY_RE.test(value) ? value : FALLBACK_CORPUS_REPOSITORY;
+}
 
 export const REPORT_SCHEMA = 'translate-queue-recovery-watchdog/v1';
 export const TARGET_REPOSITORY = corpusRepository();
-export const TARGET_WORKFLOW_ID = 342441975;
+// Id numerico di translate-pending.yml sul repo del corpus (consolatoliechtenstein-art,
+// registrato il 2026-12-05). Resta un numero e non il nome file perche' l'identita' della
+// run si verifica confrontando `run.workflow_id`, che l'API restituisce solo numerico
+// (qui e nel claim). Se l'account viene ricreato l'id cambia: ogni run diventa
+// `wrong_workflow` (fail-closed) e questo pin va riletto da actions/workflows/translate-pending.yml.
+export const TARGET_WORKFLOW_ID = 437312949;
 export const TARGET_WORKFLOW_PATH = '.github/workflows/translate-pending.yml';
 export const TARGET_WORKFLOW_BLOB_SHA = 'b1e8ad71c5def871e27549c1a555156356dca13f';
 export const TARGET_BRANCH = 'main';
 export const QUEUE_MAX_BOUNDARY_SHA = '5e5114b73f37a0c47625f00baff13942fe8b186b';
+// Prova storica: workflow, run e artifact vivono nel repo dell'account precedente
+// (sospeso il 2026-11-29) e non sono rileggibili dal repo attuale. Quello che prova
+// e' una proprieta' di GitHub Actions (il rerun della stessa run conserva l'evento
+// schedule), non del repo: resta valida, con la provenienza dichiarata.
 export const RERUN_PRESERVATION_PROOF = Object.freeze({
   artifactId: '9817045831',
   runId: '33550046319',
   schema: 'translate-queue-rerun-preservation-proof/v1',
+  sourceRepository: `${HISTORICAL_CORPUS_OWNERS[0]}/frontaliere-articles`,
   tokenHash: 'sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91',
   workflowId: 347680591,
 });

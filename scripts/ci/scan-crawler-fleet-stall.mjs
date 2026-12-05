@@ -34,7 +34,8 @@
  * ## La soglia, e da dove viene (al secondo tentativo)
  *
  * Baseline misurata dal 2026-09-05 al 2026-09-13: **tutti i gruppi consegnano
- * OGNI giorno**, in una o due ondate (23-48 commit/giorno). Dal 2026-09-14:
+ * OGNI giorno**, in una o due ondate (23-48 commit/giorno; dal 2026-12-05 l'ondata e' UNA,
+ * alle 21:00 UTC). Dal 2026-09-14:
  * 2, 0, 4, 6, 2 gruppi distinti al giorno.
  *
  * La prima versione usava «zero consegne in 6 ore», che sembra la condizione
@@ -46,9 +47,10 @@
  * Il segnale che separa e' la COPERTURA, non il silenzio: minimo sano 21,
  * massimo rotto 6, quindi qualunque soglia fra 7 e 20 divide le due popolazioni
  * senza sovrapposizione. La soglia e' meta' della flotta CONTATA (vedi
- * `MIN_COVERAGE_FRACTION` e `countCrawlerGroups`), su una finestra di 24 ore che
+ * `MIN_COVERAGE_FRACTION` e `countCrawlerGroups`), su una finestra di 36 ore che
  * contiene sempre almeno un'ondata intera — con 6 ore un'ondata sana appena
- * fuori finestra darebbe un falso positivo. Resta la condizione `hard-stop` per
+ * fuori finestra darebbe un falso positivo, e con una sola ondata al giorno
+ * nemmeno 24 ore bastano (vedi `COVERAGE_WINDOW_HOURS`). Resta la condizione `hard-stop` per
  * lo zero assoluto, ma solo quando anche la copertura completa e' sotto soglia:
  * una pausa tra due ondate sane non deve contraddire la prova delle consegne.
  *
@@ -67,7 +69,7 @@
  * ## La chiusura: consegna sostenuta, non il primo verdetto OK
  *
  * Lo scanner richiude la propria issue, ma NON sul verdetto `delivering`: la
- * copertura 24h e' troppo larga per provare la guarigione (un'ondata intera
+ * copertura 36h e' troppo larga per provare la guarigione (un'ondata intera
  * persa resta sopra soglia). Chiude solo quando `sustainedDelivery` dice che
  * gli ultimi tre giorni UTC completi sono sopra soglia e che nelle ultime 72
  * ore nessun intervallo fra consegne supera `CLOSE_MAX_GAP_HOURS`. Rispetta
@@ -242,7 +244,8 @@ export function parseDeliveryRows(raw) {
 }
 
 /**
- * Copertura minima di gruppi distinti in 24 ore sotto cui il fleet e' rotto.
+ * Copertura minima di gruppi distinti nella finestra di copertura (36 ore)
+ * sotto cui il fleet e' rotto.
  *
  * **Non e' un numero scelto a intuito, ed e' il secondo tentativo.** La prima
  * versione di questo allarme usava "zero consegne in 6 ore", e misurata contro
@@ -261,13 +264,29 @@ export function parseDeliveryRows(raw) {
  * Minimo sano 21, massimo rotto 6: qualunque soglia fra 7 e 20 separa le due
  * popolazioni senza sovrapposizione. 12 e' circa la meta' della flotta, sta nel
  * mezzo dell'intervallo e sopravvive a un'ondata parziale (un'ondata sana ne
- * consegna >=21, e anche mezza ondata ne fa ~11-12 — per questo la finestra e'
- * 24 ore, che contiene sempre almeno un'ondata intera, e non 6).
+ * consegna >=21, e anche mezza ondata ne fa ~11-12 — per questo la finestra
+ * contiene sempre almeno un'ondata intera, e non e' di 6 ore).
+ *
+ * Le misure sopra sono per giorno UTC dell'epoca a due ondate: la copertura e'
+ * un conteggio di gruppi distinti, non dipende dal numero di ondate.
  */
 export const MIN_GROUPS_PER_DAY = Math.max(2, Math.round(EXPECTED_GROUPS * MIN_COVERAGE_FRACTION));
 
-/** Ampiezza della finestra di copertura. Contiene sempre almeno un'ondata. */
-export const COVERAGE_WINDOW_HOURS = 24;
+/**
+ * Ampiezza della finestra di copertura. Contiene sempre almeno un'ondata
+ * INTERA.
+ *
+ * Dal 2026-12-05 l'ondata e' una sola, alle 21:00 UTC, e consegna in circa
+ * 1,7 ore. Con 24 ore la finestra del tick delle 22:26 contiene l'ondata di
+ * ieri solo in parte (la sua coda e' gia' uscita) e quella di oggi e' appena
+ * iniziata: un `under-coverage` falso a ogni ondata ritardata di 1-3 ore.
+ * Con 36 ore, per qualunque istante `t` fra due ondate consecutive (anche con
+ * una partita 3 ore in ritardo, gap massimo ~27h) la finestra parte prima
+ * dell'inizio dell'ultima ondata, quindi la contiene intera. Uno stallo vero
+ * esce dalla copertura 36h entro ~38 ore dall'inizio dell'ultima ondata sana
+ * (la coda dell'ondata dura ~1,7h) e il tick biorario lo vede entro ~40 ore.
+ */
+export const COVERAGE_WINDOW_HOURS = 36;
 
 /**
  * Verdetto sullo stallo: la copertura e' il segnale comune; il silenzio recente
@@ -276,7 +295,7 @@ export const COVERAGE_WINDOW_HOURS = 24;
  * - `hard-stop`: nessuna consegna da `stallHours` E copertura sotto soglia
  *   nell'intera finestra. Prende il caso pulito (il 2026-09-15 fu zero
  *   assoluto) senza scambiare la pausa fra due ondate sane per uno stallo.
- * - `under-coverage`: meno di `MIN_GROUPS_PER_DAY` gruppi distinti in 24 ore.
+ * - `under-coverage`: meno di `MIN_GROUPS_PER_DAY` gruppi distinti in `COVERAGE_WINDOW_HOURS`.
  *   Prende il caso REALE, che la prima condizione da sola non vede, perche' un
  *   convoglio che fa passare 2 gruppi su 23 non e' mai "silenzioso".
  *
@@ -363,21 +382,28 @@ export const CLOSE_SUSTAINED_DAYS = 3;
  * ammesso per chiudere l'allarme. Separa «pausa fra due ondate» da «ondata
  * persa».
  *
- * Le ondate partono alle 09:00 e alle 21:00 UTC (Cloud Scheduler →
- * `orchestrate-crawlers.yml` del sito) e consegnano in circa 1,7 ore. Misurato
- * il 2026-10-03 sulla storia dei commit del sito, gap fra consegne di gruppo:
+ * Dal 2026-12-05 l'ondata e' UNA al giorno, alle 21:00 UTC (Cloud Scheduler →
+ * `orchestrate-crawlers.yml` del sito), e consegna in circa 1,7 ore. Con
+ * cadenza puntuale il gap sano fra l'ultima consegna di un'ondata e la prima
+ * della successiva e' ~22,3h; con la successiva in ritardo di 3 ore (il
+ * massimo da non scambiare per guasto) sale a ~25,3h. Un'ondata intera persa
+ * lascia ~46h.
  *
- *   sano (ondate puntuali)  10-01: 10,34h   10-02: 10,42h / 10,27h   10-03: 10,36h
- *   ondata persa/in ritardo 09-28: 15,35h   09-30: 17,40h (ricorrenza 12:51Z a 14,4h)
- *   un'ondata intera persa con cadenza puntuale: ~22,3h
+ * Epoca a due ondate (09:00 e 21:00), misurata il 2026-10-03 sulla storia dei
+ * commit del sito: gap sano 10,27-10,42h, ondata persa 14,4-17,4h; la soglia
+ * di allora era 13h. Con una sola ondata quei numeri non valgono piu'.
  *
- * 13 ore sta sopra il massimo sano (10,4) con ~2,5 ore di margine per un'ondata
- * che parte in ritardo, e sotto il minimo di un'ondata persa (14,4 gia' alla
- * ricorrenza del 30-09). Un ritardo oltre il margine tiene aperta la issue per
- * un altro giro: e' il verso giusto in cui sbagliare per un criterio di
- * CHIUSURA.
+ * 27 ore sta sopra il massimo sano con ritardo (~25,3) con ~1,7 ore di margine,
+ * e ben sotto il minimo di un'ondata persa (~46). Un ritardo oltre il margine
+ * tiene aperta la issue per un altro giro: e' il verso giusto in cui sbagliare
+ * per un criterio di CHIUSURA.
+ *
+ * Nota: i giorni UTC completi sono contati per data. Un'ondata che slitta oltre
+ * la mezzanotte (partenza dopo le 00:00, oltre 3 ore di ritardo) lascia un
+ * giorno vuoto e uno doppio: `day-below-threshold` tiene aperta la issue un
+ * altro giro, senza falso allarme in apertura (li' conta la finestra rolling).
  */
-export const CLOSE_MAX_GAP_HOURS = 13;
+export const CLOSE_MAX_GAP_HOURS = 27;
 
 const DAY_MS = 24 * 3600_000;
 
@@ -386,7 +412,7 @@ const DAY_MS = 24 * 3600_000;
  * OK.
  *
  * Perche' non basta `stallVerdict(...).stalled === false`: con una copertura di
- * almeno `MIN_GROUPS_PER_DAY` gruppi nelle 24 ore il verdetto e' `delivering`
+ * almeno `MIN_GROUPS_PER_DAY` gruppi nelle 36 ore il verdetto e' `delivering`
  * ANCHE quando un'ondata intera e' andata persa — la ricorrenza del 30-09
  * (14,4 ore senza consegne) sarebbe passata per guarita. La issue era gia'
  * stata chiusa a mano il 27-09 e riaperta tre giorni dopo da uno stallo vero.
@@ -507,7 +533,7 @@ export function sustainedCloseNote({ sustained, minGroups = MIN_GROUPS_PER_DAY, 
     `Criterio di chiusura (\`sustainedDelivery\` in \`scripts/ci/scan-crawler-fleet-stall.mjs\`): `
       + `${sustained.perDay.length} giorni UTC completi con almeno ${minGroups} gruppi distinti E nessun `
       + `intervallo fra consegne oltre ${sustained.gapLimitHours}h nelle ultime ${sustained.windowHours}h. `
-      + 'Il solo verdetto di copertura 24h non basta: lascia passare un\'ondata persa.',
+      + 'Il solo verdetto di copertura 36h non basta: lascia passare un\'ondata persa.',
     '',
     '| giorno | gruppi |',
     '| --- | --- |',

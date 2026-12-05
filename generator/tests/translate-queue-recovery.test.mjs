@@ -23,6 +23,8 @@ import {
   TARGET_WORKFLOW_ID,
   TARGET_WORKFLOW_PATH,
   RERUN_PRESERVATION_PROOF,
+  FALLBACK_CORPUS_REPOSITORY,
+  HISTORICAL_CORPUS_OWNERS as RUNTIME_HISTORICAL_CORPUS_OWNERS,
   activeRunSampleIsComplete,
   compareRunIdsDeterministically,
   createReadOnlyGithubClient,
@@ -30,6 +32,10 @@ import {
   readBoundedJsonResponse,
   observeTranslateQueue,
 } from '../../scripts/ci/translate-queue-recovery.mjs';
+import {
+  FALLBACK_REPOSITORY,
+  HISTORICAL_CORPUS_OWNERS,
+} from '../../scripts/lib/corpus-repository.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TARGET_WORKFLOW_FILE = path.join(ROOT, TARGET_WORKFLOW_PATH);
@@ -1094,7 +1100,7 @@ test('workflow e runtime sono read-only/dry-run per costruzione', () => {
 });
 
 test('target, workflow generato e manifest sono pinning corpus-only esatti', () => {
-  assert.equal(TARGET_WORKFLOW_ID, 342441975);
+  assert.equal(TARGET_WORKFLOW_ID, 437312949);
   assert.equal(TARGET_WORKFLOW_PATH, '.github/workflows/translate-pending.yml');
   // Il pin conserva la guardia sul contenuto esattamente revisionato, ma il
   // workflow e' generato dal sito: questo confronto fa fallire il check nello
@@ -1105,6 +1111,7 @@ test('target, workflow generato e manifest sono pinning corpus-only esatti', () 
     artifactId: '9817045831',
     runId: '33550046319',
     schema: 'translate-queue-rerun-preservation-proof/v1',
+    sourceRepository: 'nanakokyobashi-rgb/frontaliere-articles',
     tokenHash: 'sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91',
     workflowId: 347680591,
   });
@@ -1133,4 +1140,34 @@ test('target, workflow generato e manifest sono pinning corpus-only esatti', () 
   ]) {
     assert.equal(manifest.files.some(({ path: entryPath }) => entryPath === removed), false);
   }
+});
+
+test('i runtime scaricati da soli importano solo builtin Node o fratelli scaricati', () => {
+  // I workflow translate-queue-recovery(-watchdog) scaricano ogni runtime da solo in
+  // `runner.temp`: un import relativo fuori da quella directory non risolve sul runner
+  // (run 47539298451: ERR_MODULE_NOT_FOUND su ../lib/corpus-repository.mjs). Fratelli
+  // ammessi: solo i tre file che il workflow di recovery scarica nella stessa directory.
+  const downloaded = new Set([
+    './translate-queue-recovery.mjs',
+    './translate-queue-recovery-claim.mjs',
+    './translate-queue-recovery-executor.mjs',
+  ]);
+  for (const file of downloaded) {
+    const source = readFileSync(path.join(ROOT, 'scripts/ci', file), 'utf8');
+    const specifiers = [...source.matchAll(/^\s*(?:import|export)\b[^'"]*?from\s+['"]([^'"]+)['"]/gm)]
+      .map((match) => match[1]);
+    assert.ok(specifiers.length > 0, file);
+    for (const specifier of specifiers) {
+      assert.ok(
+        specifier.startsWith('node:') || downloaded.has(specifier),
+        `${file} importa ${specifier}, che il workflow non scarica`,
+      );
+    }
+  }
+});
+
+test('la copia autonoma dell identita del corpus coincide con il modulo', () => {
+  assert.equal(FALLBACK_CORPUS_REPOSITORY, FALLBACK_REPOSITORY);
+  assert.deepEqual([...RUNTIME_HISTORICAL_CORPUS_OWNERS], [...HISTORICAL_CORPUS_OWNERS]);
+  assert.equal(RERUN_PRESERVATION_PROOF.sourceRepository, `${HISTORICAL_CORPUS_OWNERS[0]}/frontaliere-articles`);
 });

@@ -40,6 +40,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'inverno-sgallen-controlli-strade': { it: 'inverno-sgallen-controlli-strade', en: 'sgallen-winter-road-controls', de: 'winter-sgallen-strassenkontrollen', fr: 'hiver-sgallen-controles-routes' },
  'sg-politica-fondiaria-attiva': { it: 'sg-politica-fondiaria-attiva', en: 'sg-active-land-policy', de: 'sg-aktive-bodenpolitik', fr: 'sg-politique-fonciere-active' },
  'cambio-legge-fermate-autobus-san-gallo': { it: 'cambio-legge-fermate-autobus-san-gallo', en: 'bus-stop-law-change-st-gallen', de: 'busstop-law-change-st-gallen', fr: 'changement-loi-arrets-bus-saint-gall' },
+ 'san-gallo-mandato-cellulari-scuola': { it: 'san-gallo-mandato-cellulari-scuola', en: 'st-gallen-school-phone-ban', de: 'st-gallen-handyverbot-schulen', fr: 'saint-gall-interdiction-telephones-ecoles' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

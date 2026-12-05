@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "sg.ch"
+  ],
+  "section": "canton-sg",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "topics": [
+    {
+      "id": "sg-permesso-ue-efta",
+      "format": "guida",
+      "keyword": "Lavorare a San Gallo con passaporto UE/AELS: procedura di notifica fino a tre mesi e permesso oltre i tre mesi",
+      "angle": "Quando basta la notifica online e quando serve il permesso di dimora per lavorare presso un datore di lavoro sangallese.",
+      "source": {
+        "url": "https://www.sg.ch/sicherheit/einreise-aufenthalt-ausreise/bewilligugnen-eu-efta.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per un soggiorno oltre tre mesi per anno civile è obbligatorio il permesso.",
+          "evidence": "Eine Bewilligungspflicht besteht, sofern der Aufenthalt länger als drei Monate im Kalenderjahr dauert"
+        },
+        {
+          "claim": "Fino a tre mesi di impiego i cittadini UE/AELS non hanno bisogno di un permesso di dimora.",
+          "evidence": "benötigen EU/EFTA-Staatsangehörige keine Aufenthaltsbewilligung"
+        },
+        {
+          "claim": "La notifica elettronica va fatta al più tardi il giorno prima di iniziare a lavorare.",
+          "evidence": "die Meldung hat spätestens am Tag vor der Arbeitsaufnahme zu erfolgen"
+        },
+        {
+          "claim": "Il permesso vale in tutta la Svizzera e consente di cambiare impiego e professione.",
+          "evidence": "Diese Bewilligung ist in der ganzen Schweiz gültig und berechtigt zum Stellen- und Berufswechsel"
+        }
+      ]
+    },
+    {
+      "id": "sg-permessi-stati-terzi",
+      "format": "guida",
+      "keyword": "Lavorare a San Gallo da Stato terzo: quote, permesso B di un anno e permesso G per chi abita vicino al confine",
+      "angle": "Chi può accedere al mercato del lavoro svizzero dagli Stati terzi e quali permessi esistono nel Canton San Gallo.",
+      "source": {
+        "url": "https://www.sg.ch/sicherheit/einreise-aufenthalt-ausreise/bewilligungen-drittstaaten.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dagli Stati terzi hanno accesso solo dirigenti, specialisti e lavoratori altamente qualificati.",
+          "evidence": "Staatsangehörige aus Drittstaaten erhalten lediglich als Führungskräfte, Spezialisten oder hochqualifizierte Arbeitskräfte Zugang zum Schweizer Arbeitsmarkt"
+        },
+        {
+          "claim": "Il permesso B è limitato a un anno.",
+          "evidence": "Die Aufenthaltsbewilligung (B) ist auf ein Jahr befristet"
+        },
+        {
+          "claim": "Il permesso G richiede almeno sei mesi di domicilio principale in uno Stato confinante.",
+          "evidence": "seit mindestens sechs Monaten ihren Hauptwohnsitz haben"
+        },
+        {
+          "claim": "Le richieste di permesso G si presentano tramite il portale EasyGov della SECO.",
+          "evidence": "EasyGov-Portal"
+        }
+      ]
+    },
+    {
+      "id": "sg-imposta-fonte-frontalieri",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a San Gallo per i frontalieri: tariffa lineare al 4,5 per cento e rientro quotidiano entro 100 km",
+      "angle": "Chi è soggetto, entro quando il datore di lavoro annuncia il dipendente e quando i frontalieri tedeschi hanno la tariffa lineare.",
+      "source": {
+        "url": "https://www.sg.ch/steuern-finanzen/steuern/steuerarten/quellensteuer.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il datore di lavoro annuncia il dipendente entro 8 giorni dall'inizio del lavoro.",
+          "evidence": "Einreichefrist: Bis 8 Tage nach Stellenantritt"
+        },
+        {
+          "claim": "Ai frontalieri tedeschi con rientro quotidiano si applica una tariffa lineare del 4,5 per cento.",
+          "evidence": "Tarife L, M, N, P, Q = 4.5%"
+        },
+        {
+          "claim": "Il rientro quotidiano vale se la distanza non supera 100 km per tratta.",
+          "evidence": "nicht mehr als 100 km (kürzeste Wegstrecke mit dem Privatauto)"
+        },
+        {
+          "claim": "I frontalieri con domicilio in Austria e Germania sono soggetti all'imposta alla fonte.",
+          "evidence": "Grenzgänger mit Wohnsitz in Österreich, Deutschland und Arbeitsort im Kanton St. Gallen unterliegen"
+        }
+      ]
+    },
+    {
+      "id": "sg-qst-domande-frequenti",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a San Gallo: tassazione ordinaria successiva entro il 31 marzo e codice tariffario",
+      "angle": "Risposte ufficiali su tariffe, codici come A0Y o B2N e tassazione ordinaria successiva.",
+      "source": {
+        "url": "https://www.sg.ch/steuern-finanzen/steuern/steuerarten/quellensteuer/haeufig-gestellte-fragen.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La richiesta di tassazione ordinaria successiva va presentata entro il 31 marzo dell'anno seguente.",
+          "evidence": "Ein Antrag auf eine nachträgliche ordentliche Veranlagung muss bis zum 31. März des Folgejahres eingereicht werden"
+        },
+        {
+          "claim": "Il codice tariffario comprende tariffa, numero di figli e imposta di culto Y o N.",
+          "evidence": "Y = mit Kirchensteuer / N = ohne Kirchensteuer"
+        },
+        {
+          "claim": "Il portale eQuellensteuer permette il conteggio gratuito per piccole imprese.",
+          "evidence": "kostenlosen Web-Zugang eQuellensteuer"
+        },
+        {
+          "claim": "Frontalieri e dimoranti settimanali pagano l'imposta alla fonte sul reddito da lavoro dipendente.",
+          "evidence": "Im Ausland wohnhafte Grenzgänger, Wochenaufenthalter und Kurzaufenthalter unterliegen"
+        }
+      ]
+    },
+    {
+      "id": "sg-proroga-termine-fiscale",
+      "format": "guida",
+      "keyword": "Prorogare il termine della dichiarazione d'imposta a San Gallo: eFristverlängerung e fatture pagate",
+      "angle": "Cosa serve per chiedere online la proroga e la condizione sulle fatture scadute.",
+      "source": {
+        "url": "https://www.sg.ch/steuern-finanzen/steuern/fristverlaengerung/privatpersonen.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La proroga si può concedere solo se le fatture d'imposta scadute sono pagate.",
+          "evidence": "Fristverlängerung kann nur gewährt werden, wenn die fälligen Steuerrechnungen bezahlt sind"
+        },
+        {
+          "claim": "La richiesta viene accolta o respinta in modo interattivo.",
+          "evidence": "Das Gesuch wird interaktiv bewilligt bzw. abgelehnt"
+        },
+        {
+          "claim": "Servono numero di registro e data di nascita stampati sulla dichiarazione.",
+          "evidence": "Register-Nr. Geburtsdatum"
+        },
+        {
+          "claim": "Il servizio digitale si chiama eFristverlängerung.",
+          "evidence": "eFristverlängerung"
+        }
+      ]
+    },
+    {
+      "id": "sg-pagamento-imposte",
+      "format": "guida",
+      "keyword": "Pagare le imposte a San Gallo: tre rate fra maggio e settembre e fattura finale entro trenta giorni",
+      "angle": "Le scadenze della fattura provvisoria e di quella definitiva per imposte cantonali, comunali e federali.",
+      "source": {
+        "url": "https://www.sg.ch/steuern-finanzen/steuern/steuern-bezahlen.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le imposte cantonali e comunali si pagano in tre rate: fine maggio, fine luglio e fine settembre.",
+          "evidence": "drei Raten vorgesehen: Ende Mai, Ende Juli und Ende September"
+        },
+        {
+          "claim": "La fattura provvisoria per l'imposta federale è pagabile entro fine marzo.",
+          "evidence": "Sie ist bis Ende März zu bezahlen"
+        },
+        {
+          "claim": "Per la fattura finale si concedono trenta giorni.",
+          "evidence": "Zahlungsfrist von dreissig Tagen gewährt"
+        },
+        {
+          "claim": "La fattura provvisoria viene emessa a inizio anno.",
+          "evidence": "Anfang Jahr in Rechnung gestellt"
+        }
+      ]
+    },
+    {
+      "id": "sg-moltiplicatori-2026",
+      "format": "dati",
+      "keyword": "Moltiplicatori d'imposta dei comuni sangallesi 2026: da Amden ad Altstätten e Andwil",
+      "angle": "La tabella ufficiale del moltiplicatore complessivo di ogni comune, con esempi concreti.",
+      "source": {
+        "url": "https://www.sg.ch/steuern-finanzen/steuern/steuerkalkulator/steuerfuss-uebersicht-aller-sg-gemeinden.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La pagina riunisce i moltiplicatori dei comuni sangallesi per anno.",
+          "evidence": "Zusammenstellung der Steuerfüsse st.gallische Gemeinden (inkl. Grundsteuern) pro Jahr"
+        },
+        {
+          "claim": "Altstätten ha un moltiplicatore comunale di 107 nel 2026.",
+          "evidence": "Altstätten Steuerfuss Gesamtsteuerfuss Gemeinde im Jahr 2026 107"
+        },
+        {
+          "claim": "Amden ha 99.",
+          "evidence": "Amden Steuerfuss Gesamtsteuerfuss Gemeinde im Jahr 2026 99"
+        },
+        {
+          "claim": "Andwil ha 113.",
+          "evidence": "Andwil Steuerfuss Gesamtsteuerfuss Gemeinde im Jahr 2026 113"
+        }
+      ]
+    },
+    {
+      "id": "sg-riduzione-premi",
+      "format": "guida",
+      "keyword": "Riduzione dei premi di cassa malati a San Gallo: domanda entro il 31 marzo e diritto per il ceto medio",
+      "angle": "Chi può chiedere la riduzione, scadenza della domanda e come rimediare a un termine mancato.",
+      "source": {
+        "url": "https://www.sg.ch/gesundheit-soziales/gesundheit/krankenversicherung0/praemienverbilligung.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La riduzione dei premi va chiesta ogni anno entro il 31 marzo alla SVA.",
+          "evidence": "Die Prämienverbilligung muss jährlich bis spätestens zum 31. März bei der Sozialversicherungsanstalt des Kantons St.Gallen beantragt werden"
+        },
+        {
+          "claim": "È destinata a persone in condizioni economiche modeste e a famiglie del ceto medio.",
+          "evidence": "Prämienverbilligungen werden an Personen in bescheidenen wirtschaftlichen Verhältnissen und an Mittelstandsfamilien ausgerichtet"
+        },
+        {
+          "claim": "Esiste un diritto giuridico alla riduzione se i requisiti cantonali sono soddisfatti.",
+          "evidence": "auf die Rechtsanspruch besteht"
+        },
+        {
+          "claim": "Per motivi non imputabili, la richiesta di rimessione in termine va presentata entro 30 giorni.",
+          "evidence": "innert 30 Tagen sowohl ein begründetes Gesuch um Wiederherstellung der Anmeldefrist"
+        }
+      ]
+    },
+    {
+      "id": "sg-assicurazione-obbligatoria",
+      "format": "guida",
+      "keyword": "Assicurazione malattia obbligatoria a San Gallo: tre mesi dal trasloco e diritto d'opzione dei frontalieri",
+      "angle": "Termini per assicurarsi, controlli dei comuni e opzione per frontalieri da Germania, Francia, Austria e Italia.",
+      "source": {
+        "url": "https://www.sg.ch/gesundheit-soziales/gesundheit/krankenversicherung0/versicherungspflicht.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi sposta il domicilio in Svizzera deve assicurarsi entro tre mesi.",
+          "evidence": "innert drei Monaten nach Wohnsitznahme eine obligatorische Krankenpflegeversicherung abschliessen"
+        },
+        {
+          "claim": "I frontalieri da Germania, Francia, Austria o Italia hanno un diritto d'opzione e possono mantenere l'assicurazione nel Paese di residenza.",
+          "evidence": "haben Sie ein Optionsrecht und dürfen die Versicherung in ihrem Wohnstaat beibehalten"
+        },
+        {
+          "claim": "Le richieste di esenzione si presentano all'ufficio di controllo del comune di soggiorno.",
+          "evidence": "Kontrollstelle für Krankenversicherung der Gemeinde an Ihrem Aufenthaltsort"
+        },
+        {
+          "claim": "L'esecuzione compete agli uffici di controllo dei comuni.",
+          "evidence": "Kontrollstellen für Krankenversicherung der politischen Gemeinden zuständig"
+        }
+      ]
+    },
+    {
+      "id": "sg-popolazione-2025",
+      "format": "dati",
+      "keyword": "Residenti permanenti nel Canton San Gallo a fine 2025: 544'040 persone, +4'004 sull'anno, stranieri al 27,2 per cento",
+      "angle": "I dati ufficiali sulla popolazione residente permanente del cantone.",
+      "source": {
+        "url": "https://www.sg.ch/ueber-den-kanton-st-gallen/statistik/themen/B01/wohnbevoelkerung.html",
+        "publisher": "Amt für Daten und Statistik Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "A fine 2025 vivevano nel cantone 544'040 persone.",
+          "evidence": "Ende 2025 lebten im Kanton St.Gallen 544'040 Personen der ständigen Wohnbevölkerung"
+        },
+        {
+          "claim": "Rispetto all'anno prima c'è un aumento di 4'004 persone.",
+          "evidence": "Plus von 4'004 Personen"
+        },
+        {
+          "claim": "La quota di stranieri era del 27,2 per cento.",
+          "evidence": "Der Ausländeranteil betrug 27,2 Prozent"
+        },
+        {
+          "claim": "Il 59,8 per cento era in età lavorativa.",
+          "evidence": "59,8 Prozent der Bevölkerung im erwerbsfähigen Alter"
+        }
+      ]
+    },
+    {
+      "id": "sg-scenari-demografici-2055",
+      "format": "dati",
+      "keyword": "Previsioni di popolazione fino al 2055 per San Gallo: da +64'000 a +224'000 abitanti",
+      "angle": "Gli scenari alto, di tendenza e basso del servizio statistico sangallese.",
+      "source": {
+        "url": "https://www.sg.ch/ueber-den-kanton-st-gallen/statistik/themen/B01/bevoelkerungsszenarien.html",
+        "publisher": "Amt für Daten und Statistik Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La crescita al 2055 va da +64'000 (scenario basso) a +224'000 (scenario alto).",
+          "evidence": "zwischen +64'000 (tiefes Szenario) und +224'000 Personen (hohes Szenario)"
+        },
+        {
+          "claim": "Nello scenario di tendenza nel 2055 i residenti sono 684'099.",
+          "evidence": "Ständige Wohnbevölkerung (Szenario Trend) 684'099 [Pers., 2055]"
+        },
+        {
+          "claim": "Il quoziente di anzianità nel 2055 è del 46,1 per cento.",
+          "evidence": "Altersquotient (Szenario Trend) 46.1 [%, 2055]"
+        },
+        {
+          "claim": "Si calcolano tre varianti.",
+          "evidence": "Es werden drei Varianten berechnet, ein Trendszenario sowie ein hohes und ein tiefes Szenario"
+        }
+      ]
+    },
+    {
+      "id": "sg-immigrazione-nascite",
+      "format": "dati",
+      "keyword": "Immigrazione e nascite a San Gallo: saldo migratorio di 4'631 persone nel 2024",
+      "angle": "Che cosa spiega la crescita demografica sangallese secondo i dati ufficiali 2024.",
+      "source": {
+        "url": "https://www.sg.ch/ueber-den-kanton-st-gallen/statistik/themen/B01/bevoelkerungsbewegungen.html",
+        "publisher": "Amt für Daten und Statistik Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nel 2024 il saldo migratorio netto è stato di 4'631 persone.",
+          "evidence": "Nettozuwanderung von 4'631 Personen"
+        },
+        {
+          "claim": "L'eccedenza di nascite è stata di 523 persone.",
+          "evidence": "Geburtenüberschuss von 523 Personen"
+        },
+        {
+          "claim": "Le naturalizzazioni hanno aggiunto 1'773 cittadini svizzeri.",
+          "evidence": "1'773 Einbürgerungen"
+        },
+        {
+          "claim": "Il saldo migratorio degli stranieri è di 4'960.",
+          "evidence": "Wanderungssaldo Ausländer 4'960"
+        }
+      ]
+    },
+    {
+      "id": "sg-disoccupazione-ottobre-2026",
+      "format": "dati",
+      "keyword": "Disoccupazione a San Gallo a ottobre 2026: 11'341 persone in cerca di lavoro e quota del 2 per cento",
+      "angle": "Dati ufficiali sui disoccupati iscritti agli URC con confronto annuale.",
+      "source": {
+        "url": "https://www.sg.ch/ueber-den-kanton-st-gallen/statistik/themen/B03/stellensuchende-arbeitslose-erwerbslose.html",
+        "publisher": "Amt für Daten und Statistik Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "A fine ottobre 2026 erano iscritte agli URC 11'341 persone in cerca di lavoro, di cui 5'784 disoccupate.",
+          "evidence": "11'341 Stellensuchende auf den RAV gemeldet, davon 5'784 arbeitslos"
+        },
+        {
+          "claim": "Il tasso di disoccupazione è del 2,0 per cento.",
+          "evidence": "Arbeitslosenquote von 2,0%"
+        },
+        {
+          "claim": "Il tasso di persone in cerca di lavoro è del 4,0 per cento.",
+          "evidence": "Stellensuchendenquote von 4,0%"
+        },
+        {
+          "claim": "Nel 2025 la media annua era di 10'828 persone in cerca di lavoro.",
+          "evidence": "10'828 Stellensuchende und 5'779 Arbeitslose"
+        }
+      ]
+    },
+    {
+      "id": "sg-lavoratori-frontalieri-occupazione",
+      "format": "dati",
+      "keyword": "Occupazione a San Gallo: 317'500 posti di lavoro e 10'163 frontalieri nel primo trimestre 2026",
+      "angle": "Quanti posti di lavoro ci sono nel cantone e quanti sono occupati da frontalieri.",
+      "source": {
+        "url": "https://www.sg.ch/ueber-den-kanton-st-gallen/statistik/themen/B03/erwerbstaetige-beschaeftigte-arbeitsplaetze.html",
+        "publisher": "Amt für Daten und Statistik Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Alla fine del primo trimestre 2026 10'163 frontalieri avevano un posto di lavoro nel cantone.",
+          "evidence": "10'163 Grenzgänger und Grenzgängerinnen einen Arbeitsplatz im Kanton St.Gallen"
+        },
+        {
+          "claim": "Alla fine del 2024 i posti di lavoro erano circa 317'500.",
+          "evidence": "rund 317'500"
+        },
+        {
+          "claim": "Nel 2024 più di 280'000 residenti erano occupati.",
+          "evidence": "über 280'000 Einwohner des Kantons St.Gallen erwerbstätig"
+        },
+        {
+          "claim": "L'amministrazione cantonale contava oltre 5'300 persone a fine 2025.",
+          "evidence": "über 5'300 Personen"
+        }
+      ]
+    },
+    {
+      "id": "sg-barometro-occupazione",
+      "format": "approfondimento",
+      "keyword": "Barometro dell'occupazione sangallese del terzo trimestre 2026: meno posti vacanti e difficoltà di reclutamento",
+      "angle": "Cosa dice il servizio statistico su volume d'occupazione, posti vacanti e carenza di specialisti.",
+      "source": {
+        "url": "https://www.sg.ch/ueber-den-kanton-st-gallen/statistik/themen/B03/beschaeftigungsbarometer.html",
+        "publisher": "Amt für Daten und Statistik Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il volume d'occupazione è lievemente in calo di 0,3 per cento rispetto al trimestre dell'anno prima.",
+          "evidence": "gegenüber dem Vorjahresquartal leicht rückläufig (-0,3%)"
+        },
+        {
+          "claim": "Il numero dei rapporti di lavoro è sceso dell'1,3 per cento.",
+          "evidence": "die Zahl der Beschäftigungsverhältnisse sank stärker, nämlich um 1,3 Prozent"
+        },
+        {
+          "claim": "I lavoratori altamente qualificati restano difficili da trovare.",
+          "evidence": "Hochqualifizierte Fachkräfte sind weiterhin schwer zu finden"
+        },
+        {
+          "claim": "Il numero di posti vacanti è sceso.",
+          "evidence": "Die Zahl der offenen Stellen ist gesunken"
+        }
+      ]
+    },
+    {
+      "id": "sg-targhe-trasloco",
+      "format": "guida",
+      "keyword": "Trasferire un veicolo a San Gallo: documenti, targhe e consegna alla sede centrale",
+      "angle": "Come cambiare cantone con l'auto e quali documenti presentare al servizio veicoli sangallese.",
+      "source": {
+        "url": "https://www.sg.ch/verkehr/strassenverkehr/fahrzeuge/einloesungen/kantonswechsel.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La disdetta nel cantone precedente la fa l'ufficio sangallese per conto dell'interessato.",
+          "evidence": "Die Abmeldung in Ihrem bisherigen Wohnsitzkanton erledigt das Strassenverkehrs- und Schifffahrtsamt für Sie"
+        },
+        {
+          "claim": "Si può scegliere targhe verticali 30 x 16 cm o lunghe 50 x 11 cm.",
+          "evidence": "Hochformat 30 x 16 cm oder Langformat 50 x 11 cm"
+        },
+        {
+          "claim": "Nelle stazioni di collaudo il cambio di cantone non si può trattare.",
+          "evidence": "Auf unseren Prüfstellen ist die Verarbeitung eines Kantonswechsels nicht möglich"
+        },
+        {
+          "claim": "L'indirizzo è Frongartenstrasse 5 a San Gallo.",
+          "evidence": "Frongartenstrasse 5"
+        }
+      ]
+    },
+    {
+      "id": "sg-patente-in-prova",
+      "format": "guida",
+      "keyword": "Patente a prova a San Gallo: tre anni, corso entro il primo anno e proroga in caso di infrazioni",
+      "angle": "Chi riceve la patente a prova, cosa succede con infrazioni gravi e quando si rifà l'esame.",
+      "source": {
+        "url": "https://www.sg.ch/verkehr/strassenverkehr/fuehrerausweise/fuehrerausweis_auf_probe.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La prova dura tre anni.",
+          "evidence": "Die Probezeit beträgt drei Jahre"
+        },
+        {
+          "claim": "Con un'infrazione medio-grave o grave che porta al ritiro la prova si allunga di un anno.",
+          "evidence": "wird die Probezeit um ein Jahr verlängert"
+        },
+        {
+          "claim": "Il corso di perfezionamento va seguito nel primo anno, altrimenti la polizia può multare.",
+          "evidence": "Sie müssen innerhalb des ersten Jahres den Weiterbildungskurs besuchen, sonst kann Sie die Polizei bei einer Kontrolle büssen"
+        },
+        {
+          "claim": "Vale anche per chi ottiene una patente svizzera A o B entro due anni da una patente estera.",
+          "evidence": "innerhalb von zwei Jahren nach Erteilung eines ausländischen Führerausweises"
+        }
+      ]
+    },
+    {
+      "id": "sg-esame-guida-altro-cantone",
+      "format": "guida",
+      "keyword": "Esame di guida fuori dal cantone di domicilio: l'autorizzazione di San Gallo non è un diritto",
+      "angle": "Quando serve l'autorizzazione e quali condizioni valgono per sostenere l'esame su strada in un altro cantone.",
+      "source": {
+        "url": "https://www.sg.ch/verkehr/strassenverkehr/fuehrerausweise/fuehrerpruefung-in-einem-anderem-kanton-absolvieren.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Serve un'autorizzazione preventiva per sostenere l'esame fuori dal cantone di domicilio.",
+          "evidence": "vorgängige Bewilligung erforderlich"
+        },
+        {
+          "claim": "Non c'è alcun diritto a ottenerla.",
+          "evidence": "Ein Anspruch auf die Erteilung einer solchen Bewilligung besteht nicht"
+        },
+        {
+          "claim": "La regola è fare l'esame nel cantone di domicilio secondo l'art. 22 cpv. 2 LCStr.",
+          "evidence": "Art. 22 Abs. 2 des Strassenverkehrsgesetzes (SVG) im Wohnsitzkanton abzulegen"
+        },
+        {
+          "claim": "Occorre la tessera gialla di ammissione o la licenza per allievi sangallese.",
+          "evidence": "gelbe Zulassungskarte für die Theorieprüfung oder den Lernfahrausweis aus dem Kanton St.Gallen"
+        }
+      ]
+    },
+    {
+      "id": "sg-vacanze-scolastiche",
+      "format": "dati",
+      "keyword": "Calendario scolastico di San Gallo 2026/27 e fino al 2029/30: vacanze autunnali, primaverili ed estive",
+      "angle": "Le date ufficiali del Consiglio dell'educazione per scuole obbligatorie e medie cantonali.",
+      "source": {
+        "url": "https://www.sg.ch/bildung-sport/volksschule/aus-dem-amt/ferienplan.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le vacanze sono fissate dal Consiglio dell'educazione.",
+          "evidence": "werden durch den Bildungsrat festgelegt"
+        },
+        {
+          "claim": "Il piano copre gli anni scolastici dal 2026/27 al 2029/30.",
+          "evidence": "Ferienplan Schuljahre 2026/27 bis 2029/30"
+        },
+        {
+          "claim": "L'anno 2026/27 inizia lunedì 10 agosto 2026.",
+          "evidence": "Mo, 10.08.2026"
+        },
+        {
+          "claim": "Le vacanze estive sono nelle settimane 28-32.",
+          "evidence": "Sommerferien (KW 28 bis 32)"
+        },
+        {
+          "claim": "Le vacanze invernali o sportive le fissano i comuni.",
+          "evidence": "Die Sport- bzw. Winterferien werden durch die Schulträger (Gemeinde) festgelegt"
+        }
+      ]
+    },
+    {
+      "id": "sg-conteggi-traffico",
+      "format": "approfondimento",
+      "keyword": "Conteggi del traffico sulle strade cantonali sangallesi: 120 punti per auto e 20 per biciclette",
+      "angle": "Come il cantone misura e pubblica il traffico, con dati aperti e geoportale.",
+      "source": {
+        "url": "https://www.sg.ch/bauen/tiefbau/verkehrszahlen.html",
+        "publisher": "Kanton St.Gallen",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Misurano il traffico motorizzato 120 punti di conteggio permanenti.",
+          "evidence": "Derzeit messen 120 permanente Zählstellen den motorisierten Individualverkehr und 20 permanente Zählstellen den Veloverkehr"
+        },
+        {
+          "claim": "I dati verificati sono pubblicati ogni anno nel geoportale.",
+          "evidence": "Plausibilisierte Verkehrsdaten werden jährlich im Geoportal"
+        },
+        {
+          "claim": "I conteggi usano punti permanenti e temporanei.",
+          "evidence": "sowohl an permanenten Zählstellen als auch an temporären Standorten"
+        },
+        {
+          "claim": "Il servizio che valida e pubblica è la sezione gestione e dati del traffico.",
+          "evidence": "Sektion Verkehrsmanagement und -daten"
+        }
+      ]
+    }
+  ]
+}

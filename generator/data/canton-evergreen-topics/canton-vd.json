@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "vd.ch"
+  ],
+  "section": "canton-vd",
+  "sourceLanguage": "fr",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Cantone di Vaud (vd.ch e sottodomini).",
+  "topics": [
+    {
+      "id": "vd-prima-autorizzazione-frontaliera-ue-aels",
+      "format": "guida",
+      "keyword": "Permesso G nel Canton Vaud: come chiedere la prima autorizzazione frontaliera UE/AELS online",
+      "angle": "Come presentare la prima domanda di permesso G, cosa succede dopo l'invio e perché serve la registrazione dei dati biometrici.",
+      "source": {
+        "url": "https://www.vd.ch/prestation/demander-une-premiere-autorisation-frontaliere-pour-les-europeens-ue-et-aele",
+        "publisher": "Service de la population du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La prestazione serve per una prima domanda di permesso G per cittadini UE o AELS.",
+          "evidence": "première demande de permis G (autorisation frontalière) pour les ressortissantes et ressortissants de l'Union européenne (UE)"
+        },
+        {
+          "claim": "Dopo la convalida il modulo è inviato direttamente al Servizio della popolazione (SPOP).",
+          "evidence": "ce dernier sera directement envoyé au Service de la population (SPOP)"
+        },
+        {
+          "claim": "Dal 1° luglio 2021 i permessi G vodesi sono carte di plastica formato carta di credito.",
+          "evidence": "se présentent sous la forme d'une carte plastique format carte de crédit"
+        },
+        {
+          "claim": "I dati biometrici hanno validità di 5 anni.",
+          "evidence": "Les données biométriques ont une validité de 5 ans"
+        }
+      ]
+    },
+    {
+      "id": "vd-autisti-professionisti-frontalieri-patente",
+      "format": "guida",
+      "keyword": "Autisti professionisti frontalieri a Vaud: quando serve la patente svizzera dopo il 1° marzo 2024",
+      "angle": "Chi può guidare con patente professionale UE/AELS e quando serve una domanda di patente svizzera frontaliera.",
+      "source": {
+        "url": "https://www.vd.ch/mobilite/automobile-et-navigation/permis/chauffeurs-professionnels-frontaliers",
+        "publisher": "Service des automobiles et de la navigation du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Per patenti UE/AELS non serve più la patente svizzera per guida professionale di veicoli immatricolati in Svizzera.",
+          "evidence": "il n'est plus nécessaire d'avoir un permis de conduire suisse pour conduire à titre professionnel des véhicules automobiles immatriculés en Suisse"
+        },
+        {
+          "claim": "Una novità è in vigore dal 1° agosto 2026.",
+          "evidence": "Nouveau dès le 1er août 2026"
+        },
+        {
+          "claim": "Il contratto di lavoro non è più accettato come giustificativo.",
+          "evidence": "Le contrat de travail n'est plus accepté comme justificatif"
+        }
+      ]
+    },
+    {
+      "id": "vd-scambio-patente-estera-12-mesi",
+      "format": "guida",
+      "keyword": "Scambiare la patente estera a Vaud: termine di 12 mesi e Paesi dispensati dall'esame",
+      "angle": "Quando si scambia la licenza straniera e quali Paesi sono dispensati da guida di controllo ed esame teorico.",
+      "source": {
+        "url": "https://www.vd.ch/mobilite/automobile-et-navigation/permis/echanger-un-permis-etranger",
+        "publisher": "Service des automobiles et de la navigation du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Dopo l'arrivo si hanno 12 mesi per scambiare la patente straniera con una svizzera.",
+          "evidence": "vous disposez d'un délai de 12 mois dès votre arrivée pour échanger votre permis étranger contre un document suisse"
+        },
+        {
+          "claim": "I titolari di patenti di Paesi con convenzione sono in principio dispensati da guida di controllo ed esame teorico.",
+          "evidence": "sont en principe dispensés de la course de contrôle et de l'examen théorique"
+        },
+        {
+          "claim": "Con categoria professionale da conservare serve un esame teorico complementare.",
+          "evidence": "un examen théorique complémentaire est nécessaire"
+        }
+      ]
+    },
+    {
+      "id": "vd-controllo-medico-conducenti-75-anni",
+      "format": "guida",
+      "keyword": "Controllo medico per conducenti a Vaud: dai 75 anni ogni 2 anni e professionisti",
+      "angle": "Età, frequenza e scadenze dei controlli medici per chi guida.",
+      "source": {
+        "url": "https://www.vd.ch/mobilite/automobile-et-navigation/permis/controle-medical-lie-a-la-conduite",
+        "publisher": "Service des automobiles et de la navigation du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Dai 75 anni compiuti scatta il controllo medico, ogni 2 anni per i conducenti privati.",
+          "evidence": "dès 75 ans révolus"
+        },
+        {
+          "claim": "Per fornire il rapporto medico richiesto si hanno 3 mesi.",
+          "evidence": "Vous disposez d'un délai de 3 mois pour fournir le rapport médical demandé"
+        },
+        {
+          "claim": "I costi del controllo sono a carico del conducente.",
+          "evidence": "Les frais du contrôle médical sont à votre charge"
+        }
+      ]
+    },
+    {
+      "id": "vd-infrazioni-stradali-ritiro-patente",
+      "format": "approfondimento",
+      "keyword": "Infrazioni stradali a Vaud: ammonimento, ritiro di 1 o 3 mesi e soglie di velocità",
+      "angle": "Come il Cantone classifica infrazioni leggere, medie e gravi e quali misure scattano.",
+      "source": {
+        "url": "https://www.vd.ch/mobilite/automobile-et-navigation/permis/types-dinfractions-et-consequences",
+        "publisher": "Service des automobiles et de la navigation du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Un'infrazione leggera senza precedenti porta all'ammonimento.",
+          "evidence": "Infraction légère = avertissement"
+        },
+        {
+          "claim": "Un'infrazione media comporta un ritiro di almeno 1 mese.",
+          "evidence": "Infraction moyennement grave = retrait/interdiction de conduire de 1 mois minimum"
+        },
+        {
+          "claim": "Un'infrazione grave comporta un ritiro di almeno 3 mesi.",
+          "evidence": "Infraction grave = retrait/interdiction de conduire de 3 mois minimum"
+        },
+        {
+          "claim": "In località da 16 a 20 km/h oltre il limite è infrazione leggera.",
+          "evidence": "De 16 à 20 km/h"
+        }
+      ]
+    },
+    {
+      "id": "vd-nuova-immatricolazione-targhe-veterani",
+      "format": "guida",
+      "keyword": "Immatricolare un veicolo a Vaud: targhe, assicurazione RC e statuto di veicolo veterano",
+      "angle": "Cosa serve per circolare legalmente e come ottenere lo statuto di veicolo d'epoca.",
+      "source": {
+        "url": "https://www.vd.ch/mobilite/automobile-et-navigation/vehicules/obtenir-une-nouvelle-immatriculation",
+        "publisher": "Service des automobiles et de la navigation du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le targhe restano proprietà dello Stato di Vaud.",
+          "evidence": "les plaques restent propriété de l'État de Vaud"
+        },
+        {
+          "claim": "I veicoli con più di 30 anni possono ottenere lo statuto di veterano.",
+          "evidence": "Les véhicules de plus de 30 ans peuvent obtenir le statut \"vétéran\""
+        },
+        {
+          "claim": "Il veterano può circolare al massimo 3000 km all'anno o essere usato al massimo 60 ore.",
+          "evidence": "Circuler maximum 3000 km par an ou être utilisé maximum 60 heures par an"
+        }
+      ]
+    },
+    {
+      "id": "vd-cambio-indirizzo-8-giorni-controllo-abitanti",
+      "format": "guida",
+      "keyword": "Cambio di indirizzo nel Canton Vaud: annuncio entro 8 giorni al controllo abitanti",
+      "angle": "Quando e come annunciarsi al nuovo comune e cosa cambia con eDéménagement.",
+      "source": {
+        "url": "https://www.vd.ch/population/controle-des-habitants/changement-dadresse",
+        "publisher": "Service de la population du canton de Vaud (contrôle des habitants)",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "All'arrivo in un nuovo comune ci si annuncia entro 8 giorni.",
+          "evidence": "il y a lieu d'annoncer son arrivée dans les 8 jours qui suivent"
+        },
+        {
+          "claim": "L'annuncio dell'amministrazione dello stabile non dispensa il locatario dall'obbligo.",
+          "evidence": "L'annonce par la gérance ne dispense pas le locataire de l’obligation de déclarer son arrivée"
+        },
+        {
+          "claim": "In alcuni comuni il cambio d'indirizzo si fa online con eDéménagement.",
+          "evidence": "eDéménagement"
+        }
+      ]
+    },
+    {
+      "id": "vd-imposta-alla-fonte-chi-e-assoggettato",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a Vaud: lavoratori stranieri residenti, non residenti e frontalieri",
+      "angle": "Le due categorie di persone tassate alla fonte e i permessi coinvolti.",
+      "source": {
+        "url": "https://www.vd.ch/etat-droit-finances/impots/pour-les-employeurs/impot-a-la-source/personnes-imposees-a-la-source-/-sourciers",
+        "publisher": "Administration cantonale des impôts du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le persone imposte alla fonte sono di due categorie: domiciliate o in soggiorno in Svizzera e domiciliate all'estero.",
+          "evidence": "celles qui sont domiciliées ou en séjour en Suisse et celles qui sont domiciliées à l’étranger"
+        },
+        {
+          "claim": "I lavoratori stranieri senza permesso C sono assoggettati all'imposta alla fonte.",
+          "evidence": "sans être au bénéfice d’un permis d’établissement (permis C)"
+        },
+        {
+          "claim": "Rientrano fra gli altri i titolari dei permessi B, L, F, N e Ci.",
+          "evidence": "Il s’agit notamment des personnes titulaires des permis B, L, F, N, Ci"
+        }
+      ]
+    },
+    {
+      "id": "vd-dichiarazione-imposte-proroga-30-giugno",
+      "format": "guida",
+      "keyword": "Dichiarazione d'imposta a Vaud: scadenza del 15 marzo, tolleranza al 30 giugno e proroga",
+      "angle": "Le date di scadenza e come chiedere una proroga gratuita.",
+      "source": {
+        "url": "https://www.vd.ch/etat-droit-finances/impots/impots-pour-les-individus/demander-un-delai-pour-deposer-ma-declaration-dimpot",
+        "publisher": "Administration cantonale des impôts du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il termine legale per la dichiarazione è il 15 marzo.",
+          "evidence": "Le délai légal pour déposer votre déclaration d'impôt est fixé au 15 mars"
+        },
+        {
+          "claim": "Esiste un termine di tolleranza al 30 giugno.",
+          "evidence": "délai de tolérance au 30 juin"
+        },
+        {
+          "claim": "Dal 16 maggio si può ottenere una proroga al 30 settembre.",
+          "evidence": "Dès le 16 mai, elle peut octroyer un délai au 30 septembre"
+        }
+      ]
+    },
+    {
+      "id": "vd-sussidio-cassa-malati-diritto",
+      "format": "guida",
+      "keyword": "Sussidio per l'assicurazione malattia a Vaud: chi ne ha diritto e da quando decorre",
+      "angle": "Cos'è il sussidio, cosa non copre e quando inizia il diritto.",
+      "source": {
+        "url": "https://www.vd.ch/sante-soins-et-handicap/assurance-maladie/subside-a-lassurance-maladie",
+        "publisher": "Office vaudois de l'assurance-maladie",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il Cantone può finanziare in parte o del tutto i premi dell'assicurazione obbligatoria secondo reddito e sostanza.",
+          "evidence": "peut financer une partie ou la totalité de vos primes d'assurance-maladie obligatoire selon votre revenu et votre fortune"
+        },
+        {
+          "claim": "Il sussidio non riguarda le assicurazioni complementari.",
+          "evidence": "Il ne concerne pas les assurances complémentaires"
+        },
+        {
+          "claim": "Il diritto nasce il primo giorno del secondo mese successivo alla domanda.",
+          "evidence": "Le droit au subside prend naissance le premier jour du deuxième mois qui suit celui du dépôt de la demande"
+        }
+      ]
+    },
+    {
+      "id": "vd-sussidio-malattia-condizioni-10-per-cento",
+      "format": "approfondimento",
+      "keyword": "Sussidio ordinario e specifico per i premi malattia a Vaud: la soglia del 10 % del reddito",
+      "angle": "Come funzionano reddito determinante, rinnovo annuale e sussidio specifico.",
+      "source": {
+        "url": "https://www.vd.ch/sante-soins-et-handicap/assurance-maladie/subside-a-lassurance-maladie/conditions-doctroi",
+        "publisher": "Office vaudois de l'assurance-maladie",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Se i premi superano il 10 % del reddito determinante unificato scatta il sussidio specifico.",
+          "evidence": "dépasse encore le 10% du revenu déterminant unifié, un subside spécifique est octroyé"
+        },
+        {
+          "claim": "Chi riceve il reddito d'inserimento o prestazioni complementari AVS/AI non ha il sussidio specifico.",
+          "evidence": "Les bénéficiaires du revenu d'insertion ou des prestations complémentaires AVS/AI ne sont pas concernés par le subside spécifique"
+        },
+        {
+          "claim": "Il Consiglio di Stato adotta il decreto sui sussidi all'inizio di ottobre.",
+          "evidence": "adoption de l’arrêté sur les subsides par le Conseil d’Etat début octobre"
+        }
+      ]
+    },
+    {
+      "id": "vd-soggiorno-ue-aels-lavoro-frontaliero",
+      "format": "guida",
+      "keyword": "Permessi UE/AELS a Vaud: lavoro, attività frontaliera, ricerca d'impiego e lavoratori distaccati",
+      "angle": "I tipi di soggiorno per cittadini UE/AELS nel Canton Vaud.",
+      "source": {
+        "url": "https://www.vd.ch/population/population-etrangere/entree-et-sejour/union-europeenne/types-de-sejour-ue/aele",
+        "publisher": "Service de la population du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Per l'attività frontaliera il domicilio principale all'estero deve essere nell'UE: non ci sono più zone di frontiera.",
+          "evidence": "il n'y a plus de zones frontalières"
+        },
+        {
+          "claim": "Esiste un soggiorno per ricerca d'impiego.",
+          "evidence": "Séjour pour recherches d’emploi"
+        },
+        {
+          "claim": "Sono trattati anche prestazioni di servizi e lavoratori distaccati.",
+          "evidence": "Activité relative à une prestation de services / Travailleur détaché"
+        }
+      ]
+    },
+    {
+      "id": "vd-condizioni-alcp-ingresso-14-giorni",
+      "format": "guida",
+      "keyword": "Entrare in Svizzera con l'ALCP e annunciarsi a Vaud: 14 giorni, documenti e foto",
+      "angle": "Condizioni d'ingresso per cittadini dei Paesi dell'accordo sulla libera circolazione.",
+      "source": {
+        "url": "https://www.vd.ch/population/population-etrangere/entree-et-sejour/union-europeenne/conditions-alcp-pour-entrer-en-suisse",
+        "publisher": "Service de la population du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "I cittadini dei Paesi ALCP hanno un diritto di ingresso e soggiorno in Svizzera.",
+          "evidence": "vous bénéficiez d'un droit d'entrée et de séjour en Suisse en vertu de l'accord sur la libre circulation des personnes"
+        },
+        {
+          "claim": "Chi prende residenza si annuncia entro quattordici giorni dall'ingresso.",
+          "evidence": "dans un délai de quatorze jours à compter de l'entrée en Suisse"
+        },
+        {
+          "claim": "Servono almeno due foto formato passaporto.",
+          "evidence": "Au minimum deux photos au format passeport sont nécessaires"
+        }
+      ]
+    },
+    {
+      "id": "vd-permesso-c-dopo-5-o-10-anni",
+      "format": "guida",
+      "keyword": "Dal permesso B al permesso C a Vaud: regola dei 10 anni e casi con 5 anni",
+      "angle": "Quando si può ottenere l'autorizzazione di domicilio e quali soggiorni non contano.",
+      "source": {
+        "url": "https://www.vd.ch/population/population-etrangere/entree-et-sejour/transformation-de-lautorisation-de-sejour-b-en-autorisation-detablissement-c",
+        "publisher": "Service de la population du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi vive legalmente con permesso L o B da 5 o 10 anni può ottenere il permesso C a certe condizioni.",
+          "evidence": "Si vous vivez légalement en Suisse avec un permis L ou B depuis 5 ou 10 ans"
+        },
+        {
+          "claim": "La regola generale richiede 10 anni di soggiorno ininterrotto.",
+          "evidence": "avoir séjourné légalement et de manière ininterrompue pendant 10 ans en Suisse"
+        },
+        {
+          "claim": "Servono gli ultimi 5 anni ininterrotti con permesso B.",
+          "evidence": "avoir disposé d’un permis B pendant les 5 dernières années de séjour de manière ininterrompue"
+        }
+      ]
+    },
+    {
+      "id": "vd-validare-periodi-di-lavoro-pdu1",
+      "format": "guida",
+      "keyword": "PDU1 e validazione dei periodi di lavoro in Svizzera: come procede la Cassa cantonale vodese",
+      "angle": "Due vie per attestare i periodi svizzeri e documenti da inviare.",
+      "source": {
+        "url": "https://www.vd.ch/economie/prestations-destinees-aux-demandeuses-et-demandeurs-demploi/valider-les-periodes-de-travail-effectuees-en-suisse",
+        "publisher": "Direction générale de l'emploi et du marché du travail du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Si può chiedere il modulo PDU1 alla Cassa cantonale di disoccupazione.",
+          "evidence": "Demander le formulaire PDU1 à la Caisse cantonale de chômage"
+        },
+        {
+          "claim": "Le informazioni transitano sulla piattaforma europea di scambio dati RINA.",
+          "evidence": "nouvelle plateforme d’échange européen de données RINA"
+        },
+        {
+          "claim": "Serve copia della lettera di licenziamento o dimissioni.",
+          "evidence": "Copie de la lettre de licenciement ou de démission"
+        }
+      ]
+    },
+    {
+      "id": "vd-iscrizione-disoccupazione-tre-passi",
+      "format": "guida",
+      "keyword": "Iscriversi alla disoccupazione a Vaud: ORP, Job-Room e richiesta delle indennità in tre passi",
+      "angle": "Le tre tappe dell'iscrizione e la scadenza per iscriversi.",
+      "source": {
+        "url": "https://www.vd.ch/economie/prestations-destinees-aux-demandeuses-et-demandeurs-demploi/demander-lindemnite-de-chomage",
+        "publisher": "Direction générale de l'emploi et du marché du travail du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il primo passo è l'iscrizione all'Ufficio regionale di collocamento (ORP).",
+          "evidence": "Étape 1 : Inscription à l’Office régional de placement (ORP)"
+        },
+        {
+          "claim": "Ci si iscrive al più tardi il primo giorno per cui si chiedono le prestazioni.",
+          "evidence": "Vous devez vous inscrire au plus tard le premier jour pour lequel vous demandez des prestations de l’assurance-chômage"
+        },
+        {
+          "claim": "Il secondo passo è creare un account su Job-Room.",
+          "evidence": "Étape 2 : Se créer un compte sur Job-room"
+        }
+      ]
+    },
+    {
+      "id": "vd-vacanze-scolastiche-giorni-festivi-fino-al-2031",
+      "format": "dati",
+      "keyword": "Anno scolastico vodese: 38 settimane di scuola e 186 giorni minimi, con vacanze note fino al 2031",
+      "angle": "Quanti giorni di scuola impone la legge e fino a quando sono fissate le vacanze.",
+      "source": {
+        "url": "https://www.vd.ch/formation/jours-feries-et-vacances-scolaires",
+        "publisher": "Département de l'enseignement et de la formation professionnelle du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La legge scolastica impone 38 settimane di scuola all'anno.",
+          "evidence": "impose 38 semaines d’école par an"
+        },
+        {
+          "claim": "Il numero minimo di giorni di scuola è 186 all'anno.",
+          "evidence": "fixe le nombre minimal de jours d’école à 186 par année"
+        },
+        {
+          "claim": "Le vacanze scolastiche sono pubblicate fino al 2031.",
+          "evidence": "Toutes les vacances scolaires vaudoises jusqu'en 2031"
+        }
+      ]
+    },
+    {
+      "id": "vd-borse-di-studio-ocbe",
+      "format": "guida",
+      "keyword": "Borse di studio e prestiti a Vaud: chi può chiedere aiuti per la formazione dopo la scuola obbligatoria",
+      "angle": "A chi si rivolge l'OCBE e come presentare la domanda.",
+      "source": {
+        "url": "https://www.vd.ch/formation/aides-financieres-aux-etudes-et-a-la-formation-professionnelle-bourses-ou-prets",
+        "publisher": "Office cantonal des bourses d'études et d'apprentissage du canton de Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "L'aiuto è per chi non può finanziare la formazione dopo la scuola obbligatoria.",
+          "evidence": "ne suffit pas à financer votre formation après l’école obligatoire"
+        },
+        {
+          "claim": "La domanda va all'Ufficio cantonale delle borse di studio e di apprendistato (OCBE).",
+          "evidence": "Office cantonal des bourses d’études et d’apprentissage (OCBE)"
+        },
+        {
+          "claim": "Esiste una brochure esplicativa da scaricare.",
+          "evidence": "Télécharger notre brochure explicative"
+        }
+      ]
+    },
+    {
+      "id": "vd-reddito-di-inserimento-ri",
+      "format": "guida",
+      "keyword": "Reddito d'inserimento (RI) a Vaud: chi può chiederlo e dove presentare domanda",
+      "angle": "Requisiti dell'aiuto sociale vodese e ruolo dei Centri sociali regionali.",
+      "source": {
+        "url": "https://www.vd.ch/aides-financieres-et-soutien-social/aides-financieres-et-comment-les-demander/revenu-dinsertion-ri",
+        "publisher": "État de Vaud (aides financières et soutien social)",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il RI è rivolto a maggiorenni domiciliati nel Canton Vaud con svizzera o permesso di soggiorno.",
+          "evidence": "s’adresse à toute personne majeure, domiciliée dans le canton de Vaud"
+        },
+        {
+          "claim": "La domanda passa dal Centro sociale regionale (CSR).",
+          "evidence": "vous devez prendre contact avec le Centre social régional (CSR) de votre région"
+        },
+        {
+          "claim": "L'aiuto è sussidiario rispetto allo sforzo personale.",
+          "evidence": "est subsidiaire à l’effort personnel"
+        }
+      ]
+    },
+    {
+      "id": "vd-popolazione-un-milione-nel-2046",
+      "format": "dati",
+      "keyword": "Popolazione vodese: un milione di abitanti nel 2046 secondo Statistique Vaud",
+      "angle": "Le nuove prospettive demografiche pubblicate il 25 settembre 2026.",
+      "source": {
+        "url": "https://www.vd.ch/actualites/actualite/news/26639-un-million-dhabitants-en-2046-et-un-canton-de-plus-en-plus-age",
+        "publisher": "Statistique Vaud",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Secondo lo scenario più probabile il cantone supererebbe il milione di abitanti nel 2046.",
+          "evidence": "le canton dépasserait le million d'habitants en 2046"
+        },
+        {
+          "claim": "Nel 2055 si arriverebbe a quasi 1,05 milioni di residenti.",
+          "evidence": "près de 1,05 million de résidentes et résidents en 2055"
+        },
+        {
+          "claim": "La crescita sarà più moderata rispetto agli ultimi 30 anni.",
+          "evidence": "à un rythme plus modéré que celui observé ces 30 dernières années"
+        }
+      ]
+    }
+  ]
+}

@@ -103,6 +103,17 @@
       "failureCount": 0,
       "requestedAt": "2026-12-05T08:16:36.096Z",
       "lastFailureAt": "2026-12-05T08:16:36.096Z"
+    },
+    {
+      "articleId": "san-gallo-mandato-cellulari-scuola",
+      "title": "San Gallo: mandato per una legge sui cellulari a scuola",
+      "fallbackImage": "/images/blog/article-consiglio-gruppo-caldo-scuola.webp",
+      "reason": "All image providers failed for article-san-gallo-mandato-cellulari-scuola: openai-codex (vision gate rejected image: Generic school-break scene with a phone being put in a backpack",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-12-05T16:42:33.953Z",
+      "lastFailureAt": "2026-12-05T16:42:33.953Z",
+      "retryHint": "no-text"
     }
   ]
 }

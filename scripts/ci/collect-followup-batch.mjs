@@ -67,15 +67,14 @@ import path from 'node:path';
 
 // Autonomo: lo script e' copiato da solo in una directory temporanea (solo builtin Node),
 // quindi non importa `scripts/lib/corpus-repository.mjs`. Stessa regola di quel modulo:
-// il corpus e' il repo in cui gira (GITHUB_REPOSITORY), l'owner storico sta accanto e mai al suo posto.
-const HISTORICAL_CORPUS_OWNERS = ['nanakokyobashi-rgb'];
+// il corpus e' il repo in cui gira (GITHUB_REPOSITORY); l'account storico non e' un autore fidato.
 const ownerOf = (repo) => String(repo || '').split('/')[0];
 const corpusRepository = (env = process.env) => String(env.GITHUB_REPOSITORY || '');
 const corpusPat = (env = process.env) => {
   const owner = ownerOf(corpusRepository(env));
   return String((owner && env[`GITHUB_PAT_${owner.replace(/[^A-Za-z0-9]/gu, '_').toUpperCase()}`]) || env.CORPUS_RUNTIME_PAT || '');
 };
-const corpusTrustedOwners = (env = process.env) => [ownerOf(corpusRepository(env)), ...HISTORICAL_CORPUS_OWNERS].filter(Boolean);
+const corpusTrustedOwners = (env = process.env) => [ownerOf(corpusRepository(env))].filter(Boolean);
 
 // The collector is also copied into an isolated gate-fault sandbox by the
 // corpus tests. Prefer the shared parser in a real checkout, but keep this
