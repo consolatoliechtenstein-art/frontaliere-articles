@@ -153,6 +153,42 @@ test('«Zug» treno: non e\' il cantone', () => {
   assert.equal(hasCantonNewsAnchor('LU', 'Der Zug entgleist bei Zürich'), false);
 });
 
+test('«Zug» nudo: contesti ferroviari come «im Fernverkehr» non ancorano, «Verkehr» da solo si', () => {
+  // Rilievo della review: «Zug im Fernverkehr» passava perche' «im» non e' bloccato
+  // e il lessico ferroviario non nominava il traffico di linea.
+  for (const text of [
+    'Zug im Fernverkehr',
+    'Zug im Regionalverkehr',
+    'Zug in der Nahverkehr-Strategie',
+    'Zug im Güterverkehr stark gefragt',
+    'Zug im Fernverkehrsnetz der Zukunft',
+    'Zug mit Taktfahrplan und Halbstundentakt',
+    'Zug auf der Zugverbindung nach Zürich',
+    'Zug im S-Bahn-Takt',
+    'Zug im ICE-Netz',
+    'Zug: SBB-Fahrplan ändert sich',
+    'Zug: Ersatzbus für Linie 2',
+    'Zug: Bahnübergänge werden gesichert',
+    'Zug in der Eisenbahn-Debatte',
+    'Zug mit dem Intercity-Konzept',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // «Verkehr» non e' ferroviario: sono notizie di Zugo.
+  for (const text of [
+    'Zug: Verkehrschaos nach Unfall auf der Baarerstrasse',
+    'Verkehr in Zug: Neue Tempo-30-Zonen kommen',
+    'Zug: Mehr Verkehr auf der Autobahn erwartet',
+    'Zug: Verkehr im Zentrum wegen Baustelle gesperrt',
+    'Zug: Lokale Firmen wachsen',
+    'Zug: Trainer des EV Zug entlassen',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // Un'altra frase con lessico ferroviario non spegne la menzione.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen. Der Fernverkehr der SBB wird ausgebaut.'), true);
+});
+
 test('«Bern»/«Bundesbern»: la politica federale non e\' il cantone', () => {
   const federal = [
     'Bundesbern streicht Subventionen für die Landwirtschaft',

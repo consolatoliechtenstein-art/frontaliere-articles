@@ -268,12 +268,31 @@ const ZUG_BLOCK_AFTER = new Set([
   'verspaetet', 'fällt', 'faellt', 'fallen', 'der',
 ]);
 
-/** Lessico ferroviario: nel contesto della menzione, «Zug» non e' il cantone se non e' qualificato. */
+/**
+ * Lessico ferroviario: nel contesto della menzione, «Zug» non e' il cantone se
+ * non e' qualificato. Prefissi di parola (le desinenze e i composti seguono):
+ * «Fernverkehr», «Regionalverkehrs-», «Zugverbindung», «Taktfahrplan».
+ * «Verkehr» da solo NON e' ferroviario: «Verkehr in Zug», «Zug: Verkehrschaos
+ * nach Unfall» sono notizie di Zugo.
+ */
+const ZUG_TRAIN_STEMS = [
+  // rete, materiale rotabile, personale (le desinenze e i composti seguono)
+  'bahn', 'eisenbahn', 'gleis', 'lokf[uü]hrer', 'zugf[uü]hrer', 'zugbegleit', 'lokomotiv', 'triebwagen',
+  'doppelstock', 'perron', 'schiene', 'fahrleitung', 'intercity', 'interregio', 'eurocity', 'railjet',
+  'regio-?express', 'schnellzug', 'regionalzug', 'fernzug', 'nachtzug', 'g[uü]terzug', 'personenzug',
+  'pendlerzug', 'sonderzug', 'entgleis', 'versp[aä]t', 'fahrg[aä]st', 'passagier', 'reisende',
+  // servizio ferroviario
+  '(?:fern|regional|nah|g[uü]ter|personen|schienen|zugs?)verkehr', 'zugs?verbindung', 'zugausfall',
+  'zugfahrt', 'zugreise', 'zugstrecke', 'zugpersonal', 'zugungl[uü]ck', 'zugticket', 'zugbillett',
+  'zugkomposition', 'zugsicherung', 'zugh[aä]ufigkeit', 'taktfahrplan', 'halbstundentakt', 'viertelstundentakt',
+  'stundentakt', 'ersatzbus',
+  // francese
+  'ferroviaire', 'voyageurs', 'd[eé]raill',
+];
+/** Sigle e parole brevi: solo intere (o con un composto a trattino, «SBB-Fahrplan»): «Lokale», «Trainer» no. */
+const ZUG_TRAIN_WORDS = ['sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'wagon', 'gare', 'gares'];
 const ZUG_TRAIN_CONTEXT_RE = new RegExp(
-  `${BEFORE}(?:bahn\\w*|sbb|gleis\\w*|lok(?:f[uü]hrer\\w*)?|zugf[uü]hrer\\w*|entgleis\\w*|passagier\\w*|reisende\\w*|`
-  + 'fahrg[aä]st\\w*|perron\\w*|bahn[uü]bergang\\w*|versp[aä]t\\w*|zugverkehr|zugausfall|schiene\\w*|intercity|ice|s-bahn|'
-  + 'g[uü]terzug|personenzug|d[eé]raill\\w*|train|voyageurs|wagon)'
-  + `${AFTER}`,
+  `${BEFORE}(?:(?:${ZUG_TRAIN_STEMS.join('|')})\\p{L}*(?:-\\p{L}+)*|(?:${ZUG_TRAIN_WORDS.join('|')})(?:-\\p{L}+)*)${AFTER}`,
   'iu',
 );
 
