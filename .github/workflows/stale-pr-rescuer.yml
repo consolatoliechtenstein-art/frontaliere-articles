@@ -324,10 +324,8 @@ jobs:
           FULL_SCAN_SLOT_S: '1800'
         run: |
           set -uo pipefail
-          # App se concede i permessi, altrimenti PAT (già segnalato dal selettore).
-          write_token="${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}"
-          if [ -n "$write_token" ]; then
-            export GH_TOKEN="$write_token"
+          if [ -n "${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}" ]; then
+            export GH_TOKEN="${GH_WRITE_TOKEN:-$CORPUS_RUNTIME_PAT}"
           fi
           mode=full
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ -n "${TARGET_PR:-}" ] || [ -n "${EXPECTED_HEAD_SHA:-}" ]; }; then
@@ -419,6 +417,11 @@ jobs:
           git -c protocol.version=2 fetch --quiet --no-tags --filter=blob:none origin \
             "+refs/heads/main:refs/remotes/origin/main"
 
+      # ATTENZIONE: il blocco `run:` di questo step e' al limite di ShellCheck
+      # (1142 righe). Aggiungere UNA riga, anche un commento ASCII, porta
+      # `actionlint` oltre i 180 s del gate (misurato il 2026-12-05: 1 s -> timeout).
+      # La selezione del token e' quindi nello step precedente e qui sostituisce
+      # tre righe con tre righe. Ogni logica nuova va in uno script sotto scripts/ci.
       - name: Scan open PRs and flag stalled ones
         if: steps.scope.outputs.mode != 'skip'
         env:
@@ -436,10 +439,8 @@ jobs:
           SCAN_SCOPE_PRS: ${{ join(github.event.workflow_run.pull_requests.*.number, ' ') }}
         run: |
           set -uo pipefail
-          # App se concede i permessi, altrimenti PAT (già segnalato dal selettore).
-          write_token="${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}"
-          if [ -n "$write_token" ]; then
-            export GH_TOKEN="$write_token"
+          if [ -n "${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}" ]; then
+            export GH_TOKEN="${GH_WRITE_TOKEN:-$CORPUS_RUNTIME_PAT}"
           fi
           NOW=$(date -u +%s)
           AGE_MIN_S=7200  # 2h: non toccare PR con lavoro recente

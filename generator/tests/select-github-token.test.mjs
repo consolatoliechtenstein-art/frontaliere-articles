@@ -263,3 +263,17 @@ test('workflow-failure-issues: tutti e tre gli scanner usano App, poi PAT, poi G
   assert.equal(yaml.split(chain).length - 1, 3);
   assert.doesNotMatch(yaml, /export GH_TOKEN="\$\{runtime_pat:-\$GH_TOKEN\}"/, 'una passata e\' rimasta sul solo PAT');
 });
+
+test('stale-pr-rescuer: il blocco run dello scan non cresce (ShellCheck e actionlint vanno in timeout)', () => {
+  // Misurato il 2026-12-05: con UNA riga in piu' nel `run:` di «Scan open PRs and
+  // flag stalled ones» (anche un commento ASCII) actionlint passa da 1 s a oltre
+  // 180 s e il gate «GitHub Actions workflows» fallisce. Il blocco ha 1142 righe
+  // nella base: la selezione del token vi sostituisce righe, non ne aggiunge.
+  const yaml = read('.github/workflows/stale-pr-rescuer.yml');
+  const start = yaml.indexOf('      - name: Scan open PRs and flag stalled ones\n');
+  const end = yaml.indexOf('\n      - name:', start + 10);
+  const step = yaml.slice(start, end);
+  const body = step.slice(step.indexOf('        run: |\n'));
+  assert.equal(body.split('\n').length, 1143, 'il blocco run dello scan ha cambiato lunghezza: misura actionlint prima di pushare');
+  assert.match(body, /export GH_TOKEN="\$\{GH_WRITE_TOKEN:-\$CORPUS_RUNTIME_PAT\}"/);
+});
