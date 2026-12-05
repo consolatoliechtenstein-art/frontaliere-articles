@@ -302,6 +302,16 @@
       }
     },
     {
+      "path": "scripts/ci/renderer-refresh-plan.mjs",
+      "mode": "corpus-only",
+      "reason": "Pianifica e riprende a lotti il refresh degli shard editoriali pubblicati dal corpus. Il sito non possiede questo publisher ne' il relativo workflow.",
+      "baseline": {
+        "site": null,
+        "corpus": "ccf603b24167fa36",
+        "alignedAt": "2026-12-04"
+      }
+    },
+    {
       "path": "scripts/ci/fast-publish-section.mjs",
       "mode": "corpus-only",
       "reason": "Sezione e shard Pages di un fast-publish derivati da ARTICLE_SECTION_CORE (lista attiva): regex dei corpi, sezione di un corpo, shard di una sezione e mapping image-only dal registry agli id, con errore esplicito per le sezioni servite da R2 (shardKey null). Esiste solo qui perche' fast-publish-article.yml e publish-article-fast.mjs che lo usano pubblicano dal corpus; il sito non ha un fast-publish che derivi la sezione dal path di un corpo.",
@@ -2857,8 +2867,8 @@
       "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
       "baseline": {
         "site": null,
-        "corpus": "525376e1fbe39d3a",
-        "alignedAt": "2026-11-28"
+        "corpus": "4d5fccf5a77310ce",
+        "alignedAt": "2026-12-04"
       }
     },
     {
