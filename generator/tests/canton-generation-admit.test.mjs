@@ -25,6 +25,7 @@ import {
   CANTON_GATE_RECEIPT_FILENAME,
   CORE_WORKFLOW_PATH,
   DEFAULT_MAX_PARALLEL,
+  resolveMaxParallel,
   ALL_RUN_STATUSES,
   IN_FLIGHT_STATUSES,
   KNOWN_RUN_CONCLUSIONS,
@@ -913,7 +914,8 @@ test('il gate legge il token del runner, non un PAT interpolato dal contesto env
   const gate = jobBlock('section_gate');
   assert.match(gate, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   assert.match(gate, /\n {6}actions: read\n/, 'senza actions: read le run in volo non si leggono');
-  assert.match(gate, /CANTON_GENERATION_MAX_PARALLEL: \$\{\{ vars\.CANTON_GENERATION_MAX_PARALLEL \|\| env\.CANTON_GENERATION_MAX_PARALLEL \}\}/);
+  assert.match(gate, /CANTON_GENERATION_MAX_PARALLEL_VARS: \$\{\{ vars\.CANTON_GENERATION_MAX_PARALLEL \}\}/);
+  assert.doesNotMatch(gate, /\n {10}CANTON_GENERATION_MAX_PARALLEL:/, 'il valore di Remote Config deve arrivare dal processo (GITHUB_ENV), non dall\'env dello step');
   assert.match(gate, /CANTON_DAILY_BUDGET_CAP: \$\{\{ vars\.CANTON_DAILY_BUDGET_CAP \}\}/);
 });
 
@@ -922,24 +924,19 @@ test('il gate legge il token del runner, non un PAT interpolato dal contesto env
 const PARALLEL_KEY = 'CANTON_GENERATION_MAX_PARALLEL';
 
 /**
- * Valuta l'espressione REALE dello step di ammissione del core. Il contesto e'
- * quello che lo step vede: `vars` del repository e `env`, dove il loader ha
- * scritto (via GITHUB_ENV) il valore di Remote Config solo se
- * `shouldExportRcValue` lo esporta. Una `vars` non impostata vale '' come in
- * GitHub Actions; `||` ha la semantica di Actions per le stringhe (vuota =
- * falsa, il valore scelto e' il secondo operando se il primo e' falso).
+ * L'ambiente che lo script di ammissione riceve dallo step reale del core: lo
+ * step dichiara solo `CANTON_GENERATION_MAX_PARALLEL_VARS` (la `vars` del
+ * repository, '' se non impostata come in GitHub Actions); il valore di Remote
+ * Config arriva dal processo, scritto dal loader in `GITHUB_ENV` solo se
+ * `shouldExportRcValue` lo esporta. Nessuna espressione legge il contesto `env`.
  */
-function evaluateParallelEnv({ vars, rc }) {
-  const expression = new RegExp(`\\n {10}${PARALLEL_KEY}: \\$\\{\\{ (.+?) \\}\\}\\n`).exec(jobBlock('section_gate'))?.[1];
-  assert.ok(expression, 'lo step di ammissione non imposta piu\' il tetto di parallelismo');
-  assert.match(expression, /^(?:(?:vars|env)\.[A-Z_]+)(?: \|\| (?:vars|env)\.[A-Z_]+)*$/, 'espressione non simulabile');
-  const rcExported = rc !== undefined && shouldExportRcValue(rc, PARALLEL_KEY) ? rc : undefined;
-  const contexts = { vars: { [PARALLEL_KEY]: vars ?? '' }, env: { [PARALLEL_KEY]: rcExported ?? '' } };
-  const operands = expression.split(' || ').map((operand) => {
-    const [ctx, name] = operand.split('.');
-    return contexts[ctx][name] ?? '';
-  });
-  return operands.find((value) => value !== '') ?? operands[operands.length - 1];
+function stepEnvParallel({ vars, rc }) {
+  const block = jobBlock('section_gate');
+  const decl = new RegExp(`\\n {10}${PARALLEL_KEY}_VARS: \\$\\{\\{ vars\\.${PARALLEL_KEY} \\}\\}\\n`);
+  assert.match(block, decl, 'lo step di ammissione non passa piu\' la vars con il nome distinto');
+  const env = { [`${PARALLEL_KEY}_VARS`]: vars ?? '' };
+  if (rc !== undefined && shouldExportRcValue(rc, PARALLEL_KEY)) env[PARALLEL_KEY] = rc;
+  return env;
 }
 
 test('tetto di parallelismo: Remote Config e\' mappato, atteso assente, e il loader non esporta un vuoto', () => {
@@ -958,8 +955,9 @@ test('tetto di parallelismo: precedenza vars, poi Remote Config, poi default 8, 
     return run(10 + i, `generate-article-${section}.yml`, '2026-10-05T09:00:00Z');
   });
   const cases = [
+    { label: 'solo vars (RC assente): vince vars', vars: '5', rc: undefined, cap: 5 },
     { label: 'vars e RC: vince vars', vars: '5', rc: '10', cap: 5 },
-    { label: 'vars vuota, RC valorizzata: vince RC (una vars vuota nello step non la copre)', vars: '', rc: '10', cap: 10 },
+    { label: 'solo RC (vars vuota): vince RC', vars: '', rc: '10', cap: 10 },
     { label: 'vars assente, RC valorizzata: vince RC', vars: undefined, rc: '10', cap: 10 },
     { label: 'vars e RC vuote: default', vars: '', rc: '', cap: DEFAULT_MAX_PARALLEL },
     { label: 'vars vuota, RC assente: default', vars: '', rc: undefined, cap: DEFAULT_MAX_PARALLEL },
@@ -968,14 +966,25 @@ test('tetto di parallelismo: precedenza vars, poi Remote Config, poi default 8, 
     { label: 'vars non numerica vince comunque su RC: default, per scelta del contratto di positiveInt', vars: 'x', rc: '10', cap: DEFAULT_MAX_PARALLEL },
   ];
   for (const { label, vars, rc, cap } of cases) {
-    const value = evaluateParallelEnv({ vars, rc });
-    assert.equal(positiveInt(value, DEFAULT_MAX_PARALLEL), cap, label);
-    const env = { ...ENV_ON, [PARALLEL_KEY]: value };
+    const stepEnv = stepEnvParallel({ vars, rc });
+    assert.equal(resolveMaxParallel(stepEnv), cap, label);
+    const env = { ...ENV_ON, ...stepEnv };
     assert.equal(decide({ env }, readers({ runs: [self, ...older(cap - 1)] })).proceed, true, `${label}: sotto il tetto`);
     const full = decide({ env }, readers({ runs: [self, ...older(cap)] }));
     assert.equal(full.proceed, false, `${label}: al tetto`);
     assert.equal(full.reason, 'parallel-cap', label);
   }
+});
+
+test('tetto di parallelismo: resolveMaxParallel su solo RC, solo vars, entrambi e nessuno', () => {
+  assert.equal(resolveMaxParallel({ [PARALLEL_KEY]: '10' }), 10, 'solo RC (nessuna _VARS nell\'ambiente)');
+  assert.equal(resolveMaxParallel({ [`${PARALLEL_KEY}_VARS`]: '', [PARALLEL_KEY]: '10' }), 10, 'solo RC, vars vuota');
+  assert.equal(resolveMaxParallel({ [`${PARALLEL_KEY}_VARS`]: ' 5 ' }), 5, 'solo vars');
+  assert.equal(resolveMaxParallel({ [`${PARALLEL_KEY}_VARS`]: '5', [PARALLEL_KEY]: '10' }), 5, 'entrambi: vince vars');
+  assert.equal(resolveMaxParallel({ [`${PARALLEL_KEY}_VARS`]: '', [PARALLEL_KEY]: '' }), DEFAULT_MAX_PARALLEL, 'nessuno (vuoti)');
+  assert.equal(resolveMaxParallel({}), DEFAULT_MAX_PARALLEL, 'nessuno (assenti)');
+  assert.equal(resolveMaxParallel(undefined), DEFAULT_MAX_PARALLEL, 'nessun ambiente');
+  assert.equal(resolveMaxParallel({ [`${PARALLEL_KEY}_VARS`]: 'x', [PARALLEL_KEY]: '10' }), DEFAULT_MAX_PARALLEL, 'vars non numerica vince: default');
 });
 
 test('il gate cantonale su main di Consolato legge Remote Config con OIDC', () => {
