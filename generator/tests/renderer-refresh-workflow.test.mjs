@@ -180,6 +180,9 @@ gh() {
     */runs/12)
       if [ "$TEST_MODE" = canceled ]; then
         echo '{"status":"completed","conclusion":"cancelled","display_title":"refresh-shared-renderer / nonce=renderer-refresh-99-1-next"}'
+      elif [ "$TEST_MODE" = delayed ] &&
+        [ "$(grep -c '/runs/12$' "$TEST_CALLS")" -eq 1 ]; then
+        echo '{"status":"pending","display_title":"refresh-shared-renderer"}'
       else
         echo '{"status":"queued","display_title":"refresh-shared-renderer / nonce=renderer-refresh-99-1-next"}'
       fi ;;
@@ -197,6 +200,11 @@ gh() {
   assert.equal(accepted.status, 0, accepted.stdout + accepted.stderr);
   assert.match(accepted.summary, /continuation: \[run 12\]/);
   assert.match(accepted.calls, /inputs\[after_cursor\]=frontaliere::ImE6OmIi/);
+
+  const delayed = runBash(commands, mocks, { ...env, TEST_MODE: 'delayed' });
+  assert.equal(delayed.status, 0, delayed.stdout + delayed.stderr);
+  assert.equal((delayed.calls.match(/POST/g) || []).length, 1);
+  assert.equal((delayed.calls.match(/\/runs\/12$/gm) || []).length, 2);
 
   const duplicate = runBash(commands, mocks, { ...env, TEST_MODE: 'duplicate' });
   assert.equal(duplicate.status, 0, duplicate.stdout + duplicate.stderr);
