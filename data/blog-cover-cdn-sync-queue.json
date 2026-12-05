@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-voto-polizia-appenzello.webp",
+      "sha256": "41cbccde3dbdd3d7af1658e04cacc7f03c0fddc6785c9401d2a4825c9721143a"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-voto-polizia-appenzello-480w.webp",
+      "sha256": "93ffe4079ce3e074901eb5899ccbac015da673cdee9398a4050f888587282f37"
+    }
+  ]
 }
