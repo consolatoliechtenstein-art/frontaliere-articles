@@ -103,7 +103,8 @@
             "q": "Gibt es Tarifanpassungen?",
             "a": "Ebenfalls ab dem 13. Dezember 2026 steigt der Tarif des Tarifverbunds Ostwind im Durchschnitt um 2,5 %, während der nationale Anstieg im öffentlichen Verkehr 3,6 % beträgt. Fahrkarten für Fahrten innerhalb einer Zone behalten ihren Preis bei, während bei Mehrfahrtenkarten und Mehrtageskarten der Rabatt von 8 % entfällt."
           }
-        ]
+        ],
+        "body2": "### Durchschnittliche Anpassung und Ticketkategorien\n\nZum selben Zeitpunkt steigen die Tarife des Tarifverbunds Ostwind durchschnittlich um 2,5 %. Die Quelle nennt ausserdem eine nationale Tarifanpassung im öffentlichen Verkehr von 3,6 %. Der arithmetische Vergleich der beiden Werte ergibt eine Differenz von 1,1 Prozentpunkten: 3,6 minus 2,5. Es handelt sich um Durchschnittswerte für die jeweiligen Anpassungen; die Quelle nennt keine Preise in Franken für einzelne Fahrausweise, und aus diesen Werten lässt sich der Preis eines bestimmten Tickets nicht ableiten.\n\nDie Änderung gilt nicht für alle Kategorien gleichermassen. Billette für Fahrten innerhalb einer Zone, darunter Einzelbillette und Tageskarten, behalten ihren Preis bei. Bei Mehrfahrtenkarten und Mehrfach-Tageskarten entfällt hingegen der Rabatt von 8 %, unabhängig von der Anzahl der Zonen. Ihr neuer Preis entspricht dem Preis von sechs Einzelbilletten oder, im Fall der Mehrfach-Tageskarten, dem Preis von sechs Tageskarten.\n\n### Was der Vergleich über die Fahrausweise aussagt\n\nDie Quelle weist darauf hin, dass die Erhöhung regionale Busfahrten über mehrere Zonen stärker trifft. Sie beziffert den Anstieg in Franken für diese Strecken jedoch nicht und nennt auch keine neuen Tarife für einzelne Zonenkombinationen. Der durchschnittliche Wert von 2,5 % für Ostwind ist daher nicht als ein Prozentsatz zu verstehen, der einheitlich auf jedes Ticket angewendet wird: Der Text unterscheidet ausdrücklich zwischen Fahrausweisen für Fahrten innerhalb einer Zone, deren Preis unverändert bleibt, und Mehrfahrtenkarten sowie Mehrfach-Tageskarten, für die der Rabatt entfällt.\n\nDer Mechanismus der Karten wird als Äquivalenz ausgedrückt: Der künftige Preis einer Mehrfahrtenkarte entspricht dem Preis von sechs Einzelbilletten, während der einer Mehrfach-Tageskarte dem Preis von sechs Tageskarten entspricht. Die Quelle nennt den bisherigen Preis der Karten nicht; daher lässt sich nicht berechnen, um wie viele Franken sich die Gesamtkosten für einzelne Käuferinnen und Käufer ändern. Spar-Karten bleiben hingegen als vergünstigtes Angebot verfügbar. Das ist eine Angabe zu ihrer Verfügbarkeit, ohne weitere Details zu Mengen, Bedingungen oder Preisen.\n\nDer nationale Wert von 3,6 % und der Durchschnittswert von 2,5 % für Ostwind beschreiben zwei unterschiedliche Anpassungen. Die Differenz von 1,1 Prozentpunkten ist lediglich das Ergebnis der Subtraktion der veröffentlichten Werte, keine Messung des Preisanstiegs für eine bestimmte Fahrt in Schaffhausen."
       },
       "fr": {
         "title": "Nouveaux horaires vbsh à partir du 13 décembre 2026",
@@ -140,15 +141,14 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "de.body1",
-    "de.body2",
     "fr.body1",
     "fr.body2"
   ],
   "createdAt": "2026-12-05T04:13:46.426Z",
-  "updatedAt": "2026-12-05T04:28:46.864Z",
+  "updatedAt": "2026-12-05T10:35:52.619Z",
   "verifiedAt": "2026-12-05T04:13:46.426Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -166,6 +166,7 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body2",
     "de.body3",
     "de.faq[0].q",
     "de.faq[0].a",
