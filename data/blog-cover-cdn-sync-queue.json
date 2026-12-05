@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-treni-sempione-visp-2027.webp",
+      "sha256": "cb6912ffc77084b50befe0722af7aee1e17416bb3d83162b30e903a4a83d8e9c"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-treni-sempione-visp-2027-480w.webp",
+      "sha256": "22e89f28c4da5e79d8232dca364bfabf602cdfd157c379c4f3132c1ce38d40c5"
+    }
+  ]
 }
