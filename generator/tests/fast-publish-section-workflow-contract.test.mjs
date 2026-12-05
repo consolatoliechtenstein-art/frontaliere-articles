@@ -59,7 +59,7 @@ test('stage, coordinator e finalize scaricano il grafo completo senza i blob sto
   for (const name of ['stage', 'coordinate_api_release', 'finalize']) {
     const checkout = jobBlock(name).match(/- name: Checkout workflow source\n[\s\S]*?persist-credentials: false/u)?.[0] ?? '';
     assert.match(checkout, /^          fetch-depth: 0$/mu, `${name}: i confronti tra revisioni richiedono il grafo completo`);
-    assert.match(checkout, /^          filter: blob:none$/mu, `${name}: il fetch dei blob storici costa ~100 s di runner per job`);
+    assert.match(checkout, /^          filter: blob:none$/mu, `${name}: il fetch completo con i blob storici dura 98-130 s per job (log del 05-12)`);
   }
 });
 
