@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-taf-ricorsi-grono-san-vittore.webp",
+      "sha256": "f58d86a4567f9ec69755ccfec66638d0471345648edf083ce30cb28a215e40c0"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-taf-ricorsi-grono-san-vittore-480w.webp",
+      "sha256": "9d6732b4967c4ebd0043ab1f89b4d4b0b9aa7a450a072a101e86c2a0f60a615f"
+    }
+  ]
 }
