@@ -1,0 +1,816 @@
+/**
+ * canton-jobs-format.mjs — formato 1 del pilota «formati ricorrenti sui nostri
+ * dati» (05/12/2026): «Nuovi annunci di lavoro nel cantone», dietro la manopola
+ * `CANTON_JOBS_FORMAT_SECTIONS` (Remote Config, default vuoto = spento).
+ *
+ * ## Cosa fa
+ *
+ * Per le sole sezioni cantonali in lista, SENZA una notizia utilizzabile nel run
+ * (come `canton-nonnews.mjs`: le notizie hanno sempre la precedenza e il budget
+ * giornaliero lo applica a monte `scripts/ci/canton-generation-admit.mjs`),
+ * costruisce dal dataset degli annunci del sito un articolo con l'elenco dei
+ * lavori comparsi di recente nel cantone. Il testo lo scrive la pipeline
+ * ordinaria (stessi gate di fact-check, traduzione, qualita' e dedup): qui si
+ * prepara solo il SOURCE CONTENT, che e' il dataset, e si verifica l'articolo
+ * prodotto contro quel dataset (`verifyJobsFormatArticle`).
+ *
+ * ## Dati
+ *
+ * Il confine sito-corpus e' HTTP. Si legge lo shard per cantone
+ * `https://cdn.frontaliereticino.ch/data/jobs-by-canton/<CHIAVE>-it.json`
+ * (300 KB - 1,5 MB, emesso da `localeJobsSplitPlugin`) e il suo
+ * `manifest.json` (`byCanton`: rifiuta un set troncato) invece del
+ * `jobs-it-index.json` da 41 MB, che contiene tutti i cantoni. Lo
+ * User-Agent e' quello descrittivo di `rewire-fetch.mjs`: la produzione
+ * risponde 403 allo UA di Node.
+ *
+ * ## Regole (PILOTA.md)
+ *
+ *   - «nuovo» = `firstSeenAt` nella finestra (ultime 48 ore, accorciata
+ *     all'ultima pubblicazione dello stesso formato nella sezione, cosi' due
+ *     giorni di fila non elencano gli stessi annunci). `datePosted` non si usa;
+ *   - le agenzie di collocamento sono escluse (`isAgencyEmployer`, elenco
+ *     ricavato dai datori dei dati: vedi `AGENCY_*`);
+ *   - si pubblica solo con almeno `JOBS_FORMAT_MIN_NEW` (12) annunci nuovi non
+ *     di agenzia, altrimenti l'esito dichiarato e' `below-threshold`;
+ *   - l'elenco ha 8-15 offerte, ciascuna con comune, datore e link all'annuncio
+ *     sul sito; le landing di professione e cantone si citano solo se esistono
+ *     in `generator/data/body-link-destinations.json`;
+ *   - la professione si ricava dal titolo con `matchProfessionTitle` (il campo
+ *     `sector` e' inutilizzabile nel 56% dei casi);
+ *   - MAI stipendi: `salaryMin/Max` non entrano nel contenuto (nel dataset sono
+ *     stime) e l'articolo con un importo in valuta e' rifiutato;
+ *   - nessuna cifra inventata: ogni numero dell'articolo deve comparire nel
+ *     SOURCE CONTENT;
+ *   - anti-template: il titolo ha tre varianti legate al dato e lo scheletro
+ *     (Jaccard 0,6, quello di `canton-nonnews.mjs`) non puo' assomigliare a un
+ *     articolo recente di un ALTRO cantone.
+ *
+ * Solo builtin Node e moduli puri del corpus: niente rete a import-time, la
+ * lettura arriva come argomento. Vedi generator/tests/canton-jobs-format.test.mjs.
+ */
+import '../../../host/cantonSectionsBootstrap.mjs';
+
+import { CANTON_DISPLAY_NAMES as CANTON_DISPLAY_NAMES_I18N } from '../../../engine/shared/cantonDisplayNames.mjs';
+import { cantonCodeOfSection, loadBodyLinkDestinations } from './body-link-destinations.mjs';
+import { findTemplateClone } from './canton-nonnews.mjs';
+import { CANTON_DISPLAY_NAMES, parseEnabledCantonSections } from './canton-section-profile.mjs';
+import { matchProfessionTitle, taxonomyEntry } from './profession-taxonomy.mjs';
+import { getRewireUrl } from './rewire-fetch.mjs';
+import { newsUrlKey, readLedgerEntry } from './source-url-ledger.mjs';
+
+export const CANTON_JOBS_FORMAT_ENV = 'CANTON_JOBS_FORMAT_SECTIONS';
+
+/** Etichetta del pool nel RUN_REPORT e `source` del contesto di generazione. */
+export const CANTON_JOBS_FORMAT_ID = 'canton-jobs';
+
+/** Annunci nuovi non di agenzia sotto i quali il formato non si pubblica. */
+export const JOBS_FORMAT_MIN_NEW = 12;
+
+/** Finestra di «nuovo» sul `firstSeenAt`: ultime 48 ore (PILOTA.md: 24-48). */
+export const JOBS_FORMAT_WINDOW_HOURS = 48;
+
+export const JOBS_FORMAT_LIST_MIN = 8;
+export const JOBS_FORMAT_LIST_MAX = 15;
+
+/** Tetti dell'elenco: un datore o un comune non lo riempiono da soli. */
+export const JOBS_FORMAT_MAX_PER_EMPLOYER = 2;
+export const JOBS_FORMAT_MAX_PER_COMUNE = 4;
+
+/** Confronto professioni: ultimi 7 giorni contro i 7 precedenti. */
+export const JOBS_FORMAT_TREND_DAYS = 7;
+
+/** Soglie dei segnali variabili (sotto, il segnale non si dichiara). */
+export const JOBS_FORMAT_DOMINANT_MIN_JOBS = 4;
+export const JOBS_FORMAT_DOMINANT_MIN_SHARE = 0.25;
+export const JOBS_FORMAT_TREND_MIN_JOBS = 3;
+export const JOBS_FORMAT_LEADER_MIN_JOBS = 3;
+
+/** Un set piu' piccolo di cosi', rispetto al conteggio del manifest, e' troncato. */
+export const JOBS_FORMAT_SHARD_MIN_RATIO = 0.9;
+
+export const JOBS_FORMAT_CDN_BASE = 'https://cdn.frontaliereticino.ch/data';
+export const JOBS_FORMAT_SITE_BASE = 'https://frontaliereticino.ch';
+export const JOBS_FORMAT_MAX_ATTEMPTS = 2;
+
+/** Prima riga del SOURCE CONTENT: il gate post-generazione riconosce il formato da qui. */
+export const JOBS_FORMAT_MARKER = '[FORMATO ANNUNCI NUOVI CANTONALE]';
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 86_400_000;
+const MAX_TITLE_CHARS = 120;
+const MAX_COMPANY_CHARS = 80;
+const MAX_COMUNE_CHARS = 40;
+
+// ── La manopola ──────────────────────────────────────────────────────────────
+
+/** Le sezioni in lista (stessa sintassi di `CANTON_NONNEWS_SECTIONS`). */
+export function parseJobsFormatSections(raw) {
+  return parseEnabledCantonSections(raw);
+}
+
+/** `section` e' in lista nell'ambiente dato? Assente o vuoto = no. */
+export function isJobsFormatSection(section, env = process.env) {
+  return parseJobsFormatSections(env?.[CANTON_JOBS_FORMAT_ENV]).sections.has(section);
+}
+
+/**
+ * Il formato gira in questo punto del run? Solo con la lista in Remote Config E
+ * dopo che il pool notizie non ha prodotto un articolo (`newsSuccess` e
+ * `candidateSuccess` falsi), e mai in dry-run o a budget wall-clock finito.
+ *
+ * @returns {{ run: boolean, reason: 'ok' | 'not-canton' | 'disabled' | 'news-pool-not-empty' | 'dry-run' | 'wall-budget' }}
+ */
+export function shouldRunJobsFormat({
+  section, env = process.env, newsSuccess = false, candidateSuccess = false, dryRun = false, wallExceeded = false,
+} = {}) {
+  if (!cantonCodeOfSection(section)) return { run: false, reason: 'not-canton' };
+  if (!isJobsFormatSection(section, env)) return { run: false, reason: 'disabled' };
+  if (newsSuccess || candidateSuccess) return { run: false, reason: 'news-pool-not-empty' };
+  if (dryRun) return { run: false, reason: 'dry-run' };
+  if (wallExceeded) return { run: false, reason: 'wall-budget' };
+  return { run: true, reason: 'ok' };
+}
+
+// ── Testo ────────────────────────────────────────────────────────────────────
+
+/** Minuscolo, senza accenti, spazi collassati: la forma di confronto. */
+export function foldText(text) {
+  return String(text ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Testo da dato esterno: senza caratteri di controllo ne' spazi multipli. */
+function cleanText(value) {
+  return String(value ?? '')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[`\\]/g, '')
+    .replace(/\[/g, '(')
+    .replace(/\]/g, ')')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// ── Agenzie ──────────────────────────────────────────────────────────────────
+
+/**
+ * Chiavi (`companyKey`) dei crawler dedicati a una agenzia di collocamento nei
+ * dati del 2026-12-05 (shard BE, GR, VS, ZH; 16.200 annunci, 1.241 datori).
+ */
+export const AGENCY_COMPANY_KEYS = Object.freeze([
+  'fachkraft', 'sta', 'stellenpartner', 'stellentreff', 'yellowshark',
+  'opus-personal', 'grischapersonal', 'med-ipersonal',
+]);
+
+/**
+ * Nomi di agenzie trovati nei datori degli stessi dati (conteggio degli
+ * annunci fra parentesi): fachkraft.ch (1085), STA Personal (786), yellowshark
+ * (401), Adecco (286), Stellenpartner (167), Stellentreff (149), Opus Personal
+ * (63), Grischa Personal (39), Müntener & Thomas (39), iPersonal (36), Accès
+ * Personnel (19), OK Job (18), Alfa Personal (15), MediPersonal (13), AGAT
+ * Placements (11), Michael Page (10), DEKRA Arbeit (9), Randstad (8), Manpower
+ * (5), leteam (14), Opus Emploi (7), Nouvel Emploi (5) e la coda lunga. Adecco e le altre arrivano da SECO Job-Room con un
+ * `companyKey` condiviso (`seco-jobroom`): per loro decide solo il nome.
+ */
+const AGENCY_BRANDS = [
+  'adecco', 'randstad', 'manpower', 'hays', 'michael page', 'kelly services', 'gi group', 'robert half',
+  'robert walters', 'careerplus', 'yellowshark', 'fachkraft', 'stellenpartner', 'stellentreff', 'ok job',
+  'agat', 'sigma talent', 'dekra arbeit', 'prime international jobs', 'intelligent job',
+  'new work human resources', 'swiss link interim', 'point service interim', 'team personnel solutions',
+  'valjob', 'value job services', 'le job', 'job first', 'moreno placements', 'acces personnel',
+  'leteam', 'work selection', 'workmanagement', 'woma work management', 'academic work', 'rent a person',
+  'work24',
+];
+
+/**
+ * Parole che dichiarano il mestiere di un datore. `personal` come parola o
+ * suffisso («Alfa Personal», «iPersonal») ma non `Personalamt` (l'ufficio
+ * del personale di un ente), piu' i termini di collocamento e prestito. Un falso
+ * positivo toglie un datore dall'elenco: l'errore sta dal lato sicuro.
+ */
+const AGENCY_NAME_RX = new RegExp([
+  '\\b[a-z]*personal(?!amt)[a-z]*\\b',
+  '\\bpersonnel\\b',
+  '\\binterim\\b',
+  '\\bplacements?\\b',
+  '\\bemplois?\\b',
+  '\\bressources humaines\\b',
+  '\\bhuman resources\\b',
+  '\\btemporaires?\\b',
+  '\\bstaffing\\b',
+  '\\bzeitarbeit\\b',
+  '\\bpersonalverleih\\b',
+  '\\b(?:arbeits|stellen)vermittlung\\b',
+  '\\bheadhunt',
+  '\\bexecutive search\\b',
+].join('|'));
+
+const AGENCY_BRAND_RX = new RegExp(`(?<![a-z0-9])(?:${AGENCY_BRANDS.map((b) => b.replace(/ /g, '\\s+')).join('|')})(?![a-z0-9])`);
+
+/** Il datore dell'annuncio e' un'agenzia di collocamento o di lavoro interinale? */
+export function isAgencyEmployer(job) {
+  const key = foldText(job?.companyKey);
+  if (key && AGENCY_COMPANY_KEYS.includes(key)) return true;
+  const name = foldText(job?.company).replace(/[.!]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!name) return false;
+  return AGENCY_BRAND_RX.test(name) || AGENCY_NAME_RX.test(name);
+}
+
+// ── Comune ───────────────────────────────────────────────────────────────────
+
+/**
+ * Cantoni che portano il nome della propria citta': un `addressLocality`
+ * «Bern» e' la citta', non un'indicazione regionale.
+ */
+const CITY_NAMED_CANTONS = new Set([
+  'bern', 'berne', 'berna', 'zurich', 'zurigo', 'basel', 'bale', 'basilea', 'genf', 'geneve', 'geneva', 'ginevra',
+  'luzern', 'lucerne', 'lucerna', 'freiburg', 'fribourg', 'friburgo', 'neuchatel', 'neuenburg', 'solothurn',
+  'soleure', 'soletta', 'schaffhausen', 'schaffhouse', 'sciaffusa', 'zug', 'zoug', 'zugo', 'glarus', 'glaris',
+  'glarona', 'schwyz', 'svitto', 'uri', 'appenzell', 'appenzello', 'st. gallen', 'san gallo', 'saint-gall',
+]);
+
+const REGION_ONLY_NAMES = (() => {
+  const names = new Set(['svizzera', 'schweiz', 'suisse', 'switzerland', 'tessin']);
+  for (const perLocale of Object.values(CANTON_DISPLAY_NAMES_I18N)) {
+    for (const name of Object.values(perLocale)) {
+      const folded = foldText(name);
+      if (folded && !CITY_NAMED_CANTONS.has(folded)) names.add(folded);
+    }
+  }
+  return names;
+})();
+
+/**
+ * Il comune dell'annuncio. Il dataset a volte mette il NOME DEL CANTONE in
+ * `addressLocality` («Vallese») o un CAP davanti alla localita' («2503 Biel»):
+ * il primo non e' un comune, il secondo si pulisce.
+ *
+ * @returns {string} '' se nessun campo da' un comune
+ */
+export function resolveComune(job) {
+  for (const raw of [job?.addressLocality, job?.location]) {
+    const name = cleanText(raw).replace(/^\d{4}\s+/, '').trim();
+    if (!name || name.length > MAX_COMUNE_CHARS) continue;
+    if (REGION_ONLY_NAMES.has(foldText(name))) continue;
+    return name;
+  }
+  return '';
+}
+
+/**
+ * Unisce le varianti bilingui («Biel», «Bienne», «Biel/Bienne») sulla forma
+ * composta che compare nei dati stessi.
+ *
+ * @param {Iterable<string>} names
+ * @returns {(name: string) => string}
+ */
+export function buildComuneCanonicalizer(names) {
+  const compounds = new Map();
+  for (const name of names) {
+    if (!name || !name.includes('/')) continue;
+    compounds.set(name, (compounds.get(name) || 0) + 1);
+  }
+  const byPart = new Map();
+  for (const [compound, count] of compounds) {
+    for (const part of compound.split('/')) {
+      const key = foldText(part);
+      const current = byPart.get(key);
+      if (!key || (current && current.count >= count)) continue;
+      byPart.set(key, { compound, count });
+    }
+  }
+  return (name) => byPart.get(foldText(name))?.compound ?? name;
+}
+
+// ── Il dato ──────────────────────────────────────────────────────────────────
+
+/**
+ * Legge lo shard del cantone e il manifest. Lancia con una causa leggibile se la
+ * produzione non risponde, se il manifest non ha il conteggio del cantone o se
+ * lo shard e' piu' corto di `JOBS_FORMAT_SHARD_MIN_RATIO` del conteggio (set
+ * troncato). `getUrl` e' iniettabile (test): di default `getRewireUrl`, con lo
+ * UA descrittivo e i tentativi su 5xx/429.
+ *
+ * @returns {Promise<{ jobs: any[], expected: number, generatedAt: string | null, url: string }>}
+ */
+export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, base = JOBS_FORMAT_CDN_BASE, locale = 'it', timeoutMs = 60_000 } = {}) {
+  const dir = `${base}/jobs-by-canton`;
+  const manifestUrl = `${dir}/manifest.json`;
+  const shardUrl = `${dir}/${shardKey}-${locale}.json`;
+  let manifest;
+  try {
+    manifest = JSON.parse(await getUrl(manifestUrl, { timeoutMs }));
+  } catch (e) {
+    throw new Error(`manifest illeggibile (${manifestUrl}): ${e?.message || e}`);
+  }
+  const expected = manifest?.byCanton?.[shardKey];
+  if (!Number.isInteger(expected) || expected < 0) throw new Error(`manifest senza conteggio per ${shardKey}`);
+  let jobs;
+  try {
+    jobs = JSON.parse(await getUrl(shardUrl, { timeoutMs }));
+  } catch (e) {
+    throw new Error(`shard illeggibile (${shardUrl}): ${e?.message || e}`);
+  }
+  if (!Array.isArray(jobs)) throw new Error(`shard ${shardKey} non e' un array`);
+  if (jobs.length < Math.floor(expected * JOBS_FORMAT_SHARD_MIN_RATIO)) {
+    throw new Error(`shard ${shardKey} troncato: ${jobs.length} annunci contro ${expected} del manifest`);
+  }
+  return { jobs, expected, generatedAt: typeof manifest.generatedAt === 'string' ? manifest.generatedAt : null, url: shardUrl };
+}
+
+// ── Selezione ────────────────────────────────────────────────────────────────
+
+const parseTime = (value) => {
+  const ms = typeof value === 'string' ? Date.parse(value) : NaN;
+  return Number.isFinite(ms) ? ms : null;
+};
+
+/**
+ * L'annuncio nella forma usata dal formato, o `null` se manca un campo che
+ * l'elenco richiede (id, slug, titolo, datore, comune, `firstSeenAt` valido e
+ * non nel futuro). I campi sono ripuliti; nessun campo di stipendio passa.
+ */
+function normalizeJob(raw, { now, canonicalize }) {
+  const id = cleanText(raw?.id);
+  const slug = typeof raw?.slug === 'string' ? raw.slug.trim() : '';
+  const title = cleanText(raw?.title);
+  const company = cleanText(raw?.company);
+  const comuneRaw = resolveComune(raw);
+  const firstSeenMs = parseTime(raw?.firstSeenAt);
+  if (!id || !/^[a-z0-9][a-z0-9-]*$/i.test(slug) || !title || !company || !comuneRaw || firstSeenMs === null) return null;
+  if (title.length > MAX_TITLE_CHARS || company.length > MAX_COMPANY_CHARS) return null;
+  if (firstSeenMs > now + HOUR_MS) return null;
+  return { id, slug, title, company, comune: canonicalize(comuneRaw), firstSeenMs };
+}
+
+const dedupeKey = (job) => `${foldText(job.company)}|${foldText(job.title)}|${foldText(job.comune)}`;
+
+const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+const stampOf = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+
+function countBy(items, keyOf) {
+  const counts = new Map();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return counts;
+}
+
+const byCountThenName = (a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]));
+
+/**
+ * Sceglie fino a `size` annunci variati: prima rispettando i tetti per datore e
+ * per comune, poi riempiendo senza tetti. L'ordine di ingresso (piu' recenti
+ * prima) e' quello dell'elenco.
+ */
+function selectListed(fresh, size) {
+  const picked = [];
+  const taken = new Set();
+  const perEmployer = new Map();
+  const perComune = new Map();
+  for (const job of fresh) {
+    if (picked.length >= size) break;
+    const employer = foldText(job.company);
+    const comune = foldText(job.comune);
+    if ((perEmployer.get(employer) || 0) >= JOBS_FORMAT_MAX_PER_EMPLOYER) continue;
+    if ((perComune.get(comune) || 0) >= JOBS_FORMAT_MAX_PER_COMUNE) continue;
+    picked.push(job);
+    taken.add(job.id);
+    perEmployer.set(employer, (perEmployer.get(employer) || 0) + 1);
+    perComune.set(comune, (perComune.get(comune) || 0) + 1);
+  }
+  for (const job of fresh) {
+    if (picked.length >= size) break;
+    if (!taken.has(job.id)) { picked.push(job); taken.add(job.id); }
+  }
+  return picked;
+}
+
+function landingPath(destinations, group, key) {
+  const table = destinations?.[group];
+  const entry = table?.[key];
+  const path = typeof entry?.it === 'string' ? entry.it : '';
+  return /^\/[^/\s]/.test(path) && path.endsWith('/') ? path : '';
+}
+
+/**
+ * Il digest del giorno per un cantone: conteggi, elenco e segnali variabili,
+ * tutti ricavati dal dato. Funzione pura.
+ *
+ * @param {object} args
+ * @param {any[]} args.jobs righe dello shard
+ * @param {string} args.shardKey chiave del cantone (`BE`, `GR`, `BASILEA`, ...)
+ * @param {number} args.now
+ * @param {number|null} [args.sinceMs] ultima pubblicazione del formato nella sezione
+ * @param {number} [args.windowHours]
+ * @param {object} [args.destinations] `body-link-destinations.json`
+ * @param {(job: any) => boolean} [args.isAgency]
+ */
+export function buildJobsDigest({
+  jobs, shardKey, now, sinceMs = null, windowHours = JOBS_FORMAT_WINDOW_HOURS,
+  destinations = loadBodyLinkDestinations(), isAgency = isAgencyEmployer,
+}) {
+  const rows = Array.isArray(jobs) ? jobs : [];
+  const canonicalize = buildComuneCanonicalizer(rows.map((j) => resolveComune(j)));
+  const windowStart = Math.max(now - windowHours * HOUR_MS, Number.isFinite(sinceMs) ? sinceMs : -Infinity);
+  const isNew = (ms) => ms !== null && ms > windowStart && ms <= now + HOUR_MS;
+
+  const agencyRows = [];
+  const directRows = [];
+  for (const raw of rows) (isAgency(raw) ? agencyRows : directRows).push(raw);
+  const agencyNew = agencyRows.filter((raw) => isNew(parseTime(raw?.firstSeenAt))).length;
+
+  // Annunci nuovi non di agenzia con tutti i campi dell'elenco, piu' recenti prima, senza doppioni.
+  const seen = new Set();
+  const fresh = directRows
+    .map((raw) => normalizeJob(raw, { now, canonicalize }))
+    .filter((job) => job && isNew(job.firstSeenMs))
+    .sort((a, b) => b.firstSeenMs - a.firstSeenMs || a.id.localeCompare(b.id))
+    .filter((job) => {
+      const key = dedupeKey(job);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+  // Il datore con piu' annunci nuovi (almeno 2): entra nel titolo, e' un nome del dato.
+  const [topEmployerName, topEmployerCount] = [...countBy(fresh, (j) => j.company)].sort(byCountThenName)[0] || [null, 0];
+  const topEmployer = topEmployerName && topEmployerCount >= 2 ? { name: topEmployerName, count: topEmployerCount } : null;
+
+  const cantonLanding = landingPath(destinations, 'cantonLanding', shardKey);
+  const withLink = (job) => ({ ...job, path: cantonLanding ? `${cantonLanding}${job.slug}/` : '' });
+  const listSize = Math.min(JOBS_FORMAT_LIST_MAX, fresh.length);
+  const listed = selectListed(fresh, listSize).map(withLink).filter((job) => job.path);
+
+  // Comune dominante: solo con un numero minimo e una quota minima di annunci nuovi.
+  const comuneCounts = [...countBy(fresh, (j) => j.comune)].sort(byCountThenName);
+  const [topComune, topComuneCount] = comuneCounts[0] || [null, 0];
+  const dominantComune = topComune && topComuneCount >= JOBS_FORMAT_DOMINANT_MIN_JOBS
+    && topComuneCount / fresh.length >= JOBS_FORMAT_DOMINANT_MIN_SHARE
+    ? { name: topComune, count: topComuneCount, share: topComuneCount / fresh.length }
+    : null;
+
+  // Professioni: tassonomia del sito applicata al titolo, mai il campo `sector`.
+  const professionOf = (title) => matchProfessionTitle(title);
+  const professionLabel = (id) => taxonomyEntry(id)?.label || id;
+  const professionLanding = (id) => landingPath(destinations, 'professionCantonLanding', `${shardKey}/${id}`);
+  const freshProfessions = [...countBy(fresh, (j) => professionOf(j.title))].sort(byCountThenName);
+  const [leaderId, leaderCount] = freshProfessions[0] || [null, 0];
+  const leaderProfession = leaderId && leaderCount >= JOBS_FORMAT_LEADER_MIN_JOBS
+    ? { id: leaderId, label: professionLabel(leaderId), count: leaderCount, landing: professionLanding(leaderId) }
+    : null;
+
+  // Crescita: annunci ATTIVI comparsi negli ultimi 7 giorni contro i 7 precedenti. Gli annunci gia'
+  // scaduti non sono nello shard: il confronto e' sui soli annunci ancora attivi e si dichiara cosi'.
+  const trendDays = JOBS_FORMAT_TREND_DAYS * DAY_MS;
+  const trendRows = directRows
+    .map((raw) => ({ title: cleanText(raw?.title), ms: parseTime(raw?.firstSeenAt) }))
+    .filter((j) => j.title && j.ms !== null && j.ms <= now + HOUR_MS);
+  const currentWeek = countBy(trendRows.filter((j) => j.ms > now - trendDays), (j) => professionOf(j.title));
+  const previousWeek = countBy(trendRows.filter((j) => j.ms > now - 2 * trendDays && j.ms <= now - trendDays), (j) => professionOf(j.title));
+  const growingProfessions = [...currentWeek]
+    .map(([id, current]) => ({ id, label: professionLabel(id), current, previous: previousWeek.get(id) || 0, landing: professionLanding(id) }))
+    .filter((p) => p.current >= JOBS_FORMAT_TREND_MIN_JOBS && p.current > p.previous)
+    .sort((a, b) => (b.current - b.previous) - (a.current - a.previous) || b.current - a.current || a.id.localeCompare(b.id))
+    .slice(0, 3);
+
+  // Datori nuovi: tutti i loro annunci attivi nel cantone sono comparsi nella finestra (e nessuno
+  // ha una data illeggibile). Non e' la prova che non abbiano mai assunto prima: gli scaduti non si vedono.
+  const byEmployer = new Map();
+  for (const raw of directRows) {
+    const name = cleanText(raw?.company);
+    if (!name || name.length > MAX_COMPANY_CHARS) continue;
+    const key = foldText(name);
+    const entry = byEmployer.get(key) || { name, total: 0, fresh: 0, unknown: false };
+    entry.total += 1;
+    const ms = parseTime(raw?.firstSeenAt);
+    if (ms === null) entry.unknown = true;
+    else if (isNew(ms)) entry.fresh += 1;
+    byEmployer.set(key, entry);
+  }
+  const newEmployers = [...byEmployer.values()]
+    .filter((e) => !e.unknown && e.fresh > 0 && e.fresh === e.total)
+    .sort((a, b) => b.fresh - a.fresh || a.name.localeCompare(b.name))
+    .slice(0, 5)
+    .map((e) => ({ name: e.name, count: e.fresh }));
+
+  return {
+    shardKey,
+    cantonName: CANTON_DISPLAY_NAMES[shardKey] || shardKey,
+    now,
+    windowStart,
+    windowHours: Math.round((now - windowStart) / HOUR_MS),
+    shardTotal: rows.length,
+    newCount: fresh.length,
+    agencyNewCount: agencyNew,
+    listed,
+    topComuni: comuneCounts.slice(0, 3).map(([name, count]) => ({ name, count })),
+    dominantComune,
+    leaderProfession,
+    growingProfessions,
+    newEmployers,
+    topEmployer,
+    landings: {
+      canton: cantonLanding,
+      professions: [...new Map([leaderProfession, ...growingProfessions].filter((p) => p?.landing).map((p) => [p.landing, { label: p.label, path: p.landing }])).values()],
+    },
+  };
+}
+
+// ── Titolo, anti-template, SOURCE CONTENT ────────────────────────────────────
+
+/**
+ * Le varianti del titolo: una cornice corta (2-3 parole) e, per il resto, nomi
+ * del dato (comune con piu' annunci, professione piu' presente, datore con piu'
+ * annunci nuovi) e cifre. Il titolo e' anche la chiave del controllo
+ * anti-template: una cornice lunga con il solo nome del cantone cambiato e' il
+ * «clone» che il controllo scarta (Jaccard 0,6 sullo scheletro, senza nomi di
+ * cantone ne' cifre), e confrontata con 90 giorni di articoli degli altri
+ * cantoni chiuderebbe il formato dopo pochi giorni. Tre cornici; l'ordine di
+ * partenza dipende da sezione e giorno e, se una somiglia a un articolo recente
+ * di un altro cantone, si passa alla successiva.
+ */
+export function headlineVariants(digest) {
+  const { newCount: n, cantonName: canton } = digest;
+  const parts = [
+    digest.dominantComune?.name || digest.topComuni[0]?.name || '',
+    digest.leaderProfession?.label.toLowerCase() || '',
+    digest.topEmployer?.name || '',
+  ].filter(Boolean).join(', ');
+  const tail = parts ? `, ${parts}` : '';
+  return [
+    `${canton}: ${n} nuovi annunci di lavoro${tail}`,
+    parts ? `${parts}: ${n} offerte appena pubblicate nel canton ${canton}` : `${n} offerte appena pubblicate nel canton ${canton}`,
+    `Lavoro nel canton ${canton}, ${n} annunci${parts ? `: ${parts}` : ''}`,
+  ];
+}
+
+/** Indice di partenza fra le varianti: stabile per sezione e giorno, diverso fra cantoni. */
+export function headlineStart(section, now, size) {
+  if (!size) return 0;
+  let salt = 0;
+  for (const ch of `${section}|${dayOf(now)}`) salt = (salt * 31 + ch.charCodeAt(0)) >>> 0;
+  return salt % size;
+}
+
+/** Il primo titolo (in ordine di rotazione) che non assomiglia a un articolo di un altro cantone. */
+export function chooseHeadline(digest, { section, otherCantonArticles = [] } = {}) {
+  const variants = headlineVariants(digest);
+  const start = headlineStart(section, digest.now, variants.length);
+  const clones = [];
+  for (let offset = 0; offset < variants.length; offset++) {
+    const headline = variants[(start + offset) % variants.length];
+    const clone = findTemplateClone({ keyword: headline }, otherCantonArticles);
+    if (!clone) return { headline, clones };
+    clones.push({ headline, clone: clone.id, sim: clone.sim });
+  }
+  return { headline: null, clones };
+}
+
+/** URL «fonte» dell'articolo: la landing del cantone, con il giorno come parametro identificante. */
+export function jobsFormatSourceUrl(digest) {
+  return `${JOBS_FORMAT_SITE_BASE}${digest.landings.canton}?nuovi=${dayOf(digest.now)}`;
+}
+
+const absoluteSite = (path) => `${JOBS_FORMAT_SITE_BASE}${path}`;
+
+/**
+ * Il SOURCE CONTENT della generazione: il dataset in forma di righe, le regole
+ * del formato (che prevalgono su quelle generali dove le contraddicono) e i soli
+ * percorsi di pagine che l'articolo puo' linkare. Ogni cifra dell'articolo deve
+ * stare qui: e' cio' che `verifyJobsFormatArticle` controlla.
+ */
+export function buildJobsFormatSourceContent(digest) {
+  const lines = [
+    JOBS_FORMAT_MARKER,
+    'Formato: nuovi annunci di lavoro nel cantone',
+    `Cantone: ${digest.cantonName}`,
+    `Dato: elenco degli annunci di lavoro attivi su frontaliereticino.ch, letto il ${stampOf(digest.now)} (UTC)`,
+    `Periodo osservato: dal ${stampOf(digest.windowStart)} al ${stampOf(digest.now)} (UTC), circa ${digest.windowHours} ore`,
+    `Annunci nuovi di datori diretti nel periodo (non di agenzie di collocamento): ${digest.newCount}`,
+    `Annunci nuovi di agenzie di collocamento, esclusi dal conteggio e dall'elenco: ${digest.agencyNewCount}`,
+    `Annunci mostrati nell'elenco: ${digest.listed.length}`,
+    'Angolo editoriale: aggiornamento di servizio per chi cerca lavoro nel cantone, con gli annunci appena comparsi e cosa dicono i dati.',
+    '',
+    'REGOLE DI QUESTO FORMATO (valgono al posto delle regole generali dove le contraddicono):',
+    '- Usa SOLO titoli, datori, comuni, date e cifre scritti qui sotto: non aggiungere annunci, requisiti, orari, stipendi o altre cifre. Se un dato non c\'e\', non dirlo.',
+    '- Nessuno stipendio, nessuna cifra in franchi: il dataset non contiene retribuzioni verificate.',
+    '- Elenca TUTTI gli annunci dell\'ELENCO con titolo, datore e comune. Ogni titolo e\' un link Markdown al percorso indicato, ad esempio [titolo](/percorso/dell-annuncio/): per questo formato i percorsi del sito indicati qui sotto sono link ammessi.',
+    '- I segnali dal dato vanno spiegati in prosa con i numeri indicati; i confronti riguardano solo gli annunci ancora attivi.',
+    '- Non nominare agenzie di collocamento e non citare altri siti.',
+    '',
+    'SEGNALI DAL DATO:',
+  ];
+
+  const signals = [];
+  if (digest.dominantComune) {
+    signals.push(`- Comune dominante: ${digest.dominantComune.name}, con ${digest.dominantComune.count} annunci nuovi su ${digest.newCount}.`);
+  } else if (digest.topComuni.length) {
+    signals.push(`- Nessun comune domina: i piu' presenti sono ${digest.topComuni.map((c) => `${c.name} (${c.count})`).join(', ')}.`);
+  }
+  if (digest.leaderProfession) {
+    signals.push(`- Professione piu' presente fra i nuovi annunci (dal titolo): ${digest.leaderProfession.label}, ${digest.leaderProfession.count} annunci.`);
+  }
+  if (digest.growingProfessions.length) {
+    signals.push('- Professioni in crescita rispetto alla settimana prima (annunci ancora attivi comparsi negli ultimi 7 giorni contro i 7 precedenti):');
+    for (const p of digest.growingProfessions) signals.push(`  - ${p.label}: ${p.current} contro ${p.previous}`);
+  }
+  if (digest.newEmployers.length) {
+    signals.push('- Datori che compaiono per la prima volta fra gli annunci attivi del cantone (tutti i loro annunci sono nuovi):');
+    for (const e of digest.newEmployers) signals.push(`  - ${e.name}: ${e.count} ${e.count === 1 ? 'annuncio' : 'annunci'}`);
+  }
+  if (!signals.length) signals.push('- Nessun segnale sopra soglia: descrivi solo l\'elenco.');
+  lines.push(...signals, '');
+
+  lines.push('PAGINE DEL SITO COLLEGABILI (percorsi ammessi, oltre a quelli degli annunci):');
+  lines.push(`- Pagina: ${digest.landings.canton} — tutti gli annunci di lavoro nel canton ${digest.cantonName}`);
+  for (const p of digest.landings.professions) lines.push(`- Pagina: ${p.path} — annunci di ${p.label.toLowerCase()} nel cantone`);
+  lines.push('', `ELENCO ANNUNCI (${digest.listed.length}):`);
+  digest.listed.forEach((job, i) => {
+    lines.push(`${i + 1}. ${job.title} | Datore: ${job.company} | Comune: ${job.comune} | Comparso il: ${dayOf(job.firstSeenMs)} | Link: ${job.path}`);
+  });
+  return lines.join('\n');
+}
+
+// ── Orchestrazione ───────────────────────────────────────────────────────────
+
+/** Ultima pubblicazione del formato nella sezione, dal ledger URL (chiavi `?nuovi=YYYY-MM-DD`). */
+export function lastJobsFormatRunMs(ledger) {
+  let last = null;
+  for (const [key, value] of Object.entries(ledger || {})) {
+    if (!/[?&]nuovi=\d{4}-\d{2}-\d{2}/.test(key)) continue;
+    const ts = parseTime(readLedgerEntry(value)?.ts);
+    if (ts !== null && (last === null || ts > last)) last = ts;
+  }
+  return last;
+}
+
+/** Gli articoli recenti degli ALTRI cantoni (id = slug del titolo) dai ledger di tutte le sezioni. */
+export function recentOtherCantonArticles(ledgersBySection, section, { now = Date.now(), windowDays = 90 } = {}) {
+  const out = [];
+  for (const [name, ledger] of Object.entries(ledgersBySection || {})) {
+    if (name === section || !name.startsWith('canton-')) continue;
+    for (const value of Object.values(ledger || {})) {
+      const entry = readLedgerEntry(value);
+      if (!entry?.articleId) continue;
+      const ts = parseTime(entry.ts);
+      if (ts !== null && now - ts > windowDays * DAY_MS) continue;
+      out.push({ id: entry.articleId, section: name });
+    }
+  }
+  return out;
+}
+
+/**
+ * Prepara l'articolo del giorno per la sezione, o dichiara perche' si salta.
+ *
+ * Esiti `ok: false` (`reason`): `unknown-canton`, `already-published-today`,
+ * `shard-unavailable`, `below-threshold`, `list-too-short`, `no-landing`,
+ * `template-clone`. Mai lancia per un errore di rete: e' un esito.
+ *
+ * @returns {Promise<{ ok: true, digest: object, headline: string, sourceUrl: string, sourceContent: string, clones: any[] }
+ *   | { ok: false, reason: string, detail?: any }>}
+ */
+export async function pickJobsFormat({
+  section, now = Date.now(), ledger = {}, otherCantonArticles = [],
+  fetchShard = fetchCantonJobsShard, destinations = loadBodyLinkDestinations(), isAgency = isAgencyEmployer,
+}) {
+  const shardKey = cantonCodeOfSection(section);
+  if (!shardKey) return { ok: false, reason: 'unknown-canton', detail: section };
+
+  let shard;
+  try {
+    shard = await fetchShard(shardKey);
+  } catch (e) {
+    return { ok: false, reason: 'shard-unavailable', detail: String(e?.message || e) };
+  }
+
+  const digest = buildJobsDigest({
+    jobs: shard.jobs, shardKey, now, sinceMs: lastJobsFormatRunMs(ledger), destinations, isAgency,
+  });
+  if (!digest.landings.canton) return { ok: false, reason: 'no-landing', detail: shardKey };
+
+  const sourceUrl = jobsFormatSourceUrl(digest);
+  // Un solo articolo del formato per sezione e giorno: la catena oraria non ne produce un secondo.
+  if (ledger && Object.prototype.hasOwnProperty.call(ledger, newsUrlKey(sourceUrl))) {
+    return { ok: false, reason: 'already-published-today', detail: dayOf(now) };
+  }
+  if (digest.newCount < JOBS_FORMAT_MIN_NEW) {
+    return {
+      ok: false,
+      reason: 'below-threshold',
+      detail: { new: digest.newCount, required: JOBS_FORMAT_MIN_NEW, agencyExcluded: digest.agencyNewCount, windowHours: digest.windowHours },
+    };
+  }
+  if (digest.listed.length < JOBS_FORMAT_LIST_MIN) {
+    return { ok: false, reason: 'list-too-short', detail: { listed: digest.listed.length, required: JOBS_FORMAT_LIST_MIN } };
+  }
+
+  const { headline, clones } = chooseHeadline(digest, { section, otherCantonArticles });
+  if (!headline) return { ok: false, reason: 'template-clone', detail: clones };
+  return { ok: true, digest, headline, sourceUrl, sourceContent: buildJobsFormatSourceContent(digest), clones };
+}
+
+// ── Verifica dell'articolo contro il dato ────────────────────────────────────
+
+const BODY_FIELD_RX = /^(?:title|excerpt|body\d+)$/;
+const CURRENCY_RX = /(?:\b(?:CHF|SFr\.?|EUR|Fr\.)\s*\d|\d\s*(?:CHF|SFr\.?|EUR|franchi|francs|Franken)\b|€\s*\d|\d\s*€)/i;
+
+/** I testi dell'articolo da controllare, per lingua: titolo, estratto, body e FAQ. */
+function articleTexts(content) {
+  const out = [];
+  if (!content || typeof content !== 'object') return out;
+  for (const [locale, fields] of Object.entries(content)) {
+    if (!fields || typeof fields !== 'object') continue;
+    for (const [name, value] of Object.entries(fields)) {
+      if (BODY_FIELD_RX.test(name) && typeof value === 'string') out.push({ locale, field: name, text: value });
+      if (name === 'faq' && Array.isArray(value)) {
+        value.forEach((pair, i) => {
+          for (const k of ['q', 'a']) if (typeof pair?.[k] === 'string') out.push({ locale, field: `faq[${i}].${k}`, text: pair[k] });
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/** Il testo senza i bersagli dei link, gli URL e i numeri d'ordine delle liste. */
+function proseWithoutTargets(text) {
+  return String(text)
+    .replace(/\]\([^)\s]*\)/g, ']')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/^\s*\d+[.)]\s/gm, '');
+}
+
+const numberTokens = (text) => (String(text).match(/\d+/g) || []).map((t) => String(Number(t)));
+
+/** I link Markdown di un testo: `[etichetta](bersaglio)`. */
+function linkTargets(text) {
+  return [...String(text).matchAll(/\[[^\]]*\]\(([^)\s]*)\)/g)].map((m) => m[1]);
+}
+
+const isSiteTarget = (target) => /^\/(?!\/)/.test(target) || /^https?:\/\/(?:www\.)?frontaliereticino\.ch(?:[/?#]|$)/i.test(target);
+const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereticino\.ch/i, '').replace(/[?#].*$/, '');
+
+/**
+ * Verifica l'articolo generato contro il SOURCE CONTENT del formato. Se la fonte
+ * non e' del formato (`JOBS_FORMAT_MARKER` assente) non si applica: `applies: false`.
+ * Parte dal testo della fonte, non da un oggetto a parte, cosi' vale anche alla
+ * ripresa di una traduzione, che ricarica solo il testo.
+ *
+ * Violazioni (`code`):
+ *   - `number-not-in-source`: una cifra dell'articolo (in una qualsiasi lingua)
+ *     non compare nel SOURCE CONTENT;
+ *   - `currency-amount`: un importo in valuta (mai stipendi);
+ *   - `foreign-link` (solo it): un link a pagine del sito o a siti esterni che
+ *     il SOURCE CONTENT non ha indicato;
+ *   - `missing-job-links` (solo it): meno link agli annunci dell'elenco del minimo.
+ *
+ * @param {{ content?: Record<string, Record<string, unknown>> }} data
+ * @param {string} pageContent
+ * @returns {{ applies: boolean, ok: boolean, violations: Array<{ code: string, detail: string }> }}
+ */
+export function verifyJobsFormatArticle(data, pageContent) {
+  const source = typeof pageContent === 'string' ? pageContent : '';
+  if (!source.startsWith(JOBS_FORMAT_MARKER)) return { applies: false, ok: true, violations: [] };
+
+  const jobPaths = [...source.matchAll(/\| Link: (\/\S+)\s*$/gm)].map((m) => m[1]);
+  const pagePaths = [...source.matchAll(/^- Pagina: (\/\S+)/gm)].map((m) => m[1]);
+  const allowedPaths = new Set([...jobPaths, ...pagePaths]);
+  const allowedNumbers = new Set(numberTokens(source));
+  const violations = [];
+
+  for (const { locale, field, text } of articleTexts(data?.content)) {
+    const stray = [...new Set(numberTokens(proseWithoutTargets(text)).filter((n) => !allowedNumbers.has(n)))];
+    if (stray.length) violations.push({ code: 'number-not-in-source', detail: `${locale}.${field}: ${stray.slice(0, 6).join(', ')}` });
+    if (CURRENCY_RX.test(text)) violations.push({ code: 'currency-amount', detail: `${locale}.${field}` });
+  }
+
+  const italian = articleTexts(data?.content).filter((t) => t.locale === 'it');
+  const usedTargets = new Set();
+  for (const { field, text } of italian) {
+    for (const target of linkTargets(text)) {
+      if (/^nav:[a-z0-9-]+$/.test(target)) continue;
+      const path = isSiteTarget(target) ? sitePath(target) : null;
+      if (path !== null && allowedPaths.has(path)) { usedTargets.add(path); continue; }
+      violations.push({ code: 'foreign-link', detail: `it.${field}: ${target.slice(0, 80)}` });
+    }
+  }
+  const minLinked = Math.min(JOBS_FORMAT_LIST_MIN, jobPaths.length);
+  const linkedJobs = jobPaths.filter((p) => usedTargets.has(p)).length;
+  if (italian.length && linkedJobs < minLinked) {
+    violations.push({ code: 'missing-job-links', detail: `${linkedJobs} link agli annunci su ${jobPaths.length} (minimo ${minLinked})` });
+  }
+  return { applies: true, ok: violations.length === 0, violations };
+}
+
+/** Riga leggibile delle violazioni, per `qualityRejectError` e i log. */
+export function describeJobsFormatViolations(verdict) {
+  return (verdict?.violations || []).slice(0, 4).map((v) => `${v.code} (${v.detail})`).join('; ');
+}

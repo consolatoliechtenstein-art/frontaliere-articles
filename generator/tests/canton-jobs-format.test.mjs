@@ -1,0 +1,511 @@
+/**
+ * canton-jobs-format.mjs — formato «Nuovi annunci di lavoro nel cantone» dietro
+ * CANTON_JOBS_FORMAT_SECTIONS (pilota formati ricorrenti sui dati, 05/12/2026).
+ * Run with `node --test generator/tests/canton-jobs-format.test.mjs`.
+ *
+ * Nessuna rete: il dato arriva da fixture e `fetchShard`/`getUrl` sono iniettati.
+ */
+import '../../host/cantonSectionsBootstrap.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  CANTON_JOBS_FORMAT_ENV,
+  JOBS_FORMAT_LIST_MAX,
+  JOBS_FORMAT_LIST_MIN,
+  JOBS_FORMAT_MARKER,
+  JOBS_FORMAT_MIN_NEW,
+  buildComuneCanonicalizer,
+  buildJobsDigest,
+  buildJobsFormatSourceContent,
+  chooseHeadline,
+  fetchCantonJobsShard,
+  headlineVariants,
+  isAgencyEmployer,
+  isJobsFormatSection,
+  jobsFormatSourceUrl,
+  lastJobsFormatRunMs,
+  parseJobsFormatSections,
+  pickJobsFormat,
+  recentOtherCantonArticles,
+  resolveComune,
+  shouldRunJobsFormat,
+  verifyJobsFormatArticle,
+} from '../scripts/lib/canton-jobs-format.mjs';
+import { findTemplateClone, jaccard, topicSkeleton } from '../scripts/lib/canton-nonnews.mjs';
+import { buildCantonProfile } from '../scripts/lib/canton-section-profile.mjs';
+import { loadBodyLinkDestinations } from '../scripts/lib/body-link-destinations.mjs';
+import { EXPECTED_ABSENT_RC_KEYS, RC_TO_ENV } from '../scripts/load-rc-env.mjs';
+import { makeLedgerEntry, newsUrlKey } from '../scripts/lib/source-url-ledger.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const CREATE_ARTICLE = readFileSync(path.join(ROOT, 'generator/scripts/create-article.mjs'), 'utf8');
+const NOW = Date.parse('2026-12-05T12:00:00Z');
+const HOUR = 3_600_000;
+const DEST = loadBodyLinkDestinations();
+
+let seq = 0;
+/** Un annuncio dello shard (forma di `jobs-<cantone>-it.json`) comparso `hoursAgo` ore fa. */
+function job({ title = 'Collaboratore amministrativo', company = `Datore ${seq}`, comune = 'Bern', hoursAgo = 5, canton = 'BE', extra = {} } = {}) {
+  seq += 1;
+  const id = `job-${seq}`;
+  return {
+    id, slug: `${id}-${company}-${comune}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''),
+    title, company, companyKey: company.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    location: comune, addressLocality: comune, canton,
+    salaryMin: 58000, salaryMax: 88000, currency: 'CHF', salarySource: 'estimated',
+    datePosted: new Date(NOW - hoursAgo * HOUR).toISOString(),
+    firstSeenAt: new Date(NOW - hoursAgo * HOUR).toISOString(),
+    ...extra,
+  };
+}
+
+/** `n` annunci nuovi di datori e titoli distinti, su comuni a rotazione. */
+function freshJobs(n, { comuni = ['Bern', 'Thun', 'Biel/Bienne', 'Langenthal'], canton = 'BE', title = (i) => `Posizione numero ${i} reparto ${i * 7}` } = {}) {
+  return Array.from({ length: n }, (_, i) => job({ title: title(i), company: `Azienda ${canton} ${i}`, comune: comuni[i % comuni.length], hoursAgo: 2 + i * 0.5, canton }));
+}
+
+// ── La manopola ──────────────────────────────────────────────────────────────
+
+test('manopola: assente o vuota = nessuna sezione, come oggi', () => {
+  for (const raw of [undefined, null, '', '  ', ',;']) {
+    assert.deepEqual([...parseJobsFormatSections(raw).sections], [], JSON.stringify(raw));
+    assert.equal(isJobsFormatSection('canton-be', { [CANTON_JOBS_FORMAT_ENV]: raw }), false);
+  }
+  assert.equal(isJobsFormatSection('canton-be', {}), false);
+});
+
+test('manopola: stessa sintassi di CANTON_NONNEWS_SECTIONS (id, codice, all)', () => {
+  const env = { [CANTON_JOBS_FORMAT_ENV]: 'canton-be, GR, vs' };
+  assert.equal(isJobsFormatSection('canton-be', env), true);
+  assert.equal(isJobsFormatSection('canton-gr', env), true);
+  assert.equal(isJobsFormatSection('canton-vs', env), true);
+  assert.equal(isJobsFormatSection('canton-zh', env), false, 'ZH e\' il controllo del pilota: resta fuori');
+  assert.equal(isJobsFormatSection('canton-zh', { [CANTON_JOBS_FORMAT_ENV]: 'all' }), true);
+});
+
+test('Remote Config: la chiave e\' in RC_TO_ENV, attesa assente, mai nella lista dei vuoti ammessi', () => {
+  assert.deepEqual(RC_TO_ENV.CANTON_JOBS_FORMAT_SECTIONS, ['CANTON_JOBS_FORMAT_SECTIONS']);
+  assert.equal(EXPECTED_ABSENT_RC_KEYS.has('CANTON_JOBS_FORMAT_SECTIONS'), true);
+});
+
+// ── Aggancio: attivo solo con RC e pool notizie vuoto ────────────────────────
+
+test('aggancio: gira solo con la sezione in RC e senza un articolo dal pool notizie', () => {
+  const on = { [CANTON_JOBS_FORMAT_ENV]: 'canton-be' };
+  assert.deepEqual(shouldRunJobsFormat({ section: 'canton-be', env: on }), { run: true, reason: 'ok' });
+  // RC vuoto o con un altro cantone: spento, comportamento di prima.
+  assert.equal(shouldRunJobsFormat({ section: 'canton-be', env: {} }).reason, 'disabled');
+  assert.equal(shouldRunJobsFormat({ section: 'canton-be', env: { [CANTON_JOBS_FORMAT_ENV]: 'canton-gr' } }).reason, 'disabled');
+  // Pool notizie non vuoto: le notizie hanno sempre la precedenza.
+  assert.equal(shouldRunJobsFormat({ section: 'canton-be', env: on, newsSuccess: true }).reason, 'news-pool-not-empty');
+  assert.equal(shouldRunJobsFormat({ section: 'canton-be', env: on, candidateSuccess: true }).run, false);
+  // Mai in dry-run ne' a budget wall-clock finito.
+  assert.equal(shouldRunJobsFormat({ section: 'canton-be', env: on, dryRun: true }).reason, 'dry-run');
+  assert.equal(shouldRunJobsFormat({ section: 'canton-be', env: on, wallExceeded: true }).reason, 'wall-budget');
+  // Le sezioni storiche non sono cantonali.
+  assert.equal(shouldRunJobsFormat({ section: 'frontaliere', env: { [CANTON_JOBS_FORMAT_ENV]: 'all' } }).reason, 'not-canton');
+});
+
+test('create-article: il formato e\' un `if` prima della Fase 2, gated da shouldRunJobsFormat, e verifica l\'articolo prima del gate qualita\'', () => {
+  const iPhase2 = CREATE_ARTICLE.indexOf('// ── Phase 2: Evergreen fallback');
+  const iJobs = CREATE_ARTICLE.indexOf('const jobsGate = shouldRunJobsFormat({');
+  const iDryRun = CREATE_ARTICLE.indexOf('if (!newsSuccess && !candidateSuccess && DRY_RUN_SCAN) {');
+  assert.ok(iJobs > 0 && iPhase2 > iJobs && iDryRun > iPhase2, 'ordine: formato annunci, poi la catena della Fase 2');
+  const block = CREATE_ARTICLE.slice(iJobs, iPhase2);
+  assert.match(block, /newsSuccess,\s*candidateSuccess,/);
+  assert.match(block, /dryRun: DRY_RUN_SCAN/);
+  assert.match(block, /wallExceeded: wallBudgetExceeded\(\)/);
+  assert.match(block, /if \(jobsGate\.run && IS_CANTON\)/);
+  assert.match(block, /CANTON_JOBS_FORMAT_SKIPPED section=/);
+  assert.match(block, /_cantonSourceContent: jobsPick\.sourceContent/);
+  // Un rifiuto non e' un exit: il run prosegue nella catena di prima.
+  assert.doesNotMatch(block, /exitAfterFlush/);
+  // La verifica contro il dataset precede assertGeneratedArticleQuality.
+  const iVerify = CREATE_ARTICLE.indexOf('verifyJobsFormatArticle(data, pageContent)');
+  const iQuality = CREATE_ARTICLE.indexOf('assertGeneratedArticleQuality(data);\n\n  // Step 3d');
+  assert.ok(iVerify > 0 && iQuality > iVerify);
+  assert.match(CREATE_ARTICLE, /throw qualityRejectError\(`\[jobs-format\] \$\{describeJobsFormatViolations\(jobsFormatVerdict\)\}`\)/);
+});
+
+// ── Agenzie ──────────────────────────────────────────────────────────────────
+
+test('agenzie: i datori che sono agenzie nei dati sono esclusi', () => {
+  const agencies = [
+    'fachkraft.ch GmbH', 'STA Personal AG', 'yellowshark AG', 'Adecco', 'Stellenpartner AG', 'Stellentreff AG',
+    'Opus Personal AG, Zweigniederlassung Altdorf', 'Grischa Personal AG', 'Müntener & Thomas Personal- und Unternehmensberatung AG',
+    'iPersonal AG', 'Accès Personnel SA', 'OK Job SA, succursale di Mendrisio', 'MediPersonal', 'AGAT ! Placements fixes et temporaires SA',
+    'Michael Page', 'DEKRA Arbeit Schweiz AG', 'Randstad (Schweiz) AG', 'Manpower SA', 'leteam ressources humaines',
+    'Opus Emploi SA', 'Nouvel Emploi SA', 'Hays (Schweiz) AG', 'Adecco Ressources Humaines SA', 'Point Service Interim SA',
+  ];
+  for (const company of agencies) assert.equal(isAgencyEmployer({ company }), true, company);
+  assert.equal(isAgencyEmployer({ company: 'Qualcuno SA', companyKey: 'fachkraft' }), true, 'chiave del crawler dell\'agenzia');
+});
+
+test('agenzie: gli enti e le aziende dirette restano', () => {
+  const direct = [
+    'Coop Genossenschaft', 'Hôpital du Valais', 'Kantonsspital Graubünden', 'Stadt Zürich', 'Confederazione Svizzera',
+    'Kantonales Personalamt Bern', 'Die Schweizerische Post', 'Spital Davos', 'Genossenschaft Migros Wallis', 'Rolex',
+    'Spitalzentrum Biel / Centre hospitalier Bienne', 'Universität Bern', 'Hays-Bank AG',
+  ];
+  for (const company of direct) assert.equal(isAgencyEmployer({ company }), company === 'Hays-Bank AG', company);
+});
+
+// ── Soglia ───────────────────────────────────────────────────────────────────
+
+const fetchOf = (jobs) => async () => ({ jobs });
+const pick = (jobs, extra = {}) => pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: fetchOf(jobs), ...extra });
+
+test('soglia: con 11 annunci nuovi non di agenzia si salta con esito dichiarato, con 12 si pubblica', async () => {
+  const eleven = await pick(freshJobs(11));
+  assert.equal(eleven.ok, false);
+  assert.equal(eleven.reason, 'below-threshold');
+  assert.deepEqual(eleven.detail, { new: 11, required: JOBS_FORMAT_MIN_NEW, agencyExcluded: 0, windowHours: 48 });
+  const twelve = await pick(freshJobs(12));
+  assert.equal(twelve.ok, true);
+  assert.equal(twelve.digest.newCount, 12);
+});
+
+test('soglia: le agenzie non contano ne\' nel conteggio ne\' nell\'elenco', async () => {
+  const jobs = [...freshJobs(11), ...Array.from({ length: 20 }, () => job({ company: 'STA Personal AG', title: `Annuncio agenzia ${seq}` }))];
+  const skipped = await pick(jobs);
+  assert.equal(skipped.reason, 'below-threshold');
+  assert.equal(skipped.detail.agencyExcluded, 20);
+  const published = await pick([...jobs, job({ title: 'Unico annuncio in piu', company: 'Datore in piu' })]);
+  assert.equal(published.ok, true);
+  assert.equal(published.digest.newCount, 12);
+  assert.ok(!published.sourceContent.includes('STA Personal'), 'l\'agenzia non compare nel contenuto');
+});
+
+test('soglia: «nuovo» e\' firstSeenAt nelle ultime 48 ore, non datePosted ne\' i campi mancanti', async () => {
+  const jobs = [
+    ...freshJobs(11),
+    job({ hoursAgo: 49 }), // fuori finestra
+    job({ hoursAgo: 3, extra: { firstSeenAt: new Date(NOW - 200 * HOUR).toISOString() } }), // datePosted recente, visto da giorni
+    job({ hoursAgo: 3, extra: { firstSeenAt: undefined } }),
+    job({ hoursAgo: 3, extra: { firstSeenAt: 'non una data' } }),
+    job({ hoursAgo: -30 }), // nel futuro: dato rotto
+  ];
+  assert.equal((await pick(jobs)).reason, 'below-threshold');
+  const ok = await pick([...jobs, job({ hoursAgo: 47 })]);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.digest.newCount, 12);
+});
+
+test('soglia: i doppioni (stesso datore, titolo e comune) contano una volta', async () => {
+  const dup = () => job({ title: 'Stesso titolo', company: 'Stesso datore', comune: 'Thun' });
+  // 10 distinti + 3 copie dello stesso annuncio = 11 annunci, non 13.
+  const below = await pick([...freshJobs(10), dup(), dup(), dup()]);
+  assert.equal(below.reason, 'below-threshold');
+  assert.equal(below.detail.new, 11);
+  // 11 distinti + 3 copie = 12: la copia vale una volta e la soglia e' raggiunta.
+  const ok = await pick([...freshJobs(11), dup(), dup(), dup()]);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.digest.newCount, 12);
+});
+
+test('soglia: un annuncio senza comune, datore o slug valido non entra', async () => {
+  const jobs = [
+    ...freshJobs(11),
+    job({ extra: { addressLocality: 'Vallese', location: '' } }), // il cantone al posto del comune
+    job({ company: '' }),
+    job({ extra: { slug: '' } }),
+    job({ extra: { slug: 'con spazi/e barre' } }),
+    job({ title: 'x'.repeat(130) }),
+  ];
+  const r = await pick(jobs);
+  assert.equal(r.reason, 'below-threshold');
+  assert.equal(r.detail.new, 11, 'nessuno degli annunci incompleti e\' contato');
+});
+
+test('il dato e\' lo shard del cantone: nessuna lettura del file da 41 MB, UA descrittivo, set troncato rifiutato', async () => {
+  const calls = [];
+  const body = JSON.stringify(freshJobs(5));
+  const getUrl = async (url, opts) => {
+    calls.push({ url, opts });
+    return url.endsWith('manifest.json') ? JSON.stringify({ generatedAt: '2026-12-05T09:00:00Z', byCanton: { BE: 5, GR: 100 } }) : body;
+  };
+  const shard = await fetchCantonJobsShard('BE', { getUrl });
+  assert.equal(shard.jobs.length, 5);
+  assert.deepEqual(calls.map((c) => c.url), [
+    'https://cdn.frontaliereticino.ch/data/jobs-by-canton/manifest.json',
+    'https://cdn.frontaliereticino.ch/data/jobs-by-canton/BE-it.json',
+  ]);
+  assert.ok(calls.every((c) => !c.url.includes('jobs-it-index')));
+  // Troncato: il manifest dice 100, lo shard ne ha 5.
+  await assert.rejects(() => fetchCantonJobsShard('GR', { getUrl }), /troncato: 5 annunci contro 100/);
+  // Cantone assente dal manifest.
+  await assert.rejects(() => fetchCantonJobsShard('ZZ', { getUrl }), /manifest senza conteggio/);
+  // Produzione che non risponde: e' un esito, non un'eccezione del run.
+  const down = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: async () => { throw new Error('HTTP 403'); } });
+  assert.deepEqual([down.ok, down.reason, down.detail], [false, 'shard-unavailable', 'HTTP 403']);
+});
+
+test('lo UA di rewire-fetch e\' descrittivo (la produzione risponde 403 a quello di Node)', async () => {
+  const { REWIRE_FETCH_HEADERS } = await import('../scripts/lib/rewire-fetch.mjs');
+  assert.match(REWIRE_FETCH_HEADERS['user-agent'], /^frontaliere-articles-rewire\/1 \(\+https:\/\/github\.com\//);
+});
+
+// ── Un articolo per giorno e per sezione, senza ripetere gli stessi annunci ──
+
+test('un solo articolo del formato per sezione e giorno (ledger URL)', async () => {
+  const jobs = freshJobs(14);
+  const first = await pick(jobs);
+  assert.equal(first.ok, true);
+  const ledger = { [newsUrlKey(first.sourceUrl)]: makeLedgerEntry('articolo-di-oggi', NOW) };
+  const second = await pick(jobs, { ledger });
+  assert.deepEqual([second.ok, second.reason], [false, 'already-published-today']);
+  // Il giorno dopo la chiave e' un'altra.
+  const tomorrow = await pickJobsFormat({ section: 'canton-be', now: NOW + 24 * HOUR, fetchShard: fetchOf(jobs), ledger });
+  assert.notEqual(tomorrow.reason, 'already-published-today');
+});
+
+test('dopo una pubblicazione la finestra riparte da li\': gli stessi annunci non si elencano due giorni di fila', async () => {
+  const lastRun = NOW - 20 * HOUR;
+  const ledger = { 'https://frontaliereticino.ch/cerca-lavoro-berna?nuovi=2026-12-04': makeLedgerEntry('ieri', lastRun) };
+  assert.equal(lastJobsFormatRunMs(ledger), lastRun);
+  assert.equal(lastJobsFormatRunMs({ 'https://esempio.ch/a': makeLedgerEntry('x', NOW) }), null);
+  const old = Array.from({ length: 13 }, (_, i) => job({ title: `Visto ieri ${i}`, company: `Ieri ${i}`, hoursAgo: 30 + i }));
+  const recent = freshJobs(12).map((j, i) => ({ ...j, firstSeenAt: new Date(NOW - (1 + i * 0.5) * HOUR).toISOString() }));
+  const r = await pick([...old, ...recent], { ledger });
+  assert.equal(r.ok, true);
+  assert.equal(r.digest.newCount, 12, 'solo gli annunci comparsi dopo l\'ultima pubblicazione');
+  assert.ok(r.digest.windowHours <= 21);
+  assert.ok(!r.sourceContent.includes('Visto ieri'));
+});
+
+// ── Elenco e link ────────────────────────────────────────────────────────────
+
+test('elenco: 8-15 offerte con comune, datore e link all\'annuncio sul sito; tetti per datore e comune', async () => {
+  const jobs = [
+    ...Array.from({ length: 10 }, (_, i) => job({ title: `Offerta Rossi ${i}`, company: 'Rossi SA', comune: 'Bern', hoursAgo: 1 + i * 0.1 })),
+    ...freshJobs(20, { comuni: ['Thun', 'Biel/Bienne', 'Langenthal', 'Burgdorf', 'Spiez'] }),
+  ];
+  const r = await pick(jobs);
+  assert.equal(r.ok, true);
+  const { listed } = r.digest;
+  assert.ok(listed.length >= JOBS_FORMAT_LIST_MIN && listed.length <= JOBS_FORMAT_LIST_MAX, `${listed.length} voci`);
+  assert.ok(listed.filter((j) => j.company === 'Rossi SA').length <= 2, 'un datore non riempie l\'elenco');
+  for (const j of listed) {
+    assert.match(j.path, /^\/cerca-lavoro-berna\/[a-z0-9-]+\/$/, 'percorso della landing del cantone + slug');
+    assert.ok(j.company && j.comune && j.title);
+  }
+  const lines = r.sourceContent.split('\n').filter((l) => /^\d+\. .* \| Datore: .* \| Comune: .* \| Comparso il: \d{4}-\d{2}-\d{2} \| Link: \/\S+$/.test(l));
+  assert.equal(lines.length, listed.length);
+});
+
+test('landing: solo quelle che esistono in body-link-destinations.json (professione x cantone) e mai una di comune inventata', async () => {
+  const jobs = [
+    ...Array.from({ length: 6 }, (_, i) => job({ title: `Infermiere diplomato ${i}`, company: `Clinica ${i}`, comune: 'Thun', hoursAgo: 2 + i })),
+    ...Array.from({ length: 4 }, (_, i) => job({ title: `Archeologo subacqueo ${i}`, company: `Museo ${i}`, comune: 'Bern', hoursAgo: 3 + i })),
+    ...freshJobs(4),
+  ];
+  const r = await pick(jobs);
+  assert.equal(r.ok, true);
+  const pages = [...r.sourceContent.matchAll(/^- Pagina: (\/\S+)/gm)].map((m) => m[1]);
+  assert.ok(pages.includes('/cerca-lavoro-berna/'));
+  assert.ok(pages.includes('/lavoro-berna-infermiere/'), 'esiste BE/infermiere');
+  for (const page of pages) {
+    const known = DEST.cantonLanding.BE.it === page || Object.values(DEST.professionCantonLanding).some((q) => q.it === page);
+    assert.ok(known, `${page} non e' nell'elenco verificato`);
+  }
+  assert.ok(!pages.some((p) => /archeolog/.test(p)));
+});
+
+test('canton-basilea: la chiave dello shard e\' BASILEA e la landing quella del gruppo', async () => {
+  const r = await pickJobsFormat({ section: 'canton-basilea', now: NOW, fetchShard: async (key) => { assert.equal(key, 'BASILEA'); return { jobs: freshJobs(13, { canton: 'BS' }) }; } });
+  assert.equal(r.ok, true);
+  assert.ok(r.sourceContent.includes('/cerca-lavoro-basilea/'));
+  assert.deepEqual((await pickJobsFormat({ section: 'frontaliere', now: NOW, fetchShard: fetchOf([]) })).reason, 'unknown-canton');
+});
+
+// ── Parte variabile, ricavata dal dato ───────────────────────────────────────
+
+const digestOf = (jobs, extra = {}) => buildJobsDigest({ jobs, shardKey: 'BE', now: NOW, destinations: DEST, ...extra });
+
+test('comune dominante: dichiarato solo con quota e numero minimi', () => {
+  const dominant = digestOf([...freshJobs(10, { comuni: ['Thun'] }), ...freshJobs(4, { comuni: ['Bern'] })]);
+  assert.deepEqual([dominant.dominantComune.name, dominant.dominantComune.count], ['Thun', 10]);
+  const spread = digestOf(freshJobs(16, { comuni: ['Thun', 'Bern', 'Biel', 'Spiez', 'Burgdorf', 'Langnau'] }));
+  assert.equal(spread.dominantComune, null);
+  assert.equal(spread.topComuni.length, 3);
+  assert.match(buildJobsFormatSourceContent(spread), /Nessun comune domina/);
+});
+
+test('comune: il cantone al posto del comune e il CAP davanti si puliscono, le varianti bilingui si uniscono', () => {
+  assert.equal(resolveComune({ addressLocality: 'Vallese', location: '2503 Biel' }), 'Biel');
+  assert.equal(resolveComune({ addressLocality: 'Graubünden', location: 'Chur' }), 'Chur');
+  assert.equal(resolveComune({ addressLocality: 'Bern' }), 'Bern', 'Bern e\' la citta\', non solo il cantone');
+  assert.equal(resolveComune({ addressLocality: 'Wallis', location: '' }), '');
+  const canon = buildComuneCanonicalizer(['Biel/Bienne', 'Biel', 'Bienne', 'Thun', 'Biel/Bienne']);
+  assert.deepEqual(['Biel', 'Bienne', 'Biel/Bienne', 'Thun'].map(canon), ['Biel/Bienne', 'Biel/Bienne', 'Biel/Bienne', 'Thun']);
+});
+
+test('professioni in crescita: ultimi 7 giorni contro i 7 precedenti, dal titolo con la tassonomia', () => {
+  const week = (title, count, startHours) => Array.from({ length: count }, (_, i) => job({ title: `${title} ${i % 2 ? 'diplomato' : 'diplomata'}`, company: `${title}-${startHours}-${i}`, hoursAgo: startHours + i }));
+  const jobs = [
+    ...week('Infermiere', 6, 2), // 6 questa settimana
+    ...week('Infermiere', 2, 24 * 8), // 2 la precedente
+    ...week('Cuoco', 4, 5), // 4 contro 0
+    ...week('Elettricista', 3, 24 * 9), // solo la settimana prima: non cresce
+    ...week('Autista', 2, 6), // sotto soglia (2 < 3)
+  ];
+  const d = digestOf(jobs);
+  assert.deepEqual(d.growingProfessions.map((p) => [p.id, p.current, p.previous]), [['infermiere', 6, 2], ['cuoco', 4, 0]]);
+  assert.equal(d.growingProfessions[0].landing, '/lavoro-berna-infermiere/');
+  const text = buildJobsFormatSourceContent({ ...d, listed: d.listed });
+  assert.match(text, /Infermiere: 6 contro 2/);
+  assert.match(text, /annunci ancora attivi comparsi negli ultimi 7 giorni contro i 7 precedenti/);
+});
+
+test('datori nuovi: tutti i loro annunci attivi sono nella finestra e nessuna data e\' illeggibile', () => {
+  const jobs = [
+    ...freshJobs(12),
+    job({ company: 'Nuova Azienda', hoursAgo: 3 }), job({ company: 'Nuova Azienda', hoursAgo: 4 }),
+    job({ company: 'Azienda Storica', hoursAgo: 3 }), job({ company: 'Azienda Storica', hoursAgo: 24 * 20 }),
+    job({ company: 'Azienda Incerta', hoursAgo: 3 }), job({ company: 'Azienda Incerta', hoursAgo: 3, extra: { firstSeenAt: 'boh' } }),
+    job({ company: 'Opus Personal AG', hoursAgo: 3 }),
+  ];
+  const d = digestOf(jobs);
+  const names = d.newEmployers.map((e) => e.name);
+  assert.ok(names.includes('Nuova Azienda'));
+  assert.deepEqual(d.newEmployers.find((e) => e.name === 'Nuova Azienda'), { name: 'Nuova Azienda', count: 2 });
+  assert.ok(!names.includes('Azienda Storica') && !names.includes('Azienda Incerta') && !names.includes('Opus Personal AG'));
+});
+
+// ── Nessuna cifra inventata, mai stipendi ────────────────────────────────────
+
+const numbersOf = (text) => new Set((String(text).match(/\d+/g) || []).map((t) => String(Number(t))));
+
+test('nessuno stipendio nel contenuto: salaryMin/Max e valute non passano', async () => {
+  const r = await pick(freshJobs(14).map((j, i) => ({ ...j, salaryMin: 61000 + i, salaryMax: 99000 + i })));
+  assert.equal(r.ok, true);
+  assert.ok(!/61\d{3}|99\d{3}|CHF|stipendio stimato/i.test(r.sourceContent.replace(/Nessuno stipendio, nessuna cifra in franchi[^\n]*/, '')));
+  assert.doesNotMatch(r.headline, /\d{5}|CHF/);
+});
+
+test('nessuna cifra inventata: ogni numero del titolo e dei segnali e\' nel dato', async () => {
+  const jobs = [...freshJobs(14), ...freshJobs(6, { comuni: ['Thun'] }).map((j) => ({ ...j, hoursAgo: 1 }))];
+  const r = await pick(jobs);
+  assert.equal(r.ok, true);
+  const known = new Set([r.digest.newCount, r.digest.agencyNewCount, r.digest.listed.length, r.digest.windowHours, ...r.digest.topComuni.map((c) => c.count)].map(String));
+  for (const n of numbersOf(r.headline)) assert.ok(known.has(n) || numbersOf(r.sourceContent).has(n), `cifra ${n} del titolo non e' nel dato`);
+  // Le righe dei SEGNALI contengono solo conteggi calcolati dal dato.
+  const signals = r.sourceContent.slice(r.sourceContent.indexOf('SEGNALI DAL DATO:'), r.sourceContent.indexOf('PAGINE DEL SITO'));
+  const computed = new Set([r.digest.newCount, ...r.digest.topComuni.map((c) => c.count), r.digest.leaderProfession?.count, r.digest.dominantComune?.count,
+    ...r.digest.growingProfessions.flatMap((p) => [p.current, p.previous]), ...r.digest.newEmployers.map((e) => e.count), 7].filter((n) => n !== undefined).map(String));
+  // Le cifre dentro i NOMI del dato (datori, comuni) sono del dato.
+  for (const name of [...r.digest.newEmployers.map((e) => e.name), ...r.digest.topComuni.map((c) => c.name)]) for (const n of numbersOf(name)) computed.add(n);
+  for (const n of numbersOf(signals)) assert.ok(computed.has(n), `cifra ${n} nei segnali senza origine`);
+});
+
+function articleFrom(source, { extraBody = '', it = null } = {}) {
+  const rows = [...source.matchAll(/^\d+\. (.*?) \| Datore: (.*?) \| Comune: (.*?) \| Comparso il: .*? \| Link: (\/\S+)$/gm)];
+  const list = rows.map(([, title, company, comune, link]) => `- [${title}](${link}), ${company}, ${comune}`).join('\n');
+  const body = it ?? `Questa settimana nel cantone compaiono nuovi annunci.\n\n${list}\n\nTutte le offerte sono sulla [pagina del cantone](/cerca-lavoro-berna/). ${extraBody}`;
+  return { content: { it: { title: 'Nuovi annunci', excerpt: 'Un riepilogo.', body1: body, body2: 'Altro.' }, en: { title: 'New jobs', body1: 'Jobs.' } } };
+}
+
+test('verifica dell\'articolo: un articolo fedele al dato passa', async () => {
+  const r = await pick(freshJobs(14));
+  const verdict = verifyJobsFormatArticle(articleFrom(r.sourceContent, { extraBody: `Sono ${r.digest.newCount} annunci nuovi, mostrati ${r.digest.listed.length}.` }), r.sourceContent);
+  assert.deepEqual(verdict, { applies: true, ok: true, violations: [] });
+});
+
+test('verifica dell\'articolo: cifra inventata, importo, link estraneo e link mancanti sono rifiutati', async () => {
+  const r = await pick(freshJobs(14));
+  const codes = (article) => verifyJobsFormatArticle(article, r.sourceContent).violations.map((v) => v.code);
+  assert.deepEqual(codes(articleFrom(r.sourceContent, { extraBody: 'Sono 777 annunci.' })), ['number-not-in-source']);
+  assert.ok(codes(articleFrom(r.sourceContent, { extraBody: 'Stipendio da CHF 85000.' })).includes('currency-amount'));
+  assert.ok(codes(articleFrom(r.sourceContent, { extraBody: 'Vedi [qui](/cerca-lavoro-berna/annuncio-inventato/).' })).includes('foreign-link'));
+  assert.ok(codes(articleFrom(r.sourceContent, { extraBody: 'Vedi [altro sito](https://www.esempio.ch/lavoro).' })).includes('foreign-link'));
+  assert.ok(codes(articleFrom(r.sourceContent, { it: 'Ci sono nuovi annunci nel cantone ma nessun elenco.' })).includes('missing-job-links'));
+  // Una cifra inventata in una traduzione e' rifiutata come in italiano.
+  const translated = articleFrom(r.sourceContent);
+  translated.content.de = { title: 'Neue Stellen', body1: 'Es gibt 5000 neue Stellen.' };
+  assert.ok(verifyJobsFormatArticle(translated, r.sourceContent).violations.some((v) => v.detail.startsWith('de.body1')));
+  // Azioni nav: e link alle pagine indicate sono ammessi.
+  assert.deepEqual(codes(articleFrom(r.sourceContent, { extraBody: 'Prova il [calcolatore](nav:calculator).' })), []);
+});
+
+test('verifica dell\'articolo: su una fonte di un altro formato non si applica', () => {
+  assert.deepEqual(verifyJobsFormatArticle({ content: { it: { body1: 'Sono 777 annunci CHF 1' } } }, 'testo di una notizia qualsiasi'), { applies: false, ok: true, violations: [] });
+  assert.equal(verifyJobsFormatArticle({}, undefined).applies, false);
+});
+
+test('ammissione pre-LLM: il contenuto del formato supera il filtro sui token topici della sezione', async () => {
+  const r = await pick(freshJobs(14));
+  assert.ok(r.sourceContent.startsWith(JOBS_FORMAT_MARKER));
+  assert.ok(r.sourceContent.length >= 200);
+  assert.ok(buildCantonProfile('canton-be', {}).countAdmission(r.sourceContent) > 0);
+});
+
+// ── Anti-template fra cantoni ────────────────────────────────────────────────
+
+test('anti-template: i titoli di due cantoni nello stesso giorno hanno scheletri diversi (Jaccard < 0,6)', async () => {
+  const be = await pickJobsFormat({
+    section: 'canton-be', now: NOW,
+    fetchShard: fetchOf(freshJobs(20, { comuni: ['Bern', 'Thun'], canton: 'BE', title: (i) => (i % 3 ? `Infermiere ${i}` : `Cuoco ${i}`) })),
+  });
+  const gr = await pickJobsFormat({
+    section: 'canton-gr', now: NOW,
+    fetchShard: fetchOf(freshJobs(20, { comuni: ['Chur', 'Davos'], canton: 'GR', title: (i) => (i % 3 ? `Muratore ${i}` : `Elettricista ${i}`) })),
+  });
+  assert.ok(be.ok && gr.ok);
+  const sim = jaccard(topicSkeleton(be.headline), topicSkeleton(gr.headline));
+  assert.ok(sim < 0.6, `Jaccard ${sim.toFixed(2)}: ${be.headline} / ${gr.headline}`);
+  // E il titolo di uno non e' un clone dell'articolo dell'altro (id = slug del titolo).
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  assert.equal(findTemplateClone({ keyword: gr.headline }, [{ id: slug(be.headline), section: 'canton-be' }]), null);
+  // Le cifre e i nomi del titolo sono del dato di quel cantone.
+  assert.match(gr.headline, /Chur|Davos/);
+  assert.match(be.headline, /Bern|Thun/);
+});
+
+test('anti-template: la stessa cornice con il solo nome del cantone cambiato e\' un clone ed e\' scartata', () => {
+  const frame = (canton) => `Lavoro nel canton ${canton}: 40 annunci nuovi`;
+  assert.deepEqual([...topicSkeleton(frame('Berna'))], [...topicSkeleton(frame('Grigioni'))]);
+  assert.ok(findTemplateClone({ keyword: frame('Grigioni') }, [{ id: 'lavoro-nel-canton-berna-40-annunci-nuovi', section: 'canton-be' }]));
+});
+
+test('anti-template: se la prima variante somiglia a un articolo di un altro cantone si passa alla successiva', () => {
+  const d = digestOf(freshJobs(14));
+  const variants = headlineVariants(d);
+  assert.equal(new Set(variants).size, 3);
+  const free = chooseHeadline(d, { section: 'canton-be' });
+  assert.ok(variants.includes(free.headline) && free.clones.length === 0);
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const blocked = chooseHeadline(d, { section: 'canton-be', otherCantonArticles: [{ id: slug(free.headline), section: 'canton-gr' }] });
+  assert.ok(blocked.headline && blocked.headline !== free.headline);
+  assert.equal(blocked.clones[0].headline, free.headline);
+  const all = chooseHeadline(d, { section: 'canton-be', otherCantonArticles: variants.map((v) => ({ id: slug(v), section: 'canton-gr' })) });
+  assert.equal(all.headline, null);
+});
+
+test('anti-template: se ogni variante e\' un clone l\'esito dichiarato e\' template-clone', async () => {
+  const jobs = freshJobs(14);
+  const first = await pick(jobs);
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const others = headlineVariants(first.digest).map((v) => ({ id: slug(v), section: 'canton-gr' }));
+  const r = await pick(jobs, { otherCantonArticles: others });
+  assert.deepEqual([r.ok, r.reason], [false, 'template-clone']);
+});
+
+test('articoli degli altri cantoni: dai ledger di tutte le sezioni, entro 90 giorni, mai della sezione stessa', () => {
+  const old = makeLedgerEntry('vecchio', NOW - 120 * 86_400_000);
+  const ledgers = {
+    'canton-be': { a: makeLedgerEntry('mio', NOW) },
+    'canton-gr': { b: makeLedgerEntry('grigioni-oggi', NOW - HOUR), c: old, d: 'storico-senza-data' },
+    frontaliere: { e: makeLedgerEntry('frontaliere-oggi', NOW) },
+  };
+  assert.deepEqual(recentOtherCantonArticles(ledgers, 'canton-be', { now: NOW }).map((a) => a.id).sort(), ['grigioni-oggi', 'storico-senza-data']);
+});
+
+test('URL fonte: landing del cantone con il giorno come parametro, chiave del ledger distinta per giorno', async () => {
+  const r = await pick(freshJobs(13));
+  assert.equal(r.sourceUrl, 'https://frontaliereticino.ch/cerca-lavoro-berna/?nuovi=2026-12-05');
+  assert.notEqual(newsUrlKey(r.sourceUrl), newsUrlKey(jobsFormatSourceUrl({ ...r.digest, now: NOW + 24 * HOUR })));
+});
