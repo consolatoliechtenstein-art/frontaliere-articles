@@ -743,7 +743,7 @@ import {
 // va data da un posto solo (AGENTS.md #6).
 import { SECTIONS as ARTICLE_SURFACES } from '../../scripts/lib/article-surfaces.mjs';
 import { reportStrippedControlChars } from './lib/control-char-write-report.mjs';
-import { createRunDeadline, parseWallMs, DEFAULT_SOFT_WALL_MS } from './lib/run-deadline.mjs';
+import { createRunDeadline, parseWallMs, priorJobElapsedMs, DEFAULT_SOFT_WALL_MS } from './lib/run-deadline.mjs';
 import {
   IRPEF_ANNO_CORRENTE,
   IRPEF_ANNO_PRECEDENTE,
@@ -2445,8 +2445,9 @@ export function computeMaxGenerationAttempts(
 const RUN_REPORT = {
   startedAt: new Date().toISOString(),
   endedAt: null,
-  // F3.A.5: scadenze del run. `draftPassedGates` = una bozza IT ha superato i gate
-  // deterministici (la scadenza morbida non vale piu'); `deadlineApplied` = soft|hard|sigterm|null.
+  // F3.A.5: scadenze del run. `draftPassedGates` = una bozza IT e' stata verificata
+  // (gate deterministici e fact-check LLM: la scadenza morbida non vale piu' finche'
+  // la bozza resta viva); `deadlineApplied` = soft|hard|sigterm|null.
   draftPassedGates: false,
   deadlineApplied: null,
   softWallMs: null,
@@ -21994,9 +21995,21 @@ const RUN_WALL_BUDGET_MS = Number.isNaN(CREATE_ARTICLE_MAX_WALL_MS_PARSED)
   : CREATE_ARTICLE_MAX_WALL_MS_PARSED;
 const RUN_START_MS = Date.now();
 // F3.A.5: due scadenze. RUN_WALL_BUDGET_MS e' la DURA (invariata); la MORBIDA
-// chiude solo l'apertura di nuovi tentativi finche' nessuna bozza IT ha superato
-// i gate deterministici (vedi generator/scripts/lib/run-deadline.mjs).
-const RUN_SOFT_WALL_MS = parseWallMs(process.env.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS);
+// chiude solo l'apertura di nuovi tentativi (altro topic, rigenerazione anche
+// dopo un fact-check bocciato) finche' nessuna bozza IT e' stata verificata
+// (vedi generator/scripts/lib/run-deadline.mjs).
+// La morbida e' di JOB: quello che i tentativi precedenti (altra sezione dello
+// stesso step) hanno gia' speso si toglie, altrimenti ogni sezione ripartirebbe
+// da zero. La dura resta per processo, come il cap che il workflow le assegna.
+const RUN_SOFT_WALL_MS = Math.max(1, parseWallMs(process.env.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS) - priorJobElapsedMs({
+  reportFile: process.env.CREATE_ARTICLE_REPORT_FILE,
+  attempt: process.env.CREATE_ARTICLE_GENERATION_ATTEMPT,
+  nowMs: RUN_START_MS,
+  readDir: (dir) => readdirSync(dir),
+  readText: (file) => readFileSync(file, 'utf8'),
+  join: (dir, name) => path.join(dir, name),
+  dirname: (file) => path.dirname(file),
+}));
 
 /**
  * Margine fra la scadenza del tier di traduzione Codex e il budget wall-clock.
@@ -22147,6 +22160,17 @@ function newAttemptWallExceeded() {
   const blocked = RUN_DEADLINE.newAttemptBlocked();
   if (blocked) syncDeadlineReport();
   return blocked;
+}
+
+/**
+ * Come `newAttemptWallExceeded()`, ma per aprire un NUOVO topic. Se arriviamo
+ * qui la bozza del topic precedente e' stata scartata (altrimenti il run
+ * sarebbe uscito dal ramo di successo): la sua convergenza non protegge il
+ * topic nuovo, che e' di nuovo lavoro non verificato sotto la morbida.
+ */
+function newTopicWallExceeded() {
+  RUN_DEADLINE.clearConverging();
+  return newAttemptWallExceeded();
 }
 
 function syncDeadlineReport() {
@@ -23050,7 +23074,7 @@ async function main() {
         for (let attempt = 1; attempt <= MAX_DUPLICATE_RETRIES; attempt++) {
           // Wall-clock budget guard: stop starting NEW topic attempts once the
           // global budget is spent (an already-started generation finished above).
-          if (newAttemptWallExceeded()) {
+          if (newTopicWallExceeded()) {
             console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi ${pool.name}; l'articolo è deferito al prossimo run.`);
             break;
           }
@@ -23694,7 +23718,7 @@ async function main() {
         },
       );
       for (let attempt = 1; attempt <= NONNEWS_MAX_ATTEMPTS; attempt++) {
-        if (newAttemptWallExceeded()) {
+        if (newTopicWallExceeded()) {
           console.error('⏱️  Budget wall-clock superato — interrompo i tentativi non-news; deferito al prossimo run.');
           break;
         }
@@ -23933,7 +23957,7 @@ async function main() {
         // single cron run blowing well past its intended wall-clock budget
         // (each attempt is ~60-90s plus up to 3×30s fact-check backoff)
         // instead of falling through gracefully to "prosegue senza nuovo articolo".
-        if (newAttemptWallExceeded()) {
+        if (newTopicWallExceeded()) {
           console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi evergreen; l'articolo è deferito al prossimo run.`);
           break;
         }
@@ -24138,6 +24162,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // to fix.
   _localFallbackUsedThisHeadline = false;
   _codexWroteThisHeadline = false;
+  // F3.A.5: ogni headline riparte da lavoro non verificato.
+  RUN_DEADLINE.clearConverging();
   if (isGoogleNewsRssUrl(url)) {
     const err = new Error(`topic-gate abort: Google News RSS wrapper senza fonte diretta (${url})`);
     err.topicGateAbort = true;
@@ -24340,6 +24366,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     // pipeline getting cheaper precisely as it started running out of time.
     // Accumulates across headlines: this function runs once per candidate.
     RUN_REPORT.factuality.attempts += 1;
+    // F3.A.5: una rigenerazione produce una bozza nuova, di nuovo non verificata
+    // (la verifica della precedente non la copre).
+    RUN_DEADLINE.clearConverging();
 
     // Wall-clock guard for the local-only cascade (2026-07-06, incident run
     // 28802314827): once local/fallback has generated at least one attempt
@@ -24978,8 +25007,6 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // Gates passed — clear any earlier fact-check rejection carried from a
       // previous attempt; see the headline reset above for why.
       lastFactCheckErrors = null;
-      // F3.A.5: da qui il run e' in convergenza; vale solo la scadenza dura.
-      markRunConverging();
     }
 
     // Step 3a.0b-ter: conteggio parole IT — DETERMINISTICO, GRATIS, E PRIMA
@@ -25050,6 +25077,20 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
             throw err;
           }
         }
+        // F3.A.5: ogni rigenerazione dopo un fact-check bocciato costa 6-9 minuti e
+        // non aveva alcun controllo di orologio: tre bocciature consecutive hanno
+        // portato run senza articolo a 36-47 minuti. Sotto la morbida la
+        // rigenerazione resta permessa; oltre, il rifiuto e' di qualita' (esito
+        // dichiarato, stesso percorso del topic scartato) e il run si ferma
+        // all'apertura del topic successivo.
+        if (attempt < maxAttempts && newAttemptWallExceeded()) {
+          console.error(
+            `  ⏱️  Scadenza morbida (${Math.round(RUN_DEADLINE.softMs / 60000)}min) superata dopo ${attempt}/${maxAttempts} `
+            + 'tentativi bocciati dal fact-check — niente nuova rigenerazione.',
+          );
+          err.qualityReject = true;
+          throw err;
+        }
         if (attempt < maxAttempts) {
           // Feed the flagged claims into the next attempt's prompt so the model
           // fixes exactly what it invented instead of regenerating blind.
@@ -25082,12 +25123,17 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // gates already do this above; repeated here since this is a distinct
       // failure source that can set the same field independently).
       lastFactCheckErrors = null;
+      // F3.A.5: la bozza e' VERIFICATA (gate deterministici e fact-check LLM).
+      // Da qui, finche' resta viva, vale solo la scadenza dura: un articolo
+      // verificato non lo ferma la morbida. Prima di questo punto ogni nuovo
+      // tentativo (rigenerazione compresa) risponde alla morbida.
+      markRunConverging();
     } catch (fcErr) {
       // Content rejections retry; an unavailable verifier defers the whole
       // run so every headline does not repeat the same failed cascade.
       if (fcErr.qualityReject === true) throw fcErr;
       if (isFactCheckUnavailableError(fcErr)) throw fcErr;
-      if (attempt < maxAttempts) {
+      if (attempt < maxAttempts && !newAttemptWallExceeded()) {
         console.error(`  🔄 Rigenero per fact-check: ${safeSignalDiagnosticTextForLog(fcErr.message).slice(0, 120)} (${attempt}/${maxAttempts})...`);
         continue;
       }
