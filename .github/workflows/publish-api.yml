@@ -274,7 +274,7 @@ jobs:
           COALESCE_MAX_AGE_SECONDS: '1800'
         run: |
           set -euo pipefail
-          if ! current_main="$(timeout --kill-after=1s 60s gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"; then
+          if ! current_main="$(timeout --kill-after=1s 60s git ls-remote origin refs/heads/main | cut -f1)"; then
             echo "::error::impossibile verificare la HEAD corrente di main nel preflight"
             exit 1
           fi
@@ -529,7 +529,7 @@ jobs:
           EXPLICIT_REPLAY: ${{ inputs.source_commit != '' }}
         run: |
           set -euo pipefail
-          if ! current_main="$(timeout --kill-after=1s 60s gh api "repos/$REPOSITORY/git/ref/heads/main" --jq '.object.sha')"; then
+          if ! current_main="$(timeout --kill-after=1s 60s git ls-remote origin refs/heads/main | cut -f1)"; then
             echo "::error::impossibile verificare la HEAD corrente di main prima della pubblicazione"
             exit 1
           fi
