@@ -18,9 +18,11 @@ import {
 } from '../lib/fast-publish-api-handoff.mjs';
 
 const SHA_RE = /^[a-f0-9]{40}$/u;
-// Tetto dello slot di sezione: oltre 90 minuti il finalize fallisce con un
-// esito dichiarato invece di tenere lo slot fino al timeout del job.
-const DEFAULT_WAIT_MS = 90 * 60 * 1000;
+// Tetto di attesa: oltre 25 minuti l'attesa fallisce con un esito dichiarato
+// (`readiness-timeout`) invece di tenere il runner; la recovery accodata dal
+// finalize riprende la sezione. Nelle run D-DUR (47522740794) i finalize
+// aspettavano 23-59 minuti senza produrre nulla.
+const DEFAULT_WAIT_MS = 25 * 60 * 1000;
 const DEFAULT_ATTEMPT_BUDGET_MS = 60 * 1000;
 const DEFAULT_RETRY_DELAY_MS = 30 * 1000;
 

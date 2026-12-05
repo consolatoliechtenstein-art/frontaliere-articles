@@ -50,6 +50,7 @@ on:
       - 'scripts/ci/retry-cmd.sh'
       - 'scripts/ci/fetch-push-base-if-missing.sh'
       - 'scripts/ci/section-source-unaffected.sh'
+      - 'scripts/ci/fast-publish-section-push-range.sh'
       - 'scripts/ci/fast-publish-section-resolve.sh'
       - 'scripts/ci/fast-publish-section-edge-candidate.sh'
       - 'scripts/ci/fast-publish-section-preflight.sh'
@@ -248,6 +249,7 @@ jobs:
             scripts/ci/dispatch-fast-publish-replay.sh
             scripts/ci/read-main-head.sh
             scripts/ci/fetch-push-base-if-missing.sh
+            scripts/ci/fast-publish-section-push-range.sh
             scripts/ci/fast-publish-section-resolve.sh
             scripts/ci/section-source-unaffected.sh
             scripts/ci/fast-publish-section-edge-candidate.sh
@@ -334,99 +336,7 @@ jobs:
           WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           WORKFLOW_RUN_EVENT: ${{ github.event.workflow_run.event }}
           WORKFLOW_RUN_DISPLAY_TITLE: ${{ github.event.workflow_run.display_title }}
-        run: |
-          set -euo pipefail
-          parse_range() {
-            while IFS='=' read -r key value; do
-              case "$key" in
-                before) before="$value" ;;
-                after) after="$value" ;;
-                source) range_source="$value" ;;
-              esac
-            done <<< "$1"
-          }
-          before="${PUSH_BEFORE:-}"
-          after="${PUSH_AFTER:-}"
-          if [ "$EVENT_NAME" = 'workflow_run' ]; then
-            if [ -z "${WORKFLOW_RUN_HEAD_SHA:-}" ] || ! [[ "$WORKFLOW_RUN_HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]; then
-              echo "::error::workflow_run head SHA non valido"
-              exit 1
-            fi
-            if [ "$WORKFLOW_RUN_EVENT" = 'push' ]; then
-              range_output="$(
-                REPO="$REPO" \
-                WORKFLOW_RUN_HEAD_SHA="$WORKFLOW_RUN_HEAD_SHA" \
-                WORKFLOW_RUN_ID="$WORKFLOW_RUN_ID" \
-                  node scripts/ci/resolve-workflow-run-push-range.mjs
-              )"
-              before=''
-              after=''
-              range_source=''
-              parse_range "$range_output"
-              if [ "$after" != "$WORKFLOW_RUN_HEAD_SHA" ]; then
-                echo "::error::resolver della push ha restituito una HEAD inattesa: $after"
-                exit 1
-              fi
-              echo "::notice::range push originaria risolta via $range_source: $before -> $after"
-            elif [ "$WORKFLOW_RUN_EVENT" = 'workflow_dispatch' ]; then
-              range_output="$(WORKFLOW_RUN_DISPLAY_TITLE="$WORKFLOW_RUN_DISPLAY_TITLE" \
-                node scripts/ci/resolve-workflow-run-push-range.mjs --fast-publish-range)" || {
-                range_output=''
-              }
-              if [ -n "$range_output" ]; then
-                range_source=''
-                parse_range "$range_output"
-                if [ "$range_source" != 'fast-publish-range-title' ] \
-                  && [ "$after" != "$WORKFLOW_RUN_HEAD_SHA" ]; then
-                  echo '::error::range Fast Publish nel titolo non coincide con la HEAD del workflow_run API'
-                  exit 1
-                fi
-                echo "::notice::range Fast Publish originario risolto dal titolo: $before -> $after"
-              fi
-            elif [ "$WORKFLOW_RUN_EVENT" != 'schedule' ] && [ "$WORKFLOW_RUN_EVENT" != 'workflow_dispatch' ]; then
-              echo "::error::workflow_run event non supportato: $WORKFLOW_RUN_EVENT"
-              exit 1
-            fi
-          elif [ "$EVENT_NAME" = 'push' ]; then
-            range_source='push-event'
-          elif [ "$EVENT_NAME" = 'workflow_dispatch' ]; then
-            if [ -n "${SOURCE_COMMIT_INPUT:-}" ] && ! [[ "$SOURCE_COMMIT_INPUT" =~ ^[a-f0-9]{40}$ ]]; then
-              echo "::error::source_commit richiede una SHA completa"
-              exit 1
-            fi
-            if [ -n "${SOURCE_COMMIT_INPUT:-}" ]; then
-              if [ -z "${SOURCE_MAIN_COMMIT_INPUT:-}" ] || ! [[ "$SOURCE_MAIN_COMMIT_INPUT" =~ ^[a-f0-9]{40}$ ]]; then
-                echo "::error::source_main_commit e' obbligatorio e richiede una SHA completa quando source_commit e' valorizzato"
-                exit 1
-              fi
-              if [ "$SOURCE_COMMIT_INPUT" != "$SOURCE_MAIN_COMMIT_INPUT" ]; then
-                echo "::error::source_commit deve coincidere con source_main_commit nel replay bounded"
-                exit 1
-              fi
-              if [ "$(git rev-parse HEAD)" != "$SOURCE_COMMIT_INPUT" ]; then
-                echo "::error::checkout non coincide con source_commit"
-                exit 1
-              fi
-            fi
-            dispatch_before="${DISPATCH_PUSH_BEFORE:-}"
-            dispatch_after="${DISPATCH_PUSH_AFTER:-}"
-            if [ -n "$dispatch_before" ] || [ -n "$dispatch_after" ]; then
-              if [ -z "$dispatch_before" ] || [ -z "$dispatch_after" ] \
-                || ! [[ "$dispatch_before" =~ ^[a-f0-9]{40}$ ]] \
-                || ! [[ "$dispatch_after" =~ ^[a-f0-9]{40}$ ]]; then
-                echo "::error::push_before/push_after richiedono una provenienza completa di SHA"
-                exit 1
-              fi
-              before="$dispatch_before"
-              after="$dispatch_after"
-              range_source='dispatch-input'
-            fi
-          fi
-          {
-            echo "before=$before"
-            echo "after=$after"
-            echo "source=${range_source:-}"
-          } >> "$GITHUB_OUTPUT"
+        run: bash .replay-dispatcher-source/scripts/ci/fast-publish-section-push-range.sh
 
       - name: Fetch push base (resolve)
         env:
@@ -883,13 +793,48 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
           exit 0
 
+  # Attesa della release API FUORI slot: niente concurrency, mai bloccante.
+  await_api_release:
+    name: await api release
+    needs: [resolve, coordinate_api_release]
+    # result == success: un coordinator fallito dopo `decision` lascia comunque wait_api=true
+    # (gli output di un job fallito restano visibili) ma il finalize non parte: niente attesa a vuoto.
+    if: ${{ !cancelled() && needs.coordinate_api_release.result == 'success' && needs.coordinate_api_release.outputs.wait_api == 'true' }}
+    runs-on: ubuntu-latest
+    # 10 (checkout) + 5 (node) + 25 (attesa) + 5 di margine: la scadenza del job non precede mai quella dell'attesa.
+    timeout-minutes: 45
+    outputs:
+      readiness_timeout: ${{ steps.await.outputs.readiness_timeout }}
+    steps:
+      - name: Checkout workflow source
+        timeout-minutes: 10
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node
+        timeout-minutes: 5
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Wait for the served API release outside the section slot
+        id: await
+        env:
+          FINAL_MATRIX: ${{ needs.coordinate_api_release.outputs.final_matrix }}
+          EXPECTED_API_COMMIT: ${{ needs.coordinate_api_release.outputs.api_commit }}
+          FAST_PUBLISH_API_WAIT_MS: '1500000'
+        run: node scripts/ci/await-fast-publish-api-release.mjs
+
   finalize:
     permissions:
       contents: read
       actions: write
       id-token: write
     name: finalize (${{ matrix.target.section }})
-    needs: [resolve, stage, coordinate_api_release]
+    needs: [resolve, stage, coordinate_api_release, await_api_release]
     if: >-
       !cancelled() &&
       needs.resolve.result == 'success' &&
@@ -1169,22 +1114,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/ci/fast-publish-section-late-api-recovery.sh
 
-      - name: Wait for recovered API release readiness
+      # Sotto slot solo una verifica a tetto breve (l'attesa lunga e' in await_api_release).
+      - name: Verify recovered API release readiness under the section slot
         id: wait_recovered_api
         if: steps.late_api_recovery.outputs.wait_api == 'true'
         env:
           EXPECTED_API_COMMIT: ${{ steps.late_api_recovery.outputs.api_commit }}
           SECTION: ${{ matrix.target.section }}
-          FAST_PUBLISH_API_WAIT_MS: '5400000'
+          FAST_PUBLISH_API_WAIT_MS: '600000'
         run: node scripts/ci/wait-fast-publish-api-readiness.mjs
 
-      - name: Wait for API release readiness while holding the section slot
+      - name: Verify API release readiness under the section slot
         id: wait_slot_api
         if: steps.start_source.outputs.fresh == 'true' && steps.start_source.outputs.rebootstrap != 'true' && needs.coordinate_api_release.outputs.wait_api == 'true'
         env:
           EXPECTED_API_COMMIT: ${{ needs.coordinate_api_release.outputs.api_commit }}
           SECTION: ${{ matrix.target.section }}
-          FAST_PUBLISH_API_WAIT_MS: '5400000'
+          FAST_PUBLISH_API_WAIT_MS: ${{ needs.await_api_release.outputs.readiness_timeout == 'true' && '60000' || '600000' }}
         run: node scripts/ci/wait-fast-publish-api-readiness.mjs
 
       # Timeout API: fino a tre recovery, mai sopra una run viva.

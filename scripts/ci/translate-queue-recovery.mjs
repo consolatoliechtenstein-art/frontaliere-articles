@@ -2,19 +2,29 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { corpusRepository } from '../lib/corpus-repository.mjs';
+import { corpusRepository, HISTORICAL_CORPUS_OWNERS } from '../lib/corpus-repository.mjs';
 
 export const REPORT_SCHEMA = 'translate-queue-recovery-watchdog/v1';
 export const TARGET_REPOSITORY = corpusRepository();
-export const TARGET_WORKFLOW_ID = 342441975;
+// Id numerico di translate-pending.yml sul repo del corpus (consolatoliechtenstein-art,
+// registrato il 2026-12-05). Resta un numero e non il nome file perche' l'identita' della
+// run si verifica confrontando `run.workflow_id`, che l'API restituisce solo numerico
+// (qui e nel claim). Se l'account viene ricreato l'id cambia: ogni run diventa
+// `wrong_workflow` (fail-closed) e questo pin va riletto da actions/workflows/translate-pending.yml.
+export const TARGET_WORKFLOW_ID = 437312949;
 export const TARGET_WORKFLOW_PATH = '.github/workflows/translate-pending.yml';
-export const TARGET_WORKFLOW_BLOB_SHA = 'b1505815dd4a2bd13797b47e5be21f66c10e20ec';
+export const TARGET_WORKFLOW_BLOB_SHA = 'b1e8ad71c5def871e27549c1a555156356dca13f';
 export const TARGET_BRANCH = 'main';
 export const QUEUE_MAX_BOUNDARY_SHA = '5e5114b73f37a0c47625f00baff13942fe8b186b';
+// Prova storica: workflow, run e artifact vivono nel repo dell'account precedente
+// (sospeso il 2026-11-29) e non sono rileggibili dal repo attuale. Quello che prova
+// e' una proprieta' di GitHub Actions (il rerun della stessa run conserva l'evento
+// schedule), non del repo: resta valida, con la provenienza dichiarata.
 export const RERUN_PRESERVATION_PROOF = Object.freeze({
   artifactId: '9817045831',
   runId: '33550046319',
   schema: 'translate-queue-rerun-preservation-proof/v1',
+  sourceRepository: `${HISTORICAL_CORPUS_OWNERS[0]}/frontaliere-articles`,
   tokenHash: 'sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91',
   workflowId: 347680591,
 });
