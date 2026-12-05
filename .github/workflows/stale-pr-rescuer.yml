@@ -1214,7 +1214,10 @@ jobs:
 
             # La classe E riapre il solo buco del trigger review: 🔴 Important
             # sulla HEAD corrente, nessun commit nuovo e nessuna run del fixer
-            # sulla stessa HEAD nella soglia già usata dal rescuer (2h). Una run
+            # sulla stessa HEAD nella soglia già usata dal rescuer (2h). Le run
+            # workflow_dispatch partono da main per passare WIF, quindi il loro
+            # run-name porta il numero PR; le review native restano correlate
+            # dalla HEAD. Una run
             # recente, soprattutto queued/in_progress, è il guard di idempotenza
             # dell'azione: non si dispatcha un secondo fixer mentre il primo è
             # ancora in volo o appena terminato. Lo stato in volo è un veto
@@ -1225,22 +1228,23 @@ jobs:
             FIXER_RUN_RECENT=false
             FIXER_RUN_IN_FLIGHT=false
             if [ "$IMPORTANT_ON_HEAD" = "true" ]; then
-              if ! fixer_runs=$(gh run list --repo "$REPO" --workflow pr-redflag-fixer.yml --branch "$BRANCH" \
-                --limit 30 --json databaseId,headSha,status,conclusion,createdAt 2>/dev/null); then
+              if ! fixer_runs=$(gh run list --repo "$REPO" --workflow pr-redflag-fixer.yml \
+                --limit 100 --json databaseId,headSha,status,conclusion,createdAt,displayTitle 2>/dev/null); then
                 echo "::warning::Impossibile leggere le run di pr-redflag-fixer per PR #$N — nessun dispatch automatico ammesso."
                 FIXER_RUN_LOOKUP_OK=false
               elif ! printf '%s' "$fixer_runs" | jq -e 'type == "array"' >/dev/null 2>&1; then
                 echo "::warning::Elenco run di pr-redflag-fixer malformato per PR #$N — nessun dispatch automatico ammesso."
                 FIXER_RUN_LOOKUP_OK=false
               else
-                if ! FIXER_RUN_RECENT_ID=$(printf '%s' "$fixer_runs" | jq -r --arg head "$HEAD" --argjson now "$NOW" --argjson grace "$AGE_MIN_S" '
+                if ! FIXER_RUN_RECENT_ID=$(printf '%s' "$fixer_runs" | jq -r --arg head "$HEAD" --arg run_name "PR redflag fixer #$N" --argjson now "$NOW" --argjson grace "$AGE_MIN_S" '
                   def within_grace:
                     (.createdAt // "") as $created
                     | (try ($created | fromdateiso8601) catch -1) as $created_at
                     | (($now - $created_at) >= 0 and ($now - $created_at) <= $grace);
-                  [.[]
-                   | select((.headSha // "" | ascii_downcase) == ($head | ascii_downcase))
-                   | select(within_grace)]
+                  def belongs_to_pr:
+                    ((.headSha // "" | ascii_downcase) == ($head | ascii_downcase))
+                    or ((.displayTitle // "") == $run_name);
+                  [.[] | select(belongs_to_pr) | select(within_grace)]
                   | sort_by([(.createdAt // ""), ((.databaseId // 0) | tonumber? // 0)])
                   | last
                   | .databaseId // empty
@@ -1252,8 +1256,9 @@ jobs:
                     FIXER_RUN_RECENT=true
                   fi
                 fi
-                if [ "$FIXER_RUN_LOOKUP_OK" = "true" ] && ! FIXER_RUN_IN_FLIGHT=$(printf '%s' "$fixer_runs" | jq -r --arg head "$HEAD" '
-                  any(.[]; (.headSha // "" | ascii_downcase) == ($head | ascii_downcase)
+                if [ "$FIXER_RUN_LOOKUP_OK" = "true" ] && ! FIXER_RUN_IN_FLIGHT=$(printf '%s' "$fixer_runs" | jq -r --arg head "$HEAD" --arg run_name "PR redflag fixer #$N" '
+                  any(.[]; (((.headSha // "" | ascii_downcase) == ($head | ascii_downcase))
+                    or ((.displayTitle // "") == $run_name))
                     and ((.status // "") | test("^(queued|in_progress|waiting|pending|requested)$"))
                   )
                 ' 2>/dev/null); then
@@ -1488,12 +1493,12 @@ jobs:
             # D consegna lo stesso comando nel testo del RESCUE e NON lo esegue.
             EXTRA_MARKER=""
             if [ "$CLASS" = "E" ] && [ "$NEEDS_DISPATCH" = "true" ]; then
-              RESCUE="\`gh workflow run pr-redflag-fixer.yml --repo $REPO --ref $BRANCH -f pr=$N\` — dispatch sulla HEAD \`${HEAD:0:7}\`; il workflow normalizza il target e riapplica tutti i gate 🔴-fix esistenti."
-              if gh workflow run pr-redflag-fixer.yml --repo "$REPO" --ref "$BRANCH" -f "pr=$N"; then
-                echo "PR #$N: pr-redflag-fixer dispatchato sulla HEAD ${HEAD:0:7} (classe E)"
-                FIXER_DISPATCH_RUN_ID=$(gh run list --repo "$REPO" --workflow pr-redflag-fixer.yml --branch "$BRANCH" \
-                  --limit 30 --json databaseId,headSha,createdAt \
-                  --jq "[.[] | select((.headSha // \"\") == \"$HEAD\") | select((try (.createdAt | fromdateiso8601) catch -1) >= ($NOW - 120))] | sort_by(.createdAt) | last | .databaseId // empty" \
+              RESCUE="\`gh workflow run pr-redflag-fixer.yml --repo $REPO --ref main -f pr=$N\` — dispatch sul ref trusted \`main\`; il fixer risolve la HEAD corrente dal numero PR e checkouta il branch corretto."
+              if gh workflow run pr-redflag-fixer.yml --repo "$REPO" --ref main -f "pr=$N"; then
+                echo "PR #$N: pr-redflag-fixer dispatchato da main per la HEAD ${HEAD:0:7} (classe E)"
+                FIXER_DISPATCH_RUN_ID=$(gh run list --repo "$REPO" --workflow pr-redflag-fixer.yml \
+                  --limit 100 --json databaseId,displayTitle,createdAt \
+                  --jq "[.[] | select((.displayTitle // \"\") == \"PR redflag fixer #$N\") | select((try (.createdAt | fromdateiso8601) catch -1) >= ($NOW - 120))] | sort_by([.createdAt, ((.databaseId // 0) | tonumber? // 0)]) | last | .databaseId // empty" \
                   2>/dev/null || true)
                 if ! printf '%s' "$FIXER_DISPATCH_RUN_ID" | grep -qE '^[0-9]+$'; then
                   FIXER_DISPATCH_RUN_ID=pending
@@ -1537,7 +1542,9 @@ jobs:
       # 09:31, `tests` CANCELLED, ferma fino al rerun manuale delle 17:40). Il
       # custode e' identico a quello del sito: rilancia un check richiesto
       # CANCELLED su una HEAD con LGTM e adotta per i fixer le PR con un 🔴
-      # dichiarato fuori scope, dispatchando subito `pr-redflag-fixer.yml`.
+      # dichiarato fuori scope. Il CLI wrapper corpus sposta il dispatch su
+      # `main`: WIF rifiuta i ref di branch, mentre il fixer riceve il numero PR,
+      # risolve la HEAD corrente e checkouta quel branch.
       # Solo nello scan completo: il custode legge TUTTE le PR aperte (una
       # lettura per PR anche quando non agisce) e agisce solo su HEAD ferme da
       # >2h, per le quali attendere il battito della finestra successiva (<=30
@@ -1549,6 +1556,7 @@ jobs:
           fetch-depth: 1
           sparse-checkout: |
             scripts/ci/orphan-pr-custodian.mjs
+            scripts/ci/gh-redflag-main-ref.mjs
             scripts/ci/lib/constants.mjs
             scripts/ci/lib/pr-review-admission.mjs
             scripts/ci/lib/review-input-revision.mjs
@@ -1575,7 +1583,8 @@ jobs:
       - name: Orphan PR custodian
         if: steps.scope.outputs.mode == 'full'
         env:
-          TRUSTED_GH_BIN: ${{ steps.trusted_gh.outputs.path }}
+          TRUSTED_GH_BIN: ${{ github.workspace }}/scripts/ci/gh-redflag-main-ref.mjs
+          TRUSTED_GH_BASE_BIN: ${{ steps.trusted_gh.outputs.path }}
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           CI_CHECK_NAME: 'tests (node --test)'

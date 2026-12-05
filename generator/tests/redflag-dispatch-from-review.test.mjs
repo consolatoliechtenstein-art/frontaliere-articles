@@ -50,7 +50,7 @@ test('tests.yml dispatcha il fixer dopo il gate, solo per un 🔴 vivo di github
   // GITHUB_TOKEN, cosi' non si duplicano run.
   assert.match(step, /steps\.review_gate\.outputs\.redflag_review_login == 'github-actions\[bot\]'/);
   assert.match(step, /always\(\)/, 'il gate esce 1 proprio sul 🔴: senza always() lo step non gira mai');
-  assert.match(step, /gh workflow run pr-redflag-fixer\.yml --repo "\$GITHUB_REPOSITORY" -f pr="\$PR_NUMBER"/);
+  assert.match(step, /gh workflow run pr-redflag-fixer\.yml --repo "\$GITHUB_REPOSITORY" --ref main -f pr="\$PR_NUMBER"/);
   assert.match(step, /PR_NUMBER: \$\{\{ steps\.resolve\.outputs\.pr_number \}\}/);
   // Non-gating: un rosso qui toccherebbe `vitestFailureIsReviewGate`.
   assert.doesNotMatch(step, /exit 1/);
@@ -63,6 +63,7 @@ test('il token del job puo\' fare workflow_dispatch', () => {
 
 test('il ramo dispatch del fixer ritrova la review dal solo numero PR e serializza per PR', () => {
   assert.match(fixer, /workflow_dispatch:\n\s+inputs:\n\s+pr:/);
+  assert.match(fixer, /run-name: \$\{\{ github\.event_name == 'workflow_dispatch' && format\('PR redflag fixer #\{0\}', inputs\.pr\) \|\| github\.workflow \}\}/);
   assert.match(fixer, /github\.event_name == 'workflow_dispatch' \|\|/);
   assert.match(fixer, /PR_NUMBER="\$\{DISPATCH_PR:-\}"/);
   // Il filtro dei reviewer accetta github-actions[bot] solo col marker Codex,

@@ -1466,7 +1466,7 @@
     {
       "path": ".github/workflows/tests.yml",
       "mode": "adapted",
-      "reason": "Un solo check obbligatorio per codice, test e review in entrambi i repo; gli edit del body sono gestiti dal recupero selettivo esterno. Il sito usa Vitest e un contratto API prima del checkout; il corpus usa node:test e i propri validatori modulari del body dopo il checkout. Il corpus conserva il gate generator-ci path-scoped e sottopone anche il mirror engine-lockstep-auto al contratto body e alla review completa, senza proxy Headroom. RICONCILIATO 2026-09-25: dopo la riconciliazione #9443 il sito ha cambiato il file solo in valerielinc-ops/frontaliere-si-o-no#9715 (prompt di review postato con --body-file), portato nel corpus da #1773; baseline riregistrata con --force. I due digest registrano le revisioni correnti dei lati adattati, non una falsa identità byte-a-byte. Dal 2026-09-25 il corpus legge il body in `Resolve review input revision` tramite `scripts/ci/lib/gh-rate-limit.mjs` (attesa del reset entro 15 min e un solo retry, altrimenti rosso che nomina il rate limit e il reset), preso dalla directory trusted del bootstrap del review gate e mai dal checkout della PR: il bucket REST del `GITHUB_TOKEN` e' uno solo per tutti i workflow di questo repo e si e' esaurito il 2026-09-25 06:58-07:10 UTC. Adattamento corpus: la review Codex ora registra causa startup/telemetria sicura e concede una sola ripetizione al claim `failed-transient`; la baseline corpus riattesta questa modifica, quella site resta al riferimento gia' registrato cosi' il movimento del sito resta visibile. 2026-10-08: il gate generator-ci risolve lo scope dal diff locale `base...head` e passa alla REST dei file PR solo nelle invocazioni legacy senza `PR_BASE_SHA`, eliminando la lettura inutile su ogni PR non-generator. 2026-11-05: il gate installa Go 1.26.1 e actionlint v1.7.12 e convalida tutti i workflow tracciati prima dei gate della PR; la configurazione mantiene solo tre eccezioni puntuali per il campo `concurrency.queue`, ancora non modellato da questa versione. 2026-12-05 (corpus): step marcatore `Review gate fail-open (quota API esaurita)` acceso da `steps.review_gate.outputs.fail_open`, letto da `native-automerge-gate.mjs` per non arruolare un carry-forward non verificato; `id: generator_ci_gate`; `Resolve review input revision` attende il reset solo entro 3 min (`GH_RATE_LIMIT_MAX_WAIT_MS`); il guard scrive le review gia' verificate in `$RUNNER_TEMP/review-api-cache/reviews.json` e il tier le riusa invece di rileggere `/pulls/{n}/reviews`. Nei due step di actionlint il solo timeout (124/137) e' un warning e non salta piu' `Resolve PR` e il gate di review; `timeout` ora avvolge `xargs`, che riscriveva ogni exit in 123.",
+      "reason": "Un solo check obbligatorio per codice, test e review in entrambi i repo; gli edit del body sono gestiti dal recupero selettivo esterno. Il sito usa Vitest e un contratto API prima del checkout; il corpus usa node:test e i propri validatori modulari del body dopo il checkout. Il corpus conserva il gate generator-ci path-scoped e sottopone anche il mirror engine-lockstep-auto al contratto body e alla review completa, senza proxy Headroom. RICONCILIATO 2026-09-25: dopo la riconciliazione #9443 il sito ha cambiato il file solo in valerielinc-ops/frontaliere-si-o-no#9715 (prompt di review postato con --body-file), portato nel corpus da #1773; baseline riregistrata con --force. I due digest registrano le revisioni correnti dei lati adattati, non una falsa identità byte-a-byte. Dal 2026-09-25 il corpus legge il body in `Resolve review input revision` tramite `scripts/ci/lib/gh-rate-limit.mjs` (attesa del reset entro 15 min e un solo retry, altrimenti rosso che nomina il rate limit e il reset), preso dalla directory trusted del bootstrap del review gate e mai dal checkout della PR: il bucket REST del `GITHUB_TOKEN` è uno solo per tutti i workflow di questo repo e si è esaurito il 2026-09-25 06:58-07:10 UTC. Adattamento corpus: la review Codex ora registra causa startup/telemetria sicura e concede una sola ripetizione al claim `failed-transient`; la baseline corpus riattesta questa modifica, quella site resta al riferimento già registrato così il movimento del sito resta visibile. 2026-10-08: il gate generator-ci risolve lo scope dal diff locale `base...head` e passa alla REST dei file PR solo nelle invocazioni legacy senza `PR_BASE_SHA`, eliminando la lettura inutile su ogni PR non-generator. 2026-11-05: il gate installa Go 1.26.1 e actionlint v1.7.12 e convalida tutti i workflow tracciati prima dei gate della PR; la configurazione mantiene solo tre eccezioni puntuali per il campo `concurrency.queue`, ancora non modellato da questa versione. 2026-12-05 (corpus): step marcatore `Review gate fail-open (quota API esaurita)` acceso da `steps.review_gate.outputs.fail_open`, letto da `native-automerge-gate.mjs` per non arruolare un carry-forward non verificato; `id: generator_ci_gate`; `Resolve review input revision` attende il reset solo entro 3 min (`GH_RATE_LIMIT_MAX_WAIT_MS`); il guard scrive le review già verificate in `$RUNNER_TEMP/review-api-cache/reviews.json` e il tier le riusa invece di rileggere `/pulls/{n}/reviews`. Nei due step di actionlint il solo timeout (124/137) è un warning e non salta più `Resolve PR` e il gate di review; `timeout` ora avvolge `xargs`, che riscriveva ogni exit in 123. 2026-12-05 (issue #15): il dispatch del `pr-redflag-fixer.yml` usa esplicitamente `--ref main`, dove la condizione WIF ammette l'identità; il workflow dispatch riceve il numero PR e il fixer risolve la HEAD target.",
       "baseline": {
         "site": "a5bde04943e54f3c",
         "corpus": "484bcbc8843bde9b",
@@ -2015,7 +2015,7 @@
     {
       "path": ".github/workflows/stale-pr-rescuer.yml",
       "mode": "adapted",
-      "reason": "Il corpus usa CI_CHECK_NAME e classi di recupero A/B/C/D/E/F con il workflow pr-autorebase indipendente; il sito riesegue il run di codice dalla label corrente dentro tests.yml. La classe F (conflitto con main, `has-conflicts`) e' la classe D del sito portata qui il 2026-10-06 con un'altra lettera, perche' D nel corpus e' gia' la review piu' vecchia dell'head: viene prima delle altre e tiene `stale-review` sulla PR in conflitto, che prima l'`else` toglieva. Si preservano i rimedi specifici del corpus, il rerun della classe B con marker del fixer e la cadenza :35. La closure transitiva statica e dinamica del checkout sparse del custode e' verificata da `generator/tests/orphan-pr-custodian.test.mjs` tramite l'estrattore condiviso di #929: site #9528 ha mostrato che nominare l'entrypoint senza un helper importato produce `ERR_MODULE_NOT_FOUND` prima della logica del custode. Questa guardia protegge il lato corpus adapted senza dichiarare risolta la issue site. Dal 2026-09-25 (bucket REST del `GITHUB_TOKEN` esaurito, 15 run del custode morte sulla prima lettura) il trigger `workflow_run` fa lo scan completo e il custode solo nel primo run partito in ogni finestra di 30 minuti (step `Decide scan scope`); gli altri run `workflow_run` classificano soltanto le PR del run di `tests` che li ha fatti nascere, e l'helper trusted del round-marker si materializza solo quando serve. Cron e dispatch restano completi. Il sito gira con un App token dal bucket separato: non e' un movimento da portare.",
+      "reason": "Il corpus usa CI_CHECK_NAME e classi di recupero A/B/C/D/E/F con il workflow pr-autorebase indipendente; il sito riesegue il run di codice dalla label corrente dentro tests.yml. La classe F (conflitto con main, `has-conflicts`) è la classe D del sito portata qui il 2026-10-06 con un'altra lettera, perché D nel corpus è già la review più vecchia dell'head: viene prima delle altre e tiene `stale-review` sulla PR in conflitto, che prima l'`else` toglieva. Si preservano i rimedi specifici del corpus, il rerun della classe B con marker del fixer e la cadenza :35. La closure transitiva statica e dinamica del checkout sparse del custode è verificata da `generator/tests/orphan-pr-custodian.test.mjs` tramite l'estrattore condiviso di #929: site #9528 ha mostrato che nominare l'entrypoint senza un helper importato produce `ERR_MODULE_NOT_FOUND` prima della logica del custode. Questa guardia protegge il lato corpus adapted senza dichiarare risolta la issue site. Dal 2026-09-25 (bucket REST del `GITHUB_TOKEN` esaurito, 15 run del custode morte sulla prima lettura) il trigger `workflow_run` fa lo scan completo e il custode solo nel primo run partito in ogni finestra di 30 minuti (step `Decide scan scope`); gli altri run `workflow_run` classificano soltanto le PR del run di `tests` che li ha fatti nascere, e l'helper trusted del round-marker si materializza solo quando serve. Cron e dispatch restano completi. Il sito gira con un App token dal bucket separato: non è un movimento da portare. Adattamento corpus 2026-12-05 (issue #15): le run dispatchate del redflag-fixer partono da `main` per soddisfare la condizione WIF; `displayTitle` con il numero PR mantiene il guard in-flight anche se `headSha` è quello di main. La classe E e il custode usano `--ref main`; il wrapper `scripts/ci/gh-redflag-main-ref.mjs` adatta solo il dispatch ereditato dal custode mirrorato.",
       "baseline": {
         "site": "1d3108398b6a9623",
         "corpus": "0287a31f8b4606f8",
@@ -2044,7 +2044,7 @@
       "path": "generator/tests/orphan-pr-custodian.test.mjs",
       "sitePath": "tests/orphan-pr-custodian.test.ts",
       "mode": "adapted",
-      "reason": "Gemello node:test del test Vitest del sito sul custode delle PR orfane: stessi casi sulla decisione pura (rerun di una suite CANCELLED con LGTM, adozione di un 🔴 fuori scope, guardie) e sul cablaggio di stale-pr-rescuer.yml. Cambia il runner; qui asserisce anche il dispatch del redflag-fixer (`REDFLAG_FIXER_DISPATCH_INPUT: pr`), che il sito non ha perche' il suo fixer non accetta workflow_dispatch, e calcola la closure transitiva degli import statici/dinamici che il checkout sparse deve materializzare (#929, site #9528).",
+      "reason": "Gemello node:test del test Vitest del sito sul custode delle PR orfane: stessi casi sulla decisione pura (rerun di una suite CANCELLED con LGTM, adozione di un 🔴 fuori scope, guardie) e sul cablaggio di stale-pr-rescuer.yml. Cambia il runner; qui asserisce anche il dispatch del redflag-fixer (`REDFLAG_FIXER_DISPATCH_INPUT: pr`), che il sito non ha perché il suo fixer non accetta workflow_dispatch, e calcola la closure transitiva degli import statici/dinamici che il checkout sparse deve materializzare (#929, site #9528). Dal 2026-12-05 verifica anche che il wrapper corpus reindirizzi il solo dispatch del fixer da ref branch a `main` per la condizione WIF, lasciando intatto il custode identico al sito.",
       "baseline": {
         "site": "b674853e6b878e5d",
         "corpus": "720fa73d5214a84a",
@@ -2066,7 +2066,7 @@
     {
       "path": ".github/workflows/pr-redflag-fixer.yml",
       "mode": "adapted",
-      "reason": "Niente npm ci, ponte RC del corpus, identita' GITHUB_PAT_NANAKO, e lo scope-check «PR autonoma» sta nell'`if:` di job invece che nel preflight. RIALLINEATO 2026-08-09 senza portare nulla: il sito aveva cambiato una riga sola, `HAS_PAT: ${{ env.APP_TOKEN != '' || env.GITHUB_PAT != '' }}` -> `${{ env.APP_TOKEN_WORKFLOWS == 'true' || env.GITHUB_PAT != '' }}`. Qui la riga 212 e' gia' `HAS_PAT: ${{ env.GITHUB_PAT_NANAKO != '' }}`: la modifica cade dentro la zona adattata al 100%, e questo repo non ha una GitHub App da cui leggere APP_TOKEN_WORKFLOWS. RICONCILIATO 2026-09-06 (#977 item 3) da `both-moved`: dalla baseline del 2026-09-03 il sito si e' mosso due volte — #7600 (il `grep -qP` allineato alla PRIMA forma posizionale di `REDFLAG_IMPORTANT_RE`) e #7651 (il set dei reviewer bot accetta anche l'App bot, nell'`if:` e nel `--jq` del bundle). Entrambe sono gia' qui in forma piu' forte: il grep e' quello di #1106 (pinnato verbatim dal guard `mirror bash` di generator/tests/redflag-important-marker.test.mjs) e il set reviewer e' `startsWith(..., 'frontaliere-automation')` + `REVIEWER_BOT_LOGIN_JQ` da #970, che copre anche il login GraphQL senza `[bot]`. Niente da riportare in giu'. RESIDUO NOTO, non chiuso qui: il commento sopra HAS_PAT (righe 195-204) afferma ancora che «HAS_PAT accetta ORA anche APP_TOKEN», falso su questo repo, e lo step di push (riga 279) si gata su `env.APP_TOKEN != '' || env.GITHUB_PAT != ''` mentre PUSH_TOKEN e' GITHUB_PAT_NANAKO (riga 281) — variabili disallineate. Il gate passa comunque perche' GITHUB_PAT e' mappato in load-rc-env.mjs, quindi l'effetto pratico non e' stato verificato. Adattamento 2026-10-06 (#1881): i consumer del lease preferiscono il PAT runtime GITHUB_PAT_NANAKO per separare la scansione ad alto volume dal bucket REST dell'installation GITHUB_TOKEN, con fallback invariato.",
+      "reason": "Adattato al corpus: niente npm ci, il PAT runtime passa dal ponte Remote Config e i job usano la loro condizione WIF; il fixer accetta sia review sia workflow_dispatch per numero PR e risolve la HEAD corrente prima del checkout. Il dispatch manuale deve usare `main`, ref autorizzato dalla condizione WIF. `run-name` espone il numero PR per correlare le run workflow_dispatch partite da main nel guard in-flight di stale-pr-rescuer.yml. Lo scope-check della PR autonoma resta nell'if del job e il repository usa le proprie credenziali runtime.",
       "baseline": {
         "site": "99dd0bb1b3d86d95",
         "corpus": "5e93e30c34fe9f6b",
@@ -5292,7 +5292,7 @@
     {
       "path": "generator/tests/stale-pr-rescuer-classify.test.mjs",
       "mode": "corpus-only",
-      "reason": "Estrae ed ESEGUE la catena di classificazione di stale-pr-rescuer.yml (gh e date stubbati, jq reale). Corpus-only perche' il suo soggetto e' `adapted`: la cadenza, il ponte CI_CHECK_NAME e ora la classe D con il dispatch di pr-review-loop.yml sono le forme di QUESTO repo, e un gemello vitest asserirebbe altro. Se la classe D risale al sito, il gemello va scritto li' contro il suo YAML, non copiato.",
+      "reason": "Estrae ed ESEGUE la catena di classificazione di stale-pr-rescuer.yml (gh e date stubbati, jq reale). Corpus-only perché il suo soggetto è `adapted`: la cadenza, il ponte CI_CHECK_NAME e le classi specifiche del corpus sono forme di QUESTO repo. Verifica la classe E col dispatch del fixer su `main` e correla le run in-flight dal `displayTitle` con numero PR anche quando `headSha` è quello del ref main; un gemello vitest asserirebbe altro.",
       "baseline": {
         "site": null,
         "corpus": "e12bcae6b83f1847",
@@ -7755,6 +7755,37 @@
       "baseline": {
         "site": null,
         "corpus": "312f4db3781c8caf",
+        "alignedAt": "2026-12-05"
+      }
+    }
+,
+    {
+      "path": "scripts/ci/gh-redflag-main-ref.mjs",
+      "mode": "corpus-only",
+      "reason": "Adattatore CLI specifico del corpus: il custode mirrorato del sito passa il branch PR come --ref, mentre la condizione WIF del repo autorizza il workflow_dispatch del fixer su main. Riscrive soltanto quel comando e inoltra tutto il resto al binario gh trusted.",
+      "baseline": {
+        "site": null,
+        "corpus": "0be8e5e8effdb5fb",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/tests/gh-redflag-main-ref.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test node:test corpus-only del wrapper WIF: verifica sostituzione/inserimento di --ref main, fail-closed sugli argomenti incompleti e wiring del checkout sparse.",
+      "baseline": {
+        "site": null,
+        "corpus": "512118dabe1d1990",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/tests/redflag-dispatch-from-review.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test node:test corpus-only del dispatch review-to-fixer di tests.yml e del workflow_dispatch del fixer: verifica che il token GITHUB_TOKEN usi il ref main ammesso da WIF e che il run-name esponga il numero PR.",
+      "baseline": {
+        "site": null,
+        "corpus": "906a325e7b15fc9f",
         "alignedAt": "2026-12-05"
       }
     }

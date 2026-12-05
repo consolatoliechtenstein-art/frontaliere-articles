@@ -1861,8 +1861,8 @@ test('D non allarga l\'insieme delle PR etichettate', opts, () => {
 // ── 8. Classe E: il fixer non deve restare senza un trigger ──────────────────
 //
 // La review è sulla HEAD corrente e contiene un 🔴 Important, ma non esiste
-// nessuna run recente di `pr-redflag-fixer.yml` sulla stessa HEAD. La cura è un
-// dispatch esplicito della nuova maniglia, con la PR come input obbligatorio.
+// nessuna run recente di `pr-redflag-fixer.yml` associata alla PR. La cura è un
+// dispatch sul ref trusted `main`, con la PR come input obbligatorio.
 
 test('E — 🔴 sulla HEAD senza run recente del fixer: dispatch della PR', opts, () => {
   const r = runScan({
@@ -1876,7 +1876,7 @@ test('E — 🔴 sulla HEAD senza run recente del fixer: dispatch della PR', opt
   });
   assert.equal(r.workflowRuns.length, 1, `Atteso UN dispatch del fixer: ${r.workflowRuns.join(' | ')}\n${r.stdout}`);
   assert.match(r.workflowRuns[0], /pr-redflag-fixer\.yml/);
-  assert.match(r.workflowRuns[0], /--ref fix\/qualcosa/);
+  assert.match(r.workflowRuns[0], /--ref main/);
   assert.match(r.workflowRuns[0], /-f pr=901/);
   assert.deepEqual(r.reruns, [], `E non deve rilanciare tests: ${r.reruns.join(' | ')}`);
   assert.match(only(r), /class=E/);
@@ -1949,6 +1949,27 @@ test('E — una run del fixer già in volo sulla HEAD non viene duplicata', opts
   });
   assert.deepEqual(r.workflowRuns, [], `Il fixer è già in volo: nessun secondo dispatch ammesso.\n${r.stdout}`);
   assert.deepEqual(r.comments, [], `La near-miss non deve pubblicare un rescue duplicato.\n${r.stdout}`);
+  assert.deepEqual(r.reruns, []);
+});
+
+test('E — una run dispatchata da main si correla per titolo PR anche con headSha diverso', opts, () => {
+  const r = runScan({
+    prs: openPr(),
+    checks: checkRuns({ concl: 'success' }),
+    reviews: reviews({
+      commit: HEAD_SHA,
+      body: '🔴 **Important**: il fixer è già stato dispatchato da main',
+    }),
+    fixerRuns: [{
+      databaseId: 7005,
+      headSha: 'c'.repeat(40),
+      displayTitle: 'PR redflag fixer #901',
+      status: 'in_progress',
+      createdAt: isoAgo(0.5),
+    }],
+  });
+  assert.deepEqual(r.workflowRuns, [], `La run main per la stessa PR è già in volo.\n${r.stdout}`);
+  assert.deepEqual(r.comments, [], `Il run in-flight non deve pubblicare un rescue duplicato.\n${r.stdout}`);
   assert.deepEqual(r.reruns, []);
 });
 

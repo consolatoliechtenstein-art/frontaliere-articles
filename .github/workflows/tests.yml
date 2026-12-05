@@ -2081,7 +2081,7 @@ jobs:
           PR_NUMBER: ${{ steps.resolve.outputs.pr_number }}
         run: |
           set -u
-          if gh workflow run pr-redflag-fixer.yml --repo "$GITHUB_REPOSITORY" -f pr="$PR_NUMBER"; then
+          if gh workflow run pr-redflag-fixer.yml --repo "$GITHUB_REPOSITORY" --ref main -f pr="$PR_NUMBER"; then
             echo "🔴-fixer dispatchato per la PR #$PR_NUMBER."
           else
             echo "::warning::Dispatch di pr-redflag-fixer.yml fallito per la PR #$PR_NUMBER: il 🔴 resta al redcheck."
