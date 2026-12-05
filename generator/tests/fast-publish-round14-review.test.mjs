@@ -381,7 +381,7 @@ test('API advance: runs only after a failed finalization reported a revision mis
   const recovery = stepBlock('Queue recovery after API changed during finalization');
   assert.match(render, /RECOVER_FINALIZE_API_ADVANCE: true/u);
   assert.match(recovery, /failure\(\) && !cancelled\(\).*steps\.render\.outputs\.api_mismatch_observed/u);
-  assert.match(recovery, /RENDER_SOURCE: .*steps\.start_source\.outputs\.head/u);
+  assert.match(recovery, /RENDER_SOURCE: .*steps\.final_source\.outputs\.head/u);
   assert.ok(sectionWorkflow.indexOf('- name: Release bootstrap R2 gate after finalization')
     < sectionWorkflow.indexOf('- name: Queue recovery after API changed during finalization'));
 });
