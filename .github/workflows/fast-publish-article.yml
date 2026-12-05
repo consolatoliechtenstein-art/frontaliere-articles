@@ -2135,9 +2135,9 @@ jobs:
           fi
           continuation_run_id="$(jq -r '.[0].id // empty' <<<"$matches")"
           if [ -z "$continuation_run_id" ]; then
-            # REST 2026-03-10 dispatch returns an ID with no legacy opt-in.
-            if ! continuation_run_id="$(rest -X POST -H 'X-GitHub-Api-Version: 2026-03-10' "$workflow_api/dispatches" \
-              -f ref=main -f "inputs[scope]=$REFRESH_SCOPE" -f "inputs[dry_run]=false" \
+            # REST 2022-11-28 requires explicit opt-in to return the run ID.
+            if ! continuation_run_id="$(rest -X POST -H 'X-GitHub-Api-Version: 2022-11-28' "$workflow_api/dispatches" \
+              -F return_run_details=true -f ref=main -f "inputs[scope]=$REFRESH_SCOPE" -f "inputs[dry_run]=false" \
               -f "inputs[after_cursor]=$REFRESH_CURSOR" -f "inputs[source_commit]=$SOURCE_COMMIT" \
               -f "inputs[dispatch_nonce]=$continuation_nonce" |
               jq -er '.workflow_run_id | select(type == "number" and . > 0 and floor == .)')" ||

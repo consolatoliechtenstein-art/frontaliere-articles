@@ -86,7 +86,7 @@ export REFRESH_PLAN="$RUNNER_TEMP/plan"
 timeout() { shift 2; "$@"; }
 gh() {
   printf '%s\n' "$*" >> "$TEST_CALLS"
-  [[ "$*" == *"X-GitHub-Api-Version: 2026-03-10"* && "$*" != *"return_run_details"* ]] || return 1
+  [[ "$*" == *"X-GitHub-Api-Version: 2022-11-28"* && "$*" == *"-F return_run_details=true"* ]] || return 1
   if [ "$TEST_MODE" = accepted ]; then echo '{"workflow_run_id":11}'; fi
 }
 `;
@@ -154,7 +154,7 @@ gh() {
         echo '[{"total_count":0,"workflow_runs":[]}]'
       fi ;;
     *refresh-shared-renderer.yml/dispatches*)
-      [[ "$*" == *"X-GitHub-Api-Version: 2026-03-10"* && "$*" != *"return_run_details"* ]] || return 1
+      [[ "$*" == *"X-GitHub-Api-Version: 2022-11-28"* && "$*" == *"-F return_run_details=true"* ]] || return 1
       if [ "$TEST_MODE" != ambiguous ]; then echo '{"workflow_run_id":12}'; fi ;;
     */runs/12)
       if [ "$TEST_MODE" = canceled ]; then

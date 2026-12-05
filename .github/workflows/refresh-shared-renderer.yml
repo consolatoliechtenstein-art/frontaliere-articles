@@ -187,10 +187,9 @@ jobs:
           fi
           export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           article_ids="$(jq -c '[.selected[].id]' "$REFRESH_PLAN")"
-          # REST 2026-03-10 returns HTTP 200 with workflow_run_id by default.
-          # https://docs.github.com/en/rest/actions/workflows?apiVersion=2026-03-10#create-a-workflow-dispatch-event
-          if ! child_run_id="$(timeout --kill-after=5s 60s gh api -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
-            "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/dispatches" -f ref=main \
+          # REST 2022-11-28 requires explicit opt-in to return the run ID.
+          if ! child_run_id="$(timeout --kill-after=5s 60s gh api -X POST -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/fast-publish-article.yml/dispatches" -F return_run_details=true -f ref=main \
             -f "inputs[article_ids]=$article_ids" \
             -f "inputs[article_only]=$REFRESH_ARTICLE_ONLY" \
             -f "inputs[dry_run]=false" \
