@@ -41,12 +41,19 @@
  * delle province di confine: questa regola restringe solo sport e giochi delle
  * province italiane, come chiesto dall'audit del 2026-10-31.
  *
+ * Ticino e' un'eccezione dichiarata (decisione del proprietario del
+ * 2026-12-05): canton-ti ammette lo sport locale del Ticino, quindi per quella
+ * sezione un titolo di sport che nomina un luogo del Ticino non e' `fuori-tema`
+ * anche se il luogo non e' fra le ancore SWITZERLAND (un comune minore). Vale
+ * per `TICINO_LOCAL_NEWS_SECTIONS` e per il solo Ticino: lo sport delle province
+ * italiane e degli altri cantoni resta fuori come prima.
+ *
  * Modulo puro: niente I/O. Il generatore passa il matcher cantonale gia'
  * caricato prima della pubblicazione. Lo usano il generatore e
  * `scripts/audit-article-relevance.mjs` per il ledger degli articoli esistenti.
  */
 import { normalizeText } from './profession-taxonomy.mjs';
-import { isInLocalNewsArea } from './local-news.mjs';
+import { isInLocalNewsArea, isInTicinoNewsArea, isTicinoLocalNewsSection } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
 const wordStartRe = (stems) => new RegExp(`(?:^| )(?:${stems.join('|')})`);
@@ -165,7 +172,9 @@ export function classifyArticleRelevance({ section = 'frontaliere', id = '', tit
   const declaredHasStrongNexus = hasStrongNexus(declared);
   const declaredHasGenericNexus = hasGenericNexus(declared);
   const foreignLocalException = offTopic?.family === 'esteri' && BORDER_PROVINCE_RE.test(declared);
-  if (offTopic && !declaredHasStrongNexus && !foreignLocalException) {
+  const ticinoLocalSport = offTopic?.family === 'sport' && isTicinoLocalNewsSection(section)
+    && (isInTicinoNewsArea(title) || hasCantonLocalAnchor(section, title, isInCantonArea));
+  if (offTopic && !declaredHasStrongNexus && !foreignLocalException && !ticinoLocalSport) {
     return { relevant: false, rule: 'fuori-tema', ...offTopic };
   }
 
@@ -204,11 +213,17 @@ export function classifyArticleRelevance({ section = 'frontaliere', id = '', tit
  * Il filtro prima della spesa: una headline di una famiglia senza nesso non vale
  * una generazione. Solo `fuori-tema`: `senza-ancore` ha bisogno del corpo.
  *
+ * `section` e `isInCantonArea` servono alla sola eccezione del Ticino
+ * (`TICINO_LOCAL_NEWS_SECTIONS`): per qualunque altra sezione, o senza
+ * argomenti, il filtro e' quello della sezione svizzera, come prima.
+ *
  * @param {string} headline
+ * @param {{section?: string, isInCantonArea?: (canton: string, text: string) => boolean}} [options]
  * @returns {boolean}
  */
-export function isOffTopicHeadline(headline) {
-  return classifyArticleRelevance({ section: 'svizzera', title: headline }).rule === 'fuori-tema';
+export function isOffTopicHeadline(headline, { section, isInCantonArea } = {}) {
+  const sectionForGate = isTicinoLocalNewsSection(section) ? section : 'svizzera';
+  return classifyArticleRelevance({ section: sectionForGate, title: headline, isInCantonArea }).rule === 'fuori-tema';
 }
 
 /** Il corpo testuale di un articolo: la concatenazione dei suoi `bodyN`. */

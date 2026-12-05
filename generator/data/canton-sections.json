@@ -8183,6 +8183,32 @@
           "items7d": 10,
           "verifiedAt": "2026-12-05",
           "notes": "WordPress RSS, 10 item datati tutti nella settimana (ultimo 2026-12-04). Politica e istituzioni ticinesi. URL canonico con www e barra finale: il dominio nudo /feed risponde 301."
+        },
+        {
+          "url": "https://media.laregione.ch/files/domains/laregione.ch/rss/rss_ticino.xml",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "laRegione - Ticino",
+          "language": "it",
+          "kind": "media",
+          "topics": ["cronaca", "eventi", "servizi", "mobilita", "economia"],
+          "quirks": {},
+          "items7d": 50,
+          "verifiedAt": "2026-12-05",
+          "notes": "Feed RSS ticinese di laRegione, 50 item tutti datati e tutti negli ultimi 7 giorni (misura del 2026-12-05). Eccezione D12 per il solo Ticino (decisione del proprietario del 2026-12-05): e' anche in NEWS_SOURCES, scansionato dalla sezione frontaliere. La dedup fra sezioni (preFlightHeadlineCheck) impedisce che la stessa notizia esca due volte. Cronaca, sport e cultura del Ticino sono ammessi da canton-ti (lib/local-news.mjs, isTicinoLocalNews)."
+        },
+        {
+          "url": "https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml",
+          "format": "rss",
+          "parser": "rss",
+          "publisher": "Ticinonline (tio.ch) - Ticino",
+          "language": "it",
+          "kind": "media",
+          "topics": ["cronaca", "eventi", "servizi", "mobilita", "economia"],
+          "quirks": {},
+          "items7d": 20,
+          "verifiedAt": "2026-12-05",
+          "notes": "Feed RSS ticinese di tio.ch, 20 item tutti datati e tutti negli ultimi 7 giorni (misura del 2026-12-05). Eccezione D12 per il solo Ticino (decisione del proprietario del 2026-12-05): e' anche in NEWS_SOURCES, scansionato dalla sezione frontaliere. La dedup fra sezioni (preFlightHeadlineCheck) impedisce che la stessa notizia esca due volte."
         }
       ],
       "categoryDataSources": {

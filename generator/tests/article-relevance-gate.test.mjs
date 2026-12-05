@@ -161,3 +161,43 @@ test('l audit del ledger usa solo le sezioni supportate: i cantoni restano index
   );
   assert.equal(AUDITED_ARTICLE_SECTIONS.some(({ kind }) => kind === 'canton'), false);
 });
+
+// Owner decision of 2026-12-05: canton-ti ammette lo sport locale del Ticino.
+test('canton-ti: lo sport che nomina un luogo del Ticino senza ancora forte non e\' fuori tema', () => {
+  const title = 'Calcio, la Valle Maggia vince il derby del Malcantone';
+  const verdictFor = (section) => classifyArticleRelevance({ section, id: 'derby-malcantone', title, isInCantonArea });
+  assert.equal(verdictFor('canton-ti').relevant, true);
+  // Le altre sezioni, cantoni compresi, giudicano come prima.
+  for (const section of ['frontaliere', 'svizzera', 'canton-zh', 'canton-gr']) {
+    const verdict = verdictFor(section);
+    assert.equal(verdict.relevant, false, section);
+    assert.equal(verdict.rule, 'fuori-tema', section);
+    assert.equal(verdict.family, 'sport', section);
+  }
+  // Il filtro prima della spesa lo sa solo se gli si dice la sezione.
+  assert.equal(isOffTopicHeadline(title), true);
+  assert.equal(isOffTopicHeadline(title, { section: 'canton-ti', isInCantonArea }), false);
+  assert.equal(isOffTopicHeadline(title, { section: 'canton-zh', isInCantonArea }), true);
+});
+
+test('canton-ti: lo sport fuori dal Ticino e delle province italiane resta fuori tema', () => {
+  for (const title of [
+    'Serie A, il Como pareggia a Napoli',
+    'Calcio, il Verbania batte il Domodossola nel derby',
+    'Basket, Varese batte Trieste: analisi e dichiarazioni',
+  ]) {
+    const verdict = classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title, isInCantonArea });
+    assert.equal(verdict.relevant, false, title);
+    assert.equal(verdict.rule, 'fuori-tema', title);
+    assert.equal(isOffTopicHeadline(title, { section: 'canton-ti', isInCantonArea }), true, title);
+  }
+});
+
+test('canton-ti: giochi ed esteri restano fuori tema anche con la cronaca locale ammessa', () => {
+  const burraco = classifyArticleRelevance({ section: 'canton-ti', id: 'burraco', title: 'Burraco benefico a Mendrisio', isInCantonArea });
+  // «Mendrisio» e' un'ancora forte: il deny-list non si applica, come per tutte le sezioni.
+  assert.equal(burraco.relevant, true);
+  const iran = classifyArticleRelevance({ section: 'canton-ti', id: 'blackout-iran', title: 'Blackout internet in Iran: 70 giorni di disconnessione', isInCantonArea });
+  assert.equal(iran.relevant, false);
+  assert.equal(iran.family, 'esteri');
+});

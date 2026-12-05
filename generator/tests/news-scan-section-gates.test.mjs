@@ -140,7 +140,7 @@ function loadGates(section, cantonProfile = null) {
     isOffTopicHeadline,
     ARTICLE_SIGNAL_LOG_HELPERS.safeTopicSelectionLogLabel,
   );
-  return { ...api, logs, runReport };
+  return { ...api, logs, runReport, cantonProfile };
 }
 
 /**
@@ -558,4 +558,100 @@ test('canton-lu: il gate usa la pagina-fonte scoped, ma non promuove un feed reg
   };
   assert.deepEqual(LU.filterByAnchor([broadTele1]), [], 'il sitemap regionale resta soggetto all\'ancora del testo');
   assert.match(SRC, /_cantonSourceUrl: source\.url/);
+});
+
+// ── canton-ti: cronaca, sport e cultura locali del Ticino ───────────────────
+//
+// Decisione del proprietario del 2026-12-05: canton-ti ammette cronaca, sport,
+// cultura ed eventi locali, SOLO del Ticino, come la sezione frontaliere dal
+// 2026-09-25. Gli altri 23 cantoni restano sul perimetro di prima: cronaca solo
+// con impatto pratico. Le headline sono quelle REALI scartate dal pre-spend
+// nella run 47437940123 (workflow ti, 2026-12-04), tali e quali nel log.
+
+const TI = loadCantonGates('canton-ti');
+const ZH = loadCantonGates('canton-zh');
+
+const TI_RUN_47437940123 = [
+  'Ticino, hacker attaccano due cliniche. Pazienti avvisati: attenzione a messaggi sospetti. E c’è il precedente',
+  'laR+ LIVE CONFINE Doppio sequestro di valuta al valico di Brogeda In due operazioni distinte, nei giorni scorsi doganieri e finanzieri di Ponte Chiasso hanno',
+  'laR+ LIVE CONFINE In viaggio dal Belgio con 260 ovuli di droga nello zaino Un 33enne nigeriano residente a Roma è stato fermato a Chiasso Brogeda. Era',
+];
+
+test('canton-ti: le headline di cronaca locale scartate nella run 47437940123 passano ammissione e ancora', () => {
+  for (const headline of TI_RUN_47437940123) {
+    const item = { headline, url: 'https://media.laregione.ch/files/domains/laregione.ch/rss/rss_ticino.xml' };
+    assert.equal(TI.hasAdmissionSignal(headline), true, `non ammessa: ${headline}`);
+    assert.equal(TI.cantonProfile.anchors(headline, item.url), true, `senza ancora: ${headline}`);
+    assert.deepEqual(TI.filterByAnchor([item]), [item], `scartata dal gate di scan: ${headline}`);
+  }
+});
+
+test('canton-ti: cronaca nera, incidenti, sport e cultura del Ticino sono ammessi senza impatto pratico', () => {
+  for (const text of [
+    'Lugano, rapina in gioielleria: arrestati due uomini',
+    'Incidente stradale a Bellinzona, motociclista ferito',
+    'Festival di Locarno: il programma della seconda settimana',
+    'Hockey, l\'HC Lugano batte l\'Ambrì Piotta nel derby',
+    'Furto in un negozio di Pregassona, fermato un uomo',
+  ]) {
+    assert.equal(TI.hasAdmissionSignal(text), true, `non ammessa su canton-ti: ${text}`);
+    assert.equal(TI.cantonProfile.localAdmits(text), true, `localAdmits falso: ${text}`);
+  }
+});
+
+test('canton-ti: solo il Ticino, non le province italiane di confine (a differenza di frontaliere)', () => {
+  for (const text of [
+    'Incidente a Como: ferito un motociclista',
+    'Furto a Domodossola, fermato un uomo',
+    'Rapina a Varese, due arresti',
+  ]) {
+    assert.equal(FRONT.hasAdmissionSignal(text), true, `presupposto: frontaliere li ammette: ${text}`);
+    assert.equal(TI.cantonProfile.localAdmits(text), false, `canton-ti non deve ammettere: ${text}`);
+  }
+});
+
+test('un altro cantone (zh) rigetta la stessa classe di notizie, in italiano e in tedesco', () => {
+  // La stessa cronaca, spostata a Zurigo: nessun impatto pratico, nessun lessico.
+  for (const text of [
+    'Zurigo, rapina in gioielleria: arrestati due uomini',
+    'Zurigo, incidente stradale: motociclista ferito',
+    'Zürich: Einbrecher in Wohnung festgenommen',
+    'Fussball: der FC Zürich gewinnt das Derby',
+  ]) {
+    assert.equal(ZH.hasAdmissionSignal(text), false, `canton-zh non deve ammettere: ${text}`);
+    assert.equal(ZH.cantonProfile.localAdmits(text), false, `localAdmits vero su canton-zh: ${text}`);
+  }
+  // E la cronaca del Ticino, per canton-zh, non e' nemmeno del cantone.
+  assert.equal(ZH.cantonProfile.localAdmits('Lugano, rapina in gioielleria: arrestati due uomini'), false);
+  // Con impatto pratico, nel proprio cantone, resta ammessa come prima.
+  assert.equal(ZH.hasAdmissionSignal('Zürich: Strasse nach Unfall gesperrt'), true);
+});
+
+test('canton-ti: la cronaca di un altro cantone resta fuori anche se il testo e\' in italiano', () => {
+  for (const text of [
+    'Zurigo, rapina in gioielleria: arrestati due uomini',
+    'Concerto a Zurigo sabato sera',
+    'Grande festival internazionale a Zurigo, fiera con migliaia di visitatori',
+  ]) {
+    assert.equal(TI.cantonProfile.localAdmits(text), false, `ammesso fuori dal Ticino: ${text}`);
+  }
+});
+
+test('canton-ti: lo sport del Ticino non e\' «fuori tema» nemmeno senza un\'ancora forte', () => {
+  // «Malcantone» e «Valle Maggia» sono area del Ticino ma non ancore forti del
+  // gate di rilevanza (come Pregassona): senza l'eccezione del Ticino la
+  // headline cadrebbe come sport senza nesso, dopo avere superato l'ammissione.
+  const ticinoSport = { headline: 'Calcio, la Valle Maggia vince il derby del Malcantone', url: 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml' };
+  assert.equal(TI.hasAdmissionSignal(ticinoSport.headline), true, 'presupposto: l\'ammissione lo lascia passare');
+  assert.equal(isOffTopicHeadline(ticinoSport.headline), true, 'presupposto: senza eccezione e\' «fuori tema»');
+  assert.deepEqual(TI.filterByAnchor([ticinoSport]), [ticinoSport]);
+  // Per le altre sezioni cantonali il filtro e' quello di prima.
+  assert.equal(
+    isOffTopicHeadline(ticinoSport.headline, { section: 'canton-zh', isInCantonArea: () => true }),
+    true,
+  );
+  const zhSport = { headline: 'Calcio, il Wil batte il Winterthur nel derby', url: 'https://www.zh.ch/de/news' };
+  assert.deepEqual(ZH.filterByAnchor([zhSport]), []);
+  assert.match(SRC, /const offTopicOptions = IS_CANTON && SECTION_PROFILE\.localNews/);
+  assert.match(SRC, /isOffTopicHeadline\(h\.headline \|\| '', offTopicOptions\)/);
 });
