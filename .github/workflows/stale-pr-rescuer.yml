@@ -94,7 +94,15 @@ name: Stale PR rescuer (self-healing signal)
 # `GITHUB_TOKEN`: 1.000 richieste l'ora per l'INTERO repo, condivise con i gate
 # delle PR in `tests.yml`. Ora lo scan e il custode usano il PAT operativo
 # caricato da Remote Config; il token Actions resta solo come fallback sicuro
-# quando il caricamento non è disponibile e per il fetch Git plumbing. Uno
+# quando il caricamento non è disponibile e per il fetch Git plumbing. Dal
+# 2026-12-05 l'identità di scan, mutazioni e custode è l'installation token della
+# GitHub App `frontaliere-automation` (bucket REST proprio, come sul sito), scelto
+# da `select-github-token.mjs` solo se l'installazione concede i permessi che
+# questo workflow usa (label e commenti, rerun e dispatch, lettura dei check);
+# il PAT dell'owner resta il ripiego, scritto nel log come warning. Il PAT non
+# serve: le mutazioni sono label, un commento, `gh run rerun` e il dispatch di
+# `pr-redflag-fixer.yml`, nessuna delle quali passa dal gate sender di
+# `issue-fix.yml`. Uno
 # scan completo costa ~2 + (1 + 9·Pa)·PR autonome + (1 + 4·Pa)·PR aperte
 # letture (Pa = PR con push >2h), cioe' 30-150 per run; ripetuto su ogni
 # completamento di `tests` (18 run nell'ora dell'incidente) e' stato fra i primi
@@ -243,6 +251,18 @@ jobs:
           # included in that later sparse checkout.
           git -C stale-rc-loader show "origin/${DEFAULT_BRANCH}:scripts/ci/report-rate-limit-budget.mjs" \
             > scripts/ci/report-rate-limit-budget.mjs
+          # Coniatore e selettore del token dell'App (stessa provenienza: blob del
+          # ramo di default, mai il branch di una PR) e l'unico modulo che
+          # importano. Fail-soft per file: se manca, lo step di mint/selezione
+          # fallisce con continue-on-error e lo scan ripiega sul PAT; non deve
+          # fermare il rescuer.
+          mkdir -p scripts/lib
+          for helper in scripts/ci/mint-app-token.mjs scripts/ci/select-github-token.mjs scripts/lib/githubApiHeaders.mjs; do
+            if ! git -C stale-rc-loader show "origin/${DEFAULT_BRANCH}:${helper}" > "${helper}" 2>/dev/null; then
+              rm -f "${helper}"
+              echo "::warning::${helper} assente su ${DEFAULT_BRANCH}: token App non disponibile, ripiego sul PAT."
+            fi
+          done
 
       - name: Authenticate Remote Config (workload identity) — for rate-limit reads
         id: corpus_rc_auth
@@ -264,6 +284,19 @@ jobs:
           CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
           CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node stale-rc-loader/generator/scripts/load-rc-env.mjs
+
+      - name: Mint App token (identità di scan e mutazioni, ripiego sul PAT)
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/mint-app-token.mjs
+
+      # Non fallisce mai: se l'App non basta ripiega sul PAT e lo scrive nel log.
+      - name: Select token (GitHub App, PAT fallback)
+        continue-on-error: true
+        run: node scripts/ci/select-github-token.mjs --out GH_WRITE_TOKEN --need pull_requests:write,issues:write,actions:write,checks:read,contents:read
 
       # Il battito completo costa decine di letture; un completamento di
       # `tests` ne arriva ogni ~3 minuti. Il primo run PARTITO in una finestra
@@ -291,8 +324,10 @@ jobs:
           FULL_SCAN_SLOT_S: '1800'
         run: |
           set -uo pipefail
-          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
-            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+          # App se concede i permessi, altrimenti PAT (già segnalato dal selettore).
+          write_token="${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}"
+          if [ -n "$write_token" ]; then
+            export GH_TOKEN="$write_token"
           fi
           mode=full
           if [ "$EVENT_NAME" = "workflow_dispatch" ] && { [ -n "${TARGET_PR:-}" ] || [ -n "${EXPECTED_HEAD_SHA:-}" ]; }; then
@@ -401,8 +436,10 @@ jobs:
           SCAN_SCOPE_PRS: ${{ join(github.event.workflow_run.pull_requests.*.number, ' ') }}
         run: |
           set -uo pipefail
-          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
-            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+          # App se concede i permessi, altrimenti PAT (già segnalato dal selettore).
+          write_token="${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}"
+          if [ -n "$write_token" ]; then
+            export GH_TOKEN="$write_token"
           fi
           NOW=$(date -u +%s)
           AGE_MIN_S=7200  # 2h: non toccare PR con lavoro recente
@@ -1566,7 +1603,9 @@ jobs:
         env:
           INSTALLATION_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+          if [ -n "${GH_WRITE_TOKEN:-}" ]; then
+            printf 'GH_TOKEN=%s\n' "$GH_WRITE_TOKEN" >> "$GITHUB_ENV"
+          elif [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
             printf 'GH_TOKEN=%s\n' "$CORPUS_RUNTIME_PAT" >> "$GITHUB_ENV"
           else
             printf 'GH_TOKEN=%s\n' "$INSTALLATION_TOKEN" >> "$GITHUB_ENV"
@@ -1590,7 +1629,10 @@ jobs:
           TRUSTED_GH_BIN: ${{ steps.trusted_gh.outputs.path }}
         run: |
           token_name=GITHUB_TOKEN
-          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+          if [ "${GH_WRITE_TOKEN_SOURCE:-none}" = "app" ]; then
+            export GH_TOKEN="$GH_WRITE_TOKEN"
+            token_name=GITHUB_APP_INSTALLATION_TOKEN
+          elif [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
             export GH_TOKEN="$CORPUS_RUNTIME_PAT"
             token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
           fi

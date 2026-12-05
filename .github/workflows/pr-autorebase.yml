@@ -21,7 +21,16 @@ name: PR auto-rebase (near-merge only, no-Claude)
 #   - `schedule` → la rete sotto entrambi.
 #
 # ── ADATTAMENTI (manifest: `adapted`) ───────────────────────────────────────
-#  - Identità di push e dispatch: `CORPUS_RUNTIME_PAT`.
+#  - Identità di push e dispatch: dal 2026-12-05 l'installation token della
+#    GitHub App `frontaliere-automation` (bucket REST proprio, separato dal PAT
+#    dell'owner; il suo push avvia i workflow a valle, a differenza del
+#    GITHUB_TOKEN). Il PAT dell'owner non serve: `pr-autorebase.mjs` non applica
+#    mai `agent:fix` (crea l'hand-off con `agent:triaged` e la promozione è del
+#    `conflict-handoff-reconcile`, che resta sul PAT per il gate sender di
+#    `issue-fix.yml`). `select-github-token.mjs` sceglie l'App solo se
+#    l'installazione concede tutto ciò che serve (push e merge di file di
+#    workflow, dispatch di `tests.yml`, PR, issue, check); altrimenti ripiega su
+#    `CORPUS_RUNTIME_PAT` e lo scrive nel log come warning.
 #  - Sparse-checkout sui path pesanti di QUESTO repo (`content/` con 14.888
 #    file, `dist/`, `public/`): il job fa solo merge e push, non li legge mai.
 #    Restano nell'indice, quindi i commit li preservano e il merge resta
@@ -120,6 +129,22 @@ jobs:
           CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
+      - name: Mint App token (identità di push e dispatch, ripiego sul PAT)
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/mint-app-token.mjs
+
+      # Non fallisce mai: se l'App non basta ripiega sul PAT e lo scrive nel log.
+      # `workflows:write` serve perché il merge di main in un branch può portare
+      # modifiche a `.github/workflows/**`, e un push di App senza quel permesso
+      # viene rifiutato dopo che il lavoro è stato fatto.
+      - name: Select push token (GitHub App, PAT fallback)
+        continue-on-error: true
+        run: node scripts/ci/select-github-token.mjs --out GH_WRITE_TOKEN --need contents:write,pull_requests:write,issues:write,actions:write,workflows:write,checks:read
+
       - name: Alert token-down (dedup, zero-Claude)
         if: always() && steps.load_rc_env.outcome != 'skipped'
         continue-on-error: true
@@ -135,20 +160,22 @@ jobs:
 
       - name: Rebase near-merge PRs (deterministic, no Claude)
         env:
-          # Il PAT serve per due cose insieme: pushare il rebase e dispatchare
+          # Il token serve per due cose insieme: pushare il rebase e dispatchare
           # `tests.yml` (scope actions:write). Un push col GITHUB_TOKEN non
-          # ri-triggererebbe nulla, quindi la PR resterebbe ferma comunque.
+          # ri-triggererebbe nulla, quindi la PR resterebbe ferma comunque. Lo
+          # fanno sia l'App sia il PAT; vedi «ADATTAMENTI» in testa.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           CI_CHECK_NAME: 'tests (node --test)'
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
           set -uo pipefail
-          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
+          runtime_pat="${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}"
           if [ -z "$runtime_pat" ]; then
-            echo "::warning::Nessun PAT usabile → autorebase inerte (serve per il push e per il dispatch di tests.yml)."
+            echo "::warning::Nessun token usabile (né App né PAT) → autorebase inerte (serve per il push e per il dispatch di tests.yml)."
             exit 0
           fi
+          echo "[token] push e dispatch: ${GH_WRITE_TOKEN_SOURCE:-none}"
           if [ "${DRY_RUN:-false}" = "true" ]; then
             GH_TOKEN="$runtime_pat" node scripts/ci/pr-autorebase.mjs --dry-run
             rc=$?

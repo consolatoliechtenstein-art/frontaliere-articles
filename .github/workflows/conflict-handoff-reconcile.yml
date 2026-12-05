@@ -81,6 +81,30 @@ jobs:
           CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
+      # ── Chi legge e chi scrive (2026-12-05) ─────────────────────────────────
+      # Il reconciler legge molto a ogni tick (tutte le issue aperte, le PR di
+      # origine, i file e i contenuti) e scrive poco. La SCRITTURA che conta è la
+      # promozione a `agent:fix`: il gate sender di `issue-fix.yml` accetta solo
+      # l'owner, `valerielinc-ops` e `claude*`, quindi la label di un'App non
+      # farebbe partire il fixer e quella mutazione RESTA sul PAT dell'owner.
+      # Le LETTURE passano all'installation token della GitHub App
+      # (`GH_READ_TOKEN`, bucket proprio) se concede i permessi di lettura
+      # necessari; `scripts/ci/lib/gh-read-token.mjs` instrada solo le chiamate
+      # `gh` di sola lettura. Se l'App non basta, `GH_READ_TOKEN` è il PAT e il
+      # comportamento resta quello di prima (warning nel log).
+      - name: Mint App token (letture, ripiego sul PAT)
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/mint-app-token.mjs
+
+      # Non fallisce mai: se l'App non basta ripiega sul PAT e lo scrive nel log.
+      - name: Select read token (GitHub App, PAT fallback)
+        continue-on-error: true
+        run: node scripts/ci/select-github-token.mjs --out GH_READ_TOKEN --need issues:read,pull_requests:read,contents:read
+
       - name: Reconcile conflict hand-offs (zero-Claude)
         continue-on-error: true
         env:
@@ -93,6 +117,7 @@ jobs:
             echo "::warning::Nessun CORPUS_RUNTIME_PAT runtime → reconciler inerte (agent:fix via GITHUB_TOKEN non riattiverebbe issue-fix)."
             exit 0
           fi
+          echo "[token] letture: ${GH_READ_TOKEN_SOURCE:-none}; scritture: PAT dell'owner (promozione a agent:fix)"
           GH_TOKEN="$runtime_pat" node scripts/ci/reconcile-conflict-handoffs.mjs
           rc=$?
           unset runtime_pat

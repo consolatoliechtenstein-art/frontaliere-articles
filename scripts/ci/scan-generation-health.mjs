@@ -149,13 +149,19 @@
  *   node scripts/ci/scan-generation-health.mjs [--dry-run] [--max-issues N]
  *        [--commit-lookback-hours H] [--max-log-runs N] [--run-lookback-hours H]
  * Env:
- *   GH_TOKEN            necessario per gh. Usare il PAT: una issue aperta dal
- *                       GITHUB_TOKEN non emette `issues: opened` e nasce fuori
- *                       dal triage.
+ *   GH_TOKEN            necessario per gh. Il token di SCRITTURA: deve essere una
+ *                       identita' diversa dal GITHUB_TOKEN (PAT o installation
+ *                       token dell'App), perche' una issue aperta dal GITHUB_TOKEN
+ *                       non emette `issues: opened` e nasce fuori dal triage.
+ *   GH_READ_TOKEN       opzionale. Se impostato, le chiamate `gh` di sola lettura
+ *                       (log delle run, storia dei commit, lettura delle label)
+ *                       usano questo token: il watchdog legge decine di log a
+ *                       passata e non deve consumare il bucket di chi scrive.
  *   GITHUB_REPOSITORY   owner/repo (auto in Actions).
  */
 
 import { execFile, execFileSync } from 'node:child_process';
+import { ghEnvForCall } from './lib/gh-read-token.mjs';
 import { promisify } from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -2303,6 +2309,7 @@ function gh(args, fallback = null, { timeout } = {}) {
   try {
     return execFileSync('gh', args, {
       encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], timeout,
+      env: ghEnvForCall(args),
     }).trim();
   } catch (e) {
     console.warn(`[generation-health] gh ${args.slice(0, 3).join(' ')} fallito: ${String(e.message).slice(0, 140)}`);
@@ -2516,19 +2523,23 @@ export async function collectRunLogs(repo, {
   concurrency = 4,
   now = () => Date.now(),
   listWorkflowRunsFn = async (repoName, workflow, limit) => {
-    const { stdout } = await execFileAsync('gh', [
+    const listArgs = [
       'run', 'list', '--repo', repoName, `--workflow=${workflow}`,
       '--limit', String(limit),
       '--json', 'databaseId,conclusion,status,createdAt,updatedAt,displayTitle',
-    ], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 20_000 });
+    ];
+    const { stdout } = await execFileAsync('gh', listArgs, {
+      encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 20_000, env: ghEnvForCall(listArgs),
+    });
     const rows = JSON.parse(stdout || '[]');
     if (!Array.isArray(rows)) throw new Error('workflow run list is not an array');
     return rows;
   },
   readRunLogFn = async (repoName, runId) => {
+    const viewArgs = ['run', 'view', String(runId), '--repo', repoName, '--log'];
     const { stdout } = await execFileAsync(
-      'gh', ['run', 'view', String(runId), '--repo', repoName, '--log'],
-      { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, timeout: 20_000 },
+      'gh', viewArgs,
+      { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, timeout: 20_000, env: ghEnvForCall(viewArgs) },
     );
     return stdout;
   },
