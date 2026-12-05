@@ -475,7 +475,20 @@ export function findOrphanedKeyFactsList(body1, locale = 'it') {
   return null;
 }
 
-/** Restore a missing template heading only for a clearly formatted AI draft. */
+/**
+ * Un fatto "vicino" al formato del template: `- **Etichetta**: valore`,
+ * `- Etichetta: valore` o `- **Etichetta:** valore`. Una voce senza coppia
+ * etichetta/valore non e' un fatto chiave e non va promossa.
+ */
+const NEAR_FACT_FORMAT_RX = /^\s*-\s+(?:\*\*)?[^:*\n]{1,80}(?:\*\*)?:(?:\*\*)?\s+\S/u;
+
+/**
+ * Restore a missing template heading for a draft whose TL;DR is a plain list
+ * and whose orphaned list holds label/value facts. The repair is accepted only
+ * if the same gates that would have rejected the draft pass on the result
+ * (heading present, no placeholder values); otherwise the body is returned
+ * untouched and the caller's gate behaves exactly as before.
+ */
 export function restoreDraftKeyFactsHeading(body1, locale = 'it') {
   const orphan = findOrphanedKeyFactsList(body1, locale);
   if (!orphan || orphan.bulletCount < MIN_FACTS_PER_SECTION || orphan.bulletCount > MAX_KEY_FACTS) return body1;
@@ -485,11 +498,15 @@ export function restoreDraftKeyFactsHeading(body1, locale = 'it') {
   const opening = lines.slice(0, lineIndex).filter((line) => line.trim());
   if (!isHeadingLine(opening[0], getTldrHeading(locale))) return body1;
   const summary = opening.slice(1);
-  if (summary.length < 2 || !summary.every((line) => KEY_FACT_BULLET_RX.test(line))) return body1;
+  if (summary.length < 1 || !summary.every((line) => KEY_FACT_BULLET_RX.test(line))) return body1;
   const facts = lines.slice(lineIndex, lineIndex + bulletCount);
-  if (!facts.every((line) => /^\s*-\s+\*\*[^*:\n]+\*\*:\s+\S/u.test(line))) return body1;
+  if (!facts.every((line) => NEAR_FACT_FORMAT_RX.test(line))) return body1;
   lines.splice(lineIndex, 0, heading);
-  return lines.join(newline);
+  const restored = lines.join(newline);
+  // Re-apply the gates on the repaired body.
+  if (findOrphanedKeyFactsList(restored, locale)) return body1;
+  if (stripVacuousFacts(restored).rejected || findVacuousFacts(restored).length > 0) return body1;
+  return restored;
 }
 
 export default {

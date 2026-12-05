@@ -3495,8 +3495,8 @@
       "reason": "Analisi deterministica dell'originalita' editoriale per il generatore del corpus. La selezione e la scrittura degli articoli vivono qui; il sito consuma gli articoli pubblicati e non ha un consumer equivalente.",
       "baseline": {
         "site": null,
-        "corpus": "39a9f0eb02a5ed83",
-        "alignedAt": "2026-10-19"
+        "corpus": "c18c918280dcf9f1",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3625,8 +3625,8 @@
       "reason": "Rilevatore puro dei fatti chiave senza valore nelle quattro lingue. Lo scanner di #1054 usa la forma di riferimento per misurare 53 file-locale/29 articoli; il gate di #1055 rimuove una coppia solo se restano almeno tre fatti e rifiuta il payload sotto soglia. E' una libreria del generatore del corpus e non ha gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "f7849427cf4d01c7",
-        "alignedAt": "2026-10-07"
+        "corpus": "99eabee159860b13",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -4163,8 +4163,48 @@
       "reason": "Testa la misura #1054, il parser nelle quattro lingue e la regola #1055 che rimuove i fatti vuoti sopra soglia e rifiuta quelli sotto soglia. E' una suite node:test del generatore del corpus, senza gemello operativo sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "66cbb05cae7bad72",
-        "alignedAt": "2026-10-07"
+        "corpus": "a97d64d76c8e73e4",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/source-text-recovery.mjs",
+      "mode": "corpus-only",
+      "reason": "Recupero del testo della fonte quando l'estrazione principale rende meno di 400 caratteri utili (menu al posto del testo, feed a 0 caratteri): prova JSON-LD, meta e paragrafi, campi del feed, senza toccare l'estrattore condiviso `extract-article-text.mjs` (mode identical). E' usato solo dal generatore del corpus e il sito non lo importa.",
+      "baseline": {
+        "site": null,
+        "corpus": "f11d737b41475099",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/quality-reject-telemetry.mjs",
+      "mode": "corpus-only",
+      "reason": "Contatori del run report `qualityRejectsByGate` ed `editorialVotes`: solo nomi di gate/provider e conteggi, nessun testo. Telemetria del generatore del corpus, senza gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "ea8e66f8b27d601b",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/integration/source-text-recovery.integration.mjs",
+      "mode": "corpus-only",
+      "reason": "Suite node:test (corsia con dipendenze di generator-ci, usa jsdom) del recupero della fonte (menu, feed, pagina vuota) e del cablaggio che scarta la headline senza ricordare l'URL nel tracker 48 h. Generatore del corpus, senza gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "91ddd1fa32d0db35",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "generator/tests/quality-reject-telemetry.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Suite node:test dei contatori `qualityRejectsByGate`/`editorialVotes` e del loro cablaggio in create-article. Generatore del corpus, senza gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "719c4409b9e7e70f",
+        "alignedAt": "2026-12-05"
       }
     },
     {

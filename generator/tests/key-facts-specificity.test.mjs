@@ -359,6 +359,23 @@ test('ripristina solo il titolo mancante di una lista nel formato della bozza', 
   }
 });
 
+test('ripara anche un TL;DR con un solo elemento e fatti etichetta: valore senza grassetto', () => {
+  const body = '## In breve\n- Un solo riepilogo\n\n\n'
+    + '- Importo: CHF 12\n- **Comune:** Lugano\n- Anno: 2026\n- **Ente**: Cantone\n- Esito: approvato\n\n## Dettagli\nProsa.';
+  const restored = restoreDraftKeyFactsHeading(body);
+  assert.ok(restored.includes('\n## Fatti chiave\n- Importo: CHF 12'));
+  assert.equal(findOrphanedKeyFactsList(restored), null);
+  assert.equal(restoreDraftKeyFactsHeading(restored), restored);
+});
+
+test('la riparazione ri-applica il gate: valori segnaposto o TL;DR assente lasciano il body invariato', () => {
+  const lead = '## In breve\n- Riepilogo\n\n\n';
+  const placeholder = lead + '- **Importo**: non specificato\n- **Comune**: Lugano\n- **Anno**: 2026';
+  assert.equal(restoreDraftKeyFactsHeading(placeholder), placeholder);
+  const noTldr = '- **Importo**: CHF 12\n- **Comune**: Lugano\n- **Anno**: 2026\n\nProsa.';
+  assert.equal(restoreDraftKeyFactsHeading(noTldr), noTldr);
+});
+
 test('create-article applica il gate dopo validate e marca il rifiuto come qualita\'', () => {
   const source = fs.readFileSync(CREATE_ARTICLE_PATH, 'utf8');
   assert.match(source, /from ['"]\.\/lib\/key-facts-specificity\.mjs['"]/);
