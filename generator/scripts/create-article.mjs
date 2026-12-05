@@ -17394,7 +17394,7 @@ async function translateArticle(data) {
       }
       return masked + value.slice(cursor);
     };
-    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null } = {}) => {
+    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null, sourceFigures = null } = {}) => {
       // URLs and code spans are source-owned atoms, not numeric facts. Mask
       // them before matching numbers so `/123` in a link target or ``123`` in
       // code cannot create an association that a normal label translation
@@ -17404,12 +17404,30 @@ async function translateArticle(data) {
       // `1° gennaio 2026` can become `January 1, 2026`, `1. Januar 2026`
       // or `1er janvier 2026`. Keep localized ordinal suffixes in the token
       // so the date-aware normalization below can compare the same day.
-      const localizedOrdinalSuffixPattern = String.raw`(?:ᵉʳ|ᵉ|st|nd|rd|th|er|ère|re|e)`;
-      const localizedOrdinalSuffixAtEnd = new RegExp(`${localizedOrdinalSuffixPattern}$`, 'iu');
+      const localizedOrdinalSuffixPattern = String.raw`(?:ᵉʳ|ᵉ|st|nd|rd|th|er|ère|ème|eme|re|e)`;
+      const localizedOrdinalSuffixAtEnd = new RegExp(`(?:${localizedOrdinalSuffixPattern}|s)$`, 'iu');
+      // Format-only variants of the same figure that locales write
+      // differently. None of them may change the digits or the percent unit:
+      // - a percentage spelled out (`38 Prozent`, `38 pour cent`, `38 per
+      //   cento`, `38 percent`) is the same unit as `38%`;
+      // - a clock time can use a colon (`16:30`), an `h` (`15h45`, `17 h 00`,
+      //   `21h`) or a 12-hour marker (`9 p.m.`) and still read `1630`/`1545`;
+      // - the Italian feminine ordinal marker `ª` (`13ª rendita`) and the
+      //   French `ème` suffix are ordinals, not figures of their own;
+      // - a decade (`1970er`, `2030s`) is the same four digits as `1970`.
+      const percentWordPattern = String.raw`(?:per[\s\u00a0\u202f-]+cento|percento|per[\s\u00a0\u202f-]+cent|percent|pourcent|pour[\s\u00a0\u202f-]+cent|Prozent)`;
+      const percentWordAtEnd = new RegExp(String.raw`[\s\u00a0\u202f-]*${percentWordPattern}$`, 'iu');
+      const meridiemPattern = String.raw`[\u00a0\u202f ]?[ap]\.?m\.?`;
+      const meridiemAtEnd = new RegExp(String.raw`${meridiemPattern}$`, 'iu');
+      const clockHourPattern = String.raw`(?:h\d{2}|[\u00a0\u202f ]h[\u00a0\u202f ]\d{2}|h)`;
+      const decadeSuffixPattern = String.raw`(?<=(?<![\p{L}\p{N}_])(?:19|20)\d0)s`;
       const numberPattern = new RegExp(
-        String.raw`(?<![\p{L}\p{N}_])[+\-−]?\d+(?:[.,'’\u00a0\u202f ]\d+)*(?:(?:\s*[%°º])|(?:${localizedOrdinalSuffixPattern}(?![\p{L}\p{N}_])))?(?![\p{L}\p{N}_])`,
+        String.raw`(?<![\p{L}\p{N}_])[+\-−]?\d+(?:[.,'’\u00a0\u202f ]\d+|:\d{2}(?!\d))*${clockHourPattern}?(?:(?:\s*[%°ºª])|(?:[\s\u00a0\u202f-]*${percentWordPattern}(?![\p{L}\p{N}_]))|(?:${meridiemPattern}(?![\p{L}\p{N}_]))|(?:(?:${localizedOrdinalSuffixPattern}|${decadeSuffixPattern})(?![\p{L}\p{N}_])))?(?![\p{L}\p{N}_])`,
         'giu',
       );
+      // Separators that belong to one figure: grouping/decimal marks and the
+      // colon/`h` of a clock time. Digits only remain after removing them.
+      const numberSeparators = /[.,'’\u00a0\u202f :hH]/gu;
       const spanBoundary = (char) => char === '\n' || ',;!?|'.includes(char);
       // Keep the inline-date lexicon aligned with the headline date forms:
       // source and target may use full names, dotted abbreviations, or
@@ -17429,7 +17447,7 @@ async function translateArticle(data) {
         ['september', 8], ['sep', 8], ['sept', 8], ['october', 9], ['oct', 9],
         ['november', 10], ['december', 11], ['dec', 11],
         ['januar', 0], ['februar', 1], ['märz', 2], ['marz', 2], ['maerz', 2], ['mär', 2], ['mrz', 2],
-        ['mai', 4], ['juni', 5], ['oktober', 9], ['okt', 9], ['dezember', 11], ['dez', 11],
+        ['mai', 4], ['juni', 5], ['juli', 6], ['oktober', 9], ['okt', 9], ['dezember', 11], ['dez', 11],
         ['janvier', 0], ['janv', 0], ['février', 1], ['févr', 1], ['fevrier', 1], ['fevr', 1],
         ['mars', 2], ['avril', 3], ['avr', 3], ['juin', 5], ['juillet', 6], ['juil', 6],
         ['août', 7], ['aout', 7], ['aou', 7], ['septembre', 8], ['octobre', 9], ['novembre', 10],
@@ -17439,6 +17457,11 @@ async function translateArticle(data) {
         normalizeDateMatchText(name).toLowerCase(),
         month,
       ]));
+      const weekdayNames = [
+        'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica', 'monday', 'tuesday',
+        'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'montag', 'dienstag', 'mittwoch', 'donnerstag',
+        'freitag', 'samstag', 'sonntag', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche',
+      ];
       const dateMonthLexicon = [...dateMonthNames.keys()]
         .sort((left, right) => right.length - left.length)
         .join('|');
@@ -17470,7 +17493,19 @@ async function translateArticle(data) {
         monthToDayGap: /^(?:[\s.,:;/])*$/u,
         // `\b` is ASCII-biased under Unicode, so give the non-ASCII `à`
         // connector an explicit Unicode-aware boundary.
-        rangeGap: /^(?:[\s.,]*(?:[-‐‑‒–—−]|(?:to|through|and|e|bis|au|al|und|et)\b|(?<![\p{L}\p{N}_])à(?![\p{L}\p{N}_]))[\s.,]*)$/iu,
+        // The two ends of a range may repeat an article or name their weekday
+        // (`tra il 2 e il 6 novembre`, `da lunedì 26 a venerdì 30 ottobre`,
+        // `zwischen dem 2. und 6. November`, `vom 24. auf den 25.`): only those
+        // function words and weekday names are skipped after the connector.
+        rangeGap: new RegExp(
+          String.raw`^(?:[\s.,]*(?:[-‐‑‒–—−]|(?:to|through|and|e|bis|au|al|und|et|auf)\b|(?<![\p{L}\p{N}_])à(?![\p{L}\p{N}_]))`
+          + String.raw`(?:[\s.,]*(?:il|lo|la|le|les|the|dem|den|der|zum|zur|a|à|au|aux|al|fino|bis|until|`
+          + String.raw`lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica|`
+          + String.raw`monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|`
+          + String.raw`lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?![\p{L}\p{N}_]))*`
+          + String.raw`(?:[\s.,]+l['’])?[\s.,]*)$`,
+          'iu',
+        ),
       };
       const dateMonths = [...normalizedDateValue.matchAll(dateGrammar.monthPattern)].map((match) => {
         const start = dateMatchStarts[match.index] ?? value.length;
@@ -17495,20 +17530,25 @@ async function translateArticle(data) {
         || monthStart >= end && gapMatches(dateGrammar.dayToMonthGap, end, monthStart)
       ));
       const numberCandidateFromToken = (match, token, start) => {
-        const unit = token.match(/[%°º]$/u)?.[0] || '';
-        const ordinalSuffix = token.match(localizedOrdinalSuffixAtEnd)?.[0] || '';
-        const number = unit
-          ? token.slice(0, -unit.length)
-          : ordinalSuffix
-            ? token.slice(0, -ordinalSuffix.length)
-            : token;
+        const percentWord = token.match(percentWordAtEnd)?.[0] || '';
+        const meridiem = percentWord ? '' : token.match(meridiemAtEnd)?.[0] || '';
+        const unitMark = percentWord || meridiem ? '' : token.match(/[%°ºª]$/u)?.[0] || '';
+        const unit = percentWord ? '%' : unitMark;
+        let ordinalSuffix = percentWord || meridiem || unitMark
+          ? ''
+          : token.match(localizedOrdinalSuffixAtEnd)?.[0] || '';
+        const suffix = percentWord || meridiem || unitMark || ordinalSuffix;
+        const number = suffix ? token.slice(0, token.length - suffix.length).trimEnd() : token;
         const sign = number.match(/^[+\-−]/u)?.[0] || '';
         const unsigned = sign ? number.slice(sign.length) : number;
+        // `1970er`/`1970s` name a decade: the figure is still `1970`.
+        if (/^(?:er|s)$/iu.test(ordinalSuffix) && /^(?:19|20)\d0$/u.test(unsigned)) ordinalSuffix = '';
         return {
           match,
           token,
           unit,
           ordinalSuffix,
+          meridiem: meridiem.replace(/[^apAP]/gu, '').toLowerCase(),
           number,
           sign,
           unsigned,
@@ -17519,6 +17559,10 @@ async function translateArticle(data) {
       const isCalendarYearDigits = (digits) => /^(?:20\d{2}|2100)$/u.test(digits);
       const numberCandidates = [...value.matchAll(numberPattern)].flatMap((match) => {
         const [token] = match;
+        // `1970s` only restates a `1970` that the source owns: a decade the
+        // source never wrote as digits (`anni Sessanta` → `1960s`) is prose,
+        // not a figure, exactly as before `s` was a recognised suffix.
+        if (sourceFigures && /^(?:19|20)\d0s$/iu.test(token) && !sourceFigures.has(token.slice(0, -1))) return [];
         // A four-digit year separated by a space is not a grouped number when
         // it is directly adjacent to a month: `August 12 2026` must expose
         // both the day and the year to the calendar proof. Keep ordinary
@@ -17571,12 +17615,19 @@ async function translateArticle(data) {
       const hasMonthBefore = (candidate) => monthsBefore(candidate).length > 0;
       const hasMonthAfter = (candidate) => monthsAfter(candidate).length > 0;
       const isCalendarYearCandidate = (candidate) => {
-        const digits = candidate.unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
+        const digits = candidate.unsigned.replace(numberSeparators, '');
         return isCalendarYearDigits(digits);
       };
       const hasDateMonthEvidence = (candidate) => hasMonthBefore(candidate) || hasMonthAfter(candidate);
+      // `da lunedì 19 a domenica 25 ottobre`: the Italian `a` is a range only
+      // between two weekday-named days; `alle 21 a Lugano` is not.
+      const weekdayAlt = [...weekdayNames, ...weekdayNames.map(normalizeDateMatchText)].join('|');
+      const weekdayBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${weekdayAlt})[\s,]+(?:il[\s]+)?$`, 'iu');
+      const weekdayRangeGap = new RegExp(String.raw`^[\s]+(?:a|fino[\s]+a(?:l)?)[\s]+(?:${weekdayAlt})[\s,]+(?:il[\s]+)?$`, 'iu');
       const isDateRange = (left, right) => right && !isCalendarYearCandidate(left) && !isCalendarYearCandidate(right) && (
         gapMatches(dateGrammar.rangeGap, left.end, right.start)
+        || (weekdayBefore.test(value.slice(Math.max(0, left.start - 24), left.start))
+          && weekdayRangeGap.test(value.slice(left.end, right.start)))
         // A hyphen immediately before the next number is consumed as that
         // number's sign by `numberPattern` when the left endpoint ends in an
         // ordinal marker (`1°-3`). Treat it as the range separator before
@@ -17737,7 +17788,7 @@ async function translateArticle(data) {
         const dateRangeEndpoint = hasDateRangeBefore(candidateIndex) || hasDateRangeAfter(candidateIndex);
         if ((candidate.sign === '-' || candidate.sign === '−') && !dateRangeEndpoint) return false;
         if (candidate.sign === '+') return false;
-        const dayDigits = unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
+        const dayDigits = unsigned.replace(numberSeparators, '');
         if (!/^\d{1,2}$/u.test(dayDigits)) return false;
         const day = Number(dayDigits);
         if (!Number.isInteger(day) || day < 1 || day > 31) return false;
@@ -17770,7 +17821,12 @@ async function translateArticle(data) {
           if (!matchingSourceDate) {
             // An explicit date-looking target with no matching source fact is
             // not an ordinary number that can be silently reclassified.
-            candidate.unmatchedDateForm = true;
+            // A bare ordinal with no month anywhere near it (`la 7ème année`,
+            // `the 25th anniversary`) is not a date claim at all: it stays an
+            // ordinary number, still compared against the source digits.
+            const hasAnyMonthEvidence = monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter
+              || dateMonth !== null;
+            if (hasAnyMonthEvidence || unit === '°' || unit === 'º') candidate.unmatchedDateForm = true;
             return false;
           }
         }
@@ -17786,29 +17842,50 @@ async function translateArticle(data) {
         return dateMonth !== null && (monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter);
       };
       const numberEntries = numberCandidates.map((candidate, candidateIndex) => {
-        const { match, token, unit, ordinalSuffix, sign, unsigned } = candidate;
+        const { match, token, unit, meridiem, sign, unsigned } = candidate;
         const lineLeadingOrdinal = isLineLeadingOrdinal(match, token);
         const dateOrdinal = isDateOrdinal(candidate, candidateIndex);
         const dateMonth = dateOrdinal ? dateMonthForCandidate(candidateIndex) : null;
         const dateRangeEndpoint = hasDateRangeBefore(candidateIndex) || hasDateRangeAfter(candidateIndex);
         const normalizedSign = dateOrdinal && dateRangeEndpoint && (sign === '-' || sign === '−') ? '' : sign;
+        // Outside a date, the feminine ordinal marker `ª` (`13ª rendita` →
+        // `13. Rente`, `13th`) and a localized ordinal suffix (`7ème`, `34th`)
+        // add no figure: only the digits are source-owned. `°`/`º` stay a
+        // degree unit, because `12°` → `12.` must keep being rejected, and a
+        // percentage keeps its unit.
         const normalizedUnit = dateOrdinal
           ? 'date-ordinal:' + dateMonth
-          : lineLeadingOrdinal ? '.' : unit || ordinalSuffix;
+          : lineLeadingOrdinal ? '.' : unit === '%' ? '%' : unit === '°' || unit === 'º' ? '°' : '';
+        // A 12-hour clock time names the same figure as the 24-hour one:
+        // `9 p.m.`/`9:30 p.m.` is `21`/`2130`. Only the exact shift is
+        // accepted, so `8 p.m.` still differs from `21`.
+        let figureDigits = unsigned.replace(numberSeparators, '');
+        if (meridiem) {
+          const clock = unsigned.match(/^(\d{1,2})(?:[:.h\u00a0\u202f ]+(\d{2}))?$/u);
+          if (clock) {
+            let hour = Number(clock[1]);
+            if (meridiem === 'p' && hour < 12) hour += 12;
+            if (meridiem === 'a' && hour === 12) hour = 0;
+            figureDigits = `${hour}${clock[2] ?? ''}`;
+          }
+        }
         const tokenEnd = candidate.end
           + ((lineLeadingOrdinal || dateOrdinal) && value[match.index + token.length] === '.' ? 1 : 0);
         const dateFact = dateOrdinal
           ? {
-            day: Number(unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '')),
+            day: Number(unsigned.replace(numberSeparators, '')),
             month: dateMonth,
           }
           : null;
         return {
-          value: `${normalizedSign}${unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '')}:${normalizedUnit}`,
+          value: `${normalizedSign}${figureDigits}:${normalizedUnit}`,
           index: match.index,
           end: tokenEnd,
           dateOrdinal,
           dateFact,
+          // The dot of `1. Januar` belongs to the date, not to the sentence;
+          // the dot of `June 30.` ends one, so only a month after it counts.
+          ordinalDot: dateOrdinal && tokenEnd > candidate.end && hasMonthAfter({ end: tokenEnd }) ? tokenEnd - 1 : -1,
         };
       });
       if (numberCandidates.some(({ unmatchedDateForm }) => unmatchedDateForm)) return null;
@@ -17997,10 +18074,103 @@ async function translateArticle(data) {
           attachedPrefixPunctuation.add(candidate.end + suffix[0].lastIndexOf(','));
         }
       }
-      const isAssociationBoundary = (index) => startsAssociation(index)
-        && !numericCommas.has(index)
-        && !attachedPrefixPunctuation.has(index);
-      const associations = numberEntries.map(({
+      // Which anchors survive in both texts (and therefore must agree in every
+      // span) is decided with the boundaries as they were before the
+      // punctuation below was attached, so letting a target's span reach its
+      // anchors cannot turn a coincidental word into new evidence elsewhere.
+      const legacyAttachedPunctuation = new Set(attachedPrefixPunctuation);
+      // A sentence that opens with a purely temporal phrase (`Dal 1° gennaio
+      // 2027`, `Nel 2025`, `Per il 2027`, `Samedi 7 novembre 2026`) gets a
+      // comma after it in many target locales (`À partir du 1er janvier
+      // 2027,`, `In 2025,`, `Ab dem 1. Januar 2027,`) that the Italian source
+      // does not have. The comma is punctuation, not a new fact: without this
+      // the date would be cut off from the rest of its sentence and its
+      // anchors. Only a phrase made exclusively of temporal prepositions,
+      // articles, months, weekdays and numbers qualifies, so any other comma
+      // still separates facts.
+      const introTemporalTriggers = new Set([
+        'a', 'al', 'alla', 'alle', 'allo', 'ai', 'agli', 'nel', 'nella', 'nelle', 'nei', 'negli', 'nello',
+        'in', 'da', 'dal', 'dalla', 'dalle', 'dai', 'dallo', 'dagli', 'per', 'entro', 'fino', 'tra', 'fra',
+        'verso', 'dopo', 'prima', 'durante', 'sul', 'sulla', 'su', 'circa', 'on', 'at', 'from', 'by', 'until',
+        'till', 'since', 'during', 'for', 'between', 'through', 'starting', 'beginning', 'before', 'after',
+        'around', 'within', 'throughout', 'im', 'am', 'an', 'ab', 'bis', 'seit', 'vom', 'von', 'zum', 'zur',
+        'fur', 'fuer', 'um', 'gegen', 'nach', 'vor', 'wahrend', 'waehrend', 'zwischen', 'innerhalb', 'en',
+        'au', 'aux', 'dans', 'depuis', 'des', 'partir', 'jusqu', 'jusqua', 'jusquau', 'pour', 'entre', 'apres',
+        'avant',
+      ]);
+      const introTemporalFillers = new Set([
+        'il', 'lo', 'la', 'le', 'les', 'l', 'i', 'gli', 'the', 'of', 'del', 'della', 'dello', 'dei', 'delle',
+        'dell', 'di', 'de', 'd', 'du', 'all', 'dall', 'nell', 'sull', 'dem', 'den', 'der', 'die', 'das', 'des', 'e', 'et', 'and', 'und', 'to',
+        'ici', 'jahr', 'jahres', 'anno', 'annee', 'year', 'trimestre', 'semestre', 'quartal', 'quarter', 'mese',
+        'mois', 'month', 'settimana', 'semaine', 'woche', 'week', 'fine', 'inizio', 'meta', 'ende', 'anfang',
+        'mitte', 'fin', 'debut', 'milieu', 'end', 'start', 'middle', 'half', 'halbjahr',
+      ]);
+      const introWeekdays = new Set(weekdayNames.map((name) => normalizeDateMatchText(name).toLowerCase()));
+      const introNumberToken = new RegExp(
+        String.raw`^\d[\d.:/-]*(?:[°ºª]|${localizedOrdinalSuffixPattern})?\.?$`,
+        'iu',
+      );
+      const isTemporalIntroHead = (head) => {
+        const tokens = normalizeDateMatchText(head).toLowerCase().split(/[\s'’,]+/u).filter(Boolean);
+        if (tokens.length === 0 || tokens.length > 10 || !/\d/u.test(head)) return false;
+        let hasTrigger = false;
+        for (const token of tokens) {
+          if (introNumberToken.test(token)) continue;
+          if (introTemporalTriggers.has(token) || dateMonthNames.has(token) || introWeekdays.has(token)) {
+            hasTrigger = true;
+            continue;
+          }
+          if (!introTemporalFillers.has(token)) return false;
+        }
+        return hasTrigger;
+      };
+      // The phrase may hold its own commas (`On Wednesday, October 28,`):
+      // the shortest comma-terminated head made only of temporal words and
+      // holding a number wins, and every comma up to its end is punctuation
+      // inside that phrase. Later commas keep separating facts.
+      const temporalIntroSentence = new RegExp(
+        String.raw`(?:^|(?<=\n)|(?<=[.!?])(?=\s))[^\S\n]*(?:>[^\S\n]*)*(?:(?:[-+*]|\d+[.)])[^\S\n]+)?(?<rest>[^\n]{2,120})`,
+        'dgu',
+      );
+      for (const match of value.matchAll(temporalIntroSentence)) {
+        const [restStart] = match.indices.groups.rest;
+        const rest = match.groups.rest;
+        const commas = [];
+        for (let comma = rest.indexOf(','); comma !== -1; comma = rest.indexOf(',', comma + 1)) commas.push(comma);
+        let qualified = -1;
+        for (let position = 0; position < commas.length && qualified === -1; position += 1) {
+          if (isTemporalIntroHead(rest.slice(0, commas[position]))) qualified = position;
+        }
+        // `October 29, 2026,`: a year that follows the comma stays in the phrase.
+        while (qualified !== -1 && qualified + 1 < commas.length
+          && /^[\s]*(?:19|20)\d{2}[\s]*$/u.test(rest.slice(commas[qualified] + 1, commas[qualified + 1]))) {
+          qualified += 1;
+        }
+        for (let position = 0; position <= qualified; position += 1) {
+          attachedPrefixPunctuation.add(restStart + commas[position]);
+        }
+      }
+      // Commas inside one date expression are punctuation too, anywhere in
+      // the sentence: after the weekday (`on Sunday, October 25`, `Sonntag,
+      // 25. Oktober`) and between day and year (`October 25, 2026`).
+      const weekdayBeforeDate = new RegExp(
+        String.raw`(?<![\p{L}\p{N}_])(?<weekday>${[...introWeekdays].join('|')}),[\p{Zs}\t]+(?=\d|(?:${dateMonthLexicon})(?![\p{L}\p{N}_]))`,
+        'giu',
+      );
+      for (const match of normalizedDateValue.matchAll(weekdayBeforeDate)) {
+        const commaIndex = match.index + match.groups.weekday.length;
+        const original = dateMatchStarts[commaIndex];
+        if (original !== undefined && value[original] === ',') attachedPrefixPunctuation.add(original);
+      }
+      for (const { end, dateOrdinal } of numberEntries) {
+        if (dateOrdinal && /^,[\p{Zs}\t]+(?:19|20)\d{2}(?![\p{L}\p{N}_])/u.test(value.slice(end))) {
+          attachedPrefixPunctuation.add(end);
+        }
+      }
+      for (const { ordinalDot } of numberEntries) {
+        if (ordinalDot >= 0) attachedPrefixPunctuation.add(ordinalDot);
+      }
+      const buildAssociations = (isAssociationBoundary) => numberEntries.map(({
         value: number,
         index,
         end: numberEnd,
@@ -18024,9 +18194,27 @@ async function translateArticle(data) {
         }, span)
           .replace(/\s+/gu, ' ')
           .trim();
-        const anchorText = withoutNumbers.replace(/(?<![\p{L}\p{N}_])(?:all|nell|sull)[’']/giu, '');
+        const anchorBaseText = withoutNumbers.replace(/(?<![\p{L}\p{N}_])(?:all|nell|sull)[’']/giu, '');
+        // A currency is a unit, spelled differently per locale (`CHF 5`,
+        // `Fr. 5`, `5 francs`, `5 franchi`, `5 Franken`). The code or symbol
+        // forms stay anchors, with one canonical spelling, so `CHF` → `EUR`
+        // or a dropped `CHF` is still rejected. The spelled-out words are
+        // recorded separately: a target may write `francs` for the source's
+        // `CHF` (or the other way round) without that being a new fact.
+        const currencyTokens = [];
+        const anchorText = anchorBaseText.replace(
+          /(?<![\p{L}\p{N}_])(?:CHF|SFr\.?|Fr\.|EUR)(?![\p{L}\p{N}_])/gu,
+          (currency) => {
+            currencyTokens.push(currency === 'EUR' ? 'eur' : 'chf');
+            return ' ';
+          },
+        );
+        const weakCurrencies = [...anchorBaseText.matchAll(
+          /(?<![\p{L}\p{N}_])(?:franchi|francs?|Franken|euros?)(?![\p{L}\p{N}_-])/giu,
+        )].map(([word]) => (/^euro/iu.test(word) ? 'eur' : 'chf'));
         const anchorTokens = [...anchorText.matchAll(/(?<![\p{L}\p{N}_])[\p{Lu}](?:[\p{L}\p{N}]|[_’'-](?=[\p{L}\p{N}]))*/gu)]
           .map(([anchor]) => anchor.toLowerCase())
+          .concat(currencyTokens);
         let currencyAnchor = null;
         if (numberRanges.length === 1) {
           const before = value.slice(start, index).match(/(?<![\p{L}\p{N}_])(CHF|EUR)\s*$/u)?.[1];
@@ -18042,20 +18230,29 @@ async function translateArticle(data) {
           calendarFact,
           exactSpan: withoutNumbers.toLowerCase(),
           anchorSpan: anchorTokens.join('|'),
+          weakCurrencies,
           currencyAnchor,
         };
       });
+      const associations = buildAssociations((index) => startsAssociation(index)
+        && !numericCommas.has(index)
+        && !attachedPrefixPunctuation.has(index));
+      const legacyAssociations = buildAssociations((index) => startsAssociation(index)
+        && !numericCommas.has(index)
+        && !legacyAttachedPunctuation.has(index));
       return {
         values: numberEntries.map(({ value }) => value),
         dateOrdinals: numberEntries.map(({ dateFact }) => dateFact),
         entries: numberEntries,
         factSequence,
         associations,
+        legacyAssociations,
       };
     };
     const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans);
     const joinedNumericContract = numericContract(joined, joinedLinkContract.codeSpans, {
       sourceDateOrdinals: sourceNumericContract.dateOrdinals,
+      sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
     });
     if (!joinedNumericContract) return reject('localized-calendar');
     const numericFactSequence = (contract) => contract.factSequence || contract.values.map((value, index) => (
@@ -18101,7 +18298,8 @@ async function translateArticle(data) {
     // labels/proper names, and fall back to the already-verified number order
     // when translation has left no source-owned anchor to compare.
     const anchorTokens = (contract) => new Set(
-      contract.associations.flatMap(({ anchorSpan }) => anchorSpan ? anchorSpan.split('|') : []),
+      (contract.legacyAssociations ?? contract.associations)
+        .flatMap(({ anchorSpan }) => anchorSpan ? anchorSpan.split('|') : []),
     );
     const sourceAnchorTokens = anchorTokens(sourceNumericContract);
     const joinedAnchorTokens = anchorTokens(joinedNumericContract);
@@ -18112,6 +18310,16 @@ async function translateArticle(data) {
       ...contract,
       associations: contract.associations.map((association, index) => {
         const anchors = association.anchorSpan.split('|').filter((anchor) => invariantAnchorTokens.has(anchor));
+        // The other side wrote the currency as a code (`CHF`) and this one
+        // spelled it out (`francs`, `Franken`), or the reverse: same unit.
+        const referenceAnchors = reference.associations[index]?.anchorSpan.split('|') ?? [];
+        for (const currency of new Set(association.weakCurrencies ?? [])) {
+          if (!invariantAnchorTokens.has(currency)) continue;
+          const own = association.anchorSpan.split('|').filter((anchor) => anchor === currency).length;
+          const wanted = referenceAnchors.filter((anchor) => anchor === currency).length;
+          const spelledOut = association.weakCurrencies.filter((word) => word === currency).length;
+          for (let missing = Math.min(wanted - own, spelledOut); missing > 0; missing -= 1) anchors.push(currency);
+        }
         const { currencyAnchor } = association;
         // An attached currency may move with its single amount. Keep the
         // order of the other anchors, including the parties of a comparison.
