@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-brunnen-viabilita-stazione.webp",
+      "sha256": "089a58a5608936b855978ba0f81103718fb76e4fac106d0378cb76738f97d541"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-brunnen-viabilita-stazione-480w.webp",
+      "sha256": "90c8aefc93c7ee179fe948d05d0e622d774b8b5934d01260b8b7686cf717d2fd"
+    }
+  ]
 }
