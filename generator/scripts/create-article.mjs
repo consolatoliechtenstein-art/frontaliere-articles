@@ -425,6 +425,8 @@ import {
   shouldScanAfterResume,
   findPendingDraftConflict,
   headlineSimilarity as sharedHeadlineSimilarity,
+  knownSourceValuesFor,
+  createProviderExhaustionTracker,
   classifyPendingResumeEnd,
   captureResumeResidueSnapshot,
   restoreResumeResidue,
@@ -4632,8 +4634,20 @@ function isGoogleNewsRssUrl(rawUrl) {
 // containment limitata ai titoli con almeno 3 token distintivi: serve a
 // `resolveGoogleNewsHeadline` per scegliere QUALE pagina diventa la fonte, e un
 // titolo breve contenuto in uno lungo non e' la stessa notizia.
-function headlineSimilarity(a, b) {
-  return sharedHeadlineSimilarity(a, b);
+function headlineSimilarity(a, b, options) {
+  return sharedHeadlineSimilarity(a, b, options);
+}
+
+// Le testate configurate della sezione (URL delle fonti): per togliere da un
+// titolo il suffisso «- Fonte» solo quando e' davvero una testata nota.
+function configuredNewsSourceNames() {
+  try {
+    return (SECTION.newsSources || [])
+      .map((entry) => (typeof entry === 'string' ? entry : entry?.url))
+      .filter((value) => typeof value === 'string' && value);
+  } catch {
+    return [];
+  }
 }
 
 // I segnali Trends sono brevi per natura (spesso 0-2 token distintivi dopo la
@@ -4720,7 +4734,15 @@ function resolveGoogleNewsHeadline(candidate, provenHeadlines) {
   let bestScore = 0;
   for (const h of provenHeadlines || []) {
     if (!h?.url || isGoogleNewsRssUrl(h.url)) continue;
-    const score = headlineSimilarity(candidate.headline, h.headline);
+    // Il suffisso di un titolo si toglie solo se e' la testata nota di uno dei
+    // due (feed, host o fonti configurate): un sottotitolo resta nel titolo.
+    const score = headlineSimilarity(candidate.headline, h.headline, {
+      sources: [
+        ...knownSourceValuesFor(candidate),
+        ...knownSourceValuesFor(h),
+        ...configuredNewsSourceNames(),
+      ],
+    });
     if (score > bestScore) {
       best = h;
       bestScore = score;
@@ -16565,6 +16587,12 @@ function removeFaqPairsWithRejectedControls(content, locale) {
 // qui e non in un secondo parametro per non cambiare la firma della funzione.
 const RESUME_ONLY_MISSING_TRANSLATIONS = new WeakSet();
 
+// Il recupero per campo di translateArticle assorbe gli errori dei provider
+// (un campo resta in attesa e il run continua): qui si raccoglie il segnale di
+// esaurimento perche' la fine della ripresa possa distinguerlo da un rifiuto
+// del contratto del body. Vedi `classifyPendingResumeEnd`.
+const _translationProviderExhaustion = createProviderExhaustionTracker({ isQuotaExhausted: isQuotaExhaustedError });
+
 async function translateArticle(data) {
   const resumeOnlyMissing = RESUME_ONLY_MISSING_TRANSLATIONS.has(data);
   // Il report di recovery è una quota PER ARTICOLO. RUN_REPORT vive più a
@@ -16574,6 +16602,7 @@ async function translateArticle(data) {
   const faqCount = Array.isArray(data?.content?.it?.faq) ? data.content.it.faq.length : 0;
   const bodyFieldCount = Object.keys(collectBodySections(data?.content?.it)).length;
   RUN_REPORT.translation = createFreeMtRecoveryReport({ faqCount, bodyFieldCount });
+  _translationProviderExhaustion.reset();
   resetBodyTranslationPending(data);
   const cascadeStatsBeforeTranslation = getCascadeStats();
   let translationRecoveryCodexCalls = 0;
@@ -18633,6 +18662,7 @@ ${localizedToponymInstruction(targetLang)}`;
       // AI/network errors (quota, timeout, JSON parse) are expected transient
       // failures and should fall back to per-field recovery downstream (#1266).
       if (err instanceof TypeError || err instanceof ReferenceError) throw err;
+      _translationProviderExhaustion.note(err, 'locale-batch');
       console.error(`  ⚠️  ${target.toUpperCase()} translation aborted (${safeSignalDiagnosticTextForLog(err?.message || err, RUN_REPORT)}) — recupero per-campo downstream (#1266)`);
       return {};
     }
@@ -18996,6 +19026,7 @@ ${localizedToponymInstruction(targetLang)}`;
             + ` — ${esitoSenzaTraduzione}`,
           );
         } catch (retryErr) {
+          _translationProviderExhaustion.note(retryErr, 'missing-field-retry');
           pendingReason = 'retry-error';
           console.error(`  ⚠️  Retry ${field} (${locale}) fallito: ${safeSignalDiagnosticTextForLog(retryErr.message, RUN_REPORT)} — ${esitoSenzaTraduzione}`);
         }
@@ -19127,6 +19158,7 @@ ${localizedToponymInstruction(targetLang)}`;
         }
         console.error(`  ⚠️  Retry ${field} (${locale}) ancora troncato — body lasciato NON tradotto, niente fallback IT (#1875)`);
       } catch (retryErr) {
+        _translationProviderExhaustion.note(retryErr, 'truncation-retry');
         pendingReason = 'truncation-retry-error';
         console.error(`  ⚠️  Retry troncamento ${field} (${locale}) fallito: ${safeSignalDiagnosticTextForLog(retryErr.message, RUN_REPORT)} — body lasciato NON tradotto, niente fallback IT (#1875)`);
       }
@@ -19194,6 +19226,7 @@ ${localizedToponymInstruction(targetLang)}`;
             console.error(`  ⚠️  [translation-check] ${locale.toUpperCase()}.${field} ancora identico dopo retry${retryMiss ? ` o sotto il floor (${retryMiss})` : ''} — accettato con warning`);
           }
         } catch (retryErr) {
+          _translationProviderExhaustion.note(retryErr, 'translation-check-retry');
           console.error(`  ⚠️  [translation-check] Retry fallito per ${locale}.${field}: ${safeSignalDiagnosticTextForLog(retryErr.message, RUN_REPORT)}`);
         }
       }
@@ -19248,7 +19281,11 @@ ${localizedToponymInstruction(targetLang)}`;
           onCodexCall: () => { translationRecoveryCodexCalls += 1; },
         })
         : translatePendingBodyWithHistoricalChain(itValue, locale, field, options);
-      return Promise.resolve(attempt).then((text) => ({
+      return Promise.resolve(attempt).catch((laneError) => {
+        // La corsia dei body in attesa: lo assorbe `retryPendingBodyTranslations`.
+        _translationProviderExhaustion.note(laneError, 'pending-body-lane');
+        throw laneError;
+      }).then((text) => ({
         text,
         rejections: outcome.rejections.filter((reason) => !['error', 'unusable-text', 'non-string'].includes(reason)),
       }));
@@ -24241,7 +24278,11 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   if (!pendingTranslationDraft && _pendingDraftsReservedForScan.length > 0) {
     const conflict = findPendingDraftConflict(
       _pendingDraftsReservedForScan,
-      { sourceUrl, headline: sourceContext?.headline || sourceContext?.keyword },
+      {
+        sourceUrl,
+        headline: sourceContext?.headline || sourceContext?.keyword,
+        sources: [...knownSourceValuesFor(sourceContext), ...configuredNewsSourceNames(), sourceUrl],
+      },
       { normalizeUrl: normalizeNewsUrl },
     );
     if (conflict) {
@@ -25534,6 +25575,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     error.pendingTranslationAttempts = pendingTranslationAttempt;
     error.pendingTranslationArticleId = data.id;
     error.pendingTranslationFields = missingFields;
+    // Esaurimenti dei provider assorbiti dal recupero per campo di questa traduzione.
+    error.providerExhaustion = _translationProviderExhaustion.snapshot();
     throw error;
   };
 

@@ -292,22 +292,104 @@ export function shouldScanAfterResume({ nowMs, runStartMs, hardWallMs, minWindow
 /** Minimo di token distintivi del titolo piu' corto perche' la containment valga come prova. */
 export const HEADLINE_MIN_CONTAINMENT_TOKENS = 3;
 
-/**
- * Toglie il suffisso con il nome della testata: «Titolo - Fonte», ma anche
- * «Titolo – Fonte» (en dash), «Titolo — Fonte» (em dash) e «Titolo | Fonte».
- * Senza, i token della testata restano nella somiglianza e la stessa notizia
- * ripresa da due testate sembra diversa. Il suffisso e' l'ultimo segmento di
- * 2-80 caratteri senza altri separatori.
- */
-export function stripNewsSourceSuffix(title) {
-  return String(title || '')
-    .replace(/\s+[-–—|]\s+[^-–—|]{2,80}$/u, '')
-    .replace(/\s+/gu, ' ')
-    .trim();
+/** Nome compatto confrontabile: minuscolo, senza accenti ne' punteggiatura. */
+export function compactSourceKey(value) {
+  return String(value || '')
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/gu, '');
 }
 
-function distinctiveHeadlineTokens(text) {
-  return filterDistinctive(tokenizeIt(stripNewsSourceSuffix(text)));
+function hostnameOf(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  try {
+    if (/^[a-z][a-z0-9+.-]*:\/\//iu.test(text)) return new URL(text).hostname.replace(/^www\d?\./u, '').toLowerCase();
+  } catch {
+    return '';
+  }
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/iu.test(text) ? text.replace(/^www\d?\./iu, '').toLowerCase() : '';
+}
+
+/**
+ * Chiavi compatte dei nomi di testata noti: ogni valore e' un nome («Corriere
+ * del Ticino»), un host («www.corrieredelticino.ch») o un URL. Per un host
+ * valgono l'etichetta di secondo livello («corrieredelticino») e l'host intero.
+ * Gli host dei raccoglitori (news.google.com) non sono una testata.
+ */
+export function knownSourceKeys(values) {
+  const keys = new Set();
+  for (const value of Array.isArray(values) ? values : [values]) {
+    if (typeof value !== 'string' || !value.trim()) continue;
+    const host = hostnameOf(value);
+    if (host) {
+      if (host === 'news.google.com' || host.endsWith('.google.com')) continue;
+      const labels = host.split('.');
+      const label = compactSourceKey(labels.length >= 2 ? labels[labels.length - 2] : labels[0]);
+      if (label.length >= 3) keys.add(label);
+      const whole = compactSourceKey(host);
+      if (whole.length >= 3) keys.add(whole);
+    } else {
+      const key = compactSourceKey(value);
+      if (key.length >= 3) keys.add(key);
+    }
+  }
+  return keys;
+}
+
+/**
+ * I valori che identificano la testata di un candidato o di un titolo del
+ * feed: campo source/publisher e host dichiarati dal feed o dal pool discovery,
+ * piu' l'host dell'URL. Niente euristiche sul testo del titolo.
+ */
+export function knownSourceValuesFor(entry) {
+  if (!entry || typeof entry !== 'object') return [];
+  const meta = entry.meta && typeof entry.meta === 'object' ? entry.meta : {};
+  const discoveryMeta = entry._discoveryCandidate?.meta && typeof entry._discoveryCandidate.meta === 'object'
+    ? entry._discoveryCandidate.meta
+    : {};
+  return [
+    entry.source,
+    entry.sourceName,
+    entry.publisher,
+    entry._publisherHost,
+    meta.sourceName,
+    meta.publisherHost,
+    meta.evidencePublisher,
+    discoveryMeta.sourceName,
+    discoveryMeta.publisherHost,
+    entry.url,
+  ].filter((value) => typeof value === 'string' && value.trim());
+}
+
+const TRAILING_SEGMENT = /^(.*\S)\s+[-–—|]\s+([^-–—|]{2,80})$/su;
+
+/**
+ * Toglie il suffisso della testata («Titolo - Fonte», «Titolo – Fonte»,
+ * «Titolo — Fonte», «Titolo | Fonte») SOLO se l'ultimo segmento coincide con il
+ * nome di una testata nota: `knownSources` (nomi, host o URL: vedi
+ * `knownSourceKeys`). Un segmento che non corrisponde a niente e' un sottotitolo
+ * («Ospedale – nuovo reparto di cardiologia») e il titolo resta intero: due
+ * titoli diversi non devono ridursi allo stesso prefisso.
+ */
+export function stripNewsSourceSuffix(title, knownSources = []) {
+  const text = String(title || '').replace(/\s+/gu, ' ').trim();
+  const match = TRAILING_SEGMENT.exec(text);
+  if (!match) return text;
+  const keys = knownSources instanceof Set ? knownSources : knownSourceKeys(knownSources);
+  if (keys.size === 0) return text;
+  const segment = compactSourceKey(match[2]);
+  if (segment.length < 3) return text;
+  for (const key of keys) {
+    // Uguale, oppure il nome noto seguito da pochissimo («RSI Notizie» per «rsi»).
+    if (segment === key || (segment.startsWith(key) && segment.length <= key.length + 12)) return match[1].trim();
+  }
+  return text;
+}
+
+function distinctiveHeadlineTokens(text, sourceKeys) {
+  return filterDistinctive(tokenizeIt(stripNewsSourceSuffix(text, sourceKeys)));
 }
 
 /**
@@ -320,11 +402,16 @@ function distinctiveHeadlineTokens(text) {
  * «Lugano, ospedale: nuovo reparto» senza che le due notizie siano la stessa,
  * e sostituire l'URL di una con quello dell'altra genera l'articolo dalla
  * pagina sbagliata. `minContainmentTokens: 0` ripristina la containment
- * incondizionata (segnali Trends, brevi per natura).
+ * incondizionata (segnali Trends, brevi per natura). `sources` sono i nomi,
+ * host o URL delle testate note dei due titoli: solo il loro suffisso si toglie.
  */
-export function headlineSimilarity(a, b, { minContainmentTokens = HEADLINE_MIN_CONTAINMENT_TOKENS } = {}) {
-  const aTokens = distinctiveHeadlineTokens(a);
-  const bTokens = distinctiveHeadlineTokens(b);
+export function headlineSimilarity(a, b, {
+  minContainmentTokens = HEADLINE_MIN_CONTAINMENT_TOKENS,
+  sources = [],
+} = {}) {
+  const sourceKeys = knownSourceKeys(sources);
+  const aTokens = distinctiveHeadlineTokens(a, sourceKeys);
+  const bTokens = distinctiveHeadlineTokens(b, sourceKeys);
   if (aTokens.length === 0 || bTokens.length === 0) return 0;
   const jaccard = jaccardSim(aTokens, bTokens);
   const shorter = Math.min(new Set(aTokens).size, new Set(bTokens).size);
@@ -333,8 +420,8 @@ export function headlineSimilarity(a, b, { minContainmentTokens = HEADLINE_MIN_C
 }
 
 /** Somiglianza fra il titolo di un candidato e quello di una bozza in attesa. */
-export function pendingDraftHeadlineSimilarity(a, b) {
-  return headlineSimilarity(a, b);
+export function pendingDraftHeadlineSimilarity(a, b, options) {
+  return headlineSimilarity(a, b, options);
 }
 
 /**
@@ -359,13 +446,18 @@ export function findPendingDraftConflict(drafts, candidate, {
       return { articleId: draft.articleId, reason: 'same-source', score: 1 };
     }
     if (!candidateHeadline || typeof similarity !== 'function') continue;
+    const sources = [
+      ...(Array.isArray(candidate.sources) ? candidate.sources : []),
+      ...knownSourceValuesFor(draft.sourceContext),
+      draft.sourceUrl,
+    ];
     const titles = [
       draft.sourceContext?.headline,
       draft.sourceTitle,
       draft.data?.content?.it?.title,
     ].filter((value) => typeof value === 'string' && value.trim());
     let best = 0;
-    for (const title of titles) best = Math.max(best, similarity(candidateHeadline, title) || 0);
+    for (const title of titles) best = Math.max(best, similarity(candidateHeadline, title, { sources }) || 0);
     if (best >= threshold) return { articleId: draft.articleId, reason: 'similar-headline', score: best };
   }
   return null;
@@ -390,6 +482,46 @@ export function errorCauseChain(error) {
   };
   walk(error, 0);
   return chain;
+}
+
+/**
+ * Un errore e' un esaurimento dei provider se il roster intero e' a terra
+ * (`ALL_MODELS_EXHAUSTED`) o se e' una quota esaurita, ma NON se la cascata non
+ * e' nemmeno partita perche' la scadenza era gia' passata
+ * (`deadlineExpiredBeforeCascade`): quello e' il tetto di tempo.
+ */
+export function isProviderExhaustionError(error, isQuotaExhausted = () => false) {
+  if (!error || typeof error !== 'object') return false;
+  if (error.deadlineExpiredBeforeCascade === true) return false;
+  return error.code === 'ALL_MODELS_EXHAUSTED' || isQuotaExhausted(error) === true;
+}
+
+/**
+ * Raccoglie gli esaurimenti dei provider visti durante la traduzione. Il
+ * recupero per campo assorbe gli errori (un campo resta in attesa, il run
+ * continua) e `assertNoPendingBodyTranslations` conserva solo i marker dei
+ * campi: senza questo segnale, una cascata esaurita e un rifiuto del contratto
+ * del body sono indistinguibili alla fine della ripresa.
+ */
+export function createProviderExhaustionTracker({ isQuotaExhausted = () => false } = {}) {
+  let count = 0;
+  let sites = [];
+  return {
+    /** Registra `error` se e' un esaurimento; `true` in quel caso. Non lancia mai. */
+    note(error, site = '') {
+      if (!isProviderExhaustionError(error, isQuotaExhausted)) return false;
+      count += 1;
+      if (site && !sites.includes(site)) sites.push(site);
+      return true;
+    },
+    reset() {
+      count = 0;
+      sites = [];
+    },
+    snapshot() {
+      return { count, sites: [...sites] };
+    },
+  };
 }
 
 /**
@@ -419,8 +551,10 @@ export function classifyPendingResumeEnd(error, {
   isDuplicate = false,
 } = {}) {
   const chain = errorCauseChain(error);
-  const providerDown = chain.some((entry) => entry?.deadlineExpiredBeforeCascade !== true
-    && (entry?.code === 'ALL_MODELS_EXHAUSTED' || isQuotaExhausted(entry) === true));
+  // Due fonti: la catena delle cause e il segnale raccolto DURANTE la traduzione
+  // per campo, che assorbe gli errori dei provider (`providerExhaustion`).
+  const providerDown = (Number(error?.providerExhaustion?.count) || 0) > 0
+    || chain.some((entry) => isProviderExhaustionError(entry, isQuotaExhausted));
   const codexDown = Boolean(codexStopReason) && codexStopReason !== phaseDeadlineStopReason;
   if (error?.pendingTranslationIncomplete) {
     if (providerDown) return { resume: false, reason: 'provider-exhausted' };

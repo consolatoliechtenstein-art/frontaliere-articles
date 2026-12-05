@@ -603,8 +603,10 @@ function cutFunction(name) {
 // Le funzioni vere di create-article.mjs, ritagliate dal sorgente: il file non e importabile.
 const resolveGoogleNewsHeadline = new Function(
   'sharedHeadlineSimilarity',
+  'knownSourceValuesFor',
+  'configuredNewsSourceNames',
   `${cutFunction('isGoogleNewsRssUrl')}\n${cutFunction('headlineSimilarity')}\n${cutFunction('resolveGoogleNewsHeadline')}\nreturn resolveGoogleNewsHeadline;`,
-)(pending.headlineSimilarity);
+)(pending.headlineSimilarity, pending.knownSourceValuesFor, () => ['https://www.corrieredelticino.ch/rss']);
 
 const GOOGLE_WRAPPER = 'https://news.google.com/rss/articles/CBMiabc';
 
@@ -636,28 +638,87 @@ test('i segnali Trends, brevi per natura, mantengono la containment incondiziona
   assert.match(CREATE_ARTICLE, /function trendSignalSimilarity\(signal, evidence\) \{\s+return sharedHeadlineSimilarity\(signal, evidence, \{ minContainmentTokens: 0 \}\);/u);
   assert.match(CREATE_ARTICLE, /attachTrendEvidenceToCandidates\(candidates, trendSignalSimilarity\)/u);
   // Unica implementazione: create-article non ricalcola piu Jaccard e containment per i titoli.
-  assert.match(CREATE_ARTICLE, /function headlineSimilarity\(a, b\) \{\s+return sharedHeadlineSimilarity\(a, b\);/u);
+  assert.match(CREATE_ARTICLE, /function headlineSimilarity\(a, b, options\) \{\s+return sharedHeadlineSimilarity\(a, b, options\);/u);
   assert.doesNotMatch(CREATE_ARTICLE, /function stripNewsSourceSuffix\(/u);
 });
 
-test('il suffisso della testata con en dash, em dash o barra verticale non entra nella somiglianza', () => {
-  const title = 'Salario minimo a Ginevra: nuovi importi dal primo gennaio';
-  for (const [a, b] of [
-    [`${title} – Corriere del Ticino`, `${title} – RSI Notizie`],
-    [`${title} — Corriere del Ticino`, `${title} | RSI Notizie`],
-    [`${title} - Corriere del Ticino`, `${title} — laRegione`],
-  ]) {
-    assert.equal(pending.headlineSimilarity(a, b), 1, `${a} / ${b}`);
+const TITLE = 'Salario minimo a Ginevra: nuovi importi dal primo gennaio';
+
+test('una testata nota dopo trattino, en dash, em dash o barra verticale si toglie, ovunque sia dichiarata', () => {
+  const sources = ['Corriere del Ticino', 'https://www.rsi.ch/news', 'laRegione'];
+  for (const suffix of ['- Corriere del Ticino', '– Corriere del Ticino', '— Corriere del Ticino', '| Corriere del Ticino', '– RSI Notizie', '| rsi', '- laRegione']) {
+    assert.equal(pending.stripNewsSourceSuffix(`${TITLE} ${suffix}`, sources), TITLE, suffix);
   }
-  assert.equal(pending.stripNewsSourceSuffix(`${title} – Corriere del Ticino`), title);
-  assert.equal(pending.stripNewsSourceSuffix(`${title} | RSI`), title);
-  assert.equal(pending.stripNewsSourceSuffix('Cantiere Cornavin - lavori fino al 2031'), 'Cantiere Cornavin');
+  // Il nome noto puo arrivare dall'host del feed, dal campo publisher o dalle fonti configurate.
+  assert.equal(pending.stripNewsSourceSuffix(`${TITLE} – Corriere del Ticino`, ['corrieredelticino.ch']), TITLE);
+  assert.equal(pending.stripNewsSourceSuffix(`${TITLE} | RSI`, ['https://www.rsi.ch/rss']), TITLE);
+  // Due titoli con testate diverse e lo stesso testo hanno somiglianza 1.
+  assert.equal(
+    pending.headlineSimilarity(`${TITLE} – Corriere del Ticino`, `${TITLE} | RSI`, { sources: ['Corriere del Ticino', 'rsi.ch'] }),
+    1,
+  );
+});
+
+test('un sottotitolo dopo un trattino lungo non e una testata e il titolo resta intero', () => {
+  const sources = ['Corriere del Ticino', 'rsi.ch'];
+  for (const title of [
+    'Cantiere Cornavin – lavori fino al 2031',
+    'Ospedale di Lugano — nuovo reparto di cardiologia',
+    'Salario minimo | nuovi importi a Ginevra',
+    'Cantiere Cornavin - lavori fino al 2031',
+  ]) {
+    assert.equal(pending.stripNewsSourceSuffix(title, sources), title, title);
+    // Senza testate note non si toglie mai niente.
+    assert.equal(pending.stripNewsSourceSuffix(title), title);
+  }
   // Un trattino senza spazi dentro il titolo non e un suffisso.
-  assert.equal(pending.stripNewsSourceSuffix('Ex-dipendenti: nuove regole'), 'Ex-dipendenti: nuove regole');
-  // Con URL diversi, una notizia gia coperta da una bozza viene riconosciuta anche col suffisso.
-  const drafts = [draftFor('salario', { sourceUrl: 'https://a.ch/1', headline: `${title} – Corriere del Ticino`, title })];
-  const conflict = pending.findPendingDraftConflict(drafts, { sourceUrl: 'https://b.ch/2', headline: `${title} — RSI Notizie` });
-  assert.equal(conflict?.reason, 'similar-headline');
+  assert.equal(pending.stripNewsSourceSuffix('Ex-dipendenti: nuove regole', sources), 'Ex-dipendenti: nuove regole');
+  // Un segmento che solo contiene il nome noto in mezzo a un sottotitolo lungo non lo e.
+  assert.equal(
+    pending.stripNewsSourceSuffix('Il caso – la RSI racconta come cambia il lavoro frontaliero', ['rsi.ch']),
+    'Il caso – la RSI racconta come cambia il lavoro frontaliero',
+  );
+});
+
+test('due titoli con lo stesso prefisso e sottotitoli diversi non hanno somiglianza 1', () => {
+  const a = 'Ospedale di Lugano – nuovo reparto di cardiologia aperto ai pazienti';
+  const b = 'Ospedale di Lugano – sciopero degli infermieri dal primo marzo';
+  const options = { sources: ['Corriere del Ticino', 'rsi.ch', 'laregione.ch'] };
+  assert.ok(pending.headlineSimilarity(a, b, options) < 0.5, 'il prefisso comune non basta');
+  assert.ok(pending.headlineSimilarity(a, b, { ...options, minContainmentTokens: 0 }) < 0.72);
+  // E con Google News: l'URL non passa alla pagina dell'altra notizia.
+  const resolved = resolveGoogleNewsHeadline(
+    { headline: a, url: GOOGLE_WRAPPER, relatedHeadlines: [] },
+    [{ headline: b, url: 'https://altra-notizia.ch/sciopero', source: 'altra' }],
+  );
+  assert.equal(resolved.url, GOOGLE_WRAPPER);
+  assert.equal(resolved._needsGoogleNewsDecode, true);
+});
+
+test('Google News: la testata dichiarata dal feed si toglie e la stessa notizia si risolve ancora', () => {
+  const resolved = resolveGoogleNewsHeadline(
+    { headline: `${TITLE} – Corriere del Ticino`, url: GOOGLE_WRAPPER, relatedHeadlines: [], _publisherHost: 'corrieredelticino.ch' },
+    [{ headline: `${TITLE} | RSI`, url: 'https://www.rsi.ch/salario', source: 'rsi.ch' }],
+  );
+  assert.equal(resolved.url, 'https://www.rsi.ch/salario');
+  assert.equal(resolved._resolvedGoogleNewsScore, 1);
+});
+
+test('bozza in attesa: lo stesso titolo con la testata della bozza si riconosce, un sottotitolo diverso no', () => {
+  const drafts = [{
+    articleId: 'salario',
+    sourceUrl: 'https://www.corrieredelticino.ch/a/1',
+    sourceTitle: `${TITLE} – Corriere del Ticino`,
+    sourceContext: {},
+    data: { content: { it: { title: 'Titolo IT senza relazione alcuna' } } },
+  }];
+  const same = pending.findPendingDraftConflict(drafts, { sourceUrl: 'https://altro.ch/2', headline: `${TITLE} | RSI`, sources: ['rsi.ch'] });
+  assert.equal(same?.reason, 'similar-headline');
+  const subtitle = pending.findPendingDraftConflict(
+    [{ ...drafts[0], sourceTitle: 'Ospedale di Lugano – nuovo reparto di cardiologia aperto ai pazienti' }],
+    { sourceUrl: 'https://altro.ch/3', headline: 'Ospedale di Lugano – sciopero degli infermieri dal primo marzo', sources: ['rsi.ch'] },
+  );
+  assert.equal(subtitle, null);
 });
 
 test('catena delle cause: copre gli errors di un AggregateError e resta limitata', () => {
@@ -679,4 +740,58 @@ test('la catena reale di una traduzione incompleta e di due anelli: bastano 5 li
   assert.doesNotMatch(assertBody.slice(0, assertBody.indexOf('\n}\n')), /cause/u);
   assert.match(CREATE_ARTICLE, /if \(missingFields\.length > 0 && translationError\?\.pendingBodyTranslations\) \{\s+rejectIncompleteTranslation\(missingFields, translationError\);/u);
   assert.equal(pending.errorCauseChain(incomplete(new Error('pendenti'))).length, 2);
+});
+
+// ── esaurimento dei provider assorbito dal recupero per campo ──────────────
+
+test('il tracker conta solo gli esaurimenti veri, non il tetto di tempo ne gli errori qualunque', () => {
+  const isQuotaExhausted = (entry) => /daily quota/iu.test(String(entry?.message || ''));
+  const tracker = pending.createProviderExhaustionTracker({ isQuotaExhausted });
+  assert.deepEqual(tracker.snapshot(), { count: 0, sites: [] });
+  assert.equal(tracker.note(new Error('numeric-association'), 'missing-field-retry'), false);
+  assert.equal(tracker.note(exhausted({ deadlineBeforeCascade: true }), 'missing-field-retry'), false, 'scadenza prima della cascata: tetto di tempo');
+  assert.equal(tracker.note(null), false);
+  assert.equal(tracker.note(exhausted(), 'missing-field-retry'), true);
+  assert.equal(tracker.note(exhausted(), 'missing-field-retry'), true);
+  assert.equal(tracker.note(new Error('Daily quota exceeded'), 'pending-body-lane'), true);
+  assert.deepEqual(tracker.snapshot(), { count: 3, sites: ['missing-field-retry', 'pending-body-lane'] });
+  tracker.reset();
+  assert.deepEqual(tracker.snapshot(), { count: 0, sites: [] });
+});
+
+test('traduzione incompleta senza causa ma con esaurimento assorbito per campo: si rilancia, non si scansiona', () => {
+  // La forma reale: errore di rejectIncompleteTranslation senza provider nella catena (assertNoPendingBodyTranslations
+  // conserva solo i marker), con il segnale raccolto durante il recupero per campo.
+  const error = incomplete(new Error('Traduzioni body pendenti: en.body1'));
+  assert.deepEqual(pending.classifyPendingResumeEnd(error, {}), { resume: true, reason: 'translation-incomplete' }, 'senza segnale si prosegue');
+  error.providerExhaustion = { count: 2, sites: ['missing-field-retry'] };
+  assert.deepEqual(pending.classifyPendingResumeEnd(error, {}), { resume: false, reason: 'provider-exhausted' });
+  // Un segnale a zero non blocca.
+  error.providerExhaustion = { count: 0, sites: [] };
+  assert.equal(pending.classifyPendingResumeEnd(error, {}).resume, true);
+});
+
+test('create-article raccoglie l\'esaurimento in ogni punto che assorbe errori di traduzione e lo allega all\'errore', () => {
+  assert.match(CREATE_ARTICLE, /const _translationProviderExhaustion = createProviderExhaustionTracker\(\{ isQuotaExhausted: isQuotaExhaustedError \}\);/u);
+  // Reset a ogni traduzione, prima di qualunque lavoro.
+  const start = CREATE_ARTICLE.indexOf('async function translateArticle(data) {');
+  assert.ok(CREATE_ARTICLE.indexOf('_translationProviderExhaustion.reset();', start) > start);
+  assert.ok(CREATE_ARTICLE.indexOf('_translationProviderExhaustion.reset();', start) < CREATE_ARTICLE.indexOf('resetBodyTranslationPending(data);', start) + 1);
+  for (const site of ['locale-batch', 'missing-field-retry', 'truncation-retry', 'translation-check-retry', 'pending-body-lane']) {
+    assert.ok(CREATE_ARTICLE.includes(`_translationProviderExhaustion.note(`) && CREATE_ARTICLE.includes(`'${site}')`), `manca il punto ${site}`);
+  }
+  // Ogni catch che assorbe un errore di retry registra PRIMA di assorbirlo.
+  assert.match(CREATE_ARTICLE, /catch \(retryErr\) \{\s+_translationProviderExhaustion\.note\(retryErr, 'missing-field-retry'\);\s+pendingReason = 'retry-error';/u);
+  assert.match(CREATE_ARTICLE, /catch \(retryErr\) \{\s+_translationProviderExhaustion\.note\(retryErr, 'truncation-retry'\);\s+pendingReason = 'truncation-retry-error';/u);
+  assert.match(CREATE_ARTICLE, /Promise\.resolve\(attempt\)\.catch\(\(laneError\) => \{[\s\S]*?_translationProviderExhaustion\.note\(laneError, 'pending-body-lane'\);\s+throw laneError;/u);
+  // Allegato all'errore di traduzione incompleta, letto da classifyPendingResumeEnd.
+  assert.match(CREATE_ARTICLE, /error\.providerExhaustion = _translationProviderExhaustion\.snapshot\(\);/u);
+});
+
+test('l\'aggancio non tocca la sezione identica di free-translate: il segnale vive in create-article e nel modulo corpus-only', () => {
+  const section = FREE_TRANSLATE.slice(
+    FREE_TRANSLATE.indexOf('// ── Codex Luna Max (decisione del proprietario'),
+    FREE_TRANSLATE.indexOf('// ── Google Cloud Translation'),
+  );
+  assert.doesNotMatch(section, /providerExhaustion|createProviderExhaustionTracker/u);
 });
