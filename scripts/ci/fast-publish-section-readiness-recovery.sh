@@ -12,7 +12,7 @@ set -euo pipefail
 
 # Generazione della recovery: la run originaria e' la 0, ogni recovery ha il
 # prefisso `readiness-recovery-g<N>-`. Tetto a 3: una coda che non si smaltisce
-# non produce una catena infinita di dispatch (ogni giro attende 90 minuti).
+# non produce una catena infinita di dispatch (ogni giro attende al massimo 25 minuti fuori slot piu' 10 sotto slot).
 max_generation=3
 generation=0
 if [[ "${PARENT_NONCE:-}" =~ ^readiness-recovery-g([0-9]+)- ]]; then

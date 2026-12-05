@@ -4,12 +4,12 @@
   "section": "canton-ju",
   "canton": "JU",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "bb2b28192c41b17be87ca7f1925d6863ec0a3693f2b9c6f274d6fd38b8c9ec33",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "a98be425ecde2ee0c23a45a365fc4ae405de69efed67bab05295f85945b47bff",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "6",
+          "value": "8",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -32,18 +32,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Monsieur Bosseigne chez la BFM",
-              "detail": "Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monsieur-bosseigne-chez-la-bfm/"
-            },
-            {
-              "label": "STAGE DANSE DU TOURNOIEMENT 28 ET 29 NOVEMBRE",
-              "detail": "Stage de danse, Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/stage-danse-du-tournoiement-28-et-29-novembre/"
-            },
             {
               "label": "Santa's House",
               "detail": "Gîte rural La Bergerie, Courchavon",
@@ -67,11 +55,35 @@
               "detail": "Courchavon-Mormont, Courchavon",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/mittwochnachmittags-im-haus-des-weihnachtsmanns-in-mormont-courchavon/"
+            },
+            {
+              "label": "Christmas Market Delémont",
+              "detail": "Delémont",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/christmas-market-delemont/"
+            },
+            {
+              "label": "Concert annuel de la Fanfare Union Instrumentale de Courroux",
+              "detail": "Halle polyvalente Courroux, Courroux",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/evenements/musique/courroux/concert-annuel-de-la-fanfare-union-instrumentale-de-courroux_AEJen5A"
+            },
+            {
+              "label": "\"Le Messie\" de Haendel",
+              "detail": "Porrentruy",
+              "date": "2026-12-18",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/le-messie-de-haendel/"
+            },
+            {
+              "label": "Nuit table basse: Tickles, Petit Bureau, Mouche-miel, Basalte & Sauvageoness",
+              "detail": "Le Soleil, Saignelégier",
+              "date": "2026-12-18",
+              "url": "https://www.guidle.com/it/evenements/musique/saignelegier/nuit-table-basse-tickles-petit-bureau-mouche-miel-basalte-und-sauvageoness_A8ggQAg"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/giura/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -99,7 +111,7 @@
           "url": "/eventi/giura/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "JU",
@@ -109,7 +121,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "6",
+          "value": "8",
           "note": "from the site’s events calendar"
         }
       ],
@@ -119,18 +131,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Monsieur Bosseigne chez la BFM",
-              "detail": "Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monsieur-bosseigne-chez-la-bfm/"
-            },
-            {
-              "label": "STAGE DANSE DU TOURNOIEMENT 28 ET 29 NOVEMBRE",
-              "detail": "Stage de danse, Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/stage-danse-du-tournoiement-28-et-29-novembre/"
-            },
             {
               "label": "Santa's House",
               "detail": "Gîte rural La Bergerie, Courchavon",
@@ -154,11 +154,35 @@
               "detail": "Courchavon-Mormont, Courchavon",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/mittwochnachmittags-im-haus-des-weihnachtsmanns-in-mormont-courchavon/"
+            },
+            {
+              "label": "Christmas Market Delémont",
+              "detail": "Delémont",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/christmas-market-delemont/"
+            },
+            {
+              "label": "Concert annuel de la Fanfare Union Instrumentale de Courroux",
+              "detail": "Halle polyvalente Courroux, Courroux",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/evenements/musique/courroux/concert-annuel-de-la-fanfare-union-instrumentale-de-courroux_AEJen5A"
+            },
+            {
+              "label": "\"Le Messie\" de Haendel",
+              "detail": "Porrentruy",
+              "date": "2026-12-18",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/le-messie-de-haendel/"
+            },
+            {
+              "label": "Nuit table basse: Tickles, Petit Bureau, Mouche-miel, Basalte & Sauvageoness",
+              "detail": "Le Soleil, Saignelégier",
+              "date": "2026-12-18",
+              "url": "https://www.guidle.com/it/evenements/musique/saignelegier/nuit-table-basse-tickles-petit-bureau-mouche-miel-basalte-und-sauvageoness_A8ggQAg"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/jura/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -186,7 +210,7 @@
           "url": "/en/events/jura/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "JU",
@@ -196,7 +220,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "6",
+          "value": "8",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -206,18 +230,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "Monsieur Bosseigne chez la BFM",
-              "detail": "Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monsieur-bosseigne-chez-la-bfm/"
-            },
-            {
-              "label": "STAGE DANSE DU TOURNOIEMENT 28 ET 29 NOVEMBRE",
-              "detail": "Stage de danse, Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/stage-danse-du-tournoiement-28-et-29-novembre/"
-            },
             {
               "label": "Das Haus des Weihnachtsmanns",
               "detail": "Gîte rural La Bergerie, Courchavon",
@@ -241,11 +253,35 @@
               "detail": "Courchavon-Mormont, Courchavon",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/mittwochnachmittags-im-haus-des-weihnachtsmanns-in-mormont-courchavon/"
+            },
+            {
+              "label": "Weihnachtsmarkt Delémont",
+              "detail": "Delémont",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/christmas-market-delemont/"
+            },
+            {
+              "label": "Concert annuel de la Fanfare Union Instrumentale de Courroux",
+              "detail": "Halle polyvalente Courroux, Courroux",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/evenements/musique/courroux/concert-annuel-de-la-fanfare-union-instrumentale-de-courroux_AEJen5A"
+            },
+            {
+              "label": "\"Le Messie\" de Haendel",
+              "detail": "Porrentruy",
+              "date": "2026-12-18",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/le-messie-de-haendel/"
+            },
+            {
+              "label": "Nuit table basse: Tickles, Petit Bureau, Mouche-miel, Basalte & Sauvageoness",
+              "detail": "Le Soleil, Saignelégier",
+              "date": "2026-12-18",
+              "url": "https://www.guidle.com/it/evenements/musique/saignelegier/nuit-table-basse-tickles-petit-bureau-mouche-miel-basalte-und-sauvageoness_A8ggQAg"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/jura/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -273,7 +309,7 @@
           "url": "/de/veranstaltungen/jura/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "JU",
@@ -283,7 +319,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "6",
+          "value": "8",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -293,18 +329,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Monsieur Bosseigne chez la BFM",
-              "detail": "Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/monsieur-bosseigne-chez-la-bfm/"
-            },
-            {
-              "label": "STAGE DANSE DU TOURNOIEMENT 28 ET 29 NOVEMBRE",
-              "detail": "Stage de danse, Saignelégier",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/stage-danse-du-tournoiement-28-et-29-novembre/"
-            },
             {
               "label": "La Maison du Père Noël",
               "detail": "Gîte rural La Bergerie, Courchavon",
@@ -328,11 +352,35 @@
               "detail": "Courchavon-Mormont, Courchavon",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/mittwochnachmittags-im-haus-des-weihnachtsmanns-in-mormont-courchavon/"
+            },
+            {
+              "label": "Marché de Noël Delémont",
+              "detail": "Delémont",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/christmas-market-delemont/"
+            },
+            {
+              "label": "Concert annuel de la Fanfare Union Instrumentale de Courroux",
+              "detail": "Halle polyvalente Courroux, Courroux",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/evenements/musique/courroux/concert-annuel-de-la-fanfare-union-instrumentale-de-courroux_AEJen5A"
+            },
+            {
+              "label": "\"Le Messie\" de Haendel",
+              "detail": "Porrentruy",
+              "date": "2026-12-18",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/le-messie-de-haendel/"
+            },
+            {
+              "label": "Nuit table basse: Tickles, Petit Bureau, Mouche-miel, Basalte & Sauvageoness",
+              "detail": "Le Soleil, Saignelégier",
+              "date": "2026-12-18",
+              "url": "https://www.guidle.com/it/evenements/musique/saignelegier/nuit-table-basse-tickles-petit-bureau-mouche-miel-basalte-und-sauvageoness_A8ggQAg"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/jura/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -360,7 +408,7 @@
           "url": "/fr/evenements/jura/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

@@ -4,8 +4,8 @@
   "section": "canton-fr",
   "canton": "FR",
   "topic": "pensioni",
-  "updatedAt": "2026-11-26T07:02:23.749Z",
-  "contentHash": "b6798ff18a9e2de4ffca6eaa9cf65b63bcf07e7eab624bdd050cc26dfb642841",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "87601f3bb4d2565d8df6df68c60fc196b6ea653b42675118695c4227f9e4ac17",
   "blocks": [
     {
       "id": "parametri-previdenza",
@@ -24,7 +24,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-25T16:08:35.229Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -154,14 +154,9 @@
               "label": "Journées d’action pour les droits des personnes handicapées 2027",
               "date": "2026-10-25T16:25:20.000Z",
               "url": "https://www.fr.ch/sante/invalidite-et-handicap/journees-daction-pour-les-droits-des-personnes-handicapees-2027"
-            },
-            {
-              "label": "Essentiel+ 2025",
-              "date": "2026-08-05",
-              "url": "https://www.ecasfr.ch/fr/Actualites/Essentiel-2025.html"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -197,7 +192,7 @@
           "url": "/pensioni/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "FR",
@@ -324,14 +319,9 @@
               "label": "Journées d’action pour les droits des personnes handicapées 2027",
               "date": "2026-10-25T16:25:20.000Z",
               "url": "https://www.fr.ch/sante/invalidite-et-handicap/journees-daction-pour-les-droits-des-personnes-handicapees-2027"
-            },
-            {
-              "label": "Essentiel+ 2025",
-              "date": "2026-08-05",
-              "url": "https://www.ecasfr.ch/fr/Actualites/Essentiel-2025.html"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -367,7 +357,7 @@
           "url": "/en/pensions/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "FR",
@@ -494,14 +484,9 @@
               "label": "Journées d’action pour les droits des personnes handicapées 2027",
               "date": "2026-10-25T16:25:20.000Z",
               "url": "https://www.fr.ch/sante/invalidite-et-handicap/journees-daction-pour-les-droits-des-personnes-handicapees-2027"
-            },
-            {
-              "label": "Essentiel+ 2025",
-              "date": "2026-08-05",
-              "url": "https://www.ecasfr.ch/fr/Actualites/Essentiel-2025.html"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -537,7 +522,7 @@
           "url": "/de/renten/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "FR",
@@ -664,14 +649,9 @@
               "label": "Journées d’action pour les droits des personnes handicapées 2027",
               "date": "2026-10-25T16:25:20.000Z",
               "url": "https://www.fr.ch/sante/invalidite-et-handicap/journees-daction-pour-les-droits-des-personnes-handicapees-2027"
-            },
-            {
-              "label": "Essentiel+ 2025",
-              "date": "2026-08-05",
-              "url": "https://www.ecasfr.ch/fr/Actualites/Essentiel-2025.html"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -707,7 +687,7 @@
           "url": "/fr/retraites/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

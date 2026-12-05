@@ -4,14 +4,14 @@
   "section": "canton-ur",
   "canton": "UR",
   "topic": "carburanti",
-  "updatedAt": "2026-11-26T07:02:23.749Z",
-  "contentHash": "e8585a61976ea7ec2e9924a3f9d2dc0abee5fcaaa6c7aba2f83acb10c195ecc7",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "01de6f62e58bef1cbfb7c3c6c5158d419a6343cae8c7e69d93540bf44a890ed6",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-25T17:35:23.405Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2027-01-02T00:00:00.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,23 +42,35 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Uri: compensazione parziale del rincaro all'1,1% nel 2027",
+          "url": "/articoli-uri/uri-rincaro-statali-2027/",
+          "excerpt": "Il governo urano annuncia per il personale dello Stato un adeguamento arrotondato all'1,1%, senza recuperare per intero il rincaro accumulato.",
+          "date": "2026-12-05T10:46:39.918Z"
+        },
+        {
+          "title": "Uri consulta il progetto di legge sul portale comune",
+          "url": "/articoli-uri/uri-portale-servizi-digitali/",
+          "excerpt": "Il governo urano consulta un disegno di legge per un portale condiviso; la consultazione si chiude il 28 febbraio.",
+          "date": "2026-12-04T10:39:27.182Z"
+        },
         {
           "title": "Radweg Altdorf-Seedorf: Nessun servizio invernale su Byfangweg",
           "url": "/articoli-uri/radweg-altdorf-seedorf-lavori/",
@@ -76,18 +88,6 @@
           "url": "/articoli-uri/blocco-roccia-meiental/",
           "excerpt": "Un blocco di roccia ha danneggiato strada cantonale e linea elettrica nel Meiental.",
           "date": "2026-11-20T16:58:49.042Z"
-        },
-        {
-          "title": "Uri: Jürg Janett nuovo capo di protezione e militare",
-          "url": "/articoli-uri/janett-protezione-uri/",
-          "excerpt": "Il Consiglio di Stato di Uri ha scelto il colonnello Jürg Janett per l'Ufficio della protezione della popolazione e militare e lo Stato maggiore cantonale.",
-          "date": "2026-11-11T23:29:16.716Z"
-        },
-        {
-          "title": "Peter Schuler sarà il nuovo presidente di Spiringen",
-          "url": "/articoli-uri/presidenza-spiringen-schuler/",
-          "excerpt": "Peter Schuler, vicepresidente in carica, subentrerà a René Müller il 1° gennaio; il mandato indicato è 2026/27.",
-          "date": "2026-11-08T05:26:38.176Z"
         }
       ],
       "links": [
@@ -100,7 +100,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "UR",
@@ -110,14 +110,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -129,23 +129,35 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Uri: partial compensation for inflation at 1,1% in 2027",
+          "url": "/en/uri-articles/uri-public-staff-inflation-2027/",
+          "excerpt": "The Uri government announces an adjustment rounded to 1,1% for state employees, without fully making up for the accumulated inflation.",
+          "date": "2026-12-05T10:46:39.918Z"
+        },
+        {
+          "title": "Uri consults on a bill for a common portal",
+          "url": "/en/uri-articles/uri-digital-public-services-portal/",
+          "excerpt": "The Uri government is consulting on a bill for a shared portal; the consultation closes on February 28.",
+          "date": "2026-12-04T10:39:27.182Z"
+        },
         {
           "title": "Altdorf-Seedorf cycle path: No winter service on Byfangweg",
           "url": "/en/uri-articles/altdorf-seedorf-path-works/",
@@ -163,18 +175,6 @@
           "url": "/en/uri-articles/rockfall-road-meiental/",
           "excerpt": "A rockfall damaged the cantonal road and power line in Meiental.",
           "date": "2026-11-20T16:58:49.042Z"
-        },
-        {
-          "title": "Uri: Jürg Janett new head of civil protection and military affairs",
-          "url": "/en/uri-articles/janett-population-protection-uri/",
-          "excerpt": "The Council of State of Uri has chosen Colonel Jürg Janett for the Office of Population and Military Protection and the Cantonal Staff.",
-          "date": "2026-11-11T23:29:16.716Z"
-        },
-        {
-          "title": "Peter Schuler will be the new president of Spiringen",
-          "url": "/en/uri-articles/spiringen-municipal-president-schuler/",
-          "excerpt": "Peter Schuler, the incumbent vice president, will succeed René Müller on January 1; the term indicated is 2026/27.",
-          "date": "2026-11-08T05:26:38.176Z"
         }
       ],
       "links": [
@@ -187,7 +187,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "UR",
@@ -197,14 +197,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -216,23 +216,35 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Uri: teilweiser Ausgleich der Teuerung von 1,1 % im Jahr 2027",
+          "url": "/de/uri-artikel/uri-teuerungsausgleich-staatspersonal-2027/",
+          "excerpt": "Die Urner Regierung kündigt für das Staatspersonal eine auf 1,1 % gerundete Anpassung an, ohne die kumulierte Teuerung vollständig auszugleichen.",
+          "date": "2026-12-05T10:46:39.918Z"
+        },
+        {
+          "title": "Uri konsultiert den Gesetzesentwurf zum gemeinsamen Portal",
+          "url": "/de/uri-artikel/uri-digitales-behoerdenportal/",
+          "excerpt": "Die Urner Regierung konsultiert einen Gesetzesentwurf für ein gemeinsames Portal; die Vernehmlassung endet am 28. Februar.",
+          "date": "2026-12-04T10:39:27.182Z"
+        },
         {
           "title": "Radweg Altdorf-Seedorf: Kein Winterdienst auf dem Byfangweg",
           "url": "/de/uri-artikel/radweg-altdorf-seedorf-arbeiten/",
@@ -250,18 +262,6 @@
           "url": "/de/uri-artikel/felsblock-strasse-meiental/",
           "excerpt": "Ein Felsblock hat die Kantonsstraße und die Stromleitung im Meiental beschädigt.",
           "date": "2026-11-20T16:58:49.042Z"
-        },
-        {
-          "title": "Uri: Jürg Janett neuer Chef für Schutz und Militär",
-          "url": "/de/uri-artikel/janett-bevoelkerungsschutz-uri/",
-          "excerpt": "Der Regierungsrat von Uri hat Oberst Jürg Janett für das Amt für Bevölkerungsschutz und Militär sowie für den Kantonsstab gewählt.",
-          "date": "2026-11-11T23:29:16.716Z"
-        },
-        {
-          "title": "Peter Schuler wird der neue Präsident von Spiringen",
-          "url": "/de/uri-artikel/spiringen-gemeindepraesident-schuler/",
-          "excerpt": "Peter Schuler, der amtierende Vizepräsident, wird am 1. Januar die Nachfolge von René Müller antreten; die angegebene Amtsdauer lautet 2026/27.",
-          "date": "2026-11-08T05:26:38.176Z"
         }
       ],
       "links": [
@@ -274,7 +274,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "UR",
@@ -284,14 +284,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -303,23 +303,35 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Uri : compensation partielle du renchérissement à 1,1 % en 2027",
+          "url": "/fr/articles-uri/uri-compensation-rencherissement-personnel-2027/",
+          "excerpt": "Le gouvernement uranais annonce pour le personnel de l’État une adaptation arrondie à 1,1 %, sans compenser intégralement le renchérissement accumulé.",
+          "date": "2026-12-05T10:46:39.918Z"
+        },
+        {
+          "title": "Uri consulte le projet de loi sur le portail commun",
+          "url": "/fr/articles-uri/uri-portail-services-publics-numeriques/",
+          "excerpt": "Le gouvernement uranais consulte un projet de loi pour un portail partagé ; la consultation se termine le 28 février.",
+          "date": "2026-12-04T10:39:27.182Z"
+        },
         {
           "title": "Piste cyclable Altdorf-Seedorf : Aucun service hivernal sur Byfangweg",
           "url": "/fr/articles-uri/chemin-altdorf-seedorf-travaux/",
@@ -337,18 +349,6 @@
           "url": "/fr/articles-uri/bloc-roche-route-meiental/",
           "excerpt": "Un bloc rocheux a endommagé une route cantonale et une ligne électrique dans le Meiental.",
           "date": "2026-11-20T16:58:49.042Z"
-        },
-        {
-          "title": "Uri : Jürg Janett, nouveau chef de la protection et des affaires militaires",
-          "url": "/fr/articles-uri/janett-protection-population-uri/",
-          "excerpt": "Le Conseil d'État d'Uri a choisi le colonel Jürg Janett pour diriger l'Office de la protection de la population et des affaires militaires ainsi que l'état-major cantonal.",
-          "date": "2026-11-11T23:29:16.716Z"
-        },
-        {
-          "title": "Peter Schuler sera le nouveau président de Spiringen",
-          "url": "/fr/articles-uri/spiringen-president-communal-schuler/",
-          "excerpt": "Peter Schuler, vice-président en exercice, succédera à René Müller le 1er janvier ; le mandat indiqué est 2026/27.",
-          "date": "2026-11-08T05:26:38.176Z"
         }
       ],
       "links": [
@@ -361,7 +361,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

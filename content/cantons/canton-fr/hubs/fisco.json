@@ -4,8 +4,8 @@
   "section": "canton-fr",
   "canton": "FR",
   "topic": "fisco",
-  "updatedAt": "2026-11-15T12:42:19.424Z",
-  "contentHash": "8ffbb45e71e538157b9f630b1232514a44018f3286919672f8f3756cab1eac2a",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "6b665324be03f53ad6242e9b713cbfd7196cc90ddc388f5f2269fccd06daedaa",
   "blocks": [
     {
       "id": "onere-fiscale",
@@ -19,7 +19,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-14T21:43:27.949Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -127,19 +127,9 @@
               "label": "Prévention du phishing - communiquer avec le SCC",
               "date": "2026-10-06T13:37:38.000Z",
               "url": "https://www.fr.ch/impots/personnes-physiques/prevention-du-phishing-communiquer-avec-le-scc"
-            },
-            {
-              "label": "Änderungen bei den QR-Codes",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/de/find/kstv/news/aenderungen-bei-den-qr-codes"
-            },
-            {
-              "label": "Modification des codes QR",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/dfin/scc/actualites/modification-des-codes-qr"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -203,7 +193,7 @@
           "url": "/fisco/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "FR",
@@ -308,19 +298,9 @@
               "label": "Prévention du phishing - communiquer avec le SCC",
               "date": "2026-10-06T13:37:38.000Z",
               "url": "https://www.fr.ch/impots/personnes-physiques/prevention-du-phishing-communiquer-avec-le-scc"
-            },
-            {
-              "label": "Änderungen bei den QR-Codes",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/de/find/kstv/news/aenderungen-bei-den-qr-codes"
-            },
-            {
-              "label": "Modification des codes QR",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/dfin/scc/actualites/modification-des-codes-qr"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -383,7 +363,7 @@
           "url": "/en/tax/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "FR",
@@ -488,19 +468,9 @@
               "label": "Prévention du phishing - communiquer avec le SCC",
               "date": "2026-10-06T13:37:38.000Z",
               "url": "https://www.fr.ch/impots/personnes-physiques/prevention-du-phishing-communiquer-avec-le-scc"
-            },
-            {
-              "label": "Änderungen bei den QR-Codes",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/de/find/kstv/news/aenderungen-bei-den-qr-codes"
-            },
-            {
-              "label": "Modification des codes QR",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/dfin/scc/actualites/modification-des-codes-qr"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -563,7 +533,7 @@
           "url": "/de/steuern/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "FR",
@@ -668,19 +638,9 @@
               "label": "Prévention du phishing - communiquer avec le SCC",
               "date": "2026-10-06T13:37:38.000Z",
               "url": "https://www.fr.ch/impots/personnes-physiques/prevention-du-phishing-communiquer-avec-le-scc"
-            },
-            {
-              "label": "Änderungen bei den QR-Codes",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/de/find/kstv/news/aenderungen-bei-den-qr-codes"
-            },
-            {
-              "label": "Modification des codes QR",
-              "date": "2026-08-06T07:20:00.000Z",
-              "url": "https://www.fr.ch/dfin/scc/actualites/modification-des-codes-qr"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -744,7 +704,7 @@
           "url": "/fr/fiscalite/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

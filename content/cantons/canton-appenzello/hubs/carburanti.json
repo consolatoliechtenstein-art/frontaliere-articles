@@ -4,14 +4,14 @@
   "section": "canton-appenzello",
   "canton": "APPENZELLO",
   "topic": "carburanti",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "f2083f95e8e8935cb267d67ba6950bdab768ba3bf1cb7eef81604117f10a7c1c",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "3280a9b1ae29da0a3cfcd2668c57e334538d71cf7876db86b68d12744a9ea671",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-27T16:58:07.780Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2026-12-11T15:17:45.096Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,35 +42,47 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzina 95 — Austria",
-              "value": "1,575 EUR/l",
-              "detail": "media regionale: minimo 1,569 EUR/l, 15 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1,677 EUR/l",
+              "detail": "media regionale: minimo 1,673 EUR/l, 10 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "1,971 EUR/l",
-              "detail": "media regionale: minimo 1,962 EUR/l, 10 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,003 EUR/l",
+              "detail": "media regionale: minimo 1,944 EUR/l, 10 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "La legge di polizia di Appenzello Esterno va al voto",
+          "url": "/articoli-appenzello/voto-polizia-appenzello/",
+          "excerpt": "Il Consiglio cantonale ha approvato la revisione il 24 agosto; il Governo ha confermato il referendum.",
+          "date": "2026-12-05T12:54:42.154Z"
+        },
+        {
+          "title": "San Gallo assume vigilanza sullo stato civile",
+          "url": "/articoli-appenzello/vigilanza-stato-civile/",
+          "excerpt": "Nell'agosto 2026 il Consiglio cantonale di Appenzello Esterno ha modificato la legge, base indicata per il passaggio della vigilanza a San Gallo.",
+          "date": "2026-12-04T13:02:38.336Z"
+        },
         {
           "title": "Governo Appenzello Esterno verifica ulteriori risparmi",
           "url": "/articoli-appenzello/appenzello-esterno-risparmio-verifica/",
@@ -88,18 +100,6 @@
           "url": "/articoli-appenzello/herisau-chiude-confezione-tende/",
           "excerpt": "Filtex chiude a Herisau il laboratorio di confezione di tende: la società cita il mercato svizzero dei tessili per la casa e 15 dipendenti coinvolti.",
           "date": "2026-11-20T19:03:28.168Z"
-        },
-        {
-          "title": "Simon Graf scelto come medico cantonale dei due Appenzello",
-          "url": "/articoli-appenzello/simon-graf-medico-cantonale/",
-          "excerpt": "Simon Graf succede a Henrik Berthel come medico cantonale per Appenzello Esterno e Appenzello Interno, sulla base di un accordo sulle prestazioni.",
-          "date": "2026-11-19T08:14:27.826Z"
-        },
-        {
-          "title": "Gewerbeverband raccomanda Jung e Ruprecht nel 2027",
-          "url": "/articoli-appenzello/governo-appenzello-candidati/",
-          "excerpt": "Il Gewerbeverband raccomanda Karin Jung (FDP) e Balz Ruprecht (EVP) per il seggio lasciato libero alle elezioni di fine febbraio 2027.",
-          "date": "2026-11-10T11:50:35.348Z"
         }
       ],
       "links": [
@@ -112,7 +112,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "APPENZELLO",
@@ -122,14 +122,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -141,35 +141,47 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Petrol 95 — Austria",
-              "value": "1.575 EUR/l",
-              "detail": "regional average: lowest 1.569 EUR/l, 15 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1.677 EUR/l",
+              "detail": "regional average: lowest 1.673 EUR/l, 10 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "1.971 EUR/l",
-              "detail": "regional average: lowest 1.962 EUR/l, 10 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.003 EUR/l",
+              "detail": "regional average: lowest 1.944 EUR/l, 10 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Appenzell Ausserrhoden's Police Act goes to a vote",
+          "url": "/en/appenzell-articles/appenzell-police-law-vote/",
+          "excerpt": "The Cantonal Council approved the revision on August 24; the Government confirmed the referendum.",
+          "date": "2026-12-05T12:54:42.154Z"
+        },
+        {
+          "title": "St. Gallen takes over supervision of civil status",
+          "url": "/en/appenzell-articles/st-gallen-civil-registry-oversight/",
+          "excerpt": "In August 2026, the Cantonal Council of Appenzell Ausserrhoden amended the law, the stated basis for the transfer of supervision to St. Gallen.",
+          "date": "2026-12-04T13:02:38.336Z"
+        },
         {
           "title": "Appenzell Ausserrhoden Government examines further savings",
           "url": "/en/appenzell-articles/appenzell-ausserrhoden-saving-check/",
@@ -187,18 +199,6 @@
           "url": "/en/appenzell-articles/herisau-curtain-workshop-closure/",
           "excerpt": "Filtex is closing its curtain-making workshop in Herisau: the company cites the Swiss home textiles market and 15 employees affected.",
           "date": "2026-11-20T19:03:28.168Z"
-        },
-        {
-          "title": "Simon Graf chosen as cantonal physician for the two Appenzell cantons",
-          "url": "/en/appenzell-articles/simon-graf-cantonal-doctor/",
-          "excerpt": "Simon Graf succeeds Henrik Berthel as cantonal physician for Appenzell Ausserrhoden and Appenzell Innerrhoden, based on a performance agreement.",
-          "date": "2026-11-19T08:14:27.826Z"
-        },
-        {
-          "title": "Gewerbeverband recommends Jung and Ruprecht in 2027",
-          "url": "/en/appenzell-articles/appenzell-government-candidates/",
-          "excerpt": "The Gewerbeverband recommends Karin Jung (FDP) and Balz Ruprecht (EVP) for the seat left vacant in the elections at the end of February 2027.",
-          "date": "2026-11-10T11:50:35.348Z"
         }
       ],
       "links": [
@@ -211,7 +211,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "APPENZELLO",
@@ -221,14 +221,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -240,35 +240,47 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzin 95 — Österreich",
-              "value": "1.575 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.569 EUR/l, 15 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1.677 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.673 EUR/l, 10 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Österreich",
-              "value": "1.971 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.962 EUR/l, 10 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.003 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.944 EUR/l, 10 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Das Polizeigesetz von Appenzell Ausserrhoden kommt zur Abstimmung",
+          "url": "/de/appenzell-artikel/appenzell-ausserrhoden-polizeigesetz-votum/",
+          "excerpt": "Der Kantonsrat hat die Revision am 24. August genehmigt; die Regierung hat das Referendum bestätigt.",
+          "date": "2026-12-05T12:54:42.154Z"
+        },
+        {
+          "title": "St. Gallen übernimmt die Aufsicht über das Zivilstandswesen",
+          "url": "/de/appenzell-artikel/st-gallen-zivilstandsaufsicht-ausserrhoden/",
+          "excerpt": "Im August 2026 änderte der Kantonsrat von Appenzell Ausserrhoden das Gesetz, das als Grundlage für den Übergang der Aufsicht an St. Gallen angegeben wird.",
+          "date": "2026-12-04T13:02:38.336Z"
+        },
         {
           "title": "Regierung von Appenzell Ausserrhoden prüft weitere Einsparungen",
           "url": "/de/appenzell-artikel/appenzell-ausserrhoden-ersparnis-pruefung/",
@@ -286,18 +298,6 @@
           "url": "/de/appenzell-artikel/herisau-vorhangnaeherei-schliesst/",
           "excerpt": "Filtex schliesst in Herisau die Werkstatt für Vorhangkonfektion: Das Unternehmen verweist auf den Schweizer Markt für Heimtextilien und 15 betroffene Mitarbeitende.",
           "date": "2026-11-20T19:03:28.168Z"
-        },
-        {
-          "title": "Simon Graf als Kantonsarzt der beiden Appenzell ausgewählt",
-          "url": "/de/appenzell-artikel/simon-graf-kantonsarzt/",
-          "excerpt": "Simon Graf folgt Henrik Berthel als Kantonsarzt für Appenzell Ausserrhoden und Appenzell Innerrhoden auf der Grundlage einer Leistungsvereinbarung.",
-          "date": "2026-11-19T08:14:27.826Z"
-        },
-        {
-          "title": "Gewerbeverband empfiehlt Jung und Ruprecht im Jahr 2027",
-          "url": "/de/appenzell-artikel/appenzell-regierungsrat-kandidaten/",
-          "excerpt": "Der Gewerbeverband empfiehlt Karin Jung (FDP) und Balz Ruprecht (EVP) für den bei den Wahlen Ende Februar 2027 frei werdenden Sitz.",
-          "date": "2026-11-10T11:50:35.348Z"
         }
       ],
       "links": [
@@ -310,7 +310,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "APPENZELLO",
@@ -320,14 +320,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -339,35 +339,47 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Essence 95 — Autriche",
-              "value": "1,575 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,569 EUR/l, 15 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1,677 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,673 EUR/l, 10 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Autriche",
-              "value": "1,971 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,962 EUR/l, 10 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,003 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,944 EUR/l, 10 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "La loi sur la police d’Appenzell Rhodes-Extérieures est soumise au vote",
+          "url": "/fr/articles-appenzell/appenzell-loi-police-votation/",
+          "excerpt": "Le Conseil cantonal a approuvé la révision le 24 août ; le Gouvernement a confirmé le référendum.",
+          "date": "2026-12-05T12:54:42.154Z"
+        },
+        {
+          "title": "Saint-Gall assume la surveillance de l’état civil",
+          "url": "/fr/articles-appenzell/saint-gall-surveillance-etat-civil/",
+          "excerpt": "En août 2026, le Conseil cantonal d’Appenzell Rhodes-Extérieures a modifié la loi, base indiquée pour le transfert de la surveillance à Saint-Gall.",
+          "date": "2026-12-04T13:02:38.336Z"
+        },
         {
           "title": "Gouvernement d’Appenzell étudie d’autres économies",
           "url": "/fr/articles-appenzell/appenzell-estern-verification-economique/",
@@ -385,18 +397,6 @@
           "url": "/fr/articles-appenzell/herisau-atelier-rideaux-ferme/",
           "excerpt": "Filtex ferme à Herisau son atelier de confection de rideaux : la société cite le marché suisse du textile de maison et 15 employés concernés.",
           "date": "2026-11-20T19:03:28.168Z"
-        },
-        {
-          "title": "Simon Graf choisi comme médecin cantonal des deux Appenzell",
-          "url": "/fr/articles-appenzell/simon-graf-medecin-cantonal/",
-          "excerpt": "Simon Graf succède à Henrik Berthel comme médecin cantonal pour Appenzell Rhodes-Extérieures et Appenzell Rhodes-Intérieures, sur la base d’un accord de prestations.",
-          "date": "2026-11-19T08:14:27.826Z"
-        },
-        {
-          "title": "Gewerbeverband recommande Jung et Ruprecht en 2027",
-          "url": "/fr/articles-appenzell/candidats-gouvernement-appenzell/",
-          "excerpt": "Le Gewerbeverband recommande Karin Jung (FDP) et Balz Ruprecht (EVP) pour le siège laissé vacant lors des élections de fin février 2027.",
-          "date": "2026-11-10T11:50:35.348Z"
         }
       ],
       "links": [
@@ -409,7 +409,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

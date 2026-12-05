@@ -4,14 +4,14 @@
   "section": "canton-sz",
   "canton": "SZ",
   "topic": "carburanti",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "a25baacadcaa5b3ea14be74c5a707c1876bce8906a86408483576f11e7f4d13a",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "b9fd61944056b8ad7954e3dfdce2422fd0c95478ee70ed668c0bd765f33703a2",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-27T16:58:07.780Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2027-01-02T00:00:00.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,52 +42,52 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Brunnen: nuova viabilità alla stazione dal 13 dicembre",
+          "url": "/articoli-svitto/brunnen-viabilita-stazione/",
+          "excerpt": "A Brunnen la fase 2a parte il 13 dicembre 2026; nei giorni precedenti la viabilità sarà adeguata gradualmente e sarà allestita una rotatoria provvisoria.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
+        {
+          "title": "Nuove fermate Kobiboden e collegamenti Alpthal",
+          "url": "/articoli-svitto/nuove-fermate-kobiboden-alpthal/",
+          "excerpt": "Dal 13 dicembre nuove fermate a Kobiboden e miglior collegamento bus verso Alpthal nel distretto di Einsiedeln.",
+          "date": "2026-12-05T04:23:59.680Z"
+        },
+        {
+          "title": "Svitto, nuovi collegamenti mattutini da Tuggen e Immensee",
+          "url": "/articoli-svitto/orario-svitto-tuggen-siebnen/",
+          "excerpt": "A metà dicembre cambia l'orario: da Tuggen si raggiunge Siebnen circa mezz'ora prima; da Immensee è previsto un nuovo collegamento verso Küssnacht am Rigi.",
+          "date": "2026-12-04T22:29:21.272Z"
+        },
+        {
+          "title": "Svitto: atti riservati finirono per errore nella carta",
+          "url": "/articoli-svitto/atti-riservati-carta-svitto/",
+          "excerpt": "Due contenitori con atti ufficiali erano nel deposito del Kollegium.",
+          "date": "2026-12-04T10:40:45.850Z"
+        },
+        {
           "title": "Einsiedeln riduce di CHF 43,4 mln gli investimenti",
           "url": "/articoli-svitto/einsiedeln-investimenti-netti-piano/",
           "excerpt": "Il piano 2028–2030 riduce di circa CHF 43,4 milioni gli investimenti netti a CHF 70,8 milioni; dal 2031 al 2035 limite annuo generale di CHF 20 milioni.",
           "date": "2026-11-28T10:23:27.197Z"
-        },
-        {
-          "title": "Svitto conferma Microsoft 365 per l'amministrazione",
-          "url": "/articoli-svitto/svitto-microsoft-365-amministrazione/",
-          "excerpt": "Il Consiglio di Stato non vede ragioni per rivedere la scelta; seguirà comunque lo sviluppo di soluzioni open source.",
-          "date": "2026-11-27T16:18:36.750Z"
-        },
-        {
-          "title": "Governo Svitto respinge procedura di autorizzazione per funzionari",
-          "url": "/articoli-svitto/gov-svitto-respinge-autorizzazione/",
-          "excerpt": "Le denunce contro funzionari in Svitto sono aumentate dal 2021, raggiungendo un massimo nel 2025; il Governo respinge la mozione M 7/26.",
-          "date": "2026-11-21T16:32:04.766Z"
-        },
-        {
-          "title": "Emanati i piani ciclabili cantonali del Canton Svitto",
-          "url": "/articoli-svitto/piani-rete-ciclabile-svitto/",
-          "excerpt": "La rete prevista ammonta a 1.152 km, di cui 280 km per spostamenti quotidiani e 872 km per tempo libero.",
-          "date": "2026-11-21T04:23:12.030Z"
-        },
-        {
-          "title": "Governo Svitto valuta ex seminario Rickenbach per abitazioni",
-          "url": "/articoli-svitto/svitto-seminario-wohnraum-rickenbach/",
-          "excerpt": "L'ex seminario per insegnanti di Rickenbach è valutato per uso abitativo; il trasferimento degli uffici cantonali è previsto non prima del primo semestre 2030.",
-          "date": "2026-11-11T16:54:58.624Z"
         }
       ],
       "links": [
@@ -100,7 +100,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SZ",
@@ -110,14 +110,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -129,52 +129,52 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Brunnen: new traffic arrangements at the station from December 13",
+          "url": "/en/schwyz-articles/brunnen-station-traffic/",
+          "excerpt": "In Brunnen, phase 2a begins on December 13, 2026; in the preceding days, traffic arrangements will be adjusted gradually and a temporary roundabout will be set up.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
+        {
+          "title": "New stops in Kobiboden and connections to Alpthal",
+          "url": "/en/schwyz-articles/new-bus-stops-kobiboden-alpthal/",
+          "excerpt": "From December 13, new stops in Kobiboden and a better bus connection to Alpthal in the district of Einsiedeln.",
+          "date": "2026-12-05T04:23:59.680Z"
+        },
+        {
+          "title": "Schwyz, new morning connections from Tuggen and Immensee",
+          "url": "/en/schwyz-articles/schwyz-morning-commuter-links/",
+          "excerpt": "The timetable changes in mid-December: from Tuggen, you can reach Siebnen about half an hour earlier; a new connection to Küssnacht am Rigi is planned from Immensee.",
+          "date": "2026-12-04T22:29:21.272Z"
+        },
+        {
+          "title": "Schwyz: confidential files accidentally ended up in the recycling",
+          "url": "/en/schwyz-articles/schwyz-confidential-records-recycling/",
+          "excerpt": "Two containers with official documents were in the Kollegium storage room.",
+          "date": "2026-12-04T10:40:45.850Z"
+        },
+        {
           "title": "Einsiedeln reduces investments by CHF 43,4 million",
           "url": "/en/schwyz-articles/einsiedeln-net-investment-plan/",
           "excerpt": "The 2028–2030 plan reduces net investments by approximately CHF 43,4 million to CHF 70,8 million; from 2031 to 2035, a general annual limit of CHF 20 million.",
           "date": "2026-11-28T10:23:27.197Z"
-        },
-        {
-          "title": "Schwyz confirms Microsoft 365 for the administration",
-          "url": "/en/schwyz-articles/schwyz-microsoft-365-administration/",
-          "excerpt": "The Council of State sees no reason to review the choice; it will nevertheless follow the development of open-source solutions.",
-          "date": "2026-11-27T16:18:36.750Z"
-        },
-        {
-          "title": "Schwyz Government rejects authorization procedure for officials",
-          "url": "/en/schwyz-articles/schwyz-government-rejects-authorization/",
-          "excerpt": "Complaints against officials in Schwyz have increased since 2021, reaching a peak in 2025; the Government rejects motion M 7/26.",
-          "date": "2026-11-21T16:32:04.766Z"
-        },
-        {
-          "title": "Canton Schwyz's cantonal cycling plans issued",
-          "url": "/en/schwyz-articles/schwyz-cycling-network-plans/",
-          "excerpt": "The planned network amounts to 1.152 km, of which 280 km are for daily travel and 872 km for leisure.",
-          "date": "2026-11-21T04:23:12.030Z"
-        },
-        {
-          "title": "Schwyz government considers former Rickenbach seminary for housing",
-          "url": "/en/schwyz-articles/schwyz-seminary-housing-rickenbach/",
-          "excerpt": "The former teachers’ seminary in Rickenbach is being considered for residential use; the relocation of the cantonal offices is not expected before the first half of 2030.",
-          "date": "2026-11-11T16:54:58.624Z"
         }
       ],
       "links": [
@@ -187,7 +187,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SZ",
@@ -197,14 +197,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -216,52 +216,52 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Brunnen: neue Verkehrsführung am Bahnhof ab dem 13. Dezember",
+          "url": "/de/schwyz-artikel/brunnen-verkehr-bahnhof/",
+          "excerpt": "In Brunnen beginnt die Phase 2a am 13. Dezember 2026; in den Tagen davor wird die Verkehrsführung schrittweise angepasst und ein provisorischer Kreisverkehr eingerichtet.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
+        {
+          "title": "Neue Haltestellen in Kobiboden und Verbindungen nach Alpthal",
+          "url": "/de/schwyz-artikel/neue-bushaltestellen-kobiboden-alpthal/",
+          "excerpt": "Ab dem 13. Dezember neue Haltestellen in Kobiboden und bessere Busverbindungen nach Alpthal im Bezirk Einsiedeln.",
+          "date": "2026-12-05T04:23:59.680Z"
+        },
+        {
+          "title": "Schwyz, neue morgendliche Verbindungen ab Tuggen und Immensee",
+          "url": "/de/schwyz-artikel/fahrplan-schwyz-morgenverbindungen/",
+          "excerpt": "Mitte Dezember ändert sich der Fahrplan: Von Tuggen aus erreicht man Siebnen etwa eine halbe Stunde früher; ab Immensee ist eine neue Verbindung nach Küssnacht am Rigi vorgesehen.",
+          "date": "2026-12-04T22:29:21.272Z"
+        },
+        {
+          "title": "Schwyz: Vertrauliche Akten landeten versehentlich im Altpapier",
+          "url": "/de/schwyz-artikel/schwyz-vertrauliche-akten-papier/",
+          "excerpt": "Zwei Behälter mit amtlichen Akten befanden sich im Depot des Kollegiums.",
+          "date": "2026-12-04T10:40:45.850Z"
+        },
+        {
           "title": "Einsiedeln senkt die Investitionen um CHF 43,4 Mio.",
           "url": "/de/schwyz-artikel/einsiedeln-nettoinvestitionen-finanzplan/",
           "excerpt": "Der Plan 2028–2030 senkt die Nettoinvestitionen um rund CHF 43,4 Millionen auf CHF 70,8 Millionen; von 2031 bis 2035 gilt eine allgemeine jährliche Obergrenze von CHF 20 Millionen.",
           "date": "2026-11-28T10:23:27.197Z"
-        },
-        {
-          "title": "Schwyz bestätigt Microsoft 365 für die Verwaltung",
-          "url": "/de/schwyz-artikel/schwyz-microsoft-365-verwaltung/",
-          "excerpt": "Der Staatsrat sieht keinen Grund, die Entscheidung zu überdenken; er wird die Entwicklung von Open-Source-Lösungen dennoch verfolgen.",
-          "date": "2026-11-27T16:18:36.750Z"
-        },
-        {
-          "title": "Schwyzer Regierung lehnt Genehmigungsverfahren für Amtsträger ab",
-          "url": "/de/schwyz-artikel/schwyz-regierung-lehnt-autorisierung/",
-          "excerpt": "Die Anzeigen gegen Amtsträger in Schwyz sind seit 2021 gestiegen und erreichten 2025 einen Höchststand; die Regierung lehnt die Motion M 7/26 ab.",
-          "date": "2026-11-21T16:32:04.766Z"
-        },
-        {
-          "title": "Kantonale Velonetzpläne des Kantons Schwyz erlassen",
-          "url": "/de/schwyz-artikel/schwyz-radwegenetzplane/",
-          "excerpt": "Das vorgesehene Netz umfasst 1.152 km, davon 280 km für Alltagswege und 872 km für die Freizeit.",
-          "date": "2026-11-21T04:23:12.030Z"
-        },
-        {
-          "title": "Schwyzer Regierung prüft ehemaliges Seminar in Rickenbach für Wohnzwecke",
-          "url": "/de/schwyz-artikel/schwyz-seminar-wohnraum-rickenbach/",
-          "excerpt": "Das ehemalige Lehrerseminar in Rickenbach wird für Wohnzwecke geprüft; die Verlegung der kantonalen Büros ist frühestens im ersten Halbjahr 2030 vorgesehen.",
-          "date": "2026-11-11T16:54:58.624Z"
         }
       ],
       "links": [
@@ -274,7 +274,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SZ",
@@ -284,14 +284,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -303,52 +303,52 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Brunnen : circulation modifiée à la gare dès le 13 décembre",
+          "url": "/fr/articles-schwytz/brunnen-circulation-gare/",
+          "excerpt": "À Brunnen, la phase 2a débutera le 13 décembre 2026 ; dans les jours précédents, la circulation sera adaptée progressivement et un rond-point provisoire sera aménagé.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
+        {
+          "title": "Nouveaux arrêts à Kobiboden et liaisons vers Alpthal",
+          "url": "/fr/articles-schwytz/nouvelles-arrets-bus-kobiboden-alpthal/",
+          "excerpt": "À partir du 13 décembre, nouveaux arrêts à Kobiboden et meilleure liaison en bus vers Alpthal dans le district d’Einsiedeln.",
+          "date": "2026-12-05T04:23:59.680Z"
+        },
+        {
+          "title": "Schwyz, nouvelles liaisons matinales depuis Tuggen et Immensee",
+          "url": "/fr/articles-schwytz/liaisons-matinales-canton-schwyz/",
+          "excerpt": "À la mi-décembre, l’horaire change : depuis Tuggen, Siebnen est accessible environ une demi-heure plus tôt ; depuis Immensee, une nouvelle liaison vers Küssnacht am Rigi est prévue.",
+          "date": "2026-12-04T22:29:21.272Z"
+        },
+        {
+          "title": "Schwytz : documents confidentiels finissent dans le papier",
+          "url": "/fr/articles-schwytz/schwyz-documents-confidentiels-papier/",
+          "excerpt": "Deux conteneurs contenant des actes officiels se trouvaient dans le dépôt du Kollegium.",
+          "date": "2026-12-04T10:40:45.850Z"
+        },
+        {
           "title": "Einsiedeln réduit les investissements de CHF 43,4 millions",
           "url": "/fr/articles-schwytz/einsiedeln-plan-investissements-nets/",
           "excerpt": "Le plan 2028–2030 réduit les investissements nets d’environ CHF 43,4 millions à CHF 70,8 millions ; de 2031 à 2035, plafond annuel général de CHF 20 millions.",
           "date": "2026-11-28T10:23:27.197Z"
-        },
-        {
-          "title": "Schwyz confirme Microsoft 365 pour l’administration",
-          "url": "/fr/articles-schwytz/schwyz-microsoft-365-administration/",
-          "excerpt": "Le Conseil d’État ne voit pas de raisons de revoir son choix ; il suivra néanmoins l’évolution des solutions open source.",
-          "date": "2026-11-27T16:18:36.750Z"
-        },
-        {
-          "title": "Schwytz rejette l’autorisation pour les fonctionnaires",
-          "url": "/fr/articles-schwytz/schwytz-gouvernement-rejette-autorisation/",
-          "excerpt": "Les plaintes contre des fonctionnaires à Schwytz ont augmenté depuis 2021, atteignant un maximum en 2025; le Gouvernement rejette la motion M 7/26.",
-          "date": "2026-11-21T16:32:04.766Z"
-        },
-        {
-          "title": "Les plans cyclables cantonaux du canton de Schwytz ont été édictés",
-          "url": "/fr/articles-schwytz/plans-reseau-cyclable-schwyz/",
-          "excerpt": "Le réseau prévu s’élève à 1.152 km, dont 280 km pour les déplacements quotidiens et 872 km pour les loisirs.",
-          "date": "2026-11-21T04:23:12.030Z"
-        },
-        {
-          "title": "Schwyz évalue l’ex-séminaire de Rickenbach pour loger",
-          "url": "/fr/articles-schwytz/schwyz-seminaire-logement-rickenbach/",
-          "excerpt": "L'ancien séminaire d'enseignants de Rickenbach est évalué en vue d'un usage résidentiel ; le déménagement des offices cantonaux n'est pas prévu avant le premier semestre 2030.",
-          "date": "2026-11-11T16:54:58.624Z"
         }
       ],
       "links": [
@@ -361,7 +361,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

@@ -4,17 +4,17 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T18:19:07.194Z",
-  "contentHash": "1fbc9175461fc7820d03a3bede9f93b2ec43652936b349232baf2c4d4533d314",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "ac05f600696fc2ef9456189f0b532c93df863b7dbe4955de690e1d4e28db40bf",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,13 +27,13 @@
       "keyFacts": [
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "12",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "8",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "53",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "55",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -53,12 +53,6 @@
               "value": "Chiusura",
               "detail": "fine prevista: 27 agosto 2027",
               "date": "2024-10-02T05:00:00.000Z"
-            },
-            {
-              "label": "A6W Raccordo di Lattigen <-> Port tra Svincolo autostradale Port E Svincolo autostradale Wimmis Situazione: chiusa cantiere, lunghezza [km] 1.5",
-              "value": "Chiusura",
-              "detail": "fine prevista: 30 novembre 2026",
-              "date": "2026-06-16T14:33:00.000Z"
             },
             {
               "label": "Bühl -> Siselen tra Luogo Walperswil E Luogo Siselen Situazione: ponte chiuso Causa: lavori di costruzione Limitazione del traffico: corsia chiusa",
@@ -83,20 +77,31 @@
               "date": "2026-11-06T15:00:00.000Z"
             },
             {
-              "label": "H6 Sonceboz Nord <-> Delémont Luogo Bévilard Situazione: chiusa Causa: lavori di costruzione",
+              "label": "Grönstrasse, Sigriswil <-> Beatenberg Situazione: divieto di transito Causa: chiusura invernale",
               "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-09T05:00:00.000Z"
+              "detail": "fine prevista: 16 aprile 2027",
+              "date": "2026-11-27T06:37:00.000Z"
+            },
+            {
+              "label": "Ins <-> Bienne tra Incrocio Bernstrasse Bienne E Luogo Nidau Situazione: chiusa Causa: evento importante",
+              "value": "Chiusura",
+              "detail": "fine prevista: 13 dicembre 2026",
+              "date": "2026-12-13T04:00:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Fahrplan 2027: Das ändert im BLS-Gebiet",
+              "date": "2026-12-03",
+              "url": "https://www.bls.ch/de/unternehmen/medien/medienmitteilungen/2026/12-03-mm-fahrplanwechsel"
+            },
             {
               "label": "Wirtschaftsverkehr wird auf fünf weiteren Strecken priorisiert",
               "date": "2026-11-26T05:00:00.000Z",
@@ -121,14 +126,9 @@
               "label": "Kontakt- und Anlaufstelle Hodlerstrasse: Baukredit für Sanierung",
               "date": "2026-11-19T04:59:00.000Z",
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
-            },
-            {
-              "label": "«Tram Kleinwabern» und «Sanierung Zentrum Wabern»",
-              "date": "2026-11-19",
-              "url": "https://www.bernmobil.ch/de/tram-kleinwabern-und-sanierung-zentrum-wabern-1"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -186,7 +186,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BE",
@@ -196,13 +196,13 @@
       "keyFacts": [
         {
           "label": "Road closures in force or imminent",
-          "value": "12",
-          "note": "reports as of 27 November 2026"
+          "value": "8",
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "53",
-          "note": "reports as of 27 November 2026"
+          "value": "55",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
@@ -222,12 +222,6 @@
               "value": "Closure",
               "detail": "until 27 August 2027",
               "date": "2024-10-02T05:00:00.000Z"
-            },
-            {
-              "label": "A6W Raccordo di Lattigen <-> Port tra Svincolo autostradale Port E Svincolo autostradale Wimmis Situazione: chiusa cantiere, lunghezza [km] 1.5",
-              "value": "Closure",
-              "detail": "until 30 November 2026",
-              "date": "2026-06-16T14:33:00.000Z"
             },
             {
               "label": "Bühl -> Siselen tra Luogo Walperswil E Luogo Siselen Situazione: ponte chiuso Causa: lavori di costruzione Limitazione del traffico: corsia chiusa",
@@ -252,20 +246,31 @@
               "date": "2026-11-06T15:00:00.000Z"
             },
             {
-              "label": "H6 Sonceboz Nord <-> Delémont Luogo Bévilard Situazione: chiusa Causa: lavori di costruzione",
+              "label": "Grönstrasse, Sigriswil <-> Beatenberg Situazione: divieto di transito Causa: chiusura invernale",
               "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-09T05:00:00.000Z"
+              "detail": "until 16 April 2027",
+              "date": "2026-11-27T06:37:00.000Z"
+            },
+            {
+              "label": "Ins <-> Bienne tra Incrocio Bernstrasse Bienne E Luogo Nidau Situazione: chiusa Causa: evento importante",
+              "value": "Closure",
+              "detail": "until 13 December 2026",
+              "date": "2026-12-13T04:00:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Fahrplan 2027: Das ändert im BLS-Gebiet",
+              "date": "2026-12-03",
+              "url": "https://www.bls.ch/de/unternehmen/medien/medienmitteilungen/2026/12-03-mm-fahrplanwechsel"
+            },
             {
               "label": "Wirtschaftsverkehr wird auf fünf weiteren Strecken priorisiert",
               "date": "2026-11-26T05:00:00.000Z",
@@ -290,14 +295,9 @@
               "label": "Kontakt- und Anlaufstelle Hodlerstrasse: Baukredit für Sanierung",
               "date": "2026-11-19T04:59:00.000Z",
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
-            },
-            {
-              "label": "«Tram Kleinwabern» und «Sanierung Zentrum Wabern»",
-              "date": "2026-11-19",
-              "url": "https://www.bernmobil.ch/de/tram-kleinwabern-und-sanierung-zentrum-wabern-1"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -355,7 +355,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BE",
@@ -365,13 +365,13 @@
       "keyFacts": [
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "12",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "8",
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "53",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "55",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -391,12 +391,6 @@
               "value": "Sperrung",
               "detail": "bis 27. August 2027",
               "date": "2024-10-02T05:00:00.000Z"
-            },
-            {
-              "label": "A6W Verzweigung Lattigen <-> Port zwischen Anschluss Port und Anschluss Wimmis Sachlage: Strecke gesperrt Baustelle, Länge [km] 1.5",
-              "value": "Sperrung",
-              "detail": "bis 30. November 2026",
-              "date": "2026-06-16T14:33:00.000Z"
             },
             {
               "label": "Bühl -> Siselen zwischen Ortschaft Walperswil und Ortschaft Siselen Sachlage: Brücke gesperrt Ursache: Bauarbeiten Verkehrsführung: Fahrstreifen gesperrt",
@@ -421,20 +415,31 @@
               "date": "2026-11-06T15:00:00.000Z"
             },
             {
-              "label": "H6 Sonceboz-Nord <-> Delsberg Ortschaft Bévilard Sachlage: Strecke gesperrt Ursache: Bauarbeiten",
+              "label": "Grönstrasse, Sigriswil <-> Beatenberg Sachlage: gesperrt für Durchgangsverkehr Ursache: Wintersperre",
               "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-09T05:00:00.000Z"
+              "detail": "bis 16. April 2027",
+              "date": "2026-11-27T06:37:00.000Z"
+            },
+            {
+              "label": "Ins <-> Biel zwischen Kreuzung Bernstrasse Biel und Ortschaft Nidau Sachlage: Strecke gesperrt Ursache: Veranstaltung",
+              "value": "Sperrung",
+              "detail": "bis 13. Dezember 2026",
+              "date": "2026-12-13T04:00:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Fahrplan 2027: Das ändert im BLS-Gebiet",
+              "date": "2026-12-03",
+              "url": "https://www.bls.ch/de/unternehmen/medien/medienmitteilungen/2026/12-03-mm-fahrplanwechsel"
+            },
             {
               "label": "Wirtschaftsverkehr wird auf fünf weiteren Strecken priorisiert",
               "date": "2026-11-26T05:00:00.000Z",
@@ -459,14 +464,9 @@
               "label": "Kontakt- und Anlaufstelle Hodlerstrasse: Baukredit für Sanierung",
               "date": "2026-11-19T04:59:00.000Z",
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
-            },
-            {
-              "label": "«Tram Kleinwabern» und «Sanierung Zentrum Wabern»",
-              "date": "2026-11-19",
-              "url": "https://www.bernmobil.ch/de/tram-kleinwabern-und-sanierung-zentrum-wabern-1"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -524,7 +524,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BE",
@@ -534,13 +534,13 @@
       "keyFacts": [
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "12",
-          "note": "signalements au 27 novembre 2026"
+          "value": "8",
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "53",
-          "note": "signalements au 27 novembre 2026"
+          "value": "55",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -560,12 +560,6 @@
               "value": "Fermeture",
               "detail": "jusqu’au 27 août 2027",
               "date": "2024-10-02T05:00:00.000Z"
-            },
-            {
-              "label": "A6W Echangeur de Lattigen <-> Port entre Jonction autoroutière Port et Jonction autoroutière Wimmis Situation: fermé travaux, longueur [km] 1.5",
-              "value": "Fermeture",
-              "detail": "jusqu’au 30 novembre 2026",
-              "date": "2026-06-16T14:33:00.000Z"
             },
             {
               "label": "Bühl -> Siselen entre Localité Walperswil et Localité Siselen Situation: pont fermé Raison: travaux de construction Gestion du trafic: voie fermée",
@@ -590,20 +584,31 @@
               "date": "2026-11-06T15:00:00.000Z"
             },
             {
-              "label": "H6 Sonceboz-Nord <-> Delémont Localité Bévilard Situation: fermé Raison: travaux de construction",
+              "label": "Grönstrasse, Sigriswil <-> Beatenberg Situation: circulation de transit interdite Raison: fermeture hivernale",
               "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-09T05:00:00.000Z"
+              "detail": "jusqu’au 16 avril 2027",
+              "date": "2026-11-27T06:37:00.000Z"
+            },
+            {
+              "label": "Ins <-> Bienne entre Carrefour Bernstrasse Bienne et Localité Nidau Situation: fermé Raison: événement majeur",
+              "value": "Fermeture",
+              "detail": "jusqu’au 13 décembre 2026",
+              "date": "2026-12-13T04:00:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Fahrplan 2027: Das ändert im BLS-Gebiet",
+              "date": "2026-12-03",
+              "url": "https://www.bls.ch/de/unternehmen/medien/medienmitteilungen/2026/12-03-mm-fahrplanwechsel"
+            },
             {
               "label": "Wirtschaftsverkehr wird auf fünf weiteren Strecken priorisiert",
               "date": "2026-11-26T05:00:00.000Z",
@@ -628,14 +633,9 @@
               "label": "Kontakt- und Anlaufstelle Hodlerstrasse: Baukredit für Sanierung",
               "date": "2026-11-19T04:59:00.000Z",
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
-            },
-            {
-              "label": "«Tram Kleinwabern» und «Sanierung Zentrum Wabern»",
-              "date": "2026-11-19",
-              "url": "https://www.bernmobil.ch/de/tram-kleinwabern-und-sanierung-zentrum-wabern-1"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -693,7 +693,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

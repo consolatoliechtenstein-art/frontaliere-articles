@@ -4,17 +4,17 @@
   "section": "canton-zh",
   "canton": "ZH",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "edb8a5e21b2f132541ea31c7b1a3384105f1986e532c7c3af0ce3d59c71ef791",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "2c148f01ae3c8295931a430e9afd9454301ae611d7c7e5c4393f409c054e3950",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "290",
+          "value": "238",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Hallenturnier FC Uitikon",
-              "detail": "Schulhaus Allmend, Uitikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hallenturnier-fc-uitikon/"
+              "label": "Schaustelle im Dynamo Zürich",
+              "detail": "Zurigo, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
             },
             {
-              "label": "Adventsverkauf",
-              "detail": "Stadthaussaal Effretikon, Illnau-Effretikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventsverkauf/"
+              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
+              "detail": "Kloten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
             },
             {
-              "label": "Informationsevent ADHS / ADS Schweiz",
-              "detail": "Rüti ZH",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/informationsevent-adhs-ads-schweiz/"
+              "label": "Offene Tür der Doku-Stelle des VVD",
+              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
             },
             {
-              "label": "Einhorn-Guezli verzieren am Chlausmärt Dübendorf",
-              "detail": "Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/einhorn-guezli-verzieren-am-chlausmaert-duebendorf/"
+              "label": "Einfach da sein - Gemeinsam unterwegs",
+              "detail": "Regensberg",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
             },
             {
-              "label": "Verein für Familiengärten VFD am Dübendorfer Chlausmärt 2026",
-              "detail": "Stadthausplatz, Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/verein-fuer-familiengaerten-vfd-am-duebendorfer-chlausmaert-2026/"
+              "label": "Mit dem Dampfzug zum Samichlaus",
+              "detail": "Wildnispark Zürich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
             },
             {
-              "label": "Captain Silberzahn - Das Familienmusical",
-              "detail": "Arche Winti, Winterthur",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/winterthur/captain-silberzahn-das-familienmusical_A84EZW6"
-            },
-            {
-              "label": "Innenwelten - Zwischen Pinsel und Pixel",
-              "detail": "Kunsthaus Zürich Chipperfield-Bau, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/innenwelten-zwischen-pinsel-und-pixel/"
-            },
-            {
-              "label": "Workshop Ballette entdecken «Romeo und Julia»",
-              "detail": "Opernhaus, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/workshop-ballette-entdecken-romeo-und-julia/"
-            },
-            {
-              "label": "«சக்கரை நிலவே காணும் போதே கரையாதே!»",
-              "detail": "PBZ Pestalozzi-Bibliothek Schwamendingen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/-_AUcwngq"
-            },
-            {
-              "label": "Cristina Ginocchio, Anita Bürgi, Gabi Huldi – Malerei",
+              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
               "detail": "Uster",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cristina-ginocchio-anita-buergi-gabi-huldi-malerei/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
+            },
+            {
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Winterthur",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
+            },
+            {
+              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+            },
+            {
+              "label": "Warehouse - Mahmut Orhan",
+              "detail": "Warehouse",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+            },
+            {
+              "label": "Adventskonzert",
+              "detail": "Stadthalle Bülach, Bülach",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/zurigo/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -113,7 +113,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -141,7 +141,7 @@
           "url": "/eventi/zurigo/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "ZH",
@@ -151,7 +151,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "290",
+          "value": "238",
           "note": "from the site’s events calendar"
         }
       ],
@@ -162,69 +162,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Hallenturnier FC Uitikon",
-              "detail": "Schulhaus Allmend, Uitikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hallenturnier-fc-uitikon/"
+              "label": "Schaustelle im Dynamo Zürich",
+              "detail": "Zurigo, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
             },
             {
-              "label": "Adventsverkauf",
-              "detail": "Stadthaussaal Effretikon, Illnau-Effretikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventsverkauf/"
+              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
+              "detail": "Kloten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
             },
             {
-              "label": "Informationsevent ADHS / ADS Schweiz",
-              "detail": "Rüti ZH",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/informationsevent-adhs-ads-schweiz/"
+              "label": "Offene Tür der Doku-Stelle des VVD",
+              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
             },
             {
-              "label": "Einhorn-Guezli verzieren am Chlausmärt Dübendorf",
-              "detail": "Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/einhorn-guezli-verzieren-am-chlausmaert-duebendorf/"
+              "label": "Just Be There - On the Road Together",
+              "detail": "Regensberg",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
             },
             {
-              "label": "Verein für Familiengärten VFD am Dübendorfer Chlausmärt 2026",
-              "detail": "Stadthausplatz, Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/verein-fuer-familiengaerten-vfd-am-duebendorfer-chlausmaert-2026/"
+              "label": "Mit dem Dampfzug zum Samichlaus",
+              "detail": "Wildnispark Zürich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
             },
             {
-              "label": "Captain Silberzahn - Das Familienmusical",
-              "detail": "Arche Winti, Winterthur",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/winterthur/captain-silberzahn-das-familienmusical_A84EZW6"
-            },
-            {
-              "label": "Innenwelten - Zwischen Pinsel und Pixel",
-              "detail": "Kunsthaus Zürich Chipperfield-Bau, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/innenwelten-zwischen-pinsel-und-pixel/"
-            },
-            {
-              "label": "Workshop Ballette entdecken «Romeo und Julia»",
-              "detail": "Opernhaus, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/workshop-ballette-entdecken-romeo-und-julia/"
-            },
-            {
-              "label": "«சக்கரை நிலவே காணும் போதே கரையாதே!»",
-              "detail": "PBZ Pestalozzi-Bibliothek Schwamendingen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/-_AUcwngq"
-            },
-            {
-              "label": "Cristina Ginocchio, Anita Bürgi, Gabi Huldi – Malerei",
+              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
               "detail": "Uster",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cristina-ginocchio-anita-buergi-gabi-huldi-malerei/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
+            },
+            {
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Winterthur",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
+            },
+            {
+              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+            },
+            {
+              "label": "- Mahmut Orhan",
+              "detail": "Warehouse",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+            },
+            {
+              "label": "Adventskonzert",
+              "detail": "Stadthalle Bülach, Bülach",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/zurich/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -237,7 +237,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -265,7 +265,7 @@
           "url": "/en/events/zurich/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "ZH",
@@ -275,7 +275,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "290",
+          "value": "238",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -286,69 +286,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Hallenturnier FC Uitikon",
-              "detail": "Schulhaus Allmend, Uitikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hallenturnier-fc-uitikon/"
+              "label": "Schaustelle im Dynamo Zürich",
+              "detail": "Zurigo, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
             },
             {
-              "label": "Adventsverkauf",
-              "detail": "Stadthaussaal Effretikon, Illnau-Effretikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventsverkauf/"
+              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
+              "detail": "Kloten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
             },
             {
-              "label": "Informationsevent ADHS / ADS Schweiz",
-              "detail": "Rüti ZH",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/informationsevent-adhs-ads-schweiz/"
+              "label": "Offene Tür der Doku-Stelle des VVD",
+              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
             },
             {
-              "label": "Einhorn-Guezli verzieren am Chlausmärt Dübendorf",
-              "detail": "Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/einhorn-guezli-verzieren-am-chlausmaert-duebendorf/"
+              "label": "Einfach da sein – Gemeinsam unterwegs",
+              "detail": "Regensberg",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
             },
             {
-              "label": "Verein für Familiengärten VFD am Dübendorfer Chlausmärt 2026",
-              "detail": "Stadthausplatz, Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/verein-fuer-familiengaerten-vfd-am-duebendorfer-chlausmaert-2026/"
+              "label": "Mit dem Dampfzug zum Samichlaus",
+              "detail": "Wildnispark Zürich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
             },
             {
-              "label": "Captain Silberzahn - Das Familienmusical",
-              "detail": "Arche Winti, Winterthur",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/winterthur/captain-silberzahn-das-familienmusical_A84EZW6"
-            },
-            {
-              "label": "Innenwelten - Zwischen Pinsel und Pixel",
-              "detail": "Kunsthaus Zürich Chipperfield-Bau, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/innenwelten-zwischen-pinsel-und-pixel/"
-            },
-            {
-              "label": "Workshop Ballette entdecken «Romeo und Julia»",
-              "detail": "Opernhaus, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/workshop-ballette-entdecken-romeo-und-julia/"
-            },
-            {
-              "label": "«சக்கரை நிலவே காணும் போதே கரையாதே!»",
-              "detail": "PBZ Pestalozzi-Bibliothek Schwamendingen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/-_AUcwngq"
-            },
-            {
-              "label": "Cristina Ginocchio, Anita Bürgi, Gabi Huldi – Malerei",
+              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
               "detail": "Uster",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cristina-ginocchio-anita-buergi-gabi-huldi-malerei/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
+            },
+            {
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Winterthur",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
+            },
+            {
+              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+            },
+            {
+              "label": "Lager - Mahmut Orhan",
+              "detail": "Warehouse",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+            },
+            {
+              "label": "Adventskonzert",
+              "detail": "Stadthalle Bülach, Bülach",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/zurich/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -361,7 +361,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -389,7 +389,7 @@
           "url": "/de/veranstaltungen/zurich/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "ZH",
@@ -399,7 +399,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "290",
+          "value": "238",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -410,69 +410,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Hallenturnier FC Uitikon",
-              "detail": "Schulhaus Allmend, Uitikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/hallenturnier-fc-uitikon/"
+              "label": "Schaustelle im Dynamo Zürich",
+              "detail": "Zurigo, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
             },
             {
-              "label": "Vente de l'Avent",
-              "detail": "Stadthaussaal Effretikon, Illnau-Effretikon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventsverkauf/"
+              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
+              "detail": "Kloten",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
             },
             {
-              "label": "Informationsevent ADHS / ADS Schweiz",
-              "detail": "Rüti ZH",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/informationsevent-adhs-ads-schweiz/"
+              "label": "Offene Tür der Doku-Stelle des VVD",
+              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
             },
             {
-              "label": "Einhorn-Guezli verzieren am Chlausmärt Dübendorf",
-              "detail": "Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/einhorn-guezli-verzieren-am-chlausmaert-duebendorf/"
+              "label": "Être simplement là – En route ensemble",
+              "detail": "Regensberg",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
             },
             {
-              "label": "Verein für Familiengärten VFD am Dübendorfer Chlausmärt 2026",
-              "detail": "Stadthausplatz, Dübendorf",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/verein-fuer-familiengaerten-vfd-am-duebendorfer-chlausmaert-2026/"
+              "label": "Mit dem Dampfzug zum Samichlaus",
+              "detail": "Wildnispark Zürich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
             },
             {
-              "label": "Captain Silberzahn - Das Familienmusical",
-              "detail": "Arche Winti, Winterthur",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/winterthur/captain-silberzahn-das-familienmusical_A84EZW6"
-            },
-            {
-              "label": "Innenwelten - Zwischen Pinsel und Pixel",
-              "detail": "Kunsthaus Zürich Chipperfield-Bau, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/innenwelten-zwischen-pinsel-und-pixel/"
-            },
-            {
-              "label": "Workshop Ballette entdecken «Romeo und Julia»",
-              "detail": "Opernhaus, Zürich",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/workshop-ballette-entdecken-romeo-und-julia/"
-            },
-            {
-              "label": "«சக்கரை நிலவே காணும் போதே கரையாதே!»",
-              "detail": "PBZ Pestalozzi-Bibliothek Schwamendingen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/-_AUcwngq"
-            },
-            {
-              "label": "Cristina Ginocchio, Anita Bürgi, Gabi Huldi – Malerei",
+              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
               "detail": "Uster",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cristina-ginocchio-anita-buergi-gabi-huldi-malerei/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
+            },
+            {
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Winterthur",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
+            },
+            {
+              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+            },
+            {
+              "label": "Entrepôt - Mahmut Orhan",
+              "detail": "Warehouse",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+            },
+            {
+              "label": "Adventskonzert",
+              "detail": "Stadthalle Bülach, Bülach",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/zurich/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -485,7 +485,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -513,7 +513,7 @@
           "url": "/fr/evenements/zurich/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

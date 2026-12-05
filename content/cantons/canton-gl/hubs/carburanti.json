@@ -4,14 +4,14 @@
   "section": "canton-gl",
   "canton": "GL",
   "topic": "carburanti",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "1de6ce9552f56ebbe58bd0d53801b57518c2591d0367f7e230df9ab049ffa2dd",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "f700bdbbf96a9218f1e9bdffc918caa75fc0bae77420da216f2dc2d133c4728d",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-27T16:58:07.780Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2027-01-02T00:00:00.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,23 +42,29 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Landrat vuole investire nella formazione a Glarona",
+          "url": "/articoli-glarona/glarona-formazione-gwaerb-ruum/",
+          "excerpt": "Il titolo associa 15 milioni al Glarner «Gwärb-Ruum»; il Landrat non vuole risparmiare sull'idea governativa per la formazione, malgrado previsioni cupe.",
+          "date": "2026-12-04T13:21:55.011Z"
+        },
         {
           "title": "Glarona chiede un anno in più per la mozione Netstal-Glarona",
           "url": "/articoli-glarona/netstal-glarus-motion-proroga/",
@@ -82,12 +88,6 @@
           "url": "/articoli-glarona/glarona-detrazioni-energia/",
           "excerpt": "Il governo di Glarona prende posizione sulle detrazioni fiscali per le misure di risparmio energetico.",
           "date": "2026-10-30T15:30:05.508Z"
-        },
-        {
-          "title": "Il Canton Glarona vuole rinnovare strade e ponti nel 2027",
-          "url": "/articoli-glarona/cantieri-strade-glarona-2027/",
-          "excerpt": "Nel 2027 il Kirchweg di Glarona diventerà un cantiere; a Rüti sarà sostituito un ponte di 80 anni.",
-          "date": "2026-10-29T22:36:35.347Z"
         }
       ],
       "links": [
@@ -100,7 +100,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "GL",
@@ -110,14 +110,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -129,23 +129,29 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Landrat wants to invest in education in Glarus",
+          "url": "/en/glarus-articles/glarus-vocational-training-gwaerb-ruum/",
+          "excerpt": "The headline associates 15 million with the Glarner «Gwärb-Ruum»; the Landrat does not want to scale back the government's idea for education, despite bleak forecasts.",
+          "date": "2026-12-04T13:21:55.011Z"
+        },
         {
           "title": "Glarus asks for one more year for the Netstal–Glarus motion",
           "url": "/en/glarus-articles/netstal-glarus-bypass-motion-extension/",
@@ -169,12 +175,6 @@
           "url": "/en/glarus-articles/glarus-energy-tax-deductions/",
           "excerpt": "The government of Glarus takes a position on tax deductions for energy-saving measures.",
           "date": "2026-10-30T15:30:05.508Z"
-        },
-        {
-          "title": "The Canton of Glarus wants to renovate roads and bridges in 2027",
-          "url": "/en/glarus-articles/glarus-roads-bridges-2027/",
-          "excerpt": "In 2027, the Kirchweg in Glarus will become a construction site; an 80-year-old bridge will be replaced in Rüti.",
-          "date": "2026-10-29T22:36:35.347Z"
         }
       ],
       "links": [
@@ -187,7 +187,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "GL",
@@ -197,14 +197,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -216,23 +216,29 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Der Landrat will in die Bildung in Glarus investieren",
+          "url": "/de/glarus-artikel/glarus-berufsbildung-gwaerb-ruum/",
+          "excerpt": "Die Überschrift verbindet 15 Millionen mit dem Glarner «Gwärb-Ruum»; der Landrat will trotz düsterer Prognosen nicht bei der Regierungsidee für die Bildung sparen.",
+          "date": "2026-12-04T13:21:55.011Z"
+        },
         {
           "title": "Glarus beantragt ein zusätzliches Jahr für die Motion Netstal–Glarus",
           "url": "/de/glarus-artikel/netstal-glarus-umfahrung-motion-frist/",
@@ -256,12 +262,6 @@
           "url": "/de/glarus-artikel/glarus-steuerabzuege-energie/",
           "excerpt": "Die Regierung des Kantons Glarus nimmt Stellung zu den Steuerabzügen für Energiesparmassnahmen.",
           "date": "2026-10-30T15:30:05.508Z"
-        },
-        {
-          "title": "Der Kanton Glarus will im Jahr 2027 Straßen und Brücken erneuern",
-          "url": "/de/glarus-artikel/glarner-strassen-bruecken-2027/",
-          "excerpt": "Im Jahr 2027 wird der Kirchweg in Glarus zu einer Baustelle; in Rüti wird eine 80 Jahre alte Brücke ersetzt.",
-          "date": "2026-10-29T22:36:35.347Z"
         }
       ],
       "links": [
@@ -274,7 +274,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "GL",
@@ -284,14 +284,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -303,23 +303,29 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Le Landrat veut investir dans la formation à Glaris",
+          "url": "/fr/articles-glaris/glaris-formation-professionnelle-gwaerb-ruum/",
+          "excerpt": "Le titre associe 15 millions au «Gwärb-Ruum» glaronais ; le Landrat ne veut pas faire d’économies sur le projet gouvernemental pour la formation, malgré des prévisions sombres.",
+          "date": "2026-12-04T13:21:55.011Z"
+        },
         {
           "title": "Glaris demande une année supplémentaire pour la motion Netstal-Glaris",
           "url": "/fr/articles-glaris/contournement-netstal-glaris-prolongation-motion/",
@@ -343,12 +349,6 @@
           "url": "/fr/articles-glaris/glaris-deductions-fiscales-energie/",
           "excerpt": "Le gouvernement de Glaris prend position sur les déductions fiscales pour les mesures d'économie d'énergie.",
           "date": "2026-10-30T15:30:05.508Z"
-        },
-        {
-          "title": "Le canton de Glaris veut rénover des routes et des ponts en 2027",
-          "url": "/fr/articles-glaris/routes-ponts-glaris-2027/",
-          "excerpt": "En 2027, le Kirchweg de Glaris deviendra un chantier ; à Rüti, un pont vieux de 80 ans sera remplacé.",
-          "date": "2026-10-29T22:36:35.347Z"
         }
       ],
       "links": [
@@ -361,7 +361,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

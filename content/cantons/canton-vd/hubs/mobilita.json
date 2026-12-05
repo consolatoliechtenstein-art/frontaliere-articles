@@ -4,22 +4,22 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "mobilita",
-  "updatedAt": "2026-11-28T06:56:04.789Z",
-  "contentHash": "1676be212eb256535d64dceac6f414829b3945ab18053f0b7101c0a7aacbe698",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "f93c11ba8307a92cb2531cbb15691df27960889afe6b0992888ad23b928dda3e",
   "blocks": [
     {
       "id": "attese-valichi",
-      "updatedAt": "2026-11-26T23:59:59.000Z",
+      "updatedAt": "2026-12-04T23:59:59.000Z",
       "keyFacts": 1
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -33,65 +33,65 @@
         {
           "label": "Valico più scorrevole della settimana",
           "value": "0 min",
-          "note": "Chavannes-de-Bogis-Divonne, settimana conclusa: 26 novembre 2026"
+          "note": "Chavannes-de-Bogis-Divonne, settimana conclusa: 4 dicembre 2026"
         },
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "15",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "11",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "22",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "11",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attese ai valichi",
-          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 20 novembre 2026 – 26 novembre 2026, dal più scorrevole al più lento.",
+          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 28 novembre 2026 – 4 dicembre 2026, dal più scorrevole al più lento.",
           "items": [
             {
               "label": "Chavannes-de-Bogis-Divonne",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/chavannes-de-bogis-divonne/oggi/"
             },
             {
               "label": "Crassier-Divonne",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/crassier-divonne/oggi/"
             },
             {
               "label": "L'Auberson-Les Fourgs",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/l-auberson-les-fourgs/oggi/"
             },
             {
               "label": "La Cure-Les Rousses",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/la-cure-les-rousses/oggi/"
             },
             {
               "label": "Le Brassus-Bois-d'Amont",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/le-brassus-bois-d-amont/oggi/"
             },
             {
               "label": "Vallorbe-Jougne (La Ferrière)",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/vallorbe-jougne/oggi/"
             }
           ],
           "sourceName": "Monitoraggio dei valichi di Frontaliere Ticino",
           "sourceUrl": "/traffico-dogane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -135,20 +135,20 @@
               "date": "2026-09-16T12:09:00.000Z"
             },
             {
-              "label": "A1 Genève <-> Lausanne tra Svincolo autostradale Nyon E Svincolo autostradale Gland Situazione: problemi di traffico cantiere, lunghezza [km] 0.7 Limitazione del traffico: corsia d'emergenza chiusa",
+              "label": "A1 Lausanne -> Genève Svincolo autostradale Aubonne Situazione: raccordo autostradale chiuso in entrata cantiere, lunghezza [km] 0.35",
               "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-10T04:00:00.000Z"
+              "detail": "fine prevista: 11 dicembre 2026",
+              "date": "2026-11-20T11:33:00.000Z"
             },
             {
-              "label": "A1 Lausanne <-> Morat tra Svincolo autostradale Yverdon Sud E Svincolo autostradale Payerne Situazione: chiusa cantiere, lunghezza [km] 22.0 Aggiunta 1: limite temporaneo larghezza Larghezza…",
+              "label": "A1 Yverdon -> Lausanne tra Svincolo autostradale Chavornay E Svincolo autostradale La Sarraz Situazione: chiusa cantiere, lunghezza [km] 7.0",
               "value": "Chiusura",
-              "detail": "fine prevista: 1 dicembre 2026",
-              "date": "2026-11-12T09:46:00.000Z"
+              "detail": "fine prevista: 15 dicembre 2026",
+              "date": "2026-11-30T10:44:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -186,7 +186,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -270,7 +270,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "VD",
@@ -281,65 +281,65 @@
         {
           "label": "Fastest crossing of the week",
           "value": "0 min",
-          "note": "Chavannes-de-Bogis-Divonne, week ending 26 November 2026"
+          "note": "Chavannes-de-Bogis-Divonne, week ending 4 December 2026"
         },
         {
           "label": "Road closures in force or imminent",
-          "value": "15",
-          "note": "reports as of 27 November 2026"
+          "value": "11",
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "22",
-          "note": "reports as of 27 November 2026"
+          "value": "11",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Border crossing waits",
-          "description": "Average waiting time at the canton’s border crossings in the week from 20 November 2026 to 26 November 2026, fastest first.",
+          "description": "Average waiting time at the canton’s border crossings in the week from 28 November 2026 to 4 December 2026, fastest first.",
           "items": [
             {
               "label": "Chavannes-de-Bogis-Divonne",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/chavannes-de-bogis-divonne/today/"
             },
             {
               "label": "Crassier-Divonne",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/crassier-divonne/today/"
             },
             {
               "label": "L'Auberson-Les Fourgs",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/l-auberson-les-fourgs/today/"
             },
             {
               "label": "La Cure-Les Rousses",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/la-cure-les-rousses/today/"
             },
             {
               "label": "Le Brassus-Bois-d'Amont",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/le-brassus-bois-d-amont/today/"
             },
             {
               "label": "Vallorbe-Jougne (La Ferrière)",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/vallorbe-jougne/today/"
             }
           ],
           "sourceName": "Frontaliere Ticino border-crossing monitoring",
           "sourceUrl": "/en/border-wait/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -383,20 +383,20 @@
               "date": "2026-09-16T12:09:00.000Z"
             },
             {
-              "label": "A1 Genève <-> Lausanne tra Svincolo autostradale Nyon E Svincolo autostradale Gland Situazione: problemi di traffico cantiere, lunghezza [km] 0.7 Limitazione del traffico: corsia d'emergenza chiusa",
+              "label": "A1 Lausanne -> Genève Svincolo autostradale Aubonne Situazione: raccordo autostradale chiuso in entrata cantiere, lunghezza [km] 0.35",
               "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-10T04:00:00.000Z"
+              "detail": "until 11 December 2026",
+              "date": "2026-11-20T11:33:00.000Z"
             },
             {
-              "label": "A1 Lausanne <-> Morat tra Svincolo autostradale Yverdon Sud E Svincolo autostradale Payerne Situazione: chiusa cantiere, lunghezza [km] 22.0 Aggiunta 1: limite temporaneo larghezza Larghezza…",
+              "label": "A1 Yverdon -> Lausanne tra Svincolo autostradale Chavornay E Svincolo autostradale La Sarraz Situazione: chiusa cantiere, lunghezza [km] 7.0",
               "value": "Closure",
-              "detail": "until 1 December 2026",
-              "date": "2026-11-12T09:46:00.000Z"
+              "detail": "until 15 December 2026",
+              "date": "2026-11-30T10:44:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -434,7 +434,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -517,7 +517,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "VD",
@@ -528,65 +528,65 @@
         {
           "label": "Schnellster Grenzübergang der Woche",
           "value": "0 Min.",
-          "note": "Chavannes-de-Bogis-Divonne, Woche bis 26. November 2026"
+          "note": "Chavannes-de-Bogis-Divonne, Woche bis 4. Dezember 2026"
         },
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "15",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "11",
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "22",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "11",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Wartezeiten an den Grenzübergängen",
-          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 20. November 2026 bis 26. November 2026, vom schnellsten zum langsamsten.",
+          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 28. November 2026 bis 4. Dezember 2026, vom schnellsten zum langsamsten.",
           "items": [
             {
               "label": "Chavannes-de-Bogis-Divonne",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/chavannes-de-bogis-divonne/heute/"
             },
             {
               "label": "Crassier-Divonne",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/crassier-divonne/heute/"
             },
             {
               "label": "L'Auberson-Les Fourgs",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/l-auberson-les-fourgs/heute/"
             },
             {
               "label": "La Cure-Les Rousses",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/la-cure-les-rousses/heute/"
             },
             {
               "label": "Le Brassus-Bois-d'Amont",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/le-brassus-bois-d-amont/heute/"
             },
             {
               "label": "Vallorbe-Jougne (La Ferrière)",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/vallorbe-jougne/heute/"
             }
           ],
           "sourceName": "Grenzübergangs-Monitoring von Frontaliere Ticino",
           "sourceUrl": "/de/wartezeit-grenze/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -630,20 +630,20 @@
               "date": "2026-09-16T12:09:00.000Z"
             },
             {
-              "label": "A1 Genf <-> Lausanne zwischen Anschluss Nyon und Anschluss Gland Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.7 Verkehrsführung: Pannenstreifen gesperrt",
+              "label": "A1 Lausanne -> Genf Anschluss Aubonne Sachlage: Einfahrt gesperrt Baustelle, Länge [km] 0.35",
               "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-10T04:00:00.000Z"
+              "detail": "bis 11. Dezember 2026",
+              "date": "2026-11-20T11:33:00.000Z"
             },
             {
-              "label": "A1 Lausanne <-> Murten zwischen Anschluss Yverdon-Süd und Anschluss Payerne Sachlage: Strecke gesperrt Baustelle, Länge [km] 22.0 Zusatz 1: vorübergehende Begrenzung der Breite Fahrbahnbreite [m] 3.5",
+              "label": "A1 Yverdon -> Lausanne zwischen Anschluss Chavornay und Anschluss La Sarraz Sachlage: Strecke gesperrt Baustelle, Länge [km] 7.0",
               "value": "Sperrung",
-              "detail": "bis 1. Dezember 2026",
-              "date": "2026-11-12T09:46:00.000Z"
+              "detail": "bis 15. Dezember 2026",
+              "date": "2026-11-30T10:44:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -681,7 +681,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -764,7 +764,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "VD",
@@ -775,65 +775,65 @@
         {
           "label": "Poste-frontière le plus fluide de la semaine",
           "value": "0 min",
-          "note": "Chavannes-de-Bogis-Divonne, semaine jusqu’au 26 novembre 2026"
+          "note": "Chavannes-de-Bogis-Divonne, semaine jusqu’au 4 décembre 2026"
         },
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "15",
-          "note": "signalements au 27 novembre 2026"
+          "value": "11",
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "22",
-          "note": "signalements au 27 novembre 2026"
+          "value": "11",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attente aux postes-frontières",
-          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 20 novembre 2026 au 26 novembre 2026, du plus fluide au plus lent.",
+          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 28 novembre 2026 au 4 décembre 2026, du plus fluide au plus lent.",
           "items": [
             {
               "label": "Chavannes-de-Bogis-Divonne",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/chavannes-de-bogis-divonne/aujourd-hui/"
             },
             {
               "label": "Crassier-Divonne",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/crassier-divonne/aujourd-hui/"
             },
             {
               "label": "L'Auberson-Les Fourgs",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/l-auberson-les-fourgs/aujourd-hui/"
             },
             {
               "label": "La Cure-Les Rousses",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/la-cure-les-rousses/aujourd-hui/"
             },
             {
               "label": "Le Brassus-Bois-d'Amont",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/le-brassus-bois-d-amont/aujourd-hui/"
             },
             {
               "label": "Vallorbe-Jougne (La Ferrière)",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/vallorbe-jougne/aujourd-hui/"
             }
           ],
           "sourceName": "Suivi des postes-frontières de Frontaliere Ticino",
           "sourceUrl": "/fr/temps-attente-douane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -877,20 +877,20 @@
               "date": "2026-09-16T12:09:00.000Z"
             },
             {
-              "label": "A1 Genève <-> Lausanne entre Jonction autoroutière Nyon et Jonction autoroutière Gland Situation: trafic perturbé travaux, longueur [km] 0.7 Gestion du trafic: bande d'arrêt d'urgence fermée",
+              "label": "A1 Lausanne -> Genève Jonction autoroutière Aubonne Situation: entrée fermée travaux, longueur [km] 0.35",
               "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-10T04:00:00.000Z"
+              "detail": "jusqu’au 11 décembre 2026",
+              "date": "2026-11-20T11:33:00.000Z"
             },
             {
-              "label": "A1 Lausanne <-> Morat entre Jonction autoroutière Yverdon-Sud et Jonction autoroutière Payerne Situation: fermé travaux, longueur [km] 22.0 Complément 1: limitation temporaire de largeur largeur de…",
+              "label": "A1 Yverdon -> Lausanne entre Jonction autoroutière Chavornay et Jonction autoroutière La Sarraz Situation: fermé travaux, longueur [km] 7.0",
               "value": "Fermeture",
-              "detail": "jusqu’au 1er décembre 2026",
-              "date": "2026-11-12T09:46:00.000Z"
+              "detail": "jusqu’au 15 décembre 2026",
+              "date": "2026-11-30T10:44:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -928,7 +928,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -1012,7 +1012,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

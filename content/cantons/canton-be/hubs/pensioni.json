@@ -4,8 +4,8 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "pensioni",
-  "updatedAt": "2026-11-27T04:41:16.871Z",
-  "contentHash": "4df5ce7bf0994c781e3f0f09bdbf44e5668401222b00966912232f29cb5aca9a",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "af978b0c71a6079edf0914ec2875ad0d5794c8737f90dfcec49a2c10e5f73e3f",
   "blocks": [
     {
       "id": "parametri-previdenza",
@@ -24,7 +24,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-26T15:51:00.529Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -136,9 +136,14 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
-              "label": "Auszahlungstermine",
-              "date": "2026-11-11",
-              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+              "label": "Auszahlung 13. AHV-Rente",
+              "date": "2026-12-01",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlung-13-AHV-Rente.html"
+            },
+            {
+              "label": "Änderungen per 1. Januar 2027 · Beiträge und Zulagen",
+              "date": "2026-11-26",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/AEnderungen-per-1-Januar-2027-Beitraege-und-Zulagen.html"
             },
             {
               "label": "Die Zugänglichkeit von Verwaltungsschreiben verbessern",
@@ -151,12 +156,17 @@
               "url": "https://www.akbern.ch/de/Neuigkeiten/Erste-Auszahlung-der-13-AHV-Rente-im-Dezember-2026.html"
             },
             {
+              "label": "Auszahlungstermine",
+              "date": "2026-11-04",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+            },
+            {
               "label": "Information zur Rentenerhöhung ab 1. Januar 2027",
               "date": "2026-09-03",
               "url": "https://www.akbern.ch/de/Neuigkeiten/Information-zur-Rentenerhoehung-ab-1-Januar-2027.html"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -173,16 +183,16 @@
           "date": "2026-10-23T02:11:10.079Z"
         },
         {
-          "title": "Corsi lingua Berna: integrazione, contributi e requisiti",
-          "url": "/articoli-svizzera/integrazione-lingua-berna-contributi/",
-          "excerpt": "Nel Cantone di Berna i programmi di integrazione e i contributi alla formazione continua dipendono dal livello cantonale, comunale o istituzionale; requisiti, scadenze e importi devono essere verificati sulla fonte…",
-          "date": "2026-10-15T04:28:17.925Z"
-        },
-        {
           "title": "AVS e prestazioni complementari nel Canton Berna",
           "url": "/articoli-svizzera/avs-integrazioni-canton-berna/",
           "excerpt": "Come funziona il calcolo della rendita AVS nel Canton Berna: contributi obbligatori, lacune contributive, prestazioni complementari e copertura del minimo vitale.",
           "date": "2026-09-07T05:07:41.223Z"
+        },
+        {
+          "title": "Corsi lingua Berna: integrazione, contributi e requisiti",
+          "url": "/articoli-svizzera/integrazione-lingua-berna-contributi/",
+          "excerpt": "Nel Cantone di Berna i programmi di integrazione e i contributi alla formazione continua dipendono dal livello cantonale, comunale o istituzionale; requisiti, scadenze e importi devono essere verificati sulla fonte…",
+          "date": "2026-10-15T04:28:17.925Z"
         },
         {
           "title": "AVS Cantone Berna: rendita, lacune e prestazioni",
@@ -228,7 +238,7 @@
           "url": "/pensioni/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BE",
@@ -337,9 +347,14 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
-              "label": "Auszahlungstermine",
-              "date": "2026-11-11",
-              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+              "label": "Auszahlung 13. AHV-Rente",
+              "date": "2026-12-01",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlung-13-AHV-Rente.html"
+            },
+            {
+              "label": "Änderungen per 1. Januar 2027 · Beiträge und Zulagen",
+              "date": "2026-11-26",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/AEnderungen-per-1-Januar-2027-Beitraege-und-Zulagen.html"
             },
             {
               "label": "Die Zugänglichkeit von Verwaltungsschreiben verbessern",
@@ -352,12 +367,17 @@
               "url": "https://www.akbern.ch/de/Neuigkeiten/Erste-Auszahlung-der-13-AHV-Rente-im-Dezember-2026.html"
             },
             {
+              "label": "Auszahlungstermine",
+              "date": "2026-11-04",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+            },
+            {
               "label": "Information zur Rentenerhöhung ab 1. Januar 2027",
               "date": "2026-09-03",
               "url": "https://www.akbern.ch/de/Neuigkeiten/Information-zur-Rentenerhoehung-ab-1-Januar-2027.html"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -374,16 +394,16 @@
           "date": "2026-10-23T02:11:10.079Z"
         },
         {
-          "title": "Language courses in Bern: integration, subsidies and requirements",
-          "url": "/en/swiss-articles/language-courses-in-bern-integration-subsidies-and-requirements/",
-          "excerpt": "In the Canton of Bern, integration programs and continuing education contributions depend on the cantonal, municipal or institutional level; requirements, deadlines and amounts must be verified using the official source.",
-          "date": "2026-10-15T04:28:17.925Z"
-        },
-        {
           "title": "AVS and complementary services in Canton Bern",
           "url": "/en/swiss-articles/avs-integrations-canton-bern/",
           "excerpt": "How the calculation of the AVS pension works in the Canton of Bern: mandatory contributions, contribution gaps, supplementary benefits and coverage of the minimum living allowance.",
           "date": "2026-09-07T05:07:41.223Z"
+        },
+        {
+          "title": "Language courses in Bern: integration, subsidies and requirements",
+          "url": "/en/swiss-articles/language-courses-in-bern-integration-subsidies-and-requirements/",
+          "excerpt": "In the Canton of Bern, integration programs and continuing education contributions depend on the cantonal, municipal or institutional level; requirements, deadlines and amounts must be verified using the official source.",
+          "date": "2026-10-15T04:28:17.925Z"
         },
         {
           "title": "AVS Canton Bern: annuity, gaps and benefits",
@@ -429,7 +449,7 @@
           "url": "/en/pensions/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BE",
@@ -538,9 +558,14 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
-              "label": "Auszahlungstermine",
-              "date": "2026-11-11",
-              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+              "label": "Auszahlung 13. AHV-Rente",
+              "date": "2026-12-01",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlung-13-AHV-Rente.html"
+            },
+            {
+              "label": "Änderungen per 1. Januar 2027 · Beiträge und Zulagen",
+              "date": "2026-11-26",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/AEnderungen-per-1-Januar-2027-Beitraege-und-Zulagen.html"
             },
             {
               "label": "Die Zugänglichkeit von Verwaltungsschreiben verbessern",
@@ -553,12 +578,17 @@
               "url": "https://www.akbern.ch/de/Neuigkeiten/Erste-Auszahlung-der-13-AHV-Rente-im-Dezember-2026.html"
             },
             {
+              "label": "Auszahlungstermine",
+              "date": "2026-11-04",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+            },
+            {
               "label": "Information zur Rentenerhöhung ab 1. Januar 2027",
               "date": "2026-09-03",
               "url": "https://www.akbern.ch/de/Neuigkeiten/Information-zur-Rentenerhoehung-ab-1-Januar-2027.html"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -575,16 +605,16 @@
           "date": "2026-10-23T02:11:10.079Z"
         },
         {
-          "title": "Sprachkurse Bern: Integration, Beiträge und Voraussetzungen",
-          "url": "/de/schweiz-artikel/sprachkurse-bern-integration-beitrage-und-voraussetzungen/",
-          "excerpt": "Im Kanton Bern hängen Integrationsprogramme und Beiträge zur Weiterbildung von der kantonalen, kommunalen oder institutionellen Ebene ab; Voraussetzungen, Fristen und Beträge müssen anhand der offiziellen Quelle…",
-          "date": "2026-10-15T04:28:17.925Z"
-        },
-        {
           "title": "AHV und Ergänzungsleistungen im Kanton Bern",
           "url": "/de/schweiz-artikel/ahv-zulagen-kanton-bern/",
           "excerpt": "So funktioniert die Berechnung der AHV-Rente im Kanton Bern: Pflichtbeiträge, Beitragslücken, Ergänzungsleistungen und Lebensminimum.",
           "date": "2026-09-07T05:07:41.223Z"
+        },
+        {
+          "title": "Sprachkurse Bern: Integration, Beiträge und Voraussetzungen",
+          "url": "/de/schweiz-artikel/sprachkurse-bern-integration-beitrage-und-voraussetzungen/",
+          "excerpt": "Im Kanton Bern hängen Integrationsprogramme und Beiträge zur Weiterbildung von der kantonalen, kommunalen oder institutionellen Ebene ab; Voraussetzungen, Fristen und Beträge müssen anhand der offiziellen Quelle…",
+          "date": "2026-10-15T04:28:17.925Z"
         },
         {
           "title": "AHV Kanton Bern: Rente, Lücken und Leistungen",
@@ -630,7 +660,7 @@
           "url": "/de/renten/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BE",
@@ -739,9 +769,14 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
-              "label": "Auszahlungstermine",
-              "date": "2026-11-11",
-              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+              "label": "Auszahlung 13. AHV-Rente",
+              "date": "2026-12-01",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlung-13-AHV-Rente.html"
+            },
+            {
+              "label": "Änderungen per 1. Januar 2027 · Beiträge und Zulagen",
+              "date": "2026-11-26",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/AEnderungen-per-1-Januar-2027-Beitraege-und-Zulagen.html"
             },
             {
               "label": "Die Zugänglichkeit von Verwaltungsschreiben verbessern",
@@ -754,12 +789,17 @@
               "url": "https://www.akbern.ch/de/Neuigkeiten/Erste-Auszahlung-der-13-AHV-Rente-im-Dezember-2026.html"
             },
             {
+              "label": "Auszahlungstermine",
+              "date": "2026-11-04",
+              "url": "https://www.akbern.ch/de/Neuigkeiten/Auszahlungstermine.html"
+            },
+            {
               "label": "Information zur Rentenerhöhung ab 1. Januar 2027",
               "date": "2026-09-03",
               "url": "https://www.akbern.ch/de/Neuigkeiten/Information-zur-Rentenerhoehung-ab-1-Januar-2027.html"
             }
           ],
-          "updatedAt": "2026-11-26T15:51:00.529Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -776,16 +816,16 @@
           "date": "2026-10-23T02:11:10.079Z"
         },
         {
-          "title": "Cours de langue Berne : intégration, cotisations et exigences",
-          "url": "/fr/articles-suisse/cours-de-langue-berne-integration-cotisations-et-exigences/",
-          "excerpt": "Dans le canton de Berne, les programmes d'intégration et les contributions à la formation continue dépendent du niveau cantonal, communal ou institutionnel ; les exigences, les délais et les montants doivent être…",
-          "date": "2026-10-15T04:28:17.925Z"
-        },
-        {
           "title": "AVS et prestations complémentaires dans le canton de Berne",
           "url": "/fr/articles-suisse/ava-allocations-canton-berne/",
           "excerpt": "Comment fonctionne le calcul de la rente AVS dans le canton de Berne : cotisations obligatoires, lacunes de cotisation, prestations complémentaires et couverture du minimum vital.",
           "date": "2026-09-07T05:07:41.223Z"
+        },
+        {
+          "title": "Cours de langue Berne : intégration, cotisations et exigences",
+          "url": "/fr/articles-suisse/cours-de-langue-berne-integration-cotisations-et-exigences/",
+          "excerpt": "Dans le canton de Berne, les programmes d'intégration et les contributions à la formation continue dépendent du niveau cantonal, communal ou institutionnel ; les exigences, les délais et les montants doivent être…",
+          "date": "2026-10-15T04:28:17.925Z"
         },
         {
           "title": "AVS Canton de Berne : rente, lacunes et prestations",
@@ -831,7 +871,7 @@
           "url": "/fr/retraites/"
         }
       ],
-      "updatedAt": "2026-11-27T04:41:16.871Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

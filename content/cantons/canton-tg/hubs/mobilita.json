@@ -4,22 +4,22 @@
   "section": "canton-tg",
   "canton": "TG",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T14:54:45.873Z",
-  "contentHash": "12157dbbd5582be3d85c44c3bb2eb6bbbcf99700ab11238a89a9a37dc7a067e4",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "48672d02d241109c0a795160ff9542aaa5ea5b15e2bfc1377cf79a33a3239833",
   "blocks": [
     {
       "id": "attese-valichi",
-      "updatedAt": "2026-11-26T23:59:59.000Z",
+      "updatedAt": "2026-12-04T23:59:59.000Z",
       "keyFacts": 1
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T00:05:50.684Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -32,49 +32,49 @@
       "keyFacts": [
         {
           "label": "Valico più scorrevole della settimana",
-          "value": "0 min",
-          "note": "Diessenhofen – Gailingen am Hochrhein, settimana conclusa: 26 novembre 2026"
+          "value": "0,1 min",
+          "note": "Diessenhofen – Gailingen am Hochrhein, settimana conclusa: 4 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "1",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attese ai valichi",
-          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 20 novembre 2026 – 26 novembre 2026, dal più scorrevole al più lento.",
+          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 28 novembre 2026 – 4 dicembre 2026, dal più scorrevole al più lento.",
           "items": [
             {
               "label": "Diessenhofen – Gailingen am Hochrhein",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
+              "value": "0,1 min",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/diessenhofen-gailingen-am-hochrhein/oggi/"
             },
             {
-              "label": "Konstanz – Kreuzlingen",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/konstanz-kreuzlingen/oggi/"
-            },
-            {
               "label": "Konstanz – Tägerwilen, Autostrada B33n/A7",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
+              "value": "0,5 min",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/konstanz-tagerwilen-autostrada-b33n-a7/oggi/"
             },
             {
+              "label": "Konstanz – Kreuzlingen",
+              "value": "1 min",
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/konstanz-kreuzlingen/oggi/"
+            },
+            {
               "label": "Konstanz – Tägerwilen, Gottlieber Strasse",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
+              "value": "3,8 min",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/konstanz-tagerwilen-gottlieber-strasse/oggi/"
             }
           ],
           "sourceName": "Monitoraggio dei valichi di Frontaliere Ticino",
           "sourceUrl": "/traffico-dogane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -89,13 +89,28 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Stadt Kreuzlingen kauft Liegenschaft an der Hauptstrasse 56a",
+              "date": "2026-12-03T08:11:54.000Z",
+              "url": "https://www.kreuzlingen.ch/aktuelles/stadt-kreuzlingen-kauft-liegenschaft-an-der-hauptstrasse-56a"
+            },
+            {
+              "label": "Medienmitteilung zum Fahrplanwechsel: Thurbo und ÖBB verbinden die Ostschweiz mit Vorarlberg",
+              "date": "2026-12-03",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/medienmitteilung/fahrplanwechsel27/"
+            },
+            {
+              "label": "Ein «thurbolenter» Eventsommer",
+              "date": "2026-11-30",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/ein-thurbolenter-eventsommer/"
+            },
             {
               "label": "IBK bringt Anliegen der Bodenseeregion zu Verkehr und Energie nach Bern",
               "date": "2026-11-26",
@@ -110,24 +125,9 @@
               "label": "1-Franken-Bus fährt auch im kommenden Jahr",
               "date": "2026-11-17T15:25:50.000Z",
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
-            },
-            {
-              "label": "Regierungsrat passt Gebühren im Strassenverkehrsamt an",
-              "date": "2026-11-12",
-              "url": "https://www.tg.ch/news.html/485/news/80685"
-            },
-            {
-              "label": "Botschaft zur Änderung des Gesetzes über Strassen und Wege verabschiedet",
-              "date": "2026-10-30",
-              "url": "https://www.tg.ch/news.html/485/news/80605"
-            },
-            {
-              "label": "Einige Änderungen im Bahn- und Busfahrplan für 2027",
-              "date": "2026-10-23",
-              "url": "https://www.tg.ch/news.html/485/news/80512"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -193,7 +193,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "TG",
@@ -203,49 +203,49 @@
       "keyFacts": [
         {
           "label": "Fastest crossing of the week",
-          "value": "0 min",
-          "note": "Diessenhofen – Gailingen am Hochrhein, week ending 26 November 2026"
+          "value": "0.1 min",
+          "note": "Diessenhofen – Gailingen am Hochrhein, week ending 4 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "1",
-          "note": "reports as of 27 November 2026"
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Border crossing waits",
-          "description": "Average waiting time at the canton’s border crossings in the week from 20 November 2026 to 26 November 2026, fastest first.",
+          "description": "Average waiting time at the canton’s border crossings in the week from 28 November 2026 to 4 December 2026, fastest first.",
           "items": [
             {
               "label": "Diessenhofen – Gailingen am Hochrhein",
-              "value": "0 min",
-              "detail": "47 readings",
+              "value": "0.1 min",
+              "detail": "48 readings",
               "url": "/en/border-wait/diessenhofen-gailingen-am-hochrhein/today/"
             },
             {
-              "label": "Konstanz – Kreuzlingen",
-              "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/konstanz-kreuzlingen/today/"
-            },
-            {
               "label": "Konstanz – Tägerwilen, Autostrada B33n/A7",
-              "value": "0 min",
-              "detail": "47 readings",
+              "value": "0.5 min",
+              "detail": "48 readings",
               "url": "/en/border-wait/konstanz-tagerwilen-autostrada-b33n-a7/today/"
             },
             {
+              "label": "Konstanz – Kreuzlingen",
+              "value": "1 min",
+              "detail": "48 readings",
+              "url": "/en/border-wait/konstanz-kreuzlingen/today/"
+            },
+            {
               "label": "Konstanz – Tägerwilen, Gottlieber Strasse",
-              "value": "0 min",
-              "detail": "47 readings",
+              "value": "3.8 min",
+              "detail": "48 readings",
               "url": "/en/border-wait/konstanz-tagerwilen-gottlieber-strasse/today/"
             }
           ],
           "sourceName": "Frontaliere Ticino border-crossing monitoring",
           "sourceUrl": "/en/border-wait/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -260,13 +260,28 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Stadt Kreuzlingen kauft Liegenschaft an der Hauptstrasse 56a",
+              "date": "2026-12-03T08:11:54.000Z",
+              "url": "https://www.kreuzlingen.ch/aktuelles/stadt-kreuzlingen-kauft-liegenschaft-an-der-hauptstrasse-56a"
+            },
+            {
+              "label": "Medienmitteilung zum Fahrplanwechsel: Thurbo und ÖBB verbinden die Ostschweiz mit Vorarlberg",
+              "date": "2026-12-03",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/medienmitteilung/fahrplanwechsel27/"
+            },
+            {
+              "label": "Ein «thurbolenter» Eventsommer",
+              "date": "2026-11-30",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/ein-thurbolenter-eventsommer/"
+            },
             {
               "label": "IBK bringt Anliegen der Bodenseeregion zu Verkehr und Energie nach Bern",
               "date": "2026-11-26",
@@ -281,24 +296,9 @@
               "label": "1-Franken-Bus fährt auch im kommenden Jahr",
               "date": "2026-11-17T15:25:50.000Z",
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
-            },
-            {
-              "label": "Regierungsrat passt Gebühren im Strassenverkehrsamt an",
-              "date": "2026-11-12",
-              "url": "https://www.tg.ch/news.html/485/news/80685"
-            },
-            {
-              "label": "Botschaft zur Änderung des Gesetzes über Strassen und Wege verabschiedet",
-              "date": "2026-10-30",
-              "url": "https://www.tg.ch/news.html/485/news/80605"
-            },
-            {
-              "label": "Einige Änderungen im Bahn- und Busfahrplan für 2027",
-              "date": "2026-10-23",
-              "url": "https://www.tg.ch/news.html/485/news/80512"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -364,7 +364,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "TG",
@@ -374,49 +374,49 @@
       "keyFacts": [
         {
           "label": "Schnellster Grenzübergang der Woche",
-          "value": "0 Min.",
-          "note": "Diessenhofen – Gailingen am Hochrhein, Woche bis 26. November 2026"
+          "value": "0.1 Min.",
+          "note": "Diessenhofen – Gailingen am Hochrhein, Woche bis 4. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "1",
-          "note": "Meldungen vom 27. November 2026"
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Wartezeiten an den Grenzübergängen",
-          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 20. November 2026 bis 26. November 2026, vom schnellsten zum langsamsten.",
+          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 28. November 2026 bis 4. Dezember 2026, vom schnellsten zum langsamsten.",
           "items": [
             {
               "label": "Diessenhofen – Gailingen am Hochrhein",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
+              "value": "0.1 Min.",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/diessenhofen-gailingen-am-hochrhein/heute/"
             },
             {
-              "label": "Konstanz – Kreuzlingen",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/konstanz-kreuzlingen/heute/"
-            },
-            {
               "label": "Konstanz – Tägerwilen, Autostrada B33n/A7",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
+              "value": "0.5 Min.",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/konstanz-tagerwilen-autostrada-b33n-a7/heute/"
             },
             {
+              "label": "Konstanz – Kreuzlingen",
+              "value": "1 Min.",
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/konstanz-kreuzlingen/heute/"
+            },
+            {
               "label": "Konstanz – Tägerwilen, Gottlieber Strasse",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
+              "value": "3.8 Min.",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/konstanz-tagerwilen-gottlieber-strasse/heute/"
             }
           ],
           "sourceName": "Grenzübergangs-Monitoring von Frontaliere Ticino",
           "sourceUrl": "/de/wartezeit-grenze/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -431,13 +431,28 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Stadt Kreuzlingen kauft Liegenschaft an der Hauptstrasse 56a",
+              "date": "2026-12-03T08:11:54.000Z",
+              "url": "https://www.kreuzlingen.ch/aktuelles/stadt-kreuzlingen-kauft-liegenschaft-an-der-hauptstrasse-56a"
+            },
+            {
+              "label": "Medienmitteilung zum Fahrplanwechsel: Thurbo und ÖBB verbinden die Ostschweiz mit Vorarlberg",
+              "date": "2026-12-03",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/medienmitteilung/fahrplanwechsel27/"
+            },
+            {
+              "label": "Ein «thurbolenter» Eventsommer",
+              "date": "2026-11-30",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/ein-thurbolenter-eventsommer/"
+            },
             {
               "label": "IBK bringt Anliegen der Bodenseeregion zu Verkehr und Energie nach Bern",
               "date": "2026-11-26",
@@ -452,24 +467,9 @@
               "label": "1-Franken-Bus fährt auch im kommenden Jahr",
               "date": "2026-11-17T15:25:50.000Z",
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
-            },
-            {
-              "label": "Regierungsrat passt Gebühren im Strassenverkehrsamt an",
-              "date": "2026-11-12",
-              "url": "https://www.tg.ch/news.html/485/news/80685"
-            },
-            {
-              "label": "Botschaft zur Änderung des Gesetzes über Strassen und Wege verabschiedet",
-              "date": "2026-10-30",
-              "url": "https://www.tg.ch/news.html/485/news/80605"
-            },
-            {
-              "label": "Einige Änderungen im Bahn- und Busfahrplan für 2027",
-              "date": "2026-10-23",
-              "url": "https://www.tg.ch/news.html/485/news/80512"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -535,7 +535,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "TG",
@@ -545,49 +545,49 @@
       "keyFacts": [
         {
           "label": "Poste-frontière le plus fluide de la semaine",
-          "value": "0 min",
-          "note": "Diessenhofen – Gailingen am Hochrhein, semaine jusqu’au 26 novembre 2026"
+          "value": "0,1 min",
+          "note": "Diessenhofen – Gailingen am Hochrhein, semaine jusqu’au 4 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "1",
-          "note": "signalements au 27 novembre 2026"
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attente aux postes-frontières",
-          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 20 novembre 2026 au 26 novembre 2026, du plus fluide au plus lent.",
+          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 28 novembre 2026 au 4 décembre 2026, du plus fluide au plus lent.",
           "items": [
             {
               "label": "Diessenhofen – Gailingen am Hochrhein",
-              "value": "0 min",
-              "detail": "47 relevés",
+              "value": "0,1 min",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/diessenhofen-gailingen-am-hochrhein/aujourd-hui/"
             },
             {
-              "label": "Konstanz – Kreuzlingen",
-              "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/konstanz-kreuzlingen/aujourd-hui/"
-            },
-            {
               "label": "Konstanz – Tägerwilen, Autostrada B33n/A7",
-              "value": "0 min",
-              "detail": "47 relevés",
+              "value": "0,5 min",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/konstanz-tagerwilen-autostrada-b33n-a7/aujourd-hui/"
             },
             {
+              "label": "Konstanz – Kreuzlingen",
+              "value": "1 min",
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/konstanz-kreuzlingen/aujourd-hui/"
+            },
+            {
               "label": "Konstanz – Tägerwilen, Gottlieber Strasse",
-              "value": "0 min",
-              "detail": "47 relevés",
+              "value": "3,8 min",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/konstanz-tagerwilen-gottlieber-strasse/aujourd-hui/"
             }
           ],
           "sourceName": "Suivi des postes-frontières de Frontaliere Ticino",
           "sourceUrl": "/fr/temps-attente-douane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -602,13 +602,28 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Stadt Kreuzlingen kauft Liegenschaft an der Hauptstrasse 56a",
+              "date": "2026-12-03T08:11:54.000Z",
+              "url": "https://www.kreuzlingen.ch/aktuelles/stadt-kreuzlingen-kauft-liegenschaft-an-der-hauptstrasse-56a"
+            },
+            {
+              "label": "Medienmitteilung zum Fahrplanwechsel: Thurbo und ÖBB verbinden die Ostschweiz mit Vorarlberg",
+              "date": "2026-12-03",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/medienmitteilung/fahrplanwechsel27/"
+            },
+            {
+              "label": "Ein «thurbolenter» Eventsommer",
+              "date": "2026-11-30",
+              "url": "https://www.thurbo.ch/erkunden/news/artikel/ein-thurbolenter-eventsommer/"
+            },
             {
               "label": "IBK bringt Anliegen der Bodenseeregion zu Verkehr und Energie nach Bern",
               "date": "2026-11-26",
@@ -623,24 +638,9 @@
               "label": "1-Franken-Bus fährt auch im kommenden Jahr",
               "date": "2026-11-17T15:25:50.000Z",
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
-            },
-            {
-              "label": "Regierungsrat passt Gebühren im Strassenverkehrsamt an",
-              "date": "2026-11-12",
-              "url": "https://www.tg.ch/news.html/485/news/80685"
-            },
-            {
-              "label": "Botschaft zur Änderung des Gesetzes über Strassen und Wege verabschiedet",
-              "date": "2026-10-30",
-              "url": "https://www.tg.ch/news.html/485/news/80605"
-            },
-            {
-              "label": "Einige Änderungen im Bahn- und Busfahrplan für 2027",
-              "date": "2026-10-23",
-              "url": "https://www.tg.ch/news.html/485/news/80512"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -706,7 +706,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-11-27T14:54:45.873Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }
