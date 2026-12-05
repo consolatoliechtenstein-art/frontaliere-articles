@@ -3873,7 +3873,7 @@ test('fast-publish-section.yml: barriera staged e concorrenza per sezione', () =
   assert.match(coordinator, /needs: \[resolve, stage\]/);
   assert.match(coordinator, /needs\.resolve\.outputs\.any == 'true'/);
   assert.match(coordinator, /final_matrix: \$\{\{ steps\.decision\.outputs\.final_matrix \}\}/);
-  assert.match(finalize, /needs: \[resolve, stage, coordinate_api_release\]/);
+  assert.match(finalize, /needs: \[resolve, stage, coordinate_api_release, await_api_release\]/);
   assert.match(finalize, /fromJSON\(needs\.coordinate_api_release\.outputs\.final_matrix\)/);
   assert.ok(wf.indexOf('\n  stage:') < wf.indexOf('\n  coordinate_api_release:'));
   assert.ok(wf.indexOf('\n  coordinate_api_release:') < wf.indexOf('\n  finalize:'));
@@ -3884,8 +3884,8 @@ test('fast-publish-section.yml: barriera staged e concorrenza per sezione', () =
   assert.match(finalize, /PREFLIGHT_HEAD: \$\{\{ needs\.resolve\.outputs\.preflight_head \}\}/);
   assert.match(finalize, /force_full_section=false[\s\S]*?stage_source="\$PREFLIGHT_HEAD"[\s\S]*?force_full_section=true/);
   assert.match(finalize, /forceFullSection:\$forceFullSection[\s\S]*?r2-late-finalize-recovery/);
-  assert.match(finalize, /Wait for API release readiness while holding the section slot/);
-  assert.ok(finalize.indexOf('Wait for API release readiness while holding the section slot')
+  assert.match(finalize, /Verify API release readiness under the section slot/);
+  assert.ok(finalize.indexOf('Verify API release readiness under the section slot')
     < finalize.indexOf('Render and finalize latest section pages'));
   assert.match(finalize, /CLEANUP_INACTIVE_SURFACE: \$\{\{ matrix\.target\.cleanupInactiveSurface \|\| false \}\}/);
   assert.match(finalize, /MISSING_PAGE_PATHS_JSON: \$\{\{ toJSON\(matrix\.target\.missingPagePaths/);

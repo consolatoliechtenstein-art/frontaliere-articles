@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "zg.ch"
+  ],
+  "section": "canton-zg",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Zugo (zg.ch).",
+  "topics": [
+    {
+      "id": "zg-quellensteuer-grenzgaenger",
+      "format": "guida",
+      "keyword": "Quellensteuer im Kanton Zug: wer sie zahlt, Grenzgänger und Abzug direkt vom Lohn",
+      "angle": "Wer im Kanton Zug der Quellensteuer unterliegt und wie die Steuerverwaltung sie über die Arbeitgebenden bezieht.",
+      "source": {
+        "url": "https://zg.ch/de/finanzdirektion/steuerverwaltung/natuerliche-personen/quellensteuer",
+        "publisher": "Steuerverwaltung Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Quellensteuer erheben die Behörden vor allem bei Ausländern ohne Niederlassungsbewilligung C.",
+          "evidence": "Die Quellensteuer wird in der Schweiz vor allem von Ausländerinnen und Ausländern erhoben, die keine Niederlassungsbewilligung (Ausweis C) besitzen"
+        },
+        {
+          "claim": "Sie wird direkt vom Lohn abgezogen.",
+          "evidence": "Die Quellensteuer wird direkt vom Lohn abgezogen"
+        },
+        {
+          "claim": "Der Bezug erfolgt über die Arbeitgeberinnen und Arbeitgeber.",
+          "evidence": "Wir beziehen die Quellensteuern via Arbeitgeberinnen und Arbeitgeber"
+        },
+        {
+          "claim": "Die Steuerverwaltung revidiert die Lohnbuchhaltungen der Arbeitgebenden.",
+          "evidence": "Wir revidieren die Lohnbuchhaltungen bei Arbeitgeberinnen und Arbeitgebern"
+        }
+      ]
+    },
+    {
+      "id": "zg-praemienverbilligung-ipv",
+      "format": "guida",
+      "keyword": "Prämienverbilligung im Kanton Zug: Anspruch, Schreiben der Ausgleichskasse und Neuzuzüger",
+      "angle": "Wer im Kanton Zug Anspruch auf die individuelle Prämienverbilligung hat und wie man sie beantragt.",
+      "source": {
+        "url": "https://zg.ch/de/gesundheit/krankenversicherung/praemienverbilligung",
+        "publisher": "Gesundheitsdirektion Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Der Kanton gewährt Einwohnern in bescheidenen Verhältnissen einen Beitrag an die obligatorische Krankenversicherung.",
+          "evidence": "gewährt seinen Einwohnerinnen und Einwohnern in bescheidenen wirtschaftlichen Verhältnissen einen finanziellen Beitrag an die Prämien für die obligatorische Krankenversicherung"
+        },
+        {
+          "claim": "Anspruch hat, wer am 1. Januar den steuerrechtlichen Wohnsitz im Kanton Zug hatte.",
+          "evidence": "am 1. Januar den steuerrechtlichen Wohnsitz im Kanton Zug hatten"
+        },
+        {
+          "claim": "Die Ausgleichskasse Zug schreibt Berechtigte bis Mitte Februar an.",
+          "evidence": "Sie erhalten bis Mitte Februar ein Schreiben der Ausgleichskasse Zug"
+        },
+        {
+          "claim": "Neuzugezogene und Quellenbesteuerte erhalten ein Informationsschreiben.",
+          "evidence": "Neuzugezogene sowie Quellenbesteuerte werden mit einem Informationsschreiben auf die"
+        }
+      ]
+    },
+    {
+      "id": "zg-krankenversicherungspflicht-grenzgaenger",
+      "format": "guida",
+      "keyword": "Krankenversicherungspflicht in Zug: Beitritt innert drei Monaten und Familienangehörige im EU/EFTA-Raum",
+      "angle": "Wer sich in der Schweiz krankenversichern muss und wann man davon befreit werden kann.",
+      "source": {
+        "url": "https://zg.ch/de/gesundheit/krankenversicherung/krankenversicherungspflicht",
+        "publisher": "Gesundheitsdirektion Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Wer in der Schweiz wohnt oder sich aufhält, muss sich gegen Krankheit versichern.",
+          "evidence": "Personen mit Schweizer Wohnsitz oder Aufenthalt müssen sich in der Schweiz gegen Krankheit versichern"
+        },
+        {
+          "claim": "Die Pflicht beginnt ab Geburt oder Wohnsitznahme, der Beitritt hat innert drei Monaten zu erfolgen.",
+          "evidence": "Diese Pflicht beginnt ab Geburt oder Wohnsitznahme in der Schweiz, wobei der Beitritt innert drei Monaten zu erfolgen hat"
+        },
+        {
+          "claim": "Sie kann je nach Wohnland auch nicht erwerbstätige Familienangehörige in einem EU/EFTA-Staat betreffen.",
+          "evidence": "nicht erwerbstätigen Familienangehörigen mit Wohnsitz in einem EU/EFTA-Staat"
+        },
+        {
+          "claim": "Über Befreiungsgesuche entscheiden die Gemeinden.",
+          "evidence": "Gesuche entscheiden die Gemeinden"
+        }
+      ]
+    },
+    {
+      "id": "zg-schulferien-2026-bis-2031",
+      "format": "dati",
+      "keyword": "Schulferien Zug bis 2031: Herbst-, Weihnachts- und Sportferien in einer Übersicht",
+      "angle": "Die fünf Jahre im Voraus festgelegten Ferientermine der Zuger Schulen.",
+      "source": {
+        "url": "https://zg.ch/de/bildung/bildungssystem/schulferien",
+        "publisher": "Direktion für Bildung und Kultur Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "An allen öffentlichen Schulen im Kanton Zug gelten die gleichen Ferientermine.",
+          "evidence": "Für alle öffentlichen Schulen im Kanton Zug gelten die gleichen Schulferiendaten"
+        },
+        {
+          "claim": "Das Schuljahr 2026/27 beginnt am 17. August 2026.",
+          "evidence": "Schuljahresbeginn Mo 17. August 2026 Mo 16. August 2027"
+        },
+        {
+          "claim": "Die Herbstferien 2026 dauern vom 3. bis 18. Oktober.",
+          "evidence": "Herbstferien Sa 03.10.2026 - So 18.10.2026"
+        },
+        {
+          "claim": "Die Weihnachtsferien 2026 dauern vom 19. Dezember bis 3. Januar 2027.",
+          "evidence": "Weihnachtsferien Sa 19.12.2026 - So 03.01.2027"
+        }
+      ]
+    },
+    {
+      "id": "zg-niederlassungsbewilligung-aufenthalt",
+      "format": "guida",
+      "keyword": "Niederlassungsbewilligung C im Kanton Zug: nach zehn Jahren, Ausnahme nach fünf Jahren und Verlängerungen",
+      "angle": "Voraussetzungen und Formulare für Niederlassungs- und Aufenthaltsbewilligungen in Zug.",
+      "source": {
+        "url": "https://zg.ch/de/migration-integration/einreise-und-aufenthalt/aufenthalt-und-niederlassung",
+        "publisher": "Amt für Migration Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nach zehn Jahren dauerhaftem Aufenthalt kann die Niederlassungsbewilligung erteilt werden.",
+          "evidence": "Nach einem dauerhaften Aufenthalt in der Schweiz von zehn Jahren kann Ihnen die Niederlassungsbewilligung erteilt werden"
+        },
+        {
+          "claim": "In Ausnahmefällen ist sie bereits nach fünf Jahren möglich.",
+          "evidence": "In Ausnahmefällen kann die Niederlassungsbewilligung bereits nach fünf Jahren erteilt werden"
+        },
+        {
+          "claim": "Zum Beantragen dienen die Formulare N und NV.",
+          "evidence": "Um die Niederlassungsbewilligung zu beantragen, sind nach wie vor die Formulare N und NV zu verwenden"
+        },
+        {
+          "claim": "Das Staatssekretariat für Migration verschickt individuelle Verfallsanzeigen.",
+          "evidence": "per Post individuelle Verfallsanzeigen"
+        }
+      ]
+    },
+    {
+      "id": "zg-einreise-eu-efta-bewilligung-l-b",
+      "format": "guida",
+      "keyword": "Arbeiten im Kanton Zug als EU-Bürger: Bewilligung L oder B, Freizügigkeit und 90-Tage-Meldung",
+      "angle": "Welche Bewilligung EU/EFTA-Staatsangehörige für eine Stelle in Zug brauchen.",
+      "source": {
+        "url": "https://zg.ch/de/migration-integration/einreise-und-aufenthalt/einreise-eu-efta-staatsangehoerige",
+        "publisher": "Amt für Migration Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Das Freizügigkeitsabkommen regelt den freien Personenverkehr zwischen der Schweiz und den EU/EFTA-Staaten.",
+          "evidence": "Das Abkommen über die Personenfreizügigkeit (FZA) regelt den freien Personenverkehr zwischen der Schweiz und den EU/EFTA-Staaten"
+        },
+        {
+          "claim": "Die Bewilligung L gibt es bei einem Arbeitsvertrag von mehr als drei Monaten, aber unter einem Jahr.",
+          "evidence": "Eine Kurzaufenthaltsbewilligung (L) wird erteilt, wenn ein Arbeitsvertrag von mehr als drei Monaten, aber weniger als einem Jahr vorliegt"
+        },
+        {
+          "claim": "Es gibt ein Meldeverfahren für Arbeitseinsätze bis 90 Tage pro Jahr.",
+          "evidence": "Meldeverfahren für Arbeitseinsätze bis 90 Tage pro Jahr"
+        },
+        {
+          "claim": "Es gibt ein Formular A1 mit Merkblatt.",
+          "evidence": "Formular A1 Merkblatt zum Formular A1"
+        }
+      ]
+    },
+    {
+      "id": "zg-familiennachzug-ehevorbereitung",
+      "format": "guida",
+      "keyword": "Familiennachzug im Kanton Zug: Ehevorbereitung, Schweizer Bürger, EU/EFTA und Drittstaaten",
+      "angle": "Unter welchen Voraussetzungen Familienmitglieder in den Kanton Zug nachziehen dürfen.",
+      "source": {
+        "url": "https://zg.ch/de/migration-integration/einreise-und-aufenthalt/familiennachzug",
+        "publisher": "Amt für Migration Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Seite erklärt Voraussetzungen und Fristen für den Nachzug von Familienmitgliedern.",
+          "evidence": "unter welchen Voraussetzungen und innerhalb welcher Fristen Familienmitglieder nachgezogen werden können"
+        },
+        {
+          "claim": "Für die Heiratsvorbereitung besteht kein gesetzlicher Anspruch auf eine Bewilligung.",
+          "evidence": "Es besteht kein gesetzlicher Anspruch auf die Erteilung einer"
+        },
+        {
+          "claim": "Die Bewilligung zur Heiratsvorbereitung erlaubt keine Erwerbstätigkeit.",
+          "evidence": "Diese Bewilligung berechtigt nicht zur Aufnahme einer"
+        },
+        {
+          "claim": "Es gibt ein eigenes Kapitel zum Familiennachzug durch EU/EFTA-Staatsangehörige.",
+          "evidence": "Familiennachzug durch EU/EFTA-Staatsangehörige"
+        }
+      ]
+    },
+    {
+      "id": "zg-bewilligungsarten-ausweise-ueberblick",
+      "format": "dati",
+      "keyword": "Ausländerausweise L, B, C, G, Ci, N, F und S im Kanton Zug: Überblick und Meldeverfahren",
+      "angle": "Welche Ausweisarten es gibt und wie sie sich unterscheiden.",
+      "source": {
+        "url": "https://zg.ch/de/migration-integration/ausweise-und-bewilligungsarten/auslaenderrechtliche-bewilligungen",
+        "publisher": "Amt für Migration Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Seite bietet einen Überblick über die verschiedenen Ausweisarten.",
+          "evidence": "Hier erhalten Sie einen Überblick über die verschiedenen Ausweisarten"
+        },
+        {
+          "claim": "Die Ausweise sind zur einfachen Identifikation unterschiedlich gestaltet.",
+          "evidence": "Zwecks einfacher Identifikation sind die Ausweise unterschiedlich gestaltet"
+        },
+        {
+          "claim": "Es gibt eine 120-Tage-Bewilligung.",
+          "evidence": "120-Tage-Bewilligung"
+        },
+        {
+          "claim": "Es gibt die Grenzgängerbewilligung Ausweis G.",
+          "evidence": "Grenzgängerbewilligung (Ausweis G)"
+        }
+      ]
+    },
+    {
+      "id": "zg-kantonspauschale-kinderbetreuung",
+      "format": "guida",
+      "keyword": "Kantonspauschale Kinderbetreuung Zug: 33 Prozent der Betreuungstarife ohne Einkommensprüfung",
+      "angle": "Wer die neue Kantonspauschale für Kita und Tagesfamilie erhält.",
+      "source": {
+        "url": "https://zg.ch/de/familie-gesellschaft/kind-und-jugend/kantonspauschale-kinderbetreuung",
+        "publisher": "Direktion des Innern Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Der Kanton beteiligt sich seit August 2026 mit einer Pauschale an den Betreuungskosten.",
+          "evidence": "Der Kanton Zug beteiligt sich seit August 2026 mit einer Pauschale an den Betreuungskosten in Kitas und Tagesfamilien"
+        },
+        {
+          "claim": "Die Pauschale beträgt 33 Prozent der durchschnittlichen Betreuungstarife.",
+          "evidence": "Sie erhalten 33 Prozent der durchschnittlichen Betreuungstarife"
+        },
+        {
+          "claim": "Einkommen und Vermögen spielen keine Rolle.",
+          "evidence": "Ihr Einkommen und Vermögen spielen für die Kantonspauschale keine Rolle"
+        },
+        {
+          "claim": "Gesuche können jederzeit eingereicht werden.",
+          "evidence": "Gesuche können jederzeit eingereicht werden"
+        }
+      ]
+    },
+    {
+      "id": "zg-mutterschaftsbeitraege",
+      "format": "guida",
+      "keyword": "Mutterschaftsbeiträge im Kanton Zug: für finanzschwache Mütter, Karenzfrist und Gesuch",
+      "angle": "Wer im Kanton Zug kantonale Mutterschaftsbeiträge erhalten kann.",
+      "source": {
+        "url": "https://zg.ch/de/familie-gesellschaft/lebensereignisse/mutterschaft",
+        "publisher": "Direktion des Innern Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Der Kanton unterstützt finanzschwache Mütter von Neugeborenen.",
+          "evidence": "gewährt finanzschwachen Müttern von Neugeborenen unter bestimmten Voraussetzungen finanzielle Unterstützung"
+        },
+        {
+          "claim": "Voraussetzung ist ein Wohnsitz im Kanton Zug seit mindestens einem Jahr.",
+          "evidence": "seit mindestens einem Jahr im Kanton Zug wohnen"
+        },
+        {
+          "claim": "Das anrechenbare Einkommen muss tiefer als der Lebensbedarf sein.",
+          "evidence": "Ihr anrechenbares Einkommen tiefer als der individuelle Lebensbedarf ist"
+        },
+        {
+          "claim": "Rechtsgrundlage ist ein Gesetz über kantonale Mutterschaftsbeiträge.",
+          "evidence": "Gesetz über die Ausrichtung kantonaler Mutterschaftsbeiträge"
+        }
+      ]
+    },
+    {
+      "id": "zg-verkehrssteuer-2027",
+      "format": "approfondimento",
+      "keyword": "Neue Verkehrssteuer Zug 2027: Gesamtgewicht und Leistung statt Hubraum",
+      "angle": "Wie sich die Verkehrssteuer für Personenwagen und Motorräder ab 2027 berechnet.",
+      "source": {
+        "url": "https://zg.ch/de/mobilitaet-reisen/strassenverkehr/verkehrssteuer2027",
+        "publisher": "Strassenverkehrsamt Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Der Kanton führt per 2027 eine neue Strassenverkehrssteuer ein.",
+          "evidence": "Der Kanton Zug führt per 2027 eine neue Strassenverkehrssteuer ein"
+        },
+        {
+          "claim": "Die Änderung betrifft nur Personenwagen und Motorräder.",
+          "evidence": "Die Änderungen der Verkehrssteuer betreffen ab 2027 nur Personenwagen und Motorräder"
+        },
+        {
+          "claim": "Die Steuer basiert auf Gesamtgewicht und Leistung in kW.",
+          "evidence": "basiert die Verkehrssteuer künftig auf Grundlage des Gesamtgewichts sowie der Leistung (kW) des Fahrzeugs"
+        },
+        {
+          "claim": "Elektro- und Plug-in-Fahrzeuge erhalten einen Technologieausgleich.",
+          "evidence": "Für Elektrofahrzeuge und Plug-in-Hybride wird ein Technologieausgleich eingesetzt"
+        }
+      ]
+    },
+    {
+      "id": "zg-lernfahrgesuch-fahren-lernen",
+      "format": "guida",
+      "keyword": "Lernfahrgesuch im Kanton Zug: ab 2027 sechs Monate vor dem Mindestalter einreichen",
+      "angle": "Die Schritte bis zum Führerausweis und die neuen Fristen ab 2027.",
+      "source": {
+        "url": "https://zg.ch/de/mobilitaet-reisen/strassenverkehr/fahren-lernen",
+        "publisher": "Strassenverkehrsamt Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ab 2027 kann das Gesuch frühestens sechs Monate vor dem Mindestalter eingereicht werden.",
+          "evidence": "Dieses kann ab dem 1. Januar 2027 frühestens sechs Monate vor dem Mindestalter der entsprechenden Kategorie (ohne Kat. G, M) dem Strassenverkehrsamt eingereicht werden"
+        },
+        {
+          "claim": "Für die Kategorien G und M gilt eine Frist von zwei Monaten.",
+          "evidence": "Für die Kategorien G, M kann das Lernfahrgesuch frühestens zwei Monate vor dem Mindestalter eingereicht werden"
+        },
+        {
+          "claim": "Das Lernfahrgesuch ist der erste Schritt.",
+          "evidence": "Füllen Sie das Lernfahrgesuch aus und reichen Sie es bei uns ein"
+        },
+        {
+          "claim": "Zum Weg gehören Sehtest, Nothilfekurs, Verkehrskundeunterricht und Theorieprüfung.",
+          "evidence": "Sehtest Nothilfekurs Verkehrskundeunterricht (VKU) Theorieprüfung"
+        }
+      ]
+    },
+    {
+      "id": "zg-fuehrerausweis-auf-probe-international",
+      "format": "guida",
+      "keyword": "Führerausweis im Kanton Zug: Ausweis auf Probe, internationaler Ausweis und Umtausch",
+      "angle": "Was beim Führerausweis für Neulenker und bei Reisen zu beachten ist.",
+      "source": {
+        "url": "https://zg.ch/de/mobilitaet-reisen/strassenverkehr/fuehrerausweise",
+        "publisher": "Strassenverkehrsamt Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Der Ausweis ab 2023 erfüllt neue Sicherheitsstandards und wird per Laser hergestellt.",
+          "evidence": "Der Führerausweis ab 2023 entspricht den neusten internationalen Sicherheitsstandards und wird mittels Lasertechnik hergestellt"
+        },
+        {
+          "claim": "Für Neulenker gibt es den Führerausweis auf Probe.",
+          "evidence": "Für Neulenker/innen: Führerausweis auf Probe"
+        },
+        {
+          "claim": "Der Ausweis auf Probe ist auf 3 Jahre befristet.",
+          "evidence": "Dieser ist befristet auf 3 Jahre"
+        },
+        {
+          "claim": "Für Reisen gibt es den internationalen Führerausweis.",
+          "evidence": "Internationaler Führerausweis oder Umtausch ausländischer Führerausweis"
+        }
+      ]
+    },
+    {
+      "id": "zg-fahrzeuganmeldung-kontrollschilder",
+      "format": "guida",
+      "keyword": "Fahrzeug im Kanton Zug anmelden: Kontrollschilder, Fahrzeugprüfung und Voraussetzungen",
+      "angle": "Was für Anmeldung und Prüfung eines Fahrzeugs im Kanton Zug nötig ist.",
+      "source": {
+        "url": "https://zg.ch/de/mobilitaet-reisen/strassenverkehr/fahrzeuge-und-kontrollschilder",
+        "publisher": "Strassenverkehrsamt Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Fahrzeuge dürfen nur betriebssicher und mit Kontrollschildern verwendet werden.",
+          "evidence": "Fahrzeuge dürfen nur in betriebssicherem Zustand und mit Kontrollschildern verwendet werden"
+        },
+        {
+          "claim": "Das Amt prüft dies bei der Fahrzeugprüfung.",
+          "evidence": "Wir prüfen dies für Sie anlässlich der Fahrzeugprüfung"
+        },
+        {
+          "claim": "Die Anmeldung ist an Voraussetzungen geknüpft.",
+          "evidence": "Ihr Fahrzeug kann im Kanton Zug angemeldet werden, wenn die folgenden Voraussetzungen"
+        },
+        {
+          "claim": "Ziel ist die sichere Teilnahme am Verkehr.",
+          "evidence": "Ziel ist es, das Verkehrsteilnehmende sicher unterwegs sind"
+        }
+      ]
+    },
+    {
+      "id": "zg-stadtbahn-zug-linien",
+      "format": "approfondimento",
+      "keyword": "Stadtbahn Zug: seit 2004 in Betrieb, Linien S1 und S2 und Ausbau der Doppelspur",
+      "angle": "Geschichte und Ausbau der Zuger Stadtbahn.",
+      "source": {
+        "url": "https://zg.ch/de/mobilitaet-reisen/oeffentlicher-verkehr/stadtbahn-zug",
+        "publisher": "Amt für öffentlichen Verkehr Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die Stadtbahn ist seit 12. Dezember 2004 in Betrieb und hat zwei Linien.",
+          "evidence": "Die Stadtbahn Zug ist seit 12. Dezember 2004 in Betrieb und umfasst zwei Linien"
+        },
+        {
+          "claim": "Die S1 verkehrt zwischen Baar, Zug, Cham, Rotkreuz und Luzern.",
+          "evidence": "Stadtbahnlinie S1 Baar–Zug–Cham–Rotkreuz–Luzern"
+        },
+        {
+          "claim": "2008 ging die Doppelspur zwischen Cham und Freudenberg in Betrieb.",
+          "evidence": "Ein erster Schritt erfolgte 2008 mit der Inbetriebnahme der Doppelspur zwischen Cham und Freudenberg auf der Stadtbahnlinie S1"
+        },
+        {
+          "claim": "2010 folgte der Ausbau der Linie S2.",
+          "evidence": "2010 folgte der Ausbau der Stadtbahnlinie S2"
+        }
+      ]
+    },
+    {
+      "id": "zg-neu-in-zug-wohnen-mieten",
+      "format": "guida",
+      "keyword": "Wohnung in Zug finden: Mietmarkt, Kosten und Tipps ausserhalb der Zentren",
+      "angle": "Was Neuzuzüger über Wohnungssuche und Mieten im Kanton Zug wissen sollten.",
+      "source": {
+        "url": "https://zg.ch/de/migration-integration/neu-in-zug/wohnen",
+        "publisher": "Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Die meisten Menschen in der Schweiz leben in gemieteten Wohnungen.",
+          "evidence": "Die meisten Menschen in der Schweiz leben in gemieteten Wohnungen"
+        },
+        {
+          "claim": "Da Bauland knapp ist, gibt es in Städten nur wenige freie Wohnungen.",
+          "evidence": "Da Bauland knapp ist, gibt es vor allem in den Städten und grösseren Gemeinden nur wenige freie Wohnungen"
+        },
+        {
+          "claim": "Oft geht ein Viertel des Einkommens für die Miete weg.",
+          "evidence": "es ist nicht aussergewöhnlich, dass man einen Viertel des Einkommens für die Miete aufwendet"
+        },
+        {
+          "claim": "Eine Wohnung ausserhalb der Zentren zu suchen kann sich lohnen.",
+          "evidence": "Es kann sich lohnen, eine Wohnung ausserhalb der Zentren zu suchen"
+        }
+      ]
+    },
+    {
+      "id": "zg-steuern-bezahlen-inkasso-erlass",
+      "format": "guida",
+      "keyword": "Steuern bezahlen im Kanton Zug: Inkasso, Stundung, Ratenzahlung und Erlassgesuche",
+      "angle": "Wie die Steuerverwaltung Zug Steuern einfordert und welche Erleichterungen es gibt.",
+      "source": {
+        "url": "https://zg.ch/de/finanzdirektion/steuerverwaltung/inkasso",
+        "publisher": "Steuerverwaltung Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Alle Kantons-, Gemeinde-, Bundes- und Quellensteuern werden zentral eingefordert.",
+          "evidence": "Die Einforderung aller Kantons- und Gemeindesteuern wie auch Bundes- und Quellensteuern erfolgt zentral durch die kantonale Steuerverwaltung Zug bzw. durch das Inkasso"
+        },
+        {
+          "claim": "Es gibt Erlass, Stundung und Ratenzahlung.",
+          "evidence": "Erlass, Stundung und Ratenzahlung"
+        },
+        {
+          "claim": "Steuern lassen sich mit Kryptowährungen bezahlen.",
+          "evidence": "Steuern bezahlen mit Kryptowährungen"
+        },
+        {
+          "claim": "Das Inkasso behandelt alle Steuererlassgesuche.",
+          "evidence": "Wir beurteilen und behandeln alle Steuererlassgesuche"
+        }
+      ]
+    },
+    {
+      "id": "zg-schweizer-pass-identitaetskarte",
+      "format": "guida",
+      "keyword": "Pass und ID im Kanton Zug bestellen: online beantragen, Termin und Lieferung in zehn Arbeitstagen",
+      "angle": "Wie Schweizer Staatsangehörige im Kanton Zug Pass oder Identitätskarte bestellen.",
+      "source": {
+        "url": "https://zg.ch/de/mobilitaet-reisen/pass-und-identitaetskarte/schweizerpassidentitaetskarte",
+        "publisher": "Ausweisbüro Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Der Ausweis kommt nach der persönlichen Vorsprache innert zehn Arbeitstagen per Einschreiben.",
+          "evidence": "Ihre neuen Ausweise erhalten Sie nach der persönlichen Vorsprache innert zehn Arbeitstagen per eingeschriebener Post"
+        },
+        {
+          "claim": "Bestellen kann, wer Schweizer ist und im Kanton Zug wohnt.",
+          "evidence": "wenn Sie die Schweizer Staatsangehörigkeit besitzen und im Kanton Zug wohnen"
+        },
+        {
+          "claim": "Am einfachsten geht die Bestellung online.",
+          "evidence": "Am einfachsten bestellen Sie Ihren neuen Ausweis online"
+        },
+        {
+          "claim": "Dafür braucht es eine persönliche E-Mail-Adresse.",
+          "evidence": "Dafür benötigen Sie eine persönliche E-Mail-Adresse"
+        }
+      ]
+    },
+    {
+      "id": "zg-einbuergerung-wege",
+      "format": "approfondimento",
+      "keyword": "Einbürgerung im Kanton Zug: ordentlich, erleichtert oder Wiedereinbürgerung",
+      "angle": "Welche Wege zum Schweizer Bürgerrecht der Kanton Zug beschreibt.",
+      "source": {
+        "url": "https://zg.ch/de/migration-integration/einbuergerung",
+        "publisher": "Amt für Migration Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ausländische Personen haben ordentliche, erleichterte oder Wiedereinbürgerung zur Wahl.",
+          "evidence": "Ob ordentliche Einbürgerung, erleichterte Einbürgerung oder Wiedereinbürgerung: Als ausländische Person haben Sie unterschiedliche Möglichkeiten, sich in der Schweiz einbürgern zu lassen"
+        },
+        {
+          "claim": "Schweizer können sich in der Wohngemeinde einbürgern lassen.",
+          "evidence": "Als Schweizerin oder Schweizer können Sie sich in Ihrer Wohngemeinde einbürgern lassen"
+        },
+        {
+          "claim": "Zur ordentlichen Einbürgerung gehören Wohnsitzerfordernis und Verfahren.",
+          "evidence": "Voraussetzung, Eignung, Wohnsitzerfordernis, Einbürgerungsverfahren, Kosten"
+        },
+        {
+          "claim": "Erleichtert eingebürgert werden etwa mit Schweizern Verheiratete.",
+          "evidence": "Verheiratet mit Schweizer/in, Staatenloses Kind, Wiedereinbürgerung"
+        }
+      ]
+    },
+    {
+      "id": "zg-geld-konto-steuern-neu-in-zug",
+      "format": "guida",
+      "keyword": "Konto eröffnen und Rechnungen bezahlen in Zug: Geld und Steuern für Neuzuzüger",
+      "angle": "Erste Schritte mit Bankkonto, Zahlungen und Steuern nach dem Umzug in den Kanton Zug.",
+      "source": {
+        "url": "https://zg.ch/de/migration-integration/neu-in-zug/geld-und-steuern",
+        "publisher": "Kanton Zug",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Fast jede Einwohnerin und jeder Einwohner hat mindestens ein Konto.",
+          "evidence": "In der Schweiz besitzt fast jede Einwohnerin und jeder Einwohner mindestens ein Konto"
+        },
+        {
+          "claim": "Die Kontoeröffnung ist meist kostenlos, später können Gebühren anfallen.",
+          "evidence": "Die Eröffnung eines Kontos ist in der Regel kostenlos, jedoch können später verschiedene Gebühren anfallen"
+        },
+        {
+          "claim": "Der Lohn wird in der Regel auf das Konto überwiesen.",
+          "evidence": "Angestellten wird der Lohn in der Regel ausschliesslich auf das Konto überwiesen"
+        },
+        {
+          "claim": "Bei Schulden oder kleinem Budget gibt es Unterstützung.",
+          "evidence": "Auch bei Schulden oder kleinem Budget gibt es Unterstützung und hilfreiche Angebote"
+        }
+      ]
+    }
+  ]
+}

@@ -87,6 +87,59 @@ export function decideApiOnlyDispatch({
   };
 }
 
+/**
+ * Consegne del finalize (FAST_PUBLISH_API_HANDOFF) da riattivare a questa
+ * release. Indipendente da `decideApiOnlyDispatch`: una release legata a un
+ * push Fast (`marked`/`fastPushOwner`) resta di chi la aspetta, ma se quel
+ * finalize ha consegnato la sezione il proprietario e' il marker. Solo le
+ * sezioni in allowlist, solo marker letti davvero, solo se il manifest API
+ * copre il commit consegnato e nessuna run della sezione e' viva (una
+ * dispatch sopra una run viva sostituirebbe il pending queue:single).
+ */
+export function decideApiHandoffDispatch({
+  allowlist = [],
+  markers = [],
+  releaseCommit = null,
+  liveSections = [],
+  isDescendant = () => false,
+} = {}) {
+  if (!Array.isArray(markers) || !Array.isArray(liveSections)) {
+    throw new Error('markers e liveSections devono essere array');
+  }
+  const allowed = new Set(allowlist);
+  const live = new Set(liveSections);
+  const targets = [];
+  const skipped = [];
+  for (const marker of markers) {
+    const section = marker?.section;
+    if (!allowed.has(section)) continue;
+    if (marker.state === 'absent') continue;
+    if (marker.state !== 'ok') {
+      skipped.push({ section, reason: `marker non verificabile: ${marker.reason ?? 'stato sconosciuto'}` });
+      continue;
+    }
+    const apiCommit = marker.doc?.apiCommit;
+    if (live.has(section)) {
+      skipped.push({ section, reason: 'run viva della sezione: il marker resta per la prossima release' });
+      continue;
+    }
+    if (!(releaseCommit === apiCommit || isDescendant(releaseCommit, apiCommit) === true)) {
+      skipped.push({ section, reason: `manifest API ${releaseCommit ?? 'assente'} non ancora su ${apiCommit}` });
+      continue;
+    }
+    targets.push({
+      section,
+      apiCommit,
+      // Stessa forma di apiHandoffNonce (scripts/lib/fast-publish-api-handoff.mjs):
+      // questo modulo resta autonomo (i test lo copiano da solo), la parita' e' testata.
+      nonce: `api-handoff-${section}-${apiCommit}`,
+      target: marker.doc.target,
+    });
+  }
+  targets.sort((a, b) => a.section.localeCompare(b.section));
+  return { targets, skipped };
+}
+
 export function globPathMatcher(pattern) {
   let regex = '^';
   for (let index = 0; index < pattern.length; index += 1) {

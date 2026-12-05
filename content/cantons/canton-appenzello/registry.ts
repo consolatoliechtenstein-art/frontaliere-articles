@@ -392,4 +392,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'innerrhoden-giustizia-digitale',
+ category: 'novita',
+ date: '2026-12-05T18:59:43.013Z',
+ image: '/images/blog/article-innerrhoden-giustizia-digitale.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['APPENZELLO'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

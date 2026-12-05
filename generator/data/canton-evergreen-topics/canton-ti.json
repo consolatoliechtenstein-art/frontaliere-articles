@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "ti.ch"
+  ],
+  "section": "canton-ti",
+  "sourceLanguage": "it",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali della Repubblica e Cantone Ticino (ti.ch e sottodomini).",
+  "topics": [
+    {
+      "id": "ti-accordo-frontalieri-2020-imposizione",
+      "format": "guida",
+      "keyword": "Nuovo accordo fiscale frontalieri Svizzera-Italia: cosa dice la pagina ufficiale ticinese e chi è vecchio frontaliere",
+      "angle": "Cosa cambia con l'Accordo del 2020 in vigore dal 17 luglio 2023 e quali strumenti offre la Divisione delle contribuzioni (simulatore, attestato di vecchio frontaliere).",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/dc/dichiarazione/imposte-alla-fonte-1/accordo-tra-la-svizzera-e-litalia-sullimposizione-dei-lavoratori-frontalieri",
+        "publisher": "Divisione delle contribuzioni del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "L'Accordo del 2020 sostituisce quello del 1974 ed è in vigore dal 17 luglio 2023.",
+          "evidence": "L' Accordo del 2020 sostituisce quello del 1974 ed è entrato in vigore il 17 luglio 2023."
+        },
+        {
+          "claim": "A differenza dell'accordo del 1974, quello nuovo si fonda sulla reciprocità.",
+          "evidence": "A differenza dell’Accordo del 1974, quello nuovo si fonda sulla reciprocità."
+        },
+        {
+          "claim": "Il Cantone mette a disposizione un simulatore dello statuto fiscale di frontaliere.",
+          "evidence": "Il simulatore permette di verificare lo statuto fiscale come frontaliere"
+        },
+        {
+          "claim": "L'accordo è stato concluso il 23 dicembre 2020.",
+          "evidence": "Concluso il 23 dicembre 2020"
+        }
+      ]
+    },
+    {
+      "id": "ti-correzione-imposta-alla-fonte-31-marzo",
+      "format": "guida",
+      "keyword": "Imposta alla fonte: come chiedere il ricalcolo o la tassazione ordinaria ulteriore e entro quando",
+      "angle": "Termini, soglia dei 120 mila franchi e differenza fra ricalcolo e tassazione ordinaria ulteriore per chi è assoggettato alla fonte.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/dc/dichiarazione/imposte-alla-fonte-1/richiesta-di-correzione-dellimposizione-alla-fonte",
+        "publisher": "Divisione delle contribuzioni del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "La richiesta va inoltrata entro il 31 marzo dell'anno successivo a quello di assoggettamento.",
+          "evidence": "entro il 31 marzo dell'anno successivo a quello di assoggettamento"
+        },
+        {
+          "claim": "Per i residenti la tassazione ordinaria ulteriore è obbligatoria oltre 120 mila franchi lordi annui di reddito da attività dipendente.",
+          "evidence": "supera i CHF 120'000 lordi annui"
+        },
+        {
+          "claim": "Dopo l'invio la richiesta non può essere ritirata.",
+          "evidence": "la stessa non potrà più essere ritirata"
+        }
+      ]
+    },
+    {
+      "id": "ti-ifonte-conteggi-datori-di-lavoro",
+      "format": "guida",
+      "keyword": "iFonte per i datori di lavoro: conteggi elettronici dell'imposta alla fonte e richiesta di accesso",
+      "angle": "Come aprire una partita fiscale, chiedere le credenziali iFonte e trasmettere i conteggi in formato elettronico.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/dc/dichiarazione/imposte-alla-fonte-1/programma-ifonte",
+        "publisher": "Divisione delle contribuzioni del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Dal 1.1.2022 i datori di lavoro devono inoltrare i conteggi dell'imposta alla fonte in formato elettronico.",
+          "evidence": "A partire dal 1.1.2022 per i datori di lavoro è stato introdotto l’obbligo di inoltro in formato elettronico dei conteggi relativi all’imposta alla fonte"
+        },
+        {
+          "claim": "Per aprire una partita fiscale si compila il modulo online Richiesta di affiliazione.",
+          "evidence": "compilare il modulo online \" Richiesta di affiliazione \""
+        },
+        {
+          "claim": "Esistono video tutorial per l'uso del programma senza programma salariale.",
+          "evidence": "Uso senza un programma salariale - Italiano"
+        }
+      ]
+    },
+    {
+      "id": "ti-imposta-alla-fonte-chi-e-assoggettato",
+      "format": "guida",
+      "keyword": "Chi paga l'imposta alla fonte in Ticino e cosa cambia con le nuove tabelle del 2027",
+      "angle": "Categorie assoggettate all'imposta alla fonte, procedura di conteggio semplificata e novità sulle tabelle dal 1.1.2027.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/dc/dichiarazione/imposte-alla-fonte-1/informazioni-sullimposte-alla-fonte",
+        "publisher": "Divisione delle contribuzioni del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Sono assoggettati i dipendenti senza permesso di domicilio.",
+          "evidence": "Dipendenti senza permesso di domicilio"
+        },
+        {
+          "claim": "Dal 1.1.2027 sono previste nuove tabelle di calcolo.",
+          "evidence": "introduzione di nuove tabelle di calcolo a partire dal 01.01.2027"
+        },
+        {
+          "claim": "La procedura di conteggio semplificata è facoltativa per il datore di lavoro e pensata per rapporti brevi o di poca entità.",
+          "evidence": "Il datore di lavoro può avvalersi facoltativamente di questa procedura"
+        }
+      ]
+    },
+    {
+      "id": "ti-assegni-familiari-importi-2026",
+      "format": "dati",
+      "keyword": "215 franchi per figlio e 268 per la formazione: quanto versa il Ticino con gli assegni familiari",
+      "angle": "Gli importi mensili degli assegni per figli e di formazione indicati dal Cantone e le condizioni di età.",
+      "source": {
+        "url": "https://www4.ti.ch/dss/ias/prestazioni-e-contributi/scheda/p/s/dettaglio/assegni-familiari/assegni-per-figli-e-di-formazione",
+        "publisher": "Istituto delle assicurazioni sociali del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "L'assegno per figli è di 215 franchi per ogni figlio sotto i 16 anni.",
+          "evidence": "215 franchi per ogni figlio di età inferiore ai 16 anni"
+        },
+        {
+          "claim": "L'assegno di formazione è di 268 franchi per ogni figlio in formazione tra i 15/16 e i 25 anni.",
+          "evidence": "268 franchi per ogni figlio in formazione di età compresa tra i 15/16 e i 25 anni"
+        },
+        {
+          "claim": "Gli assegni di formazione valgono per i figli fino ai 25 anni se ancora in formazione.",
+          "evidence": "figli fino ai 25 anni (se ancora in formazione)"
+        }
+      ]
+    },
+    {
+      "id": "ti-assegni-familiari-diritti-doveri",
+      "format": "guida",
+      "keyword": "Assegni familiari in Ticino: concorso di diritti, cambiamenti da comunicare e invio dei documenti",
+      "angle": "Chi ha la precedenza quando più persone hanno diritto e come inviare la documentazione al Servizio assegni familiari.",
+      "source": {
+        "url": "https://www4.ti.ch/dss/ias/prestazioni-e-contributi/scheda/p/s/dettaglio/assegni-familiari",
+        "publisher": "Istituto delle assicurazioni sociali del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "In caso di concorso ha diritto, fra gli altri criteri, la persona che lavora nel cantone di domicilio del figlio.",
+          "evidence": "la persona che lavora nel cantone di domicilio del figlio"
+        },
+        {
+          "claim": "I cambiamenti della situazione personale, finanziaria e professionale vanno comunicati subito alla cassa.",
+          "evidence": "devono essere comunicati immediatamente alla cassa di compensazione competente"
+        },
+        {
+          "claim": "Non è necessario inviare documenti originali.",
+          "evidence": "Non è necessario inviare documenti originali"
+        }
+      ]
+    },
+    {
+      "id": "ti-disoccupazione-iscrizione-urc-indennita",
+      "format": "guida",
+      "keyword": "Disoccupazione in Ticino: iscrizione online all'URC, indennità e guadagno intermedio",
+      "angle": "Come ci si annuncia all'Ufficio regionale di collocamento e quali temi coprono le indennità di disoccupazione.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/de/sdl/persone-in-cerca-dimpiego/persone-in-cerca-dimpiego",
+        "publisher": "Sezione del lavoro del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "L'annuncio all'Ufficio regionale di collocamento si fa con la procedura online.",
+          "evidence": "Annunciati all'Ufficio regionale di collocamento (URC) attraverso la procedura online"
+        },
+        {
+          "claim": "Il Cantone spiega anche l'indennità per insolvenza del datore di lavoro.",
+          "evidence": "Indennità per insolvenza del datore di lavoro"
+        },
+        {
+          "claim": "Fra i consigli pratici c'è il guadagno intermedio.",
+          "evidence": "Che cosa è il guadagno intermedio?"
+        },
+        {
+          "claim": "Il Cantone chiarisce quanto dura il periodo d'attesa.",
+          "evidence": "Cos'è e quanto dura il periodo d'attesa?"
+        }
+      ]
+    },
+    {
+      "id": "ti-lamal-obbligo-assicurativo-tre-mesi",
+      "format": "guida",
+      "keyword": "Assicurazione malattia obbligatoria in Ticino: termine di tre mesi, supplemento di premio e permesso",
+      "angle": "Entro quando affiliarsi alla LAMal dopo un cambio di domicilio o permesso e cosa succede in caso di ritardo.",
+      "source": {
+        "url": "https://www4.ti.ch/dss/ias/prestazioni-e-contributi/scheda/p/s/dettaglio/assicurazione-malattia-obbligatoria-lamal",
+        "publisher": "Istituto delle assicurazioni sociali del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Tutti i residenti in Svizzera sottostanno all'obbligo assicurativo delle cure medico-sanitarie.",
+          "evidence": "Tutti i residenti in Svizzera sottostanno all’obbligo assicurativo delle cure medico-sanitarie"
+        },
+        {
+          "claim": "Ci si deve iscrivere presso un assicuratore riconosciuto entro tre mesi da eventi come il domicilio o un permesso superiore a tre mesi.",
+          "evidence": "devono iscriversi presso un assicuratore malattie riconosciuto entro i tre mesi da"
+        },
+        {
+          "claim": "In caso di affiliazione tardiva il supplemento va dal 30 % al 50 % del premio.",
+          "evidence": "L'importo viene fissato tra il 30 % e il 50 % del premio, per una durata pari al doppio di quella del ritardo di affiliazione"
+        }
+      ]
+    },
+    {
+      "id": "ti-premi-lamal-presa-di-posizione-cantonale",
+      "format": "approfondimento",
+      "keyword": "Come si fissano i premi LAMal 2027: il ruolo del Cantone Ticino e dell'UFSP",
+      "angle": "Il percorso annuale delle proposte di premio, la presa di posizione cantonale a metà agosto e l'approvazione federale.",
+      "source": {
+        "url": "https://www4.ti.ch/dss/dsp/ags/cosa-facciamo/premi-assicurazione-di-base-lamal",
+        "publisher": "Area di gestione sanitaria del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Il Cantone trasmette all'autorità federale una presa di posizione entro la metà di agosto di ogni anno.",
+          "evidence": "entro la metà di agosto di ogni anno"
+        },
+        {
+          "claim": "L'Ufficio federale della sanità pubblica approva poi i premi.",
+          "evidence": "L'Ufficio federale della sanità pubblica procede in seguito all'approvazione dei premi"
+        },
+        {
+          "claim": "La pagina raccoglie i premi LAMal TI dal 2022 al 2027.",
+          "evidence": "Premi LAMal 2027 TI"
+        }
+      ]
+    },
+    {
+      "id": "ti-ripam-simulatore-riduzione-premi",
+      "format": "guida",
+      "keyword": "Riduzione dei premi di cassa malati (RIPAM) in Ticino: simulatore e formulario 2027",
+      "angle": "Come stimare il diritto alla riduzione dei premi e dove chiedere il formulario RIPAM.",
+      "source": {
+        "url": "https://www4.ti.ch/dss/ias/prestazioni-e-contributi/scheda/p/s/dettaglio/riduzione-dei-premi-dellassicurazione-malattia-ripam/simulatore-di-calcolo-diritto-alla-ripam/",
+        "publisher": "Istituto delle assicurazioni sociali del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Lo strumento calcola l'eventuale importo della riduzione per l'anno selezionato.",
+          "evidence": "calcola l'eventuale importo della riduzione dei premi per l'anno selezionato"
+        },
+        {
+          "claim": "Il risultato del simulatore è solo indicativo e non è legalmente vincolante.",
+          "evidence": "Il risultato ottenuto è solo indicativo e non è quindi legalmente vincolante"
+        },
+        {
+          "claim": "Si può richiedere il formulario RIPAM 2027.",
+          "evidence": "Richiesta del formulario RIPAM 2027"
+        }
+      ]
+    },
+    {
+      "id": "ti-giorni-festivi-2026-2027",
+      "format": "dati",
+      "keyword": "Giorni festivi in Ticino 2026 e 2027: elenco ufficiale e giorni parificati alla domenica",
+      "angle": "Il calendario dei festivi cantonali con la distinzione fra giorni parificati alla domenica e giorni di riposo.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/de/uil/legge-lavoro/giorni-festivi-in-ticino-1",
+        "publisher": "Ufficio dell'ispettorato del lavoro del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Nel 2027 il Lunedì di Pasqua cade il 29 marzo.",
+          "evidence": "29.03.2027 Lunedì di Pasqua"
+        },
+        {
+          "claim": "San Giuseppe è fra i festivi ticinesi del 19 marzo 2027.",
+          "evidence": "19.03.2027 San Giuseppe"
+        },
+        {
+          "claim": "L'Immacolata è festiva l'8 dicembre 2026.",
+          "evidence": "08.12.2026 Immacolata"
+        },
+        {
+          "claim": "Base legale è la legge sui giorni festivi ufficiali del 15 dicembre 2009.",
+          "evidence": "Legge concernente i giorni festivi ufficiali nel Cantone Ticino del 15 dicembre 2009"
+        }
+      ]
+    },
+    {
+      "id": "ti-orari-apertura-negozi-domeniche",
+      "format": "guida",
+      "keyword": "Orari di apertura dei negozi in Ticino: feriali, giovedì, sabato e quattro domeniche all'anno",
+      "angle": "Gli orari di legge e le deroghe per domeniche e festivi infrasettimanali.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/de/uil/apertura-negozi/home",
+        "publisher": "Ufficio dell'ispettorato del lavoro del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Dal lunedì al venerdì i negozi possono aprire dalle 06.00 alle 19.00.",
+          "evidence": "dal lunedì al venerdì tra le ore 06.00 e le ore 19.00"
+        },
+        {
+          "claim": "Il giovedì l'apertura arriva alle 21.00.",
+          "evidence": "il giovedì tra le ore 06.00 e le ore 21.00"
+        },
+        {
+          "claim": "Il sabato si chiude alle 18.30.",
+          "evidence": "il sabato tra le ore 06.00 e le ore 18.30"
+        },
+        {
+          "claim": "Le aperture generalizzate domenicali sono al massimo quattro all'anno.",
+          "evidence": "per un massimo di quattro domeniche all’anno"
+        }
+      ]
+    },
+    {
+      "id": "ti-patente-estera-conversione-12-mesi",
+      "format": "guida",
+      "keyword": "Convertire la patente estera in Ticino: chi deve farlo, costi 150 e 200 franchi e esame della vista dal 2027",
+      "angle": "Chi deve scambiare la licenza estera, quanto costa e cosa cambia con il PIN FABER.",
+      "source": {
+        "url": "https://www4.ti.ch/di/sc/conducenti/licenza-di-condurre-estera",
+        "publisher": "Sezione della circolazione del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "La patente svizzera serve ai conducenti provenienti dall'estero residenti in Svizzera da 12 mesi.",
+          "evidence": "I conducenti provenienti dall'estero e residenti in Svizzera da 12 mesi"
+        },
+        {
+          "claim": "Il costo è di 150 franchi senza categorie professionali e 200 con categorie professionali.",
+          "evidence": "Senza categorie professionali: 150 franchi"
+        },
+        {
+          "claim": "Con categorie professionali la pratica costa 200 franchi.",
+          "evidence": "Con categorie professionali: 200 franchi"
+        },
+        {
+          "claim": "Dal 1.1.2027 per l'esame della vista serve un numero PIN FABER.",
+          "evidence": "Dal 1.1.2027 per svolgere l'esame della vista è necessario ottenere un nr. PIN FABER"
+        }
+      ]
+    },
+    {
+      "id": "ti-controlli-medici-conducenti",
+      "format": "guida",
+      "keyword": "Visita medica di controllo per conducenti in Ticino: costo, proroga e ritiro della licenza",
+      "angle": "Chi deve sottoporsi ai controlli medici, quanto costa la visita e cosa rischia chi la salta.",
+      "source": {
+        "url": "https://www4.ti.ch/di/sc/conducenti/controlli-medici",
+        "publisher": "Sezione della circolazione del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "La visita medica costa 120 franchi.",
+          "evidence": "La visita medica costa 120 franchi."
+        },
+        {
+          "claim": "Dopo vari richiami la licenza di condurre è ritirata.",
+          "evidence": "Dopo vari richiami la licenza di condurre è ritirata dalle autorità"
+        },
+        {
+          "claim": "L'elenco dei medici abilitati si trova su medtraffic.ch.",
+          "evidence": "www.medtraffic.ch"
+        }
+      ]
+    },
+    {
+      "id": "ti-imposta-circolazione-esoneri-taxi",
+      "format": "guida",
+      "keyword": "Imposta di circolazione in Ticino: chi ha uno sconto o l'esonero (taxi, servizio pubblico, invalidi)",
+      "angle": "Le riduzioni dell'imposta di circolazione e come presentare il formulario.",
+      "source": {
+        "url": "https://www4.ti.ch/di/sc/veicoli/imposta-di-circolazione/esoneri-imposta-di-circolazione",
+        "publisher": "Sezione della circolazione del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "I veicoli del servizio pubblico pagano un terzo dell'imposta.",
+          "evidence": "pagano un terzo dell'imposta prevista"
+        },
+        {
+          "claim": "Le automobili dei tassisti con concessione comunale pagano i due terzi.",
+          "evidence": "pagano i due terzi dell'imposta prevista"
+        },
+        {
+          "claim": "La richiesta non può essere inviata in formato elettronico.",
+          "evidence": "La spedizione in formato elettronico non è possibile"
+        }
+      ]
+    },
+    {
+      "id": "ti-borsa-di-studio-requisiti-calcolo",
+      "format": "guida",
+      "keyword": "Borsa di studio in Ticino: limite di 54 anni, franchigia sul salario e scuole pubbliche",
+      "angle": "Chi può chiedere una borsa di studio cantonale e come si calcola il reddito disponibile.",
+      "source": {
+        "url": "https://www4.ti.ch/decs/sa/uast/cosa-facciamo/borsa-di-studio",
+        "publisher": "Ufficio delle borse di studio e degli aiuti allo studio del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "La borsa è concedibile fino al compimento del 54esimo anno d'età.",
+          "evidence": "sino al compimento del 54.mo anno d'età"
+        },
+        {
+          "claim": "Il salario netto oltre 6 mila franchi annui conta come contributo ai costi dello studio.",
+          "evidence": "Il salario netto del richiedente che eccede fr. 6'000.- annui"
+        },
+        {
+          "claim": "Le formazioni di grado secondario II sono sussidiabili solo in scuole pubbliche ticinesi.",
+          "evidence": "sono sussidiabili solo in scuole pubbliche ticinesi"
+        }
+      ]
+    },
+    {
+      "id": "ti-salario-minimo-2027-soglie",
+      "format": "dati",
+      "keyword": "Salario minimo in Ticino dal 2027: soglie 20.50 e 21.00 franchi l'ora per settore",
+      "angle": "Come è calcolato il salario minimo cantonale e quali soglie valgono dal 1° gennaio 2027.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/de/usml/salariominimo/salario-minimo-cantonale",
+        "publisher": "Ufficio per la sorveglianza del mercato del lavoro del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Il salario minimo cantonale è il 55% della mediana salariale nazionale, per settore.",
+          "evidence": "ammonta al 55% della mediana salariale nazionale"
+        },
+        {
+          "claim": "Le soglie vanno da 20.50 a 21.00 franchi all'ora.",
+          "evidence": "una soglia inferiore di 20.50 franchi all'ora e una soglia superiore di 21.00 franchi all'ora"
+        },
+        {
+          "claim": "Il decreto esecutivo valido dal 2027 è datato 7 ottobre 2026.",
+          "evidence": "del 7 ottobre 2026 (valido dal 1° gennaio 2027)"
+        }
+      ]
+    },
+    {
+      "id": "ti-incentivi-ricarica-auto-elettriche",
+      "format": "guida",
+      "keyword": "Incentivi ticinesi per stazioni di ricarica e mobilità elettrica: importi e scadenze",
+      "angle": "Gli importi per ricarica monodirezionale e bidirezionale e i termini per le richieste.",
+      "source": {
+        "url": "https://www4.ti.ch/dt/da/spaas/ucd/temi/incentivi/incentivi/incentivi-mobilita-elettrica",
+        "publisher": "Dipartimento del territorio del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "L'incentivo è di 500 franchi per stazioni di ricarica monodirezionali.",
+          "evidence": "CHF 500.- per stazioni di ricarica monodirezionali"
+        },
+        {
+          "claim": "Per le stazioni bidirezionali sono 4 mila franchi.",
+          "evidence": "CHF 4'000.- per stazioni di ricarica bidirezionali"
+        },
+        {
+          "claim": "Per i veicoli la richiesta va inoltrata entro 30 giorni dall'immatricolazione.",
+          "evidence": "Le richieste per veicoli sono da inoltrare entro 30 giorni dall’immatricolazione del nuovo veicolo"
+        }
+      ]
+    },
+    {
+      "id": "ti-partenza-estero-imposte-reddito-sostanza",
+      "format": "guida",
+      "keyword": "Lasciare il Ticino per l'estero: come si tassano reddito e sostanza fino alla partenza",
+      "angle": "Tassazione per assoggettamento inferiore al periodo fiscale e imposta sulla sostanza pro rata.",
+      "source": {
+        "url": "https://www4.ti.ch/dfe/dc/pagamenti/partenza-dal-ticino/partenza-dal-ticino-per-lestero",
+        "publisher": "Divisione delle contribuzioni del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Si dichiara il reddito conseguito fino alla data della partenza per l'estero.",
+          "evidence": "devono dichiarare il reddito conseguito fino alla data della partenza per l’estero"
+        },
+        {
+          "claim": "L'imposta sulla sostanza è prelevata pro rata per la durata dell'assoggettamento.",
+          "evidence": "L’imposta sulla sostanza è prelevata, pro rata, per la durata dell’assoggettamento"
+        },
+        {
+          "claim": "Per la sostanza conta la situazione alla fine dell'assoggettamento.",
+          "evidence": "Per la sostanza è determinante la situazione alla fine dell’assoggettamento"
+        }
+      ]
+    },
+    {
+      "id": "ti-trasporti-scolastici-scuole-medie-arcobaleno",
+      "format": "guida",
+      "keyword": "Trasporti scolastici alle scuole medie ticinesi: quando spetta il diritto e abbonamento Arcobaleno",
+      "angle": "Il criterio dei 20 minuti a piedi e come si ottiene l'abbonamento Arcobaleno.",
+      "source": {
+        "url": "https://www4.ti.ch/decs/sa/urts/cosa-facciamo/trasporti-scolastici",
+        "publisher": "Ufficio della refezione e dei trasporti scolastici del Cantone Ticino",
+        "language": "it"
+      },
+      "facts": [
+        {
+          "claim": "Il diritto scatta oltre 20 minuti di tragitto a piedi.",
+          "evidence": "tragitto a piedi superiore a 20 minuti"
+        },
+        {
+          "claim": "Le famiglie ricevono un codice per acquistare l'abbonamento Arcobaleno.",
+          "evidence": "necessario per procedere all’acquisto dell’abbonamento Arcobaleno"
+        },
+        {
+          "claim": "L'abbonamento Arcobaleno è valido durante tutto l'anno.",
+          "evidence": "L’abbonamento Arcobaleno è valido durante tutto l’anno"
+        }
+      ]
+    }
+  ]
+}

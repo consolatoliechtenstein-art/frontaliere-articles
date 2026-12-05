@@ -17,6 +17,15 @@ if ! git cat-file -e "$WORKFLOW_RUN_HEAD_SHA^{commit}" 2>/dev/null; then
 fi
 git checkout --detach "$WORKFLOW_RUN_HEAD_SHA" >/dev/null
 
+# Consegne del finalize (FAST_PUBLISH_API_HANDOFF, allowlist di sezioni): si
+# riattivano prima degli skip qui sotto, perche' una release di un push Fast
+# resta del finalize che la aspetta, salvo che quel finalize l'abbia consegnata.
+# Variabile assente: nessuna lettura, il listener resta quello di prima.
+if [ -n "${FAST_PUBLISH_API_HANDOFF:-}" ]; then
+  REPO="$REPO" node scripts/ci/fast-publish-api-handoff.mjs listener-dispatch \
+    || echo '::warning::riattivazione delle consegne API fallita: i marker restano per la prossima release'
+fi
+
 marked='false'
 if WORKFLOW_RUN_DISPLAY_TITLE="$WORKFLOW_RUN_DISPLAY_TITLE" \
   node scripts/ci/resolve-workflow-run-push-range.mjs --fast-publish-range >/dev/null 2>&1; then

@@ -7,6 +7,11 @@
  * migrazione, quando il manifest non esiste, il publisher può scrivere prima
  * un checkpoint dell'inventario precedente: così anche un run fallito prima
  * della prima cancellazione lascia una base leggibile al giro successivo.
+ *
+ * `phase` distingue le due scritture: `checkpoint` (inventario precedente,
+ * nessuna release fatta) e `release` (upload, verify e cancellazioni riusciti
+ * sul `commit`). Il risveglio di una consegna API salta il render solo su una
+ * `release`; un manifest scritto prima del campo non lo dichiara e non basta.
  */
 
 import { fetchWithRefTimeout, releaseFetchWithRefTimeout } from '../../generator/scripts/lib/fetch-with-ref-timeout.mjs';
@@ -16,6 +21,7 @@ export const PAGE_MANIFEST_SCHEMA = 1;
 export const PAGE_MANIFEST_PREFIX = 'edge/sections/_page-manifests';
 export const PAGE_MANIFEST_KINDS = Object.freeze(['article', 'archive', 'hub', 'landing']);
 export const PAGE_MANIFEST_LOCALES = Object.freeze(['it', 'en', 'de', 'fr']);
+export const PAGE_MANIFEST_PHASES = Object.freeze(['checkpoint', 'release']);
 export const PAGE_MANIFEST_FETCH_ATTEMPTS = 3;
 export const PAGE_MANIFEST_FETCH_RETRY_DELAY_MS = 1_000;
 
@@ -70,8 +76,11 @@ function rowFromPage(page) {
 }
 
 /** Costruisce un manifest deterministico dai page entry del publisher. */
-export function pageManifestFromPages({ section, commit, pages }) {
+export function pageManifestFromPages({ section, commit, pages, phase }) {
   if (typeof commit !== 'string' || !commit) throw new Error('commit mancante nel manifest delle pagine');
+  if (phase !== undefined && !PAGE_MANIFEST_PHASES.includes(phase)) {
+    throw new Error(`fase del manifest delle pagine non valida: ${phase}`);
+  }
   if (!Array.isArray(pages)) throw new Error('pages deve essere un array nel manifest delle pagine');
   const byKind = Object.fromEntries(PAGE_MANIFEST_KINDS.map((kind) => [kind, []]));
   const seen = new Set();
@@ -82,7 +91,14 @@ export function pageManifestFromPages({ section, commit, pages }) {
     byKind[page.kind].push(row);
   }
   for (const kind of PAGE_MANIFEST_KINDS) byKind[kind].sort((a, b) => a.edgeKey.localeCompare(b.edgeKey));
-  return { schema: PAGE_MANIFEST_SCHEMA, section, commit, counts: manifestCounts(byKind), pages: byKind };
+  return {
+    schema: PAGE_MANIFEST_SCHEMA,
+    section,
+    commit,
+    ...(phase === undefined ? {} : { phase }),
+    counts: manifestCounts(byKind),
+    pages: byKind,
+  };
 }
 
 /**
@@ -110,6 +126,7 @@ export function pageManifestErrors(doc, { section } = {}) {
   if (section !== undefined && doc.section !== section) errors.push(`sezione ${doc.section ?? 'assente'} diversa da ${section}`);
   if (typeof doc.section !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(doc.section)) errors.push('sezione assente o non canonica');
   if (typeof doc.commit !== 'string' || !doc.commit) errors.push('commit assente');
+  if (doc.phase !== undefined && !PAGE_MANIFEST_PHASES.includes(doc.phase)) errors.push(`fase ${doc.phase} inattesa`);
   const declaredCounts = isPlainObject(doc.counts) ? doc.counts : null;
   if (!declaredCounts) {
     errors.push('counts assente o non oggetto');

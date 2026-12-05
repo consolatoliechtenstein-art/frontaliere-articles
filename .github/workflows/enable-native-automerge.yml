@@ -55,9 +55,16 @@ jobs:
     # Guard explicitly against non-PR dispatches. This keeps a malformed or
     # manually replayed push event from producing a failed empty run while
     # dereferencing pull_request fields that do not exist.
+    #
+    # Dal 2026-12-05 il ramo `workflow_run` parte solo su `tests` verde: su un
+    # rosso non c'e' nulla da arruolare, e la revoca di un opt-in non serve,
+    # perche' (1) il merge nativo aspetta comunque il check richiesto verde e
+    # (2) ogni nuova HEAD passa gia' da `pull_request_target: synchronize`,
+    # dove il check pending fa revocare l'opt-in (`revalidateNativeAutoMerge`).
     if: >-
       (github.event_name != 'workflow_run' ||
-       (github.event.workflow_run.head_branch != '' &&
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch != '' &&
         github.event.workflow_run.head_repository.full_name != '' &&
         !(github.event.workflow_run.head_repository.full_name == github.repository &&
           (github.event.workflow_run.event == 'push' ||
