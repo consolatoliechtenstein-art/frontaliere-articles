@@ -159,7 +159,7 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "en.body1",
     "en.body3",
@@ -168,7 +168,7 @@
     "fr.body3"
   ],
   "createdAt": "2026-12-05T06:58:07.707Z",
-  "updatedAt": "2026-12-05T07:08:36.768Z",
+  "updatedAt": "2026-12-05T08:07:00.562Z",
   "verifiedAt": "2026-12-05T06:58:07.707Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
