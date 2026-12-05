@@ -68,6 +68,7 @@ const {
   fetchWithRefTimeout,
 } = await import('../scripts/lib/free-translate.mjs');
 const { AI_MODELS } = await import('../scripts/lib/ai-models.mjs');
+const { applyArticleTranslateCodexBudget } = await import('../scripts/lib/article-translate-budget-env.mjs');
 
 after(() => {
   setCodexTranslateCallForTests(null);
@@ -1501,12 +1502,17 @@ test('the initial phase stops waiting for a slow legacy provider and starts no r
 // Config. Il default di codice resta 40 (la sezione Codex e' identica al sito):
 // il valore 80 arriva dall'ambiente che il loader RC scrive prima di
 // create-article. Il budget si legge dall'ambiente a ogni chiamata.
-async function codexBudgetLine(env) {
-  const keys = ['FREE_TRANSLATE_CODEX_MAX_CALLS', 'FREE_TRANSLATE_CODEX_MAX_MS'];
+async function codexBudgetLine(env, { fromArticle = false } = {}) {
+  const keys = [
+    'FREE_TRANSLATE_CODEX_MAX_CALLS', 'FREE_TRANSLATE_CODEX_MAX_MS',
+    'ARTICLE_TRANSLATE_CODEX_MAX_CALLS', 'ARTICLE_TRANSLATE_CODEX_MAX_MS',
+  ];
   for (const key of keys) {
     if (key in env) process.env[key] = env[key];
     else delete process.env[key];
   }
+  // Il percorso CLI di create-article.mjs fa questa copia all'avvio.
+  if (fromArticle) applyArticleTranslateCodexBudget();
   try {
     stubCodex(`CODEX ${EN}`);
     assert.equal(await it(), `CODEX ${EN}`);
@@ -1554,12 +1560,44 @@ test('budget Codex: 48 testi distinti esauriscono il budget da 40 ma non quello 
   assert.equal(await outcome(80), 48);
 });
 
-test('Remote Config: i due budget Codex sono mappati e assenti per scelta, senza warning', async () => {
+test('budget Codex da Remote Config: ARTICLE_* a 80 arriva al tier solo tramite la copia di create-article', async () => {
+  const line = await codexBudgetLine({ ARTICLE_TRANSLATE_CODEX_MAX_CALLS: '80', ARTICLE_TRANSLATE_CODEX_MAX_MS: '600000' }, { fromArticle: true });
+  assert.match(line, /Codex Luna Max: 1\/80 calls/);
+  assert.match(line, /s\/600s/);
+  // Senza la copia (translate-pending, batch-faq) la chiave ARTICLE_* non conta.
+  assert.match(await codexBudgetLine({ ARTICLE_TRANSLATE_CODEX_MAX_CALLS: '80' }), /1\/40 calls/);
+});
+
+test('budget Codex da Remote Config: una FREE_TRANSLATE_CODEX_* gia\' impostata dal workflow vince', async () => {
+  const line = await codexBudgetLine({
+    ARTICLE_TRANSLATE_CODEX_MAX_CALLS: '80',
+    FREE_TRANSLATE_CODEX_MAX_CALLS: '350',
+    ARTICLE_TRANSLATE_CODEX_MAX_MS: '600000',
+    FREE_TRANSLATE_CODEX_MAX_MS: '1500000',
+  }, { fromArticle: true });
+  assert.match(line, /Codex Luna Max: 1\/350 calls/);
+  assert.match(line, /s\/1500s/);
+  const env = { ARTICLE_TRANSLATE_CODEX_MAX_CALLS: '80', FREE_TRANSLATE_CODEX_MAX_CALLS: '' };
+  assert.deepEqual(applyArticleTranslateCodexBudget(env), ['FREE_TRANSLATE_CODEX_MAX_CALLS']);
+  assert.equal(env.FREE_TRANSLATE_CODEX_MAX_CALLS, '80');
+  assert.deepEqual(applyArticleTranslateCodexBudget({ ARTICLE_TRANSLATE_CODEX_MAX_CALLS: ' ' }), []);
+});
+
+test('budget Codex da Remote Config: senza nessuna delle due chiavi il default resta 40', async () => {
+  assert.match(await codexBudgetLine({}, { fromArticle: true }), /Codex Luna Max: 1\/40 calls/);
+});
+
+test('Remote Config: il loader mappa solo ARTICLE_*, non esporta piu\' le chiavi condivise FREE_*', async () => {
   const { RC_TO_ENV, EXPECTED_ABSENT_RC_KEYS, rcValueState } = await import('../scripts/load-rc-env.mjs');
-  for (const key of ['FREE_TRANSLATE_CODEX_MAX_CALLS', 'FREE_TRANSLATE_CODEX_MAX_MS']) {
+  for (const key of ['ARTICLE_TRANSLATE_CODEX_MAX_CALLS', 'ARTICLE_TRANSLATE_CODEX_MAX_MS']) {
     assert.deepEqual(RC_TO_ENV[key], [key]);
     assert.equal(EXPECTED_ABSENT_RC_KEYS.has(key), true);
     assert.equal(rcValueState(null, key), 'expected-absent');
     assert.equal(rcValueState('80', key), 'export');
+  }
+  for (const key of ['FREE_TRANSLATE_CODEX_MAX_CALLS', 'FREE_TRANSLATE_CODEX_MAX_MS']) {
+    assert.equal(Object.hasOwn(RC_TO_ENV, key), false);
+    assert.equal(EXPECTED_ABSENT_RC_KEYS.has(key), false);
+    assert.ok(!Object.values(RC_TO_ENV).flat().includes(key), `${key} non deve essere un env di destinazione`);
   }
 });
