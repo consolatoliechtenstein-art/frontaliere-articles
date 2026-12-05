@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-netstal-via-secondaria.webp",
+      "sha256": "95b919248f177c473f56c711f3e80cee7f57b1a5609d55f466ee4c7dda65f618"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-netstal-via-secondaria-480w.webp",
+      "sha256": "9ceefa2bb402359d53627f596c2ec21cd6a37c9a95f905d65f7669ad1df73cd3"
+    }
+  ]
 }
