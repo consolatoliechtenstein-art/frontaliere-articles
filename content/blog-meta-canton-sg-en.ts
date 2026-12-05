@@ -114,6 +114,9 @@ const blogMetaCantonSgEn: Record<string, string> = {
     'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'New law for bus stops: separate bays on cantonal roads',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'The Cantonal Council of St. Gallen supports the amendment to the Roads Act to make bus bays the rule for new bus stops on cantonal roads.',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.san-gallo-mandato-cellulari-scuola.title': 'St. Gallen: mandate for a law on mobile phones at school',
+    'blog.article.san-gallo-mandato-cellulari-scuola.excerpt': 'The Cantonal Council instructs the government to prepare a law to ban mobile phones throughout the grounds of compulsory schools.',
+    'blog.article.san-gallo-mandato-cellulari-scuola.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonSgEn;

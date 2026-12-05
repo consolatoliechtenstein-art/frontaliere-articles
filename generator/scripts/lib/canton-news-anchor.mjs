@@ -265,7 +265,7 @@ const DEFS = Object.freeze({
   VS: {
     names: ['(?:ober|unter)?wallis', 'valais'],
     demonyms: [`(?:ober|unter)?walliser${DE_END}`, `valaisan(?:ne)?s?`],
-    strip: ['wallis\\s+(?:and|et|und)\\s+futuna'],
+    strip: ['wallis\\s*(?:and|et|und|&)\\s*futuna'],
   },
   ZG: {
     // Il nome nudo e' trattato a parte (`bareZug`): «Zug» e' anche il treno.
@@ -289,15 +289,8 @@ const ZUG_BLOCK_BEFORE = new Set([
   'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'kein', 'keinen',
   'im', 'vom', 'zum', 'am', 'beim', 'ins', 'ans', 'per', 'pro', 'jeder', 'jeden', 'jedem', 'dieser',
   'diesem', 'diesen', 'letzter', 'letzten', 'nächster', 'nächsten', 'naechster', 'naechsten', 'erster',
-  'ersten', 'zweiter', 'ganzer', 'ganzen', 'welchen', 'welcher',
+  'ersten', 'zweiter', 'ganzer', 'ganzen', 'welchen', 'welcher', 'um',
 ]);
-
-/**
- * «um» NON blocca da solo («Verkehr um Zug» e' locativo, come «Staus um Zug»):
- * blocca solo nella locuzione «Zug um Zug», dove il secondo «Zug» e' preceduto
- * da «Zug um».
- */
-const ZUG_UM_ZUG_BEFORE_RE = /(?<![\p{L}\p{N}-])zug[\s,;:–—-]+um[\s,;:–—-]*$/iu;
 
 /** Parole che, subito DOPO «Zug», lo fanno treno o locuzione («Zug nach», «Zug entgleist»). */
 const ZUG_BLOCK_AFTER = new Set([
@@ -317,6 +310,7 @@ const ZUG_TRAIN_STEMS = [
   // rete, materiale rotabile, personale (le desinenze e i composti seguono)
   'bahn', 'eisenbahn', 'gleis', 'lokf[uü]hrer', 'zugf[uü]hrer', 'zugbegleit', 'lokomotiv', 'triebwagen',
   'doppelstock', 'perron', 'schiene', 'fahrleitung', 'intercity', 'interregio', 'eurocity', 'railjet',
+  'wag(?:g)?on',
   'regio-?express', 'schnellzug', 'regionalzug', 'fernzug', 'nachtzug', 'g[uü]terzug', 'personenzug',
   'pendlerzug', 'sonderzug', 'entgleis', 'versp[aä]t', 'fahrg[aä]st', 'passagier', 'reisende',
   // servizio ferroviario
@@ -328,7 +322,7 @@ const ZUG_TRAIN_STEMS = [
   'ferroviaire', 'voyageurs', 'd[eé]raill',
 ];
 /** Sigle e parole brevi: solo intere (o con un composto a trattino, «SBB-Fahrplan»): «Lokale», «Trainer» no. */
-const ZUG_TRAIN_WORDS = ['sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'wagon', 'gare', 'gares'];
+const ZUG_TRAIN_WORDS = ['sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'gare', 'gares'];
 /** Orari e ritardi: «später»/«hält»/«kommt» generici NO («Entscheid kommt später»), con quantita' o moto («kommt ... an», «20 Minuten später») si'. */
 const ZUG_TRAIN_PHRASES_RE = new RegExp(
   `${BEFORE}(?:\\d+\\s*(?:minuten|min\\.?|stunden|std\\.?)\\s+(?:sp[aä]ter|versp[aä]tung|verz[oö]gerung)|`
@@ -363,7 +357,10 @@ function localContext(text, start, end, words = LOCAL_WORDS) {
 }
 
 const WORD_BEFORE_RE = /([\p{L}\p{N}]+)[\s,;:–—-]*$/u;
-const WORD_AFTER_RE = /^[\s,;:–—-]*([\p{L}\p{N}]+)/u;
+// La punteggiatura che apre un secondo segmento del titolo non rende il suo
+// primo articolo una parola immediatamente successiva a «Zug».
+const WORD_AFTER_RE = /^[\s,;]*([\p{L}\p{N}]+)/u;
+const RUND_UM_ZUG_RE = /(?:^|[^\p{L}\p{N}])rund\s+um[\s,;–—-]*$/iu;
 
 /**
  * «Zug» nudo come cantone/citta' di Zugo: iniziale maiuscola, nessun articolo
@@ -377,8 +374,8 @@ function bareZug(text) {
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const prev = WORD_BEFORE_RE.exec(text.slice(0, m.index))?.[1]?.toLowerCase();
     const next = WORD_AFTER_RE.exec(text.slice(m.index + m[0].length))?.[1]?.toLowerCase();
-    if (prev && ZUG_BLOCK_BEFORE.has(prev)) continue;
-    if (prev === 'um' && ZUG_UM_ZUG_BEFORE_RE.test(text.slice(0, m.index))) continue;
+    if (prev && ZUG_BLOCK_BEFORE.has(prev)
+      && !(prev === 'um' && RUND_UM_ZUG_RE.test(text.slice(0, m.index)))) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
     const ctx = localContext(text, m.index, m.index + m[0].length);
     if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;

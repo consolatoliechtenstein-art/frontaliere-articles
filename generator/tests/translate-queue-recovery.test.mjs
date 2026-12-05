@@ -23,6 +23,8 @@ import {
   TARGET_WORKFLOW_ID,
   TARGET_WORKFLOW_PATH,
   RERUN_PRESERVATION_PROOF,
+  FALLBACK_CORPUS_REPOSITORY,
+  HISTORICAL_CORPUS_OWNERS as RUNTIME_HISTORICAL_CORPUS_OWNERS,
   activeRunSampleIsComplete,
   compareRunIdsDeterministically,
   createReadOnlyGithubClient,
@@ -30,6 +32,10 @@ import {
   readBoundedJsonResponse,
   observeTranslateQueue,
 } from '../../scripts/ci/translate-queue-recovery.mjs';
+import {
+  FALLBACK_REPOSITORY,
+  HISTORICAL_CORPUS_OWNERS,
+} from '../../scripts/lib/corpus-repository.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TARGET_WORKFLOW_FILE = path.join(ROOT, TARGET_WORKFLOW_PATH);
@@ -1134,4 +1140,34 @@ test('target, workflow generato e manifest sono pinning corpus-only esatti', () 
   ]) {
     assert.equal(manifest.files.some(({ path: entryPath }) => entryPath === removed), false);
   }
+});
+
+test('i runtime scaricati da soli importano solo builtin Node o fratelli scaricati', () => {
+  // I workflow translate-queue-recovery(-watchdog) scaricano ogni runtime da solo in
+  // `runner.temp`: un import relativo fuori da quella directory non risolve sul runner
+  // (run 47539298451: ERR_MODULE_NOT_FOUND su ../lib/corpus-repository.mjs). Fratelli
+  // ammessi: solo i tre file che il workflow di recovery scarica nella stessa directory.
+  const downloaded = new Set([
+    './translate-queue-recovery.mjs',
+    './translate-queue-recovery-claim.mjs',
+    './translate-queue-recovery-executor.mjs',
+  ]);
+  for (const file of downloaded) {
+    const source = readFileSync(path.join(ROOT, 'scripts/ci', file), 'utf8');
+    const specifiers = [...source.matchAll(/^\s*(?:import|export)\b[^'"]*?from\s+['"]([^'"]+)['"]/gm)]
+      .map((match) => match[1]);
+    assert.ok(specifiers.length > 0, file);
+    for (const specifier of specifiers) {
+      assert.ok(
+        specifier.startsWith('node:') || downloaded.has(specifier),
+        `${file} importa ${specifier}, che il workflow non scarica`,
+      );
+    }
+  }
+});
+
+test('la copia autonoma dell identita del corpus coincide con il modulo', () => {
+  assert.equal(FALLBACK_CORPUS_REPOSITORY, FALLBACK_REPOSITORY);
+  assert.deepEqual([...RUNTIME_HISTORICAL_CORPUS_OWNERS], [...HISTORICAL_CORPUS_OWNERS]);
+  assert.equal(RERUN_PRESERVATION_PROOF.sourceRepository, `${HISTORICAL_CORPUS_OWNERS[0]}/frontaliere-articles`);
 });

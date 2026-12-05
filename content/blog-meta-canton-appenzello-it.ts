@@ -108,6 +108,9 @@ const blogMetaCantonAppenzelloIt: Record<string, string> = {
     'blog.article.voto-polizia-appenzello.title': 'La legge di polizia di Appenzello Esterno va al voto',
     'blog.article.voto-polizia-appenzello.excerpt': 'Il Consiglio cantonale ha approvato la revisione il 24 agosto; il Governo ha confermato il referendum.',
     'blog.article.voto-polizia-appenzello.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.innerrhoden-giustizia-digitale.title': 'Appenzello Interno partecipa alla giustizia digitale',
+    'blog.article.innerrhoden-giustizia-digitale.excerpt': 'Appenzello Interno partecipa alla digitalizzazione della giustizia.',
+    'blog.article.innerrhoden-giustizia-digitale.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonAppenzelloIt;

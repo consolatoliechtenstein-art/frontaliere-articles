@@ -2,7 +2,22 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { corpusRepository, HISTORICAL_CORPUS_OWNERS } from '../lib/corpus-repository.mjs';
+
+// Autonomo per costruzione: i workflow translate-queue-recovery(-watchdog) scaricano
+// questo file DA SOLO in `runner.temp` (un solo GET di bootstrap, solo builtin Node),
+// quindi non puo' importare `scripts/lib/corpus-repository.mjs`: l'import relativo
+// risolverebbe fuori dalla directory e il watchdog morirebbe con ERR_MODULE_NOT_FOUND
+// (run 47539298451, 2026-12-05). Stessa regola di quel modulo: GITHUB_REPOSITORY ben
+// formato vince, il ripiego serve solo fuori da Actions. Un test fissa queste due
+// costanti a FALLBACK_REPOSITORY e HISTORICAL_CORPUS_OWNERS del modulo d'identita'.
+export const FALLBACK_CORPUS_REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
+export const HISTORICAL_CORPUS_OWNERS = Object.freeze(['nanakokyobashi-rgb']);
+const CORPUS_REPOSITORY_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/u;
+
+function corpusRepository(env = process.env) {
+  const value = String(env?.GITHUB_REPOSITORY ?? '').trim();
+  return CORPUS_REPOSITORY_RE.test(value) ? value : FALLBACK_CORPUS_REPOSITORY;
+}
 
 export const REPORT_SCHEMA = 'translate-queue-recovery-watchdog/v1';
 export const TARGET_REPOSITORY = corpusRepository();

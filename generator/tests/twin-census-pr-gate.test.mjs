@@ -23,6 +23,8 @@ import {
   manifestAt,
   siteBlobShas,
   siteBlobShasPagination,
+  siteBlobShasViaGit,
+  TreeRateLimitError,
   twinCensusVerdict,
 } from '../../scripts/ci/twin-census-pr-gate.mjs';
 
@@ -302,4 +304,102 @@ test('siteBlobShas: ritenta 5xx ed errori di rete, non i 4xx', async () => {
     /HTTP 404/,
   );
   assert.equal(notFound, 1);
+});
+
+// ── Quota REST esaurita (2026-12-05, #116): git prima, fail-open dopo ──────
+
+const limitedResponse = (status, headers) => ({
+  ok: false,
+  status,
+  json: async () => ({ message: 'API rate limit exceeded' }),
+  headers: { get: (name) => headers[name.toLowerCase()] ?? null },
+});
+
+test('siteBlobShas: 403 da quota con reset lontano → TreeRateLimitError, nessun sonno', async () => {
+  const sleeps = [];
+  const resetAt = Math.floor(Date.now() / 1000) + 1800;
+  await assert.rejects(
+    siteBlobShas({
+      repo: 'o/r',
+      ref: 'main',
+      fetchImpl: async () => limitedResponse(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(resetAt) }),
+      sleep: async (ms) => { sleeps.push(ms); },
+    }),
+    (error) => error instanceof TreeRateLimitError && error.resetAt === resetAt,
+  );
+  assert.deepEqual(sleeps, []);
+});
+
+test('siteBlobShas: reset entro 3 min → una sola attesa e poi la lettura', async () => {
+  const sleeps = [];
+  let calls = 0;
+  const resetAt = Math.floor(Date.now() / 1000) + 60;
+  const shas = await siteBlobShas({
+    repo: 'o/r',
+    ref: 'main',
+    fetchImpl: async () => {
+      calls += 1;
+      return calls === 1
+        ? limitedResponse(403, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(resetAt) })
+        : response(200, { truncated: false, tree: [{ type: 'blob', sha: 'b' }] });
+    },
+    sleep: async (ms) => { sleeps.push(ms); },
+  });
+  assert.deepEqual([...shas], ['b']);
+  assert.equal(sleeps.length, 1);
+  assert.ok(sleeps[0] <= 3 * 60 * 1000);
+});
+
+test('siteBlobShas: un 403 che non e\' quota resta un errore normale', async () => {
+  await assert.rejects(
+    siteBlobShas({ repo: 'o/r', ref: 'main', fetchImpl: async () => limitedResponse(403, {}), sleep: noSleep }),
+    (error) => !(error instanceof TreeRateLimitError) && /HTTP 403/.test(error.message),
+  );
+});
+
+test('siteBlobShasViaGit: fetch anonimo senza blob di una sola revisione, nessuna REST', () => {
+  const calls = [];
+  const exec = (bin, args, options) => {
+    calls.push([bin, ...args]);
+    assert.equal(options.env.GIT_TERMINAL_PROMPT, '0');
+    if (args[0] === 'ls-tree') {
+      return Buffer.from([
+        `100644 blob ${'1'.repeat(40)}\ta.txt`,
+        `040000 tree ${'2'.repeat(40)}\tdir`,
+        `160000 commit ${'3'.repeat(40)}\tsub`,
+        `100644 blob ${'4'.repeat(40)}\tdir/b.txt`,
+      ].join('\0'));
+    }
+    return Buffer.from('');
+  };
+  const shas = siteBlobShasViaGit({ repo: 'valerielinc-ops/frontaliere-si-o-no', ref: 'main', exec });
+  assert.deepEqual([...shas].sort(), ['1'.repeat(40), '4'.repeat(40)]);
+  const fetch = calls.find((call) => call.includes('fetch'));
+  assert.ok(fetch, calls.map((call) => call.join(' ')).join('\n'));
+  assert.ok(fetch.includes('--depth=1') && fetch.includes('--filter=blob:none'));
+  assert.ok(fetch.includes('credential.helper='), 'nessuna credenziale del job');
+  assert.ok(fetch.includes('https://github.com/valerielinc-ops/frontaliere-si-o-no.git'));
+  assert.ok(!calls.some((call) => call.join(' ').includes('api.github.com')));
+});
+
+test('siteBlobShasViaGit: repo o ref non validi non diventano argomenti git', () => {
+  assert.throws(() => siteBlobShasViaGit({ repo: 'o/r', ref: '--upload-pack=x', exec: () => Buffer.from('') }));
+  assert.throws(() => siteBlobShasViaGit({ repo: 'o/r;x', ref: 'main', exec: () => Buffer.from('') }));
+});
+
+test('siteBlobShasViaGit: il timeout copre l\'intera lettura, non ogni sottoprocesso', () => {
+  let clock = 0;
+  const timeouts = [];
+  const exec = (_bin, args, opts) => {
+    timeouts.push(opts.timeout);
+    clock += 50_000; // ogni passo consuma 50 s
+    return Buffer.from(args[0] === 'ls-tree' ? `100644 blob ${'a'.repeat(40)}\tREADME.md\0` : '');
+  };
+  // init 0→50, fetch 50→100, ls-tree avrebbe 20 s: parte col residuo.
+  siteBlobShasViaGit({ repo: 'o/r', ref: 'main', exec, timeoutMs: 120_000, now: () => clock });
+  assert.deepEqual(timeouts, [120_000, 70_000, 20_000]);
+  clock = 0;
+  const slow = (_bin, args) => { clock += 130_000; return Buffer.from(''); };
+  assert.throws(() => siteBlobShasViaGit({ repo: 'o/r', ref: 'main', exec: slow, timeoutMs: 120_000, now: () => clock }),
+    /oltre 120 s/);
 });
