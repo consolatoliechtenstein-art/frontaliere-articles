@@ -4,10 +4,6 @@ run-name: refresh-shared-renderer / nonce=${{ inputs.dispatch_nonce || 'manual' 
 on:
   push:
     branches: [main]
-    paths:
-      - 'scripts/ci/fast-publish-section.mjs'
-      - 'scripts/lib/article-render-pipeline.mjs'
-      - 'scripts/lib/content-updated-at.mjs'
   workflow_dispatch:
     inputs:
       scope:
@@ -89,8 +85,37 @@ jobs:
           fi
           echo "SOURCE_COMMIT=$source_commit" >> "$GITHUB_ENV"
 
+      - name: Check the complete push diff for shared renderer changes
+        id: shared_change
+        if: github.event_name == 'push'
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$PUSH_BEFORE" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::Invalid push base for renderer refresh"
+            exit 1
+          fi
+          if [[ "$PUSH_BEFORE" =~ ^0+$ ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set +e
+          git diff --quiet "$PUSH_BEFORE" "$GITHUB_SHA" -- \
+            scripts/ci/fast-publish-section.mjs \
+            scripts/lib/article-render-pipeline.mjs \
+            scripts/lib/content-updated-at.mjs
+          status=$?
+          set -e
+          case "$status" in
+            0) echo "changed=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "changed=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Cannot compare the full push diff for renderer refresh"; exit "$status" ;;
+          esac
+
       - name: Resolve next shard batch
         id: plan
+        if: github.event_name != 'push' || steps.shared_change.outputs.changed == 'true'
         env:
           REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
           REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
@@ -124,7 +149,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Dry-run summary
-        if: steps.plan.outputs.live != 'true'
+        if: steps.plan.outcome == 'success' && steps.plan.outputs.live != 'true'
         run: |
           echo "Dry run: no article publication was dispatched."
 

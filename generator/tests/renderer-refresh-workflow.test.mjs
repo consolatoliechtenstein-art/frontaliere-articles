@@ -64,6 +64,27 @@ test('il refresh registra un handoff durevole prima del dispatch', () => {
   assert.doesNotMatch(workflow, /workflows\/refresh-shared-renderer\.yml\/dispatches|hard_deadline|sleep 30/);
 });
 
+test('il push su main usa il diff Git completo e distingue assenza, modifica ed errore', () => {
+  assert.match(workflow, /^  push:\n    branches: \[main\]\n  workflow_dispatch:/m);
+  const commands = stepCommands(workflow, 'Check the complete push diff for shared renderer changes');
+  const mocks = String.raw`
+git() {
+  printf '%s\n' "$*" >> "$TEST_CALLS"
+  return "$DIFF_STATUS"
+}
+`;
+  for (const [status, output] of [[0, 'changed=false'], [1, 'changed=true'], [128, '']]) {
+    const result = runBash(commands, mocks, {
+      PUSH_BEFORE: 'a'.repeat(40),
+      GITHUB_SHA: 'b'.repeat(40),
+      DIFF_STATUS: String(status),
+    });
+    assert.equal(result.status, status < 2 ? 0 : status, result.stdout + result.stderr);
+    assert.equal(result.outputs.trim(), output);
+    assert.match(result.calls, /diff --quiet a{40} b{40} -- scripts\/ci\/fast-publish-section\.mjs/);
+  }
+});
+
 test('solo il publisher armato con handoff verificato può avanzare dopo il gate fingerprint', () => {
   assert.match(publisher, /refresh_verified: \$\{\{ steps\.verify_served_fingerprint\.outcome == 'success' \}\}/);
   const continuation = publisher.split('  continue_renderer_refresh:\n')[1];
