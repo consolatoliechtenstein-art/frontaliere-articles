@@ -13,10 +13,15 @@ import assert from 'node:assert/strict';
 
 import {
   LOCAL_NEWS_PROVINCES,
+  TICINO_LOCAL_NEWS_SECTIONS,
   countLocalNewsHits,
+  countTicinoLocalNewsHits,
   hasLocalNewsSignal,
   isInLocalNewsArea,
+  isInTicinoNewsArea,
   isLocalNews,
+  isTicinoLocalNews,
+  isTicinoLocalNewsSection,
 } from '../scripts/lib/local-news.mjs';
 
 test('local news in Ticino and in the provinces of Varese, Como and VCO', () => {
@@ -213,4 +218,145 @@ test('ambiguous Ticino names take the same prepositions as the event matcher', (
   // «Riviera» alone is the coast far more often than the comune.
   assert.equal(isLocalNews('Incendio nella Riviera ligure'), false);
   assert.equal(isLocalNews('Incendio a Lodrino, evacuate due case'), true);
+});
+
+// Owner decision of 2026-12-05: canton-ti publishes the same kinds of local
+// news, but ONLY for Ticino. The frontaliere section keeps its wider area.
+
+test('Ticino only: the same kinds of news in the canton, in every region and comune', () => {
+  for (const text of [
+    'Rapina in gioielleria a Chiasso, due arresti',
+    'Incidente stradale a Lugano, nessun ferito grave',
+    "Hockey, l'HC Lugano vince il derby con l'Ambrì",
+    'Ecco i vincitori del Locarno Film Festival 2026',
+    'Incidente a Morcote, strada chiusa per due ore',
+    'Furto in un negozio di Pregassona, fermato un uomo',
+    'Rapina nel Mendrisiotto, un arresto',
+    'Concerto a Tenero sabato sera',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), true, `non e' cronaca locale del Ticino: ${text}`);
+    assert.ok(countTicinoLocalNewsHits(text) >= 1, `nessun hit: ${text}`);
+  }
+});
+
+test('Ticino only: the provinces of Varese, Como and VCO, local for frontaliere, are not', () => {
+  for (const text of [
+    'Furto a Domodossola, fermato un uomo',
+    'Mostra al museo di Varese fino a marzo',
+    'Scontro fra due auto a Cantello: un incidente senza feriti',
+    'Incidente a Como: ferito un motociclista',
+    'Rapina nel Varesotto, due arresti',
+  ]) {
+    assert.equal(isLocalNews(text), true, `presupposto: frontaliere la ammette: ${text}`);
+    assert.equal(isTicinoLocalNews(text), false, `non e' Ticino: ${text}`);
+    assert.equal(countTicinoLocalNewsHits(text), 0, text);
+  }
+  assert.equal(isInLocalNewsArea('Rapina a Varese'), true);
+  assert.equal(isInTicinoNewsArea('Rapina a Varese'), false);
+  assert.equal(isInTicinoNewsArea('Rapina a Lugano'), true);
+});
+
+test('Ticino only: kind and place still have to belong to the same event', () => {
+  // The same reading as isLocalNews, with the area narrowed.
+  assert.equal(isTicinoLocalNews('Arresto a Milano, ricercato anche in Ticino'), false);
+  assert.equal(isTicinoLocalNews('Concerto a Zurigo, migliaia di visitatori'), false);
+  assert.equal(isTicinoLocalNews('Calcio: il Basilea batte lo Young Boys a Lugano'), false);
+  assert.equal(isTicinoLocalNews('Sport a Lugano: il Lugano chiude la stagione'), true);
+  assert.equal(isTicinoLocalNews('Nuovo sportello a Chiasso'), false);
+});
+
+test('the frontaliere reading is untouched by the Ticino one', () => {
+  assert.deepEqual([...LOCAL_NEWS_PROVINCES], ['VA', 'CO', 'VB']);
+  assert.equal(isLocalNews('Incidente a Como: ferito un motociclista'), true);
+  assert.equal(countLocalNewsHits('Rapina a Lugano, arrestati due uomini'), countTicinoLocalNewsHits('Rapina a Lugano, arrestati due uomini'));
+});
+
+test('only canton-ti publishes Ticino local news: the other 23 cantons keep D6/D12', () => {
+  assert.deepEqual([...TICINO_LOCAL_NEWS_SECTIONS], ['canton-ti']);
+  assert.equal(isTicinoLocalNewsSection('canton-ti'), true);
+  for (const section of ['canton-zh', 'canton-gr', 'canton-vs', 'frontaliere', 'svizzera', undefined, '']) {
+    assert.equal(isTicinoLocalNewsSection(section), false, String(section));
+  }
+});
+
+// Revisione della PR #106 del corpus: «incidente a Gaggiolo» non puo' far passare
+// la cronaca di Cantello (VA) nel profilo canton-ti. Stessa regola per ogni
+// toponimo di confine che il Ticino condivide con l'Italia.
+test('Ticino only: a border name shared with Italy is not Ticino on its own', () => {
+  for (const text of [
+    'Incidente a Gaggiolo, due feriti',
+    'Incidente a Gaggiolo, intervenuti i carabinieri di Cantello',
+    'Rapina a Ponte Tresa, due arresti',
+    'Rapina a Lavena Ponte Tresa, un arresto',
+    'Arresto al valico di Brogeda',
+    'Incidente a Porto Ceresio, strada chiusa per due ore',
+    'Incidente a Ponte Chiasso, un ferito',
+    'Furto a Brissago-Valtravaglia, due denunce',
+    'Furto a Cannobio, un arresto',
+    'Gara delle Tre Valli Varesine di ciclismo',
+    'Rapina nel Parco del Ticino, un arresto',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), false, `Ticino per errore: ${text}`);
+    assert.equal(countTicinoLocalNewsHits(text), 0, text);
+  }
+  // Il loro nome da solo non e' un luogo ticinese.
+  for (const text of ['Gaggiolo', 'a Gaggiolo', 'valico di Brogeda', 'a Ponte Tresa', 'lago Ceresio', 'Ponte Chiasso', 'Brissago-Valtravaglia']) {
+    assert.equal(isInTicinoNewsArea(text), false, text);
+  }
+});
+
+test('Ticino only: the same names count when the sentence anchors them to Ticino', () => {
+  for (const text of [
+    'Incidente a Gaggiolo, nel Mendrisiotto, due feriti',
+    'Incidente a Gaggiolo: è intervenuta la polizia cantonale ticinese',
+    'Incidente a Stabio, al valico del Gaggiolo',
+    'Rapina a Ponte Tresa, fuga verso Lugano',
+    'Sequestro alla dogana di Brogeda, a Chiasso: un arresto',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), true, `non riconosciuta: ${text}`);
+  }
+  // Le comuni svizzere dei due lati restano Ticino: Chiasso, Stabio, Brissago.
+  assert.equal(isTicinoLocalNews('Incidente a Chiasso, un ferito'), true);
+  assert.equal(isTicinoLocalNews('Furto a Brissago, un arresto'), true);
+  // Un contesto italiano accanto al nome non lo porta in Ticino.
+  assert.equal(isTicinoLocalNews('Incidente a Gaggiolo, i carabinieri di Cantello e di Varese'), false);
+});
+
+test('the frontaliere reading still takes the border names, the provinces being its area', () => {
+  for (const text of [
+    'Incidente a Gaggiolo, due feriti',
+    'Rapina a Porto Ceresio, due arresti',
+    'Furto a Brissago-Valtravaglia, due denunce',
+    'Arresto al valico di Brogeda',
+  ]) {
+    assert.equal(isLocalNews(text), true, text);
+  }
+});
+
+// Revisione della PR #106 del corpus: la sede non e' sport del Ticino.
+test('Ticino only: sport is the club or the athlete of Ticino, never the venue alone', () => {
+  // Estranei giocati in Ticino: fuori, come sulla sezione frontaliere.
+  for (const text of [
+    'Tennis: Novara batte Monza a Tenero',
+    'Calcio: il Basilea batte lo Young Boys a Lugano',
+    'Tennis: Rossi vince il torneo a Tenero',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), false, `sport estraneo giocato in Ticino: ${text}`);
+    assert.equal(isLocalNews(text), false, `presupposto: lo stesso per la sezione frontaliere: ${text}`);
+  }
+  // La squadra o l'atleta e' ticinese.
+  for (const text of [
+    "Hockey: l'Ambrì batte il Lugano alla Valascia",
+    'Tennis: il ticinese Rossi vince a Tenero',
+    "Hockey, l'HC Lugano batte l'Ambrì Piotta nel derby",
+    'Il Lugano pareggia a Basilea nel campionato di calcio',
+    'Calcio, la Valle Maggia vince il derby del Malcantone',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), true, `sport ticinese non riconosciuto: ${text}`);
+  }
+  // L'atleta ticinese conta con la sede nel cantone, come prima non conta da solo o altrove.
+  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince a Parigi'), false);
+  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince'), false);
+  // E la lettura della sezione frontaliere non guadagna la regola dell'atleta.
+  assert.equal(isLocalNews('Tennis: il ticinese Rossi vince a Tenero'), false);
 });

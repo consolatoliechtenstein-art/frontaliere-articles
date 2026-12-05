@@ -208,7 +208,7 @@ test('② l espansione ANTICIPATA ripassa il fact-check; quella di ultima spiagg
   const guard = 'if ((!isLastAttempt || localNewsExpansion) && expandGateResult.passed) {';
   assert.match(
     body,
-    /const localNewsExpansion = IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\);/,
+    /const localNewsExpansion = \(IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\)\)\n\s+\|\| isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\);/,
     'l eccezione all ultima spiaggia deve valere per la sola cronaca locale',
   );
   const i = body.indexOf(guard);

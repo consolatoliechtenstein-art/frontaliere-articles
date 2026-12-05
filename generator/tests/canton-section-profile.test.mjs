@@ -39,6 +39,7 @@ import {
   filterCantonSourceHeadlines,
   cantonClassifierPrompt,
   cantonHeadlineSelectionPrompt,
+  cantonLocalNewsText,
   cantonPromptLines,
   buildCantonSourceUrlMap,
   cantonSectionConfigs,
@@ -49,6 +50,7 @@ import {
   resolveCantonSectionGate,
   termHits,
 } from '../scripts/lib/canton-section-profile.mjs';
+import { TICINO_LOCAL_NEWS_SECTIONS } from '../scripts/lib/local-news.mjs';
 import { corpusPath } from '../scripts/lib/corpus-paths.mjs';
 import { sectionWriteSurfaces } from '../../scripts/lib/article-surfaces.mjs';
 import { sectionRebaseArgs } from '../../scripts/ci/rebase-section-args.mjs';
@@ -558,4 +560,139 @@ test('sezione cantonale senza voci recenti: niente ripiego su TUTTE le headline'
   const helper = CREATE_ARTICLE.slice(CREATE_ARTICLE.indexOf('async function fetchCantonSourceHeadlines('));
   assert.match(helper.slice(0, 3000), /const selected = recent\.length > 0 \? recent : raw\.filter\(\(h\) => !h\.date\);/);
   assert.match(helper.slice(0, 3000), /_cantonSourceUrl: source\.url/);
+});
+
+// ── canton-ti: cronaca, sport, cultura ed eventi locali del Ticino ──────────
+//
+// Decisione del proprietario del 2026-12-05. Pre-spend, selezione, REGOLA #0 e
+// fact-check punto 11 devono dire la stessa cosa nello stesso commit: con la
+// contraddizione della #189 un gate ammette e un altro rigetta, e la
+// generazione gia' pagata si butta.
+
+const PROMPT_DEPS = { nationalTopicalKeywords: ['lavor', 'fisc'], nationalAdmissionKeywords: ['lavor', 'fisc'] };
+const TI_PROFILE = buildCantonProfile('canton-ti', PROMPT_DEPS);
+const judgesOf = (profile) => ({
+  classifier: cantonClassifierPrompt(profile, { headline: 'Lugano, rapina in gioielleria', sourceHint: 'www.laregione.ch', summary: '' }),
+  selection: cantonHeadlineSelectionPrompt(profile, { headlineList: 'H1 » (www.tio.ch) Lugano, rapina in gioielleria', recentArticles: '', jsonQuoteSafetyRule: 'Regola JSON' }),
+  regola0: cantonPromptLines(profile).topicalRelevanceGate,
+  factCheck: cantonPromptLines(profile).factCheckRelevance(false),
+});
+
+test('canton-ti ammette la cronaca locale del Ticino: il flag viene da TICINO_LOCAL_NEWS_SECTIONS, solo da li\'', () => {
+  assert.deepEqual([...TICINO_LOCAL_NEWS_SECTIONS], ['canton-ti']);
+  const flags = Object.fromEntries(cantonSectionIds().map((id) => [id, buildCantonProfile(id, PROMPT_DEPS).localNews]));
+  assert.equal(flags['canton-ti'], true);
+  assert.deepEqual(Object.entries(flags).filter(([, on]) => on).map(([id]) => id), ['canton-ti'], 'gli altri 23 cantoni restano sul perimetro di prima');
+  assert.equal(Object.keys(flags).length, 24);
+});
+
+test('canton-ti: i quattro giudici (pre-spend, selezione, REGOLA #0, fact-check) ammettono la stessa cronaca locale', () => {
+  const j = judgesOf(TI_PROFILE);
+  const local = cantonLocalNewsText(TI_PROFILE);
+  // Pre-spend: la cronaca locale del Ticino e' RILEVANTE, quella fuori dal Ticino no, e non resta
+  // la vecchia riga che la ammetteva solo con impatto pratico.
+  assert.ok(j.classifier.includes(local.relevant));
+  assert.match(j.classifier, /Cronaca locale del Canton Ticino: cronaca nera, incidenti stradali, sport, cultura ed eventi che avvengono nel Canton Ticino, anche senza impatto pratico/);
+  assert.match(j.classifier, /- Cronaca, incidenti, sport, cultura ed eventi FUORI dal Canton Ticino, comprese le province italiane di confine/);
+  assert.equal(j.classifier.includes('Cronaca locale SOLO se avviene'), false);
+  assert.equal(j.classifier.includes('senza impatto pratico su chi vive o lavora nel cantone'), false);
+  assert.equal(j.classifier.includes('risultati sportivi'), false, 'il risultato sportivo del Ticino non e\' piu\' un gossip da scartare');
+  // Selezione: il criterio 5 non scarta piu' cronaca nera e sport.
+  assert.ok(j.selection.includes(`5. ${local.selection}`));
+  assert.equal(j.selection.includes('niente cronaca nera, sport o gossip fini a sé stessi'), false);
+  // REGOLA #0: la cronaca locale del Ticino e' un nesso reale, non un motivo di abort.
+  assert.match(j.regola0, /- Cronaca locale NEL Canton Ticino: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico/);
+  assert.match(j.regola0, /NON sono nesso reale: cronaca, sport, cultura ed eventi FUORI dal Canton Ticino/);
+  assert.equal(j.regola0.includes('NON sono nesso reale: cronaca nera, sport, cultura ed eventi senza impatto pratico'), false);
+  assert.match(j.regola0, /"abort_topical_relevance": true/, 'il gate resta bloccante fuori dal perimetro');
+  // Fact-check punto 11: stesso perimetro, e il giudizio «rilevanza_topica» resta per il resto.
+  assert.ok(j.factCheck.includes(local.realLink));
+  assert.ok(j.factCheck.includes(local.notRealLink));
+  assert.match(j.factCheck, /cronaca locale NEL Canton Ticino \(cronaca nera, incidenti stradali, sport, cultura ed eventi\), anche senza impatto pratico, purché i fatti siano documentati dalla fonte/);
+  assert.match(j.factCheck, /cronaca, sport, cultura ed eventi FUORI dal Canton Ticino/);
+  assert.match(j.factCheck, /rilevanza_topica/);
+  // Tutti e quattro tengono fuori le province italiane e gli altri cantoni.
+  for (const [name, text] of Object.entries(j)) {
+    assert.match(text, /FUORI dal Canton Ticino|Niente cronaca di altri cantoni o delle province italiane/, `${name} non esclude cio' che sta fuori dal Ticino`);
+    assert.equal(text.includes('Cronaca locale SOLO se'), false, `${name} ha ancora la regola dell'impatto pratico`);
+  }
+  // Il nesso fondato nella fonte resta per le notizie nazionali: il fact-check e la fonte verificata non si toccano.
+  for (const text of Object.values(j)) assert.match(text, /NESSO FONDATO NELLA FONTE|nesso concreto/);
+  assert.match(j.regola0, /NESSO FONDATO NELLA FONTE/);
+  assert.match(j.factCheck, /NESSO FONDATO NELLA FONTE/);
+});
+
+test('canton-ti: pre-spend e gate deterministici dicono la stessa cosa del prompt', () => {
+  // Il prompt ammette la cronaca del Ticino: ammissione e ancora fanno lo stesso, e solo per il Ticino.
+  for (const text of [
+    'Lugano, rapina in gioielleria: arrestati due uomini',
+    'Incidente stradale a Bellinzona, motociclista ferito',
+    'Festival di Locarno: il programma della seconda settimana',
+  ]) {
+    assert.equal(TI_PROFILE.localAdmits(text), true, text);
+    assert.equal(TI_PROFILE.hasAdmission(text), true, text);
+    assert.ok(TI_PROFILE.countAdmission(text) >= 1, text);
+    assert.equal(TI_PROFILE.anchors(text, 'https://www.example.ch/a'), true, text);
+  }
+  for (const text of ['Zurigo, rapina in gioielleria: arrestati due uomini', 'Rapina a Como, due arresti', 'Furto a Domodossola, fermato un uomo']) {
+    assert.equal(TI_PROFILE.localAdmits(text), false, text);
+  }
+  // Senza luogo e senza lessico non c'e' ammissione: il flag non apre il gate a tutto.
+  assert.equal(TI_PROFILE.hasAdmission('Un uomo e una leonessa: l\'incredibile amicizia'), false);
+});
+
+test('un altro cantone (zh) non cambia: cronaca solo con impatto pratico, stessi testi di prima', () => {
+  const zh = buildCantonProfile('canton-zh', PROMPT_DEPS);
+  assert.equal(zh.localNews, false);
+  const j = judgesOf(zh);
+  assert.match(j.classifier, /Cronaca locale SOLO se avviene nel Canton Zurigo E ha un impatto pratico/);
+  assert.match(j.classifier, /- Cronaca nera, incidenti, sport, cultura ed eventi senza impatto pratico su chi vive o lavora nel cantone/);
+  assert.match(j.classifier, /- Gossip, intrattenimento, necrologi, risultati sportivi/);
+  assert.match(j.selection, /5\. CRONACA: solo se avviene nel cantone E ha un impatto pratico/);
+  assert.match(j.selection, /niente cronaca nera, sport o gossip fini a sé stessi/);
+  assert.match(j.regola0, /NON sono nesso reale: cronaca nera, sport, cultura ed eventi senza impatto pratico/);
+  assert.match(j.factCheck, /cronaca locale nel cantone con un impatto pratico documentato dalla fonte/);
+  assert.match(j.factCheck, /NON sono nessi reali.*cronaca nera, sport, cultura ed eventi senza impatto pratico/);
+  for (const text of Object.values(j)) {
+    assert.equal(text.includes('2026-12-05'), false);
+    assert.equal(text.includes('anche senza impatto pratico'), false);
+  }
+  // E la cronaca resta scartata dai gate deterministici, anche se e' proprio a Zurigo.
+  assert.equal(zh.localAdmits('Zurigo, rapina in gioielleria: arrestati due uomini'), false);
+  assert.equal(zh.hasAdmission('Zürich: Einbrecher in Wohnung festgenommen'), false);
+});
+
+test('tutti i 23 cantoni diversi da TI hanno i testi dei giudici senza il perimetro del Ticino', () => {
+  for (const id of cantonSectionIds().filter((c) => c !== 'canton-ti')) {
+    const profile = buildCantonProfile(id, PROMPT_DEPS);
+    const j = judgesOf(profile);
+    for (const [name, text] of Object.entries(j)) {
+      assert.equal(text.includes('anche senza impatto pratico'), false, `${id}/${name}`);
+      assert.equal(text.includes('FUORI dal Canton'), false, `${id}/${name}`);
+    }
+    assert.match(j.classifier, /Cronaca locale SOLO se avviene/, id);
+  }
+});
+
+test('create-article: il gate di scan e i testi di prompt leggono lo stesso flag del profilo', () => {
+  assert.match(CREATE_ARTICLE, /const offTopicOptions = IS_CANTON && SECTION_PROFILE\.localNews/);
+  assert.match(CREATE_ARTICLE, /hasAdmissionSignal[\s\S]*SECTION_PROFILE\.hasAdmission\(text\)/);
+  assert.match(CREATE_ARTICLE, /cantonClassifierPrompt\(SECTION_PROFILE,/);
+  assert.match(CREATE_ARTICLE, /CANTON_LINES\.topicalRelevanceGate/);
+  assert.match(CREATE_ARTICLE, /CANTON_LINES\.factCheckRelevance\(isEvergreenArticle\)/);
+});
+
+// Revisione della PR #106 del corpus: l'ancora di scan legge lo stesso criterio
+// dell'ammissione. «il Lugano» e' una squadra per il matcher cantonale, non un luogo.
+test('canton-ti: l\'ancora di scan accetta lo sport che l\'ammissione accetta, per squadra o atleta del Ticino', () => {
+  const url = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  for (const title of ["Hockey: l'Ambrì batte il Lugano alla Valascia", 'Tennis: il ticinese Rossi vince a Tenero']) {
+    assert.equal(TI_PROFILE.localAdmits(title), true, title);
+    assert.equal(TI_PROFILE.anchors(title, url), true, title);
+  }
+  // La sede non basta, ne' per l'ammissione ne' per l'ancora.
+  assert.equal(TI_PROFILE.localAdmits('Tennis: Novara batte Monza a Tenero'), false);
+  // Gli altri cantoni: l'ancora e' quella di prima.
+  const zh = buildCantonProfile('canton-zh', PROMPT_DEPS);
+  assert.equal(zh.anchors("Hockey: il Lugano batte l'Ambrì", 'https://www.example.ch/a'), false);
 });

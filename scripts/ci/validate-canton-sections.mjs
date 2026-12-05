@@ -24,7 +24,12 @@
  *      esegue ~17k righe di module scope: il legame e' coperto dal test, come
  *      fa `news-sources-svizzera.test.mjs`);
  *   4. nessuna `newsSources` e' gia' in `NEWS_SOURCES` o
- *      `NEWS_SOURCES_SVIZZERA` (D6: una fonte = una sezione; D12 per TI);
+ *      `NEWS_SOURCES_SVIZZERA` (D6: una fonte = una sezione; D12 per TI).
+ *      Unica eccezione, `TI_SHARED_NEWS_FEEDS`: i due RSS ticinesi generali di
+ *      laRegione e tio.ch sono ANCHE di canton-ti, per decisione del
+ *      proprietario del 2026-12-05 (cronaca, sport e cultura del Ticino). Vale
+ *      per il solo cantone TI e per quei soli URL: per ogni altro cantone D6
+ *      resta, e per TI resta ogni altra fonte gia' in NEWS_SOURCES;
  *   5. policy robots D10: nessuna fonte in `ownerDecisionPending` o
  *      `rejectedSources` compare in news o dati, e nessun host il cui
  *      `Disallow: /` si applica al crawler FrontaliereTicino viene usato da
@@ -60,6 +65,27 @@ export const GENERATE_WORKFLOW_REL = '.github/workflows/generate-article.yml';
  * `canton-generation-admit.mjs` (skip `admit-cadence`).
  */
 export const CALENDAR_CADENCE_HOURS = 1;
+
+/**
+ * Eccezione a D6/D12, decisa dal proprietario il 2026-12-05: i feed RSS generali
+ * del Ticino, gia' in `NEWS_SOURCES` per la sezione frontaliere, vanno ANCHE a
+ * canton-ti, che ammette cronaca, sport e cultura locali del solo Ticino. Una
+ * notizia non esce due volte: la dedup fra sezioni (`preFlightHeadlineCheck`)
+ * confronta con gli articoli di tutte le sezioni. L'eccezione e' per codice
+ * cantone E per URL: un altro cantone che ripetesse questi feed, o TI che
+ * ripetesse un'altra fonte di `NEWS_SOURCES`, resta una violazione.
+ */
+export const TI_SHARED_NEWS_FEEDS = Object.freeze({
+  TI: Object.freeze([
+    'https://media.laregione.ch/files/domains/laregione.ch/rss/rss_ticino.xml',
+    'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+  ]),
+});
+
+/** @param {string} code gruppo cantonale @param {string} url fonte news */
+export function isAllowedSharedNewsFeed(code, url) {
+  return (TI_SHARED_NEWS_FEEDS[code] || []).includes(url);
+}
 
 /**
  * D19 — budget giornaliero per sezione, uniformato a 4 dal rollout del
@@ -456,7 +482,7 @@ export function validateCantonSections(doc, ctx) {
 
     for (const s of news) {
       checkSource(s, 'newsSources', true);
-      if (s?.url && ctx.globalNewsUrls.has(s.url)) err(where, `newsSources ${s.url}: gia' in NEWS_SOURCES/NEWS_SOURCES_SVIZZERA (D6/D12)`);
+      if (s?.url && ctx.globalNewsUrls.has(s.url) && !isAllowedSharedNewsFeed(c.code, s.url)) err(where, `newsSources ${s.url}: gia' in NEWS_SOURCES/NEWS_SOURCES_SVIZZERA (D6/D12)`);
       if (s?.dataShape !== undefined) err(where, `newsSources ${s.url}: dataShape e' un campo dei soli dati di categoria`);
     }
     for (const cat of CATEGORIES) {
