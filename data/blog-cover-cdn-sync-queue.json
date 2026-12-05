@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-nuove-fermate-kobiboden-alpthal.webp",
-      "sha256": "ba3536217bedd24a559124b708ba60d371e91a77a9a6abd1c3d7eab99f9c7697"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-nuove-fermate-kobiboden-alpthal-480w.webp",
-      "sha256": "92b88e99eec698b47e12ed5dbd154660eca8f82e83e3b49a1730417ccbe9a1c1"
-    }
-  ]
+  "items": []
 }
