@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "section": "canton-gr",
+  "articleId": "orario-chur-west-bus",
+  "sourceUrl": "https://www.suedostschweiz.ch/graubuenden/fahrplanwechsel-neue-buslinien-fuer-bahnhof-chur-west-und-mehr-ausgang-in-zuerich-2256204#ft-item=a9476eda194b",
+  "sourceContext": {
+    "url": "https://www.suedostschweiz.ch/graubuenden/fahrplanwechsel-neue-buslinien-fuer-bahnhof-chur-west-und-mehr-ausgang-in-zuerich-2256204#ft-item=a9476eda194b",
+    "headline": "Fahrplanwechsel: Neue Buslinien für Bahnhof Chur West und mehr Ausgang in Zürich",
+    "date": "2026-12-04T13:00:00.000Z",
+    "lead": "<a href=\"https://www.suedostschweiz.ch/graubuenden/fahrplanwechsel-neue-buslinien-fuer-bahnhof-chur-west-und-mehr-ausgang-in-zuerich-2256204\"><img src=\"https://c02.purpledshub.com/uploads/sites/88/2026/12/oev_fahrplanwechsel_btb-2.jpg\" alt=\"Fahrplanwechsel: Neue Buslinien für Bahnhof Chur West und mehr Ausgang in Zürich\" width=\"548\" height=\"308\" /></a> <p>Mehr Nachtzüge aus Zürich, neue Buslinien in Chur, aber auch wegfallende Verbindungen: Am 13. Dezember tritt der neue Fahrplan in Kraft. Was sich sonst noch ändert, erfahrt ihr hier.</p>",
+    "_paywall": "title+lead",
+    "_cantonSourceUrl": "https://www.suedostschweiz.ch/feed/graubuenden",
+    "_cantonSourceLead": "<a href=\"https://www.suedostschweiz.ch/graubuenden/fahrplanwechsel-neue-buslinien-fuer-bahnhof-chur-west-und-mehr-ausgang-in-zuerich-2256204\"><img src=\"https://c02.purpledshub.com/uploads/sites/88/2026/12/oev_fahrplanwechsel_btb-2.jpg\" alt=\"Fahrplanwechsel: Neue Buslinien für Bahnhof Chur West und mehr Ausgang in Zürich\" width=\"548\" height=\"308\" /></a> <p>Mehr Nachtzüge aus Zürich, neue Buslinien in Chur, aber auch wegfallende Verbindungen: Am 13. Dezember tritt der neue Fahrplan in Kraft. Was sich sonst noch ändert, erfahrt ihr hier.</p>",
+    "_cantonSourcePaywall": "title+lead",
+    "source": "suedostschweiz.ch",
+    "relatedHeadlines": [
+      {
+        "headline": "Mehr Kurve im Kreisel – zur Verkehrssicherheit: Chur experimentiert mit Rüttelstreifen",
+        "source": "suedostschweiz.ch",
+        "url": "https://www.suedostschweiz.ch/graubuenden/ist-dieser-kreisel-jetzt-sicherer-chur-testet-eine-neue-markierung-2247966#ft-item=98c19d42d65b"
+      },
+      {
+        "headline": "Neues Hotel in Chur: Was für Gäste werden hier schlafen?",
+        "source": "suedostschweiz.ch",
+        "url": "https://www.suedostschweiz.ch/graubuenden/in-chur-entsteht-ein-neues-hotel-fuer-biker-bergler-und-businessleute-2254881#ft-item=a5d2a94e9d2b"
+      },
+      {
+        "headline": "Wofür die Bündner Regierung unser Geld ausgeben will",
+        "source": "suedostschweiz.ch",
+        "url": "https://www.suedostschweiz.ch/graubuenden/195-mehr-pro-kopf-wofuer-die-buendner-regierung-2027-unser-geld-ausgeben-will-2254682#ft-item=a10960a916b7"
+      },
+      {
+        "headline": "Sana Surselva: Obergericht hebt Beschluss zur Mitgründung auf",
+        "source": "suedostschweiz.ch",
+        "url": "https://www.suedostschweiz.ch/graubuenden/sana-surselva-gericht-hebt-beschluss-zum-gesundheitsnetz-auf-2257742#ft-item=151b637abb01"
+      }
+    ]
+  },
+  "pageContent": "[FONTE PUBBLICA PARZIALE — PAYWALL]\nTitolo: Fahrplanwechsel: Neue Buslinien für Bahnhof Chur West und mehr Ausgang in Zürich\nLead pubblico: <a href=\"https://www.suedostschweiz.ch/graubuenden/fahrplanwechsel-neue-buslinien-fuer-bahnhof-chur-west-und-mehr-ausgang-in-zuerich-2256204\"><img src=\"https://c02.purpledshub.com/uploads/sites/88/2026/12/oev_fahrplanwechsel_btb-2.jpg\" alt=\"Fahrplanwechsel: Neue Buslinien für Bahnhof Chur West und mehr Ausgang in Zürich\" width=\"548\" height=\"308\" /></a> <p>Mehr Nachtzüge aus Zürich, neue Buslinien in Chur, aber auch wegfallende Verbindungen: Am 13. Dezember tritt der neue Fahrplan in Kraft. Was sich sonst noch ändert, erfahrt ihr hier.</p>\nIl corpo completo non è accessibile pubblicamente e non viene usato.",
+  "sourceDate": "2026-12-04T13:00:00.000Z",
+  "sourceTitle": "Fahrplanwechsel: Neue Buslinien für Bahnhof Chur West und mehr Ausgang in Zürich",
+  "data": {
+    "id": "orario-chur-west-bus",
+    "category": "novita",
+    "image": "bellinzona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "Photorealistic DSLR editorial image depicting a bus near Bahnhof Chur West in Chur, Graubünden, to represent the announced bus-line changes. Documentary style, natural light, no logos or legible signage.",
+    "imageAlt": {
+      "it": "Cambio d'orario dei bus per la stazione di Chur West",
+      "en": "Timetable change and new bus lines for Chur West station",
+      "de": "Fahrplanwechsel und neue Buslinien für den Bahnhof Chur West",
+      "fr": "Changement d'horaire et nouvelles lignes de bus pour la gare de Coire West"
+    },
+    "slugs": {
+      "it": "orario-chur-west-bus",
+      "en": "chur-west-bus-timetable",
+      "de": "chur-west-busfahrplan",
+      "fr": "horaire-bus-coire-west"
+    },
+    "content": {
+      "it": {
+        "title": "Orario: nuove linee bus a Chur West e più treni notturni",
+        "excerpt": "Il nuovo orario entra in vigore il 13 dicembre: nuove linee di bus per Chur West, più treni notturni da Zurigo e alcuni collegamenti in meno.",
+        "body1": "## In breve\n- Il nuovo orario entra in vigore il 13 dicembre.\n- Sono annunciati più treni notturni da Zurigo.\n- A Coira arrivano nuove linee di bus; alcuni collegamenti spariscono.\n\n## Fatti chiave\n- Decorrenza: 13 dicembre\n- Treni: più collegamenti notturni da Zurigo\n- Bus: nuove linee per la stazione di Chur West\n- Soppressioni: alcuni collegamenti\n\nIl 13 dicembre entra in vigore il nuovo orario dei trasporti. Il sommario pubblico di Südostschweiz segnala più treni notturni da Zurigo e nuove linee di bus a Coira; riferisce anche che alcuni collegamenti verranno meno. Il titolo precisa che le nuove linee di autobus riguardano la stazione di Chur West e presenta l’aumento dei treni notturni in relazione alle possibilità di uscire a Zurigo.\n\n### Le novità annunciate\nIl cambiamento riguarda quindi più di un elemento dell’offerta: il sommario menziona collegamenti ferroviari notturni da Zurigo e servizi di autobus a Coira. Accanto alle novità, però, segnala anche collegamenti che scompaiono. La notizia descrive così un cambio d’orario con modifiche di segno diverso, non soltanto l’introduzione di nuovi servizi. Il testo pubblico non attribuisce una causa alle modifiche.",
+        "body2": "La relazione più chiara tra gli elementi citati è la loro compresenza nel cambio d’orario: da una parte sono annunciati più treni notturni da Zurigo e nuove linee di bus a Coira, dall’altra vengono segnalati collegamenti in via di soppressione. Il sommario non presenta questi elementi come un’unica modifica, ma li affianca tra le novità e i cambiamenti del servizio.\n\nPer chi segue i collegamenti nel Canton Grigioni, il riferimento locale esplicito è Coira, con la stazione di Chur West indicata nel titolo per le nuove linee di autobus. Zurigo compare invece nel riferimento ai treni notturni e alle occasioni di uscita. Sono due ambiti distinti della notizia: autobus a Coira e treni notturni da Zurigo. La fonte non collega le nuove linee di bus a Coira ai treni da Zurigo; presentarli come un unico itinerario o come un collegamento coordinato andrebbe oltre quanto riportato nel sommario.",
+        "body3": "Il testo disponibile è un estratto pubblico parziale: la fonte indica che il corpo completo dell’articolo non è accessibile pubblicamente e non viene usato. Perciò le informazioni verificabili qui si limitano al titolo e al breve sommario: entrata in vigore del nuovo orario il 13 dicembre, più treni notturni da Zurigo, nuove linee di bus a Coira e collegamenti che vengono meno. Il titolo identifica inoltre Chur West come destinazione delle nuove linee.\n\nQuesti elementi permettono di riferire la portata generale del cambiamento, ma non di aggiungere dettagli ulteriori rispetto a quelli pubblicati nell’estratto. Per informazioni sui mezzi pubblici, è possibile consultare il [servizio dei mezzi pubblici](nav:transport).",
+        "faq": [
+          {
+            "q": "Quando entra in vigore il nuovo orario?",
+            "a": "Il nuovo orario dei trasporti entra in vigore il 13 dicembre. Nell'estratto pubblico disponibile non compare un anno, quindi il dato riportato è soltanto il giorno e il mese. La fonte segnala inoltre che con il cambio d'orario sono annunciati più treni notturni da Zurigo e nuove linee di bus a Coira, mentre alcuni collegamenti vengono meno. Non sono indicati orari specifici."
+          },
+          {
+            "q": "Dove sono previste le nuove linee di bus?",
+            "a": "Il titolo della notizia identifica la stazione di Chur West come destinazione delle nuove linee di autobus; il sommario parla di nuove linee di bus a Coira. Le informazioni disponibili non precisano percorsi, fermate, frequenze o orari, né descrivono un collegamento coordinato con i treni notturni da Zurigo."
+          },
+          {
+            "q": "Quali servizi sono segnalati come nuovi o soppressi?",
+            "a": "La fonte segnala che alcuni collegamenti verranno meno, ma l'estratto pubblico non ne fornisce nomi, tratte o modalità di soppressione. Non è quindi possibile precisare quali servizi cambieranno. Lo stesso estratto riferisce più treni notturni da Zurigo e nuove linee di autobus a Coira, indicando che il cambio d'orario combina novità e collegamenti soppressi."
+          }
+        ]
+      },
+      "en": {
+        "title": "Timetable: new bus routes in Chur West and more night trains",
+        "excerpt": "The new timetable comes into effect on December 13: new bus routes to Chur West, more night trains from Zurich, and some fewer connections.",
+        "body1": "## TL;DR\n- The new timetable comes into effect on December 13.\n- More night trains from Zurich have been announced.\n- New bus routes are coming to Chur; some connections are disappearing.\n\n## Key facts\n- Effective date: December 13\n- Trains: more night connections from Zurich\n- Buses: new routes to Chur West station\n- Cancellations: some connections\n\nThe new transport timetable comes into effect on December 13. Südostschweiz’s public summary reports more night trains from Zurich and new bus routes in Chur; it also says that some connections will be discontinued. The headline specifies that the new bus routes serve Chur West station and presents the increase in night trains in connection with opportunities to go out in Zurich.\n\n### Announced changes\nThe change therefore affects more than one aspect of the service: the summary mentions night rail connections from Zurich and bus services in Chur. Alongside the new services, however, it also reports connections that are being discontinued. The news item thus describes a timetable change with modifications in different directions, not just the introduction of new services. The public text does not attribute a cause to the changes.",
+        "body2": "The clearest relationship between the elements mentioned is that they coincide with the timetable change: on the one hand, more night trains from Zurich and new bus routes in Chur are announced, while on the other, connections slated for discontinuation are reported. The summary does not present these elements as a single change, but lists them alongside the new features and service changes.\n\nFor those following connections in the Canton of Graubünden, the explicit local reference is Chur, with Chur West station indicated in the title for the new bus routes. Zurich appears instead in the reference to night trains and opportunities to go out. These are two distinct areas of the news: buses in Chur and night trains from Zurich. The source does not link the new bus routes in Chur to the trains from Zurich; presenting them as a single itinerary or as a coordinated connection would go beyond what is reported in the summary.",
+        "body3": "The available text is a partial public excerpt: the source indicates that the full article is not publicly accessible and is not used. Therefore, the information that can be verified here is limited to the title and brief summary: the new timetable comes into effect on December 13, more night trains from Zurich, new bus routes in Chur, and connections that are discontinued. The title also identifies Chur West as the destination of the new routes.\n\nThese elements make it possible to report the general scope of the change, but not to add further details beyond those published in the excerpt. For information about public transport, you can consult [servizio dei mezzi pubblici](nav:transport).",
+        "faq": [
+          {
+            "q": "When does the new timetable take effect?",
+            "a": "The new transport timetable comes into effect on December 13. The publicly available excerpt does not include a year, so the information given is only the day and month. The source also notes that the timetable change brings more night trains from Zurich and new bus routes in Chur, while some connections are discontinued. No specific times are indicated."
+          },
+          {
+            "q": "Where are the new bus lines planned?",
+            "a": "The news headline identifies Chur West station as the destination for the new bus routes; the summary mentions new bus routes in Chur. The available information does not specify routes, stops, frequencies or schedules, nor does it describe a coordinated connection with the night trains from Zurich."
+          },
+          {
+            "q": "Which services are marked as new or discontinued?",
+            "a": "The source reports that some connections will be discontinued, but the public excerpt does not provide their names, routes or how they will be discontinued. It is therefore not possible to specify which services will change. The same excerpt mentions more night trains from Zurich and new bus routes in Chur, indicating that the timetable change combines new services and discontinued connections."
+          }
+        ]
+      },
+      "de": {
+        "title": "Fahrplan: neue Buslinien in Chur West und mehr Nachtzüge",
+        "excerpt": "Der neue Fahrplan tritt am 13. Dezember in Kraft: neue Buslinien nach Chur West, mehr Nachtzüge ab Zürich und einige Verbindungen weniger.",
+        "body1": "## Auf einen Blick\n- Der neue Fahrplan tritt am 13. Dezember in Kraft.\n- Es werden mehr Nachtzüge ab Zürich angekündigt.\n- In Chur kommen neue Buslinien hinzu; einige Verbindungen fallen weg.\n\n## Wichtige Fakten\n- Gültig ab: 13. Dezember\n- Züge: mehr Nachtverbindungen ab Zürich\n- Bus: neue Linien zum Bahnhof Chur West\n- Streichungen: einige Verbindungen\n\nAm 13. Dezember tritt der neue Fahrplan in Kraft. Die öffentliche Zusammenfassung von Südostschweiz weist auf mehr Nachtzüge ab Zürich und neue Buslinien in Chur hin; sie berichtet auch, dass einige Verbindungen wegfallen werden. Der Titel präzisiert, dass die neuen Buslinien den Bahnhof Chur West betreffen, und stellt den Anstieg der Nachtzüge in Zusammenhang mit den Möglichkeiten, in Zürich auszugehen.\n\n### Die angekündigten Neuerungen\nDie Änderung betrifft also mehr als einen Aspekt des Angebots: Die Zusammenfassung erwähnt Nachtzugverbindungen ab Zürich und Busverbindungen in Chur. Neben den Neuerungen weist sie jedoch auch auf Verbindungen hin, die wegfallen. Die Meldung beschreibt so einen Fahrplanwechsel mit Veränderungen unterschiedlicher Art und nicht nur die Einführung neuer Dienste. Der öffentliche Text nennt keinen Grund für die Änderungen.",
+        "body2": "Der deutlichste Zusammenhang zwischen den genannten Elementen besteht darin, dass sie beim Fahrplanwechsel gleichzeitig auftreten: Einerseits werden mehr Nachtzüge ab Zürich und neue Buslinien in Chur angekündigt, andererseits werden Verbindungen genannt, die eingestellt werden sollen. Die Zusammenfassung stellt diese Elemente nicht als eine einzige Änderung dar, sondern führt sie nebeneinander als Neuerungen und Änderungen im Angebot auf.\n\nFür alle, die die Verbindungen im Kanton Graubünden verfolgen, ist Chur der ausdrücklich genannte Ort; der Bahnhof Chur West wird im Titel im Zusammenhang mit den neuen Buslinien genannt. Zürich erscheint dagegen im Zusammenhang mit den Nachtzügen und den Ausgehmöglichkeiten. Es handelt sich um zwei unterschiedliche Bereiche der Meldung: Busse in Chur und Nachtzüge ab Zürich. Die Quelle stellt keine Verbindung zwischen den neuen Buslinien in Chur und den Zügen ab Zürich her; sie als eine einzige Route oder als koordinierte Verbindung darzustellen, ginge über die Angaben in der Zusammenfassung hinaus.",
+        "body3": "Der verfügbare Text ist ein teilweise öffentlich zugänglicher Auszug: Die Quelle weist darauf hin, dass der vollständige Artikeltext nicht öffentlich zugänglich ist und nicht verwendet wird. Daher beschränken sich die hier überprüfbaren Informationen auf den Titel und die kurze Zusammenfassung: Inkrafttreten des neuen Fahrplans am 13. Dezember, mehr Nachtzüge ab Zürich, neue Buslinien in Chur und wegfallende Verbindungen. Der Titel nennt außerdem Chur West als Ziel der neuen Linien.\n\nDiese Angaben ermöglichen es, den allgemeinen Umfang der Änderung wiederzugeben, jedoch keine weiteren Einzelheiten hinzuzufügen, die über die im Auszug veröffentlichten hinausgehen. Für Informationen zu den öffentlichen Verkehrsmitteln können Sie [servizio dei mezzi pubblici](nav:transport) konsultieren.",
+        "faq": [
+          {
+            "q": "Wann tritt der neue Fahrplan in Kraft?",
+            "a": "Der neue Fahrplan im öffentlichen Verkehr tritt am 13. Dezember in Kraft. Im verfügbaren öffentlichen Auszug ist kein Jahr angegeben, daher werden lediglich Tag und Monat genannt. Die Quelle weist außerdem darauf hin, dass mit dem Fahrplanwechsel mehr Nachtzüge ab Zürich und neue Buslinien in Chur angekündigt werden, während einige Verbindungen wegfallen. Konkrete Fahrzeiten werden nicht angegeben."
+          },
+          {
+            "q": "Wo sind die neuen Buslinien vorgesehen?",
+            "a": "Der Titel der Nachricht bezeichnet den Bahnhof Chur West als Ziel der neuen Buslinien; die Zusammenfassung spricht von neuen Buslinien in Chur. Die verfügbaren Informationen präzisieren weder Strecken, Haltestellen, Taktfrequenzen noch Fahrpläne und beschreiben auch keine koordinierte Verbindung mit den Nachtzügen aus Zürich."
+          },
+          {
+            "q": "Welche Angebote sind als neu oder eingestellt gekennzeichnet?",
+            "a": "Die Quelle weist darauf hin, dass einige Verbindungen wegfallen werden, aber der öffentliche Auszug nennt weder Namen noch Strecken noch die Art der Einstellung. Es ist daher nicht möglich, genauer anzugeben, welche Dienste sich ändern werden. Derselbe Auszug berichtet von mehr Nachtzügen ab Zürich und neuen Buslinien in Chur und weist darauf hin, dass der Fahrplanwechsel Neuerungen und gestrichene Verbindungen umfasst."
+          }
+        ]
+      },
+      "fr": {
+        "title": "Horaire : nouvelles lignes de bus à Coire West et davantage de trains de nuit",
+        "excerpt": "Le nouvel horaire entre en vigueur le 13 décembre : de nouvelles lignes de bus pour Coire West, davantage de trains de nuit au départ de Zurich et quelques liaisons en moins.",
+        "body1": "## En bref\n- Le nouvel horaire entre en vigueur le 13 décembre.\n- Davantage de trains de nuit au départ de Zurich sont annoncés.\n- De nouvelles lignes de bus arrivent à Coire ; certaines liaisons disparaissent.\n\n## Faits clés\n- Date d’entrée en vigueur : 13 décembre\n- Trains : davantage de liaisons nocturnes au départ de Zurich\n- Bus : nouvelles lignes vers la gare de Coire West\n- Suppressions : certaines liaisons\n\nLe 13 décembre, le nouvel horaire des transports entre en vigueur. Le résumé public de Südostschweiz fait état de davantage de trains de nuit au départ de Zurich et de nouvelles lignes de bus à Coire ; il indique aussi que certaines liaisons seront supprimées. Le titre précise que les nouvelles lignes de bus concernent la gare de Coire West et présente l’augmentation du nombre de trains de nuit en lien avec les possibilités de sortir à Zurich.\n\n### Les nouveautés annoncées\nLe changement concerne donc plus d’un élément de l’offre : le résumé mentionne des liaisons ferroviaires nocturnes au départ de Zurich et des services de bus à Coire. À côté des nouveautés, il signale toutefois aussi des liaisons qui disparaissent. L’article décrit ainsi un changement d’horaire comportant des modifications de sens différents, et pas seulement l’introduction de nouveaux services. Le texte public n’attribue aucune cause aux modifications.",
+        "body2": "Le lien le plus clair entre les éléments cités est leur coexistence dans le changement d’horaire : d’une part, davantage de trains de nuit au départ de Zurich et de nouvelles lignes de bus à Coire sont annoncés ; d’autre part, des liaisons en voie de suppression sont signalées. Le résumé ne présente pas ces éléments comme une seule modification, mais les juxtapose parmi les nouveautés et les changements du service.\n\nPour les personnes qui suivent les liaisons dans le canton des Grisons, la référence locale explicite est Coire, la gare de Coire West étant indiquée dans le titre pour les nouvelles lignes de bus. Zurich apparaît en revanche dans la référence aux trains de nuit et aux occasions de sortie. Il s’agit de deux aspects distincts de l’information : les bus à Coire et les trains de nuit au départ de Zurich. La source ne relie pas les nouvelles lignes de bus à Coire aux trains au départ de Zurich ; les présenter comme un itinéraire unique ou comme une liaison coordonnée irait au-delà de ce qui est indiqué dans le résumé.",
+        "body3": "Le texte disponible est un extrait public partiel : la source indique que le corps complet de l’article n’est pas accessible au public et qu’il n’est pas utilisé. Par conséquent, les informations vérifiables ici se limitent au titre et au bref résumé : entrée en vigueur du nouvel horaire le 13 décembre, davantage de trains de nuit au départ de Zurich, nouvelles lignes de bus à Coire et liaisons qui disparaissent. Le titre identifie en outre Coire West comme destination des nouvelles lignes.\n\nCes éléments permettent de rendre compte de la portée générale du changement, mais pas d’ajouter des détails qui ne figurent pas dans l’extrait. Pour des informations sur les transports publics, vous pouvez consulter le [servizio dei mezzi pubblici](nav:transport).",
+        "faq": [
+          {
+            "q": "Quand le nouvel horaire entre-t-il en vigueur ?",
+            "a": "Le nouvel horaire des transports entre en vigueur le 13 décembre. L'extrait public disponible ne mentionne pas d'année, donc la donnée indiquée se limite au jour et au mois. La source signale en outre qu'avec le changement d'horaire, davantage de trains de nuit au départ de Zurich et de nouvelles lignes de bus à Coire sont annoncés, tandis que certaines liaisons sont supprimées. Aucun horaire précis n'est indiqué."
+          },
+          {
+            "q": "Où les nouvelles lignes de bus sont-elles prévues ?",
+            "a": "Le titre de l’actualité identifie la gare de Coire West comme destination des nouvelles lignes de bus ; le résumé parle de nouvelles lignes de bus à Coire. Les informations disponibles ne précisent ni les itinéraires, ni les arrêts, ni les fréquences ou les horaires, et ne décrivent pas non plus de liaison coordonnée avec les trains de nuit au départ de Zurich."
+          },
+          {
+            "q": "Quels services sont signalés comme nouveaux ou supprimés ?",
+            "a": "La source signale que certaines liaisons seront supprimées, mais l’extrait public ne fournit ni noms, ni itinéraires, ni modalités de suppression. Il n’est donc pas possible de préciser quels services changeront. Le même extrait mentionne davantage de trains de nuit au départ de Zurich et de nouvelles lignes de bus à Coire, indiquant que le changement d’horaire combine nouveautés et liaisons supprimées."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Orario: nuove linee bus a Chur West e più treni notturni",
+      "description": "Dal 13 dicembre entra in vigore il nuovo orario: nuove linee di bus per Chur West, più treni notturni da Zurigo e alcuni collegamenti soppressi.",
+      "keywords": "frontalieri, ticino, svizzera, italia, orario, nuove, linee, chur",
+      "ogTitle": "Cambio d'orario: novità per Coira e Zurigo",
+      "ogDescription": "Il cambio d'orario entra in vigore il 13 dicembre. Il sommario segnala più treni notturni da Zurigo e nuove linee di bus a Coira; il titolo precisa che i bus riguardano la stazione di Chur West. Sono menzionati anche collegamenti che verranno meno.",
+      "headline": "Orario: nuove linee bus a Chur West e più treni notturni",
+      "breadcrumbName": "Trasporti a Coira"
+    },
+    "author": {
+      "slug": "redazione",
+      "name": "Redazione Frontaliere Ticino",
+      "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [],
+  "createdAt": "2026-12-05T08:06:28.257Z",
+  "updatedAt": "2026-12-05T08:07:51.115Z",
+  "verifiedAt": "2026-12-05T08:06:28.257Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body1",
+    "en.body2",
+    "en.body3",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "de.title",
+    "de.excerpt",
+    "de.body1",
+    "de.body2",
+    "de.body3",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body1",
+    "fr.body2",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a"
+  ]
+}
