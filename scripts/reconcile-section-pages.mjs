@@ -59,7 +59,7 @@ import {
   resolveCantonLandingCardLimit,
 } from './lib/canton-landing-card-limit.mjs';
 import { fetchPageManifest, pageManifestUrl } from './lib/section-page-manifest.mjs';
-import { fetchApiHandoff, staleApiHandoffs } from './lib/fast-publish-api-handoff.mjs';
+import { API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS, fetchApiHandoff, staleApiHandoffs } from './lib/fast-publish-api-handoff.mjs';
 import { assertHubLocaleSlug, assertHubTopicEntries } from './lib/assert-hub-locale-slug.mjs';
 import { assertArchivePageKey } from './lib/build-sitemap.mjs';
 import { sitemapPaths } from './publish-section-edge.mjs';
@@ -1057,8 +1057,13 @@ export async function reconcile({
 }
 
 function liveFastPublishSections(env = process.env) {
-  if (!env.GH_TOKEN || !/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/u.test(env.REPOSITORY ?? '')) return [];
-  const out = execFileSync('node', ['scripts/ci/live-fast-publish-sections.mjs', '--repo', env.REPOSITORY], {
+  if (!env.GH_TOKEN || !/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/u.test(env.REPOSITORY ?? '')) {
+    throw new Error('GH_TOKEN o REPOSITORY mancanti');
+  }
+  const out = execFileSync('node', [
+    'scripts/ci/live-fast-publish-sections.mjs', '--repo', env.REPOSITORY,
+    '--max-age-hours', String(API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS),
+  ], {
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'ignore'],

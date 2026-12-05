@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { CDN_BASE, reconcile } from '../reconcile-section-pages.mjs';
 import { fetchPageManifest, pageManifestUrl } from '../lib/section-page-manifest.mjs';
 import {
+  API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS,
   apiHandoffRenderDecision,
   clearApiHandoff,
   fetchApiHandoff,
@@ -76,7 +77,10 @@ export async function clearAfterRender(env = process.env, {
 }
 
 function readLiveSections(repo) {
-  const out = execFileSync('node', ['scripts/ci/live-fast-publish-sections.mjs', '--repo', repo], {
+  const out = execFileSync('node', [
+    'scripts/ci/live-fast-publish-sections.mjs', '--repo', repo,
+    '--max-age-hours', String(API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS),
+  ], {
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'inherit'],
