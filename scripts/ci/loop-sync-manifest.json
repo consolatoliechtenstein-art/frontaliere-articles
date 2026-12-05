@@ -2034,9 +2034,9 @@
       "path": "scripts/ci/orphan-pr-custodian.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "ecdcdbdb7cf8a7de",
-        "corpus": "ecdcdbdb7cf8a7de",
-        "alignedAt": "2026-10-18"
+        "site": "29d9d3945a1199ce",
+        "corpus": "29d9d3945a1199ce",
+        "alignedAt": "2026-12-05"
       }
     },
     {
