@@ -170,6 +170,8 @@ jobs:
         run: |
           echo "::notice::Workload identity federation is accepted only for refs/heads/main. Ref $REF_NAME skips Remote Config and the steps that need it."
 
+      # corpus-actions-ci ha roles/datastore.user dal 2026-12-05 (decisione del
+      # proprietario): l'ADC federato di questo step legge e scrive Firestore.
       - name: Authenticate Remote Config (workload identity)
         id: corpus_rc_auth
         if: github.ref == 'refs/heads/main' || steps.mode.outputs.dry != 'true'

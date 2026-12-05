@@ -145,6 +145,12 @@ stessa chiave; nome derivato da `corpusPatEnvName()`), non `GITHUB_PAT`
 i merge**: per anti-ricorsione non fa scattare `publish-api.yml`, quindi la
 superficie servita al sito resta vecchia in silenzio.
 
+`corpus-actions-ci` (l'identita' WIF dei workflow) ha `roles/operatorRemoteConfigReader` e,
+dal 2026-12-05 (decisione del proprietario), `roles/datastore.user`: con
+`create_credentials_file: true` l'ADC federato legge e scrive Firestore
+(`publish-journalist-articles`, `generate-daily-brief`). I workflow che non
+toccano Firestore usano `false/false` e il token serve solo al loader.
+
 Dopo `load-rc-env.mjs` il PAT vive nella **shell** (`GITHUB_ENV` →
 `$GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART`), non nel contesto
 `${{ env.GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART }}`: quella
