@@ -53,7 +53,7 @@ test('eventi issue senza federazione; il solo sweep su main usa il PAT del corpu
 
 test('il fixer conserva i cancelli stale, claim, lease e telemetria del verdetto', () => {
   assertContract('fix', [
-    /group: issue-fix-\$\{\{ github\.event\.issue\.number \|\| github\.run_id \}\}/,
+    /group: \$\{\{ .*format\('issue-fix-\{0\}', github\.event\.issue\.number \|\| github\.run_id\) \|\| format\('issue-fix-skip-\{0\}', github\.run_id\) \}\}/,
     /cancel-in-progress: false/,
     /check-stale-issue-dispatch\.mjs/,
     /claim-issue-(?:group-)?in-flight\.mjs/,
@@ -66,7 +66,7 @@ test('il fixer conserva i cancelli stale, claim, lease e telemetria del verdetto
 
 test('il decomposer serializza l issue e riporta sempre un esito riarmabile', () => {
   assertContract('decompose', [
-    /group: issue-decompose-\$\{\{ github\.event\.issue\.number \|\| github\.run_id \}\}/,
+    /group: \$\{\{ .*format\('issue-decompose-\{0\}', github\.event\.issue\.number \|\| github\.run_id\) \|\| format\('issue-decompose-skip-\{0\}', github\.run_id\) \}\}/,
     /cancel-in-progress: false/,
     /check-stale-issue-dispatch\.mjs/,
     /quota_lease/,
