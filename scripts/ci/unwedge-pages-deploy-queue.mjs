@@ -108,9 +108,10 @@
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { githubApiHeaders } from '../lib/githubApiHeaders.mjs';
-import { corpusRepository } from '../lib/corpus-repository.mjs';
 
-const REPO = corpusRepository();
+// Autonomo: il workflow publish-api-unwedge lo scarica con uno sparse-checkout senza scripts/lib/corpus-repository.mjs;
+// il repo e' quello in cui gira (GITHUB_REPOSITORY), senza owner scritto a mano.
+const REPO = process.env.GITHUB_REPOSITORY || '';
 const API = 'https://api.github.com';
 // Addressed by filename rather than numeric id so a workflow rename/recreate
 // surfaces as a 404 in the log instead of silently reaping nothing forever.
