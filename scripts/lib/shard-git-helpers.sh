@@ -1199,19 +1199,32 @@ shard_pat_retry_delay_double() {
   }'
 }
 
+# Owner del corpus: letto da scripts/lib/corpus-repository.mjs (l'unico punto
+# dove e' scritto), una volta per processo.
+shard_corpus_owner() {
+  if [ -z "${SHARD_CORPUS_OWNER_CACHE:-}" ]; then
+    SHARD_CORPUS_OWNER_CACHE="$(node "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/corpus-repository.mjs" owner)" || return 1
+  fi
+  printf '%s' "$SHARD_CORPUS_OWNER_CACHE"
+}
+
 # The restored editorial shards use project Pages paths. Their host is
 # outside the site's Cloudflare zone and must not enter the zone purge list.
 shard_uses_editorial_project_pages() {
+  local corpus_owner
+  corpus_owner="$(shard_corpus_owner)" || return 1
   case "$1/$2" in
-    consolatoliechtenstein-art/articolifrontaliere|consolatoliechtenstein-art/articolisvizzera) return 0 ;;
+    "$corpus_owner/articolifrontaliere"|"$corpus_owner/articolisvizzera") return 0 ;;
     *) return 1 ;;
   esac
 }
 
 shard_uses_editorial_server_auth() {
-  local url
+  local url corpus_owner
   url="$(shard_https_push_url "$1")" || return 1
-  [[ "$url" =~ ^https://github[.]com/consolatoliechtenstein-art/frontaliere-articoli(frontaliere|svizzera)-(it|en|de|fr)([.]git)?$ ]]
+  corpus_owner="$(shard_corpus_owner)" || return 1
+  [[ "$url" == "https://github.com/$corpus_owner/"* ]] || return 1
+  [[ "${url#https://github.com/$corpus_owner/}" =~ ^frontaliere-articoli(frontaliere|svizzera)-(it|en|de|fr)([.]git)?$ ]]
 }
 
 shard_use_editorial_https_credentials() {
@@ -1268,23 +1281,21 @@ shard_github_repo_owner() {
 
 # shard_push_token_for_repo <shard_repo>
 # Selects the HTTPS fallback credential for the remote's canonical owner.
-# SHARD_PUSH_PAT remains an explicit operator override. Shards transferred to
-# nanakokyobashi-rgb need the owner-specific PAT loaded from Remote Config;
-# using the site's GITHUB_PAT there produces GitHub's "denied to
-# valerielinc-ops" refusal even though the PAT itself is healthy.
+# SHARD_PUSH_PAT remains an explicit operator override. Shards owned by the
+# corpus owner need the owner-specific PAT loaded from Remote Config (the env
+# var name comes from `corpus-repository.mjs pat-env`); using the site's
+# GITHUB_PAT there produces GitHub's "denied to valerielinc-ops" refusal even
+# though the PAT itself is healthy.
 shard_push_token_for_repo() {
-  local repo="$1" owner=''
+  local repo="$1" owner='' pat_env
   if [ -n "${SHARD_PUSH_PAT:-}" ]; then
     printf '%s' "$SHARD_PUSH_PAT"
     return 0
   fi
-  if owner="$(shard_github_repo_owner "$repo")"; then
-    case "$owner" in
-      nanakokyobashi-rgb)
-        printf '%s' "${GITHUB_PAT_NANAKO:-}"
-        return 0
-        ;;
-    esac
+  if owner="$(shard_github_repo_owner "$repo")" && [ "$owner" = "$(shard_corpus_owner)" ]; then
+    pat_env="$(node "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/corpus-repository.mjs" pat-env)" || return 1
+    printf '%s' "${!pat_env:-}"
+    return 0
   fi
   printf '%s' "${GITHUB_PAT:-}"
 }
@@ -1294,7 +1305,7 @@ shard_push_token_for_repo() {
 # caused — i.e. one that is NOT transient and that retrying the SAME credential
 # can never fix. Incident 2026-07-30 (run 30522223432): `uri-it` burned 3
 # retries + the orphan-flatten self-heal (6 pushes, 15s of sleeps) against
-# "ERROR: Permission to nanakokyobashi-rgb/frontaliere-uri-it.git denied to
+# "ERROR: Permission to <owner>/frontaliere-uri-it.git denied to
 # deploy key" on EVERY deploy for 3 days. Retrying a read-only/wrong deploy key
 # is pure waste; the useful move is to switch credential (shard_pat_push).
 # Deliberately does NOT match git's generic "Please make sure you have the
@@ -1481,7 +1492,7 @@ shard_pat_push() {
   if [ "$force" = 1 ]; then force_flag='-f'; fi
   SHARD_PUSH_TOKEN="$(shard_push_token_for_repo "$repo")"
   if [ -z "$SHARD_PUSH_TOKEN" ]; then
-    echo "::warning::$label: no SHARD_PUSH_PAT/GITHUB_PAT in the environment (or GITHUB_PAT_NANAKO for nanakokyobashi-rgb) — cannot fall back to an HTTPS token push"
+    echo "::warning::$label: no SHARD_PUSH_PAT/GITHUB_PAT in the environment (or the corpus owner PAT for corpus-owned shards) — cannot fall back to an HTTPS token push"
     return 1
   fi
   if ! url="$(shard_https_push_url "$repo")"; then

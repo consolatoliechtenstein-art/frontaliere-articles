@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
+// Il lease dell'owner corrente e' riconosciuto per login + ID account; il login viene da GITHUB_REPOSITORY.
+process.env.GITHUB_REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
+const {
   activeQuotaLeases,
   beaconCandidates,
   mergeBeaconCandidates,
@@ -18,8 +20,8 @@ import {
   flattenPaginatedIssueRows,
   isPromotableFixQueueRow,
   promotableFixQueueDepth,
-} from '../../scripts/ci/check-quota-backoff.mjs';
-import { quotaPromotionDecision, isDrainPromotable } from '../../scripts/ci/followup-drainer.mjs';
+} = await import('../../scripts/ci/check-quota-backoff.mjs');
+const { quotaPromotionDecision, isDrainPromotable } = await import('../../scripts/ci/followup-drainer.mjs');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 

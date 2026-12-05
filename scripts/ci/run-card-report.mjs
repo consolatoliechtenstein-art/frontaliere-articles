@@ -42,6 +42,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 
 import {
   RUN_CARD_INSTRUMENTED_SINCE,
@@ -50,7 +51,7 @@ import {
 } from '../../generator/scripts/lib/run-card.mjs';
 
 /** Esplicito e non dedotto dal cwd: questo script si lancia anche da un worktree. */
-export const DEFAULT_REPO = process.env.RUN_CARD_REPO || 'nanakokyobashi-rgb/frontaliere-articles';
+export const DEFAULT_REPO = process.env.RUN_CARD_REPO || corpusRepository();
 
 /**
  * Il pattern di `gh run download -p`, e la trappola che ci sta sotto.

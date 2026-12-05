@@ -84,6 +84,9 @@ const blogMetaCantonUrDe: Record<string, string> = {
     'blog.article.uri-portale-servizi-digitali.title': 'Uri konsultiert den Gesetzesentwurf zum gemeinsamen Portal',
     'blog.article.uri-portale-servizi-digitali.excerpt': 'Die Urner Regierung konsultiert einen Gesetzesentwurf für ein gemeinsames Portal; die Vernehmlassung endet am 28. Februar.',
     'blog.article.uri-portale-servizi-digitali.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.uri-rincaro-statali-2027.title': 'Uri: teilweiser Ausgleich der Teuerung von 1,1 % im Jahr 2027',
+    'blog.article.uri-rincaro-statali-2027.excerpt': 'Die Urner Regierung kündigt für das Staatspersonal eine auf 1,1 % gerundete Anpassung an, ohne die kumulierte Teuerung vollständig auszugleichen.',
+    'blog.article.uri-rincaro-statali-2027.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonUrDe;

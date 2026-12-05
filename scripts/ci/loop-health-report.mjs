@@ -46,7 +46,15 @@ const CLAIM_HEALTH_CAUSE_SET = new Set([
   'rate_limit', 'released', 'server_error', 'startup_failure', 'none',
   'verdict_posted',
 ]);
-const CLAIM_HEALTH_ACTOR_RE = /^(?:github-actions\[bot\]|frontaliere-automation(?:\[bot\])?|claude(?:\[bot\])?|nanakokyobashi-rgb|valerielinc-ops)$/iu;
+// Autonomo: scaricato da main senza il resto dell'albero (bootstrap dei gate), quindi non importa
+// `scripts/lib/corpus-repository.mjs`. Stessa regola di quel modulo: owner corrente da
+// GITHUB_REPOSITORY, owner storico (account sospeso) accanto e mai al suo posto.
+const TRUSTED_CORPUS_OWNERS = [
+  ...(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/u.test(String(process.env.GITHUB_REPOSITORY || '').split('/')[0])
+    ? [String(process.env.GITHUB_REPOSITORY).split('/')[0]] : []),
+  'nanakokyobashi-rgb',
+].map((owner) => owner.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|');
+const CLAIM_HEALTH_ACTOR_RE = new RegExp(`^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${TRUSTED_CORPUS_OWNERS}|valerielinc-ops)$`, 'iu');
 const CLAIM_HEALTH_QUERY = [
   'query($owner:String!,$name:String!,$number:Int!){',
   'repository(owner:$owner,name:$name){pullRequest(number:$number){',
@@ -92,10 +100,15 @@ const SITE_REVIEW_BOT = Object.freeze({
 });
 export const REVIEW_BOT_BY_REPO = Object.freeze({
   'valerielinc-ops/frontaliere-si-o-no': SITE_REVIEW_BOT,
-  'nanakokyobashi-rgb/frontaliere-articles': Object.freeze({
-    login: /^github-actions(?:\[bot\])?$/i,
-    marker: REVIEW_INPUT_MARKER,
-  }),
+  // Il repo del corpus e' quello in cui gira il report (GITHUB_REPOSITORY): niente owner scritto a mano.
+  ...(/^[^/\s]+\/[^/\s]+$/u.test(String(process.env.GITHUB_REPOSITORY || ''))
+    ? {
+      [String(process.env.GITHUB_REPOSITORY).toLowerCase()]: Object.freeze({
+        login: /^github-actions(?:\[bot\])?$/i,
+        marker: REVIEW_INPUT_MARKER,
+      }),
+    }
+    : {}),
 });
 export function reviewBotFor(repo) {
   return REVIEW_BOT_BY_REPO[String(repo || '').toLowerCase()] || SITE_REVIEW_BOT;

@@ -42,7 +42,7 @@ import { realpathSync } from 'node:fs';
  * continue-on-error so even that never stops the translation run.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { getServiceAccountAccessToken } from '../generator/scripts/lib/google-service-account-token.mjs';
+import { getServiceAccountAccessToken, isExternalAccountCredential, isUsableGoogleCredential } from '../generator/scripts/lib/google-service-account-token.mjs';
 
 const TIMEOUT_MS = 15_000;
 const GOOGLE_CLOUD_SCOPE = 'https://www.googleapis.com/auth/cloud-translation';
@@ -115,7 +115,7 @@ function readServiceAccount(path) {
   if (!path || !existsSync(path)) return null;
   try {
     const credentials = JSON.parse(readFileSync(path, 'utf8'));
-    return credentials?.client_email && credentials?.private_key && credentials?.project_id ? credentials : null;
+    return isUsableGoogleCredential(credentials) && (credentials.project_id || isExternalAccountCredential(credentials)) ? credentials : null;
   } catch {
     return null;
   }
@@ -270,7 +270,7 @@ const CREDENTIAL_STORE = {
   },
   'google-cloud': {
     title: 'rotate the Actions service-account secret',
-    fix: 'grant the service account a role with `cloudtranslate.generalModels.predict`, or issue a new key for it, and update the GitHub Actions secret `FIREBASE_SERVICE_ACCOUNT_JSON` of the repository that runs translate-pending (nanakokyobashi-rgb/frontaliere-articles); the workflow writes it to `GOOGLE_APPLICATION_CREDENTIALS`',
+    fix: 'grant the service account a role with `cloudtranslate.generalModels.predict`, or issue a new key for it, and update the GitHub Actions secret `FIREBASE_SERVICE_ACCOUNT_JSON` of the repository that runs translate-pending (the corpus repository named by scripts/lib/corpus-repository.mjs); the workflow writes it to `GOOGLE_APPLICATION_CREDENTIALS`',
   },
 };
 

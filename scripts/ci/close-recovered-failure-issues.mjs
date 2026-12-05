@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { pathToFileURL } from 'node:url';
+import { corpusPat } from '../lib/corpus-repository.mjs';
 import { realpathSync } from 'node:fs';
 /**
  * close-recovered-failure-issues.mjs — zero-Claude reconciler.
@@ -199,7 +200,7 @@ const CRAWLER_RUN_REPO = process.env.CRAWLER_RUN_REPO || REPO;
 // Separato dal token che modifica le issue del sito: GITHUB_TOKEN e' limitato
 // al repository della run e non puo' leggere Actions nel corpus.
 const CRAWLER_RUN_GH_TOKEN = process.env.CRAWLER_RUN_GH_TOKEN
-  || process.env.GITHUB_PAT_NANAKO
+  || corpusPat()
   || '';
 
 // ── Structural hold (#5454) ───────────────────────────────────────────────────────────

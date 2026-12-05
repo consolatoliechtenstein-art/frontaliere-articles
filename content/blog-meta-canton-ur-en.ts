@@ -84,6 +84,9 @@ const blogMetaCantonUrEn: Record<string, string> = {
     'blog.article.uri-portale-servizi-digitali.title': 'Uri consults on a bill for a common portal',
     'blog.article.uri-portale-servizi-digitali.excerpt': 'The Uri government is consulting on a bill for a shared portal; the consultation closes on February 28.',
     'blog.article.uri-portale-servizi-digitali.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.uri-rincaro-statali-2027.title': 'Uri: partial compensation for inflation at 1,1% in 2027',
+    'blog.article.uri-rincaro-statali-2027.excerpt': 'The Uri government announces an adjustment rounded to 1,1% for state employees, without fully making up for the accumulated inflation.',
+    'blog.article.uri-rincaro-statali-2027.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonUrEn;

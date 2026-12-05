@@ -84,6 +84,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createGithubIssue, resolveGithubIssue } from '../lib/github-issue-creator.mjs';
+import { corpusPatEnvName } from '../lib/corpus-repository.mjs';
 
 /** Il branch che il mirror del sito possiede in esclusiva e force-pusha. */
 export const LOCKSTEP_BRANCH = 'engine-lockstep-auto';
@@ -164,7 +165,7 @@ export function buildStallBody({ stalled, thresholdHours, runUrl }) {
     '1. i check rossi della PR: se è un test di QUESTO repo a fallire, la verità sta qui e la',
     '   fix va sul sito;',
     '2. se i check sono verdi, il guasto è nel merge — vedi le run di',
-    '   `.github/workflows/auto-merge-engine-lockstep.yml` (il merge vuole `GITHUB_PAT_NANAKO`,',
+    '   `.github/workflows/auto-merge-engine-lockstep.yml` (il merge vuole `' + corpusPatEnvName() + '`,',
     '   non `GITHUB_TOKEN`: un merge con quest\'ultimo non farebbe partire `publish-api.yml` e',
     '   la superficie dati non verrebbe rigenerata).',
     '',

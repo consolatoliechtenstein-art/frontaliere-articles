@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { readCorpusGitHubPat } from '../../generator/scripts/lib/corpus-github-pat.mjs';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 
-const REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
+const REPOSITORY = corpusRepository();
 
 export async function dispatchEditorialWorkflow({ repository, workflow, payload },
   { fetchImpl = fetch, readPat = readCorpusGitHubPat } = {}) {

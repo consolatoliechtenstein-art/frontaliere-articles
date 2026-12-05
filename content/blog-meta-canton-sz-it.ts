@@ -66,6 +66,9 @@ const blogMetaCantonSzIt: Record<string, string> = {
     'blog.article.nuove-fermate-kobiboden-alpthal.title': 'Nuove fermate Kobiboden e collegamenti Alpthal',
     'blog.article.nuove-fermate-kobiboden-alpthal.excerpt': 'Dal 13 dicembre nuove fermate a Kobiboden e miglior collegamento bus verso Alpthal nel distretto di Einsiedeln.',
     'blog.article.nuove-fermate-kobiboden-alpthal.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.brunnen-viabilita-stazione.title': 'Brunnen: nuova viabilità alla stazione dal 13 dicembre',
+    'blog.article.brunnen-viabilita-stazione.excerpt': 'A Brunnen la fase 2a parte il 13 dicembre 2026; nei giorni precedenti la viabilità sarà adeguata gradualmente e sarà allestita una rotatoria provvisoria.',
+    'blog.article.brunnen-viabilita-stazione.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonSzIt;

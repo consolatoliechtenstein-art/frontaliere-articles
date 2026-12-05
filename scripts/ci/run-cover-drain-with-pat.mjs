@@ -1,8 +1,9 @@
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { readCorpusGitHubPat } from '../../generator/scripts/lib/corpus-github-pat.mjs';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 
-const REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
+const REPOSITORY = corpusRepository();
 const WORKFLOW = `${REPOSITORY}/.github/workflows/regenerate-queued-covers.yml`;
 const TRUSTED_REFS = new Set([
   'refs/heads/main',

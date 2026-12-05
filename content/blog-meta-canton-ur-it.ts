@@ -84,6 +84,9 @@ const blogMetaCantonUrIt: Record<string, string> = {
     'blog.article.uri-portale-servizi-digitali.title': 'Uri consulta il progetto di legge sul portale comune',
     'blog.article.uri-portale-servizi-digitali.excerpt': 'Il governo urano consulta un disegno di legge per un portale condiviso; la consultazione si chiude il 28 febbraio.',
     'blog.article.uri-portale-servizi-digitali.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.uri-rincaro-statali-2027.title': 'Uri: compensazione parziale del rincaro all\'1,1% nel 2027',
+    'blog.article.uri-rincaro-statali-2027.excerpt': 'Il governo urano annuncia per il personale dello Stato un adeguamento arrotondato all\'1,1%, senza recuperare per intero il rincaro accumulato.',
+    'blog.article.uri-rincaro-statali-2027.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonUrIt;

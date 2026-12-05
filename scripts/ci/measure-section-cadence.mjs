@@ -20,6 +20,7 @@ import { buildDedupText } from '../../generator/scripts/lib/scoring/semanticDedu
 import { EMBEDDING_DIM, EMBEDDING_MODEL } from '../../generator/scripts/lib/evidence/constants.mjs';
 import { cantonSectionPaths } from '../../generator/scripts/lib/canton-section-profile.mjs';
 import { r2PublishPlan, r2PublishPlanForRange } from './fast-publish-section.mjs';
+import { corpusPagesBase, corpusRepository } from '../lib/corpus-repository.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -34,8 +35,8 @@ const GH_FRONTALIERE = (() => {
     directory = parent;
   }
 })();
-const GH_REPO = 'nanakokyobashi-rgb/frontaliere-articles';
-const API_BASE = process.env.SECTION_CADENCE_API_BASE || 'https://consolatoliechtenstein-art.github.io/frontaliere-articles';
+const GH_REPO = corpusRepository();
+const API_BASE = process.env.SECTION_CADENCE_API_BASE || corpusPagesBase();
 const SITE_BASE = process.env.SECTION_CADENCE_SITE_BASE || 'https://frontaliereticino.ch';
 const TIME_ZONE = 'Europe/Zurich';
 const PAGE_USER_AGENT = 'Mozilla/5.0 (compatible; SectionCadence/1.0; +https://frontaliereticino.ch)';

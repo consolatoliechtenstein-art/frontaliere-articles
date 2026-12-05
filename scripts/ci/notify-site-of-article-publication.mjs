@@ -1,7 +1,8 @@
 import { pathToFileURL } from 'node:url';
 import { readSitePublisherGitHubPat } from '../../generator/scripts/lib/corpus-github-pat.mjs';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 
-const CORPUS = 'consolatoliechtenstein-art/frontaliere-articles';
+const CORPUS = corpusRepository();
 const SITE_DISPATCH = 'https://api.github.com/repos/valerielinc-ops/frontaliere-si-o-no/dispatches';
 
 export async function notifySiteOfArticlePublication(env = process.env, {

@@ -131,16 +131,27 @@ Due comportamenti che confondono se non li conosci:
   workflow. Quindi un fallimento di auth è indistinguibile da un successo, se
   non lo si controlla esplicitamente.
 
-Per push, merge e dispatch si usa **`GITHUB_PAT_NANAKO`**, non `GITHUB_PAT`
-(che è un token integration senza Actions write). E **mai il `GITHUB_TOKEN` per
+**Identità del repo:** owner e nome del corpus si leggono solo da
+`scripts/lib/corpus-repository.mjs` (`corpusRepository()` =
+`GITHUB_REPOSITORY`, con ripiego su una costante unica; `corpusOwner()`,
+`corpusPagesBase()`, `corpusPatEnvName()`). Nessuno script scrive a mano
+owner o URL Pages; se l'account cambia si modifica quel file.
+
+Per push, merge e dispatch si usa il PAT dell'owner,
+**`GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART`** (namespace server di Remote Config,
+stessa chiave; nome derivato da `corpusPatEnvName()`), non `GITHUB_PAT`
+(che è un token integration senza Actions write). Il vecchio
+`GITHUB_PAT_NANAKO` apparteneva all'account sospeso e non va più usato. E **mai il `GITHUB_TOKEN` per
 i merge**: per anti-ricorsione non fa scattare `publish-api.yml`, quindi la
 superficie servita al sito resta vecchia in silenzio.
 
 Dopo `load-rc-env.mjs` il PAT vive nella **shell** (`GITHUB_ENV` →
-`$GITHUB_PAT_NANAKO`), non nel contesto `${{ env.GITHUB_PAT_NANAKO }}`: quella
+`$GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART`), non nel contesto
+`${{ env.GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART }}`: quella
 interpolazione può restare vuota e far ricadere `PUSH_TOKEN` / `GH_TOKEN` sul
 `GITHUB_TOKEN` del runner, o far saltare `probe-workflow-scope.mjs`. La forma
-runtime è `PUSH_TOKEN="$GITHUB_PAT_NANAKO"` / `GH_TOKEN="$GITHUB_PAT_NANAKO"`.
+runtime è `PUSH_TOKEN="$GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART"` /
+`GH_TOKEN="$GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART"`.
 `scripts/ci/scan-runtime-token-handoff.mjs` (via
 `generator/tests/runtime-token-handoff.test.mjs`) rende rossa la forma `env.*`
 su ogni workflow, non su un elenco di file.
@@ -169,11 +180,11 @@ distinguere una PR automatica owner-authored da una PR umana.
 
 **Conflitto in risoluzione:** prima di iniziare una risoluzione manuale su una
 PR, applica `agent:resolving-conflict` con `gh pr edit <PR> --repo
-nanakokyobashi-rgb/frontaliere-articles --add-label agent:resolving-conflict`.
+consolatoliechtenstein-art/frontaliere-articles --add-label agent:resolving-conflict`.
 Il lock dura 60 minuti dall'evento `labeled`, blocca il passaggio a `issue-fix`,
 scade oppure cade al primo commit successivo e viene rimosso. Timeline illeggibile
 = fail-closed. Alla fine fai push oppure rimuovi il lock con `gh pr edit <PR>
---repo nanakokyobashi-rgb/frontaliere-articles --remove-label
+--repo consolatoliechtenstein-art/frontaliere-articles --remove-label
 agent:resolving-conflict`; `needs-human` resta l'escalation.
 
 **La quota Claude è condivisa con il ciclo del sito.** Questo repo ha

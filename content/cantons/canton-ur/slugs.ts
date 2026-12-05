@@ -30,6 +30,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'uri-parere-trasporti-eccezionali': { it: 'uri-parere-trasporti-eccezionali', en: 'uri-transport-rules-consultation', de: 'uri-verkehrsregeln-vernehmlassung', fr: 'uri-regles-transport-consultation' },
  'radweg-altdorf-seedorf-lavori': { it: 'radweg-altdorf-seedorf-lavori', en: 'altdorf-seedorf-path-works', de: 'radweg-altdorf-seedorf-arbeiten', fr: 'chemin-altdorf-seedorf-travaux' },
  'uri-portale-servizi-digitali': { it: 'uri-portale-servizi-digitali', en: 'uri-digital-public-services-portal', de: 'uri-digitales-behoerdenportal', fr: 'uri-portail-services-publics-numeriques' },
+ 'uri-rincaro-statali-2027': { it: 'uri-rincaro-statali-2027', en: 'uri-public-staff-inflation-2027', de: 'uri-teuerungsausgleich-staatspersonal-2027', fr: 'uri-compensation-rencherissement-personnel-2027' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

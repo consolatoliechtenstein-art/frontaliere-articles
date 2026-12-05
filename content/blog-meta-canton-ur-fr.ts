@@ -84,6 +84,9 @@ const blogMetaCantonUrFr: Record<string, string> = {
     'blog.article.uri-portale-servizi-digitali.title': 'Uri consulte le projet de loi sur le portail commun',
     'blog.article.uri-portale-servizi-digitali.excerpt': 'Le gouvernement uranais consulte un projet de loi pour un portail partagé ; la consultation se termine le 28 février.',
     'blog.article.uri-portale-servizi-digitali.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.uri-rincaro-statali-2027.title': 'Uri : compensation partielle du renchérissement à 1,1 % en 2027',
+    'blog.article.uri-rincaro-statali-2027.excerpt': 'Le gouvernement uranais annonce pour le personnel de l’État une adaptation arrondie à 1,1 %, sans compenser intégralement le renchérissement accumulé.',
+    'blog.article.uri-rincaro-statali-2027.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonUrFr;

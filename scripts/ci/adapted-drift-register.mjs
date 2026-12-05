@@ -39,6 +39,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { corpusRepository } from '../lib/corpus-repository.mjs';
 import { sha256, identicalSectionsVerdict } from './loop-drift-check.mjs';
 import {
   ADAPTED_DRIFT_RATCHET_PATH,
@@ -213,7 +214,7 @@ function gh(args, input) {
 
 /** Crea la issue-registro col creator del repo, o ne riscrive il body se e' gia' aperta. */
 async function upsertRegisterIssue(body) {
-  const repo = process.env.GH_REPO || process.env.GITHUB_REPOSITORY || 'nanakokyobashi-rgb/frontaliere-articles';
+  const repo = process.env.GH_REPO || corpusRepository();
   const open = JSON.parse(gh(['issue', 'list', '--repo', repo, '--state', 'open', '--search', `in:title "${ADAPTED_DRIFT_REGISTER_TITLE}"`, '--json', 'number,title,url', '--limit', '20']));
   const existing = open.find((issue) => issue.title === ADAPTED_DRIFT_REGISTER_TITLE);
   if (existing) {

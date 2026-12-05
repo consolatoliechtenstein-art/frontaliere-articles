@@ -1,3 +1,4 @@
+import { corpusOwner, corpusRepository } from '../../../scripts/lib/corpus-repository.mjs';
 import { readCorpusGitHubPat } from './corpus-github-pat.mjs';
 
 if (process.argv[2] === 'get') {
@@ -9,11 +10,11 @@ if (process.argv[2] === 'get') {
   }));
   const repository = fields.get('path')?.replace(/\.git$/u, '');
   if (fields.get('protocol') === 'https' && fields.get('host') === 'github.com'
-    && repository === 'consolatoliechtenstein-art/frontaliere-articles') {
+    && repository === corpusRepository()) {
     try {
       const token = await readCorpusGitHubPat();
       // stdout is the private Git credential protocol pipe.
-      process.stdout.write(`username=consolatoliechtenstein-art\npassword=${token}\n\n`);
+      process.stdout.write(`username=${corpusOwner()}\npassword=${token}\n\n`);
     } catch {
       process.stderr.write('Corpus owner credential unavailable\n');
       process.exitCode = 1;

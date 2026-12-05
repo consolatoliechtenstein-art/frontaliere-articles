@@ -66,6 +66,9 @@ const blogMetaCantonSzFr: Record<string, string> = {
     'blog.article.nuove-fermate-kobiboden-alpthal.title': 'Nouveaux arrêts à Kobiboden et liaisons vers Alpthal',
     'blog.article.nuove-fermate-kobiboden-alpthal.excerpt': 'À partir du 13 décembre, nouveaux arrêts à Kobiboden et meilleure liaison en bus vers Alpthal dans le district d’Einsiedeln.',
     'blog.article.nuove-fermate-kobiboden-alpthal.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.brunnen-viabilita-stazione.title': 'Brunnen : circulation modifiée à la gare dès le 13 décembre',
+    'blog.article.brunnen-viabilita-stazione.excerpt': 'À Brunnen, la phase 2a débutera le 13 décembre 2026 ; dans les jours précédents, la circulation sera adaptée progressivement et un rond-point provisoire sera aménagé.',
+    'blog.article.brunnen-viabilita-stazione.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonSzFr;

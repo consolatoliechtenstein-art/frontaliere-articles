@@ -1066,8 +1066,12 @@ test('workflow e runtime sono read-only/dry-run per costruzione', () => {
   const active = WORKFLOW.split('\n').filter((line) => !line.trim().startsWith('#')).join('\n');
   assert.doesNotMatch(active, /^  schedule:$/m);
   assert.match(active, /^  workflow_dispatch:$/m);
-  // The guard no longer names an account: any non-fork copy may dispatch it.
-  assert.match(active, /^    if: \$\{\{ !github\.event\.repository\.fork \}\}$/m);
+  // Il guard e' o l'identita' del corpus (TARGET_REPOSITORY, da corpus-repository.mjs) o,
+  // dopo la migrazione dell'account, «non fork»: mai un owner scritto a mano diverso.
+  const scope = active.match(/^    if: (?:github\.repository == '([^']+)'|\$\{\{ !github\.event\.repository\.fork \}\})$/m);
+  assert.ok(scope, 'guard del job observe non riconosciuto');
+  // Un guard con letterale puo' ancora nominare l'account storico finche' il workflow non e' migrato.
+  if (scope[1] !== undefined) assert.ok([TARGET_REPOSITORY, 'nanakokyobashi-rgb/frontaliere-articles'].includes(scope[1]), scope[1]);
   assert.match(active, /^  actions: read$/m);
   assert.match(active, /^  contents: read$/m);
   assert.match(active, /^  group: translate-queue-recovery-watchdog-v1$/m);
