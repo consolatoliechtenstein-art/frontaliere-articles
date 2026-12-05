@@ -2152,16 +2152,21 @@ jobs:
             exit 1
           fi
           echo "- continuation: [run $continuation_run_id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id)" >> "$GITHUB_STEP_SUMMARY"
-          continuation=""
+          # A successful GET can still expose incomplete metadata immediately after dispatch.
+          confirmed=false
           for attempt in 1 2 3; do
-            if continuation="$(rest "repos/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id")"; then break; fi
+            if continuation="$(rest "repos/$GITHUB_REPOSITORY/actions/runs/$continuation_run_id")" &&
+              jq -e --arg title "refresh-shared-renderer / nonce=$continuation_nonce" '
+                .display_title == $title and
+                ((.status | IN("requested", "waiting", "pending", "queued", "in_progress")) or
+                 (.status == "completed" and .conclusion == "success"))
+              ' <<<"$continuation" >/dev/null; then
+              confirmed=true
+              break
+            fi
             if [ "$attempt" -lt 3 ]; then sleep 5; fi
           done
-          if ! jq -e --arg title "refresh-shared-renderer / nonce=$continuation_nonce" '
-            .display_title == $title and
-            ((.status | IN("requested", "waiting", "pending", "queued", "in_progress")) or
-             (.status == "completed" and .conclusion == "success"))
-          ' <<<"$continuation" >/dev/null; then
+          if [ "$confirmed" != true ]; then
             echo "::error::Continuation run $continuation_run_id is not confirmed active or successful. Check it before retrying from '$REFRESH_CURSOR'."
             exit 1
           fi
