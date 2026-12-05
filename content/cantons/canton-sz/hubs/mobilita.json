@@ -4,12 +4,12 @@
   "section": "canton-sz",
   "canton": "SZ",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T16:22:51.037Z",
-  "contentHash": "8be1d7c820bdefd000f05dc1cb24b3169135ab1fa0534f3773cc220fd5f31a7a",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "efc1bc4d185490fbcec4817ed185d91312f1d35aafb42f47c3b5b12f9b5b95cd",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T00:05:50.684Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     }
   ],
@@ -22,13 +22,13 @@
       "keyFacts": [
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "3",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "2",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "2",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "3",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -44,16 +44,10 @@
               "date": "2026-10-23T12:31:00.000Z"
             },
             {
-              "label": "A4 Brunnen <-> Zürich tra Raccordo autostradale Diramazione Blegi E Svincolo autostradale Küssnacht Situazione: problemi di traffico cantiere, lunghezza [km] 13.0 Limitazione del traffico: corsia…",
+              "label": "A15 Uster -> Brüttisellen tra Svincolo autostradale Hegnau E Svincolo autostradale Wangen Situazione: problemi di traffico cantiere Limitazione del traffico: corsia d'emergenza chiusa",
               "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-26T05:25:00.000Z"
-            },
-            {
-              "label": "Wangen a. A. <-> Wolfwil Luogo Wangen a. A. Situazione: chiusa Causa: evento importante",
-              "value": "Chiusura",
-              "detail": "fine prevista: 29 novembre 2026",
-              "date": "2026-11-29T06:00:00.000Z"
+              "detail": "fine prevista: 8 dicembre 2026",
+              "date": "2026-12-04T13:49:00.000Z"
             },
             {
               "label": "A4 Brunnen -> Zürich Raccordo autostradale Diramazione Blegi Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico: corsie strette ridotta su una corsia Aggiunta 1…",
@@ -62,17 +56,29 @@
               "date": "2026-11-02T08:35:00.000Z"
             },
             {
-              "label": "A3 Chur -> Zürich tra Raccordo autostradale Diramazione Reichenburg E Svincolo autostradale Lachen Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: corsie…",
+              "label": "A4 Zürich -> Brunnen tra Svincolo autostradale Küssnacht E Svincolo autostradale Arth Situazione: problemi di traffico cantiere, lunghezza [km] 0.3 Limitazione del traffico: corsie strette ridotta…",
               "value": "Cantiere",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-25T08:00:00.000Z"
+              "detail": "fine prevista: 10 dicembre 2026",
+              "date": "2026-12-02T14:46:00.000Z"
+            },
+            {
+              "label": "A15 Uster -> Brüttisellen tra Svincolo autostradale Hegnau E Svincolo autostradale Wangen Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsie strette…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 16 dicembre 2026",
+              "date": "2026-12-04T10:06:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Brunnen: nuova viabilità alla stazione dal 13 dicembre",
+          "url": "/articoli-svitto/brunnen-viabilita-stazione/",
+          "excerpt": "A Brunnen la fase 2a parte il 13 dicembre 2026; nei giorni precedenti la viabilità sarà adeguata gradualmente e sarà allestita una rotatoria provvisoria.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
         {
           "title": "Emanati i piani ciclabili cantonali del Canton Svitto",
           "url": "/articoli-svitto/piani-rete-ciclabile-svitto/",
@@ -109,7 +115,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-27T16:22:51.037Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SZ",
@@ -119,13 +125,13 @@
       "keyFacts": [
         {
           "label": "Road closures in force or imminent",
-          "value": "3",
-          "note": "reports as of 27 November 2026"
+          "value": "2",
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "2",
-          "note": "reports as of 27 November 2026"
+          "value": "3",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
@@ -141,16 +147,10 @@
               "date": "2026-10-23T12:31:00.000Z"
             },
             {
-              "label": "A4 Brunnen <-> Zürich tra Raccordo autostradale Diramazione Blegi E Svincolo autostradale Küssnacht Situazione: problemi di traffico cantiere, lunghezza [km] 13.0 Limitazione del traffico: corsia…",
+              "label": "A15 Uster -> Brüttisellen tra Svincolo autostradale Hegnau E Svincolo autostradale Wangen Situazione: problemi di traffico cantiere Limitazione del traffico: corsia d'emergenza chiusa",
               "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-26T05:25:00.000Z"
-            },
-            {
-              "label": "Wangen a. A. <-> Wolfwil Luogo Wangen a. A. Situazione: chiusa Causa: evento importante",
-              "value": "Closure",
-              "detail": "until 29 November 2026",
-              "date": "2026-11-29T06:00:00.000Z"
+              "detail": "until 8 December 2026",
+              "date": "2026-12-04T13:49:00.000Z"
             },
             {
               "label": "A4 Brunnen -> Zürich Raccordo autostradale Diramazione Blegi Situazione: problemi di traffico cantiere, lunghezza [km] 0.1 Limitazione del traffico: corsie strette ridotta su una corsia Aggiunta 1…",
@@ -159,17 +159,29 @@
               "date": "2026-11-02T08:35:00.000Z"
             },
             {
-              "label": "A3 Chur -> Zürich tra Raccordo autostradale Diramazione Reichenburg E Svincolo autostradale Lachen Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: corsie…",
+              "label": "A4 Zürich -> Brunnen tra Svincolo autostradale Küssnacht E Svincolo autostradale Arth Situazione: problemi di traffico cantiere, lunghezza [km] 0.3 Limitazione del traffico: corsie strette ridotta…",
               "value": "Roadworks",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-25T08:00:00.000Z"
+              "detail": "until 10 December 2026",
+              "date": "2026-12-02T14:46:00.000Z"
+            },
+            {
+              "label": "A15 Uster -> Brüttisellen tra Svincolo autostradale Hegnau E Svincolo autostradale Wangen Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: corsie strette…",
+              "value": "Roadworks",
+              "detail": "until 16 December 2026",
+              "date": "2026-12-04T10:06:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Brunnen: new traffic arrangements at the station from December 13",
+          "url": "/en/schwyz-articles/brunnen-station-traffic/",
+          "excerpt": "In Brunnen, phase 2a begins on December 13, 2026; in the preceding days, traffic arrangements will be adjusted gradually and a temporary roundabout will be set up.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
         {
           "title": "Canton Schwyz's cantonal cycling plans issued",
           "url": "/en/schwyz-articles/schwyz-cycling-network-plans/",
@@ -206,7 +218,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-27T16:22:51.037Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SZ",
@@ -216,13 +228,13 @@
       "keyFacts": [
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "3",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "2",
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "2",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "3",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -238,16 +250,10 @@
               "date": "2026-10-23T12:31:00.000Z"
             },
             {
-              "label": "A4 Brunnen <-> Zürich zwischen Autobahndreieck Verzweigung Blegi und Anschluss Küssnacht Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 13.0 Verkehrsführung: Pannenstreifen gesperrt",
+              "label": "A15 Uster -> Brüttisellen zwischen Anschluss Hegnau und Anschluss Wangen Sachlage: Verkehrsbehinderung Baustelle Verkehrsführung: Pannenstreifen gesperrt",
               "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-26T05:25:00.000Z"
-            },
-            {
-              "label": "Wangen a. A. <-> Wolfwil Ortschaft Wangen a. A. Sachlage: Strecke gesperrt Ursache: Veranstaltung",
-              "value": "Sperrung",
-              "detail": "bis 29. November 2026",
-              "date": "2026-11-29T06:00:00.000Z"
+              "detail": "bis 8. Dezember 2026",
+              "date": "2026-12-04T13:49:00.000Z"
             },
             {
               "label": "A4 Brunnen -> Zürich Autobahndreieck Verzweigung Blegi Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.1 Verkehrsführung: Fahrbahnverengung auf einen Fahrstreifen verengt Zusatz 1…",
@@ -256,17 +262,29 @@
               "date": "2026-11-02T08:35:00.000Z"
             },
             {
-              "label": "A3 Chur -> Zürich zwischen Autobahndreieck Verzweigung Reichenburg und Anschluss Lachen Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.5 Verkehrsführung: Fahrbahnverengung auf einen…",
+              "label": "A4 Zürich -> Brunnen zwischen Anschluss Küssnacht und Anschluss Arth Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.3 Verkehrsführung: Fahrbahnverengung auf einen Fahrstreifen verengt Zusatz…",
               "value": "Baustelle",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-25T08:00:00.000Z"
+              "detail": "bis 10. Dezember 2026",
+              "date": "2026-12-02T14:46:00.000Z"
+            },
+            {
+              "label": "A15 Uster -> Brüttisellen zwischen Anschluss Hegnau und Anschluss Wangen Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: Fahrbahnverengung auf einen Fahrstreifen verengt…",
+              "value": "Baustelle",
+              "detail": "bis 16. Dezember 2026",
+              "date": "2026-12-04T10:06:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Brunnen: neue Verkehrsführung am Bahnhof ab dem 13. Dezember",
+          "url": "/de/schwyz-artikel/brunnen-verkehr-bahnhof/",
+          "excerpt": "In Brunnen beginnt die Phase 2a am 13. Dezember 2026; in den Tagen davor wird die Verkehrsführung schrittweise angepasst und ein provisorischer Kreisverkehr eingerichtet.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
         {
           "title": "Kantonale Velonetzpläne des Kantons Schwyz erlassen",
           "url": "/de/schwyz-artikel/schwyz-radwegenetzplane/",
@@ -303,7 +321,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-27T16:22:51.037Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SZ",
@@ -313,13 +331,13 @@
       "keyFacts": [
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "3",
-          "note": "signalements au 27 novembre 2026"
+          "value": "2",
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "2",
-          "note": "signalements au 27 novembre 2026"
+          "value": "3",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -335,16 +353,10 @@
               "date": "2026-10-23T12:31:00.000Z"
             },
             {
-              "label": "A4 Brunnen <-> Zurich entre Echangeur Echangeur de Blegi et Jonction autoroutière Küssnacht Situation: trafic perturbé travaux, longueur [km] 13.0 Gestion du trafic: bande d'arrêt d'urgence fermée",
+              "label": "A15 Uster -> Brüttisellen entre Jonction autoroutière Hegnau et Jonction autoroutière Wangen Situation: trafic perturbé travaux Gestion du trafic: bande d'arrêt d'urgence fermée",
               "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-26T05:25:00.000Z"
-            },
-            {
-              "label": "Wangen a. A. <-> Wolfwil Localité Wangen a. A. Situation: fermé Raison: événement majeur",
-              "value": "Fermeture",
-              "detail": "jusqu’au 29 novembre 2026",
-              "date": "2026-11-29T06:00:00.000Z"
+              "detail": "jusqu’au 8 décembre 2026",
+              "date": "2026-12-04T13:49:00.000Z"
             },
             {
               "label": "A4 Brunnen -> Zurich Echangeur Echangeur de Blegi Situation: trafic perturbé travaux, longueur [km] 0.1 Gestion du trafic: rétrécissement des voies sur une voie de circulation Complément 1…",
@@ -353,17 +365,29 @@
               "date": "2026-11-02T08:35:00.000Z"
             },
             {
-              "label": "A3 Coire -> Zurich entre Echangeur Echangeur de Reichenburg et Jonction autoroutière Lachen Situation: trafic perturbé travaux, longueur [km] 0.5 Gestion du trafic: rétrécissement des voies sur une…",
+              "label": "A4 Zurich -> Brunnen entre Jonction autoroutière Küssnacht et Jonction autoroutière Arth Situation: trafic perturbé travaux, longueur [km] 0.3 Gestion du trafic: rétrécissement des voies sur une…",
               "value": "Chantier",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-25T08:00:00.000Z"
+              "detail": "jusqu’au 10 décembre 2026",
+              "date": "2026-12-02T14:46:00.000Z"
+            },
+            {
+              "label": "A15 Uster -> Brüttisellen entre Jonction autoroutière Hegnau et Jonction autoroutière Wangen Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: rétrécissement des voies sur une…",
+              "value": "Chantier",
+              "detail": "jusqu’au 16 décembre 2026",
+              "date": "2026-12-04T10:06:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Brunnen : circulation modifiée à la gare dès le 13 décembre",
+          "url": "/fr/articles-schwytz/brunnen-circulation-gare/",
+          "excerpt": "À Brunnen, la phase 2a débutera le 13 décembre 2026 ; dans les jours précédents, la circulation sera adaptée progressivement et un rond-point provisoire sera aménagé.",
+          "date": "2026-12-05T10:42:05.039Z"
+        },
         {
           "title": "Les plans cyclables cantonaux du canton de Schwytz ont été édictés",
           "url": "/fr/articles-schwytz/plans-reseau-cyclable-schwyz/",
@@ -400,7 +424,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-27T16:22:51.037Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

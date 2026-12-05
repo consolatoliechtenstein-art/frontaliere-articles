@@ -4,8 +4,8 @@
   "section": "canton-ow",
   "canton": "OW",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T06:56:04.789Z",
-  "contentHash": "6335864540d8d332de9010642b3caf362b13af3944980b23f834de041cef1faf",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "4c6ec8d091d8326a5e70d663070e905cf0cef7d57f463dd8916c4cc779be01b7",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,8 +13,18 @@
       "keyFacts": 1
     },
     {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -30,6 +40,11 @@
           "value": "501,10 CHF",
           "note": "regione di premio 0, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "21",
+          "note": "offerta mediana 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -47,6 +62,51 @@
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "OW1570",
+              "value": "1000 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1313&locale=de_CH"
+            },
+            {
+              "label": "OW2606",
+              "value": "800 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1316&locale=de_CH"
+            },
+            {
+              "label": "OW6677",
+              "value": "550 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1324&locale=de_CH"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://ecariowprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Sarnen",
+              "value": "1 °C",
+              "detail": "oggi da 0 a 6 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -74,7 +134,7 @@
               "url": "https://www.ow.ch/_rte/information/137884"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -154,7 +214,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "OW",
@@ -167,6 +227,11 @@
           "value": "501.10 CHF",
           "note": "premium region 0, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "21",
+          "note": "typical bid 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -184,6 +249,51 @@
           "sourceName": "Federal Office of Public Health (FOPH)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "OW1570",
+              "value": "1,000 CHF",
+              "detail": "current bid",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1313&locale=de_CH"
+            },
+            {
+              "label": "OW2606",
+              "value": "800 CHF",
+              "detail": "current bid",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1316&locale=de_CH"
+            },
+            {
+              "label": "OW6677",
+              "value": "550 CHF",
+              "detail": "current bid",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1324&locale=de_CH"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://ecariowprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Sarnen",
+              "value": "1 °C",
+              "detail": "today from 0 to 6 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -211,7 +321,7 @@
               "url": "https://www.ow.ch/_rte/information/137884"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -287,7 +397,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "OW",
@@ -300,6 +410,11 @@
           "value": "501.10 CHF",
           "note": "Prämienregion 0, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "21",
+          "note": "mittleres Gebot 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -317,6 +432,51 @@
           "sourceName": "Bundesamt für Gesundheit (BAG)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "OW1570",
+              "value": "1’000 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1313&locale=de_CH"
+            },
+            {
+              "label": "OW2606",
+              "value": "800 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1316&locale=de_CH"
+            },
+            {
+              "label": "OW6677",
+              "value": "550 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1324&locale=de_CH"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://ecariowprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Sarnen",
+              "value": "1 °C",
+              "detail": "heute 0 bis 6 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -344,7 +504,7 @@
               "url": "https://www.ow.ch/_rte/information/137884"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -420,7 +580,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "OW",
@@ -433,6 +593,11 @@
           "value": "501,10 CHF",
           "note": "région de primes 0, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "21",
+          "note": "offre centrale 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -450,6 +615,51 @@
           "sourceName": "Office fédéral de la santé publique (OFSP)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "OW1570",
+              "value": "1 000 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1313&locale=de_CH"
+            },
+            {
+              "label": "OW2606",
+              "value": "800 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1316&locale=de_CH"
+            },
+            {
+              "label": "OW6677",
+              "value": "550 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecariowprod.ilz.info/ecari-auction/ui/app/details/app?id=1324&locale=de_CH"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://ecariowprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Sarnen",
+              "value": "1 °C",
+              "detail": "aujourd’hui de 0 à 6 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -477,7 +687,7 @@
               "url": "https://www.ow.ch/_rte/information/137884"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -549,7 +759,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

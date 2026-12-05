@@ -4,8 +4,8 @@
   "section": "canton-ge",
   "canton": "GE",
   "topic": "fisco",
-  "updatedAt": "2026-11-26T10:34:02.735Z",
-  "contentHash": "d832540a5152f9246ea5c52ae2de552e9c5eeb1dcf4903e93fa7002350622885",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "bebd78b6dbc163357176aaaed2d5edb4c9669fbae94c90e38d01bc637702351a",
   "blocks": [
     {
       "id": "onere-fiscale",
@@ -19,7 +19,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-26T01:13:56.099Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -110,6 +110,21 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
+              "label": "Société civile immobilière française (SCI) - Formulaire d'annonce complet 2024",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/42143"
+            },
+            {
+              "label": "Société civile immobilière (SCI) soumise à l'impôt sur le revenu - Formulaire de mise à jour 2025",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/45721"
+            },
+            {
+              "label": "Impôts : consultez les échéances de fin d’année",
+              "date": "2026-11-27",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A16977"
+            },
+            {
               "label": "Réductions et crédits d'impôt : vous avez jusqu’au 10 décembre pour modifier votre avance",
               "date": "2026-11-25",
               "url": "https://www.service-public.gouv.fr/particuliers/actualites/A17881"
@@ -123,24 +138,9 @@
               "label": "Barèmes 2027 de perception de l'impôt à la source au format ASCII",
               "date": "2026-11-25",
               "url": "https://www.ge.ch/node/45604"
-            },
-            {
-              "label": "Déductions ICC de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45623"
-            },
-            {
-              "label": "Déductions IFD de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45624"
-            },
-            {
-              "label": "Barème IFD de l'impôt à la source sur les prestations en capital 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45606"
             }
           ],
-          "updatedAt": "2026-11-26T01:13:56.099Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -190,7 +190,7 @@
           "url": "/fisco/"
         }
       ],
-      "updatedAt": "2026-11-26T10:34:02.735Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "GE",
@@ -278,6 +278,21 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
+              "label": "Société civile immobilière française (SCI) - Formulaire d'annonce complet 2024",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/42143"
+            },
+            {
+              "label": "Société civile immobilière (SCI) soumise à l'impôt sur le revenu - Formulaire de mise à jour 2025",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/45721"
+            },
+            {
+              "label": "Impôts : consultez les échéances de fin d’année",
+              "date": "2026-11-27",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A16977"
+            },
+            {
               "label": "Réductions et crédits d'impôt : vous avez jusqu’au 10 décembre pour modifier votre avance",
               "date": "2026-11-25",
               "url": "https://www.service-public.gouv.fr/particuliers/actualites/A17881"
@@ -291,24 +306,9 @@
               "label": "Barèmes 2027 de perception de l'impôt à la source au format ASCII",
               "date": "2026-11-25",
               "url": "https://www.ge.ch/node/45604"
-            },
-            {
-              "label": "Déductions ICC de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45623"
-            },
-            {
-              "label": "Déductions IFD de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45624"
-            },
-            {
-              "label": "Barème IFD de l'impôt à la source sur les prestations en capital 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45606"
             }
           ],
-          "updatedAt": "2026-11-26T01:13:56.099Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -358,7 +358,7 @@
           "url": "/en/tax/"
         }
       ],
-      "updatedAt": "2026-11-26T10:34:02.735Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "GE",
@@ -446,6 +446,21 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
+              "label": "Société civile immobilière française (SCI) - Formulaire d'annonce complet 2024",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/42143"
+            },
+            {
+              "label": "Société civile immobilière (SCI) soumise à l'impôt sur le revenu - Formulaire de mise à jour 2025",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/45721"
+            },
+            {
+              "label": "Impôts : consultez les échéances de fin d’année",
+              "date": "2026-11-27",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A16977"
+            },
+            {
               "label": "Réductions et crédits d'impôt : vous avez jusqu’au 10 décembre pour modifier votre avance",
               "date": "2026-11-25",
               "url": "https://www.service-public.gouv.fr/particuliers/actualites/A17881"
@@ -459,24 +474,9 @@
               "label": "Barèmes 2027 de perception de l'impôt à la source au format ASCII",
               "date": "2026-11-25",
               "url": "https://www.ge.ch/node/45604"
-            },
-            {
-              "label": "Déductions ICC de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45623"
-            },
-            {
-              "label": "Déductions IFD de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45624"
-            },
-            {
-              "label": "Barème IFD de l'impôt à la source sur les prestations en capital 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45606"
             }
           ],
-          "updatedAt": "2026-11-26T01:13:56.099Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -526,7 +526,7 @@
           "url": "/de/steuern/"
         }
       ],
-      "updatedAt": "2026-11-26T10:34:02.735Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "GE",
@@ -614,6 +614,21 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
+              "label": "Société civile immobilière française (SCI) - Formulaire d'annonce complet 2024",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/42143"
+            },
+            {
+              "label": "Société civile immobilière (SCI) soumise à l'impôt sur le revenu - Formulaire de mise à jour 2025",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/45721"
+            },
+            {
+              "label": "Impôts : consultez les échéances de fin d’année",
+              "date": "2026-11-27",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A16977"
+            },
+            {
               "label": "Réductions et crédits d'impôt : vous avez jusqu’au 10 décembre pour modifier votre avance",
               "date": "2026-11-25",
               "url": "https://www.service-public.gouv.fr/particuliers/actualites/A17881"
@@ -627,24 +642,9 @@
               "label": "Barèmes 2027 de perception de l'impôt à la source au format ASCII",
               "date": "2026-11-25",
               "url": "https://www.ge.ch/node/45604"
-            },
-            {
-              "label": "Déductions ICC de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45623"
-            },
-            {
-              "label": "Déductions IFD de l’impôt à la source 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45624"
-            },
-            {
-              "label": "Barème IFD de l'impôt à la source sur les prestations en capital 2027",
-              "date": "2026-11-25",
-              "url": "https://www.ge.ch/node/45606"
             }
           ],
-          "updatedAt": "2026-11-26T01:13:56.099Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -694,7 +694,7 @@
           "url": "/fr/fiscalite/"
         }
       ],
-      "updatedAt": "2026-11-26T10:34:02.735Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

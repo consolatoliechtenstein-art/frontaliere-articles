@@ -4,8 +4,8 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "109ac1386ef50d9aabf6bc0fef2083c1b3ed99bb7bb1b1a0ce22cd815cb9573a",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "f6134a86a3a01a4844632d8eeffbbd0a1465c6ade59e30655dfb6c214dcc3d75",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,8 +13,18 @@
       "keyFacts": 1
     },
     {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -30,6 +40,11 @@
           "value": "698 CHF",
           "note": "regione di premio 1, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "17",
+          "note": "offerta mediana 2000 CHF"
         }
       ],
       "dataBlocks": [
@@ -54,10 +69,70 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "VD1172",
+              "value": "2000 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120953"
+            },
+            {
+              "label": "VD1284",
+              "value": "2000 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120955"
+            },
+            {
+              "label": "VD1782",
+              "value": "2000 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120954"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://www.encheres-vd.ch/fr/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Lausanne",
+              "value": "3 °C",
+              "detail": "oggi da 2 a 6 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Les expulsions pénales réalisées par le Canton de Vaud représentent 98,9% des décisions exécutables",
+              "date": "2026-11-27T13:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26852-les-expulsions-penales-realisees-par-le-canton-de-vaud-representent-989-des-decisions-executables"
+            },
+            {
+              "label": "28% des établissements vaudois recontrôlés en 2026 ont à nouveau vendu de l’alcool à des personnes mineures",
+              "date": "2026-11-27T11:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26854-default-41481af4fa"
+            },
+            {
+              "label": "Patricia Solioz Mathys prendra la direction de l’EVAM",
+              "date": "2026-11-27T09:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26853-patricia-solioz-mathys-prendra-la-direction-de-levam"
+            },
             {
               "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
               "date": "2026-11-19T09:30:00.000Z",
@@ -72,24 +147,9 @@
               "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
               "date": "2026-11-02T16:26:27.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé",
-              "date": "2026-11-02T16:26:27.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
-              "date": "2026-11-02T08:49:43.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26751-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
-              "date": "2026-10-28T17:02:30.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -106,16 +166,16 @@
           "date": "2026-10-02T02:25:28.395Z"
         },
         {
-          "title": "Permesso L in Vaud: validità 1 anno e rinnovo fino a 24 mesi",
-          "url": "/articoli-svizzera/permesso-l-vaud-validita-rinnovo/",
-          "excerpt": "Il permesso L dura max 1 anno, rinnovabile per un secondo anno. Dopo 24 mesi passa al permesso B. Guida completa per il Cantone di Vaud.",
-          "date": "2026-09-19T02:58:18.030Z"
-        },
-        {
           "title": "Permesso di dimora B canton Vaud: requisiti e rinnovo",
           "url": "/articoli-svizzera/permesso-dimora-b-vaud-rinnovo/",
           "excerpt": "Come rinnovare il permesso B nel Vaud? Quali sono i requisiti? Guida pratica alle procedure, documenti necessari e scadenze per il rinnovo della dimora.",
           "date": "2026-09-04T06:34:11.412Z"
+        },
+        {
+          "title": "Permesso L in Vaud: validità 1 anno e rinnovo fino a 24 mesi",
+          "url": "/articoli-svizzera/permesso-l-vaud-validita-rinnovo/",
+          "excerpt": "Il permesso L dura max 1 anno, rinnovabile per un secondo anno. Dopo 24 mesi passa al permesso B. Guida completa per il Cantone di Vaud.",
+          "date": "2026-09-19T02:58:18.030Z"
         },
         {
           "title": "Sistema sanitario svizzero LAMal nel Canton Vaud",
@@ -169,7 +229,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "VD",
@@ -182,6 +242,11 @@
           "value": "698 CHF",
           "note": "premium region 1, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "17",
+          "note": "typical bid 2,000 CHF"
         }
       ],
       "dataBlocks": [
@@ -206,10 +271,70 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "VD1172",
+              "value": "2,000 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120953"
+            },
+            {
+              "label": "VD1284",
+              "value": "2,000 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120955"
+            },
+            {
+              "label": "VD1782",
+              "value": "2,000 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120954"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://www.encheres-vd.ch/fr/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Lausanne",
+              "value": "3 °C",
+              "detail": "today from 2 to 6 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Les expulsions pénales réalisées par le Canton de Vaud représentent 98,9% des décisions exécutables",
+              "date": "2026-11-27T13:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26852-les-expulsions-penales-realisees-par-le-canton-de-vaud-representent-989-des-decisions-executables"
+            },
+            {
+              "label": "28% des établissements vaudois recontrôlés en 2026 ont à nouveau vendu de l’alcool à des personnes mineures",
+              "date": "2026-11-27T11:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26854-default-41481af4fa"
+            },
+            {
+              "label": "Patricia Solioz Mathys prendra la direction de l’EVAM",
+              "date": "2026-11-27T09:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26853-patricia-solioz-mathys-prendra-la-direction-de-levam"
+            },
             {
               "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
               "date": "2026-11-19T09:30:00.000Z",
@@ -224,24 +349,9 @@
               "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
               "date": "2026-11-02T16:26:27.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé",
-              "date": "2026-11-02T16:26:27.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
-              "date": "2026-11-02T08:49:43.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26751-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
-              "date": "2026-10-28T17:02:30.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -258,16 +368,16 @@
           "date": "2026-10-02T02:25:28.395Z"
         },
         {
-          "title": "Permit L in Vaud: validity 1 year and renewal up to 24 months",
-          "url": "/en/swiss-articles/vaud-l-permit-validity-renewal/",
-          "excerpt": "The L permit lasts a maximum of 1 year, renewable for a second year. After 24 months it passes to permit B. Complete guide for the Canton of Vaud.",
-          "date": "2026-09-19T02:58:18.030Z"
-        },
-        {
           "title": "Residence permit B canton Vaud: requirements and renewal",
           "url": "/en/swiss-articles/residence-permit-b-vaud-renewal/",
           "excerpt": "How to renew the B permit in the Vaud? What are the requirements? Practical guide to the procedures, necessary documents and deadlines for the renewal of the residence.",
           "date": "2026-09-04T06:34:11.412Z"
+        },
+        {
+          "title": "Permit L in Vaud: validity 1 year and renewal up to 24 months",
+          "url": "/en/swiss-articles/vaud-l-permit-validity-renewal/",
+          "excerpt": "The L permit lasts a maximum of 1 year, renewable for a second year. After 24 months it passes to permit B. Complete guide for the Canton of Vaud.",
+          "date": "2026-09-19T02:58:18.030Z"
         },
         {
           "title": "Swiss health system LAMal in the Canton of Vaud",
@@ -317,7 +427,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "VD",
@@ -330,6 +440,11 @@
           "value": "698 CHF",
           "note": "Prämienregion 1, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "17",
+          "note": "mittleres Gebot 2’000 CHF"
         }
       ],
       "dataBlocks": [
@@ -354,10 +469,70 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "VD1172",
+              "value": "2’000 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120953"
+            },
+            {
+              "label": "VD1284",
+              "value": "2’000 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120955"
+            },
+            {
+              "label": "VD1782",
+              "value": "2’000 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120954"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://www.encheres-vd.ch/fr/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Lausanne",
+              "value": "3 °C",
+              "detail": "heute 2 bis 6 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Les expulsions pénales réalisées par le Canton de Vaud représentent 98,9% des décisions exécutables",
+              "date": "2026-11-27T13:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26852-les-expulsions-penales-realisees-par-le-canton-de-vaud-representent-989-des-decisions-executables"
+            },
+            {
+              "label": "28% des établissements vaudois recontrôlés en 2026 ont à nouveau vendu de l’alcool à des personnes mineures",
+              "date": "2026-11-27T11:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26854-default-41481af4fa"
+            },
+            {
+              "label": "Patricia Solioz Mathys prendra la direction de l’EVAM",
+              "date": "2026-11-27T09:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26853-patricia-solioz-mathys-prendra-la-direction-de-levam"
+            },
             {
               "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
               "date": "2026-11-19T09:30:00.000Z",
@@ -372,24 +547,9 @@
               "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
               "date": "2026-11-02T16:26:27.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé",
-              "date": "2026-11-02T16:26:27.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
-              "date": "2026-11-02T08:49:43.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26751-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
-              "date": "2026-10-28T17:02:30.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -406,16 +566,16 @@
           "date": "2026-10-02T02:25:28.395Z"
         },
         {
-          "title": "Führerschein L Waadt: 1 Jahr gültig, Verlängerung",
-          "url": "/de/schweiz-artikel/waadt-l-ausweis-gultigkeit-verlaengerung/",
-          "excerpt": "Die Genehmigung L gilt für maximal 1 Jahr und kann um ein zweites Jahr verlängert werden. Nach 24 Monaten geht er in die Bewilligung B. Vollständiger Leitfaden für den Kanton Waadt.",
-          "date": "2026-09-19T02:58:18.030Z"
-        },
-        {
           "title": "Aufenthaltsbewilligung B Kanton Waadt: Voraussetzungen und Verlängerung",
           "url": "/de/schweiz-artikel/aufenthaltserlaubnis-b-waadt-erneuerung/",
           "excerpt": "Wie kann ich den Führerschein B im Waadtland erneuern? Was sind die Voraussetzungen? Praktischer Leitfaden zu den Verfahren, erforderlichen Dokumenten und Fristen für die Erneuerung des Wohnsitzes.",
           "date": "2026-09-04T06:34:11.412Z"
+        },
+        {
+          "title": "Führerschein L Waadt: 1 Jahr gültig, Verlängerung",
+          "url": "/de/schweiz-artikel/waadt-l-ausweis-gultigkeit-verlaengerung/",
+          "excerpt": "Die Genehmigung L gilt für maximal 1 Jahr und kann um ein zweites Jahr verlängert werden. Nach 24 Monaten geht er in die Bewilligung B. Vollständiger Leitfaden für den Kanton Waadt.",
+          "date": "2026-09-19T02:58:18.030Z"
         },
         {
           "title": "Schweizerisches Gesundheitssystem KVG im Kanton Waadt",
@@ -465,7 +625,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "VD",
@@ -478,6 +638,11 @@
           "value": "698 CHF",
           "note": "région de primes 1, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "17",
+          "note": "offre centrale 2 000 CHF"
         }
       ],
       "dataBlocks": [
@@ -502,10 +667,70 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "VD1172",
+              "value": "2 000 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120953"
+            },
+            {
+              "label": "VD1284",
+              "value": "2 000 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120955"
+            },
+            {
+              "label": "VD1782",
+              "value": "2 000 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T21:00:00.000Z",
+              "url": "https://www.encheres-vd.ch/fr/auction/120954"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://www.encheres-vd.ch/fr/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Lausanne",
+              "value": "3 °C",
+              "detail": "aujourd’hui de 2 à 6 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Les expulsions pénales réalisées par le Canton de Vaud représentent 98,9% des décisions exécutables",
+              "date": "2026-11-27T13:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26852-les-expulsions-penales-realisees-par-le-canton-de-vaud-representent-989-des-decisions-executables"
+            },
+            {
+              "label": "28% des établissements vaudois recontrôlés en 2026 ont à nouveau vendu de l’alcool à des personnes mineures",
+              "date": "2026-11-27T11:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26854-default-41481af4fa"
+            },
+            {
+              "label": "Patricia Solioz Mathys prendra la direction de l’EVAM",
+              "date": "2026-11-27T09:00:00.000Z",
+              "url": "https://www.vd.ch/actualites/actualite/news/26853-patricia-solioz-mathys-prendra-la-direction-de-levam"
+            },
             {
               "label": "Le Canton de Vaud et deux grands clubs sportifs font équipe contre la violence domestique",
               "date": "2026-11-19T09:30:00.000Z",
@@ -520,24 +745,9 @@
               "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
               "date": "2026-11-02T16:26:27.000Z",
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé",
-              "date": "2026-11-02T16:26:27.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante"
-            },
-            {
-              "label": "La Centrale téléphonique des médecins de garde (CTMG) devient la Centrale santé et répond au 058 6 116 116",
-              "date": "2026-11-02T08:49:43.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26751-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
-            },
-            {
-              "label": "Le Canton de Vaud recommande la vaccination contre la grippe, le Covid-19 et le VRS aux personnes à risque",
-              "date": "2026-10-28T17:02:30.000Z",
-              "url": "https://www.vd.ch/actualites/actualite/news/26734-le-canton-de-vaud-recommande-la-vaccination-contre-la-grippe-le-covid-19-et-le-vrs-aux-personnes-a-risque"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -554,16 +764,16 @@
           "date": "2026-10-02T02:25:28.395Z"
         },
         {
-          "title": "Permis L en Vaud : validité 1 an et renouvellement jusqu'à 24 mois",
-          "url": "/fr/articles-suisse/permis-l-vaud-duree-renouvellement/",
-          "excerpt": "Le permis L dure 1 an maximum, renouvelable pour une deuxième année. Après 24 mois, il passe au permis B. Guide complet pour le canton de Vaud.",
-          "date": "2026-09-19T02:58:18.030Z"
-        },
-        {
           "title": "Permis de séjour B canton de Vaud : exigences et renouvellement",
           "url": "/fr/articles-suisse/permis-sejour-b-vaud-renouvellement/",
           "excerpt": "Comment renouveler le permis B en Vaud ? Quelles sont les exigences ? Guide pratique des procédures, des documents nécessaires et des délais pour la rénovation de la résidence.",
           "date": "2026-09-04T06:34:11.412Z"
+        },
+        {
+          "title": "Permis L en Vaud : validité 1 an et renouvellement jusqu'à 24 mois",
+          "url": "/fr/articles-suisse/permis-l-vaud-duree-renouvellement/",
+          "excerpt": "Le permis L dure 1 an maximum, renouvelable pour une deuxième année. Après 24 mois, il passe au permis B. Guide complet pour le canton de Vaud.",
+          "date": "2026-09-19T02:58:18.030Z"
         },
         {
           "title": "Système de santé suisse LAMal dans le canton de Vaud",
@@ -609,7 +819,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

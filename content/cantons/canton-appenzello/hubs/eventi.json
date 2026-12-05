@@ -4,12 +4,12 @@
   "section": "canton-appenzello",
   "canton": "APPENZELLO",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "0dc9631ba1236d87d6ab33944ddd0a52272287bec2f1e2de2981e41cbe083974",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "d5411dcea0bb8518d8545aad67f1c6e714b4c61c5ecab46bf890b9a69f1f2649",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "17",
+          "value": "19",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,68 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
+              "label": "40° Mercatino dell'Avvento di Trogen",
+              "detail": "Landsgemeindeplatz, Trogen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+            },
+            {
+              "label": "Mercatino di Natale a Windegg, Herisau",
+              "detail": "Windegg, Herisau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
+            },
+            {
+              "label": "Konzert mit \"Flückigers & Huber\"",
+              "detail": "Urwaldhaus, Rehetobel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
+            },
+            {
+              "label": "Finestra d'Avvento",
+              "detail": "Urnäsch — in corso, ultimo giorno: 24 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+            },
+            {
               "label": "Degustazione notturna",
-              "detail": "Wienacht",
-              "date": "2026-11-28",
+              "detail": "Wienacht — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
-            },
-            {
-              "label": "Mercatino di magia natalizia",
-              "detail": "Herisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercatino-di-magia-natalizia/"
-            },
-            {
-              "label": "Opas Diandl bei der Kulturgruppe Appenzell",
-              "detail": "Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/opas-diandl-bei-der-kulturgruppe-appenzell/"
-            },
-            {
-              "label": "Opas Diandl «RIARN UND GSPIARN» Alpine Musiktraditionen",
-              "detail": "Kunsthalle Appenzell, Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/appenzell/opas-diandl-riarn-und-gspiarn-alpine-musiktraditionen_A4RFSPS"
-            },
-            {
-              "label": "Produzione Dakar - Regole Matto",
-              "detail": "Walzenhausen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/produzione-dakar-regole-matto/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — in corso, ultimo giorno: 9 dicembre 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
-              "label": "«Loos-Stobede»",
-              "detail": "Weissbad, Schwende-Rüte",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/loos-stobede-1/"
+              "label": "Municipio di Schwänberg - Visita guidata gratuita",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
-              "label": "Finestra d'Avvento",
-              "detail": "Urnäsch",
-              "date": "2026-12-01",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+              "label": "Maria Empfängnis",
+              "date": "2026-12-08",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/appenzell-innerrhoden-kanton/maria-empfaengnis_Awesucg"
             },
             {
-              "label": "Visita guidata pubblica alla Goba AG",
-              "detail": "Goba AG",
-              "date": "2026-12-03",
-              "url": "https://www.guidle.com/it/eventos/isso-e-aquilo/gontenbad/visita-guiada-pblica-a-goba-ag_AJW5cG1"
+              "label": "Spielabend mit der Ludothek Appenzell",
+              "detail": "Restaurant Rössli, Appenzell",
+              "date": "2026-12-09",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/spielabend-mit-der-ludothek-appenzell_AxkEjUm"
             },
             {
-              "label": "Es gibt keine alte Musik.",
+              "label": "Vergabe Werkbeitrag 2026 der Innerrhoder Kunststiftung",
               "detail": "Appenzell",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/es-gibt-keine-alte-musik/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/appenzello/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -123,7 +122,7 @@
           "url": "/eventi/appenzello/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "APPENZELLO",
@@ -133,7 +132,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "17",
+          "value": "19",
           "note": "from the site’s events calendar"
         }
       ],
@@ -144,69 +143,68 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
+              "label": "40th Trogen Advent Market",
+              "detail": "Landsgemeindeplatz, Trogen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+            },
+            {
+              "label": "Christchindli Market in Windegg, Herisau",
+              "detail": "Windegg, Herisau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
+            },
+            {
+              "label": "Konzert mit \"Flückigers & Huber\"",
+              "detail": "Urwaldhaus, Rehetobel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
+            },
+            {
+              "label": "Advent window",
+              "detail": "Urnäsch — ongoing, last day: 24 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+            },
+            {
               "label": "How(h)night tasting",
-              "detail": "Wienacht",
-              "date": "2026-11-28",
+              "detail": "Wienacht — ongoing, last day: 13 December 2026",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
-            },
-            {
-              "label": "Christmas magic market",
-              "detail": "Herisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercatino-di-magia-natalizia/"
-            },
-            {
-              "label": "Opas Diandl bei der Kulturgruppe Appenzell",
-              "detail": "Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/opas-diandl-bei-der-kulturgruppe-appenzell/"
-            },
-            {
-              "label": "Opas Diandl «RIARN UND GSPIARN» Alpine Musiktraditionen",
-              "detail": "Kunsthalle Appenzell, Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/appenzell/opas-diandl-riarn-und-gspiarn-alpine-musiktraditionen_A4RFSPS"
-            },
-            {
-              "label": "Dakar production - Matto rules",
-              "detail": "Walzenhausen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/produzione-dakar-regole-matto/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — ongoing, last day: 9 December 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
-              "label": "«Loos-Stobede»",
-              "detail": "Weissbad, Schwende-Rüte",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/loos-stobede-1/"
+              "label": "Old Town Hall Schwänberg - Free tour",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
-              "label": "Advent window",
-              "detail": "Urnäsch",
-              "date": "2026-12-01",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+              "label": "Immaculate Conception",
+              "date": "2026-12-08",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/appenzell-innerrhoden-kanton/maria-empfaengnis_Awesucg"
             },
             {
-              "label": "Public tour of the Goba AG",
-              "detail": "Goba AG",
-              "date": "2026-12-03",
-              "url": "https://www.guidle.com/it/eventos/isso-e-aquilo/gontenbad/visita-guiada-pblica-a-goba-ag_AJW5cG1"
+              "label": "Spielabend mit der Ludothek Appenzell",
+              "detail": "Restaurant Rössli, Appenzell",
+              "date": "2026-12-09",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/spielabend-mit-der-ludothek-appenzell_AxkEjUm"
             },
             {
-              "label": "Es gibt keine alte Musik.",
+              "label": "Vergabe Werkbeitrag 2026 der Innerrhoder Kunststiftung",
               "detail": "Appenzell",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/es-gibt-keine-alte-musik/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/appenzell/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -234,7 +232,7 @@
           "url": "/en/events/appenzell/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "APPENZELLO",
@@ -244,7 +242,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "17",
+          "value": "19",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -255,69 +253,68 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
+              "label": "40. Trogener Adventsmarkt",
+              "detail": "Landsgemeindeplatz, Trogen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+            },
+            {
+              "label": "Christchindlimarkt in der Windegg Herisau",
+              "detail": "Windegg, Herisau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
+            },
+            {
+              "label": "Konzert mit \"Flückigers & Huber\"",
+              "detail": "Urwaldhaus, Rehetobel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
+            },
+            {
+              "label": "Adventsfenster",
+              "detail": "Urnäsch — läuft, letzter Tag: 24. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+            },
+            {
               "label": "Wie(h)nachts-Degustation",
-              "detail": "Wienacht",
-              "date": "2026-11-28",
+              "detail": "Wienacht — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
-            },
-            {
-              "label": "Weihnachtszauber-Markt",
-              "detail": "Herisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercatino-di-magia-natalizia/"
-            },
-            {
-              "label": "Opas Diandl bei der Kulturgruppe Appenzell",
-              "detail": "Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/opas-diandl-bei-der-kulturgruppe-appenzell/"
-            },
-            {
-              "label": "Opas Diandl «RIARN UND GSPIARN» Alpine Musiktraditionen",
-              "detail": "Kunsthalle Appenzell, Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/appenzell/opas-diandl-riarn-und-gspiarn-alpine-musiktraditionen_A4RFSPS"
-            },
-            {
-              "label": "Dakar Produktion - Matto regiert",
-              "detail": "Walzenhausen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/produzione-dakar-regole-matto/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — läuft, letzter Tag: 9. Dezember 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
-              "label": "«Loos-Stobede»",
-              "detail": "Weissbad, Schwende-Rüte",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/loos-stobede-1/"
+              "label": "Altes Rathaus Schwänberg - Freie Besichtigung",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
-              "label": "Adventsfenster",
-              "detail": "Urnäsch",
-              "date": "2026-12-01",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+              "label": "Mariä Empfängnis",
+              "date": "2026-12-08",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/appenzell-innerrhoden-kanton/maria-empfaengnis_Awesucg"
             },
             {
-              "label": "Öffentliche Führung durch die Goba AG",
-              "detail": "Goba AG",
-              "date": "2026-12-03",
-              "url": "https://www.guidle.com/it/eventos/isso-e-aquilo/gontenbad/visita-guiada-pblica-a-goba-ag_AJW5cG1"
+              "label": "Spielabend mit der Ludothek Appenzell",
+              "detail": "Restaurant Rössli, Appenzell",
+              "date": "2026-12-09",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/spielabend-mit-der-ludothek-appenzell_AxkEjUm"
             },
             {
-              "label": "Es gibt keine alte Musik.",
+              "label": "Vergabe Werkbeitrag 2026 der Innerrhoder Kunststiftung",
               "detail": "Appenzell",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/es-gibt-keine-alte-musik/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/appenzell/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -345,7 +342,7 @@
           "url": "/de/veranstaltungen/appenzell/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "APPENZELLO",
@@ -355,7 +352,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "17",
+          "value": "19",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -366,69 +363,68 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
+              "label": "40e marché de l'Avent de Trogen",
+              "detail": "Landsgemeindeplatz, Trogen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+            },
+            {
+              "label": "Marché de Noël de Windegg à Herisau",
+              "detail": "Windegg, Herisau",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
+            },
+            {
+              "label": "Konzert mit \"Flückigers & Huber\"",
+              "detail": "Urwaldhaus, Rehetobel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
+            },
+            {
+              "label": "Fenêtre de l'Avent",
+              "detail": "Urnäsch — en cours, dernier jour : 24 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+            },
+            {
               "label": "Dégustation de vin",
-              "detail": "Wienacht",
-              "date": "2026-11-28",
+              "detail": "Wienacht — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
-            },
-            {
-              "label": "Marché magique de Noël",
-              "detail": "Herisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercatino-di-magia-natalizia/"
-            },
-            {
-              "label": "Opas Diandl bei der Kulturgruppe Appenzell",
-              "detail": "Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/opas-diandl-bei-der-kulturgruppe-appenzell/"
-            },
-            {
-              "label": "Opas Diandl «RIARN UND GSPIARN» Alpine Musiktraditionen",
-              "detail": "Kunsthalle Appenzell, Appenzell",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/appenzell/opas-diandl-riarn-und-gspiarn-alpine-musiktraditionen_A4RFSPS"
-            },
-            {
-              "label": "Production du Dakar - Matto règne",
-              "detail": "Walzenhausen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/produzione-dakar-regole-matto/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — en cours, dernier jour : 9 décembre 2026",
-              "date": "2026-11-28",
+              "date": "2026-12-05",
               "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
-              "label": "«Loos-Stobede»",
-              "detail": "Weissbad, Schwende-Rüte",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/loos-stobede-1/"
+              "label": "Ancienne mairie de Schwänberg - Visite libre",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
-              "label": "Fenêtre de l'Avent",
-              "detail": "Urnäsch",
-              "date": "2026-12-01",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
+              "label": "L'Immaculée Conception",
+              "date": "2026-12-08",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/appenzell-innerrhoden-kanton/maria-empfaengnis_Awesucg"
             },
             {
-              "label": "Visite guidée publique de la Goba AG",
-              "detail": "Goba AG",
-              "date": "2026-12-03",
-              "url": "https://www.guidle.com/it/eventos/isso-e-aquilo/gontenbad/visita-guiada-pblica-a-goba-ag_AJW5cG1"
+              "label": "Spielabend mit der Ludothek Appenzell",
+              "detail": "Restaurant Rössli, Appenzell",
+              "date": "2026-12-09",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/spielabend-mit-der-ludothek-appenzell_AxkEjUm"
             },
             {
-              "label": "Es gibt keine alte Musik.",
+              "label": "Vergabe Werkbeitrag 2026 der Innerrhoder Kunststiftung",
               "detail": "Appenzell",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/es-gibt-keine-alte-musik/"
+              "date": "2026-12-10",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/appenzell/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -456,7 +452,7 @@
           "url": "/fr/evenements/appenzell/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

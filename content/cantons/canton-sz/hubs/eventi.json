@@ -4,12 +4,12 @@
   "section": "canton-sz",
   "canton": "SZ",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "6e44c2580a1ea6fc768826e4899dae48523841cb705089e60bd99892676797b4",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "00e0be969af93229fd3741613d50ea38c0861b0a0cbaade34485d52ef33b9cb7",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "14",
+          "value": "13",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -32,48 +32,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "12. Rockabilly/Rock'n'Roll Festival 2026",
-              "detail": "District 28, Wangen (SZ)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/12-rockabillyrocknroll-festival-2026/"
-            },
-            {
-              "label": "Jahreskonzert Blasorchester FM Bennau",
-              "detail": "Einsiedeln",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-blasorchester-fm-bennau/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — in corso, ultimo giorno: 9 dicembre 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
-            {
-              "label": "Singing Advent - Advents- und Weihnachtslieder aus aller Welt",
-              "detail": "Schwyz",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/singing-advent-advents-und-weihnachtslieder-aus-aller-welt/"
-            },
-            {
-              "label": "Fondue Chinoise im Chalet Bilstenhof",
-              "detail": "Altendorf",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fondue-chinoise-im-chalet-bilstenhof/"
-            },
-            {
-              "label": "Tschent: Tagesausflug an den Weihnachtsmarkt im Kloster Einsiedeln",
-              "detail": "Chur, Einsiedeln",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tschent-tagesausflug-an-den-weihnachtsmarkt-im-kloster-einsiedeln/"
-            },
-            {
-              "label": "Küssnacht Klausjagen",
-              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kuessnacht-klausjagen/"
-            },
             {
               "label": "Hölloch Tages-Expedition Himmelsgang",
               "detail": "Hölloch Center, Muotathal",
@@ -91,11 +49,53 @@
               "detail": "Mehrzweckhalle Altendorf, Altendorf",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — in corso, ultimo giorno: 9 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
+              "label": "🎅🎄 Ehi… qui da noi alla Heirihütte, San Nicolao ha perso qualcosa! 🤫🎁",
+              "detail": "Rigi, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ehi-qui-da-noi-alla-heirihuette-san-nicolao-ha-perso-qualcosa/"
+            },
+            {
+              "label": "Adventskonzert 2026",
+              "detail": "Gersau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventskonzert-2026/"
+            },
+            {
+              "label": "Musik zum Advent mit den Zürcher Sängerknaben",
+              "detail": "Einsiedeln",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zum-advent-mit-den-zuercher-saengerknaben/"
+            },
+            {
+              "label": "Kirchenkonzert",
+              "detail": "Pfarrkirche Goldau, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
+            },
+            {
+              "label": "Hölloch Parcours",
+              "detail": "Muotathal",
+              "date": "2026-12-08",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hoelloch-parcours-1/"
+            },
+            {
+              "label": "Hölloch Tages-Expedition Innominata",
+              "detail": "Hölloch Center, Muotathal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/svitto/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/svitto/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SZ",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "14",
+          "value": "13",
           "note": "from the site’s events calendar"
         }
       ],
@@ -137,48 +137,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "12. Rockabilly/Rock'n'Roll Festival 2026",
-              "detail": "District 28, Wangen (SZ)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/12-rockabillyrocknroll-festival-2026/"
-            },
-            {
-              "label": "Jahreskonzert Blasorchester FM Bennau",
-              "detail": "Einsiedeln",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-blasorchester-fm-bennau/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — ongoing, last day: 9 December 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
-            {
-              "label": "Singing Advent - Advents- und Weihnachtslieder aus aller Welt",
-              "detail": "Schwyz",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/singing-advent-advents-und-weihnachtslieder-aus-aller-welt/"
-            },
-            {
-              "label": "Fondue Chinoise im Chalet Bilstenhof",
-              "detail": "Altendorf",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fondue-chinoise-im-chalet-bilstenhof/"
-            },
-            {
-              "label": "Tschent: Tagesausflug an den Weihnachtsmarkt im Kloster Einsiedeln",
-              "detail": "Chur, Einsiedeln",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tschent-tagesausflug-an-den-weihnachtsmarkt-im-kloster-einsiedeln/"
-            },
-            {
-              "label": "Küssnachter Klausjagen",
-              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kuessnacht-klausjagen/"
-            },
             {
               "label": "Hl Lloch Tages-Ex",
               "detail": "Hölloch Center, Muotathal",
@@ -196,11 +154,53 @@
               "detail": "Mehrzweckhalle Altendorf, Altendorf",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — ongoing, last day: 9 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
+              "label": "🎅🎄 Shhh… St. Nicholas left something behind here at the Heirihütte! 🤫🎁",
+              "detail": "Rigi, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ehi-qui-da-noi-alla-heirihuette-san-nicolao-ha-perso-qualcosa/"
+            },
+            {
+              "label": "Adventskonzert 2026",
+              "detail": "Gersau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventskonzert-2026/"
+            },
+            {
+              "label": "Musik zum Advent mit den Zürcher Sängerknaben",
+              "detail": "Einsiedeln",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zum-advent-mit-den-zuercher-saengerknaben/"
+            },
+            {
+              "label": "Kirchenkonzert",
+              "detail": "Pfarrkirche Goldau, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
+            },
+            {
+              "label": "Hölloch Parcours",
+              "detail": "Muotathal",
+              "date": "2026-12-08",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hoelloch-parcours-1/"
+            },
+            {
+              "label": "Hölloch Tages-Expedition Unnamed",
+              "detail": "Hölloch Center, Muotathal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/schwyz/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/schwyz/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SZ",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "14",
+          "value": "13",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -242,48 +242,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "12. Rockabilly/Rock'n'Roll Festival 2026",
-              "detail": "District 28, Wangen (SZ)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/12-rockabillyrocknroll-festival-2026/"
-            },
-            {
-              "label": "Jahreskonzert Blasorchester FM Bennau",
-              "detail": "Einsiedeln",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-blasorchester-fm-bennau/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — läuft, letzter Tag: 9. Dezember 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
-            {
-              "label": "Singing Advent - Advents- und Weihnachtslieder aus aller Welt",
-              "detail": "Schwyz",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/singing-advent-advents-und-weihnachtslieder-aus-aller-welt/"
-            },
-            {
-              "label": "Fondue Chinoise im Chalet Bilstenhof",
-              "detail": "Altendorf",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fondue-chinoise-im-chalet-bilstenhof/"
-            },
-            {
-              "label": "Tschent: Tagesausflug an den Weihnachtsmarkt im Kloster Einsiedeln",
-              "detail": "Chur, Einsiedeln",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tschent-tagesausflug-an-den-weihnachtsmarkt-im-kloster-einsiedeln/"
-            },
-            {
-              "label": "Küssnachter Klausjagen",
-              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kuessnacht-klausjagen/"
-            },
             {
               "label": "H Zucchlloch Tages-E Zucchpedition Himmelsgang",
               "detail": "Hölloch Center, Muotathal",
@@ -301,11 +259,53 @@
               "detail": "Mehrzweckhalle Altendorf, Altendorf",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — läuft, letzter Tag: 9. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
+              "label": "🎅🎄 Pssst … bei uns auf der Heirihütte hat der Samichlaus etwas verloren! 🤫🎁",
+              "detail": "Rigi, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ehi-qui-da-noi-alla-heirihuette-san-nicolao-ha-perso-qualcosa/"
+            },
+            {
+              "label": "Adventskonzert 2026",
+              "detail": "Gersau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventskonzert-2026/"
+            },
+            {
+              "label": "Musik zum Advent mit den Zürcher Sängerknaben",
+              "detail": "Einsiedeln",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zum-advent-mit-den-zuercher-saengerknaben/"
+            },
+            {
+              "label": "Kirchenkonzert",
+              "detail": "Pfarrkirche Goldau, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
+            },
+            {
+              "label": "Hölloch Parcours (Kurz-Expedition)",
+              "detail": "Muotathal",
+              "date": "2026-12-08",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hoelloch-parcours-1/"
+            },
+            {
+              "label": "Hölloch Tages-Expedition Unbenannt",
+              "detail": "Hölloch Center, Muotathal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/schwyz/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/schwyz/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SZ",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "14",
+          "value": "13",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -347,48 +347,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "12. Rockabilly/Rock'n'Roll Festival 2026",
-              "detail": "District 28, Wangen (SZ)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/12-rockabillyrocknroll-festival-2026/"
-            },
-            {
-              "label": "Jahreskonzert Blasorchester FM Bennau",
-              "detail": "Einsiedeln",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-blasorchester-fm-bennau/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — en cours, dernier jour : 9 décembre 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
-            {
-              "label": "Singing Advent - Advents- und Weihnachtslieder aus aller Welt",
-              "detail": "Schwyz",
-              "date": "2026-11-29",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/singing-advent-advents-und-weihnachtslieder-aus-aller-welt/"
-            },
-            {
-              "label": "Fondue Chinoise im Chalet Bilstenhof",
-              "detail": "Altendorf",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fondue-chinoise-im-chalet-bilstenhof/"
-            },
-            {
-              "label": "Tschent: Tagesausflug an den Weihnachtsmarkt im Kloster Einsiedeln",
-              "detail": "Chur, Einsiedeln",
-              "date": "2026-12-03",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tschent-tagesausflug-an-den-weihnachtsmarkt-im-kloster-einsiedeln/"
-            },
-            {
-              "label": "Küssnachter Klausjagen",
-              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
-              "date": "2026-12-04",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kuessnacht-klausjagen/"
-            },
             {
               "label": "Hölloch Tages-Expédition Himmelsgang",
               "detail": "Hölloch Center, Muotathal",
@@ -406,11 +364,53 @@
               "detail": "Mehrzweckhalle Altendorf, Altendorf",
               "date": "2026-12-05",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — en cours, dernier jour : 9 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
+              "label": "🎅🎄 Chut… Saint-Nicolas a perdu quelque chose ici, à la Heirihütte ! 🤫🎁",
+              "detail": "Rigi, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ehi-qui-da-noi-alla-heirihuette-san-nicolao-ha-perso-qualcosa/"
+            },
+            {
+              "label": "Adventskonzert 2026",
+              "detail": "Gersau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventskonzert-2026/"
+            },
+            {
+              "label": "Musik zum Advent mit den Zürcher Sängerknaben",
+              "detail": "Einsiedeln",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zum-advent-mit-den-zuercher-saengerknaben/"
+            },
+            {
+              "label": "Kirchenkonzert",
+              "detail": "Pfarrkirche Goldau, Arth",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
+            },
+            {
+              "label": "Hölloch Parcours",
+              "detail": "Muotathal",
+              "date": "2026-12-08",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/hoelloch-parcours-1/"
+            },
+            {
+              "label": "Hölloch Tages-Expédition Sans nom",
+              "detail": "Hölloch Center, Muotathal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/schwytz/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/schwytz/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

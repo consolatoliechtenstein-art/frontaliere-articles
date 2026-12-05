@@ -4,8 +4,8 @@
   "section": "canton-nw",
   "canton": "NW",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T06:56:04.789Z",
-  "contentHash": "5f98f9004de7c145706af5b08e2184c4a11e68ae99808dfd8e8b6681be69b248",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "be53c3a790c6237da5e6a0bab84953cf02c8efa0eebf532cd04701ed542546d2",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,8 +13,18 @@
       "keyFacts": 1
     },
     {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -30,6 +40,11 @@
           "value": "493,25 CHF",
           "note": "regione di premio 0, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "22",
+          "note": "offerta mediana 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -49,10 +64,75 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "NW999999",
+              "value": "4500 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1539&locale=de_CH"
+            },
+            {
+              "label": "NW1496",
+              "value": "500 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1519&locale=de_CH"
+            },
+            {
+              "label": "NW34343",
+              "value": "500 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1540&locale=de_CH"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Stans",
+              "value": "2 °C",
+              "detail": "oggi da 1 a 3 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Kanton unterstützt ärztlichen Notfalldienst mit Entschädigung",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140113"
+            },
+            {
+              "label": "Öffnungszeiten Mariä Empfängnis",
+              "date": "2026-12-03",
+              "url": "https://www.buochs.ch/_rte/information/3070276"
+            },
+            {
+              "label": "Öffnungszeiten der Gemeindeverwaltung an Maria Empfängnis",
+              "date": "2026-11-30",
+              "url": "https://www.ennetbuergen.ch/_rte/information/1832140"
+            },
+            {
+              "label": "Öffnungszeiten Maria Empfängnis 08.12.2026",
+              "date": "2026-11-30",
+              "url": "https://www.hergiswil.ch/_rte/information/2656376"
+            },
             {
               "label": "Neue Öffnungszeiten Altstoffsammelstelle",
               "date": "2026-11-20",
@@ -62,24 +142,9 @@
               "label": "Präventionsanlass Psychische Gesundheit",
               "date": "2026-11-12",
               "url": "https://www.buochs.ch/_rte/information/3047347"
-            },
-            {
-              "label": "Verkürzte Öffnungszeiten am 14.10.2026",
-              "date": "2026-09-29",
-              "url": "https://www.hergiswil.ch/_rte/information/2998528"
-            },
-            {
-              "label": "30 Jahre RAV Obwalden Nidwalden: Zusammenarbeit bewährt sich",
-              "date": "2026-09-07",
-              "url": "https://www.nw.ch/_rte/information/137764"
-            },
-            {
-              "label": "Öffnungszeiten Maria Himmelfahrt",
-              "date": "2026-08-12",
-              "url": "https://www.buochs.ch/_rte/information/2953735"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -159,7 +224,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "NW",
@@ -172,6 +237,11 @@
           "value": "493.25 CHF",
           "note": "premium region 0, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "22",
+          "note": "typical bid 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -191,10 +261,75 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "NW999999",
+              "value": "4,500 CHF",
+              "detail": "current bid",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1539&locale=de_CH"
+            },
+            {
+              "label": "NW1496",
+              "value": "500 CHF",
+              "detail": "current bid",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1519&locale=de_CH"
+            },
+            {
+              "label": "NW34343",
+              "value": "500 CHF",
+              "detail": "current bid",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1540&locale=de_CH"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Stans",
+              "value": "2 °C",
+              "detail": "today from 1 to 3 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Kanton unterstützt ärztlichen Notfalldienst mit Entschädigung",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140113"
+            },
+            {
+              "label": "Öffnungszeiten Mariä Empfängnis",
+              "date": "2026-12-03",
+              "url": "https://www.buochs.ch/_rte/information/3070276"
+            },
+            {
+              "label": "Öffnungszeiten der Gemeindeverwaltung an Maria Empfängnis",
+              "date": "2026-11-30",
+              "url": "https://www.ennetbuergen.ch/_rte/information/1832140"
+            },
+            {
+              "label": "Öffnungszeiten Maria Empfängnis 08.12.2026",
+              "date": "2026-11-30",
+              "url": "https://www.hergiswil.ch/_rte/information/2656376"
+            },
             {
               "label": "Neue Öffnungszeiten Altstoffsammelstelle",
               "date": "2026-11-20",
@@ -204,24 +339,9 @@
               "label": "Präventionsanlass Psychische Gesundheit",
               "date": "2026-11-12",
               "url": "https://www.buochs.ch/_rte/information/3047347"
-            },
-            {
-              "label": "Verkürzte Öffnungszeiten am 14.10.2026",
-              "date": "2026-09-29",
-              "url": "https://www.hergiswil.ch/_rte/information/2998528"
-            },
-            {
-              "label": "30 Jahre RAV Obwalden Nidwalden: Zusammenarbeit bewährt sich",
-              "date": "2026-09-07",
-              "url": "https://www.nw.ch/_rte/information/137764"
-            },
-            {
-              "label": "Öffnungszeiten Maria Himmelfahrt",
-              "date": "2026-08-12",
-              "url": "https://www.buochs.ch/_rte/information/2953735"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -297,7 +417,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "NW",
@@ -310,6 +430,11 @@
           "value": "493.25 CHF",
           "note": "Prämienregion 0, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "22",
+          "note": "mittleres Gebot 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -329,10 +454,75 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "NW999999",
+              "value": "4’500 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1539&locale=de_CH"
+            },
+            {
+              "label": "NW1496",
+              "value": "500 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1519&locale=de_CH"
+            },
+            {
+              "label": "NW34343",
+              "value": "500 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1540&locale=de_CH"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Stans",
+              "value": "2 °C",
+              "detail": "heute 1 bis 3 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Kanton unterstützt ärztlichen Notfalldienst mit Entschädigung",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140113"
+            },
+            {
+              "label": "Öffnungszeiten Mariä Empfängnis",
+              "date": "2026-12-03",
+              "url": "https://www.buochs.ch/_rte/information/3070276"
+            },
+            {
+              "label": "Öffnungszeiten der Gemeindeverwaltung an Maria Empfängnis",
+              "date": "2026-11-30",
+              "url": "https://www.ennetbuergen.ch/_rte/information/1832140"
+            },
+            {
+              "label": "Öffnungszeiten Maria Empfängnis 08.12.2026",
+              "date": "2026-11-30",
+              "url": "https://www.hergiswil.ch/_rte/information/2656376"
+            },
             {
               "label": "Neue Öffnungszeiten Altstoffsammelstelle",
               "date": "2026-11-20",
@@ -342,24 +532,9 @@
               "label": "Präventionsanlass Psychische Gesundheit",
               "date": "2026-11-12",
               "url": "https://www.buochs.ch/_rte/information/3047347"
-            },
-            {
-              "label": "Verkürzte Öffnungszeiten am 14.10.2026",
-              "date": "2026-09-29",
-              "url": "https://www.hergiswil.ch/_rte/information/2998528"
-            },
-            {
-              "label": "30 Jahre RAV Obwalden Nidwalden: Zusammenarbeit bewährt sich",
-              "date": "2026-09-07",
-              "url": "https://www.nw.ch/_rte/information/137764"
-            },
-            {
-              "label": "Öffnungszeiten Maria Himmelfahrt",
-              "date": "2026-08-12",
-              "url": "https://www.buochs.ch/_rte/information/2953735"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -435,7 +610,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "NW",
@@ -448,6 +623,11 @@
           "value": "493,25 CHF",
           "note": "région de primes 0, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "22",
+          "note": "offre centrale 300 CHF"
         }
       ],
       "dataBlocks": [
@@ -467,10 +647,75 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "NW999999",
+              "value": "4 500 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1539&locale=de_CH"
+            },
+            {
+              "label": "NW1496",
+              "value": "500 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1519&locale=de_CH"
+            },
+            {
+              "label": "NW34343",
+              "value": "500 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-14T20:00:00.000Z",
+              "url": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/details/app?id=1540&locale=de_CH"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://ecarinwprod.ilz.info/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Stans",
+              "value": "2 °C",
+              "detail": "aujourd’hui de 1 à 3 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Kanton unterstützt ärztlichen Notfalldienst mit Entschädigung",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140113"
+            },
+            {
+              "label": "Öffnungszeiten Mariä Empfängnis",
+              "date": "2026-12-03",
+              "url": "https://www.buochs.ch/_rte/information/3070276"
+            },
+            {
+              "label": "Öffnungszeiten der Gemeindeverwaltung an Maria Empfängnis",
+              "date": "2026-11-30",
+              "url": "https://www.ennetbuergen.ch/_rte/information/1832140"
+            },
+            {
+              "label": "Öffnungszeiten Maria Empfängnis 08.12.2026",
+              "date": "2026-11-30",
+              "url": "https://www.hergiswil.ch/_rte/information/2656376"
+            },
             {
               "label": "Neue Öffnungszeiten Altstoffsammelstelle",
               "date": "2026-11-20",
@@ -480,24 +725,9 @@
               "label": "Präventionsanlass Psychische Gesundheit",
               "date": "2026-11-12",
               "url": "https://www.buochs.ch/_rte/information/3047347"
-            },
-            {
-              "label": "Verkürzte Öffnungszeiten am 14.10.2026",
-              "date": "2026-09-29",
-              "url": "https://www.hergiswil.ch/_rte/information/2998528"
-            },
-            {
-              "label": "30 Jahre RAV Obwalden Nidwalden: Zusammenarbeit bewährt sich",
-              "date": "2026-09-07",
-              "url": "https://www.nw.ch/_rte/information/137764"
-            },
-            {
-              "label": "Öffnungszeiten Maria Himmelfahrt",
-              "date": "2026-08-12",
-              "url": "https://www.buochs.ch/_rte/information/2953735"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -569,7 +799,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

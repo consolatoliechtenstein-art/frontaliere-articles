@@ -4,17 +4,17 @@
   "section": "canton-fr",
   "canton": "FR",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T18:19:07.194Z",
-  "contentHash": "718d2a4904c0e5f331e1277de4c21fcb9bd9156659b4b4647ada6c076c379f23",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "16ee8e7224dab4d0c5af32d17b6e0fb6dcd986ef902e09e666807ad5d51f6b57",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,13 +27,13 @@
       "keyFacts": [
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "11",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "10",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "4",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "5",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -42,18 +42,6 @@
           "title": "Chiusure, cantieri e disagi",
           "description": "Limitazioni in corso o in partenza nei prossimi giorni sulle strade e sul trasporto pubblico del cantone.",
           "items": [
-            {
-              "label": "Petites-Rames, Fribourg in tutte le direzioni Situazione: chiusa",
-              "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-09-07T09:03:00.000Z"
-            },
-            {
-              "label": "Dorfstrasse, Gurmels in tutte le direzioni Situazione: divieto di transito Causa: lavori di costruzione",
-              "value": "Chiusura",
-              "detail": "fine prevista: 30 novembre 2026",
-              "date": "2026-10-08T10:45:00.000Z"
-            },
             {
               "label": "Route de Bel-Air, Marly in tutte le direzioni Situazione: chiusa Causa: lavori di manutenzione",
               "value": "Chiusura",
@@ -73,31 +61,58 @@
               "date": "2026-11-02T10:34:00.000Z"
             },
             {
-              "label": "Route de la Gare, Grolley in tutte le direzioni Situazione: divieto di transito Causa: lavori di costruzione",
-              "value": "Chiusura",
-              "detail": "fine prevista: 4 dicembre 2026",
-              "date": "2026-11-04T13:34:00.000Z"
-            },
-            {
               "label": "Le Châtelard <-> Lac d'Emmoson tra Luogo Le Châtelard E Luogo Emosson Situazione: chiusa Causa: chiusura invernale",
               "value": "Chiusura",
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Arangässlein 9, Murten in tutte le direzioni Situazione: divieto di transito Causa: lavori di costruzione",
+              "label": "Grand-Rue, Estavayer-le-Lac in tutte le direzioni Situazione: chiusa Causa: manifestazione Limitazione del traffico: corsia bloccata",
               "value": "Chiusura",
-              "detail": "fine prevista: 3 dicembre 2026",
-              "date": "2026-11-16T13:31:00.000Z"
+              "detail": "fine prevista: 5 dicembre 2026",
+              "date": "2026-11-26T10:06:00.000Z"
+            },
+            {
+              "label": "Route de la Colline, Marly in tutte le direzioni Situazione: divieto di transito",
+              "value": "Chiusura",
+              "detail": "fine prevista: 18 dicembre 2026",
+              "date": "2026-11-28T07:00:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz tra Incrocio Pré-De-Chêne E Incrocio La Sionge Situazione: chiusa Causa: lavori di manutenzione",
+              "value": "Chiusura",
+              "detail": "fine prevista: 11 dicembre 2026",
+              "date": "2026-12-03T14:04:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz tra Incrocio La Pãla E Incrocio La Sionge Situazione: chiusa Causa: lavori di costruzione",
+              "value": "Chiusura",
+              "detail": "fine prevista: 12 dicembre 2026",
+              "date": "2026-12-03T14:45:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Communication : fermeture des bureaux",
+              "date": "2026-12-04T10:41:22.000Z",
+              "url": "https://www.fr.ch/dsjs/opf/actualites/communication-fermeture-des-bureaux"
+            },
+            {
+              "label": "Cortège de la Saint-Nicolas à Fribourg : restrictions de circulation et recommandations",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/cortege-de-la-saint-nicolas-a-fribourg-restrictions-de-circulation-et-recommandations"
+            },
+            {
+              "label": "St. Nikolaus-Umzug in Freiburg: Verkehrseinschränkungen und Empfehlungen",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/de/sjsd/pol/news/st-nikolaus-umzug-in-freiburg-verkehrseinschraenkungen-und-empfehlungen"
+            },
             {
               "label": "Restriction de circulation - Route des Arsenaux - dimanche 29 novembre 2026 (05h30 - 19h00)",
               "date": "2026-11-24T07:47:26.000Z",
@@ -112,24 +127,9 @@
               "label": "Avry-Prez: Eine Verbindung für mehr Sicherheit im Fuss- und Veloverkehr",
               "date": "2026-11-17T09:01:09.000Z",
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Botterens-Villarbeney: ein Projekt für mehr Sicherheit im Fuss- und Veloverkehr",
-              "date": "2026-11-13T14:02:03.000Z",
-              "url": "https://www.fr.ch/de/rimu/news/botterens-villarbeney-ein-projekt-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Restriction de circulation - Pont du Milieu - Le 18 novembre 2026",
-              "date": "2026-11-11T09:49:50.000Z",
-              "url": "https://www.ville-fribourg.ch/actualites/restriction-de-circulation-pont-du-milieu-le-18-novembre-2026"
-            },
-            {
-              "label": "Bossonnens : la route cantonale de Vevey réaménagée pour améliorer la sécurité des usagers",
-              "date": "2026-11-10T11:07:01.000Z",
-              "url": "https://www.fr.ch/dime/actualites/bossonnens-la-route-cantonale-de-vevey-reamenagee-pour-ameliorer-la-securite-des-usagers"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -193,7 +193,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "FR",
@@ -203,13 +203,13 @@
       "keyFacts": [
         {
           "label": "Road closures in force or imminent",
-          "value": "11",
-          "note": "reports as of 27 November 2026"
+          "value": "10",
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "4",
-          "note": "reports as of 27 November 2026"
+          "value": "5",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
@@ -218,18 +218,6 @@
           "title": "Closures, roadworks and disruptions",
           "description": "Restrictions in force or starting in the coming days on the canton’s roads and public transport.",
           "items": [
-            {
-              "label": "Petites-Rames, Fribourg in tutte le direzioni Situazione: chiusa",
-              "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-09-07T09:03:00.000Z"
-            },
-            {
-              "label": "Dorfstrasse, Gurmels in tutte le direzioni Situazione: divieto di transito Causa: lavori di costruzione",
-              "value": "Closure",
-              "detail": "until 30 November 2026",
-              "date": "2026-10-08T10:45:00.000Z"
-            },
             {
               "label": "Route de Bel-Air, Marly in tutte le direzioni Situazione: chiusa Causa: lavori di manutenzione",
               "value": "Closure",
@@ -249,31 +237,58 @@
               "date": "2026-11-02T10:34:00.000Z"
             },
             {
-              "label": "Route de la Gare, Grolley in tutte le direzioni Situazione: divieto di transito Causa: lavori di costruzione",
-              "value": "Closure",
-              "detail": "until 4 December 2026",
-              "date": "2026-11-04T13:34:00.000Z"
-            },
-            {
               "label": "Le Châtelard <-> Lac d'Emmoson tra Luogo Le Châtelard E Luogo Emosson Situazione: chiusa Causa: chiusura invernale",
               "value": "Closure",
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Arangässlein 9, Murten in tutte le direzioni Situazione: divieto di transito Causa: lavori di costruzione",
+              "label": "Grand-Rue, Estavayer-le-Lac in tutte le direzioni Situazione: chiusa Causa: manifestazione Limitazione del traffico: corsia bloccata",
               "value": "Closure",
-              "detail": "until 3 December 2026",
-              "date": "2026-11-16T13:31:00.000Z"
+              "detail": "until 5 December 2026",
+              "date": "2026-11-26T10:06:00.000Z"
+            },
+            {
+              "label": "Route de la Colline, Marly in tutte le direzioni Situazione: divieto di transito",
+              "value": "Closure",
+              "detail": "until 18 December 2026",
+              "date": "2026-11-28T07:00:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz tra Incrocio Pré-De-Chêne E Incrocio La Sionge Situazione: chiusa Causa: lavori di manutenzione",
+              "value": "Closure",
+              "detail": "until 11 December 2026",
+              "date": "2026-12-03T14:04:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz tra Incrocio La Pãla E Incrocio La Sionge Situazione: chiusa Causa: lavori di costruzione",
+              "value": "Closure",
+              "detail": "until 12 December 2026",
+              "date": "2026-12-03T14:45:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Communication : fermeture des bureaux",
+              "date": "2026-12-04T10:41:22.000Z",
+              "url": "https://www.fr.ch/dsjs/opf/actualites/communication-fermeture-des-bureaux"
+            },
+            {
+              "label": "Cortège de la Saint-Nicolas à Fribourg : restrictions de circulation et recommandations",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/cortege-de-la-saint-nicolas-a-fribourg-restrictions-de-circulation-et-recommandations"
+            },
+            {
+              "label": "St. Nikolaus-Umzug in Freiburg: Verkehrseinschränkungen und Empfehlungen",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/de/sjsd/pol/news/st-nikolaus-umzug-in-freiburg-verkehrseinschraenkungen-und-empfehlungen"
+            },
             {
               "label": "Restriction de circulation - Route des Arsenaux - dimanche 29 novembre 2026 (05h30 - 19h00)",
               "date": "2026-11-24T07:47:26.000Z",
@@ -288,24 +303,9 @@
               "label": "Avry-Prez: Eine Verbindung für mehr Sicherheit im Fuss- und Veloverkehr",
               "date": "2026-11-17T09:01:09.000Z",
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Botterens-Villarbeney: ein Projekt für mehr Sicherheit im Fuss- und Veloverkehr",
-              "date": "2026-11-13T14:02:03.000Z",
-              "url": "https://www.fr.ch/de/rimu/news/botterens-villarbeney-ein-projekt-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Restriction de circulation - Pont du Milieu - Le 18 novembre 2026",
-              "date": "2026-11-11T09:49:50.000Z",
-              "url": "https://www.ville-fribourg.ch/actualites/restriction-de-circulation-pont-du-milieu-le-18-novembre-2026"
-            },
-            {
-              "label": "Bossonnens : la route cantonale de Vevey réaménagée pour améliorer la sécurité des usagers",
-              "date": "2026-11-10T11:07:01.000Z",
-              "url": "https://www.fr.ch/dime/actualites/bossonnens-la-route-cantonale-de-vevey-reamenagee-pour-ameliorer-la-securite-des-usagers"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -369,7 +369,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "FR",
@@ -379,13 +379,13 @@
       "keyFacts": [
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "11",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "10",
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "4",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "5",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -394,18 +394,6 @@
           "title": "Sperrungen, Baustellen und Störungen",
           "description": "Laufende oder in den nächsten Tagen beginnende Einschränkungen auf den Strassen und im öffentlichen Verkehr des Kantons.",
           "items": [
-            {
-              "label": "Petites-Rames, Fribourg in beide Richtungen Sachlage: Strecke gesperrt",
-              "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-09-07T09:03:00.000Z"
-            },
-            {
-              "label": "Dorfstrasse, Gurmels in beide Richtungen Sachlage: gesperrt für Durchgangsverkehr Ursache: Bauarbeiten",
-              "value": "Sperrung",
-              "detail": "bis 30. November 2026",
-              "date": "2026-10-08T10:45:00.000Z"
-            },
             {
               "label": "Route de Bel-Air, Marly in beide Richtungen Sachlage: Strecke gesperrt Ursache: Unterhaltsarbeiten",
               "value": "Sperrung",
@@ -425,31 +413,58 @@
               "date": "2026-11-02T10:34:00.000Z"
             },
             {
-              "label": "Route de la Gare, Grolley in beide Richtungen Sachlage: gesperrt für Durchgangsverkehr Ursache: Bauarbeiten",
-              "value": "Sperrung",
-              "detail": "bis 4. Dezember 2026",
-              "date": "2026-11-04T13:34:00.000Z"
-            },
-            {
               "label": "Le Châtelard <-> Lac d'Emmoson zwischen Ortschaft Le Châtelard und Ortschaft Emosson Sachlage: Strecke gesperrt Ursache: Wintersperre",
               "value": "Sperrung",
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Arangässlein 9, Murten in beide Richtungen Sachlage: gesperrt für Durchgangsverkehr Ursache: Bauarbeiten",
+              "label": "Grand-Rue, Estavayer-le-Lac in beide Richtungen Sachlage: Strecke gesperrt Ursache: Demonstration Verkehrsführung: Fahrstreifen blockiert",
               "value": "Sperrung",
-              "detail": "bis 3. Dezember 2026",
-              "date": "2026-11-16T13:31:00.000Z"
+              "detail": "bis 5. Dezember 2026",
+              "date": "2026-11-26T10:06:00.000Z"
+            },
+            {
+              "label": "Route de la Colline, Marly in beide Richtungen Sachlage: gesperrt für Durchgangsverkehr",
+              "value": "Sperrung",
+              "detail": "bis 18. Dezember 2026",
+              "date": "2026-11-28T07:00:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz zwischen Kreuzung Pré-De-Chêne und Kreuzung La Sionge Sachlage: Strecke gesperrt Ursache: Unterhaltsarbeiten",
+              "value": "Sperrung",
+              "detail": "bis 11. Dezember 2026",
+              "date": "2026-12-03T14:04:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz zwischen Kreuzung La Pãla und Kreuzung La Sionge Sachlage: Strecke gesperrt Ursache: Bauarbeiten",
+              "value": "Sperrung",
+              "detail": "bis 12. Dezember 2026",
+              "date": "2026-12-03T14:45:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Communication : fermeture des bureaux",
+              "date": "2026-12-04T10:41:22.000Z",
+              "url": "https://www.fr.ch/dsjs/opf/actualites/communication-fermeture-des-bureaux"
+            },
+            {
+              "label": "Cortège de la Saint-Nicolas à Fribourg : restrictions de circulation et recommandations",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/cortege-de-la-saint-nicolas-a-fribourg-restrictions-de-circulation-et-recommandations"
+            },
+            {
+              "label": "St. Nikolaus-Umzug in Freiburg: Verkehrseinschränkungen und Empfehlungen",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/de/sjsd/pol/news/st-nikolaus-umzug-in-freiburg-verkehrseinschraenkungen-und-empfehlungen"
+            },
             {
               "label": "Restriction de circulation - Route des Arsenaux - dimanche 29 novembre 2026 (05h30 - 19h00)",
               "date": "2026-11-24T07:47:26.000Z",
@@ -464,24 +479,9 @@
               "label": "Avry-Prez: Eine Verbindung für mehr Sicherheit im Fuss- und Veloverkehr",
               "date": "2026-11-17T09:01:09.000Z",
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Botterens-Villarbeney: ein Projekt für mehr Sicherheit im Fuss- und Veloverkehr",
-              "date": "2026-11-13T14:02:03.000Z",
-              "url": "https://www.fr.ch/de/rimu/news/botterens-villarbeney-ein-projekt-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Restriction de circulation - Pont du Milieu - Le 18 novembre 2026",
-              "date": "2026-11-11T09:49:50.000Z",
-              "url": "https://www.ville-fribourg.ch/actualites/restriction-de-circulation-pont-du-milieu-le-18-novembre-2026"
-            },
-            {
-              "label": "Bossonnens : la route cantonale de Vevey réaménagée pour améliorer la sécurité des usagers",
-              "date": "2026-11-10T11:07:01.000Z",
-              "url": "https://www.fr.ch/dime/actualites/bossonnens-la-route-cantonale-de-vevey-reamenagee-pour-ameliorer-la-securite-des-usagers"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -545,7 +545,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "FR",
@@ -555,13 +555,13 @@
       "keyFacts": [
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "11",
-          "note": "signalements au 27 novembre 2026"
+          "value": "10",
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "4",
-          "note": "signalements au 27 novembre 2026"
+          "value": "5",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -570,18 +570,6 @@
           "title": "Fermetures, chantiers et perturbations",
           "description": "Restrictions en cours ou débutant dans les prochains jours sur les routes et les transports publics du canton.",
           "items": [
-            {
-              "label": "Petites-Rames, Fribourg dans les deux sens Situation: fermé",
-              "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-09-07T09:03:00.000Z"
-            },
-            {
-              "label": "Dorfstrasse, Gurmels dans les deux sens Situation: circulation de transit interdite Raison: travaux de construction",
-              "value": "Fermeture",
-              "detail": "jusqu’au 30 novembre 2026",
-              "date": "2026-10-08T10:45:00.000Z"
-            },
             {
               "label": "Route de Bel-Air, Marly dans les deux sens Situation: fermé Raison: travaux de maintenance",
               "value": "Fermeture",
@@ -601,31 +589,58 @@
               "date": "2026-11-02T10:34:00.000Z"
             },
             {
-              "label": "Route de la Gare, Grolley dans les deux sens Situation: circulation de transit interdite Raison: travaux de construction",
-              "value": "Fermeture",
-              "detail": "jusqu’au 4 décembre 2026",
-              "date": "2026-11-04T13:34:00.000Z"
-            },
-            {
               "label": "Le Châtelard <-> Lac d'Emmoson entre Localité Le Châtelard et Localité Emosson Situation: fermé Raison: fermeture hivernale",
               "value": "Fermeture",
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Arangässlein 9, Murten dans les deux sens Situation: circulation de transit interdite Raison: travaux de construction",
+              "label": "Grand-Rue, Estavayer-le-Lac dans les deux sens Situation: fermé Raison: manifestation Gestion du trafic: voie bloquée",
               "value": "Fermeture",
-              "detail": "jusqu’au 3 décembre 2026",
-              "date": "2026-11-16T13:31:00.000Z"
+              "detail": "jusqu’au 5 décembre 2026",
+              "date": "2026-11-26T10:06:00.000Z"
+            },
+            {
+              "label": "Route de la Colline, Marly dans les deux sens Situation: circulation de transit interdite",
+              "value": "Fermeture",
+              "detail": "jusqu’au 18 décembre 2026",
+              "date": "2026-11-28T07:00:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz entre Carrefour Pré-De-Chêne et Carrefour La Sionge Situation: fermé Raison: travaux de maintenance",
+              "value": "Fermeture",
+              "detail": "jusqu’au 11 décembre 2026",
+              "date": "2026-12-03T14:04:00.000Z"
+            },
+            {
+              "label": "189 Epagny <-> Riaz entre Carrefour La Pãla et Carrefour La Sionge Situation: fermé Raison: travaux de construction",
+              "value": "Fermeture",
+              "detail": "jusqu’au 12 décembre 2026",
+              "date": "2026-12-03T14:45:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Communication : fermeture des bureaux",
+              "date": "2026-12-04T10:41:22.000Z",
+              "url": "https://www.fr.ch/dsjs/opf/actualites/communication-fermeture-des-bureaux"
+            },
+            {
+              "label": "Cortège de la Saint-Nicolas à Fribourg : restrictions de circulation et recommandations",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/cortege-de-la-saint-nicolas-a-fribourg-restrictions-de-circulation-et-recommandations"
+            },
+            {
+              "label": "St. Nikolaus-Umzug in Freiburg: Verkehrseinschränkungen und Empfehlungen",
+              "date": "2026-12-02T08:56:24.000Z",
+              "url": "https://www.fr.ch/de/sjsd/pol/news/st-nikolaus-umzug-in-freiburg-verkehrseinschraenkungen-und-empfehlungen"
+            },
             {
               "label": "Restriction de circulation - Route des Arsenaux - dimanche 29 novembre 2026 (05h30 - 19h00)",
               "date": "2026-11-24T07:47:26.000Z",
@@ -640,24 +655,9 @@
               "label": "Avry-Prez: Eine Verbindung für mehr Sicherheit im Fuss- und Veloverkehr",
               "date": "2026-11-17T09:01:09.000Z",
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Botterens-Villarbeney: ein Projekt für mehr Sicherheit im Fuss- und Veloverkehr",
-              "date": "2026-11-13T14:02:03.000Z",
-              "url": "https://www.fr.ch/de/rimu/news/botterens-villarbeney-ein-projekt-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
-            },
-            {
-              "label": "Restriction de circulation - Pont du Milieu - Le 18 novembre 2026",
-              "date": "2026-11-11T09:49:50.000Z",
-              "url": "https://www.ville-fribourg.ch/actualites/restriction-de-circulation-pont-du-milieu-le-18-novembre-2026"
-            },
-            {
-              "label": "Bossonnens : la route cantonale de Vevey réaménagée pour améliorer la sécurité des usagers",
-              "date": "2026-11-10T11:07:01.000Z",
-              "url": "https://www.fr.ch/dime/actualites/bossonnens-la-route-cantonale-de-vevey-reamenagee-pour-ameliorer-la-securite-des-usagers"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -721,7 +721,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

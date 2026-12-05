@@ -4,8 +4,8 @@
   "section": "canton-ge",
   "canton": "GE",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T06:56:04.789Z",
-  "contentHash": "453322a483862a2a37f2eea333bb68d0b2af7b342bdaf1b4d87d64536e1dbe5b",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "2250121c52e1ff0baa6ea296abcaa7fbb5ecae50e78b07beac1e54395cc1a6f1",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,12 +14,17 @@
     },
     {
       "id": "farmacie-di-turno",
-      "updatedAt": "2026-11-27T14:17:21.889Z",
+      "updatedAt": "2026-12-05T06:07:18.662Z",
+      "keyFacts": 0
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -61,37 +66,51 @@
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Servizio ufficiale dei turni farmacia",
           "sourceUrl": "https://pharmageneve.swiss/pharmacie-de-garde/",
-          "updatedAt": "2026-11-27T14:17:21.889Z"
+          "updatedAt": "2026-12-05T06:07:18.662Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Genève",
+              "value": "2 °C",
+              "detail": "oggi da 2 a 6 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -99,37 +118,37 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
-              "label": "Crack à Genève: le canton renforce la réduction des risques et ouvre de nouvelles perspectives de traitement",
-              "date": "2026-11-27",
-              "url": "https://www.ge.ch/node/45572"
+              "label": "OCIRT-Formation 130-26 - Maintien au travail des salariés seniors : enjeux de santé au travail",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/41977"
             },
             {
-              "label": "Vous avez désormais accès à un suivi de vos formations en santé et sécurité au travail",
-              "date": "2026-11-25",
-              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19158"
+              "label": "Chômage : du nouveau pour les bénéficiaires d’un congé de paternité ou d’adoption",
+              "date": "2026-12-03",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19170"
             },
             {
-              "label": "Le site internet de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24T13:15:00.000Z",
-              "url": "https://statistique.ge.ch/rss/affiche_article.asp?utm_source=reader&utm_medium=itm&utm_term=rss&utm_content=guid_10899&utm_campaign=ocstat&url=https://statistique.ge.ch/actualites/welcome.asp?actu=6093"
+              "label": "EpiScope - décembre 2026 - virus hivernaux, port du masque, MSSA résistants, déclarations obligatoires 2027, fiches aide-mémoires vaccination 65+",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45736"
             },
             {
-              "label": "Les HUG renforcent la sécurité au Service des urgences adultes avec un dispositif de vidéoprotection",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/hug-renforcent-securite-au-service-urgences-adultes-avec-dispositif-videoprotection"
+              "label": "Obligation d'annoncer les emplois vacants en 2027",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45534"
             },
             {
-              "label": "Quatre experts des HUG parmi les chercheuses et chercheurs les plus cités au monde",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/quatre-experts-hug-parmi-chercheuses-chercheurs-plus-cites-au-monde"
+              "label": "Pour Noël, donnez votre sang : un cadeau qui peut sauver des vies",
+              "date": "2026-12-03",
+              "url": "https://www.hug.ch/actualite/pour-noel-donnez-votre-sang-cadeau-qui-peut-sauver-vies"
             },
             {
-              "label": "Le site de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24",
-              "url": "https://www.crfginfo.org/fr/actualites/le-site-de-lobservatoire-statistique-transfrontalier-fait-peau-neuve"
+              "label": "Liste non exhaustive des établissements genevois proposant des réductions aux personnes inscrites au chômage",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/44739"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -209,7 +228,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "GE",
@@ -248,37 +267,51 @@
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Official pharmacy duty service",
           "sourceUrl": "https://pharmageneve.swiss/pharmacie-de-garde/",
-          "updatedAt": "2026-11-27T14:17:21.889Z"
+          "updatedAt": "2026-12-05T06:07:18.662Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Genève",
+              "value": "2 °C",
+              "detail": "today from 2 to 6 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -286,37 +319,37 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
-              "label": "Crack à Genève: le canton renforce la réduction des risques et ouvre de nouvelles perspectives de traitement",
-              "date": "2026-11-27",
-              "url": "https://www.ge.ch/node/45572"
+              "label": "OCIRT-Formation 130-26 - Maintien au travail des salariés seniors : enjeux de santé au travail",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/41977"
             },
             {
-              "label": "Vous avez désormais accès à un suivi de vos formations en santé et sécurité au travail",
-              "date": "2026-11-25",
-              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19158"
+              "label": "Chômage : du nouveau pour les bénéficiaires d’un congé de paternité ou d’adoption",
+              "date": "2026-12-03",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19170"
             },
             {
-              "label": "Le site internet de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24T13:15:00.000Z",
-              "url": "https://statistique.ge.ch/rss/affiche_article.asp?utm_source=reader&utm_medium=itm&utm_term=rss&utm_content=guid_10899&utm_campaign=ocstat&url=https://statistique.ge.ch/actualites/welcome.asp?actu=6093"
+              "label": "EpiScope - décembre 2026 - virus hivernaux, port du masque, MSSA résistants, déclarations obligatoires 2027, fiches aide-mémoires vaccination 65+",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45736"
             },
             {
-              "label": "Les HUG renforcent la sécurité au Service des urgences adultes avec un dispositif de vidéoprotection",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/hug-renforcent-securite-au-service-urgences-adultes-avec-dispositif-videoprotection"
+              "label": "Obligation d'annoncer les emplois vacants en 2027",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45534"
             },
             {
-              "label": "Quatre experts des HUG parmi les chercheuses et chercheurs les plus cités au monde",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/quatre-experts-hug-parmi-chercheuses-chercheurs-plus-cites-au-monde"
+              "label": "Pour Noël, donnez votre sang : un cadeau qui peut sauver des vies",
+              "date": "2026-12-03",
+              "url": "https://www.hug.ch/actualite/pour-noel-donnez-votre-sang-cadeau-qui-peut-sauver-vies"
             },
             {
-              "label": "Le site de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24",
-              "url": "https://www.crfginfo.org/fr/actualites/le-site-de-lobservatoire-statistique-transfrontalier-fait-peau-neuve"
+              "label": "Liste non exhaustive des établissements genevois proposant des réductions aux personnes inscrites au chômage",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/44739"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -391,7 +424,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "GE",
@@ -430,37 +463,51 @@
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Offizieller Apotheken-Notfalldienst",
           "sourceUrl": "https://pharmageneve.swiss/pharmacie-de-garde/",
-          "updatedAt": "2026-11-27T14:17:21.889Z"
+          "updatedAt": "2026-12-05T06:07:18.662Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Genève",
+              "value": "2 °C",
+              "detail": "heute 2 bis 6 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -468,37 +515,37 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
-              "label": "Crack à Genève: le canton renforce la réduction des risques et ouvre de nouvelles perspectives de traitement",
-              "date": "2026-11-27",
-              "url": "https://www.ge.ch/node/45572"
+              "label": "OCIRT-Formation 130-26 - Maintien au travail des salariés seniors : enjeux de santé au travail",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/41977"
             },
             {
-              "label": "Vous avez désormais accès à un suivi de vos formations en santé et sécurité au travail",
-              "date": "2026-11-25",
-              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19158"
+              "label": "Chômage : du nouveau pour les bénéficiaires d’un congé de paternité ou d’adoption",
+              "date": "2026-12-03",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19170"
             },
             {
-              "label": "Le site internet de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24T13:15:00.000Z",
-              "url": "https://statistique.ge.ch/rss/affiche_article.asp?utm_source=reader&utm_medium=itm&utm_term=rss&utm_content=guid_10899&utm_campaign=ocstat&url=https://statistique.ge.ch/actualites/welcome.asp?actu=6093"
+              "label": "EpiScope - décembre 2026 - virus hivernaux, port du masque, MSSA résistants, déclarations obligatoires 2027, fiches aide-mémoires vaccination 65+",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45736"
             },
             {
-              "label": "Les HUG renforcent la sécurité au Service des urgences adultes avec un dispositif de vidéoprotection",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/hug-renforcent-securite-au-service-urgences-adultes-avec-dispositif-videoprotection"
+              "label": "Obligation d'annoncer les emplois vacants en 2027",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45534"
             },
             {
-              "label": "Quatre experts des HUG parmi les chercheuses et chercheurs les plus cités au monde",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/quatre-experts-hug-parmi-chercheuses-chercheurs-plus-cites-au-monde"
+              "label": "Pour Noël, donnez votre sang : un cadeau qui peut sauver des vies",
+              "date": "2026-12-03",
+              "url": "https://www.hug.ch/actualite/pour-noel-donnez-votre-sang-cadeau-qui-peut-sauver-vies"
             },
             {
-              "label": "Le site de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24",
-              "url": "https://www.crfginfo.org/fr/actualites/le-site-de-lobservatoire-statistique-transfrontalier-fait-peau-neuve"
+              "label": "Liste non exhaustive des établissements genevois proposant des réductions aux personnes inscrites au chômage",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/44739"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -573,7 +620,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "GE",
@@ -612,37 +659,51 @@
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-27T23:00:00.000Z"
+              "date": "2026-12-04T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-28T23:00:00.000Z"
+              "date": "2026-12-05T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-29T23:00:00.000Z"
+              "date": "2026-12-06T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-11-30T23:00:00.000Z"
+              "date": "2026-12-07T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-01T23:00:00.000Z"
+              "date": "2026-12-08T23:00:00.000Z"
             },
             {
               "label": "pharma24",
               "detail": "Genève, Genève",
-              "date": "2026-12-02T23:00:00.000Z"
+              "date": "2026-12-09T23:00:00.000Z"
             }
           ],
           "sourceName": "Service officiel des pharmacies de garde",
           "sourceUrl": "https://pharmageneve.swiss/pharmacie-de-garde/",
-          "updatedAt": "2026-11-27T14:17:21.889Z"
+          "updatedAt": "2026-12-05T06:07:18.662Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Genève",
+              "value": "2 °C",
+              "detail": "aujourd’hui de 2 à 6 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -650,37 +711,37 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
-              "label": "Crack à Genève: le canton renforce la réduction des risques et ouvre de nouvelles perspectives de traitement",
-              "date": "2026-11-27",
-              "url": "https://www.ge.ch/node/45572"
+              "label": "OCIRT-Formation 130-26 - Maintien au travail des salariés seniors : enjeux de santé au travail",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/41977"
             },
             {
-              "label": "Vous avez désormais accès à un suivi de vos formations en santé et sécurité au travail",
-              "date": "2026-11-25",
-              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19158"
+              "label": "Chômage : du nouveau pour les bénéficiaires d’un congé de paternité ou d’adoption",
+              "date": "2026-12-03",
+              "url": "https://www.service-public.gouv.fr/particuliers/actualites/A19170"
             },
             {
-              "label": "Le site internet de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24T13:15:00.000Z",
-              "url": "https://statistique.ge.ch/rss/affiche_article.asp?utm_source=reader&utm_medium=itm&utm_term=rss&utm_content=guid_10899&utm_campaign=ocstat&url=https://statistique.ge.ch/actualites/welcome.asp?actu=6093"
+              "label": "EpiScope - décembre 2026 - virus hivernaux, port du masque, MSSA résistants, déclarations obligatoires 2027, fiches aide-mémoires vaccination 65+",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45736"
             },
             {
-              "label": "Les HUG renforcent la sécurité au Service des urgences adultes avec un dispositif de vidéoprotection",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/hug-renforcent-securite-au-service-urgences-adultes-avec-dispositif-videoprotection"
+              "label": "Obligation d'annoncer les emplois vacants en 2027",
+              "date": "2026-12-03",
+              "url": "https://www.ge.ch/node/45534"
             },
             {
-              "label": "Quatre experts des HUG parmi les chercheuses et chercheurs les plus cités au monde",
-              "date": "2026-11-24",
-              "url": "https://www.hug.ch/actualite/quatre-experts-hug-parmi-chercheuses-chercheurs-plus-cites-au-monde"
+              "label": "Pour Noël, donnez votre sang : un cadeau qui peut sauver des vies",
+              "date": "2026-12-03",
+              "url": "https://www.hug.ch/actualite/pour-noel-donnez-votre-sang-cadeau-qui-peut-sauver-vies"
             },
             {
-              "label": "Le site de l'Observatoire statistique transfrontalier fait peau neuve",
-              "date": "2026-11-24",
-              "url": "https://www.crfginfo.org/fr/actualites/le-site-de-lobservatoire-statistique-transfrontalier-fait-peau-neuve"
+              "label": "Liste non exhaustive des établissements genevois proposant des réductions aux personnes inscrites au chômage",
+              "date": "2026-12-02",
+              "url": "https://www.ge.ch/node/44739"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -752,7 +813,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

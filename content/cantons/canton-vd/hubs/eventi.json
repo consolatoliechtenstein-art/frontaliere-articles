@@ -4,17 +4,17 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "79a5eb744438b7ddb4e19d903ea4e18ae97562c3f9547f1aba8ebfc5c7edc5e3",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "54a0f577e18a5c0672943b0ef072b2d409099aa0a35f457347ef4c95d8b11e63",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "106",
+          "value": "81",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Baulmes Christmas Market",
-              "detail": "Baulmes",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baulmes-christmas-market/"
-            },
-            {
-              "label": "LA TEMPERATURA - 15",
+              "label": "Du mudac à Las Vegas : initiation à la magie",
               "detail": "Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/la-temperatura-15/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
             },
             {
-              "label": "Blumengestaltungs-Workshop zu Weihnachten",
-              "detail": "Caveau des Vignerons, Chardonne",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/chardonne/christmas-flower-arranging-workshop_AxV1tck"
+              "label": "Baby massage to music",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
             },
             {
-              "label": "Cabaret Parfumé",
-              "detail": "Base Bar",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/cabaret-parfume_AbADNKd"
+              "label": "Candlelight concert: Douze Cordes String Trio",
+              "detail": "Salavaux, Vully-les-Lacs",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
             },
             {
-              "label": "House of Perreo - 2",
-              "detail": "Jumeaux Jazz Club",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/lausanne/house-of-perreo-2_AUqwZHm"
+              "label": "Serata cinema – Il Grinch",
+              "detail": "Corsier-sur-Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
             },
             {
-              "label": "House of Perreo - 2",
-              "detail": "Losanna, Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/house-of-perreo-3/"
+              "label": "Tales of Delicious Treats",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
             },
             {
-              "label": "Magie de Noël au Cirque de Corcelles",
-              "detail": "Corcelles-près-Payerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/magie-de-noel-au-cirque-de-corcelles/"
+              "label": "Rendez-vous avec une œuvre",
+              "detail": "Collection de l'Art Brut",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
-              "label": "Schweizer Brass-Band-Meisterschaft 2026 (CSBB 2026)",
-              "detail": "2m2c - Montreux Music & Convention Centre, Montreux",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/montreux/schweizer-brass-band-meisterschaft-2026-csbb-2026_Avk87ud"
+              "label": "Waouw Theatre: Quichotte & Pança",
+              "detail": "Théâtre Waouw, Aigle — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
-              "label": "Weihnachtsmarkt mit Werken lokaler Künstler und Kunsthandwerker",
-              "detail": "Galerie-Atelier Arva, Vevey",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/vevey/weihnachtsmarkt-mit-werken-lokaler-kuenstler-und-kunsthandwerker_A6N2Zge"
+              "label": "Intelligent People, by Marc Fayet, translated by Gustave",
+              "detail": "La Tour-de-Peilz — in corso, ultimo giorno: 19 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
-              "label": "Danse & Parkinson",
-              "detail": "Théâtre Sévelin 36",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/danse-und-parkinson_AcP6EEy"
+              "label": "„Intelligente Menschen“ von Marc Fayet, herausgegeben von Gustave",
+              "detail": "Théâtre du Château, La Tour-de-Peilz — in corso, ultimo giorno: 19 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
+            },
+            {
+              "label": "The Mirror Effect - Léonore ConfinoOd",
+              "detail": "Théâtre de l'Odéon, Villeneuve (VD) — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/vaud/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -133,7 +133,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -155,7 +155,7 @@
           "url": "/eventi/vaud/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "VD",
@@ -165,7 +165,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "106",
+          "value": "81",
           "note": "from the site’s events calendar"
         }
       ],
@@ -176,69 +176,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Baulmes Christmas Market",
-              "detail": "Baulmes",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baulmes-christmas-market/"
-            },
-            {
-              "label": "LA TEMPERATURA - 15",
+              "label": "Du mudac à Las Vegas : initiation à la magie",
               "detail": "Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/la-temperatura-15/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
             },
             {
-              "label": "Christmas Flower Arranging Workshop",
-              "detail": "Caveau des Vignerons, Chardonne",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/chardonne/christmas-flower-arranging-workshop_AxV1tck"
+              "label": "Baby massage to music",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
             },
             {
-              "label": "Cabaret Parfumé",
-              "detail": "Base Bar",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/cabaret-parfume_AbADNKd"
+              "label": "Candlelight concert: Douze Cordes String Trio",
+              "detail": "Salavaux, Vully-les-Lacs",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
             },
             {
-              "label": "House of Perreo-2",
-              "detail": "Jumeaux Jazz Club",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/lausanne/house-of-perreo-2_AUqwZHm"
+              "label": "Movie Night – The Grinch",
+              "detail": "Corsier-sur-Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
             },
             {
-              "label": "House of Perreo - 2",
-              "detail": "Losanna, Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/house-of-perreo-3/"
+              "label": "Tales of Delicious Treats",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
             },
             {
-              "label": "Magie de Noël au Cirque de Corcelles",
-              "detail": "Corcelles-près-Payerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/magie-de-noel-au-cirque-de-corcelles/"
+              "label": "A rendezvous with a work of art",
+              "detail": "Collection de l'Art Brut",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
-              "label": "2026 Swiss Brass Band Championship (CSBB 2026)",
-              "detail": "2m2c - Montreux Music & Convention Centre, Montreux",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/montreux/schweizer-brass-band-meisterschaft-2026-csbb-2026_Avk87ud"
+              "label": "Waouw Theatre: Quichotte & Pança",
+              "detail": "Théâtre Waouw, Aigle — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
-              "label": "Christmas Market Featuring Local Artists and Artisans",
-              "detail": "Galerie-Atelier Arva, Vevey",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/vevey/weihnachtsmarkt-mit-werken-lokaler-kuenstler-und-kunsthandwerker_A6N2Zge"
+              "label": "Intelligent People, by Marc Fayet, translated by Gustave",
+              "detail": "La Tour-de-Peilz — ongoing, last day: 19 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
-              "label": "Danse & Parkinson",
-              "detail": "Théâtre Sévelin 36",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/danse-und-parkinson_AcP6EEy"
+              "label": "Intelligent People, by Marc Fayet, translated by Gustave",
+              "detail": "Théâtre du Château, La Tour-de-Peilz — ongoing, last day: 19 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
+            },
+            {
+              "label": "The Mirror Effect - Léonore ConfinoOd",
+              "detail": "Théâtre de l'Odéon, Villeneuve (VD) — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/vaud/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -271,7 +271,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -293,7 +293,7 @@
           "url": "/en/events/vaud/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "VD",
@@ -303,7 +303,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "106",
+          "value": "81",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -314,69 +314,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Weihnachtsmarkt in Baulmes",
-              "detail": "Baulmes",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baulmes-christmas-market/"
-            },
-            {
-              "label": "LA TEMPERATURA - 15",
+              "label": "Du mudac à Las Vegas : initiation à la magie",
               "detail": "Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/la-temperatura-15/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
             },
             {
-              "label": "Blumengestaltungs-Workshop zu Weihnachten",
-              "detail": "Caveau des Vignerons, Chardonne",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/chardonne/christmas-flower-arranging-workshop_AxV1tck"
+              "label": "Babymassage mit Musik",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
             },
             {
-              "label": "Cabaret Parfumé",
-              "detail": "Base Bar",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/cabaret-parfume_AbADNKd"
+              "label": "Kerzenlichtkonzert: Douze Cordes Streichtrio",
+              "detail": "Salavaux, Vully-les-Lacs",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
             },
             {
-              "label": "Haus Perreo - 2",
-              "detail": "Jumeaux Jazz Club",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/lausanne/house-of-perreo-2_AUqwZHm"
+              "label": "Filmabend – Der Grinch",
+              "detail": "Corsier-sur-Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
             },
             {
-              "label": "House of Perreo - 2",
-              "detail": "Losanna, Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/house-of-perreo-3/"
+              "label": "Kulinarische Geschichten",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
             },
             {
-              "label": "Magie de Noël au Cirque de Corcelles",
-              "detail": "Corcelles-près-Payerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/magie-de-noel-au-cirque-de-corcelles/"
+              "label": "Rendez-vous mit einem Kunstwerk",
+              "detail": "Collection de l'Art Brut",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
-              "label": "Schweizer Brass-Band-Meisterschaft 2026 (CSBB 2026)",
-              "detail": "2m2c - Montreux Music & Convention Centre, Montreux",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/montreux/schweizer-brass-band-meisterschaft-2026-csbb-2026_Avk87ud"
+              "label": "Theater Waouw: Quichotte & Pança",
+              "detail": "Théâtre Waouw, Aigle — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
-              "label": "Weihnachtsmarkt mit Werken lokaler Künstler und Kunsthandwerker",
-              "detail": "Galerie-Atelier Arva, Vevey",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/vevey/weihnachtsmarkt-mit-werken-lokaler-kuenstler-und-kunsthandwerker_A6N2Zge"
+              "label": "„Intelligente Menschen“ von Marc Fayet, herausgegeben von Gustave",
+              "detail": "La Tour-de-Peilz — läuft, letzter Tag: 19. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
-              "label": "Danse & Parkinson",
-              "detail": "Théâtre Sévelin 36",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/danse-und-parkinson_AcP6EEy"
+              "label": "„Intelligente Menschen“ von Marc Fayet, herausgegeben von Gustave",
+              "detail": "Théâtre du Château, La Tour-de-Peilz — läuft, letzter Tag: 19. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
+            },
+            {
+              "label": "L'Spiegeleffekt - Leonore ConfinoOd",
+              "detail": "Théâtre de l'Odéon, Villeneuve (VD) — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/waadt/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -409,7 +409,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -431,7 +431,7 @@
           "url": "/de/veranstaltungen/waadt/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "VD",
@@ -441,7 +441,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "106",
+          "value": "81",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -452,69 +452,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Marché de Noël de Baulmes",
-              "detail": "Baulmes",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baulmes-christmas-market/"
-            },
-            {
-              "label": "LA TEMPERATURA - 15",
+              "label": "Du mudac à Las Vegas : initiation à la magie",
               "detail": "Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/la-temperatura-15/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
             },
             {
-              "label": "Atelier de décoration florales pour Noël",
-              "detail": "Caveau des Vignerons, Chardonne",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/chardonne/christmas-flower-arranging-workshop_AxV1tck"
+              "label": "Massage pour bébé en musique",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
             },
             {
-              "label": "Cabaret Parfumé",
-              "detail": "Base Bar",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/cabaret-parfume_AbADNKd"
+              "label": "Concert à la Bougie: Douze Cordes Streichtrio",
+              "detail": "Salavaux, Vully-les-Lacs",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
             },
             {
-              "label": "Maison de Perreo - 2",
-              "detail": "Jumeaux Jazz Club",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/lausanne/house-of-perreo-2_AUqwZHm"
+              "label": "Soirée cinéma - Le Grinch",
+              "detail": "Corsier-sur-Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
             },
             {
-              "label": "House of Perreo - 2",
-              "detail": "Losanna, Lausanne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/house-of-perreo-3/"
+              "label": "Contes gourmands",
+              "detail": "Vevey",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
             },
             {
-              "label": "Magie de Noël au Cirque de Corcelles",
-              "detail": "Corcelles-près-Payerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/magie-de-noel-au-cirque-de-corcelles/"
+              "label": "Date avec une œuvre",
+              "detail": "Collection de l'Art Brut",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
-              "label": "Championnat Suisse des Brass Band (CSBB 2026)",
-              "detail": "2m2c - Montreux Music & Convention Centre, Montreux",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/montreux/schweizer-brass-band-meisterschaft-2026-csbb-2026_Avk87ud"
+              "label": "Théâtre Waouw : Quichotte & Pança",
+              "detail": "Théâtre Waouw, Aigle — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
-              "label": "Marché de Noël d'artistes et artisans locaux de l'ARVA",
-              "detail": "Galerie-Atelier Arva, Vevey",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/vevey/weihnachtsmarkt-mit-werken-lokaler-kuenstler-und-kunsthandwerker_A6N2Zge"
+              "label": "Des gens intelligents - De Marc Fayet, par Le Gustave",
+              "detail": "La Tour-de-Peilz — en cours, dernier jour : 19 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
-              "label": "Danse & Parkinson",
-              "detail": "Théâtre Sévelin 36",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/danse-und-parkinson_AcP6EEy"
+              "label": "Des gens intelligents - De Marc Fayet, par Le Gustave",
+              "detail": "Théâtre du Château, La Tour-de-Peilz — en cours, dernier jour : 19 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
+            },
+            {
+              "label": "L'effet Miroir - Léonore Confino",
+              "detail": "Théâtre de l'Odéon, Villeneuve (VD) — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/vaud/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -547,7 +547,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -569,7 +569,7 @@
           "url": "/fr/evenements/vaud/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

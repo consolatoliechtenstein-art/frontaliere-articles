@@ -4,12 +4,12 @@
   "section": "canton-ti",
   "canton": "TI",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "b3001f5f4b85100bce9f0623e5b2819809dfbc59b8dbc7487fea3243d3e04a9e",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "6ae3c1dba8db60f34bd89d6a19fb2efbd585664d12e9674d737e82cc8e6f4557",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "216",
+          "value": "193",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,68 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Caffè riparazione",
-              "detail": "6500, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65060"
-            },
-            {
-              "label": "Non è “solo” mal di testa: è cefalea",
-              "detail": "Il Centro, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65168"
-            },
-            {
-              "label": "Open Day alle Scuole Santa Maria",
-              "detail": "Scuole Santa Maria, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64340"
-            },
-            {
-              "label": "Il mercatino solidale benefico di Natale di Mario",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64830"
+              "label": "Winter Season Opening",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64186"
             },
             {
               "label": "Mercatino benefico di Mario",
               "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65123"
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65123"
             },
             {
-              "label": "White Saturday",
-              "detail": "Aula Magna Scuole Nord, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65073"
+              "label": "La magia del Natale arriva a Tenero-Contra!",
+              "detail": "Piazza Canevascini, Tenero-Contra",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65082"
             },
             {
-              "label": "Mercatino di Natale - Chironico",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/suche/chironico/weihnachtsmarkt-von-chironico_ACHyZR9"
+              "label": "Ultra – oltre l'arte e il design",
+              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65161"
             },
             {
-              "label": "Nando Snozzi | Ultima ipotesi senza cornice",
-              "detail": "Castel Grande, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65102"
+              "label": "Le spampezie di Prato Leventina",
+              "detail": "Museo di Leventina, Giornico",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65173"
             },
             {
-              "label": "Il lascito di Giovanni Anselmo - Talk",
-              "detail": "Repetto Gallery, Lugano",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64977"
+              "label": "Aline d'Auria - Mai più, tra poco, spesso, un tempo.",
+              "detail": "Casa Rotonda",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64617"
             },
             {
-              "label": "Tombola a bordo",
-              "detail": "Ferrovia Vigezzina-Centovalli, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64806"
+              "label": "Planetario",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63445"
+            },
+            {
+              "label": "Robot - Esposizione interattiva",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63442"
+            },
+            {
+              "label": "Basquiat: atmosfere natalizie - Atelier",
+              "detail": "Museo in erba, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+            },
+            {
+              "label": "Sake Discovery Day",
+              "detail": "Antico Grotto Ticino, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64732"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/ticino/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -162,7 +163,7 @@
           "url": "/articoli-frontaliere/eventi-weekend-ticino/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "TI",
@@ -172,7 +173,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "216",
+          "value": "193",
           "note": "from the site’s events calendar"
         }
       ],
@@ -183,68 +184,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Coffee machine repair",
-              "detail": "6500, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65060"
-            },
-            {
-              "label": "It’s not “just” a headache: it’s cephalalgia",
-              "detail": "Il Centro, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65168"
-            },
-            {
-              "label": "Open Day at Santa Maria Schools",
-              "detail": "Scuole Santa Maria, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64340"
-            },
-            {
-              "label": "Mario's Christmas charity market",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64830"
+              "label": "Inter Season Opening",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64186"
             },
             {
               "label": "Mario's charity market",
               "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65123"
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65123"
             },
             {
-              "label": "Satur",
-              "detail": "Aula Magna Scuole Nord, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65073"
+              "label": "The magic of Christmas is coming to Tenero-Contra!",
+              "detail": "Piazza Canevascini, Tenero-Contra",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65082"
             },
             {
-              "label": "Chironico Christmas Market",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/suche/chironico/weihnachtsmarkt-von-chironico_ACHyZR9"
+              "label": "Ultra – beyond art and design",
+              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65161"
             },
             {
-              "label": "Nando Snozzi | Latest design without a frame",
-              "detail": "Castel Grande, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65102"
+              "label": "The “Spampezie” of Prato Leventina",
+              "detail": "Museo di Leventina, Giornico",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65173"
             },
             {
-              "label": "The Legacy of Giovanni Anselmo – Talk",
-              "detail": "Repetto Gallery, Lugano",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64977"
+              "label": "Aline d 'Auria - Never again, soon, often, once.",
+              "detail": "Casa Rotonda",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64617"
             },
             {
-              "label": "Tombola on board",
-              "detail": "Ferrovia Vigezzina-Centovalli, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64806"
+              "label": "Planetarium",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63445"
+            },
+            {
+              "label": "Robot - Interactive Display",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63442"
+            },
+            {
+              "label": "Basquiat: Christmas vibes – Workshop",
+              "detail": "Museo in erba, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+            },
+            {
+              "label": "Sake Discover Da",
+              "detail": "Antico Grotto Ticino, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64732"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/ticino/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -312,7 +314,7 @@
           "url": "/en/cross-border-articles/weekend-events-ticino/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "TI",
@@ -322,7 +324,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "216",
+          "value": "193",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -333,68 +335,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Kaffee Reparatur",
-              "detail": "6500, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65060"
-            },
-            {
-              "label": "Es ist nicht „nur“ Kopfschmerz: Es ist Cephalea",
-              "detail": "Il Centro, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65168"
-            },
-            {
-              "label": "Tag der offenen Tür in den Santa Maria-Schulen",
-              "detail": "Scuole Santa Maria, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64340"
-            },
-            {
-              "label": "Marios Weihnachts-Wohltätigkeitsmarkt",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64830"
+              "label": "Eröffnung der Wintersaison",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64186"
             },
             {
               "label": "Marios Wohltätigkeitsmarkt",
               "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65123"
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65123"
             },
             {
-              "label": "Weißer Samstag",
-              "detail": "Aula Magna Scuole Nord, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65073"
+              "label": "Die Magie von Weihnachten kommt nach Tenero-Contra!",
+              "detail": "Piazza Canevascini, Tenero-Contra",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65082"
             },
             {
-              "label": "Weihnachtsmarkt von Chironico",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/suche/chironico/weihnachtsmarkt-von-chironico_ACHyZR9"
+              "label": "Ultra – Jenseits von Kunst und Design",
+              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65161"
             },
             {
-              "label": "Nando Snozzi | Letzte Hypothese ohne Rahmen",
-              "detail": "Castel Grande, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65102"
+              "label": "Die Spampezzien aus Prato Leventina",
+              "detail": "Museo di Leventina, Giornico",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65173"
             },
             {
-              "label": "Das Vermächtnis von Giovanni Anselmo – Talk",
-              "detail": "Repetto Gallery, Lugano",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64977"
+              "label": "Aline d 'Auria - Nie wieder, bald, oft, einst.",
+              "detail": "Casa Rotonda",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64617"
             },
             {
-              "label": "Tombola an Bord",
-              "detail": "Ferrovia Vigezzina-Centovalli, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64806"
+              "label": "Planetarium",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63445"
+            },
+            {
+              "label": "Roboter - Interaktive Ausstellung",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63442"
+            },
+            {
+              "label": "Basquiat: Weihnachtsstimmung – Atelier",
+              "detail": "Museo in erba, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+            },
+            {
+              "label": "Sake-Entdeckungstag",
+              "detail": "Antico Grotto Ticino, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64732"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/tessin/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -462,7 +465,7 @@
           "url": "/de/grenzgaenger-artikel/wochenend-veranstaltungen-tessin/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "TI",
@@ -472,7 +475,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "216",
+          "value": "193",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -483,68 +486,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Réparation de machines à café",
-              "detail": "6500, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65060"
-            },
-            {
-              "label": "Ce n’est pas « seulement » un mal de tête : c’est une céphalée",
-              "detail": "Il Centro, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65168"
-            },
-            {
-              "label": "Journée portes ouvertes aux écoles Santa Maria",
-              "detail": "Scuole Santa Maria, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64340"
-            },
-            {
-              "label": "Le marché caritatif de Noël de Mario",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64830"
+              "label": "Ouverture de la saison d’hiver",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64186"
             },
             {
               "label": "Boutique caritative de Mario",
               "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65123"
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65123"
             },
             {
-              "label": "Samedi blanc",
-              "detail": "Aula Magna Scuole Nord, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65073"
+              "label": "La magie de Noël arrive à Tenero-Contra !",
+              "detail": "Piazza Canevascini, Tenero-Contra",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65082"
             },
             {
-              "label": "Marché de Noël de Chironico",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/suche/chironico/weihnachtsmarkt-von-chironico_ACHyZR9"
+              "label": "Ultra – au-delà de l’art et du design",
+              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65161"
             },
             {
-              "label": "Nando Snozzi | Dernière hypothèse sans cadre",
-              "detail": "Castel Grande, Bellinzona",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/65102"
+              "label": "Les « spampezie » de Prato Leventina",
+              "detail": "Museo di Leventina, Giornico",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65173"
             },
             {
-              "label": "L’héritage de Giovanni Anselmo - Conférence",
-              "detail": "Repetto Gallery, Lugano",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64977"
+              "label": "Aline d'Auria - Plus jamais, bientôt, souvent, depuis longtemps.",
+              "detail": "Casa Rotonda",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64617"
             },
             {
-              "label": "Tombola à bord",
-              "detail": "Ferrovia Vigezzina-Centovalli, Locarno",
-              "date": "2026-11-28",
-              "url": "https://www.tio.ch/agenda/day/20261128/64806"
+              "label": "Planétarium",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63445"
+            },
+            {
+              "label": "Robot - Exposition interactive",
+              "detail": "L'ideatorio, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/63442"
+            },
+            {
+              "label": "Basquiat : atmosphères de Noël - Atelier",
+              "detail": "Museo in erba, Lugano",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+            },
+            {
+              "label": "Journée de découverte du saké",
+              "detail": "Antico Grotto Ticino, Mendrisio",
+              "date": "2026-12-05",
+              "url": "https://www.tio.ch/agenda/day/20261205/64732"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/tessin/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -612,7 +616,7 @@
           "url": "/fr/articles-frontalier/evenements-week-end-tessin/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

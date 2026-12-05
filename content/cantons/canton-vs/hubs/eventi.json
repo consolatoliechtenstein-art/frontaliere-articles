@@ -4,12 +4,12 @@
   "section": "canton-vs",
   "canton": "VS",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "2a51ef5d5545a5fa4630856b7197039f8568aaef8a3719394812048188e76a2f",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "ee255045ce90c0f70cbed4a4077625c3b96ad496a77172b7d70ea6567baaacb0",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "68",
+          "value": "65",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Butter, Jam, and Literature - Olivier May",
-              "detail": "Sion / Sitten, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/beurre-confiture-et-litterature-1/"
+              "label": "The 2026 Christmas Market",
+              "detail": "Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
             },
             {
-              "label": "Winter magic Simplon village",
-              "detail": "Simplon Dorf, Simplon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/winter-magic-simplon-village/"
+              "label": "Tuba-Christmas Zermatt",
+              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
             },
             {
-              "label": "Atelier l'Azuré : Atelier de peinture intuitive surprise [EN]",
-              "detail": "Martigny",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/atelier-lazure-atelier-de-peinture-intuitive-surprise-en/"
+              "label": "Night trike Fiesch-Fieschertal",
+              "detail": "Fiesch, Fieschertal",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
             },
             {
-              "label": "Passions baroques II",
-              "detail": "NODA BCVS - Salle de concerts et congrès, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/sion/baroque-passions-ii_AcUdnWq"
+              "label": "Eritrean Evening",
+              "detail": "Ville de Sierre, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/brig/nija-f-grim-de-mortem_AZr7ieb"
+              "label": "ANALOG SOCIETY",
+              "detail": "Savièse",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2, Brig-Glis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/nija-f-grim-de-mortem/"
+              "label": "Anach Cuan [CH-VS] – Captain Zak [CH-VS]",
+              "detail": "Hacienda, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
             },
             {
-              "label": "Musique de la saga Twilight",
-              "detail": "Pôle Musique Sion, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/sion/music-from-the-twilight-saga_A49RuGu"
+              "label": "Lost in Kyiv - TBA",
+              "detail": "Le Manoir de la Ville de Martigny, Martigny",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
             },
             {
-              "label": "Kirchenauszug St. Niklaus",
-              "detail": "Kirche St. Oswald, St. Niklaus",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kirchenauszug-st-niklaus/"
+              "label": "IMMERSIVE MEDIEVAL EVENING – SION",
+              "detail": "Sion / Sitten, Sion — in corso, ultimo giorno: 5 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
             },
             {
-              "label": "Circa - Wolf",
-              "detail": "Monthey",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/circa-wolf/"
+              "label": "Briger Chrischchindlimärt",
+              "detail": "Stadtplatz — in corso, ultimo giorno: 8 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
-              "label": "X-mas SONGS",
-              "detail": "MEbU - Münster Earport, Goms",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+              "label": "Continental Cup",
+              "detail": "3985 Geschinen, Goms — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/vallese/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/vallese/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "VS",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "68",
+          "value": "65",
           "note": "from the site’s events calendar"
         }
       ],
@@ -138,69 +138,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Butter, Jam, and Literature - Olivier May",
-              "detail": "Sion / Sitten, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/beurre-confiture-et-litterature-1/"
+              "label": "The 2026 Christmas Market",
+              "detail": "Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
             },
             {
-              "label": "Winter magic Simplon village",
-              "detail": "Simplon Dorf, Simplon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/winter-magic-simplon-village/"
+              "label": "Tuba-Christmas Zermatt",
+              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
             },
             {
-              "label": "Atelier l'Azuré : Atelier de peinture intuitive surprise [EN]",
-              "detail": "Martigny",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/atelier-lazure-atelier-de-peinture-intuitive-surprise-en/"
+              "label": "Night trike Fiesch-Fieschertal",
+              "detail": "Fiesch, Fieschertal",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
             },
             {
-              "label": "Baroque passions II",
-              "detail": "NODA BCVS - Salle de concerts et congrès, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/sion/baroque-passions-ii_AcUdnWq"
+              "label": "Eritrean Evening",
+              "detail": "Ville de Sierre, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/brig/nija-f-grim-de-mortem_AZr7ieb"
+              "label": "ANALOG SOCIETY",
+              "detail": "Savièse",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2, Brig-Glis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/nija-f-grim-de-mortem/"
+              "label": "Anach Cuan [CH-VS] - Captain Zak [CH-VS]",
+              "detail": "Hacienda, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
             },
             {
-              "label": "Music from the Twilight Saga",
-              "detail": "Pôle Musique Sion, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/sion/music-from-the-twilight-saga_A49RuGu"
+              "label": "Lost in Kyiv - TBA",
+              "detail": "Le Manoir de la Ville de Martigny, Martigny",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
             },
             {
-              "label": "Kirchenauszug St. Niklaus",
-              "detail": "Kirche St. Oswald, St. Niklaus",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kirchenauszug-st-niklaus/"
+              "label": "IMMERSIVE MEDIEVAL EVENING – SION",
+              "detail": "Sion / Sitten, Sion — ongoing, last day: 5 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
             },
             {
-              "label": "Circa - Wolf",
-              "detail": "Monthey",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/circa-wolf/"
+              "label": "Briger Chrischchindlimärt",
+              "detail": "Stadtplatz — ongoing, last day: 8 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
-              "label": "X-mas SONGS",
-              "detail": "MEbU - Münster Earport, Goms",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+              "label": "Continental Cup",
+              "detail": "3985 Geschinen, Goms — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/valais/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/valais/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "VS",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "68",
+          "value": "65",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -243,69 +243,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Butter, Marmelade und Literatur – Olivier May",
-              "detail": "Sion / Sitten, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/beurre-confiture-et-litterature-1/"
+              "label": "Der Weihnachtsmarkt 2026",
+              "detail": "Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
             },
             {
-              "label": "Winterzauber Simplon Dorf",
-              "detail": "Simplon Dorf, Simplon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/winter-magic-simplon-village/"
+              "label": "Tuba-Christmas Zermatt",
+              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
             },
             {
-              "label": "Atelier l'Azuré : Atelier de peinture intuitive surprise [DE]",
-              "detail": "Martigny",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/atelier-lazure-atelier-de-peinture-intuitive-surprise-en/"
+              "label": "Night trike Fiesch-Fieschertal",
+              "detail": "Fiesch, Fieschertal",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
             },
             {
-              "label": "Passions baroques II",
-              "detail": "NODA BCVS - Salle de concerts et congrès, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/sion/baroque-passions-ii_AcUdnWq"
+              "label": "Eritreischer Abend",
+              "detail": "Ville de Sierre, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/brig/nija-f-grim-de-mortem_AZr7ieb"
+              "label": "ANALOG SOCIETY",
+              "detail": "Savièse",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2, Brig-Glis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/nija-f-grim-de-mortem/"
+              "label": "Anach Cuan [CH-VS] – Captain Zak [CH-VS]",
+              "detail": "Hacienda, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
             },
             {
-              "label": "Musique de la saga Twilight",
-              "detail": "Pôle Musique Sion, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/sion/music-from-the-twilight-saga_A49RuGu"
+              "label": "Lost in Kyiv - TBA",
+              "detail": "Le Manoir de la Ville de Martigny, Martigny",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
             },
             {
-              "label": "Kirchenauszug St. Niklaus",
-              "detail": "Kirche St. Oswald, St. Niklaus",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kirchenauszug-st-niklaus/"
+              "label": "EIN TAUCHERLEBNIS IN DAS MITTELALTER – SION",
+              "detail": "Sion / Sitten, Sion — läuft, letzter Tag: 5. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
             },
             {
-              "label": "Circa - Wolf",
-              "detail": "Monthey",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/circa-wolf/"
+              "label": "Briger Chrischchindlimärt",
+              "detail": "Stadtplatz — läuft, letzter Tag: 8. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
-              "label": "X-mas SONGS",
-              "detail": "MEbU - Münster Earport, Goms",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+              "label": "Continental Cup",
+              "detail": "3985 Geschinen, Goms — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/wallis/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/wallis/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "VS",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "68",
+          "value": "65",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -348,69 +348,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Beurre, confiture et littérature",
-              "detail": "Sion / Sitten, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/beurre-confiture-et-litterature-1/"
+              "label": "Le marché de Noël 2026",
+              "detail": "Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
             },
             {
-              "label": "Magie hivernale du village de Simplon",
-              "detail": "Simplon Dorf, Simplon",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/winter-magic-simplon-village/"
+              "label": "Tuba-Christmas Zermatt",
+              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
             },
             {
-              "label": "Atelier l'Azuré : Atelier de peinture intuitive surprise",
-              "detail": "Martigny",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/atelier-lazure-atelier-de-peinture-intuitive-surprise-en/"
+              "label": "Night trike Fiesch-Fieschertal",
+              "detail": "Fiesch, Fieschertal",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
             },
             {
-              "label": "Passions baroques II",
-              "detail": "NODA BCVS - Salle de concerts et congrès, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/this-that/sion/baroque-passions-ii_AcUdnWq"
+              "label": "Soirée érythréenne",
+              "detail": "Ville de Sierre, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/brig/nija-f-grim-de-mortem_AZr7ieb"
+              "label": "ANALOG SOCIETY",
+              "detail": "Savièse",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
             },
             {
-              "label": "Nija F. + Grim De Mortem",
-              "detail": "PlattuLadu2, Brig-Glis",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/nija-f-grim-de-mortem/"
+              "label": "Anach Cuan [CH-VS] - Captain Zak [CH-VS]",
+              "detail": "Hacienda, Sierre",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
             },
             {
-              "label": "Musique de la saga Twilight",
-              "detail": "Pôle Musique Sion, Sion",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/events/music/sion/music-from-the-twilight-saga_A49RuGu"
+              "label": "Lost in Kyiv - TBA",
+              "detail": "Le Manoir de la Ville de Martigny, Martigny",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
             },
             {
-              "label": "Kirchenauszug St. Niklaus",
-              "detail": "Kirche St. Oswald, St. Niklaus",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kirchenauszug-st-niklaus/"
+              "label": "SOIRÉE IMMERSIVE MÉDIÉVALE – SION",
+              "detail": "Sion / Sitten, Sion — en cours, dernier jour : 5 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
             },
             {
-              "label": "Circa - Wolf",
-              "detail": "Monthey",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/circa-wolf/"
+              "label": "Le marché aux puces de Brigue",
+              "detail": "Stadtplatz — en cours, dernier jour : 8 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
-              "label": "X-mas SONGS",
-              "detail": "MEbU - Münster Earport, Goms",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+              "label": "Continental Cup",
+              "detail": "3985 Geschinen, Goms — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/valais/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/valais/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

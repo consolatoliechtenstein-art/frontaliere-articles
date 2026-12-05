@@ -4,8 +4,8 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "ef035628e70fcaf77343a12a4c52e0a86676944f1413543393aa35c165940a70",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "c6938eee6dec97574f01a89d9b25eb5f92e21dd7ed7ad4ad27acc14ca052630e",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,8 +13,18 @@
       "keyFacts": 1
     },
     {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -30,6 +40,11 @@
           "value": "681,50 CHF",
           "note": "regione di premio 1, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "9",
+          "note": "offerta mediana 490 CHF"
         }
       ],
       "dataBlocks": [
@@ -59,6 +74,51 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "BE127",
+              "value": "40.000 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231837"
+            },
+            {
+              "label": "BE8855",
+              "value": "10.500 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231838"
+            },
+            {
+              "label": "BE64246",
+              "value": "790 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231839"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://auktion-be.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Bern",
+              "value": "-1 °C",
+              "detail": "oggi da -1 a 2 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
@@ -74,7 +134,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/gesundheit-am-arbeitsplatz-zeitdruck-groesste-herausforderung"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -115,16 +175,16 @@
           "date": "2026-08-21T20:18:13.610Z"
         },
         {
-          "title": "Autorizzazione edilizia a Berna: requisiti e procedura",
-          "url": "/articoli-svizzera/permesso-edilizio-berna-procedura/",
-          "excerpt": "Cantone di Berna: quando serve l'autorizzazione edilizia, quali documenti preparare e perché i lavori non possono iniziare prima del permesso.",
-          "date": "2026-10-06T01:17:07.729Z"
-        },
-        {
           "title": "A scuola solo 4 giorni, l'esperimento (per ora) convince",
           "url": "/articoli-svizzera/scuola-4-giorni-belp/",
           "excerpt": "Da tre settimane, a Belp, nel Canton Berna, è in corso un nuovo progetto pilota con 4 giorni di scuola e 6 settimane di vacanza.",
           "date": "2026-09-04T21:47:50.000Z"
+        },
+        {
+          "title": "Patente di guida a Berna: conversione e requisiti",
+          "url": "/articoli-svizzera/patent-canton-bern-conversion-exams/",
+          "excerpt": "La conversione della patente di guida estera nel Canton di Berna richiede l'esame teorico e pratico, nonché la frequentazione di corsi obbligatori. L'ufficio della circolazione competente è responsabile…",
+          "date": "2026-08-13T17:49:01.339Z"
         }
       ],
       "latestCantonArticles": [],
@@ -154,7 +214,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BE",
@@ -167,6 +227,11 @@
           "value": "681.50 CHF",
           "note": "premium region 1, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "9",
+          "note": "typical bid 490 CHF"
         }
       ],
       "dataBlocks": [
@@ -196,6 +261,51 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "BE127",
+              "value": "40,000 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231837"
+            },
+            {
+              "label": "BE8855",
+              "value": "10,500 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231838"
+            },
+            {
+              "label": "BE64246",
+              "value": "790 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231839"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://auktion-be.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Bern",
+              "value": "-1 °C",
+              "detail": "today from -1 to 2 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
@@ -211,7 +321,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/gesundheit-am-arbeitsplatz-zeitdruck-groesste-herausforderung"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -252,16 +362,16 @@
           "date": "2026-08-21T20:18:13.610Z"
         },
         {
-          "title": "Building permit in Bern: requirements and procedure",
-          "url": "/en/swiss-articles/bern-building-permit-process/",
-          "excerpt": "Canton of Bern: when a building permit is required, which documents to prepare, and why work cannot begin before the permit.",
-          "date": "2026-10-06T01:17:07.729Z"
-        },
-        {
           "title": "At school only 4 days, the experiment (for now) convinces",
           "url": "/en/swiss-articles/school-4-days-belp/",
           "excerpt": "For three weeks, in Belp, in the Canton of Bern, a new pilot project has been underway with 4 days of school and 6 weeks of vacation.",
           "date": "2026-09-04T21:47:50.000Z"
+        },
+        {
+          "title": "Driving licence in Bern: conversion and requirements",
+          "url": "/en/swiss-articles/canton-of-bern-driving-license-conversion-and-exams/",
+          "excerpt": "The conversion of the foreign driver's license in the Canton of Bern requires the theoretical and practical examination, as well as the attendance of compulsory courses. The relevant circulation office is responsible…",
+          "date": "2026-08-13T17:49:01.339Z"
         }
       ],
       "latestCantonArticles": [],
@@ -287,7 +397,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BE",
@@ -300,6 +410,11 @@
           "value": "681.50 CHF",
           "note": "Prämienregion 1, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "9",
+          "note": "mittleres Gebot 490 CHF"
         }
       ],
       "dataBlocks": [
@@ -329,6 +444,51 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "BE127",
+              "value": "40’000 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231837"
+            },
+            {
+              "label": "BE8855",
+              "value": "10’500 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231838"
+            },
+            {
+              "label": "BE64246",
+              "value": "790 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231839"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://auktion-be.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Bern",
+              "value": "-1 °C",
+              "detail": "heute -1 bis 2 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
@@ -344,7 +504,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/gesundheit-am-arbeitsplatz-zeitdruck-groesste-herausforderung"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -385,16 +545,16 @@
           "date": "2026-08-21T20:18:13.610Z"
         },
         {
-          "title": "Baubewilligung in Bern: Anforderungen und Verfahren",
-          "url": "/de/schweiz-artikel/baubewilligung-bern-verfahren/",
-          "excerpt": "Kanton Bern: wann eine Baubewilligung erforderlich ist, welche Unterlagen vorzubereiten sind und warum die Arbeiten nicht vor Erteilung der Bewilligung beginnen dürfen.",
-          "date": "2026-10-06T01:17:07.729Z"
-        },
-        {
           "title": "In der Schule nur 4 Tage, überzeugt das Experiment (vorerst)",
           "url": "/de/schweiz-artikel/schule-4-tage-belp/",
           "excerpt": "Seit drei Wochen läuft in Belp im Kanton Bern ein neues Pilotprojekt mit 4 Schultagen und 6 Wochen Ferien.",
           "date": "2026-09-04T21:47:50.000Z"
+        },
+        {
+          "title": "Führerschein in Bern: Umstellung und Voraussetzungen",
+          "url": "/de/schweiz-artikel/fuehrerschein-kanton-bern-umstellung-und-pruefung/",
+          "excerpt": "Die Umschulung des ausländischen Führerscheins im Kanton Bern erfordert die theoretische und praktische Prüfung sowie die Teilnahme an Pflichtkursen. Für die Bearbeitung des Umwandlungsantrags ist das zuständige…",
+          "date": "2026-08-13T17:49:01.339Z"
         }
       ],
       "latestCantonArticles": [],
@@ -420,7 +580,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BE",
@@ -433,6 +593,11 @@
           "value": "681,50 CHF",
           "note": "région de primes 1, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "9",
+          "note": "offre centrale 490 CHF"
         }
       ],
       "dataBlocks": [
@@ -462,6 +627,51 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "BE127",
+              "value": "40 000 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231837"
+            },
+            {
+              "label": "BE8855",
+              "value": "10 500 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231838"
+            },
+            {
+              "label": "BE64246",
+              "value": "790 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T20:00:00.000Z",
+              "url": "https://auktion-be.ch/de/auction/231839"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://auktion-be.ch/de/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Bern",
+              "value": "-1 °C",
+              "detail": "aujourd’hui de -1 à 2 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
@@ -477,7 +687,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/gesundheit-am-arbeitsplatz-zeitdruck-groesste-herausforderung"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -518,16 +728,16 @@
           "date": "2026-08-21T20:18:13.610Z"
         },
         {
-          "title": "Autorisation de construire à Berne : exigences et procédure",
-          "url": "/fr/articles-suisse/permis-construire-berne-procedure/",
-          "excerpt": "Canton de Berne : quand une autorisation de construire est nécessaire, quels documents préparer et pourquoi les travaux ne peuvent pas commencer avant l'obtention de l'autorisation.",
-          "date": "2026-10-06T01:17:07.729Z"
-        },
-        {
           "title": "À l'école seulement 4 jours, l'expérience (pour l'instant) convainc",
           "url": "/fr/articles-suisse/ecole-4-jours-belp/",
           "excerpt": "Depuis trois semaines, à Belp, dans le canton de Berne, un nouveau projet pilote est en cours avec 4 jours d'école et 6 semaines de vacances.",
           "date": "2026-09-04T21:47:50.000Z"
+        },
+        {
+          "title": "Permis de conduire à Berne : conversion et exigences",
+          "url": "/fr/articles-suisse/permis-de-conduire-canton-de-bourguignon-conversion-et-examen/",
+          "excerpt": "La conversion du permis de conduire étranger dans le canton de Berne nécessite l'examen théorique et pratique ainsi que la fréquentation de cours obligatoires. L'office de la circulation compétent est responsable du…",
+          "date": "2026-08-13T17:49:01.339Z"
         }
       ],
       "latestCantonArticles": [],
@@ -549,7 +759,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }
