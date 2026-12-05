@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-innerrhoden-giustizia-digitale.webp",
+      "sha256": "677409c6a68164125f3c091a4136c73feacdcc0a107a35160d8d1a3d81ba767e"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-innerrhoden-giustizia-digitale-480w.webp",
+      "sha256": "48792f9444bbde3169bfcf10effb4bad1378ed0bf01dc9c6d83b1ce96e7ff07e"
+    }
+  ]
 }
