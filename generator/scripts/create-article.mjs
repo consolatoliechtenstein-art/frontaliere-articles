@@ -21399,12 +21399,12 @@ function decodeSeoEntities(data) {
 
 function modifySeoService(data) {
   decodeSeoEntities(data);
-  // Gia' garantito da preflightSeoEntryBudgets() prima del lock: su dati gia'
-  // normalizzati e' un no-op (idempotente) e non puo' lanciare.
-  enforceSeoEntryBudgets(data);
   // Validate the stored fields against the final editorial title, after
   // generation, rewriting and entity normalization have finished.
   repairSeoTitleFields(data.seo, data.content.it.title);
+  // Gia' garantito da preflightSeoEntryBudgets() prima del lock: su dati gia'
+  // normalizzati e' un no-op (idempotente) e non puo' lanciare.
+  enforceSeoEntryBudgets(data);
   assertPlainDescriptionFields(data.seo, {
     fieldPrefix: 'seo.',
     id: data.id,
