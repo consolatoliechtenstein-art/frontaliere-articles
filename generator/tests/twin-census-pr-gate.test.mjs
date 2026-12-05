@@ -386,3 +386,20 @@ test('siteBlobShasViaGit: repo o ref non validi non diventano argomenti git', ()
   assert.throws(() => siteBlobShasViaGit({ repo: 'o/r', ref: '--upload-pack=x', exec: () => Buffer.from('') }));
   assert.throws(() => siteBlobShasViaGit({ repo: 'o/r;x', ref: 'main', exec: () => Buffer.from('') }));
 });
+
+test('siteBlobShasViaGit: il timeout copre l\'intera lettura, non ogni sottoprocesso', () => {
+  let clock = 0;
+  const timeouts = [];
+  const exec = (_bin, args, opts) => {
+    timeouts.push(opts.timeout);
+    clock += 50_000; // ogni passo consuma 50 s
+    return Buffer.from(args[0] === 'ls-tree' ? `100644 blob ${'a'.repeat(40)}\tREADME.md\0` : '');
+  };
+  // init 0→50, fetch 50→100, ls-tree avrebbe 20 s: parte col residuo.
+  siteBlobShasViaGit({ repo: 'o/r', ref: 'main', exec, timeoutMs: 120_000, now: () => clock });
+  assert.deepEqual(timeouts, [120_000, 70_000, 20_000]);
+  clock = 0;
+  const slow = (_bin, args) => { clock += 130_000; return Buffer.from(''); };
+  assert.throws(() => siteBlobShasViaGit({ repo: 'o/r', ref: 'main', exec: slow, timeoutMs: 120_000, now: () => clock }),
+    /oltre 120 s/);
+});

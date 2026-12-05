@@ -288,9 +288,13 @@ export function ghWithRateLimitRetry(args, {
   try {
     return run();
   } catch (error) {
-    if (!isPrimaryRateLimitError(errorText(error))) throw error;
-    const after = readRateLimitReset({ ghBin, resource, exec });
-    failClosed({ label, resource, resetAt: after?.resetAt || state.resetAt, nowMs: now(), failOpen, why: 'ancora esaurito dopo l\'attesa (unico retry speso)', log });
+    // Dopo l'attesa il retry puo' tornare un 429 o un limite secondario: per
+    // chi li ha chiesti (`includeSecondary`, i gate) e' ancora un rate limit,
+    // non un errore qualunque che scavalcherebbe il fail-open.
+    const secondaryAfter = isSecondary(error);
+    if (!secondaryAfter && !isPrimaryRateLimitError(errorText(error))) throw error;
+    const after = secondaryAfter ? null : readRateLimitReset({ ghBin, resource, exec });
+    failClosed({ label, resource, resetAt: after?.resetAt || state.resetAt, nowMs: now(), kind: secondaryAfter ? 'secondary' : 'primary', failOpen, why: 'ancora limitato dopo l\'attesa (unico retry speso)', log });
   }
   return ''; // irraggiungibile: failClosed lancia sempre
 }
@@ -303,8 +307,11 @@ export const GATE_FAIL_OPEN_REASON = 'quota API esaurita, fail-open per scelta d
  * esplicito nel log (`::warning::`), nel summary dello step e nell'output
  * `fail_open=true` (letto da `tests.yml` per marcare il job, e quindi dal
  * native auto-merge gate, che non arruola una PR il cui verdetto non e' stato
- * letto). Un errore di scrittura dei file non cambia l'esito: la riga di log
- * resta. Tutte le dipendenze sono iniettabili per i test.
+ * letto). Se `fail_open=true` non si puo' scrivere in `GITHUB_OUTPUT` (o
+ * manca, dentro Actions) il gate NON chiude verde: senza l'output lo step
+ * marcatore resterebbe skipped e il native gate prenderebbe il check verde per
+ * un verdetto letto. Esce 1 con `::error::`. Il summary resta best-effort.
+ * Tutte le dipendenze sono iniettabili per i test.
  */
 export function reportGateFailOpen({
   gate,
@@ -314,6 +321,7 @@ export function reportGateFailOpen({
   env = process.env,
   append = appendFileSync,
   log = (line) => console.log(line),
+  exit = (code) => process.exit(code),
 } = {}) {
   const resetAt = Number.isSafeInteger(error?.resetAt) && error.resetAt > 0 ? error.resetAt : 0;
   const resource = error?.resource || 'core';
@@ -329,7 +337,21 @@ export function reportGateFailOpen({
       log(`${gate}: impossibile scrivere ${file} (${String(writeError).slice(0, 120)}).`);
     }
   };
-  write(env.GITHUB_OUTPUT, 'fail_open=true\n');
+  const outputMissing = !env.GITHUB_OUTPUT && env.GITHUB_ACTIONS === 'true';
+  let outputFailed = outputMissing;
+  if (env.GITHUB_OUTPUT) {
+    try {
+      append(env.GITHUB_OUTPUT, 'fail_open=true\n');
+    } catch (writeError) {
+      outputFailed = true;
+      log(`${gate}: impossibile scrivere ${env.GITHUB_OUTPUT} (${String(writeError).slice(0, 120)}).`);
+    }
+  }
+  if (outputFailed) {
+    log(`::error title=${gate}: fail-open non registrabile::${subject}: l'output \`fail_open=true\` non e' scrivibile, quindi il job non puo' dichiarare il fail-open al native auto-merge. Resto rosso.`);
+    exit(1);
+    return line;
+  }
   write(env.GITHUB_STEP_SUMMARY, [
     `### ${gate}: fail-open`,
     '',

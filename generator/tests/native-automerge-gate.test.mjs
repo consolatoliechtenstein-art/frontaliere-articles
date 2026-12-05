@@ -971,14 +971,24 @@ test('fail-open: il nome dello step marcatore e\' il contratto con tests.yml', a
   assert.equal(reviewGateFailedOpen(null), false);
 });
 
-test('fail-open: una LGTM sulla HEAD esatta arruola comunque (verdetto letto qui)', () => {
-  const decision = evaluateNativeAutoMerge({
-    pr: pr(),
-    reviews: [review(CLEAN_BODY)],
-    checkRuns: [check()],
-    requiredCheckJob: failOpenJob(),
-  });
-  assert.equal(decision.allow, true, decision.reason);
+test('fail-open: una LGTM sulla HEAD esatta arruola solo se lega il body PR corrente', () => {
+  const current = `body:${'a'.repeat(64)}`;
+  const stale = `body:${'b'.repeat(64)}`;
+  const withMarker = (revision) => `<!-- REVIEW_INPUT_REVISION: ${revision} -->\n${CLEAN_BODY}`;
+  const base = { pr: pr(), checkRuns: [check()], requiredCheckJob: failOpenJob() };
+  const input = { headSha: pr().headRefOid, reviewRevision: current };
+  assert.equal(evaluateNativeAutoMerge({ ...base, reviews: [review(withMarker(current))], failOpenReviewInput: input }).allow, true);
+  // Review sulla HEAD ma per un body precedente: il gate in fail-open non l'ha confrontata.
+  assertDenied(evaluateNativeAutoMerge({ ...base, reviews: [review(withMarker(stale))], failOpenReviewInput: input }),
+    /non legata al body PR corrente/);
+  assertDenied(evaluateNativeAutoMerge({ ...base, reviews: [review(CLEAN_BODY)], failOpenReviewInput: input }),
+    /non legata al body PR corrente/);
+  assertDenied(evaluateNativeAutoMerge({ ...base, reviews: [review(withMarker(current))] }),
+    /non legata al body PR corrente/);
+  assertDenied(evaluateNativeAutoMerge({ ...base, reviews: [review(withMarker(current))],
+    failOpenReviewInput: { ...input, headSha: 'f'.repeat(40) } }), /non legata al body PR corrente/);
+  // Senza fail-open il percorso exact-head resta quello di prima.
+  assert.equal(evaluateNativeAutoMerge({ ...base, reviews: [review(CLEAN_BODY)], requiredCheckJob: { steps: [] } }).allow, true);
 });
 
 test('fail-open: una LGTM su un commit precedente NON viene portata avanti dal check verde', () => {

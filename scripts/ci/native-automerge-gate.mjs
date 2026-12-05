@@ -708,6 +708,7 @@ export function evaluateNativeAutoMerge({
   inProgressWorkflowRunId = null,
   repository = null,
   requiredCheckJob = null,
+  failOpenReviewInput = null,
 } = {}) {
   if (!pr || pr.state !== 'OPEN' || pr.isDraft !== false || pr.baseRefName !== 'main') {
     return { allow: false, reason: 'PR non aperta, draft o non basata su main' };
@@ -766,13 +767,26 @@ export function evaluateNativeAutoMerge({
   const check = requiredVitestDecision(checkRuns, pr.headRefOid);
   if (!check.allow) return check;
   // The green check validates an older LGTM only when the review gate really
-  // evaluated it. `main()` loads the required job for exactly this case.
-  if (review && reviewIsApproved(review) && review.commit_id !== pr.headRefOid
-      && reviewGateFailedOpen(requiredCheckJob)) {
-    return {
-      allow: false,
-      reason: 'LGTM carry-forward non verificato: il review gate del check required è in fail-open per quota API',
-    };
+  // evaluated it, and an exact-head LGTM only for the body the gate checked.
+  // When the gate failed open it checked neither: the carry-forward is denied,
+  // and an exact-head LGTM must carry the revision of the CURRENT body, read
+  // here by `main()` (`failOpenReviewInput`).
+  if (review && reviewIsApproved(review) && reviewGateFailedOpen(requiredCheckJob)) {
+    if (review.commit_id !== pr.headRefOid) {
+      return {
+        allow: false,
+        reason: 'LGTM carry-forward non verificato: il review gate del check required è in fail-open per quota API',
+      };
+    }
+    const revision = normalizeReviewInputRevision(failOpenReviewInput?.reviewRevision);
+    if (!revision
+        || String(failOpenReviewInput?.headSha || '').toLowerCase() !== pr.headRefOid.toLowerCase()
+        || !reviewHasInputRevision(review.body, revision)) {
+      return {
+        allow: false,
+        reason: 'LGTM sulla HEAD non legata al body PR corrente: il review gate del check required è in fail-open per quota API',
+      };
+    }
   }
   if (reviewGateException.allow) {
     const latestCheck = latestRequiredVitestCheck(checkRuns, pr.headRefOid);
@@ -819,6 +833,7 @@ export function revalidateNativeAutoMerge({
   inProgressWorkflowRunId = null,
   repository = null,
   requiredCheckJob = null,
+  failOpenReviewInput = null,
 } = {}) {
   if (!pr || !Object.hasOwn(pr, 'autoMergeRequest')) {
     return { allow: false, action: 'skip', reason: 'stato auto-merge non verificabile' };
@@ -832,6 +847,7 @@ export function revalidateNativeAutoMerge({
     inProgressWorkflowRunId,
     repository,
     requiredCheckJob,
+    failOpenReviewInput,
   });
   if (pr.autoMergeRequest !== null) {
     return {
@@ -1115,12 +1131,23 @@ function loadReviewGateEvidence(repo, prNumber, head, checkRuns, review) {
  * whose job cannot be located is a read failure, never a silent pass.
  */
 function loadRequiredCheckJob(repo, checkRuns, head, review) {
-  if (!review || !reviewIsApproved(review) || review.commit_id === head) return null;
+  if (!review || !reviewIsApproved(review)) return null;
   const check = latestRequiredVitestCheck(checkRuns, head);
   if (!check) return null; // requiredVitestDecision denies on its own
   const location = parseActionsJobUrl(check.details_url, repo);
-  if (!location) throw new Error('job del check required non localizzabile per il carry-forward');
+  if (!location) throw new Error('job del check required non localizzabile per verificare il fail-open del review gate');
   return ghReadJson(['api', `repos/${repo}/actions/jobs/${location.jobId}`]);
+}
+
+/**
+ * Only after a fail-open of the review gate on an exact-head LGTM: the body
+ * revision the gate did not check, read here with the same digest
+ * `tests.yml` and `review-gate.mjs` compute.
+ */
+function loadFailOpenReviewInput(repo, prNumber, head, review, requiredCheckJob) {
+  if (!review || !reviewIsApproved(review) || review.commit_id !== head
+      || !reviewGateFailedOpen(requiredCheckJob)) return null;
+  return reviewInputContextFromPullRequest(ghReadJson(['api', `repos/${repo}/pulls/${prNumber}`]));
 }
 
 function positiveIntegerFromEnv(value) {
@@ -1288,6 +1315,7 @@ function main() {
   let verifiedTestOnlyReview;
   let reviewGateEvidence;
   let requiredCheckJob;
+  let failOpenReviewInput;
   try {
     reviews = loadReviews(repo, prNumber);
     checkRuns = loadCheckRuns(repo, pr.headRefOid);
@@ -1304,6 +1332,13 @@ function main() {
       checkRuns,
       pr.headRefOid,
       latestReviewGateCandidate(reviews, pr.headRefOid),
+    );
+    failOpenReviewInput = loadFailOpenReviewInput(
+      repo,
+      prNumber,
+      pr.headRefOid,
+      latestReviewGateCandidate(reviews, pr.headRefOid),
+      requiredCheckJob,
     );
   } catch (error) {
     if (hadAutoMerge) {
@@ -1324,6 +1359,7 @@ function main() {
     inProgressWorkflowRunId,
     repository: repo,
     requiredCheckJob,
+    failOpenReviewInput,
   });
   console.log(`Native auto-merge guard PR #${prNumber} HEAD=${pr.headRefOid}: ${decision.reason}`);
   if (decision.action === 'revoke') {
@@ -1362,6 +1398,7 @@ function main() {
   let finalVerifiedTestOnlyReview;
   let finalReviewGateEvidence;
   let finalRequiredCheckJob;
+  let finalFailOpenReviewInput;
   try {
     finalReviews = loadReviews(repo, prNumber);
     finalCheckRuns = loadCheckRuns(repo, current.headRefOid);
@@ -1384,6 +1421,13 @@ function main() {
       current.headRefOid,
       latestReviewGateCandidate(finalReviews, current.headRefOid),
     );
+    finalFailOpenReviewInput = loadFailOpenReviewInput(
+      repo,
+      prNumber,
+      current.headRefOid,
+      latestReviewGateCandidate(finalReviews, current.headRefOid),
+      finalRequiredCheckJob,
+    );
   } catch (error) {
     if (current.autoMergeRequest !== null) {
       revokeExistingAutoMerge(repo, current, 'review/check non leggibili prima dell’opt-in');
@@ -1403,6 +1447,7 @@ function main() {
     inProgressWorkflowRunId,
     repository: repo,
     requiredCheckJob: finalRequiredCheckJob,
+    failOpenReviewInput: finalFailOpenReviewInput,
   });
   console.log(`Native auto-merge guard PR #${prNumber} final gate: ${finalDecision.reason}`);
   if (finalDecision.action === 'revoke') {

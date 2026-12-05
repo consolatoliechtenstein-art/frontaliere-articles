@@ -378,18 +378,25 @@ export async function siteBlobShas({ repo, ref, token, fetchImpl = fetch, attemp
  *
  * @returns {Set<string>}
  */
-export function siteBlobShasViaGit({ repo, ref, exec = execFileSync, timeoutMs = 120_000 }) {
+export function siteBlobShasViaGit({ repo, ref, exec = execFileSync, timeoutMs = 120_000, now = () => Date.now() }) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(String(repo)) || !/^[\w./-]+$/.test(String(ref)) || String(ref).includes('..')) {
     throw new Error(`repo o ref del sito non validi: ${repo}@${ref}`);
   }
   const dir = mkdtempSync(path.join(tmpdir(), 'twin-census-site-'));
   try {
-    const git = (args) => exec('git', args, {
+    // `timeoutMs` copre l'intera lettura (init + fetch + ls-tree), non ogni
+    // sottoprocesso: oltre, si ripiega sulla REST invece di triplicare l'attesa.
+    const deadline = now() + timeoutMs;
+    const git = (args) => {
+      const remaining = deadline - now();
+      if (!(remaining > 0)) throw new Error(`lettura git del sito oltre ${Math.round(timeoutMs / 1000)} s`);
+      return exec('git', args, {
       cwd: dir,
       maxBuffer: 1 << 28,
-      timeout: timeoutMs,
+      timeout: remaining,
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
-    }).toString();
+      }).toString();
+    };
     git(['init', '--quiet', '--bare', '.']);
     git(['-c', 'credential.helper=', 'fetch', '--quiet', '--no-tags', '--depth=1', '--filter=blob:none',
       `https://github.com/${repo}.git`, `refs/heads/${ref}`]);

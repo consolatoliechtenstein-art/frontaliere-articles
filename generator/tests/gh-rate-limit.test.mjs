@@ -295,6 +295,52 @@ test('reportGateFailOpen: warning, summary e output fail_open=true', () => {
   assert.match(summary, /reset 2026-09-25T07:22:00Z/);
 });
 
+test('gate: 403 primario, attesa, poi 429 → resta un rate limit (secondary), non un errore qualunque', () => {
+  const { exec, calls } = fakeExec({
+    responses: [ghError(RATE_LIMIT_STDERR), ghError('gh: Too Many Requests (HTTP 429)')],
+    bucket: { limit: 1000, remaining: 0, reset: NOW_S + 60 },
+  });
+  const h = harness({ ...GATE_RATE_LIMIT_OPTIONS });
+  assert.throws(
+    () => ghWithRateLimitRetry(['api', 'x'], { ...h.options, exec }),
+    (error) => error instanceof GitHubRateLimitError && error.kind === 'secondary',
+  );
+  assert.equal(h.sleeps.length, 1);
+  assert.equal(calls.filter((call) => call === 'gh api x').length, 2);
+  // Senza le opzioni dei gate il 429 dopo l'attesa risale com'era.
+  const plain = fakeExec({
+    responses: [ghError(RATE_LIMIT_STDERR), ghError('gh: Too Many Requests (HTTP 429)')],
+    bucket: { limit: 1000, remaining: 0, reset: NOW_S + 60 },
+  });
+  const h2 = harness();
+  assert.throws(() => ghWithRateLimitRetry(['api', 'x'], { ...h2.options, exec: plain.exec }),
+    (error) => !(error instanceof GitHubRateLimitError));
+});
+
+test('reportGateFailOpen: output fail_open non scrivibile → ::error:: ed exit 1, mai verde', () => {
+  for (const [env, append] of [
+    [{ GITHUB_OUTPUT: '/out' }, (file) => { if (file === '/out') throw new Error('EACCES'); }],
+    [{ GITHUB_ACTIONS: 'true' }, () => {}],
+  ]) {
+    const logs = [];
+    const exits = [];
+    reportGateFailOpen({
+      gate: 'review-gate',
+      subject: 'review non verificata',
+      env,
+      append,
+      log: (entry) => logs.push(entry),
+      exit: (code) => exits.push(code),
+    });
+    assert.deepEqual(exits, [1], JSON.stringify(env));
+    assert.ok(logs.some((line) => line.startsWith('::error title=review-gate: fail-open non registrabile::')), logs.join('\n'));
+  }
+  // Fuori da Actions (nessun GITHUB_OUTPUT, nessun GITHUB_ACTIONS) non esce.
+  const exits = [];
+  reportGateFailOpen({ gate: 'g', subject: 's', env: {}, log: () => {}, exit: (code) => exits.push(code) });
+  assert.deepEqual(exits, []);
+});
+
 // ── 2. CLI e step di tests.yml ─────────────────────────────────────────────
 
 /**
@@ -687,6 +733,7 @@ test('generator-ci-gate: l\'attesa sui file consuma la stessa scadenza del gate'
         PR_NUMBER: '1234',
         HEAD_SHA: 'a'.repeat(40),
         GENERATOR_CI_GATE_TIMEOUT_MS: '60000',
+        GITHUB_OUTPUT: path.join(dir, 'output'),
       },
     });
     assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -710,11 +757,13 @@ test('generator-ci-gate: check-run illeggibili per rate limit → verde fail-ope
         GITHUB_REPOSITORY: 'nanakokyobashi-rgb/frontaliere-articles',
         PR_NUMBER: '1234',
         HEAD_SHA: 'a'.repeat(40),
+        GITHUB_OUTPUT: path.join(dir, 'output'),
       },
     });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /fail-open per scelta del proprietario.*illeggibili per rate limit del token/);
     assert.doesNotMatch(r.stdout, /non ha concluso entro/);
+    assert.match(readFileSync(path.join(dir, 'output'), 'utf8'), /^fail_open=true$/m);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
