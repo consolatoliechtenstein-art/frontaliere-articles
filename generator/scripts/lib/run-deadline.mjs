@@ -3,18 +3,68 @@
  *
  * - DURA (`hardMs`): il tetto cooperativo storico (`CREATE_ARTICLE_MAX_WALL_MS`,
  *   cap del workflow meno 60 s). Governa fact-check, traduzione, immagini e ogni
- *   run in convergenza: valeva cosi' prima di F3.A.5 e non cambia.
- * - MORBIDA (`softMs`, `CREATE_ARTICLE_SOFT_WALL_MS`, default 1380000): vale
- *   soltanto per APRIRE nuovi tentativi (altro topic, altra rigenerazione) e
- *   solo finche' NESSUNA bozza IT ha superato i gate deterministici. Appena una
- *   bozza li supera il run e' "in convergenza": la morbida smette di valere e
- *   restano la dura e il SIGTERM.
+ *   run con una bozza verificata: valeva cosi' prima di F3.A.5 e non cambia.
+ * - MORBIDA (`softMs`, `CREATE_ARTICLE_SOFT_WALL_MS`, default 900000): vale
+ *   soltanto per APRIRE nuovi tentativi (altro topic, altra rigenerazione, anche
+ *   dopo un fact-check bocciato) e solo finche' NESSUNA bozza IT e' stata
+ *   VERIFICATA (gate deterministici e fact-check LLM superati). Appena una bozza
+ *   e' verificata il run e' "in convergenza": la morbida smette di valere e
+ *   restano la dura e il SIGTERM, cosi' un articolo gia' verificato non viene
+ *   mai interrotto da questa scadenza. Se quella bozza viene poi scartata
+ *   (rigetto di qualita', immagine, nuovo topic) la convergenza si azzera: il
+ *   prossimo tentativo e' di nuovo lavoro non verificato.
+ *
+ * Perche' 900 s. Un run senza esito deve liberare la corsia entro 30 minuti
+ * dall'avvio del job: ~3 minuti di setup (checkout, runtime, Remote Config) piu'
+ * la morbida piu' l'ultimo ciclo non verificato che puo' aprirsi un attimo prima
+ * di essa. Misurato sulle run nazionali del 2026-12-05, un ciclo completo di
+ * nuovo topic (selezione 2-3 min, generazione IT 5-7 min, fact-check 2-3 min)
+ * dura 10-13 minuti, una rigenerazione dopo fact-check bocciato 6-9: 3 + 15 + 12
+ * = 30. Con la morbida a 23 minuti l'ultimo ciclo arrivava a 38-47 minuti.
  *
  * Il modulo e' puro: orologio e flag di stop sono iniettati, cosi' il
  * comportamento si prova senza avviare create-article.
  */
 
-export const DEFAULT_SOFT_WALL_MS = 1_380_000;
+export const DEFAULT_SOFT_WALL_MS = 900_000;
+
+/**
+ * Millisecondi gia' spesi dai tentativi PRECEDENTI dello stesso job (F3.A.5).
+ *
+ * Il workflow lancia create-article una volta per sezione (catena nazionale:
+ * `frontaliere` poi `svizzera`) e ogni processo conta la propria morbida dal
+ * proprio avvio: senza questo, un run nazionale senza esito ripartiva da zero
+ * alla seconda sezione e arrivava a 45-50 minuti. Il workflow non passa alcun
+ * orologio (il comando dello step e' al limite dei 21.000 caratteri), ma lascia
+ * i report dei tentativi gia' chiusi accanto a quello corrente, uno per
+ * `create-article-run-report-<n>.json`. Il piu' vecchio `startedAt` e' l'inizio
+ * del lavoro del job. Ogni anomalia (cartella assente, JSON illeggibile, data
+ * non valida) vale 0: il comportamento resta quello di un processo solo.
+ *
+ * @param {{ reportFile?: string, attempt?: number|string, nowMs?: number, readDir: (dir: string) => string[], readText: (file: string) => string, join: (dir: string, name: string) => string, dirname: (file: string) => string }} input
+ */
+export function priorJobElapsedMs({ reportFile, attempt, nowMs = Date.now(), readDir, readText, join, dirname }) {
+  const current = Number(attempt);
+  if (!reportFile || !Number.isInteger(current) || current < 2) return 0;
+  let earliest = Number.POSITIVE_INFINITY;
+  try {
+    const dir = dirname(reportFile);
+    for (const name of readDir(dir)) {
+      const m = /^create-article-run-report-(\d+)\.json$/.exec(name);
+      if (!m || Number(m[1]) >= current) continue;
+      let startedAt;
+      try {
+        startedAt = Date.parse(JSON.parse(readText(join(dir, name)))?.startedAt);
+      } catch {
+        continue;
+      }
+      if (Number.isFinite(startedAt) && startedAt <= nowMs) earliest = Math.min(earliest, startedAt);
+    }
+  } catch {
+    return 0;
+  }
+  return Number.isFinite(earliest) ? nowMs - earliest : 0;
+}
 
 /** Intero positivo da env, oppure `fallback`. */
 export function parseWallMs(raw, fallback) {
@@ -48,8 +98,10 @@ export function createRunDeadline({
   return {
     softMs: effectiveSoftMs,
     hardMs,
-    /** Una bozza IT ha superato i gate deterministici. Irreversibile per il run. */
+    /** Una bozza IT e' stata verificata (gate deterministici e fact-check LLM). */
     markConverging() { converging = true; },
+    /** La bozza verificata e' stata scartata: il prossimo tentativo non e' piu' protetto. */
+    clearConverging() { converging = false; },
     get converging() { return converging; },
     /** La scadenza dura (o un SIGTERM cooperativo): vale per ogni fase. */
     hardExceeded() {
