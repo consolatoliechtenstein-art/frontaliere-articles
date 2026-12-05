@@ -126,8 +126,8 @@ export const REVIEW_QUOTA_TRUSTED_ACTOR_RE = trustedActorRegExp();
 const QUOTA_LEASE_STATES = new Set(['reserved', 'active', 'consumed', 'released']);
 const QUOTA_LEASE_LIVE_STATES = new Set(['reserved', 'active', 'consumed']);
 const QUOTA_LEASE_TARGET_TYPES = new Set(['issue', 'pr']);
-// Il lease dell'owner corrente passa SOLO con l'ID account (sotto, unico e non
-// riassegnabile): per nome restano ammessi i bot e gli owner storici.
+// Il lease dell'owner corrente passa SOLO con login (da GITHUB_REPOSITORY) + ID account
+// (sotto): per nome restano ammessi i bot e gli owner storici.
 const QUOTA_LEASE_TRUSTED_ACTOR_RE = trustedActorRegExp(HISTORICAL_CORPUS_OWNERS);
 const RESTORED_CORPUS_LEASE_ACTOR_ID = '363408394';
 const QUOTA_LEASE_RE = /<!-- CLAUDE_QUOTA_LEASE:\s*(\{[\s\S]*?\})\s*-->/;
@@ -235,7 +235,8 @@ export function parseQuotaLeaseMarker(body) {
 export function quotaLeaseEvents(comments = []) {
   return (comments || []).map((comment, index) => {
     const login = String(comment?.user?.login || comment?.author?.login || '');
-    const restoredOwner = String(comment?.user?.id) === RESTORED_CORPUS_LEASE_ACTOR_ID;
+    const restoredOwner = login.toLowerCase() === CURRENT_CORPUS_OWNER.toLowerCase()
+      && String(comment?.user?.id) === RESTORED_CORPUS_LEASE_ACTOR_ID;
     if (login && !restoredOwner && !QUOTA_LEASE_TRUSTED_ACTOR_RE.test(login)) return null;
     const event = parseQuotaLeaseMarker(comment?.body);
     if (!event) return null;
