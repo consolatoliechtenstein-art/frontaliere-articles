@@ -1496,3 +1496,70 @@ test('the initial phase stops waiting for a slow legacy provider and starts no r
     process.env.CODEX_AUTH_BROKER_SOCKET = originalSocket;
   }
 });
+
+// Decisione 18 (2026-12-05): 80 richieste per processo, regolabili da Remote
+// Config. Il default di codice resta 40 (la sezione Codex e' identica al sito):
+// il valore 80 arriva dall'ambiente che il loader RC scrive prima di
+// create-article. Il budget si legge dall'ambiente a ogni chiamata.
+async function codexBudgetLine(env) {
+  const keys = ['FREE_TRANSLATE_CODEX_MAX_CALLS', 'FREE_TRANSLATE_CODEX_MAX_MS'];
+  for (const key of keys) {
+    if (key in env) process.env[key] = env[key];
+    else delete process.env[key];
+  }
+  try {
+    stubCodex(`CODEX ${EN}`);
+    assert.equal(await it(), `CODEX ${EN}`);
+    const { lines } = await captureLog(() => logCascadeSummary());
+    return lines.find((l) => l.includes('Codex Luna Max:')) ?? '';
+  } finally {
+    for (const key of keys) delete process.env[key];
+  }
+}
+
+test('budget Codex: senza variabili il default di codice e\' 40 richieste e 900 s', async () => {
+  const line = await codexBudgetLine({});
+  assert.match(line, /Codex Luna Max: 1\/40 calls/);
+  assert.match(line, /s\/900s/);
+});
+
+test('budget Codex: FREE_TRANSLATE_CODEX_MAX_CALLS / _MAX_MS dall\'ambiente vincono sul default', async () => {
+  assert.match(await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: '80' }), /Codex Luna Max: 1\/80 calls/);
+  const line = await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: '120', FREE_TRANSLATE_CODEX_MAX_MS: '600000' });
+  assert.match(line, /Codex Luna Max: 1\/120 calls/);
+  assert.match(line, /s\/600s/);
+  assert.match(await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: '20' }), /1\/20 calls/);
+});
+
+test('budget Codex: un valore RC non intero o negativo ricade sul default di codice di 40', async () => {
+  for (const bad of ['abc', '-5', '1.5', '  ']) {
+    assert.match(await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: bad }), /1\/40 calls/, `valore ${JSON.stringify(bad)}`);
+  }
+});
+
+test('budget Codex: 48 testi distinti esauriscono il budget da 40 ma non quello da 80 dall\'ambiente', async () => {
+  const outcome = async (maxCalls) => {
+    process.env.FREE_TRANSLATE_CODEX_MAX_CALLS = String(maxCalls);
+    try {
+      const calls = stubCodex(`CODEX ${EN}`);
+      await withLanes(1, async () => {
+        for (const text of numbered(48)) await it(text);
+      });
+      return calls.length;
+    } finally {
+      delete process.env.FREE_TRANSLATE_CODEX_MAX_CALLS;
+    }
+  };
+  assert.equal(await outcome(40), 40);
+  assert.equal(await outcome(80), 48);
+});
+
+test('Remote Config: i due budget Codex sono mappati e assenti per scelta, senza warning', async () => {
+  const { RC_TO_ENV, EXPECTED_ABSENT_RC_KEYS, rcValueState } = await import('../scripts/load-rc-env.mjs');
+  for (const key of ['FREE_TRANSLATE_CODEX_MAX_CALLS', 'FREE_TRANSLATE_CODEX_MAX_MS']) {
+    assert.deepEqual(RC_TO_ENV[key], [key]);
+    assert.equal(EXPECTED_ABSENT_RC_KEYS.has(key), true);
+    assert.equal(rcValueState(null, key), 'expected-absent');
+    assert.equal(rcValueState('80', key), 'export');
+  }
+});
