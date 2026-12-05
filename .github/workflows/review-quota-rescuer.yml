@@ -14,12 +14,23 @@ name: Review quota rescuer (zero-Claude)
 # gira sui quattro tick cron orari e sul dispatch manuale, non sul completamento
 # immediato di `tests`, quando il bucket puo' essere ancora esaurito.
 #
-# Le letture e le mutazioni del rescuer usano l'identità operativa del corpus,
-# `CORPUS_RUNTIME_PAT`, caricata dal solo ponte Remote Config. Il token automatico
-# dell'installation (`secrets.GITHUB_TOKEN`) ha una quota separata e può
-# rispondere 403 già sulla probe read-only (#1623), lasciando il retry non
+# Le letture e le mutazioni del rescuer usano il token d'installazione della
+# GitHub App `frontaliere-automation` (bucket proprio, 5.000/ora): il PAT
+# dell'owner, `CORPUS_RUNTIME_PAT`, caricato dal solo ponte Remote Config, ha un
+# bucket condiviso con tutto il ciclo e si esauriva ogni ora (misurato il
+# 2026-12-05). Il PAT resta la RISERVA: lo usa tutto il run se il conio fallisce
+# o l'installazione non concede `actions` e `contents`+`pull_requests` in
+# scrittura, e la singola chiamata se il token App viene rifiutato (permesso
+# mancante, 401), mai per un rate limit (`lib/gh-token-routing.mjs`). Il token
+# automatico dell'installation (`secrets.GITHUB_TOKEN`) ha una quota separata e
+# può rispondere 403 già sulla probe read-only (#1623), lasciando il retry non
 # verificato. Il passaggio avviene dalla shell dopo `$GITHUB_ENV`: il contesto
 # YAML `env.*` viene valutato prima che il loader renda disponibile il valore.
+#
+# La chiave dell'App (`APP_PRIVATE_KEY`) entra SOLO nello step di conio, che
+# gira solo su `main`: questo job esegue soltanto script del default branch
+# (checkout dell'evento `workflow_run`/`schedule`/`workflow_dispatch` su main) e
+# non esegue mai codice di una PR; di una PR legge soltanto API.
 on:
   workflow_run:
     workflows:
@@ -69,6 +80,15 @@ jobs:
     #    completamento non utile di sostituire una pending di rescue.
     # Il cron e il dispatch restano la rete che scandisce TUTTE le PR aperte.
     #
+    # Dal 2026-12-05 un `tests` concluso `success` non entra: il rescuer
+    # riapre solo rossi (review differita, errore transitorio, quota) e un
+    # `tests` verde non tiene ne' rilascia il lease condiviso (lo step quota di
+    # tests.yml e' telemetria, `CODEX_FALLBACK_MODE`). Nell'ora 14:20-15:20Z
+    # erano 31 run non saltate su 51, ognuna con checkout, Node, WIF e Remote
+    # Config prima di leggere. Le altre sorgenti (issue-fix, decompose, fixer)
+    # restano su ogni conclusione utile: il loro completamento, anche verde,
+    # libera lo slot che una review differita aspetta.
+    #
     # `tests` si riconosce dal PATH e non da `workflow_run.name`: tests.yml ha
     # un `run-name:` («Code checks and review · …») e `workflow_run.name` e' il
     # nome della RUN, non il `name:` del workflow. Il confronto con 'tests'
@@ -82,7 +102,10 @@ jobs:
        !(github.event.workflow_run.path == '.github/workflows/tests.yml' &&
          (github.event.workflow_run.event == 'push' ||
           (github.event.workflow_run.event == 'workflow_dispatch' &&
-           github.event.workflow_run.head_branch == 'main'))))
+           github.event.workflow_run.head_branch == 'main'))) &&
+       (github.event.workflow_run.path != '.github/workflows/tests.yml' ||
+        github.event.workflow_run.conclusion == 'failure' ||
+        github.event.workflow_run.conclusion == 'timed_out'))
     # A livello di JOB e non di workflow: un job saltato dall'`if` sopra non
     # entra nel gruppo, quindi non puo' sfrattare la run pending di un trigger
     # utile (con `cancel-in-progress: false` GitHub ne tiene una sola).
@@ -104,6 +127,7 @@ jobs:
             generator/scripts/lib/source-copy-guard.mjs
             generator/scripts/lib/google-service-account-token.mjs
             generator/scripts/lib/source-copy-guard.mjs
+            scripts/lib/githubApiHeaders.mjs
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -130,6 +154,17 @@ jobs:
           CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
+      # Identità primaria: installation token della GitHub App. Solo su `main`
+      # (default branch): la chiave non entra mai in un run di un altro ref.
+      - name: Mint GitHub App token (primary identity, PAT fallback)
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/mint-app-token.mjs
+
       - name: Retry deferred/transient reviews (deterministic, zero-Claude)
         env:
           GH_REPO: ${{ github.repository }}
@@ -139,13 +174,25 @@ jobs:
         run: |
           set -uo pipefail
           runtime_pat="${CORPUS_RUNTIME_PAT:-}"
-          if [ -z "$runtime_pat" ]; then
-            echo "::error::CORPUS_RUNTIME_PAT mancante dopo il caricamento Remote Config — rescuer fermato fail-closed, senza fallback su GITHUB_TOKEN."
+          # Token App se l'installazione concede quello che il rescuer usa
+          # (rerun = actions:write; marker e commenti = pull_requests:write);
+          # altrimenti il PAT, come prima. La capacita' e' LETTA dal conio.
+          rescuer_token="$runtime_pat"
+          fallback_pat=""
+          if [ -n "${APP_TOKEN:-}" ] && [ "${APP_TOKEN_ACTIONS:-}" = 'true' ] && [ "${APP_TOKEN_DATA_REFRESH:-}" = 'true' ]; then
+            rescuer_token="$APP_TOKEN"
+            fallback_pat="$runtime_pat"
+            echo "[token] review-quota-rescuer: installation token della GitHub App (PAT solo come riserva su rifiuto del token)."
+          else
+            echo "::warning::[token] review-quota-rescuer: token App non disponibile o senza actions/pull_requests in scrittura — ripiego sul PAT operativo."
+          fi
+          if [ -z "$rescuer_token" ]; then
+            echo "::error::Nessuna identita' operativa (ne' token App ne' CORPUS_RUNTIME_PAT da Remote Config) — rescuer fermato fail-closed, senza fallback su GITHUB_TOKEN."
             exit 1
           fi
-          GH_TOKEN="$runtime_pat" node scripts/ci/review-quota-rescuer.mjs
+          GH_TOKEN="$rescuer_token" GH_FALLBACK_TOKEN="$fallback_pat" node scripts/ci/review-quota-rescuer.mjs
           rc=$?
-          unset runtime_pat
+          unset runtime_pat rescuer_token fallback_pat
           exit "$rc"
 
       # Recovery della quota installation senza PAT personale/operativo. Eseguito
@@ -161,7 +208,7 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           REVIEW_RATE_LIMIT_ONLY: 'true'
           REVIEW_RATE_LIMIT_SCAN: 'true'
-        run: env -u CORPUS_RUNTIME_PAT node scripts/ci/review-quota-rescuer.mjs
+        run: env -u CORPUS_RUNTIME_PAT -u APP_TOKEN node scripts/ci/review-quota-rescuer.mjs
 
       - name: Report rate-limit budget
         if: always()
@@ -172,6 +219,14 @@ jobs:
             RATE_LIMIT_RESOURCES=core,graphql \
             GH_TOKEN="$runtime_pat" \
             node scripts/ci/report-rate-limit-budget.mjs
+          # Stessa riga per il bucket dell'App: confronto PAT/App per la misura.
+          if [ -n "${APP_TOKEN:-}" ]; then
+            RATE_LIMIT_WORKFLOW=review-quota-rescuer \
+              RATE_LIMIT_TOKEN_NAME=GITHUB_APP_INSTALLATION_TOKEN \
+              RATE_LIMIT_RESOURCES=core,graphql \
+              GH_TOKEN="$APP_TOKEN" \
+              node scripts/ci/report-rate-limit-budget.mjs
+          fi
           unset runtime_pat
 
       - name: Cleanup Firebase credentials

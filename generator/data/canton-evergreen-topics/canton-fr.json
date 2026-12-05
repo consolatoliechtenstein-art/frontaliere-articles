@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "fr.ch"
+  ],
+  "section": "canton-fr",
+  "sourceLanguage": "fr",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Friburgo (fr.ch).",
+  "topics": [
+    {
+      "id": "fr-tipi-di-permesso-di-soggiorno",
+      "format": "guida",
+      "keyword": "Permessi L, B, C e G a Friburgo: validità, requisiti e regole per frontalieri UE/AELE",
+      "angle": "Come funzionano i permessi di soggiorno per cittadini UE/AELE nel Canton Friburgo, con il permesso G per chi vive all'estero e lavora in zona friburghese.",
+      "source": {
+        "url": "https://www.fr.ch/vie-quotidienne/permis-de-sejour-et-naturalisation/les-types-de-permis-de-sejour",
+        "publisher": "Service de la population et des migrants du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il permesso G è il permesso per frontalieri UE/AELE.",
+          "evidence": "Permis frontalier UE/AELE"
+        },
+        {
+          "claim": "Viene rilasciato a cittadini UE-26/AELE domiciliati nell'UE/AELE che lavorano nel Canton Friburgo.",
+          "evidence": "dans le canton de Fribourg aux ressortissants UE-26/AELE qui ont leur domicile sur le territoire de l'UE/AELE"
+        },
+        {
+          "claim": "Chi ha il permesso G deve annunciare ogni cambio di impiego e di luogo di lavoro.",
+          "evidence": "obligation d'annoncer tout changement d'emploi et de lieu de travail"
+        },
+        {
+          "claim": "I titolari del permesso G devono tornare ogni settimana al proprio domicilio.",
+          "evidence": "Retour hebdomadaire"
+        }
+      ]
+    },
+    {
+      "id": "fr-proroga-permesso-ue-aele",
+      "format": "guida",
+      "keyword": "Rinnovare il permesso di soggiorno a Friburgo: documenti da inviare e indirizzo dell'ufficio",
+      "angle": "La procedura per prorogare il permesso quando arriva l'avviso di scadenza dalla Confederazione, con i documenti da allegare.",
+      "source": {
+        "url": "https://www.fr.ch/vie-quotidienne/demarches-et-documents/etrangers/ressortissante-etrangerere-a-qui-dois-je-madresser/prolonger-son-permis-de-sejour",
+        "publisher": "Service de la population et des migrants du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La pagina spiega come prorogare il permesso per cittadini UE/AELE.",
+          "evidence": "Je veux prolonger mon permis de séjour et je suis ressortissant UE/AELE"
+        },
+        {
+          "claim": "Per il permesso L serve la copia del nuovo contratto di lavoro o della proroga della missione.",
+          "evidence": "du nouveau contrat de travail (ou prolongation de mission)"
+        },
+        {
+          "claim": "L'ufficio competente è il settore Europa del Servizio della popolazione, a Granges-Paccot.",
+          "evidence": "Service de la population et des migrants Secteur Europe Rte d'Englisberg 11 1763 Granges-Paccot"
+        },
+        {
+          "claim": "La documentazione si può inviare anche per e-mail.",
+          "evidence": "europe@fr.ch"
+        }
+      ]
+    },
+    {
+      "id": "fr-naturalizzazione-cittadinanza-svizzera",
+      "format": "approfondimento",
+      "keyword": "Cittadinanza svizzera dal Canton Friburgo: chi può chiedere la naturalizzazione e quali lingue contano",
+      "angle": "Le condizioni della legge federale sulla cittadinanza e il modo informale con cui Friburgo conduce i colloqui.",
+      "source": {
+        "url": "https://www.fr.ch/vie-quotidienne/permis-de-sejour-et-naturalisation/la-naturalisation",
+        "publisher": "Service de l'état civil et des naturalisations du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Esistono naturalizzazione ordinaria, facilitata, cittadinanza friburghese, reintegrazione e rinuncia.",
+          "evidence": "Naturalisation ordinaire Naturalisations facilitées Droit de cité fribourgeois Réintégration Libération du droit de cité"
+        },
+        {
+          "claim": "Chi chiede la cittadinanza deve dimostrare la conoscenza di una lingua nazionale.",
+          "evidence": "Elles doivent de plus prouver leur connaissance d'une langue nationale"
+        },
+        {
+          "claim": "Il Servizio dello stato civile e delle naturalizzazioni è l'interlocutore per ogni domanda.",
+          "evidence": "Le Service de l’état civil et des naturalisations est votre interlocuteur pour toute demande de naturalisation"
+        },
+        {
+          "claim": "Esiste una sezione di domande frequenti sulla naturalizzazione.",
+          "evidence": "Foire aux questions sur la naturalisation"
+        }
+      ]
+    },
+    {
+      "id": "fr-baremi-imposta-alla-fonte",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a Friburgo: tariffe A, B, C, H e come si sceglie quella giusta",
+      "angle": "Quali tariffe esistono per l'imposta alla fonte a Friburgo, a cosa servono e dove trovare i calcoli ufficiali.",
+      "source": {
+        "url": "https://www.fr.ch/impots/impot-a-la-source/baremes-et-calculs-de-limpot-a-la-source",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le tariffe dipendono dallo stato civile e dal numero di figli.",
+          "evidence": "barèmes d'imposition qui dépendent de l'état civil ou du nombre d'enfants de la personne imposée"
+        },
+        {
+          "claim": "Si può ricavare l'aliquota e l'imposta trattenuta dal reddito lordo mensile.",
+          "evidence": "à partir du barème et du revenu brut mensuel de la personne imposée à la source"
+        },
+        {
+          "claim": "Le tariffe da L a Q riguardano i frontalieri tedeschi secondo la convenzione CH-D.",
+          "evidence": "Q : frontaliers allemands au sens de la CDI CH-D"
+        },
+        {
+          "claim": "Esistono basi di calcolo cantonali per le tariffe 2026.",
+          "evidence": "Bases de calcul pour les barèmes cantonaux de l'impôt à la source 2026"
+        }
+      ]
+    },
+    {
+      "id": "fr-correzione-imposta-alla-fonte",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a Friburgo: moduli per correggere la tariffa e chiedere il rimborso sulle prestazioni in capitale",
+      "angle": "Quali richieste può fare chi paga l'imposta alla fonte nel Canton Friburgo, dalla correzione della tariffa al rimborso sulle prestazioni in capitale.",
+      "source": {
+        "url": "https://www.fr.ch/impots/impot-a-la-source/personnes-imposees-a-la-source-pis",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "L'imposta alla fonte è trattenuta dal datore di lavoro e poi versata alle autorità fiscali.",
+          "evidence": "déduit directement sur une prestation représentant un revenu imposable pour son bénéficiaire (employé)"
+        },
+        {
+          "claim": "Esiste una richiesta di correzione della tariffa dell'imposta alla fonte.",
+          "evidence": "Demande de correction de barème de l'impôt à la source"
+        },
+        {
+          "claim": "Esiste una richiesta di rimborso dell'imposta alla fonte sulle prestazioni in capitale.",
+          "evidence": "Demande de remboursement de l'impôt à la source prélevé sur les prestations en capital"
+        },
+        {
+          "claim": "I moduli compilati vanno inviati in PDF a un indirizzo e-mail dedicato.",
+          "evidence": "scciso@fr.ch"
+        }
+      ]
+    },
+    {
+      "id": "fr-datori-di-lavoro-imposta-alla-fonte-telelavoro",
+      "format": "approfondimento",
+      "keyword": "Datore di lavoro e imposta alla fonte a Friburgo: chi è il debitore della prestazione e cosa deve trattenere",
+      "angle": "Chi è il debitore della prestazione imponibile, cosa trattiene sul salario e quali moduli esistono per datori di lavoro.",
+      "source": {
+        "url": "https://www.fr.ch/impots/impot-a-la-source/debiteurs-dune-prestation-imposable-dpi",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi versa una prestazione a una persona tassata alla fonte è detto debitore della prestazione imponibile.",
+          "evidence": "Toute personne qui verse une prestation à une personne imposée à la source est appelée débiteur de la prestation imposable (DPI)"
+        },
+        {
+          "claim": "Può essere un datore di lavoro, un organizzatore di spettacoli o un'istituzione di previdenza.",
+          "evidence": "Celui-ci peut être un employeur, un organisateur de spectacles, une institution d’assurance ou de prévoyance par exemple"
+        },
+        {
+          "claim": "Trattiene le imposte federale, cantonale, comunale ed ecclesiastica e le versa al Servizio cantonale.",
+          "evidence": "Il retient l'impôt fédéral, cantonal, communal et ecclésiastique directement sur la prestation versée à la personne imposée à la source (PIS), puis le reverse au Service Cantonal des Contributions (SCC)"
+        },
+        {
+          "claim": "Esistono moduli di annuncio con e senza Swissdec.",
+          "evidence": "Formulaire d'annonce AVEC Swissdec"
+        }
+      ]
+    },
+    {
+      "id": "fr-proroga-termine-dichiarazione",
+      "format": "guida",
+      "keyword": "Proroga per la dichiarazione d'imposta a Friburgo: costo di 20 franchi e limite del 15 dicembre",
+      "angle": "Come ottenere più tempo per la dichiarazione fiscale, quanto costa e fino a quando si può prorogare.",
+      "source": {
+        "url": "https://www.fr.ch/impots/personnes-physiques/obtenir-un-delai-pour-le-depot-de-sa-declaration",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Dal 1° gennaio 2015 il Servizio cantonale riscuote un emolumento per le proroghe.",
+          "evidence": "Depuis le 1er janvier 2015, le Service cantonal des contributions perçoit un émolument"
+        },
+        {
+          "claim": "L'emolumento per una proroga è di 20 franchi.",
+          "evidence": "Cet émolument se monte à 20 francs pour un délai supplémentaire"
+        },
+        {
+          "claim": "Esiste un calcolatore online del termine concesso.",
+          "evidence": "Calculez le délai pour le dépôt de votre déclaration"
+        },
+        {
+          "claim": "Il numero di proroghe ha un limite massimo.",
+          "evidence": "Conditions et limites des prolongations Nombre maximum de prolongations"
+        }
+      ]
+    },
+    {
+      "id": "fr-fritax-dichiarazione-elettronica",
+      "format": "guida",
+      "keyword": "FriTax: compilare e inviare la dichiarazione d'imposta online nel Canton Friburgo",
+      "angle": "Come funziona il programma gratuito FriTax, quante dichiarazioni si possono inserire e come si invia il tutto.",
+      "source": {
+        "url": "https://www.fr.ch/impots/personnes-physiques/fritax",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "FriTax consente di inserire fino a dieci dichiarazioni.",
+          "evidence": "permet de saisir jusqu'à dix déclarations"
+        },
+        {
+          "claim": "Il programma è messo gratuitamente a disposizione dei contribuenti friburghesi.",
+          "evidence": "mis gratuitement à disposition des contribuables fribourgeois"
+        },
+        {
+          "claim": "Con l'invio elettronico servono meno giustificativi e niente posta.",
+          "evidence": "plus d'impression, plus de courrier postal et un nombre restreint de pièces justificatives à fournir"
+        },
+        {
+          "claim": "L'invio cartaceo va fatto alla casella postale di Friburgo.",
+          "evidence": "Case postale, 1701 Fribourg"
+        }
+      ]
+    },
+    {
+      "id": "fr-imposta-successioni",
+      "format": "approfondimento",
+      "keyword": "Imposta di successione a Friburgo: chi la paga, quando si applica e dove sono gli immobili",
+      "angle": "Le regole friburghesi sull'imposta di successione per beni mobili e immobili e la responsabilità degli eredi.",
+      "source": {
+        "url": "https://www.fr.ch/impots/impot-sur-les-successions-et-les-donations/impot-sur-les-successions",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "L'imposta riguarda i trasferimenti di beni mobili o immobili per successione legale o volontaria.",
+          "evidence": "L'impôt sur les successions a pour objet les transferts de biens mobiliers ou immobiliers par suite de succession légale ou volontaire (testament, pacte successoral)"
+        },
+        {
+          "claim": "Per i beni mobili conta l'ultimo domicilio del defunto nel cantone o l'apertura della successione nel cantone.",
+          "evidence": "dernier domicile dans le canton de Fribourg ou lorsque la succession est ouverte dans le canton"
+        },
+        {
+          "claim": "Fuori dai casi di sola linea diretta o tra coniugi viene allestito un inventario ufficiale.",
+          "evidence": "exclusivement en ligne directe et/ou entre conjoints, un inventaire officiel est"
+        },
+        {
+          "claim": "Dalla sostanza ereditaria si deducono i debiti della successione, comprese le spese del giudice di pace.",
+          "evidence": "frais de la justice de paix, etc.)"
+        }
+      ]
+    },
+    {
+      "id": "fr-imposta-donazioni",
+      "format": "guida",
+      "keyword": "Imposta sulle donazioni a Friburgo: obbligo di annuncio e multa per chi riceve",
+      "angle": "Chi deve annunciare una donazione, come funziona l'imposta sui beni mobili e immobili e cosa rischia chi omette.",
+      "source": {
+        "url": "https://www.fr.ch/impots/impot-sur-les-successions-et-les-donations/impot-sur-les-donations",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "I trasferimenti gratuiti tra vivi sono soggetti all'imposta sulle donazioni.",
+          "evidence": "Les transferts entre vifs à titre gratuit sont soumis à l'impôt sur les donations"
+        },
+        {
+          "claim": "Una donazione è una cessione di beni senza controprestazione corrispondente.",
+          "evidence": "sans contre-prestation correspondante ( Art. 239 CO )"
+        },
+        {
+          "claim": "L'imposta è prelevata sulla base di un avviso di donazione.",
+          "evidence": "sur la base d'un avis de don (voir formulaire)"
+        },
+        {
+          "claim": "Chi non rispetta l'obbligo di annuncio può essere multato.",
+          "evidence": "En cas de non respect de ce devoir d'annonce, une amende peut"
+        }
+      ]
+    },
+    {
+      "id": "fr-imposta-utili-immobiliari",
+      "format": "approfondimento",
+      "keyword": "Imposta sugli utili immobiliari a Friburgo: dichiarazione speciale e differenza tra immobile privato e commerciale",
+      "angle": "Quando chi vende un immobile deve pagare l'imposta sull'utile e come si distingue l'immobile privato da quello commerciale.",
+      "source": {
+        "url": "https://www.fr.ch/impots/impot-sur-les-gains-immobiliers/impot-sur-les-gains-immobiliers",
+        "publisher": "Service cantonal des contributions du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi vende un immobile paga un'imposta sull'utile ottenuto.",
+          "evidence": "Le contribuable qui vend son immeuble doit s'acquitter d'un impôt sur le bénéfice qu'il a obtenu à cette occasion"
+        },
+        {
+          "claim": "Il settore competente invia una dichiarazione speciale per determinare l'utile esatto.",
+          "evidence": "Le secteur des gains immobiliers envoie une déclaration spéciale à remplir afin de déterminer le gain exact"
+        },
+        {
+          "claim": "Esistono due modi di imposizione diversi.",
+          "evidence": "Il convient de distinguer clairement deux modes d'imposition"
+        },
+        {
+          "claim": "Per il trasferimento di proprietà tra coniugi esiste una dichiarazione di consenso.",
+          "evidence": "Déclaration de consentement en cas de transfert de propriété entre époux"
+        }
+      ]
+    },
+    {
+      "id": "fr-cambio-cassa-malati",
+      "format": "guida",
+      "keyword": "Cambiare cassa malati a Friburgo: diritti, limiti e come confrontare i premi",
+      "angle": "Cosa dice il Cantone Friburgo sul cambio di assicuratore per la base obbligatoria e dove calcolare i premi.",
+      "source": {
+        "url": "https://www.fr.ch/vie-quotidienne/assurances/assurance-maladie-et-assurance-accident/primes-maladie-changement-de-caisse-maladie-assurance-maladie-et-reduction-de-primes",
+        "publisher": "Service de la santé publique du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Gli assicurati possono cambiare cassa per l'assicurazione di base, le cui prestazioni sono le stesse ovunque.",
+          "evidence": "ont le choix de changer de caisse-maladie (assurance-maladie) pour l'assurance de base, dont les prestations sont les mêmes partout"
+        },
+        {
+          "claim": "Il Cantone propone domande guida per chi vuole cambiare assicuratore.",
+          "evidence": "Quelles sont les questions à se poser si l'on veut changer d'assureur"
+        },
+        {
+          "claim": "Il cambio di cassa per l'assicurazione di base è un diritto sancito dalla legge.",
+          "evidence": "Le changement de caisse-maladie pour l'assurance de base est un droit inscrit dans la"
+        },
+        {
+          "claim": "L'Ufficio federale propone un calcolatore dei premi online.",
+          "evidence": "www.priminfo.ch"
+        }
+      ]
+    },
+    {
+      "id": "fr-borse-di-studio",
+      "format": "guida",
+      "keyword": "Borse di studio e prestiti a Friburgo: come si presenta la domanda e quando si paga",
+      "angle": "Come chiedere una borsa di studio o un prestito nel Canton Friburgo e come viene pagata la borsa annuale.",
+      "source": {
+        "url": "https://www.fr.ch/formation-et-ecoles/bourses-detudes-et-prets/demande-de-bourse-et-pret-detude",
+        "publisher": "Service des subsides de formation du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il modulo di domanda per borsa o prestito di studio si può scaricare online.",
+          "evidence": "Télécharger le formulaire de demande pour l'octroi d'une bourse ou d'un prêt d'étude"
+        },
+        {
+          "claim": "La borsa annuale è pagata di norma in due rate.",
+          "evidence": "Le versement de la bourse annuelle s'effectue en principe en deux tranches"
+        },
+        {
+          "claim": "La seconda rata è pagata di norma in aprile, dopo l'attestato entro il 30 marzo.",
+          "evidence": "(en principe 30 mars pour un paiement de la seconde tranche en avril)"
+        },
+        {
+          "claim": "Il modulo ufficiale si può chiedere anche via e-mail.",
+          "evidence": "bourses@fr.ch"
+        }
+      ]
+    },
+    {
+      "id": "fr-indennita-maternita-federale",
+      "format": "guida",
+      "keyword": "Indennità di maternità federale a Friburgo: a chi va la domanda e entro quanto tempo",
+      "angle": "Come richiedere l'indennità di maternità tramite la cassa di compensazione, con i termini e i destinatari.",
+      "source": {
+        "url": "https://www.fr.ch/travail-et-entreprises/employes/obtenir-lallocation-maternite",
+        "publisher": "Etat de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "L'indennità non è versata automaticamente: serve una domanda alla cassa di compensazione competente.",
+          "evidence": "L’allocation de maternité fédérale n’est pas versée automatiquement, il faut en faire la demande, par le biais d’un formulaire, auprès de la caisse de compensation compétente"
+        },
+        {
+          "claim": "La cassa deve conoscere la data di nascita del bambino per versare l'indennità.",
+          "evidence": "la date de naissance de l'enfant pour pouvoir verser l'allocation"
+        },
+        {
+          "claim": "Le liste delle casse di compensazione si trovano sul sito AVS+AI.",
+          "evidence": "Sur le site de AVS+AI figurent les listes des caisses cantonales de compensation et des caisses de compensation professionnelles"
+        },
+        {
+          "claim": "Lo Stato di Friburgo versa il salario alle dipendenti durante il congedo di maternità.",
+          "evidence": "(comme c'est le cas de l'Etat de Fribourg)"
+        }
+      ]
+    },
+    {
+      "id": "fr-assegni-familiari",
+      "format": "guida",
+      "keyword": "Assegni familiari a Friburgo: assegno per i figli, formazione e differenza con la maternità",
+      "angle": "Cosa comprendono gli assegni familiari nel Canton Friburgo e a quale cassa rivolgersi.",
+      "source": {
+        "url": "https://www.fr.ch/vie-quotidienne/enfance-jeunesse-et-famille/les-allocations-familiales",
+        "publisher": "Bureau de l'égalité hommes-femmes et de la famille du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Gli assegni familiari aiutano i genitori a mantenere i figli.",
+          "evidence": "contributions versées aux parents pour les aider à assumer l’entretien de leur(s) enfant(s)"
+        },
+        {
+          "claim": "Comprendono l'assegno per figli e l'assegno di formazione professionale.",
+          "evidence": "l’allocation pour enfant et l’allocation de formation professionnelle"
+        },
+        {
+          "claim": "Non vanno confusi con le indennità di maternità, che coprono almeno 14 settimane.",
+          "evidence": "durant 14 semaines au moins"
+        },
+        {
+          "claim": "Il servizio competente è la Cassa di compensazione del Canton Friburgo.",
+          "evidence": "Caisse de compensation du canton de Fribourg"
+        }
+      ]
+    },
+    {
+      "id": "fr-calendario-scolastico-2026-2027",
+      "format": "dati",
+      "keyword": "Vacanze scolastiche 2026/2027 a Friburgo: date, ponti e le tre zone scolastiche",
+      "angle": "Il calendario ufficiale dell'anno scolastico, i giorni festivi scolastici e le zone con calendario diverso.",
+      "source": {
+        "url": "https://www.fr.ch/dfac/vacances-scolaires",
+        "publisher": "Direction de la formation et des affaires culturelles du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "I calendari per la scuola obbligatoria sono disponibili per 3 regioni scolastiche.",
+          "evidence": "Les calendriers pour l’école obligatoire sont disponibles pour les 3 régions scolaires du canton"
+        },
+        {
+          "claim": "Le vacanze d'autunno vanno dal 12 al 23 ottobre 2026.",
+          "evidence": "Vacances d'automne 12 octobre 2026 23 octobre 2026 (inclus)"
+        },
+        {
+          "claim": "Il ponte dell'Ascensione è il 7 maggio 2027.",
+          "evidence": "Pont de l'Ascension 7 mai 2027 Vendredi"
+        },
+        {
+          "claim": "L'ultimo giorno di scuola è il 9 luglio 2027.",
+          "evidence": "Dernier jour de classe 9 juillet 2027 9 juillet 2027"
+        }
+      ]
+    },
+    {
+      "id": "fr-inizio-scuola-obbligatoria",
+      "format": "guida",
+      "keyword": "Quando inizia la scuola obbligatoria a Friburgo: età d'ingresso, ciclo 1 e iscrizione",
+      "angle": "Dall'età di 4 anni compiuti al 31 luglio alla durata del primo ciclo: cosa devono sapere i genitori.",
+      "source": {
+        "url": "https://www.fr.ch/formation-et-ecoles/scolarite-obligatoire/ecole-obligatoire-organisation-et-deroulement-cycle-1",
+        "publisher": "Service de l'enseignement obligatoire de langue française du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La scuola è obbligatoria dai 4 anni compiuti al 31 luglio.",
+          "evidence": "dès l'âge de 4 ans révolus au 31 juillet"
+        },
+        {
+          "claim": "Non serve iscrivere il bambino: è il comune di domicilio a contattare i genitori.",
+          "evidence": "c'est la commune de domicile qui contacte les parents"
+        },
+        {
+          "claim": "Il ciclo 1 dura 4 anni, per allievi tra i 4 e gli 8 anni.",
+          "evidence": "Le cycle 1 dure 4 ans"
+        },
+        {
+          "claim": "L'insegnante resta il primo interlocutore dei genitori.",
+          "evidence": "reste le premier interlocuteur des parents"
+        }
+      ]
+    },
+    {
+      "id": "fr-trasporti-pubblici-finanziamento-2024",
+      "format": "dati",
+      "keyword": "Quanto costano i trasporti pubblici in Friburgo: milioni versati nel 2024 e ripartizione con i comuni",
+      "angle": "I dati ufficiali sul finanziamento di linee regionali, traffico locale e fondo ferroviario.",
+      "source": {
+        "url": "https://www.fr.ch/mobilite-et-transport/transports-publics/financement-des-transports-publics",
+        "publisher": "Service de la mobilité du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il finanziamento dei trasporti pubblici è un compito comune di Confederazione e cantoni.",
+          "evidence": "Le financement des transports publics est une tâche commune de la Confédération et des cantons"
+        },
+        {
+          "claim": "Nel 2024 gli enti pubblici hanno versato oltre 113,2 milioni per le linee regionali.",
+          "evidence": "un peu plus de 113,2 millions de francs pour financer les lignes de transports publics"
+        },
+        {
+          "claim": "I comuni partecipano con 23,4 milioni di franchi alla quota del cantone.",
+          "evidence": "Les communes participent pour 23,4 millions de francs (45%) de la part du canton de Fribourg"
+        },
+        {
+          "claim": "Dal 1° gennaio 2016 l'infrastruttura ferroviaria è finanziata tramite un Fondo.",
+          "evidence": "Le financement de l'infrastructure ferroviaire se fait depuis le 1er janvier 2016 par le biais d'un Fonds d'infrastructure ferroviaire (FIF)"
+        }
+      ]
+    },
+    {
+      "id": "fr-rer-friburgo-cadenza-treni",
+      "format": "approfondimento",
+      "keyword": "RER Fribourg|Freiburg: linee, cadenza ogni 30 minuti e collegamento con Berna",
+      "angle": "Come è cresciuto il RER friburghese dal 2011 e quali tratte hanno la cadenza semioraria.",
+      "source": {
+        "url": "https://www.fr.ch/mobilite-et-transport/transports-publics/rer-fribourgfreiburg",
+        "publisher": "Service de la mobilité du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Lo sviluppo del RER è cominciato a dicembre 2011 con la linea Bulle - Romont - Friburgo.",
+          "evidence": "son développement a commencé en décembre 2011 avec la mise en service de la ligne Bulle - Romont - Fribourg/Freiburg"
+        },
+        {
+          "claim": "Un treno diretto collega Bulle, Romont e Friburgo ogni 30 minuti.",
+          "evidence": "un train direct (RE) relie Bulle, Romont et Fribourg/Freiburg toutes les 30 minutes"
+        },
+        {
+          "claim": "La tratta Friburgo - Yverdon-les-Bains ha la cadenza di 30 minuti.",
+          "evidence": "Fribourg/Freiburg - Yverdon-les-Bains"
+        },
+        {
+          "claim": "Anche la tratta Kerzers - Morat figura tra quelle con cadenza semioraria.",
+          "evidence": "Kerzers - Murten/Morat"
+        }
+      ]
+    },
+    {
+      "id": "fr-calcolatore-salari",
+      "format": "dati",
+      "keyword": "Salari usuali in Friburgo: come consultare il calcolatore nazionale dei salari del SECO",
+      "angle": "Come si usano i dati dell'indagine svizzera sulla struttura dei salari con campione ampliato per il Canton Friburgo.",
+      "source": {
+        "url": "https://www.fr.ch/deef/ssd/calculateur-des-salaires",
+        "publisher": "Service de la statistique et de la donnée du Canton de Fribourg",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Friburgo finanzia un campione più ampio nell'indagine sulla struttura dei salari.",
+          "evidence": "finance une densification de l’échantillon afin d’obtenir des résultats représentatifs au niveau cantonal"
+        },
+        {
+          "claim": "Il calcolatore nazionale è sviluppato dalla SECO e dall'associazione degli uffici del lavoro.",
+          "evidence": "développé par le Secrétariat d’État à l’économie (SECO) et l’Association des offices suisses du travail (AOST)"
+        },
+        {
+          "claim": "Informazioni sui salari minimi sono disponibili presso la SECO.",
+          "evidence": "Des informations sur les salaires minimaux sont également disponibles auprès du SECO"
+        },
+        {
+          "claim": "Salarium dell'Ufficio federale di statistica è un altro calcolatore.",
+          "evidence": "Salarium – calculateur statistique de salaires (OFS)"
+        }
+      ]
+    }
+  ]
+}

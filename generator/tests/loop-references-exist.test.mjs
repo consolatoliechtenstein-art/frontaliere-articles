@@ -257,6 +257,18 @@ const resolveToken = (token) => (token.includes('/') ? token : `${WORKFLOW_DIR}/
  *                    sul sito» sarebbe un'istruzione falsa. Citazione descrittiva.
  */
 const DECLARED_ABSENT = {
+  'scripts/ci/followup-candidate-bullets.mjs :: scripts/lib/corpus-identity.json': {
+    kind: 'site-only',
+    reason:
+      'Gemello `identical`: il commento dice che sul sito il valore e\' fissato da quel file ' +
+      'di identita\' (e dal suo test). Qui il valore e\' un letterale e non legge il file.',
+  },
+  'scripts/ci/orphan-pr-custodian.mjs :: scripts/lib/corpus-identity.json': {
+    kind: 'site-only',
+    reason:
+      'Gemello `identical`: il commento spiega che l\'owner del corpus sta nella regex come ' +
+      'letterale perche\' il file di identita\' esiste solo sul sito. Nessuna lettura qui.',
+  },
   'scripts/ci/pr-collision-detector.mjs :: scripts/mine-all-job-slugs.mjs': {
     kind: 'site-only',
     reason:

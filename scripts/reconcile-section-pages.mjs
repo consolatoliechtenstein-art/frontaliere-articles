@@ -47,6 +47,7 @@
  * Solo builtin Node: gira senza npm ci.
  */
 import '../host/cantonSectionsBootstrap.mjs';
+import { execFileSync } from 'node:child_process';
 import fs, { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +59,7 @@ import {
   resolveCantonLandingCardLimit,
 } from './lib/canton-landing-card-limit.mjs';
 import { fetchPageManifest, pageManifestUrl } from './lib/section-page-manifest.mjs';
+import { API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS, fetchApiHandoff, staleApiHandoffs } from './lib/fast-publish-api-handoff.mjs';
 import { assertHubLocaleSlug, assertHubTopicEntries } from './lib/assert-hub-locale-slug.mjs';
 import { assertArchivePageKey } from './lib/build-sitemap.mjs';
 import { sitemapPaths } from './publish-section-edge.mjs';
@@ -1054,6 +1056,58 @@ export async function reconcile({
   };
 }
 
+function liveFastPublishSections(env = process.env) {
+  if (!env.GH_TOKEN || !/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/u.test(env.REPOSITORY ?? '')) {
+    throw new Error('GH_TOKEN o REPOSITORY mancanti');
+  }
+  const out = execFileSync('node', [
+    'scripts/ci/live-fast-publish-sections.mjs', '--repo', env.REPOSITORY,
+    '--max-age-hours', String(API_HANDOFF_LIVE_RUNS_MAX_AGE_HOURS),
+  ], {
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  return JSON.parse(out).sections ?? [];
+}
+
+/**
+ * Consegne del finalize al listener API (FAST_PUBLISH_API_HANDOFF) rimaste
+ * senza risveglio: marker piu' vecchi della soglia e senza run viva della
+ * sezione. Solo segnalazione: il marker resta e la prossima release API lo
+ * riattiva. Una lettura fallita e' un warning, mai un errore del reconcile.
+ */
+export async function reportStaleApiHandoffs({
+  sections,
+  fetchHandoffImpl = (section) => fetchApiHandoff(section, { cdnBase: CDN_BASE, attempts: 2 }),
+  liveSectionsImpl = liveFastPublishSections,
+  now = Date.now(),
+  staleMs = Number(process.env.FAST_PUBLISH_API_HANDOFF_STALE_MS) || undefined,
+  log = (line) => console.warn(line),
+} = {}) {
+  const ids = [...new Set((sections ?? []).filter((section) => /^canton-[a-z0-9-]+$/u.test(section ?? '')))].sort();
+  if (ids.length === 0) return [];
+  const markers = await Promise.all(ids.map((section) => fetchHandoffImpl(section)));
+  for (const marker of markers.filter((entry) => entry.state === 'unknown')) {
+    log(`::warning::[reconcile-sections] marker di consegna API di ${marker.section} non verificabile (${marker.reason})`);
+  }
+  if (!markers.some((marker) => marker.state === 'ok')) return [];
+  let liveSections = [];
+  try {
+    liveSections = liveSectionsImpl();
+  } catch (error) {
+    log(`::warning::[reconcile-sections] run vive non leggibili (${error?.message ?? error}): segnalo ogni marker vecchio`);
+  }
+  const stale = staleApiHandoffs({ markers, liveSections, now, ...(staleMs ? { staleMs } : {}) });
+  for (const entry of stale) {
+    log(
+      `::warning::[reconcile-sections] consegna API di ${entry.section} non consumata da ${entry.ageMinutes} min ` +
+      `(release ${entry.apiCommit}, run ${entry.runs.join(',') || '—'}): nessuna run viva della sezione`,
+    );
+  }
+  return stale;
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const args = {};
   for (let i = 0; i < argv.length; i++) {
@@ -1096,6 +1150,13 @@ export async function main(argv = process.argv.slice(2)) {
     manifestUnknown: report.sections.filter((s) => s.pageManifest !== 'ok').length,
     unknown: report.sections.reduce((n, s) => n + s.unknown.length, 0),
   };
+  try {
+    report.staleApiHandoffs = await reportStaleApiHandoffs({ sections: report.sections.map((s) => s.section) });
+  } catch (error) {
+    console.warn(`::warning::[reconcile-sections] marker di consegna API non verificati: ${error?.message ?? error}`);
+    report.staleApiHandoffs = [];
+  }
+  report.counts.staleApiHandoffs = report.staleApiHandoffs.length;
   fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
   fs.writeFileSync(path.resolve(args.out), `${JSON.stringify(report, null, 2)}\n`);
   if (report.skipped) console.log(`[reconcile-sections] rimandato: ${report.skipped}`);

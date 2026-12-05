@@ -327,8 +327,18 @@
       "reason": "Pianifica e riprende a lotti il refresh degli shard editoriali pubblicati dal corpus. Il sito non possiede questo publisher ne' il relativo workflow.",
       "baseline": {
         "site": null,
-        "corpus": "ccf603b24167fa36",
-        "alignedAt": "2026-12-04"
+        "corpus": "bf629c904907cb4c",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/renderer-refresh-ledger.mjs",
+      "mode": "corpus-only",
+      "reason": "Registro della tranche del refresh del renderer condiviso: artefatto per scope e commit di piano, scritto dal job continue_renderer_refresh di fast-publish-article.yml solo dopo il gate sull'origine del lotto, letto da refresh-shared-renderer.yml per riprendere dall'ultimo cursore confermato e per il conteggio pagine confermate + rimanenti = totale. Il sito non possiede questo publisher ne' il relativo workflow.",
+      "baseline": {
+        "site": null,
+        "corpus": "e50ca4de3969eca0",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -337,7 +347,7 @@
       "reason": "Sezione e shard Pages di un fast-publish derivati da ARTICLE_SECTION_CORE (lista attiva): regex dei corpi, sezione di un corpo, shard di una sezione e mapping image-only dal registry agli id, con errore esplicito per le sezioni servite da R2 (shardKey null). Esiste solo qui perche' fast-publish-article.yml e publish-article-fast.mjs che lo usano pubblicano dal corpus; il sito non ha un fast-publish che derivi la sezione dal path di un corpo.",
       "baseline": {
         "site": null,
-        "corpus": "a7bc958d34f8e85a",
+        "corpus": "9db024e836322a13",
         "alignedAt": "2026-12-05"
       }
     },
@@ -542,6 +552,26 @@
       }
     },
     {
+      "path": "scripts/ci/fast-publish-api-handoff.mjs",
+      "mode": "corpus-only",
+      "reason": "CLI della consegna del finalize Fast Publish al listener API (FAST_PUBLISH_API_HANDOFF): gate di render e consumo del marker nel risveglio api-handoff-*, riattivazione delle sezioni consegnate dal listener di publish-api. Il sito non possiede il publisher R2 delle sezioni ne' il suo lane, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": "72f623cf0f5f9975",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/lib/fast-publish-api-handoff.mjs",
+      "mode": "corpus-only",
+      "reason": "Contratto del marker di consegna API (edge/sections/_api-handoffs/<sezione>.json): allowlist dell'interruttore, nonce deterministico, unione delle consegne, decisione di salto del render e segnalazione dei marker orfani per fast-publish-section e reconcile-section-pages. Corpus-only: la pubblicazione R2 delle sezioni vive solo qui.",
+      "baseline": {
+        "site": null,
+        "corpus": "b926b6563b086dc7",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "scripts/ci/live-fast-publish-sections.mjs",
       "mode": "corpus-only",
       "reason": "Elenca le sezioni cantonali che hanno gia' una run viva di fast-publish-section (qualunque commit, evento o ruolo) per evitare che reconcile e readiness-recovery dispatchino un recupero sopra il pending queue:single della sezione. Il sito non possiede il publisher corpus-side né questo helper, quindi il path resta corpus-only per costruzione.",
@@ -674,7 +704,7 @@
     {
       "path": "scripts/ci/native-automerge-gate.mjs",
       "mode": "adapted",
-      "reason": "Il gate del corpus mantiene la stessa logica di enrollment, ma il nome dello step review è una costante locale: il bootstrap non trascina vitestCheck.mjs come dipendenza hard e lo scarica solo quando il grafo del gate lo richiede. Adattamento necessario per il contract del corpus (#1507). Seconda divergenza dal 2026-09-24 (#1784): `parseActionsJobUrl` accetta solo la forma grezza canonica del `details_url` (niente dot-segment anche codificati, whitespace, userinfo/porta, slash finali, zeri iniziali), la stessa regola di `workflowRunIdentity` in native-automerge-sweep-policy.mjs legata da generator/tests/actions-details-url-canonical.test.mjs; il gemello del sito legge ancora il path gia' normalizzato da `new URL`, e la risalita va fatta la'. Terza divergenza dal 2026-09-25 (#1870): il corpus accetta una LGTM del fallback Codex (`github-actions[bot]` + marker) su un commit PRECEDENTE alla HEAD, perche' il `Re-review guard` di tests.yml la riporta dopo un merge di main senza far girare Codex e nessuna review nuova arriva mai sulla HEAD; `codexCarryForwardDecision` la ammette solo con la prova letta dal gate stesso: check `tests` verde sulla HEAD, marker `REVIEW_INPUT_REVISION` uguale al body corrente non modificato dopo l'inizio del review gate, guard riuscito dopo la review con claim, Codex e abort `skipped` (nomi da vitestCheck.mjs, pinnati da generator/tests/review-step-names.test.mjs) e un `tests` verde sul commit della review chiuso dopo la review. Il sito non ha questo ramo per costruzione: il suo tests.yml pubblica una review carry-forward sulla HEAD (`Publish carry-forward LGTM`) e il suo gate nativo pretende la HEAD esatta, quindi non c'e' niente da risalire.",
+      "reason": "Il gate del corpus mantiene la stessa logica di enrollment, ma il nome dello step review è una costante locale: il bootstrap non trascina vitestCheck.mjs come dipendenza hard e lo scarica solo quando il grafo del gate lo richiede. Adattamento necessario per il contract del corpus (#1507). Seconda divergenza dal 2026-09-24 (#1784): `parseActionsJobUrl` accetta solo la forma grezza canonica del `details_url` (niente dot-segment anche codificati, whitespace, userinfo/porta, slash finali, zeri iniziali), la stessa regola di `workflowRunIdentity` in native-automerge-sweep-policy.mjs legata da generator/tests/actions-details-url-canonical.test.mjs; il gemello del sito legge ancora il path gia' normalizzato da `new URL`, e la risalita va fatta la'. Terza divergenza dal 2026-09-25 (#1870): il corpus accetta una LGTM del fallback Codex (`github-actions[bot]` + marker) su un commit PRECEDENTE alla HEAD, perche' il `Re-review guard` di tests.yml la riporta dopo un merge di main senza far girare Codex e nessuna review nuova arriva mai sulla HEAD; `codexCarryForwardDecision` la ammette solo con la prova letta dal gate stesso: check `tests` verde sulla HEAD, marker `REVIEW_INPUT_REVISION` uguale al body corrente non modificato dopo l'inizio del review gate, guard riuscito dopo la review con claim, Codex e abort `skipped` (nomi da vitestCheck.mjs, pinnati da generator/tests/review-step-names.test.mjs) e un `tests` verde sul commit della review chiuso dopo la review. Il sito non ha questo ramo per costruzione: il suo tests.yml pubblica una review carry-forward sulla HEAD (`Publish carry-forward LGTM`) e il suo gate nativo pretende la HEAD esatta, quindi non c'e' niente da risalire. 2026-12-05 (corpus): `REVIEW_GATE_FAIL_OPEN_STEP_NAME` e `reviewGateFailedOpen()`. Se il job richiesto porta lo step marcatore del fail-open per quota del review gate, il check verde non vale come prova del carry-forward di una LGTM su un commit precedente ne' dell'eccezione strutturata review-gate: arruola solo una LGTM letta sulla HEAD. Il job si legge (una REST) solo nel caso carry-forward. In fail-open anche una LGTM sulla HEAD esatta deve portare la revisione del body PR corrente.",
       "baseline": {
         "site": "c0cfe6f91da5a868",
         "corpus": "dd28dc35ed53fe20",
@@ -779,9 +809,8 @@
       "mode": "adapted",
       "baseline": {
         "site": "577d9387e66da95a",
-        "corpus": "db47351f21aa5929",
-        "alignedAt": "2026-10-19",
-        "forcedAt": "2026-10-19T05:27:27.147Z"
+        "corpus": "7b824da92c32d519",
+        "alignedAt": "2026-12-05"
       },
       "reason": "Aggiunto QUOTA_BEACON_PEER_REPO: i workflow Claude di questo repo onorano ANCHE il beacon 429 del sito e cedono; il sito non legge mai il nostro. Il 429 e' per-account, quindi un limite visto la' predice il nostro. E' cio' che rende 'il corpus non affama il sito' una proprieta' strutturale invece di una speranza sulla cadenza dei cron. La variabile e' opzionale e non impostata sul sito, quindi lo stesso file resterebbe valido anche la': candidato a risalire (classe corpus-ahead). 2026-08-21: entrambi i lati estesi con QUOTA_LBL_ACTIVE/REQUEUE (stadio decompose) e beacon-scan su entrambe le famiglie di label; resta adapted per il peer-beacon che il sito non ha. 2026-09-01: riapplicato sopra l'estensione locale il tetto ISSUE_LIST_LIMIT del sito (commit 5e150325, #6309) — `--limit 100` su `gh issue list` tagliava le issue piu' vecchie in silenzio quando la coda supera 100 voci; ora e' 300, sovrascrivibile via FOLLOWUP_ISSUE_LIST_LIMIT, con un warning quando la vista resta parziale. 2026-09-19: il writer centrale dei marker di deferral conserva i marker v1 legacy e può emettere v2 solo con ruolo fixer, workflow/evento allowlisted e binding PR/HEAD verificabile; il gemello sito dovra' adottare la stessa forma quando cablera' i producer. 2026-09-25: tutte le chiamate GitHub del beacon e del lease passano da `scripts/ci/lib/gh-rate-limit.mjs`; un 403 primario attende il reset entro il tetto del helper e ritenta una volta, mentre un reset lontano o un secondo errore resta fail-closed senza ammettere un lease non verificato (issue #1881). Residuo esplicito: il lease della coda e' presente solo nel corpus; il sito conserva il beacon ma non questo meccanismo di assegnazione della coda. 2026-10-15: portato dalla PR sito #12043 soltanto il guard ESM canonico via realpath, sopra la macchina quota/lease adattata; #2739 aggiunge la regressione import/symlink in `generator/tests/check-quota-backoff-main-guard.test.mjs`. Le prenotazioni del nuovo proprietario di produzione sono riconosciute soltanto dall’identità REST esatta di Consolato."
     },
@@ -957,11 +986,21 @@
     {
       "path": "scripts/ci/lib/gh-rate-limit.mjs",
       "mode": "corpus-only",
-      "reason": "Lettura `gh` che sopravvive all'esaurimento del bucket REST orario del `GITHUB_TOKEN` (1.000 richieste l'ora per l'intero repo, esaurito il 2026-09-25 06:58-07:10 UTC con i gate delle PR rossi su PR sane): su un 403 da rate limit primario legge il reset da `gh api rate_limit` (che non consuma quota), attende al massimo 15 min e riprova una volta, altrimenti fallisce con un `::error::` che nomina rate limit e reset e porta il marker `[gh-rate-limit resource=... reset=...]` letto da `review-quota-rescuer.mjs`. La usano `review-gate.mjs` (scaricata dal bootstrap trusted), `generator-ci-gate.mjs` e lo step `Resolve review input revision` di `tests.yml`. Corpus-only per costruzione: il sito legge con un App token dal bucket separato e non ha questi consumer.",
+      "reason": "Lettura `gh` che sopravvive all'esaurimento del bucket REST orario del `GITHUB_TOKEN` (1.000 richieste l'ora per l'intero repo, esaurito il 2026-09-25 06:58-07:10 UTC con i gate delle PR rossi su PR sane): su un 403 da rate limit primario legge il reset da `gh api rate_limit` (che non consuma quota), attende al massimo 15 min e riprova una volta, altrimenti fallisce con un `::error::` che nomina rate limit e reset e porta il marker `[gh-rate-limit resource=... reset=...]` letto da `review-quota-rescuer.mjs`. La usano `review-gate.mjs` (scaricata dal bootstrap trusted), `generator-ci-gate.mjs` e lo step `Resolve review input revision` di `tests.yml`. Corpus-only per costruzione: il sito legge con un App token dal bucket separato e non ha questi consumer. 2026-12-05: il bucket si e' esaurito di nuovo alle 15:22Z (reset a 22 min, rossi su #94, #100 e #110). Per scelta del proprietario (velocita' dell'auto-merge prima della severita' del check) i gate usano `GATE_RATE_LIMIT_OPTIONS`: attesa solo se il reset arriva entro 3 min, limite secondario e 429 compresi (un'attesa fissa di 60 s), annotation `::warning::` e `reportGateFailOpen()` che scrive warning esplicito, summary dello step e output `fail_open=true`. `pr-autorebase.mjs` e `check-quota-backoff.mjs` restano sul default fail-closed a 15 min.",
       "baseline": {
         "site": null,
         "corpus": "9ca33628cddd7ce8",
         "alignedAt": "2026-09-25"
+      }
+    },
+    {
+      "path": "scripts/ci/lib/gh-token-routing.mjs",
+      "mode": "corpus-only",
+      "reason": "Sceglie il token per OGNI chiamata `gh` di `followup-drainer.mjs` e `review-quota-rescuer.mjs`: letture sul token d'installazione della GitHub App `frontaliere-automation` (`GH_READ_TOKEN`, o `GH_TOKEN` per il rescuer) e PAT come riserva (`GH_FALLBACK_TOKEN`) solo su un rifiuto del token (`Resource not accessible by integration`, 401), mai su un rate limit. Classificazione lettura/scrittura per allow-list: nel dubbio una chiamata e' una scrittura e resta sul token di default. Nato il 2026-12-05 perche' il bucket del PAT (5.000/ora) si esauriva ogni ora (~6.500/ora di domanda). Corpus-only per costruzione: il sito legge gia' con un App token dal bucket separato e ha un altro cablaggio.",
+      "baseline": {
+        "site": null,
+        "corpus": "1ec0045e0e48ad09",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -1092,9 +1131,9 @@
       "mode": "identical",
       "reason": "Classifica e instrada i bullet di `## Non implementato (ancora)` per il triage di post-merge-followup.yml (sezione `## Candidate bullets` del bundle). Sceso VERBATIM dal sito (valerielinc-ops/frontaliere-si-o-no#11209): importa solo scripts/lib/pr-body-sections-check.mjs e scripts/ci/followup-has-candidates.mjs, entrambi identical e gia' presenti qui. Qui gira con --side corpus e il manifest letto dal disco.",
       "baseline": {
-        "site": "6734a795e12f49c9",
-        "corpus": "6734a795e12f49c9",
-        "alignedAt": "2026-10-14"
+        "site": "030f885568536dd3",
+        "corpus": "030f885568536dd3",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -1121,7 +1160,7 @@
     {
       "path": "scripts/ci/pr-autorebase.mjs",
       "mode": "adapted",
-      "reason": "La discovery paginata e la decisione tri-state di conflitto sono comuni e fail-closed, ma i call-site restano adattati ai due contratti esterni: il sito invoca `tests.yml` con `workflow_dispatch -f pr_number=...` per risolvere la PR e avviare test+review sulla head, mentre il corpus conserva il dispatch `--ref` test-only del ramo needs-human/carry-forward. Il corpus inoltre fissa la revisione body con `currentReviewInputContext`/`reviewInputContextStillCurrent` e `review-test-policy.mjs`, e il suo `tests.yml` mantiene input `pr_number`/`head_sha`, guard body+review ed eventi lifecycle; il sito usa il proprio body-edit retry e i check names locali in constants. Dal 2026-09-23 (#606) il corpus risolve anche hunk diff3 dimostrabilmente additivi: il base deve restare sottosequenza esatta su entrambi i lati e le sole aggiunte ammesse sono entry monoriga terminate da virgola, senza collisioni di chiave; ogni altra forma conserva abort e handoff. Per gli hand-off corpus, pr-autorebase è ora solo producer: crea/riusa la issue sotto il mutex condiviso, mentre il workflow corpus-only conflict-handoff-reconcile.yml è l'unico consumer che chiude o promuove dopo una prova merge-tree fresca. Dal 2026-11-28 (#4156), ogni comando `gh` del corpus passa da `lib/gh-rate-limit.mjs`: un 403 primario REST legge il reset, attende al massimo 15 minuti e ritenta una volta; un reset lontano o un retry ancora limitato resta fail-closed. Questa protezione del bucket condiviso dal token usato qui è specifica del corpus. La baseline corpus e' riattestata su questa modifica; quella site resta deliberatamente al riferimento gia' revisionato, cosi' il movimento site successivo resta visibile. Non copiare il file byte-per-byte: ogni lato conserva il proprio percorso PR/body/review e il nome del check richiesto.",
+      "reason": "La discovery paginata e la decisione tri-state di conflitto sono comuni e fail-closed, ma i call-site restano adattati ai due contratti esterni: il sito invoca `tests.yml` con `workflow_dispatch -f pr_number=...` per risolvere la PR e avviare test+review sulla head, mentre il corpus conserva il dispatch `--ref` test-only del ramo needs-human/carry-forward. Il corpus inoltre fissa la revisione body con `currentReviewInputContext`/`reviewInputContextStillCurrent` e `review-test-policy.mjs`, e il suo `tests.yml` mantiene input `pr_number`/`head_sha`, guard body+review ed eventi lifecycle; il sito usa il proprio body-edit retry e i check names locali in constants. Dal 2026-09-23 (#606) il corpus risolve anche hunk diff3 dimostrabilmente additivi: il base deve restare sottosequenza esatta su entrambi i lati e le sole aggiunte ammesse sono entry monoriga terminate da virgola, senza collisioni di chiave; ogni altra forma conserva abort e handoff. Per gli hand-off corpus, pr-autorebase è ora solo producer: crea/riusa la issue sotto il mutex condiviso, mentre il workflow corpus-only conflict-handoff-reconcile.yml è l'unico consumer che chiude o promuove dopo una prova merge-tree fresca. Dal 2026-11-28 (#4156), ogni comando `gh` del corpus passa da `lib/gh-rate-limit.mjs`: un 403 primario REST legge il reset, attende al massimo 15 minuti e ritenta una volta; un reset lontano o un retry ancora limitato resta fail-closed. Questa protezione del bucket condiviso dal token usato qui è specifica del corpus. Dal 2026-12-05 il corpus non unisce piu' `main` in una PR approvata sulla HEAD (criterio `reviewIsApprovedOnHead` del gate nativo) con auto-merge nativo attivo (`auto_merge` della discovery REST), mergeable e ruleset di main non strict (una GET `rules/branches/main` per run, fail-closed): il gate collisione era di `auto-merge-eval`, non dell'auto-merge nativo, e non puo' piu' forzare il rebase di quelle PR; stuck-red e vitest `failure` restano sul percorso di prima (`generator/tests/pr-autorebase-skip-approved.test.mjs`). La baseline corpus e' riattestata su questa modifica; quella site resta deliberatamente al riferimento gia' revisionato, cosi' il movimento site successivo resta visibile. Non copiare il file byte-per-byte: ogni lato conserva il proprio percorso PR/body/review e il nome del check richiesto.",
       "baseline": {
         "site": "e3cb4fb86fe8ff01",
         "corpus": "d6c917f49d00c64e",
@@ -1436,7 +1475,7 @@
     {
       "path": ".github/workflows/tests.yml",
       "mode": "adapted",
-      "reason": "Un solo check obbligatorio per codice, test e review in entrambi i repo; gli edit del body sono gestiti dal recupero selettivo esterno. Il sito usa Vitest e un contratto API prima del checkout; il corpus usa node:test e i propri validatori modulari del body dopo il checkout. Il corpus conserva il gate generator-ci path-scoped e sottopone anche il mirror engine-lockstep-auto al contratto body e alla review completa, senza proxy Headroom. RICONCILIATO 2026-09-25: dopo la riconciliazione #9443 il sito ha cambiato il file solo in valerielinc-ops/frontaliere-si-o-no#9715 (prompt di review postato con --body-file), portato nel corpus da #1773; baseline riregistrata con --force. I due digest registrano le revisioni correnti dei lati adattati, non una falsa identità byte-a-byte. Dal 2026-09-25 il corpus legge il body in `Resolve review input revision` tramite `scripts/ci/lib/gh-rate-limit.mjs` (attesa del reset entro 15 min e un solo retry, altrimenti rosso che nomina il rate limit e il reset), preso dalla directory trusted del bootstrap del review gate e mai dal checkout della PR: il bucket REST del `GITHUB_TOKEN` e' uno solo per tutti i workflow di questo repo e si e' esaurito il 2026-09-25 06:58-07:10 UTC. Adattamento corpus: la review Codex ora registra causa startup/telemetria sicura e concede una sola ripetizione al claim `failed-transient`; la baseline corpus riattesta questa modifica, quella site resta al riferimento gia' registrato cosi' il movimento del sito resta visibile. 2026-10-08: il gate generator-ci risolve lo scope dal diff locale `base...head` e passa alla REST dei file PR solo nelle invocazioni legacy senza `PR_BASE_SHA`, eliminando la lettura inutile su ogni PR non-generator. 2026-11-05: il gate installa Go 1.26.1 e actionlint v1.7.12 e convalida tutti i workflow tracciati prima dei gate della PR; la configurazione mantiene solo tre eccezioni puntuali per il campo `concurrency.queue`, ancora non modellato da questa versione.",
+      "reason": "Un solo check obbligatorio per codice, test e review in entrambi i repo; gli edit del body sono gestiti dal recupero selettivo esterno. Il sito usa Vitest e un contratto API prima del checkout; il corpus usa node:test e i propri validatori modulari del body dopo il checkout. Il corpus conserva il gate generator-ci path-scoped e sottopone anche il mirror engine-lockstep-auto al contratto body e alla review completa, senza proxy Headroom. RICONCILIATO 2026-09-25: dopo la riconciliazione #9443 il sito ha cambiato il file solo in valerielinc-ops/frontaliere-si-o-no#9715 (prompt di review postato con --body-file), portato nel corpus da #1773; baseline riregistrata con --force. I due digest registrano le revisioni correnti dei lati adattati, non una falsa identità byte-a-byte. Dal 2026-09-25 il corpus legge il body in `Resolve review input revision` tramite `scripts/ci/lib/gh-rate-limit.mjs` (attesa del reset entro 15 min e un solo retry, altrimenti rosso che nomina il rate limit e il reset), preso dalla directory trusted del bootstrap del review gate e mai dal checkout della PR: il bucket REST del `GITHUB_TOKEN` e' uno solo per tutti i workflow di questo repo e si e' esaurito il 2026-09-25 06:58-07:10 UTC. Adattamento corpus: la review Codex ora registra causa startup/telemetria sicura e concede una sola ripetizione al claim `failed-transient`; la baseline corpus riattesta questa modifica, quella site resta al riferimento gia' registrato cosi' il movimento del sito resta visibile. 2026-10-08: il gate generator-ci risolve lo scope dal diff locale `base...head` e passa alla REST dei file PR solo nelle invocazioni legacy senza `PR_BASE_SHA`, eliminando la lettura inutile su ogni PR non-generator. 2026-11-05: il gate installa Go 1.26.1 e actionlint v1.7.12 e convalida tutti i workflow tracciati prima dei gate della PR; la configurazione mantiene solo tre eccezioni puntuali per il campo `concurrency.queue`, ancora non modellato da questa versione. 2026-12-05 (corpus): step marcatore `Review gate fail-open (quota API esaurita)` acceso da `steps.review_gate.outputs.fail_open`, letto da `native-automerge-gate.mjs` per non arruolare un carry-forward non verificato; `id: generator_ci_gate`; `Resolve review input revision` attende il reset solo entro 3 min (`GH_RATE_LIMIT_MAX_WAIT_MS`); il guard scrive le review gia' verificate in `$RUNNER_TEMP/review-api-cache/reviews.json` e il tier le riusa invece di rileggere `/pulls/{n}/reviews`. Nei due step di actionlint il solo timeout (124/137) e' un warning e non salta piu' `Resolve PR` e il gate di review; `timeout` ora avvolge `xargs`, che riscriveva ogni exit in 123.",
       "baseline": {
         "site": "a5bde04943e54f3c",
         "corpus": "484bcbc8843bde9b",
@@ -1650,7 +1689,7 @@
     {
       "path": "scripts/ci/followup-drainer.mjs",
       "mode": "adapted",
-      "reason": "Portato lo stadio di decomposizione (sito #6228) con gli adattamenti corpus: parser numerico locale `parse-positive-num.mjs`, classificatore/route del corpus e guard `manifest-pinned-issues.mjs` su age-out, parent-close e verdict-exit. La riconciliazione post-#1284 del 2026-09-10 conferma che il grouping B19 (`ISSUE_GROUP_MAX_SIZE`, `ISSUE_GROUP_LABEL_PATTERN`, `autoTitleGroupingKey()`, `prepareIssueGroup()`) è già presente nel gemello del sito dal 2026-09-09 (#8081) e nel corpus da #1284: il vecchio segnale `corpus-ahead` è stato assorbito nella baseline attestata da #1310. Il file non è più mirror-locked: la sorgente dei pin e il contratto del parser non esistono byte-identici sul sito. Age-out degli allarmi (sito #9833, portato il 2026-09-26): `isOwnerClosedFailureAlarm` importa il `TITLE_RE` del reconciler come sul sito, ma NON porta `OWNER_CLOSED_SCOPED_ALARM_RE` (`CI Failure (build|deploy)`, `Validation Failure (dist|live)`): in questo repo nessuno apre né chiude quelle famiglie, e dichiararle chiuse da un proprietario le renderebbe immortali. `generator/tests/followup-drainer-ageout-alarm-issues.test.mjs` diventa rosso se cominciano a essere coniate qui. Follow-up triad #2015/#1997/#1495 verificato il 2026-10-02: #1997 (`already-fixed`) e #1495 (`no-root-cause`) mostrano `fu-parked` + `agent:fix-queued`; il mint gate nega nuove code su issue già parked, il PARKED-RETRY legge comunque il FIX_OUTCOME delle code conflittuali anche dopo il cooldown e il VERDICT-EXIT le instrada/toglie la label queued invece di lasciarle fuori sia dal retry sia dal DRAIN. Il DRAIN resta escluso finché `fu-parked` è presente. Il site #10677 è evidenza comparativa della stessa classe; il suo gemello resta invariato in questa modifica corpus. FU-03 (sito #11204) portata il 2026-10-03: marker `PARENT_DEQUEUED` con contatore `parent_dequeue_repeat` e `detectDataPending` a grana di item (bucket giornaliero = aggregata, intestazioni Markdown ignorate); adattamento corpus: in `applyParentDequeue` le label si tolgono PRIMA del commento, che si posta solo a `edit()` confermato (qui `edit()` può rifiutare per claim live o `CLAIM-READ-FAIL`). Riattestata il 2026-10-19 dopo il merge del sito #13960 (1e48070378570fdc4ebe1c1f7acdf24e41d29466): le correzioni portate dal sito sono assorbite nella baseline; il resto del delta resta dichiarato qui. FU-27 (2026-10-04), solo corpus: gate `decomposeStallBlocks`/`DECOMPOSE_STALLED` prima della reservation `issue-decompose` del DECOMPOSE-DRAIN (3 reservation consecutive senza `consumed` dopo il merge della PR 2069 → `fu-parked` + `automation-deferred`, nessuna nuova reservation); il gemello del sito non ha il ramo di consumo del lease decompose, quindi non è drift da riallineare. NX-4 (2026-10-04): guardia `reopenedAfterDecomposition` nel PARENT-CLOSE (log `PARENT-CLOSE-SKIP`) e parse delle figlie via `decomposedIntoNumbers` portati dal sito (#11312) tramite `scripts/ci/lib/parent-close-recurrence.mjs` identical; il delta residuo resta dichiarato nelle differenze sopra.",
+      "reason": "Portato lo stadio di decomposizione (sito #6228) con gli adattamenti corpus: parser numerico locale `parse-positive-num.mjs`, classificatore/route del corpus e guard `manifest-pinned-issues.mjs` su age-out, parent-close e verdict-exit. La riconciliazione post-#1284 del 2026-09-10 conferma che il grouping B19 (`ISSUE_GROUP_MAX_SIZE`, `ISSUE_GROUP_LABEL_PATTERN`, `autoTitleGroupingKey()`, `prepareIssueGroup()`) è già presente nel gemello del sito dal 2026-09-09 (#8081) e nel corpus da #1284: il vecchio segnale `corpus-ahead` è stato assorbito nella baseline attestata da #1310. Il file non è più mirror-locked: la sorgente dei pin e il contratto del parser non esistono byte-identici sul sito. Age-out degli allarmi (sito #9833, portato il 2026-09-26): `isOwnerClosedFailureAlarm` importa il `TITLE_RE` del reconciler come sul sito, ma NON porta `OWNER_CLOSED_SCOPED_ALARM_RE` (`CI Failure (build|deploy)`, `Validation Failure (dist|live)`): in questo repo nessuno apre né chiude quelle famiglie, e dichiararle chiuse da un proprietario le renderebbe immortali. `generator/tests/followup-drainer-ageout-alarm-issues.test.mjs` diventa rosso se cominciano a essere coniate qui. Follow-up triad #2015/#1997/#1495 verificato il 2026-10-02: #1997 (`already-fixed`) e #1495 (`no-root-cause`) mostrano `fu-parked` + `agent:fix-queued`; il mint gate nega nuove code su issue già parked, il PARKED-RETRY legge comunque il FIX_OUTCOME delle code conflittuali anche dopo il cooldown e il VERDICT-EXIT le instrada/toglie la label queued invece di lasciarle fuori sia dal retry sia dal DRAIN. Il DRAIN resta escluso finché `fu-parked` è presente. Il site #10677 è evidenza comparativa della stessa classe; il suo gemello resta invariato in questa modifica corpus. FU-03 (sito #11204) portata il 2026-10-03: marker `PARENT_DEQUEUED` con contatore `parent_dequeue_repeat` e `detectDataPending` a grana di item (bucket giornaliero = aggregata, intestazioni Markdown ignorate); adattamento corpus: in `applyParentDequeue` le label si tolgono PRIMA del commento, che si posta solo a `edit()` confermato (qui `edit()` può rifiutare per claim live o `CLAIM-READ-FAIL`). Riattestata il 2026-10-19 dopo il merge del sito #13960 (1e48070378570fdc4ebe1c1f7acdf24e41d29466): le correzioni portate dal sito sono assorbite nella baseline; il resto del delta resta dichiarato qui. FU-27 (2026-10-04), solo corpus: gate `decomposeStallBlocks`/`DECOMPOSE_STALLED` prima della reservation `issue-decompose` del DECOMPOSE-DRAIN (3 reservation consecutive senza `consumed` dopo il merge della PR 2069 → `fu-parked` + `automation-deferred`, nessuna nuova reservation); il gemello del sito non ha il ramo di consumo del lease decompose, quindi non è drift da riallineare. NX-4 (2026-10-04): guardia `reopenedAfterDecomposition` nel PARENT-CLOSE (log `PARENT-CLOSE-SKIP`) e parse delle figlie via `decomposedIntoNumbers` portati dal sito (#11312) tramite `scripts/ci/lib/parent-close-recurrence.mjs` identical; il delta residuo resta dichiarato nelle differenze sopra. Adattamento 2026-12-05: l'unico punto `gh()` instrada la chiamata via `lib/gh-token-routing.mjs` (letture sul token App se `GH_READ_TOKEN` e' presente, PAT come riserva su rifiuto del token); senza quella variabile il comportamento e' invariato.",
       "baseline": {
         "site": "a217703bef04e754",
         "corpus": "9b2b1675713e039e",
@@ -1813,7 +1852,7 @@
     {
       "path": ".github/workflows/followup-drainer.yml",
       "mode": "adapted",
-      "reason": "Niente npm ci; ponte RC del corpus; promozione via GITHUB_PAT_NANAKO; cadenza sfasata dal sito. Il drain conserva il mutex followup-daily dei writer dei bucket e non ospita il mutex repo-wide conflict-handoff-writer: questo workflow riceve eventi issues, che altrimenti entrerebbero tutti nella pending globale prima del filtro del job. Gli hand-off di conflitto sono esclusi dalla snapshot del drain (nessuna promozione, dequeue o rilascio qui): il workflow corpus-only conflict-handoff-reconcile.yml è il loro unico consumer e ricalcola merge-tree prima del routing. Adattamento 2026-12-01: la promozione legge il PAT del template server tramite federazione Google, confinato alla shell del passo. Gli eventi nativi sul default operativo Consolato usano main per il checkout.",
+      "reason": "Niente npm ci; ponte RC del corpus; promozione via GITHUB_PAT_NANAKO; cadenza sfasata dal sito. Il drain conserva il mutex followup-daily dei writer dei bucket e non ospita il mutex repo-wide conflict-handoff-writer: questo workflow riceve eventi issues, che altrimenti entrerebbero tutti nella pending globale prima del filtro del job. Gli hand-off di conflitto sono esclusi dalla snapshot del drain (nessuna promozione, dequeue o rilascio qui): il workflow corpus-only conflict-handoff-reconcile.yml è il loro unico consumer e ricalcola merge-tree prima del routing. Adattamento 2026-12-01: la promozione legge il PAT del template server tramite federazione Google, confinato alla shell del passo. Gli eventi nativi sul default operativo Consolato usano main per il checkout. Adattamento 2026-12-05: le LETTURE del drain passano dal token d'installazione della GitHub App (`GH_READ_TOKEN`, conio solo su `main`, sonda di una lettura issue e PR prima di fidarsene) con il PAT come riserva; le scritture restano sul PAT perche' il gate `sender` di issue-fix e issue-decompose non ammette l'App. Il corpus non ha piu' `GITHUB_PAT_NANAKO`: l'identita' di promozione e' `CORPUS_RUNTIME_PAT`.",
       "baseline": {
         "site": "608e5abb5b5fd017",
         "corpus": "a75e04aa122f57f3",
@@ -2005,9 +2044,9 @@
       "path": "scripts/ci/orphan-pr-custodian.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "ecdcdbdb7cf8a7de",
-        "corpus": "ecdcdbdb7cf8a7de",
-        "alignedAt": "2026-10-18"
+        "site": "29d9d3945a1199ce",
+        "corpus": "29d9d3945a1199ce",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -2347,6 +2386,16 @@
         "site": "d8d7c06048be343b",
         "corpus": "0e7e653ee69818c7",
         "alignedAt": "2026-08-15"
+      }
+    },
+    {
+      "path": "generator/tests/pr-autorebase-skip-approved.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Test del filtro `approvedAutoMergeSkipsMainMerge` di scripts/ci/pr-autorebase.mjs: una PR approvata sulla HEAD (criterio del gate nativo), con auto-merge attivo, mergeable e ruleset di main non strict non riceve il merge di main; conflitto, review non approvante, ruleset strict o illeggibile e stuck-red restano sul percorso di prima. Il sito non ha l'autorebase custom (passato alla merge queue nativa) ne' questo filtro, quindi non esiste un gemello da trasportare.",
+      "baseline": {
+        "site": null,
+        "corpus": "78302b6bb510372d",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3062,9 +3111,9 @@
       "path": "scripts/lib/section-shard-owners.json",
       "mode": "identical",
       "baseline": {
-        "site": "2330b38e03d26aae",
-        "corpus": "2330b38e03d26aae",
-        "alignedAt": "2026-08-09"
+        "site": "db1b1e8ece77babe",
+        "corpus": "db1b1e8ece77babe",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3705,8 +3754,8 @@
       "reason": "La manopola Remote Config CANTON_NONNEWS_SECTIONS (F4.2 del piano cadenza 20 articoli per sezione): lista delle sezioni cantonali che, senza notizie, ripiegano su un pool di argomenti da pagine ufficiali del cantone invece di uscire con CANTON_EVERGREEN_POOL_DISABLED (stessa sintassi di CANTON_HIGH_CADENCE_SECTIONS, vuota = comportamento di prima). Contiene la scelta dell'argomento (fonte ufficiale HTTP 200 con almeno 3 citazioni verbatim, copertura a 90 giorni sul ledger delle fonti, guardia anti-template fra cantoni) e il SOURCE CONTENT della generazione. Corpus-only: il pool news, i profili e la generazione cantonale vivono solo qui; il sito consuma gli articoli pubblicati come JSON.",
       "baseline": {
         "site": null,
-        "corpus": "f86e651bd9b2dab4",
-        "alignedAt": "2026-11-28"
+        "corpus": "c397f9c95e5198a6",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3715,8 +3764,8 @@
       "reason": "Verifica dei pool di argomenti non-news per cantone (F4.2): --check offline (schema, almeno 15 argomenti sulle sezioni pilota, host ufficiale, nessun clone fra cantoni) e --online (fonte HTTP 200 e citazioni verbatim nella pagina). Corpus-only: i pool sono dati del generatore del corpus.",
       "baseline": {
         "site": null,
-        "corpus": "e3361fda9447bbe7",
-        "alignedAt": "2026-11-28"
+        "corpus": "8756feb534c638f1",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3750,13 +3799,213 @@
       }
     },
     {
+      "path": "generator/data/canton-evergreen-topics/canton-ag.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ag (F4.2): pagine ufficiali del Canton Aargau (ag.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "ed5f2a8e4c4ef475",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-appenzello.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-appenzello (F4.2): pagine ufficiali del Canton Appenzello (Appenzello Interno ed Esterno) (ai.ch, ar.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "20acc19e0667c1a9",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-fr.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-fr (F4.2): pagine ufficiali del Canton Friburgo (fr.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "9f0beb5ec04acb37",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ge.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ge (F4.2): pagine ufficiali del Canton Ginevra (ge.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "f2e602617ba22c61",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-gl.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-gl (F4.2): pagine ufficiali del Canton Glarona (gl.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "f80155528ab614a6",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-gr.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-gr (F4.2): pagine ufficiali del Canton Grigioni (gr.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "470545da347ab2c4",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ju.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ju (F4.2): pagine ufficiali del Canton Giura (jura.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "9def57f3c95eb68c",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-lu.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-lu (F4.2): pagine ufficiali del Canton Lucerna (lu.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5267d4f0f350d571",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ne.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ne (F4.2): pagine ufficiali del Canton Neuchatel (ne.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "ff014263b4ceeda7",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-nw.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-nw (F4.2): pagine ufficiali del Canton Nidvaldo (nw.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "384bd52470da2e1b",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ow.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ow (F4.2): pagine ufficiali del Canton Obvaldo (ow.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5e61b7fae2cee539",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-sg.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-sg (F4.2): pagine ufficiali del Canton San Gallo (sg.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5c19dd9fe5d7bd50",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-so.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-so (F4.2): pagine ufficiali del Canton Soletta (so.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "fd7e1635acbe7397",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-sz.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-sz (F4.2): pagine ufficiali del Canton Svitto (sz.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "3acd64a10273c888",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-tg.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-tg (F4.2): pagine ufficiali del Canton Turgovia (tg.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "637ebccf64125600",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ti.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ti (F4.2): pagine ufficiali del Canton Ticino (ti.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "33c74114a8065fab",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-ur.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-ur (F4.2): pagine ufficiali del Canton Uri (ur.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5b7c0472517878cf",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-vd.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-vd (F4.2): pagine ufficiali del Canton Vaud (vd.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "9216e880a856b3b0",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-zg.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-zg (F4.2): pagine ufficiali del Canton Zugo (zg.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "c3fd74f30eb60eef",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
+      "path": "generator/data/canton-evergreen-topics/canton-zh.json",
+      "mode": "corpus-only",
+      "reason": "Pool di argomenti non-news della sezione canton-zh (F4.2): pagine ufficiali del Canton Zurigo (zh.ch) con citazioni verbatim verificate da verify-canton-evergreen-topics.mjs. Dato del generatore del corpus, nessun gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "5141d5dec126056b",
+        "alignedAt": "2026-11-28"
+      }
+    },
+    {
       "path": "generator/tests/canton-nonnews.test.mjs",
       "mode": "corpus-only",
       "reason": "Test della manopola CANTON_NONNEWS_SECTIONS e del pool non-news cantonale (F4.2): lista vuota = comportamento di oggi, candidato non-news senza notizie, copertura a 90 giorni, fonte non raggiungibile, guardia anti-template. Corpus-only come il codice che copre.",
       "baseline": {
         "site": null,
-        "corpus": "06751e1f813af725",
-        "alignedAt": "2026-11-28"
+        "corpus": "c39fd13053d7844a",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -5677,7 +5926,7 @@
       "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, non riclassifica come pending una run workflow-level ancora `in_progress` quando il job `translate` e' gia' terminale e resta attivo solo il recovery/post-processing, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
       "baseline": {
         "site": null,
-        "corpus": "84011f09f70347f0",
+        "corpus": "e1533d7d68371988",
         "alignedAt": "2026-12-05"
       }
     },
@@ -5687,7 +5936,7 @@
       "reason": "Contratto Node deterministico corpus-only per watchdog e workflow translate: copre censimento corrente indipendente da oltre 200 run storiche, eta' dei rerun pending dall'attempt corrente, timestamp futuri oltre la tolleranza di skew, discovery troncata, budget, prova schedule redatta, assenza by construction di scritture remote e drift del pin blob contro il workflow generato.",
       "baseline": {
         "site": null,
-        "corpus": "b406749b13286f27",
+        "corpus": "72db68877bb4b381",
         "alignedAt": "2026-12-05"
       }
     },
@@ -5764,7 +6013,7 @@
     {
       "path": ".github/workflows/enable-native-automerge.yml",
       "mode": "adapted",
-      "reason": "Gemello del workflow del sito che arruola le PR nell'auto-merge nativo di GitHub. Adattato su due punti non copiabili: (1) il ponte Remote Config e' generator/scripts/load-rc-env.mjs, non scripts/load-rc-env.mjs, e i due file raw scaricati sono quelli; (2) l'identita' di merge e' il token della GitHub App del corpus (APP_ID/APP_PRIVATE_KEY, mint via scripts/ci/mint-app-token.mjs scaricato da main) con il PAT owner da Remote Config come riserva, solo su main perche' il provider WIF rifiuta gli altri ref (dal 2026-12-05). Il nativo mergia con l'identita' di CHI lo abilita: App e PAT non sono GITHUB_TOKEN, quindi publish-api.yml continua a scattare.",
+      "reason": "Gemello del workflow del sito che arruola le PR nell'auto-merge nativo di GitHub. Adattato su due punti non copiabili: (1) il ponte Remote Config e' generator/scripts/load-rc-env.mjs, non scripts/load-rc-env.mjs, e i due file raw scaricati sono quelli; (2) l'identita' di merge e' il token della GitHub App del corpus (APP_ID/APP_PRIVATE_KEY, mint via scripts/ci/mint-app-token.mjs scaricato da main) con il PAT owner da Remote Config come riserva, solo su main perche' il provider WIF rifiuta gli altri ref (dal 2026-12-05). Il nativo mergia con l'identita' di CHI lo abilita: App e PAT non sono GITHUB_TOKEN, quindi publish-api.yml continua a scattare. 2026-12-05 (adattamento del corpus): il ramo `workflow_run` parte solo su `tests` verde; la revoca su HEAD nuova resta su `pull_request_target: synchronize` e il merge nativo aspetta comunque il check richiesto verde.",
       "baseline": {
         "site": "6a0eaccfdaf1330d",
         "corpus": "1b2cde79e60f98e2",
@@ -5785,7 +6034,7 @@
     {
       "path": "scripts/ci/review-gate.mjs",
       "mode": "adapted",
-      "reason": "Gate del check Node del corpus: conserva il carry-forward del contributo e il fallback deterministico per drift del workflow. Come il sito, una review Codex richiede evidenza della run, identità bot ammessa, marker e HEAD esatta. Dal 2026-09-25 le letture del gate passano da `lib/gh-rate-limit.mjs` (attesa del reset entro 15 min e un solo retry, altrimenti rosso `failure_kind=transient` con il marker che `review-quota-rescuer.mjs` usa per rilanciare dopo il reset); il modulo e' nel manifest del bootstrap trusted. Adattamento al bucket REST del `GITHUB_TOKEN` di questo repo, che il sito non condivide.",
+      "reason": "Gate del check Node del corpus: conserva il carry-forward del contributo e il fallback deterministico per drift del workflow. Come il sito, una review Codex richiede evidenza della run, identità bot ammessa, marker e HEAD esatta. Dal 2026-09-25 le letture del gate passano da `lib/gh-rate-limit.mjs` (attesa del reset entro 15 min e un solo retry, altrimenti rosso `failure_kind=transient` con il marker che `review-quota-rescuer.mjs` usa per rilanciare dopo il reset); il modulo e' nel manifest del bootstrap trusted. Adattamento al bucket REST del `GITHUB_TOKEN` di questo repo, che il sito non condivide. 2026-12-05: fail-open per quota. Un rate limit (primario, secondario o 429) con reset oltre 3 min chiude il gate VERDE con `::warning::` «review non verificata: quota API esaurita, fail-open per scelta del proprietario», summary e `fail_open=true`, ma solo se il gate non ha letto un verdetto negativo (review non LGTM, 🔴, malformata, stantia per contributo cambiato, nessuna review): quelli restano rossi. `/pulls/{n}/reviews` e il fingerprint per SHA sono letti una sola volta per processo; lo snapshot `/pulls/{n}` e il fence TOCTOU restano due letture per costruzione.",
       "baseline": {
         "site": "0b1d7b6b0d508458",
         "corpus": "c810d4cc0cceeb70",
@@ -5806,7 +6055,7 @@
     {
       "path": "scripts/ci/generator-ci-gate.mjs",
       "mode": "corpus-only",
-      "reason": "Porta il gate condizionale su generator-ci.yml (ex gate 4 di auto-merge-eval) dentro il job che produce il check richiesto dal ruleset: il ruleset puo' richiedere solo contesti presenti su OGNI PR, e generator-ci.yml e' path-scoped. Non ha e non puo' avere un gemello: generator-ci.yml esiste solo qui. Dal 2026-09-25 il polling dei check-run parte da 60 s con backoff fino a 120 s (era 20 s fisso: fino a 90 letture per run sul bucket REST condiviso) e le letture passano da `lib/gh-rate-limit.mjs`; la scadenza di 30 minuti resta il tetto e ora copre l'intero step. 2026-10-08: quando `PR_BASE_SHA` e' disponibile, lo scope dei file e' calcolato con `git diff --no-renames` locale prima di qualunque REST; la lettura API dei file resta solo il fallback per invocazioni senza base verificabile.",
+      "reason": "Porta il gate condizionale su generator-ci.yml (ex gate 4 di auto-merge-eval) dentro il job che produce il check richiesto dal ruleset: il ruleset puo' richiedere solo contesti presenti su OGNI PR, e generator-ci.yml e' path-scoped. Non ha e non puo' avere un gemello: generator-ci.yml esiste solo qui. Dal 2026-09-25 il polling dei check-run parte da 60 s con backoff fino a 120 s (era 20 s fisso: fino a 90 letture per run sul bucket REST condiviso) e le letture passano da `lib/gh-rate-limit.mjs`; la scadenza di 30 minuti resta il tetto e ora copre l'intero step. 2026-10-08: quando `PR_BASE_SHA` e' disponibile, lo scope dei file e' calcolato con `git diff --no-renames` locale prima di qualunque REST; la lettura API dei file resta solo il fallback per invocazioni senza base verificabile. 2026-12-05: le letture usano `GATE_RATE_LIMIT_OPTIONS` (attesa entro 3 min, secondario e 429 compresi); un rate limit oltre il tetto chiude VERDE in fail-open esplicito (warning, summary, `fail_open=true`, step `id: generator_ci_gate`), per scelta del proprietario. Un verdetto letto di generator-ci resta rosso.",
       "baseline": {
         "site": null,
         "corpus": "fa25df2f5bba0fa1",
@@ -5825,7 +6074,7 @@
     {
       "path": ".github/workflows/orphan-push-warn.yml",
       "mode": "corpus-only",
-      "reason": "Segnala il push atterrato sul branch di una PR gia' MERGED (#532). Era il primo job del workflow dell'auto-merge su LGTM, rimosso in questa stessa PR; non poteva seguirlo dentro tests.yml perche' li' il `push:` e' scopato a `main` di proposito, mentre questo job vuole esattamente i push sui branch — il trigger opposto. Sul sito il problema non si pone (delete_branch_on_merge + un ciclo di worktree diverso), quindi non c'e' un gemello da sorvegliare.",
+      "reason": "Segnala il push atterrato sul branch di una PR gia' MERGED (#532). Era il primo job del workflow dell'auto-merge su LGTM, rimosso in questa stessa PR; non poteva seguirlo dentro tests.yml perche' li' il `push:` e' scopato a `main` di proposito, mentre questo job vuole esattamente i push sui branch — il trigger opposto. Sul sito il problema non si pone (delete_branch_on_merge + un ciclo di worktree diverso), quindi non c'e' un gemello da sorvegliare. 2026-12-05: `branches-ignore` esclude anche `crawler-workflows-lockstep-*`, branch del trasporto del sito che apre sempre la PR; `fix/issue-*` resta sorvegliato (caso #523).",
       "baseline": {
         "site": null,
         "corpus": "a39f5f73f7a07cec",
@@ -6088,7 +6337,7 @@
     {
       "path": "scripts/ci/twin-census-pr-gate.mjs",
       "mode": "corpus-only",
-      "reason": "Censimento dei gemelli ristretto ai file AGGIUNTI dalla PR, nel check `tests` che governa il merge (issue 1610): le PR 2096 e 2097 hanno aggiunto due file byte-identici al sito senza dichiararli e il rosso e' comparso solo al cron di `loop-drift-check.yml`. Non esiste sul sito e non deve: il manifest e il suo censimento sono del lato che RICEVE il ciclo, come `loop-baseline-pr-gate.mjs` e `loop-drift-check.mjs`.",
+      "reason": "Censimento dei gemelli ristretto ai file AGGIUNTI dalla PR, nel check `tests` che governa il merge (issue 1610): le PR 2096 e 2097 hanno aggiunto due file byte-identici al sito senza dichiararli e il rosso e' comparso solo al cron di `loop-drift-check.yml`. Non esiste sul sito e non deve: il manifest e il suo censimento sono del lato che RICEVE il ciclo, come `loop-baseline-pr-gate.mjs` e `loop-drift-check.mjs`. 2026-12-05: la lettura dell'albero del sito passa prima da un fetch git anonimo senza blob (`--depth=1 --filter=blob:none`, repository nudo temporaneo, nessuna quota REST: 2 s, 66.337 voci) perche' il `git/trees` col `GITHUB_TOKEN` ha ricevuto 403 da rate limit su #116; la REST resta il ripiego, con attesa solo se il reset arriva entro 3 min e altrimenti fail-open esplicito (warning, summary, `fail_open=true`) per scelta del proprietario.",
       "baseline": {
         "site": null,
         "corpus": "3073e68f366aeec3",
@@ -6098,7 +6347,7 @@
     {
       "path": ".github/workflows/pr-redcheck-fixer.yml",
       "mode": "adapted",
-      "reason": "Gemello del workflow del sito per il check richiesto ROSSO su una PR autonoma, il sintomo che il 🔴-fixer non copre (quello legge il diff, non la CI). Adattato su quattro punti non copiabili: (1) identita' di push GITHUB_PAT_NANAKO da Remote Config, non un token di GitHub App — questo repo non ha la App del sito; (2) niente npm ci ne' vitest: i gate qui sono dependency-free e il fixer riproduce con node --test; (3) il filtro del log e' TAP (`not ok N`, `✖`), non le righe `FAIL ` di vitest — copiare il filtro del sito darebbe un contesto VUOTO su ogni rosso, che e' peggio di nessun contesto perche' l'agente lo legge e conclude che non c'e' niente; (4) niente proxy di compressione, per la stessa ragione della review in tests.yml: qui l'input dell'agente e' un log. In piu' qui: lo skip su engine-lockstep-auto e il paragrafo del prompt che spiega quali QUATTRO cose porta il check richiesto e quale delle quattro NON e' compito suo (il verdetto della review lo ripara il gemello). Due divergenze in piu' dal sito, entrambe da un finding della review su questa stessa PR: (a) il contesto raccoglie ANCHE le righe `::error::` e, quando nominano il gate di generator-ci, scarica il log fallito di generator-ci.yml sullo stesso sha — il check richiesto qui porta quattro famiglie e solo una parla TAP, quindi il filtro TAP da solo lasciava fuori il rosso vero nelle altre tre; (b) il checkout usa lo SHA verificato dal preflight, non il nome del branch, cosi' l'albero e la diagnosi non possono divergere se arriva un push nel frattempo. Adattamento 2026-10-06 (#1881): i consumer del lease preferiscono il PAT runtime GITHUB_PAT_NANAKO per separare la scansione ad alto volume dal bucket REST dell'installation GITHUB_TOKEN, con fallback invariato.",
+      "reason": "Gemello del workflow del sito per il check richiesto ROSSO su una PR autonoma, il sintomo che il 🔴-fixer non copre (quello legge il diff, non la CI). Adattato su quattro punti non copiabili: (1) identita' di push GITHUB_PAT_NANAKO da Remote Config, non un token di GitHub App — questo repo non ha la App del sito; (2) niente npm ci ne' vitest: i gate qui sono dependency-free e il fixer riproduce con node --test; (3) il filtro del log e' TAP (`not ok N`, `✖`), non le righe `FAIL ` di vitest — copiare il filtro del sito darebbe un contesto VUOTO su ogni rosso, che e' peggio di nessun contesto perche' l'agente lo legge e conclude che non c'e' niente; (4) niente proxy di compressione, per la stessa ragione della review in tests.yml: qui l'input dell'agente e' un log. In piu' qui: lo skip su engine-lockstep-auto e il paragrafo del prompt che spiega quali QUATTRO cose porta il check richiesto e quale delle quattro NON e' compito suo (il verdetto della review lo ripara il gemello). Due divergenze in piu' dal sito, entrambe da un finding della review su questa stessa PR: (a) il contesto raccoglie ANCHE le righe `::error::` e, quando nominano il gate di generator-ci, scarica il log fallito di generator-ci.yml sullo stesso sha — il check richiesto qui porta quattro famiglie e solo una parla TAP, quindi il filtro TAP da solo lasciava fuori il rosso vero nelle altre tre; (b) il checkout usa lo SHA verificato dal preflight, non il nome del branch, cosi' l'albero e la diagnosi non possono divergere se arriva un push nel frattempo. Adattamento 2026-10-06 (#1881): i consumer del lease preferiscono il PAT runtime GITHUB_PAT_NANAKO per separare la scansione ad alto volume dal bucket REST dell'installation GITHUB_TOKEN, con fallback invariato. 2026-12-05 (adattamento del corpus): il preflight trova la PR della run con `commits/{sha}/pulls` (una chiamata) invece della lista paginata delle PR aperte; il filtro resta PR aperta + head branch della run.",
       "baseline": {
         "site": "84011cb61e180899",
         "corpus": "97e1ec85a24e3a94",
@@ -6307,21 +6556,21 @@
     {
       "path": "scripts/ci/review-quota-rescuer.mjs",
       "mode": "corpus-only",
-      "reason": "Consumer zero-Claude che riattiva le run PR differite dal lease condiviso, verificando HEAD, ruolo e workflow sorgente prima del rerun. I marker v2 includono PR/HEAD, workflow/evento allowlisted; workflow_run cita il run tests che prova la HEAD, mentre workflow_dispatch dimostra l'intent del preflight trusted contro la PR HEAD corrente senza inventare un trigger tests. Un attempt avanzato chiude la fence solo con claim terminale dello stesso run o step fixer realmente avviato, mentre uno skip resta retryable. E' un percorso del ciclo Claude del corpus; il sito non possiede questo lease condiviso ne' il relativo consumer, quindi non c'e' un gemello da portare e la classificazione e' `corpus-only` per costruzione. Dal 2026-09-25 rilancia anche, una volta per HEAD e solo DOPO il reset, il run `tests` rosso per il rate limit del `GITHUB_TOKEN`: la prova viene dalle annotation del job richiesto (marker `[gh-rate-limit ...]` o 403 grezzo) e l'idempotenza dal marker `REVIEW_RATE_LIMIT_RETRY`, perche' un claim `failed-transient` in quel caso non puo' esistere: si scrive con lo stesso token esaurito. Dal 2026-10-16 la modalita `REVIEW_RATE_LIMIT_ONLY` richiede `GH_TOKEN` esplicito, e' invocata dal workflow schedulato con il `GITHUB_TOKEN` built-in, mai col PAT, e preflighta core e graphql da `api rate_limit` prima di qualunque scan; con un bucket a zero rinvia al prossimo tick sul reset reale.",
+      "reason": "Consumer zero-Claude che riattiva le run PR differite dal lease condiviso, verificando HEAD, ruolo e workflow sorgente prima del rerun. I marker v2 includono PR/HEAD, workflow/evento allowlisted; workflow_run cita il run tests che prova la HEAD, mentre workflow_dispatch dimostra l'intent del preflight trusted contro la PR HEAD corrente senza inventare un trigger tests. Un attempt avanzato chiude la fence solo con claim terminale dello stesso run o step fixer realmente avviato, mentre uno skip resta retryable. E' un percorso del ciclo Claude del corpus; il sito non possiede questo lease condiviso ne' il relativo consumer, quindi non c'e' un gemello da portare e la classificazione e' `corpus-only` per costruzione. Dal 2026-09-25 rilancia anche, una volta per HEAD e solo DOPO il reset, il run `tests` rosso per il rate limit del `GITHUB_TOKEN`: la prova viene dalle annotation del job richiesto (marker `[gh-rate-limit ...]` o 403 grezzo) e l'idempotenza dal marker `REVIEW_RATE_LIMIT_RETRY`, perche' un claim `failed-transient` in quel caso non puo' esistere: si scrive con lo stesso token esaurito. Dal 2026-10-16 la modalita `REVIEW_RATE_LIMIT_ONLY` richiede `GH_TOKEN` esplicito, e' invocata dal workflow schedulato con il `GITHUB_TOKEN` built-in, mai col PAT, e preflighta core e graphql da `api rate_limit` prima di qualunque scan; con un bucket a zero rinvia al prossimo tick sul reset reale. 2026-12-05: il punto `gh()` instrada via `lib/gh-token-routing.mjs` (`GH_TOKEN` = App, `GH_FALLBACK_TOKEN` = PAT solo su rifiuto del token); senza `GH_FALLBACK_TOKEN` l'ambiente passa invariato.",
       "baseline": {
         "site": null,
-        "corpus": "7088f7d382ddebe4",
-        "alignedAt": "2026-09-13"
+        "corpus": "8265fb3245eb2f69",
+        "alignedAt": "2026-12-05"
       }
     },
     {
       "path": ".github/workflows/review-quota-rescuer.yml",
       "mode": "corpus-only",
-      "reason": "Workflow zero-Claude che osserva la fine dei consumer e il cron per riattivare le review PR differite dal lease condiviso. Il sito non possiede questo lease ne' questo consumer, quindi non esiste un gemello da portare. Dal 2026-09-25 passa `REVIEW_RATE_LIMIT_SCAN` per limitare la lettura dei run `tests` rossi per rate limit ai tick cron/dispatch e ai completamenti di `tests`. Dal 2026-10-16 lo scan quota e' separato dal rescuer PAT: gira solo su cron/dispatch con `GITHUB_TOKEN` built-in, `checks:read` e `actions:write`; il rescuer generale non esegue lo scan quota. Prima delle API legge `rate_limit` (fuori quota) e, se `core` o `graphql` sono a zero, rinvia lo scan al tick successivo usando i reset reali.",
+      "reason": "Workflow zero-Claude che osserva la fine dei consumer e il cron per riattivare le review PR differite dal lease condiviso. Il sito non possiede questo lease ne' questo consumer, quindi non esiste un gemello da portare. Dal 2026-09-25 passa `REVIEW_RATE_LIMIT_SCAN` per limitare la lettura dei run `tests` rossi per rate limit ai tick cron/dispatch e ai completamenti di `tests`. Dal 2026-10-16 lo scan quota e' separato dal rescuer PAT: gira solo su cron/dispatch con `GITHUB_TOKEN` built-in, `checks:read` e `actions:write`; il rescuer generale non esegue lo scan quota. Prima delle API legge `rate_limit` (fuori quota) e, se `core` o `graphql` sono a zero, rinvia lo scan al tick successivo usando i reset reali. 2026-12-05: il completamento `success` di `tests` non avvia piu' il job (solo `failure`/`timed_out`); le altre sorgenti restano su ogni conclusione utile perche' il loro completamento libera lo slot di review. 2026-12-05: il rescuer usa il token d'installazione della GitHub App (conio solo su `main`, scelto solo se concede `actions` e `contents`+`pull_requests` in scrittura) con il PAT come riserva per run e, su un rifiuto del token, per singola chiamata; il giro con il solo `GITHUB_TOKEN` non eredita ne' PAT ne' App.",
       "baseline": {
         "site": null,
-        "corpus": "626245ac2abb68ab",
-        "alignedAt": "2026-09-12"
+        "corpus": "ff79e948968f99dc",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -6521,8 +6770,8 @@
       "reason": "Allarme per la flotta crawler che gira VERDE e non consegna: legge la storia dei commit `Auto-update crawler group NN jobs` del SITO e suona quando la copertura scende sotto meta' della flotta. Corpus-only per costruzione — e' la meta' simmetrica di `workflow-failure-issues.yml`, che qui apre centralmente cio' che il sito cabla in ogni workflow, e misura una consegna CROSS-REPO che solo questo lato ha bisogno di sorvegliare. Il sito vede i propri commit direttamente e non ha questo consumer.",
       "baseline": {
         "site": null,
-        "corpus": "327602469d56b49f",
-        "alignedAt": "2026-09-18"
+        "corpus": "1cb6ad8043d3c33d",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7706,6 +7955,36 @@
         "site": null,
         "corpus": "34f5aa88c285dcea",
         "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "generator/tests/seo-write-point-budget.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Gate del punto di scrittura dell'entry content/seo/** (modifySeoService) del FORK del generatore: una description/ogDescription oltre budget viene riportata a una frase completa gia' presente o rifiutata. Il sito non ha ne' questo writer ne' create-article.mjs importabile senza node_modules, quindi il test estrae enforceSeoEntryBudgets dal sorgente e la valuta in sandbox. Nato dall'ogDescription da 306 caratteri di blog-sondaggio-preoccupazioni-impiego (2026-11-28).",
+      "baseline": {
+        "site": null,
+        "corpus": "312f4db3781c8caf",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/section-manifest-completeness.mjs",
+      "mode": "corpus-only",
+      "reason": "Controllo di completezza del manifest delle pagine di una sezione cantonale dopo un render incrementale (decisione del proprietario del 2026-12-05): confronta il manifest pubblicato con le pagine attese dal sorgente. Appartiene al publisher cantonale del corpus, il sito non ha ne' il manifest ne' questo controllo.",
+      "baseline": {
+        "site": null,
+        "corpus": "54d7b9f9f4568148",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/section-nightly-full.mjs",
+      "mode": "corpus-only",
+      "reason": "Passaggio notturno full-section delle sezioni cantonali live (decisione del proprietario del 2026-12-05), mosso dal loop clock e idempotente per giorno UTC. Dispatcha fast-publish-section.yml del corpus: il sito non ha un publisher cantonale, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": "4a8fc1885538667b",
+        "alignedAt": "2026-12-05"
       }
     }
   ]

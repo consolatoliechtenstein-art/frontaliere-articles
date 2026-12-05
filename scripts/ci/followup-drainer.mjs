@@ -22,9 +22,15 @@
  *
  * Tutte le mutazioni label passano dal PAT (GH_TOKEN=GITHUB_PAT a monte) così il
  * `labeled` agent:fix triggera issue-fix (GITHUB_TOKEN no, anti-ricorsione).
+ * Le LETTURE possono passare dal token d'installazione della GitHub App
+ * (`GH_READ_TOKEN`, bucket separato dal PAT) con il PAT come riserva su un
+ * rifiuto del token: lo scelgono `gh()` e `lib/gh-token-routing.mjs`, per
+ * chiamata e con allow-list; nel dubbio una chiamata e' una scrittura e resta
+ * sul PAT, perche' il gate `sender` di issue-fix non ammette l'App.
  *
  * Uso:  node scripts/ci/followup-drainer.mjs [--dry-run]
- * Env:  GH_TOKEN (PAT), GITHUB_REPOSITORY (owner/repo). Richiede `gh` in PATH.
+ * Env:  GH_TOKEN (PAT), GH_READ_TOKEN (opzionale, solo letture),
+ *       GITHUB_REPOSITORY (owner/repo). Richiede `gh` in PATH.
  *
  * Estensione 2026-07-05 (owner decision, guardrail category-based rimosse):
  * `classify-issue.mjs` ora assegna `route='queue'` a OGNI categoria tranne
@@ -41,7 +47,7 @@
  */
 import { appendFileSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execGhRouted } from './lib/gh-token-routing.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { classifyIssue } from '../lib/classify-issue.mjs';
 import {
@@ -2711,7 +2717,9 @@ function gh(args, { json = true, stage = null } = {}) {
       && !issueMutationAllowed(number, stage || `issue ${action}`)) {
     throw new Error(`issue #${number} claim presente o non verificabile`);
   }
-  const out = execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  // Letture sul token dell'App (`GH_READ_TOKEN`), scritture sul PAT (`GH_TOKEN`):
+  // la scelta e' per chiamata, vedi `lib/gh-token-routing.mjs`.
+  const out = execGhRouted(args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return json ? JSON.parse(out) : out;
 }
 
