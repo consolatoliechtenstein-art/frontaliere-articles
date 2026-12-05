@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-lucerna-ap30-riserve-prezzi.webp",
+      "sha256": "cc6c921418b3578414ca2b5185b426d594f7eb7e09aa4f2c14de1572aaaf62e0"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-lucerna-ap30-riserve-prezzi-480w.webp",
+      "sha256": "8ec6a84e7cace2c1a2cf99ecab163e69e0cd41a2ceb0e0240796a74b3bc3668e"
+    }
+  ]
 }
