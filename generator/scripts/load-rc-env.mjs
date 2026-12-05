@@ -456,9 +456,10 @@ export const RC_TO_ENV = {
   // no longer turn Codex off.
   ENABLE_CODEX_ARTICLE_FALLBACK:  ['ENABLE_CODEX_ARTICLE_FALLBACK'],
   // Budget per processo del tier Codex della cascata di traduzione
-  // (free-translate.mjs, `_codexBudget`). Assenti = default del codice (80
-  // richieste, 15 minuti): si abbassano o alzano da Remote Config senza una
-  // PR. Un valore non intero o negativo e' ignorato dal codice. Un processo
+  // (free-translate.mjs, `_codexBudget`). Assenti = default del codice (40
+  // richieste, 15 minuti); dal 2026-12-05 il proprietario porta le richieste
+  // a 80 con il parametro RC (decisione 18). Si regolano senza una PR.
+  // Un valore non intero o negativo e' ignorato dal codice. Un processo
   // che li imposta gia' nel proprio env (translate-pending) li tiene: il
   // loader non sovrascrive una variabile presente.
   FREE_TRANSLATE_CODEX_MAX_CALLS: ['FREE_TRANSLATE_CODEX_MAX_CALLS'],

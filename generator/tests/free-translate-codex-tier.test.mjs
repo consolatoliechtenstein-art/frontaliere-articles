@@ -1498,8 +1498,9 @@ test('the initial phase stops waiting for a slow legacy provider and starts no r
 });
 
 // Decisione 18 (2026-12-05): 80 richieste per processo, regolabili da Remote
-// Config. Il budget si legge dall'ambiente a ogni chiamata, quindi l'env che il
-// loader RC scrive prima di create-article e' quello che vale.
+// Config. Il default di codice resta 40 (la sezione Codex e' identica al sito):
+// il valore 80 arriva dall'ambiente che il loader RC scrive prima di
+// create-article. Il budget si legge dall'ambiente a ogni chiamata.
 async function codexBudgetLine(env) {
   const keys = ['FREE_TRANSLATE_CODEX_MAX_CALLS', 'FREE_TRANSLATE_CODEX_MAX_MS'];
   for (const key of keys) {
@@ -1516,26 +1517,27 @@ async function codexBudgetLine(env) {
   }
 }
 
-test('budget Codex: senza variabili il default e\' 80 richieste e 900 s', async () => {
+test('budget Codex: senza variabili il default di codice e\' 40 richieste e 900 s', async () => {
   const line = await codexBudgetLine({});
-  assert.match(line, /Codex Luna Max: 1\/80 calls/);
+  assert.match(line, /Codex Luna Max: 1\/40 calls/);
   assert.match(line, /s\/900s/);
 });
 
 test('budget Codex: FREE_TRANSLATE_CODEX_MAX_CALLS / _MAX_MS dall\'ambiente vincono sul default', async () => {
+  assert.match(await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: '80' }), /Codex Luna Max: 1\/80 calls/);
   const line = await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: '120', FREE_TRANSLATE_CODEX_MAX_MS: '600000' });
   assert.match(line, /Codex Luna Max: 1\/120 calls/);
   assert.match(line, /s\/600s/);
   assert.match(await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: '20' }), /1\/20 calls/);
 });
 
-test('budget Codex: un valore RC non intero o negativo ricade sul default di 80', async () => {
+test('budget Codex: un valore RC non intero o negativo ricade sul default di codice di 40', async () => {
   for (const bad of ['abc', '-5', '1.5', '  ']) {
-    assert.match(await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: bad }), /1\/80 calls/, `valore ${JSON.stringify(bad)}`);
+    assert.match(await codexBudgetLine({ FREE_TRANSLATE_CODEX_MAX_CALLS: bad }), /1\/40 calls/, `valore ${JSON.stringify(bad)}`);
   }
 });
 
-test('budget Codex: 48 testi distinti esauriscono un budget da 40 ma non uno da 80', async () => {
+test('budget Codex: 48 testi distinti esauriscono il budget da 40 ma non quello da 80 dall\'ambiente', async () => {
   const outcome = async (maxCalls) => {
     process.env.FREE_TRANSLATE_CODEX_MAX_CALLS = String(maxCalls);
     try {
