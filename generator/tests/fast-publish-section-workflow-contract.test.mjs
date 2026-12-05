@@ -88,11 +88,12 @@ test('stage, coordinator e finalize rispettano la barriera e un solo slot pendin
   assert.doesNotMatch(coordinator, /wait-fast-publish-api-readiness.mjs|Wait for the served API release/u,
     'the unscoped coordinator must finish without an API wait');
   assert.equal((coordinator.match(/gh workflow run publish-api\.yml/g) ?? []).length, 1);
-  assert.match(finalize, /Wait for API release readiness while holding the section slot/u);
-  assert.match(finalize, /FAST_PUBLISH_API_WAIT_MS: '5400000'/u);
-  assert.ok(finalize.indexOf('Wait for API release readiness while holding the section slot')
+  assert.match(finalize, /Verify API release readiness under the section slot/u);
+  assert.match(finalize, /FAST_PUBLISH_API_WAIT_MS: '600000'/u);
+  assert.doesNotMatch(finalize, /FAST_PUBLISH_API_WAIT_MS: '5400000'/u, 'lo slot non attende piu 90 minuti');
+  assert.ok(finalize.indexOf('Verify API release readiness under the section slot')
     < finalize.indexOf('- name: Render and finalize latest section pages'));
-  assert.match(finalize, /needs: \[resolve, stage, coordinate_api_release\]/u);
+  assert.match(finalize, /needs: \[resolve, stage, coordinate_api_release, await_api_release\]/u);
   assert.match(finalize, /needs\.coordinate_api_release\.result == 'success' \|\| needs\.coordinate_api_release\.result == 'skipped'/u);
   assert.doesNotMatch(finalize, /needs\.stage\.result == 'success'/u);
   assert.match(finalize, /Read latest main after acquiring the section slot/u);
@@ -101,12 +102,12 @@ test('stage, coordinator e finalize rispettano la barriera e un solo slot pendin
 test('la matrix finalize compare solo dopo l output del coordinator globale', () => {
   const coordinator = jobBlock('coordinate_api_release');
   const finalize = jobBlock('finalize');
-  assert.match(finalize, /needs: \[resolve, stage, coordinate_api_release\]/u);
+  assert.match(finalize, /needs: \[resolve, stage, coordinate_api_release, await_api_release\]/u);
   assert.match(finalize, /target: \$\{\{ fromJSON\(needs\.coordinate_api_release\.outputs\.final_matrix\) \}\}/u);
   assert.match(coordinator, /final_matrix: \$\{\{ steps\.decision\.outputs\.final_matrix \}\}/u);
   assert.doesNotMatch(coordinator, /wait-fast-publish-api-readiness\.mjs/u,
     'il coordinator resta un barrier job globale breve; il wait avviene solo quando esiste finalize per target');
-  assert.match(finalize, /Wait for API release readiness while holding the section slot/u);
+  assert.match(finalize, /Verify API release readiness under the section slot/u);
 });
 
 test('la classificazione separa lo stage API dal render code-only e mantiene la riconciliazione API-only', () => {
@@ -145,11 +146,11 @@ test('il finalize recupera una stage cross-phase sostituita con bootstrap latest
   assert.match(finalize, /sectionChanged:\$sectionChanged[\s\S]*?r2-late-finalize-recovery/u);
   assert.match(finalize, /DEFER_API_WAIT: \$\{\{ needs\.coordinate_api_release\.outputs\.defer_api_wait \|\| false \}\}/u);
   assert.match(finalize, /name: Restage latest section before API readiness/u);
-  assert.match(finalize, /name: Wait for recovered API release readiness/u);
+  assert.match(finalize, /name: Verify recovered API release readiness under the section slot/u);
   assert.match(finalize, /TARGET_BOOTSTRAP: true/u);
   assert.match(finalize, /ALLOW_DEFERRED_LIVE_RELEASE: true/u);
   assert.match(finalize, /queue: single[\s\S]*?Read latest main after acquiring the section slot/u);
-  assert.match(finalize, /Acquire bootstrap R2 gate for recovery stage[\s\S]*?Restage latest section before API readiness[\s\S]*?Release bootstrap R2 gate after recovery stage[\s\S]*?Resolve late API release after recovery stage[\s\S]*?Wait for recovered API release readiness[\s\S]*?Acquire bootstrap R2 gate for finalization[\s\S]*?Render and finalize latest section pages/u);
+  assert.match(finalize, /Acquire bootstrap R2 gate for recovery stage[\s\S]*?Restage latest section before API readiness[\s\S]*?Release bootstrap R2 gate after recovery stage[\s\S]*?Resolve late API release after recovery stage[\s\S]*?Verify recovered API release readiness under the section slot[\s\S]*?Acquire bootstrap R2 gate for finalization[\s\S]*?Render and finalize latest section pages/u);
   assert.match(finalize, /FULL_SECTION_LATEST_RECOVERY: true/u);
   assert.match(finalize, /PREFLIGHT_HEAD: \$\{\{ needs\.resolve\.outputs\.preflight_head \}\}/u);
   assert.match(finalize, /elif \[ "\$CLEANUP_INACTIVE_SURFACE" != 'true' \][\s\S]*?\[\[ "\$\{PREFLIGHT_HEAD:-\}" =~ \^\[a-f0-9\]\{40\}\$ \]\][\s\S]*?stage_source="\$PREFLIGHT_HEAD"/u);
@@ -212,18 +213,40 @@ test('fast-publish-section mantiene il contratto dispatch esplicito', () => {
 test('il coordinator usa il marker range e fa readiness HTTP senza polling GitHub', () => {
   const coordinator = jobBlock('coordinate_api_release');
   const finalize = jobBlock('finalize');
-  const pushRange = workflow.slice(
-    workflow.indexOf('- name: Resolve originating push range'),
-    workflow.indexOf('- name: Fetch push base (resolve)'),
-  );
+  const pushRange = readFileSync(new URL('../../scripts/ci/fast-publish-section-push-range.sh', import.meta.url), 'utf8');
   assert.match(coordinator, /bing_seo_nonce="fast-publish-range-\$\{before\}-\$\{API_COMMIT\}"/u);
   assert.doesNotMatch(coordinator, /wait-fast-publish-api-readiness\.mjs/u);
-  assert.match(finalize, /Wait for API release readiness while holding the section slot/u);
+  assert.match(finalize, /Verify API release readiness under the section slot/u);
   assert.match(finalize, /steps\.start_source\.outputs\.rebootstrap != 'true' && needs\.coordinate_api_release\.outputs\.wait_api == 'true'/u);
   assert.match(finalize, /run: node scripts\/ci\/wait-fast-publish-api-readiness\.mjs/u);
   assert.doesNotMatch(coordinator, /gh run list|gh api .*actions\/runs/u);
   assert.match(resolver, /workflow_run del dispatch API gia' coperto dal push Fast Publish/u);
   assert.match(pushRange, /if \[ "\$range_source" != 'fast-publish-range-title' \][\s\\]*&& \[ "\$after" != "\$WORKFLOW_RUN_HEAD_SHA" \]/u);
+});
+
+test('nessuna concurrency a livello di workflow o di run: l accorpamento e solo per sezione', () => {
+  // Una run copre piu sezioni e il suo piano e il range before..after del SUO push: sostituire
+  // una run in coda con la successiva perderebbe le sezioni che solo la prima ha toccato.
+  // L accorpamento sicuro e per sezione (stage e finalize, queue: single): il job pending
+  // sostituito appartiene alla stessa sezione e quello nuovo rilegge la HEAD di main.
+  assert.doesNotMatch(workflow, /^concurrency:/mu, 'concurrency di workflow vietata');
+  for (const name of ['resolve', 'coordinate_api_release', 'await_api_release']) {
+    assert.doesNotMatch(jobBlock(name), /^    concurrency:/mu, `${name}: il job e globale, non per sezione`);
+  }
+  assert.equal((workflow.match(/^ {6}queue: single$/gmu) ?? []).length, 2, 'stage e finalize: 1 in corso + 1 in coda per sezione');
+  assert.equal((workflow.match(/^ {6}cancel-in-progress: false$/gmu) ?? []).length, 2, 'una run gia partita non viene mai cancellata');
+});
+
+test('la provenienza della push sta in uno script della revisione del workflow, non inline (limite di 64 KiB)', () => {
+  const step = workflow.slice(
+    workflow.indexOf('- name: Resolve originating push range'),
+    workflow.indexOf('- name: Fetch push base (resolve)'),
+  );
+  assert.match(step, /run: bash \.replay-dispatcher-source\/scripts\/ci\/fast-publish-section-push-range\.sh\n/u);
+  assert.doesNotMatch(step, /parse_range|resolve-workflow-run-push-range/u, 'nessuna logica inline');
+  const sparse = workflow.slice(workflow.indexOf('path: .replay-dispatcher-source'), workflow.indexOf('- name: Materialize resolver from workflow revision'));
+  assert.match(sparse, /^ {12}scripts\/ci\/fast-publish-section-push-range\.sh$/mu, 'lo script va nello sparse-checkout della revisione del workflow');
+  assert.match(triggerBlock('push'), /- 'scripts\/ci\/fast-publish-section-push-range\.sh'/u, 'una sua modifica rilancia il publisher');
 });
 
 test('il coordinator dispatcha e il finalize attende HTTP sotto lo slot della sezione', () => {
@@ -252,7 +275,7 @@ test('il dispatcher riconosce il run-name con coorte dopo dry-run', () => {
   assert.match(replayDispatcher, /test\(" \/ dry=true\(\?: \/ c=\[\^\/\]\+\)\?\$"\)/u);
 });
 
-test('il wait API rimane sotto lo slot cantonale e il coordinator non attende fuori gruppo', () => {
+test('lo slot cantonale tiene solo una verifica breve: l attesa lunga della release sta fuori slot', () => {
   const coordinator = jobBlock('coordinate_api_release');
   const finalize = jobBlock('finalize');
   assert.doesNotMatch(coordinator, /^    concurrency:/mu);
@@ -260,8 +283,8 @@ test('il wait API rimane sotto lo slot cantonale e il coordinator non attende fu
   assert.match(coordinator, /timeout-minutes: 190/u);
   assert.doesNotMatch(coordinator, /FAST_PUBLISH_API_WAIT_MS|wait-fast-publish-api-readiness\.mjs/u);
   assert.match(finalize, /group: \$\{\{ matrix\.target\.group[\s\S]*?queue: single/u);
-  assert.match(finalize, /FAST_PUBLISH_API_WAIT_MS: '5400000'/u);
-  assert.match(finalize, /Wait for API release readiness while holding the section slot/u);
+  assert.match(finalize, /FAST_PUBLISH_API_WAIT_MS: '600000'/u);
+  assert.match(finalize, /Verify API release readiness under the section slot/u);
 });
 
 test('fast-publish-section richiama resolver esterni senza incorporare script nel workflow', () => {
