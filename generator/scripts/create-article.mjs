@@ -451,6 +451,8 @@ import {
   assertPlainExcerpt,
   assertPlainDescriptionFields,
   repairGeneratedArticleDescriptions,
+  selectCompleteExcerptSource,
+  minimumDescriptionLength,
 } from './lib/article-excerpt.mjs';
 import { DOMAIN_DUP_STOPLIST, filterDistinctive } from './lib/dup-stoplist.mjs';
 import { JSON_QUOTE_SAFETY_RULE_IT, describeJsonParseError, describeRawForDiagnostics, repairLlmJson } from './lib/llm-json-repair.mjs';
@@ -21397,6 +21399,7 @@ function decodeSeoEntities(data) {
 
 function modifySeoService(data) {
   decodeSeoEntities(data);
+  enforceSeoEntryBudgets(data);
   // Validate the stored fields against the final editorial title, after
   // generation, rewriting and entity normalization have finished.
   repairSeoTitleFields(data.seo, data.content.it.title);
@@ -26680,6 +26683,46 @@ function clampSeoDescriptions(data) {
         localeContent[field] = clamped;
       }
     }
+  }
+}
+
+/**
+ * Last gate on the `content/seo/**` entry, at the one function every producer
+ * reaches before the file is written (`modifySeoService`): the primary AI flow
+ * and `registerArticleFiles()` both end there.
+ *
+ * The caps above live UPSTREAM of the writer (`optimizeSeoMetadata`,
+ * `clampSeoDescriptions`), so an entry that reaches the writer without having
+ * crossed them was written verbatim: `blog-sondaggio-preoccupazioni-impiego`
+ * shipped a 306-character `ogDescription` (budget 250) on 2026-11-28 and turned
+ * `seo-description-cap` red on main. The writer used to validate plainness and
+ * never length.
+ *
+ * An over-budget value is replaced by its own longest complete sentence that
+ * fits the budget (`selectCompleteExcerptSource`: text already in the field,
+ * nothing invented). When no complete sentence fits, the article is rejected
+ * instead of writing a value that is mid-sentence or over the budget.
+ */
+function enforceSeoEntryBudgets(data) {
+  const seo = data?.seo;
+  if (!seo || typeof seo !== 'object') return;
+  for (const [field, max] of Object.entries(SEO_DESCRIPTION_BUDGETS)) {
+    const value = seo[field];
+    if (typeof value !== 'string' || value.length <= max) continue;
+    const bounded = selectCompleteExcerptSource(value, {
+      locale: 'it',
+      maxLength: max,
+      minLength: minimumDescriptionLength(field),
+    });
+    if (bounded === null) {
+      const error = new Error(
+        `[seo-budget] ${data?.id ?? 'unknown'}/seo.${field} has ${value.length} chars (max ${max}) `
+          + 'and no complete sentence within the budget',
+      );
+      error.qualityReject = true;
+      throw error;
+    }
+    seo[field] = bounded;
   }
 }
 
