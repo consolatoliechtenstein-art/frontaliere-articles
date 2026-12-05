@@ -17394,7 +17394,7 @@ async function translateArticle(data) {
       }
       return masked + value.slice(cursor);
     };
-    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null, sourceFigures = null, locale = null } = {}) => {
+    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null, sourceFigures = null, sourceDecades = null, locale = null } = {}) => {
       // URLs and code spans are source-owned atoms, not numeric facts. Mask
       // them before matching numbers so `/123` in a link target or ``123`` in
       // code cannot create an association that a normal label translation
@@ -17417,7 +17417,9 @@ async function translateArticle(data) {
       // - a decade (`1970er`, `2030s`) is the same four digits as `1970`.
       const percentWordPattern = String.raw`(?:per[\s\u00a0\u202f-]+cento|percento|per[\s\u00a0\u202f-]+cent|percent|pourcent|pour[\s\u00a0\u202f-]+cent|Prozent)`;
       const percentWordAtEnd = new RegExp(String.raw`[\s\u00a0\u202f-]*${percentWordPattern}$`, 'iu');
-      const meridiemPattern = String.raw`[\u00a0\u202f ]?[ap]\.?m\.?`;
+      // An undotted `am` is the German word (`28 am Mittwoch`), not a
+      // meridiem: the forms are `a.m.`, `p.m.` and `pm` (no undotted `am`).
+      const meridiemPattern = String.raw`[\u00a0\u202f ]?(?:[ap]\.m\.?|pm)`;
       const meridiemAtEnd = new RegExp(String.raw`${meridiemPattern}$`, 'iu');
       const clockHourPattern = String.raw`(?:h\d{2}|[\u00a0\u202f ]h[\u00a0\u202f ]\d{2}|h)`;
       const decadeSuffixPattern = String.raw`(?<=(?<![\p{L}\p{N}_])(?:19|20)\d0)s`;
@@ -17451,8 +17453,14 @@ async function translateArticle(data) {
           return decimals ? `${whole}.${decimals}` : whole;
         };
         if (hour) return canon(hour.hour, hour.minutes ?? '');
+        // A clock time needs hours 0-23 and minutes 0-59: `25:99` or `17h75`
+        // is no time, so it stays its own text and equals neither `25,99` nor
+        // `1775`.
         const clock = rawToken.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u);
-        if (clock) return canon(clock[1], clock[2]);
+        if (clock) {
+          return Number(clock[1]) <= 23 && Number(clock[2]) <= 59 ? canon(clock[1], clock[2]) : `${rawToken}!`;
+        }
+        if (/[:hH]/u.test(rawToken) && !/^\d+[hH]$/u.test(rawToken)) return `${rawToken}!`;
         if (!locale) return legacy;
         const marks = rawToken.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
         if (marks.length === 0 || /[^\d.,'’\u00a0\u202f ]/u.test(rawToken)) return legacy;
@@ -17616,13 +17624,21 @@ async function translateArticle(data) {
         const number = suffix ? token.slice(0, token.length - suffix.length).trimEnd() : token;
         const sign = number.match(/^[+\-−]/u)?.[0] || '';
         const unsigned = sign ? number.slice(sign.length) : number;
-        // `1970er`/`1970s` name a decade: the figure is still `1970`.
-        if (/^(?:er|s)$/iu.test(ordinalSuffix) && /^(?:19|20)\d0$/u.test(unsigned)) ordinalSuffix = '';
+        // `1970er`/`1970s` name a decade. They equal the figure `1970` only
+        // when the source itself expresses a decade (`anni 1970`, `1970er`):
+        // `nel 1970` → `in the 1970s` widens the period and stays a different
+        // value. Without the source's proof the suffix is kept as a unit.
+        const decadeSuffix = /^(?:er|s)$/iu.test(ordinalSuffix) && /^(?:19|20)\d0$/u.test(unsigned)
+          ? ordinalSuffix
+          : '';
+        if (decadeSuffix) ordinalSuffix = '';
         return {
           match,
           token,
           unit,
           ordinalSuffix,
+          decadeSuffix,
+          keepsDecadeSuffix: Boolean(decadeSuffix) && sourceDecades !== null && !sourceDecades.has(unsigned),
           meridiem: meridiem.replace(/[^apAP]/gu, '').toLowerCase(),
           number,
           sign,
@@ -17917,7 +17933,7 @@ async function translateArticle(data) {
         return dateMonth !== null && (monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter);
       };
       const numberEntries = numberCandidates.map((candidate, candidateIndex) => {
-        const { match, token, unit, meridiem, sign, unsigned } = candidate;
+        const { match, token, unit, meridiem, sign, unsigned, keepsDecadeSuffix } = candidate;
         const lineLeadingOrdinal = isLineLeadingOrdinal(match, token);
         const dateOrdinal = isDateOrdinal(candidate, candidateIndex);
         const dateMonth = dateOrdinal ? dateMonthForCandidate(candidateIndex) : null;
@@ -17930,18 +17946,23 @@ async function translateArticle(data) {
         // percentage keeps its unit.
         const normalizedUnit = dateOrdinal
           ? 'date-ordinal:' + dateMonth
-          : lineLeadingOrdinal ? '.' : unit === '%' ? '%' : unit === '°' || unit === 'º' ? '°' : '';
+          : lineLeadingOrdinal ? '.' : unit === '%' ? '%' : unit === '°' || unit === 'º' ? '°'
+            : keepsDecadeSuffix ? 'decade' : '';
         // A 12-hour clock time names the same figure as the 24-hour one:
         // `9 p.m.`/`9:30 p.m.` is `21`/`2130`. Only the exact shift is
         // accepted, so `8 p.m.` still differs from `21`.
         let figureDigits = canonicalFigure(unsigned);
         if (meridiem) {
+          // `a.m.`/`p.m.` only follow hours 1-12 and minutes 0-59; `13 p.m.`
+          // is not a time and equals no 24-hour reading.
           const clock = unsigned.match(/^(\d{1,2})(?:[:.h\u00a0\u202f ]+(\d{2}))?$/u);
-          if (clock) {
+          if (clock && Number(clock[1]) >= 1 && Number(clock[1]) <= 12 && Number(clock[2] ?? 0) <= 59) {
             let hour = Number(clock[1]);
             if (meridiem === 'p' && hour < 12) hour += 12;
             if (meridiem === 'a' && hour === 12) hour = 0;
             figureDigits = canonicalFigure(unsigned, { hour: String(hour), minutes: clock[2] ?? null });
+          } else {
+            figureDigits = `${unsigned}!${meridiem}m`;
           }
         }
         const tokenEnd = candidate.end
@@ -18315,6 +18336,42 @@ async function translateArticle(data) {
           currencyAnchor,
         };
       });
+      // Figures the text itself writes as a decade: a decade suffix, or the
+      // word for years/decade right before the four digits (`anni 1970`).
+      const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
+      const decadeFigures = new Set();
+      for (const candidate of numberCandidates) {
+        const digits = candidate.unsigned;
+        if (!/^(?:19|20)\d0$/u.test(digits)) continue;
+        if (candidate.decadeSuffix || decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))) {
+          decadeFigures.add(digits);
+        }
+      }
+      // The currency written right beside each amount (`CHF 5`, `5 euros`,
+      // `5 milioni di franchi`), canonical per unit, for the explicit
+      // comparison of the two texts.
+      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$)`;
+      const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}[\s\u00a0\u202f]*$`, 'iu');
+      const currencyAfter = new RegExp(
+        String.raw`^[\s\u00a0\u202f]*(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
+        'iu',
+      );
+      const canonicalCurrency = (word) => {
+        if (/^(?:eur|euros?|€)$/iu.test(word)) return 'eur';
+        if (/^(?:usd|dollar[oie]?|dollars?|\$)$/iu.test(word)) return 'usd';
+        return 'chf';
+      };
+      for (const entry of numberEntries) {
+        // A percentage or a rate is not an amount: `dollaro 0,8328 franchi`
+        // names two currencies around one figure, which says nothing about
+        // either, so it carries no currency.
+        const before = entry.value.endsWith(':%')
+          ? undefined
+          : value.slice(Math.max(0, entry.index - 8), entry.index).match(currencyBefore)?.[1];
+        const after = entry.value.endsWith(':%') ? undefined : value.slice(entry.end, entry.end + 40).match(currencyAfter)?.[1];
+        const sides = [before, after].filter(Boolean).map(canonicalCurrency);
+        entry.currency = sides.length === 0 || (sides.length === 2 && sides[0] !== sides[1]) ? null : sides[0];
+      }
       const associations = buildAssociations((index) => startsAssociation(index)
         && !numericCommas.has(index)
         && !attachedPrefixPunctuation.has(index));
@@ -18328,6 +18385,7 @@ async function translateArticle(data) {
         factSequence,
         associations,
         legacyAssociations,
+        decadeFigures,
       };
     };
     // The source is Italian: figures are read with each text's own separators.
@@ -18335,6 +18393,7 @@ async function translateArticle(data) {
     const joinedNumericContract = numericContract(joined, joinedLinkContract.codeSpans, {
       sourceDateOrdinals: sourceNumericContract.dateOrdinals,
       sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
+      sourceDecades: sourceNumericContract.decadeFigures,
       locale: targetLang,
     });
     if (!joinedNumericContract) return reject('localized-calendar');
@@ -18373,6 +18432,25 @@ async function translateArticle(data) {
         }),
       );
       return reject('numeric-values');
+    }
+    // The currency beside each amount is compared explicitly: the anchors only
+    // see a currency that survives in both texts, so `CHF 5` → `EUR 5` would
+    // otherwise pass. `CHF` = `Fr.` = `francs` = `franchi` = `Franken`; an
+    // amount without a currency on one side is not a conflict (a translation
+    // may name the unit for clarity), a different currency on both is.
+    if (sourceNumericContract.entries.length === joinedNumericContract.entries.length) {
+      const currencyConflict = sourceNumericContract.entries.findIndex((entry, index) => {
+        const other = joinedNumericContract.entries[index];
+        return entry.value === other.value && entry.currency && other.currency && entry.currency !== other.currency;
+      });
+      if (currencyConflict !== -1) {
+        console.error(
+          `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} position=${currencyConflict + 1}`
+          + ` expected=${sourceNumericContract.entries[currencyConflict].currency}`
+          + ` observed=${joinedNumericContract.entries[currencyConflict].currency}`,
+        );
+        return reject('numeric-association');
+      }
     }
     // A capitalized token is only a candidate anchor. It becomes evidence of
     // source ownership when the same normalized token survives in both full
@@ -18514,12 +18592,13 @@ async function translateArticle(data) {
     // provider kept the facts in their original columns. A header row directly
     // followed by a separator may exceed that cap only after the opaque
     // per-column markers above have round-tripped in their original cells.
-    const tableCellProof = (cell, sourceDateOrdinals = null, locale = null) => {
-      const contract = numericContract(cell, [], { sourceDateOrdinals, locale });
+    const tableCellProof = (cell, sourceDateOrdinals = null, locale = null, sourceDecades = null) => {
+      const contract = numericContract(cell, [], { sourceDateOrdinals, sourceDecades, locale });
       return {
         opaque: opaqueSpanSignature(cell),
         numeric: contract?.values || null,
         dateOrdinals: contract?.dateOrdinals || null,
+        decadeFigures: contract?.decadeFigures || null,
         factSequence: contract?.factSequence || null,
       };
     };
@@ -18560,7 +18639,7 @@ async function translateArticle(data) {
         };
       });
       for (const entry of cellEntries) {
-        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals, targetLang);
+        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals, targetLang, entry.sourceProof.decadeFigures);
       }
       const changedProofCounts = new Map();
       for (const { sourceCell, joinedCell, sourceProof } of cellEntries) {
