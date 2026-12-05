@@ -201,8 +201,8 @@ describe('content-gates-main: il workflow', () => {
       "Una issue creata dal GITHUB_TOKEN non emette `issues: opened` (anti-ricorsione " +
         'GitHub): nascerebbe fuori dal triage event-driven e nessuno la instraderebbe al fixer.',
     );
-    assert.match(WF, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"/,
-      'il PAT deve arrivare dalla shell dopo GITHUB_ENV, non da `${{ env.GITHUB_PAT_NANAKO }}`');
+    assert.match(WF, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/,
+      'il PAT deve arrivare dalla shell dopo GITHUB_ENV, non da `${{ env.CORPUS_RUNTIME_PAT }}`');
     assert.doesNotMatch(
       WF,
       /GH_TOKEN:\s*\$\{\{\s*env\.GITHUB_PAT/,

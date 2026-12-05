@@ -112,19 +112,16 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
-      - name: Prepare Firebase credentials
-        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
-
+      # Carica le chiavi client di Remote Config con il token federato di questo
+      # job (nessuna chiave di service account nei segreti del repo). NON passa
+      # CORPUS_RC_LOAD_OWNER_PAT: il PAT dell'owner resta confinato nella shell
+      # di routing, fuori dalla portata dell'agente.
       - name: Load secrets from Remote Config
-        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
+        if: steps.corpus_rc_before.outputs.access_token != ''
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
         run: node generator/scripts/load-rc-env.mjs
 
       # Il beacon resta telemetria: Codex è il provider primario e la quota
@@ -227,7 +224,7 @@ jobs:
           REPO: ${{ github.repository }}
         with:
           codex_auth_json: ${{ secrets.CODEX_AUTH_JSON }}
-          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}
           codex_corpus_auth_snapshot: ${{ github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && steps.corpus_auth_snapshot.outputs.root || '' }}
           codex_corpus_rc_access_token: ${{ steps.corpus_rc_before.outputs.access_token }}
           codex_site_github_token: ${{ env.GITHUB_PAT }}
@@ -359,8 +356,8 @@ jobs:
           RATE_LIMIT_RESOURCES: core,graphql
         run: |
           token_name=GITHUB_TOKEN
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
-            token_name=GITHUB_PAT_NANAKO
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+            token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
           fi
           RATE_LIMIT_TOKEN_NAME="$token_name" node scripts/ci/report-rate-limit-budget.mjs

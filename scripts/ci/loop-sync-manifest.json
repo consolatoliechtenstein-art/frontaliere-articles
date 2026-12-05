@@ -5617,7 +5617,7 @@
       "reason": "Watchdog manuale della coda translate del corpus storico: censisce active/pending con sole GET bounded, separa la copertura storica troncabile e segnala il queue SLO. La preservazione rerun schedule e provata da workflow 347680591, run 33550046319, artifact 9817045831, schema v1 e token hash sha256:8f28835373c43bd2c90b532bd294eba56d827e64b979fb38a8924e898fca0c91; il recovery resta manuale per policy e il rerun autorizzato e protetto da claim/successor guard live.",
       "baseline": {
         "site": null,
-        "corpus": "5c94cf8f29aa3cce",
+        "corpus": "2501c94b7846d635",
         "alignedAt": "2026-09-01"
       }
     },
@@ -5637,7 +5637,7 @@
       "reason": "Contratto Node deterministico corpus-only per watchdog e workflow translate: copre censimento corrente indipendente da oltre 200 run storiche, eta' dei rerun pending dall'attempt corrente, timestamp futuri oltre la tolleranza di skew, discovery troncata, budget, prova schedule redatta, assenza by construction di scritture remote e drift del pin blob contro il workflow generato.",
       "baseline": {
         "site": null,
-        "corpus": "6545d0a1ffeb18ac",
+        "corpus": "4f4d9d9932b18167",
         "alignedAt": "2026-09-24"
       }
     },

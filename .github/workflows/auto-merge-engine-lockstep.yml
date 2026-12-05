@@ -4,7 +4,7 @@ name: Auto-merge engine lockstep PR
 #
 # PERCHÉ ESISTE. `mirror-articles-engine.yml` (nel repo del sito) apre una PR qui a ogni
 # push sull'engine + ogni 6h. Nessuna automazione la raccoglieva: PR #8 è rimasta verde su
-# 6 check per 9 ore in attesa di una mano umana. Non è igiene — è nanako a RENDERE le
+# 6 check per 9 ore in attesa di una mano umana. Non è igiene — è questo repo a RENDERE le
 # pagine articolo, quindi finché l'engine non scende ogni articolo pubblicato esce da un
 # engine vecchio. È già successo, e si è visto solo come `audit:footer-root-presence`
 # passato da 23 a 3608 offender: nessun errore, nessuna CI rossa, solo pagine sbagliate.
@@ -16,10 +16,10 @@ name: Auto-merge engine lockstep PR
 # silenzioso di quello che questo workflow chiude. Il merge deve essere autenticato con un
 # PAT vero.
 #
-# QUALE PAT. `GITHUB_PAT_NANAKO`, non `GITHUB_PAT`. Sono due credenziali diverse entrambe in
+# QUALE PAT. `CORPUS_RUNTIME_PAT`, non `GITHUB_PAT`. Sono due credenziali diverse entrambe in
 # Remote Config e non sono intercambiabili: `GITHUB_PAT` è un token *integration* senza
 # Actions write (risponde 403 su dispatch, vedi l'intestazione di generate-article.yml),
-# mentre `GITHUB_PAT_NANAKO` è un PAT classico dell'account con scope `repo` + `workflow`.
+# mentre `CORPUS_RUNTIME_PAT` è un PAT classico dell'account con scope `repo` + `workflow`.
 # Verificato il 2026-08-06 con una sonda su un ref inesistente: 422 «No ref found» invece di
 # 403, cioè l'autorizzazione c'è.
 #
@@ -52,6 +52,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
@@ -83,17 +84,17 @@ jobs:
       - name: Install dependencies
         run: bash scripts/lib/npm-ci-retry.sh
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — it is the only source of the merge PAT"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         # Come in ogni altro workflow che invoca questo script (issue-triage.yml,
@@ -103,6 +104,10 @@ jobs:
         # esplicitamente allo step di merge sotto (exit 1 con messaggio chiaro),
         # non silenziosamente.
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Merge the lockstep PR when it is green
@@ -111,11 +116,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO assente. NON ricado su GITHUB_TOKEN: un merge fatto con quello non farebbe scattare publish-api.yml, quindi la PR risulterebbe mergiata e la superficie dati resterebbe vecchia — silenziosamente. Meglio non mergiare affatto."
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::CORPUS_RUNTIME_PAT assente. NON ricado su GITHUB_TOKEN: un merge fatto con quello non farebbe scattare publish-api.yml, quindi la PR risulterebbe mergiata e la superficie dati resterebbe vecchia — silenziosamente. Meglio non mergiare affatto."
             exit 1
           fi
-          export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          export GH_TOKEN="$CORPUS_RUNTIME_PAT"
 
           if ! LOCKSTEP_HEAD_REF=$(node scripts/ci/native-automerge-sweep-policy.mjs --lockstep-head-ref) \
             || [ -z "$LOCKSTEP_HEAD_REF" ]; then

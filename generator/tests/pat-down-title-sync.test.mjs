@@ -67,7 +67,7 @@ test('LOAD_FAIL_TITLE nel monitor combacia byte a byte con PAT_DOWN_TITLE', () =
 });
 
 test('il titolo non nomina la variabile locale di questo repo', () => {
-  // Trappola non ovvia: qui il PAT si chiama `GITHUB_PAT_NANAKO`, e "correggere"
+  // Trappola non ovvia: qui il PAT si chiama `CORPUS_RUNTIME_PAT`, e "correggere"
   // il titolo per coerenza sembrerebbe una pulizia. Non lo è — spezzerebbe il
   // dedup col sito, con `alert-pat-down.mjs` (che è `identical`) e con lo
   // storico delle issue già aperte.
@@ -77,8 +77,8 @@ test('il titolo non nomina la variabile locale di questo repo', () => {
     'Il titolo canonico è condiviso e non va adattato al nome locale della variabile.',
   );
   assert.ok(
-    !PAT_DOWN_TITLE.includes('NANAKO'),
-    'Il titolo non deve nominare GITHUB_PAT_NANAKO: è una chiave di dedup cross-repo.',
+    !PAT_DOWN_TITLE.includes("CORPUS_RUNTIME_PAT"),
+    'Il titolo non deve nominare CORPUS_RUNTIME_PAT: è una chiave di dedup cross-repo.',
   );
 });
 

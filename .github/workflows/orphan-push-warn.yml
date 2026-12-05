@@ -27,6 +27,7 @@ on:
     branches-ignore: [main, 'ledger/**']
 
 permissions:
+  id-token: write
   contents: read
   actions: read
   pull-requests: write
@@ -56,14 +57,25 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Prepare Firebase credentials for rate-limit reads
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: >-
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/orphan-push-warn-sa.json; echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/orphan-push-warn-sa.json" >> "$GITHUB_ENV"; else echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente — orphan-push-warn resta sul GITHUB_TOKEN."; fi
+      - name: Authenticate Remote Config (workload identity) — for rate-limit reads
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config for rate-limit reads
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node orphan-rc-loader/generator/scripts/load-rc-env.mjs
 
       - name: Classify push on a closed PR branch (orphan push)
@@ -82,9 +94,9 @@ jobs:
           set -uo pipefail
           report_budget() {
             token_name=GITHUB_TOKEN
-            if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-              export GH_TOKEN="$GITHUB_PAT_NANAKO"
-              token_name=GITHUB_PAT_NANAKO
+            if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+              export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+              token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
             fi
             if [ -f orphan-rc-loader/scripts/ci/report-rate-limit-budget.mjs ]; then
               RATE_LIMIT_WORKFLOW=orphan-push-warn RATE_LIMIT_TOKEN_NAME="$token_name" \
@@ -93,8 +105,8 @@ jobs:
             rm -f /tmp/orphan-push-warn-sa.json
           }
           trap report_budget EXIT
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           # Niente `set -e`: un gh che fallisce non deve rendere rosso il push.
           # Il job e' un segnale; l'exit e' sempre 0.

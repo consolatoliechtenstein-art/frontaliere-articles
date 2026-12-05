@@ -19,6 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: write
   pull-requests: write
   issues: write
@@ -69,20 +70,25 @@ jobs:
       - name: Setup isolated article source runtime
         uses: ./.github/actions/setup-article-source-runtime
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -n "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Remote Config non disponibile; il loop potrà solo verificare."
-          fi
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Check deterministic source policy
@@ -185,9 +191,9 @@ jobs:
           fi
           if [ "$working_content_diff" = 'false' ] && [ "$committed_content_diff" = 'false' ]; then
             if [ "$AUDIT_OUTCOME" = 'failure' ]; then
-              token="${GITHUB_PAT_NANAKO:-}"
+              token="${CORPUS_RUNTIME_PAT:-}"
               if [ -z "$token" ]; then
-                echo '::error::Manca GITHUB_PAT_NANAKO per il republish verificabile del publisher.'
+                echo '::error::Manca CORPUS_RUNTIME_PAT per il republish verificabile del publisher.'
                 exit 1
               fi
               export GH_TOKEN="$token"
@@ -215,9 +221,9 @@ jobs:
             fi
             exit 0
           fi
-          token="${GITHUB_PAT_NANAKO:-}"
+          token="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$token" ]; then
-            echo '::error::Manca GITHUB_PAT_NANAKO per la PR del publisher.'
+            echo '::error::Manca CORPUS_RUNTIME_PAT per la PR del publisher.'
             exit 1
           fi
           export GH_TOKEN="$token"

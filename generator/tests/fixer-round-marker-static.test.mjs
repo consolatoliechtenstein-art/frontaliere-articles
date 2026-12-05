@@ -74,7 +74,7 @@ test('redcheck posta il marker con GITHUB_TOKEN senza cambiare l identita operat
   assert.match(guard, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   assert.match(guard, /MARKER_GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/,
     'il token Actions deve restare disponibile separatamente dal PAT runtime');
-  assert.match(guard, /export GH_TOKEN="\$GITHUB_PAT_NANAKO"/,
+  assert.match(guard, /export GH_TOKEN="\$CORPUS_RUNTIME_PAT"/,
     'le letture e le operazioni operative continuano a usare il PAT runtime');
   assert.match(guard, /marker_result=\$\(GH_TOKEN="\$MARKER_GH_TOKEN" node /,
     'solo la creazione/verifica del marker deve usare l identita github-actions[bot]');
@@ -89,7 +89,7 @@ test('redcheck rimborsa il marker SUPERSEDED con GITHUB_TOKEN senza cambiare l i
   assert.match(classify, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   assert.match(classify, /MARKER_GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/,
     'il token Actions deve restare disponibile separatamente dal PAT runtime');
-  assert.match(classify, /export GH_TOKEN="\$GITHUB_PAT_NANAKO"/,
+  assert.match(classify, /export GH_TOKEN="\$CORPUS_RUNTIME_PAT"/,
     'le letture e le operazioni operative continuano a usare il PAT runtime');
   assert.match(classify, /refund_result=\$\(GH_TOKEN="\$MARKER_GH_TOKEN" node "\$TRUSTED_MARKER_HELPER" --refund-superseded/,
     'il rimborso deve conservare l identita github-actions[bot] del marker iniziale');
@@ -102,7 +102,7 @@ test('il gemello redflag mantiene il token Actions nel guard del marker', () => 
   const next = source.indexOf('\n      - name: ', start + 10);
   const guard = source.slice(start, next < 0 ? undefined : next);
   assert.match(guard, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
-  assert.doesNotMatch(guard, /export GH_TOKEN="\$GITHUB_PAT_NANAKO"/,
+  assert.doesNotMatch(guard, /export GH_TOKEN="\$CORPUS_RUNTIME_PAT"/,
     'redflag non deve introdurre la stessa divergenza di identita');
   assert.match(guard, /marker_result=\$\(node /,
     'il marker resta attribuito a github-actions[bot] tramite il token Actions del guard');

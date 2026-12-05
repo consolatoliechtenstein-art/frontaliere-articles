@@ -256,7 +256,7 @@ test('il body del trasporto descrive lo scope workflow osservato, non uno stato 
 /**
  * Il rosso non puo` vivere dentro lo step di apply.
  *
- * Quello step e` gatato su `env.GITHUB_PAT_NANAKO != ''`, e il passo che popola
+ * Quello step e` gatato su `env.CORPUS_RUNTIME_PAT != ''`, e il passo che popola
  * il PAT (`Load secrets from Remote Config`) e` `continue-on-error: true`: se
  * Remote Config non risponde, l'apply viene SALTATO. Un rosso che vivesse solo
  * li` sparirebbe con lo step, e la passata schedulata uscirebbe VERDE coi
@@ -277,7 +277,7 @@ test('il verdetto finale gira con `always()`, non dentro il ramo col PAT', () =>
   assert.notEqual(at, -1, 'manca lo step finale che possiede il verdetto');
   const finalStep = yml.slice(at);
   assert.match(finalStep, /if: always\(\)/, 'senza `always()` il verdetto salta insieme al ramo che ha fallito');
-  assert.doesNotMatch(finalStep, /GITHUB_PAT_NANAKO/, 'il verdetto non deve dipendere dal PAT: e` il gate che lo rendeva vacuo');
+  assert.doesNotMatch(finalStep, /CORPUS_RUNTIME_PAT/, 'il verdetto non deve dipendere dal PAT: e` il gate che lo rendeva vacuo');
   assert.match(finalStep, /transport-rc/, 'deve rileggere il codice messo da parte');
   assert.match(finalStep, /exit 1/, 'e uscire rosso');
 

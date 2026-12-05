@@ -65,6 +65,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: read
   actions: read
 
@@ -231,33 +232,37 @@ jobs:
         if: steps.mode.outputs.run == 'true'
         uses: ./.github/actions/setup-article-source-runtime
 
-      - name: Prepare Firebase credentials
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
         if: steps.mode.outputs.run == 'true' && steps.mode.outputs.dry != 'true'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — it is the only source of the push PAT and of the canton gate"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         if: steps.mode.outputs.run == 'true' && steps.mode.outputs.dry != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Remote Config loaded
         if: steps.mode.outputs.run == 'true' && steps.mode.outputs.dry != 'true'
         run: |
           set -euo pipefail
-          # Il token del push: GITHUB_PAT_NANAKO (AGENTS.md: push, merge e
+          # Il token del push: CORPUS_RUNTIME_PAT (AGENTS.md: push, merge e
           # dispatch). Nessun fallback su GITHUB_PAT: anche una sua eventuale
           # presenza non dimostra l'identita' owner necessaria per la catena.
-          PUSH_TOKEN="${GITHUB_PAT_NANAKO:-}"
+          PUSH_TOKEN="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$PUSH_TOKEN" ]; then
-            echo "::error::Remote Config non caricato (GITHUB_PAT_NANAKO assente): senza, l'elenco dei cantoni accesi non e' affidabile e il push non farebbe partire publish-api.yml"
+            echo "::error::Remote Config non caricato (CORPUS_RUNTIME_PAT assente): senza, l'elenco dei cantoni accesi non e' affidabile e il push non farebbe partire publish-api.yml"
             exit 1
           fi
 
@@ -472,9 +477,9 @@ jobs:
           fi
           mapfile -t HUB_PATHS < "$RUNNER_TEMP/canton-hub-paths.txt"
 
-          PUSH_TOKEN="${GITHUB_PAT_NANAKO:-}"
+          PUSH_TOKEN="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$PUSH_TOKEN" ]; then
-            echo "::error::GITHUB_PAT_NANAKO assente — un push col GITHUB_TOKEN non farebbe partire publish-api.yml"
+            echo "::error::CORPUS_RUNTIME_PAT assente — un push col GITHUB_TOKEN non farebbe partire publish-api.yml"
             exit 1
           fi
           TARGET="${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}"

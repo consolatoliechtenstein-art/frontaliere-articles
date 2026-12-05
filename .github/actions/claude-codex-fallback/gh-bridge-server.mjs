@@ -28,7 +28,15 @@ const allowedSubcommands = new Map([
   ['run', new Set(['list', 'view'])],
   ['search', new Set(['issues'])],
 ]);
-export const CORPUS_REPOSITORY = 'nanakokyobashi-rgb/frontaliere-articles';
+// The corpus this bridge serves is the repository the job runs in. The runner
+// sets GITHUB_REPOSITORY and the agent cannot change it, so the account that
+// owns the corpus is never written down here: a repository recreated under
+// another owner works unchanged.
+// Evaluated per call so a test or a caller can set the environment first.
+export function corpusRepositoryFromEnv(env = process.env) {
+  return repositoryName(env.GITHUB_REPOSITORY || env.CODEX_GH_CORPUS_REPOSITORY);
+}
+export const CORPUS_REPOSITORY = corpusRepositoryFromEnv();
 // The corpus triage prompt may need read-only repository API endpoints for
 // metadata that is not present in the prefetched bundle. Keep `api` available
 // for GETs only; validateOperation/apiMethodError and validateApiEndpoint
@@ -439,14 +447,14 @@ export function resolveGhScope(args, {
   currentToken = siteToken,
   siteRepository: configuredSiteRepository = repository,
   corpusToken = '',
-  corpusRepository = CORPUS_REPOSITORY,
+  corpusRepository = corpusRepositoryFromEnv(),
 } = {}) {
   if (!Array.isArray(args) || args.some((arg) => typeof arg !== 'string')) return { error: 'invalid args' };
   const currentRepository = repositoryName(repository);
   const siteRepository = repositoryName(configuredSiteRepository);
   const expectedCorpus = repositoryName(corpusRepository);
   const expectedHost = normalizedHost(host);
-  if (!currentRepository || !siteRepository || !expectedCorpus || expectedCorpus !== CORPUS_REPOSITORY || !expectedHost) {
+  if (!currentRepository || !siteRepository || !expectedCorpus || expectedCorpus !== corpusRepositoryFromEnv() || !expectedHost) {
     return { error: 'Codex GitHub bridge scope is missing its exact repository/host context' };
   }
   const repositories = explicitRepositories(args);
@@ -468,9 +476,12 @@ export function resolveGhScope(args, {
   // event/write scope required by the follow-up writers. When that target is
   // also the current checkout, retain the normal local allow-list because
   // prompts may spell out `--repo $REPO` for `gh search issues`.
-  if (hasExplicitRepository && explicitRepository === expectedCorpus) {
+  const isCurrentCorpus = currentRepository === expectedCorpus;
+  // When the checkout is the corpus and no dedicated PAT was loaded, an
+  // explicit `--repo <current>` keeps working with the runner token (the same
+  // current-repository scope a call without --repo gets) instead of failing.
+  if (hasExplicitRepository && explicitRepository === expectedCorpus && !(isCurrentCorpus && !corpusToken && currentToken)) {
     if (!corpusToken) return { error: 'Codex corpus bridge credential is unavailable' };
-    const isCurrentCorpus = currentRepository === expectedCorpus;
     return {
       kind: 'corpus',
       repository: expectedCorpus,
@@ -483,8 +494,7 @@ export function resolveGhScope(args, {
   // Calls without --repo operate on the current checkout (for example the
   // PR comment/review that closes the current corpus run). They retain the
   // runner token and the normal command allow-list.
-  const restoredCurrentCorpus = currentRepository === 'consolatoliechtenstein-art/frontaliere-articles';
-  if (explicitRepository === currentRepository && (!hasExplicitRepository || restoredCurrentCorpus)) {
+  if (explicitRepository === currentRepository && (!hasExplicitRepository || isCurrentCorpus)) {
     if (!currentToken) return { error: 'Codex GitHub bridge current-repository credential is unavailable' };
     return {
       kind: 'site',
@@ -842,7 +852,7 @@ function main() {
     process.env.CODEX_GH_SITE_REPOSITORY || 'valerielinc-ops/frontaliere-si-o-no',
   );
   const host = normalizedHost(process.env.CODEX_GH_HOST);
-  const corpusRepository = process.env.CODEX_GH_CORPUS_REPOSITORY || CORPUS_REPOSITORY;
+  const corpusRepository = repositoryName(process.env.CODEX_GH_CORPUS_REPOSITORY) || CORPUS_REPOSITORY;
   const reviewInputRevision = normalizeBodyRevision(process.env.CODEX_GH_REVIEW_INPUT_REVISION);
   const reviewPrNumber = String(process.env.CODEX_GH_REVIEW_PR_NUMBER || '').trim();
   if (!socketPath || !currentToken || !realGh || !cwd || !workspaceRoot || !scratchRoot || !repository || !siteRepository || !host

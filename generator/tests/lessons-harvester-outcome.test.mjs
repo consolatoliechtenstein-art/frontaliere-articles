@@ -78,13 +78,13 @@ test('lo step di verifica sta dopo lo step Codex e gira anche se quello fallisce
 
 test('il guard delle proposte usa il PAT del repo prima del bucket API dell\'installation token', () => {
   const guard = stepBlock('Guard — existing open proposal').join('\n');
-  const prep = WORKFLOW.indexOf('Prepare Firebase credentials for open-proposal guard');
+  const prep = WORKFLOW.indexOf('Authenticate Remote Config (workload identity) — for open-proposal guard');
   const load = WORKFLOW.indexOf('Load current-repository API credentials for open-proposal guard');
   const guardAt = WORKFLOW.indexOf('      - name: Guard — existing open proposal');
   assert.ok(prep > -1 && load > prep && guardAt > load, 'il PAT non viene preparato prima del guard');
   assert.match(guard, /api_pat_loaded=false/);
-  assert.match(guard, /if \[ -n "\$\{GITHUB_PAT_NANAKO:-\}" \]/);
-  assert.match(guard, /export GH_TOKEN="\$GITHUB_PAT_NANAKO"/);
+  assert.match(guard, /if \[ -n "\$\{CORPUS_RUNTIME_PAT:-\}" \]/);
+  assert.match(guard, /export GH_TOKEN="\$CORPUS_RUNTIME_PAT"/);
   assert.match(guard, /gh api --paginate/);
 });
 

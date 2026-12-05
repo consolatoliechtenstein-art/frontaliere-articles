@@ -10,7 +10,7 @@ name: Batch FAQ Generation
 #
 #   - No `mint-app-token.mjs`. That mints a token for the site repo's GitHub App
 #     installation, which is scoped to valerielinc-ops/frontaliere-si-o-no and has
-#     no rights here. The push identity is GITHUB_PAT_NANAKO, pulled from Remote Config.
+#     no rights here. The push identity is CORPUS_RUNTIME_PAT, pulled from Remote Config.
 #   - No `setup-omniroute` composite action. It is an OPTIONAL model tier behind
 #     its own RC kill-switch and was not part of the transport manifest. The
 #     primary providers all arrive through load-rc-env.mjs, so dropping it costs
@@ -101,6 +101,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
@@ -135,7 +136,7 @@ jobs:
           # `http.https://github.com/.extraheader`, and that header takes
           # PRECEDENCE over credentials embedded in a push URL. So the push
           # below authenticated as GITHUB_TOKEN — which this job grants only
-          # `contents: read` — instead of as GITHUB_PAT_NANAKO, and was rejected five
+          # `contents: read` — instead of as CORPUS_RUNTIME_PAT, and was rejected five
           # times over. The article had already been generated and committed
           # locally by then, so it was simply lost.
           persist-credentials: false
@@ -162,22 +163,26 @@ jobs:
             local-mt-models-
             opus-mt-models-
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — Remote Config is the only source of the provider keys and the push PAT"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       # ~90 keys: every LLM/translation provider the generator can reach, plus
-      # GITHUB_PAT_NANAKO. Values are masked by the script itself before being written
+      # CORPUS_RUNTIME_PAT. Values are masked by the script itself before being written
       # to $GITHUB_ENV.
       - name: Load secrets from Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # Codex Luna Max is the primary FAQ/translation lane. Its broker must
@@ -355,8 +360,8 @@ jobs:
         if: steps.mode.outputs.dry != 'true' && steps.count.outputs.modified_count != '0'
         run: |
           set -euo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO missing — refusing to push with a token that would not trigger publish-api.yml"
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::CORPUS_RUNTIME_PAT missing — refusing to push with a token that would not trigger publish-api.yml"
             exit 1
           fi
 
@@ -382,7 +387,7 @@ jobs:
           # branch it keeps the commit on that branch, which is what makes this
           # workflow testable before cutover instead of only after.
           TARGET="${{ github.ref_name }}"
-          REMOTE="https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${{ github.repository }}.git"
+          REMOTE="https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/${{ github.repository }}.git"
           push_target() {
             if [ "$TARGET" = 'main' ]; then
               node scripts/ci/guard-main-tree-shrink.mjs --push-main --remote "$REMOTE" --target main --after HEAD

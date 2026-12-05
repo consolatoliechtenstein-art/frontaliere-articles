@@ -263,8 +263,7 @@ jobs:
         env:
           CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
           CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.cover_rc_auth.outputs.access_token }}
-          # The client loader skips populated variables. Do not copy a legacy PAT to GITHUB_ENV.
-          GITHUB_PAT_NANAKO: unused-by-cover-drain
+          # The owner PAT is not requested here (no CORPUS_RC_LOAD_OWNER_PAT): it is read only by the cover-drain shell below.
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Require corpus owner PAT from server Remote Config

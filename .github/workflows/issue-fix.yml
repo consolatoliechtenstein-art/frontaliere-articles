@@ -250,19 +250,16 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
 
-      - name: Prepare Firebase credentials
-        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
-
+      # Carica le chiavi client di Remote Config con il token federato di questo
+      # job (nessuna chiave di service account nei segreti del repo). NON passa
+      # CORPUS_RC_LOAD_OWNER_PAT: il PAT dell'owner resta confinato nella shell
+      # di routing, fuori dalla portata dell'agente.
       - name: Load secrets from Remote Config
-        if: github.repository == 'nanakokyobashi-rgb/frontaliere-articles'
+        if: steps.corpus_rc_before.outputs.access_token != ''
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_before.outputs.access_token }}
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Materialize trusted identical fixer set from main
@@ -1019,7 +1016,7 @@ jobs:
           set -uo pipefail
           git config user.name  "claude-fixer[bot]"
           git config user.email "claude-fixer[bot]@users.noreply.github.com"
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
             # `actions/checkout` persiste il token del runner (una GitHub App)
             # in `http.https://github.com/.extraheader`, e un header
             # Authorization esplicito PREVALE sulle credenziali dentro l'URL del
@@ -1047,7 +1044,7 @@ jobs:
                 fi
               done < <(git config --local --get-all "$inc_key")
             done < <({ git config --local --name-only --get-regexp '^includeif\.gitdir:' || true; } | sort -u)
-            git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
+            git remote set-url origin "https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/${REPO}.git"
             # ATTENZIONE alla portata di questo step: vale per i push lanciati
             # da un `run:`. Per il lavoro dell'agente NON basta, e non perche'
             # l'action lo ignori: perche' lo SOVRASCRIVE. All'avvio
@@ -1158,7 +1155,7 @@ jobs:
           # La stringa vuota fa fallire la corsia primaria in modo fail-closed
           # prima dell'avvio di Codex: non deve mai trasformarsi nel token del
           # run o in una credenziale operativa con eventi soppressi.
-          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}
           codex_corpus_auth_snapshot: ${{ github.repository == 'consolatoliechtenstein-art/frontaliere-articles' && steps.corpus_auth_snapshot.outputs.root || '' }}
           codex_corpus_rc_access_token: ${{ steps.corpus_rc_before.outputs.access_token }}
           prompt: |
@@ -1344,7 +1341,7 @@ jobs:
           # porta la credenziale che l'action ha ricevuto, e l'extraheader di
           # actions/checkout ha comunque la precedenza sull'URL — stessa
           # trappola documentata nello step «Configure git identity».
-          if [ "$REPO" != "consolatoliechtenstein-art/frontaliere-articles" ] && [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ "$REPO" != "consolatoliechtenstein-art/frontaliere-articles" ] && [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
             git config --unset-all http."https://github.com/".extraheader 2>/dev/null || true
             # Stessa rimozione dello step «Configure git identity»: con
             # actions/checkout v6+ l'header vive nel file incluso via
@@ -1358,7 +1355,7 @@ jobs:
                 fi
               done < <(git config --local --get-all "$inc_key")
             done < <({ git config --local --name-only --get-regexp '^includeif\.gitdir:' || true; } | sort -u)
-            git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
+            git remote set-url origin "https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/${REPO}.git"
           fi
 
           push_checkpoint() {
@@ -1454,8 +1451,8 @@ jobs:
               echo "::warning::finalize-head: credenziale federata assente — finalizzazione rifiutata."
               exit 0
             fi
-          elif [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::warning::finalize-head: GITHUB_PAT_NANAKO assente — finalizzazione rifiutata per non riattivare la PR con GITHUB_TOKEN."
+          elif [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::warning::finalize-head: CORPUS_RUNTIME_PAT assente — finalizzazione rifiutata per non riattivare la PR con GITHUB_TOKEN."
             exit 0
           fi
           # Titolo su una riga, senza `#` (mai keyword di chiusura adiacente a un
@@ -1482,7 +1479,7 @@ jobs:
               echo "::warning::finalize-head: credenziali di checkout non rimovibili — nessun push, la PR resta sul checkpoint."
               return 1
             fi
-            git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
+            git remote set-url origin "https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/${REPO}.git"
             git push origin "HEAD:refs/heads/$BRANCH"
           }
           if push_final_head 2>&1 | tail -3; then
@@ -1533,7 +1530,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
         run: |
           set -uo pipefail
-          runtime_token="${GITHUB_PAT_NANAKO:-}"
+          runtime_token="${CORPUS_RUNTIME_PAT:-}"
           if [ -n "$runtime_token" ]; then
             export GH_TOKEN="$runtime_token"
           fi
@@ -1615,7 +1612,7 @@ jobs:
           ISSUE_GROUP_NUMBERS: ${{ steps.group.outputs.group_numbers || '' }}
         run: |
           set -uo pipefail
-          runtime_token="${GITHUB_PAT_NANAKO:-}"
+          runtime_token="${CORPUS_RUNTIME_PAT:-}"
           if [ -n "$runtime_token" ]; then
             export GH_TOKEN="$runtime_token"
           fi
@@ -1946,8 +1943,8 @@ jobs:
           RATE_LIMIT_RESOURCES: core,graphql
         run: |
           token_name=GITHUB_TOKEN
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
-            token_name=GITHUB_PAT_NANAKO
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+            token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
           fi
           RATE_LIMIT_TOKEN_NAME="$token_name" node scripts/ci/report-rate-limit-budget.mjs

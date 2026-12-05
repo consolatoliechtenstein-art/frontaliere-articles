@@ -631,7 +631,7 @@ runs:
         fi
         unset CODEX_CORPUS_AUTH_SNAPSHOT CORPUS_REMOTE_CONFIG_ACCESS_TOKEN
         if [ -z "$codex_github_auth" ]; then
-          # A caller may load APP_TOKEN/GITHUB_PAT_NANAKO through GITHUB_ENV
+          # A caller may load APP_TOKEN/CORPUS_RUNTIME_PAT through GITHUB_ENV
           # immediately before this composite action. GitHub can evaluate the
           # `with:` expression before that runtime update, leaving
           # CODEX_GH_AUTH empty even though the credential is available here.
@@ -639,7 +639,7 @@ runs:
           # that capability is absent, use the PAT if one is available so a
           # workflow-file fix does not fail at push time. If there is no PAT,
           # the App remains a valid identity for non-workflow changes.
-          runtime_pat="${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}"
           if [ -n "${APP_TOKEN:-}" ] \
             && { [ "${APP_TOKEN_WORKFLOWS:-false}" = "true" ] || [ -z "$runtime_pat" ]; }; then
             codex_github_auth="$APP_TOKEN"
@@ -653,12 +653,12 @@ runs:
         # in the caller can still resolve before that runtime update, so keep
         # the host-side bridge usable from the inherited step environment too.
         # The value never enters Codex: it is captured only by the bridge.
-        codex_corpus_github_auth="${CODEX_CORPUS_GH_AUTH:-${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}}"
+        codex_corpus_github_auth="${CODEX_CORPUS_GH_AUTH:-${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}}"
         # A corpus checkout can discover follow-up items whose target is the
         # site. Capture the site PAT host-side as a separate scope; unlike the
         # current-repository token it is never exposed to the Codex process.
         codex_site_github_auth="${CODEX_SITE_GH_AUTH:-${GITHUB_PAT_SITE:-${GITHUB_PAT:-}}}"
-        unset CODEX_GH_AUTH CODEX_CORPUS_GH_AUTH CODEX_SITE_GH_AUTH GITHUB_PAT_NANAKO GITHUB_PAT GITHUB_PAT_SITE
+        unset CODEX_GH_AUTH CODEX_CORPUS_GH_AUTH CODEX_SITE_GH_AUTH CORPUS_RUNTIME_PAT GITHUB_PAT GITHUB_PAT_SITE
         if [ -z "$codex_github_auth" ]; then
           echo "::error::The primary Codex run requires the caller's explicit codex_github_token input."
           exit 1
@@ -1087,7 +1087,7 @@ runs:
           CODEX_GH_REPOSITORY="$codex_github_repository" \
           CODEX_GH_SITE_REPOSITORY="valerielinc-ops/frontaliere-si-o-no" \
           CODEX_GH_HOST="$codex_github_host" \
-          CODEX_GH_CORPUS_REPOSITORY="nanakokyobashi-rgb/frontaliere-articles" \
+          CODEX_GH_CORPUS_REPOSITORY="${GITHUB_REPOSITORY:?Current repository unavailable}" \
           CODEX_GH_REVIEW_INPUT_REVISION="$codex_review_input_revision" \
           CODEX_GH_REVIEW_PR_NUMBER="$codex_review_pr_number" \
           HEAD_SHA="$codex_review_head_sha" \
@@ -1485,7 +1485,7 @@ runs:
         [ -x "$node_bin" ] || { echo '::error::Claude fallback bridge requires a host Node runtime.'; exit 1; }
         [ -x "$gh_bin" ] || { echo '::error::Claude fallback bridge requires the host GitHub CLI.'; exit 1; }
         current_token="${CODEX_CURRENT_TOKEN:-${GH_TOKEN:-${GITHUB_TOKEN:-}}}"
-        corpus_token="${CODEX_CORPUS_TOKEN:-${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}}"
+        corpus_token="${CODEX_CORPUS_TOKEN:-${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}}"
         site_token="${CODEX_SITE_TOKEN:-${GITHUB_PAT_SITE:-${GITHUB_PAT:-}}}"
         [ -n "$current_token" ] || {
           echo '::error::Claude fallback bridge requires a current-repository credential.'
@@ -1525,7 +1525,7 @@ runs:
           CODEX_GH_REPOSITORY="${GITHUB_REPOSITORY:?Current repository unavailable}" \
           CODEX_GH_SITE_REPOSITORY="valerielinc-ops/frontaliere-si-o-no" \
           CODEX_GH_HOST="${GITHUB_SERVER_URL:?GitHub host unavailable}" \
-          CODEX_GH_CORPUS_REPOSITORY="nanakokyobashi-rgb/frontaliere-articles" \
+          CODEX_GH_CORPUS_REPOSITORY="${GITHUB_REPOSITORY:?Current repository unavailable}" \
           CODEX_GH_REVIEW_INPUT_REVISION="$claude_review_input_revision" \
           CODEX_GH_REVIEW_PR_NUMBER="$claude_review_pr_number" \
           HEAD_SHA="$claude_review_head_sha" \
@@ -1576,7 +1576,7 @@ runs:
       uses: anthropics/claude-code-action@8ce9314fa9a404564fa7e954cd84f25bcba2b829
       env:
         GITHUB_PAT: ''
-        GITHUB_PAT_NANAKO: ''
+        CORPUS_RUNTIME_PAT: ''
         GITHUB_PAT_SITE: ''
       with:
         claude_code_oauth_token: ${{ inputs.claude_code_oauth_token }}

@@ -29,13 +29,14 @@ name: GH_PAT Expiry Monitor
 #
 # ## ADATTAMENTI rispetto al sito (manifest: `adapted`)
 #
-#  - **`GITHUB_PAT_NANAKO`, non `GITHUB_PAT`.** È il nome che `RC_TO_ENV` mappa
-#    per questo account, ed è quello su cui gatano tutti i workflow qui.
+#  - **`CORPUS_RUNTIME_PAT`, non `GITHUB_PAT`.** È il nome con cui `load-rc-env.mjs`
+#    consegna il PAT dell'owner del corpus (namespace server di Remote Config,
+#    con `CORPUS_RC_LOAD_OWNER_PAT=1`), ed è quello su cui gatano i workflow qui.
 #  - **`LOAD_FAIL_TITLE` resta però `...GITHUB_PAT failed to load`, LETTERALE.**
 #    Non è una svista: è la chiave di dedup, e deve combaciare byte a byte con
 #    `PAT_DOWN_TITLE` in `alert-pat-down.mjs` (che è `identical` col sito e non
 #    si può divergere) e con le issue GIÀ emesse — la #45 in primis. Cambiarlo in
-#    `GITHUB_PAT_NANAKO` spezzerebbe il dedup e questo monitor aprirebbe una
+#    `CORPUS_RUNTIME_PAT` spezzerebbe il dedup e questo monitor aprirebbe una
 #    SECONDA issue invece di chiudere la prima. `generator/tests/pat-down-title-sync.test.mjs`
 #    pinna l'uguaglianza.
 #  - **Niente `npm ci`**: gli script del ciclo qui usano solo builtin Node.
@@ -76,6 +77,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: read
   issues: write
 
@@ -95,19 +97,27 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         # Esce SEMPRE 0 by-design (non deve mai rompere un workflow), quindi
         # l'unico segnale affidabile è l'env vuoto allo step successivo.
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Check PAT load-failure + expiry
@@ -129,19 +139,19 @@ jobs:
           LOAD_FAIL_REASON=""
           EXPIRY=""
 
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO assente dall'ambiente — load da Remote Config fallito o parametro mancante. Il ciclo è degradato finché non rientra."
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::CORPUS_RUNTIME_PAT assente dall'ambiente — load da Remote Config fallito o parametro mancante. Il ciclo è degradato finché non rientra."
             LOAD_FAILED=true
-            LOAD_FAIL_REASON="\`GITHUB_PAT_NANAKO\` è **vuoto** nell'ambiente del workflow — \`generator/scripts/load-rc-env.mjs\` non l'ha fornito. Cause probabili: outage o **rate limit (429)** di Remote Config, \`FIREBASE_SERVICE_ACCOUNT_JSON\` assente/ruotato, o il parametro cancellato da RC."
+            LOAD_FAIL_REASON="\`CORPUS_RUNTIME_PAT\` è **vuoto** nell'ambiente del workflow — \`generator/scripts/load-rc-env.mjs\` non l'ha fornito. Cause probabili: outage o **rate limit (429)** di Remote Config, \`FIREBASE_SERVICE_ACCOUNT_JSON\` assente/ruotato, o il parametro cancellato da RC."
           else
-            LOGIN="$(GH_TOKEN="$GITHUB_PAT_NANAKO" gh api user --jq '.login' 2>/dev/null || true)"
+            LOGIN="$(GH_TOKEN="$CORPUS_RUNTIME_PAT" gh api user --jq '.login' 2>/dev/null || true)"
             if [ -z "$LOGIN" ]; then
-              echo "::error::GITHUB_PAT_NANAKO presente ma non autentica (\`gh api user\` non ha risposto) — token scaduto o revocato."
+              echo "::error::CORPUS_RUNTIME_PAT presente ma non autentica (\`gh api user\` non ha risposto) — token scaduto o revocato."
               LOAD_FAILED=true
-              LOAD_FAIL_REASON="\`GITHUB_PAT_NANAKO\` **è presente ma non autentica** — \`gh api user\` non ha risposto. Il token è quasi certamente **scaduto o revocato**."
+              LOAD_FAIL_REASON="\`CORPUS_RUNTIME_PAT\` **è presente ma non autentica** — \`gh api user\` non ha risposto. Il token è quasi certamente **scaduto o revocato**."
             else
               echo "✅ Il PAT autentica come '$LOGIN'."
-              HEADERS="$(GH_TOKEN="$GITHUB_PAT_NANAKO" gh api -i / 2>/dev/null || true)"
+              HEADERS="$(GH_TOKEN="$CORPUS_RUNTIME_PAT" gh api -i / 2>/dev/null || true)"
               # `|| true` OBBLIGATORIO: sotto `set -euo pipefail` un grep senza
               # match — cioè un PAT classic SENZA header di scadenza, il caso
               # normale — esce 1 e ucciderebbe lo script PRIMA della recovery.
@@ -167,7 +177,7 @@ jobs:
               "$LOAD_FAIL_REASON" \
               "" \
               "### Impatto, altrimenti silenzioso" \
-              "Con \`GITHUB_PAT_NANAKO\` mancante o non valido questi workflow degradano al" \
+              "Con \`CORPUS_RUNTIME_PAT\` mancante o non valido questi workflow degradano al" \
               "loro percorso inerte, con al massimo un \`::warning::\` che non legge nessuno:" \
               "- \`enable-native-automerge.yml\` — l'auto-merge nativo non viene arruolato, oppure lo sarebbe col GITHUB_TOKEN, che **non ri-triggera \`publish-api.yml\`**: la superficie dati servita al sito resta vecchia senza un errore da nessuna parte" \
               "- \`pr-autorebase.yml\` — niente push del rebase, niente dispatch di \`tests.yml\`" \

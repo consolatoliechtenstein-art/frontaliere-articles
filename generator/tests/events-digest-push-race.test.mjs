@@ -32,7 +32,7 @@ test('the digest push race rebuilds on the fetched main tip', () => {
   assert.match(commitStep, /echo "attempts=\$attempt" >> "\$GITHUB_OUTPUT"/);
   assert.match(commitStep, /echo "remote_sha=\$\(git rev-parse HEAD\)" >> "\$GITHUB_OUTPUT"/);
   assert.match(source, /Push attempts: \$\{\{ steps\.commit\.outputs\.attempts \}\}/);
-  assert.match(commitStep, /GITHUB_PAT_NANAKO/);
+  assert.match(commitStep, /CORPUS_RUNTIME_PAT/);
   assert.doesNotMatch(commitStep, /\$\{GITHUB_PAT:-\}/);
   assert.doesNotMatch(commitStep, /git pull --rebase/);
   assert.doesNotMatch(commitStep, /git push[^\n]*--force/);
@@ -49,5 +49,5 @@ test('the ranking sibling commits regenerated output before retrying its push', 
   const commitStep = ranking.slice(start, end);
   assert.match(commitStep, /regenerate_ranking\(\)[\s\S]*?git commit -m "\$COMMIT_MESSAGE"/);
   assert.doesNotMatch(commitStep, /git pull --rebase/);
-  assert.match(commitStep, /GITHUB_PAT_NANAKO/);
+  assert.match(commitStep, /CORPUS_RUNTIME_PAT/);
 });

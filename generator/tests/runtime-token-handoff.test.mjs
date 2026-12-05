@@ -3,7 +3,7 @@
  * siano visibili alle interpolazioni YAML. I consumer del loop devono
  * leggere il PAT dalla shell. Lo scanner cammina TUTTI i workflow: un
  * elenco di otto file (PR #1547) lasciava reintrodurre
- * `PUSH_TOKEN: ${{ env.GITHUB_PAT_NANAKO }}` altrove restando verde.
+ * `PUSH_TOKEN: ${{ env.CORPUS_RUNTIME_PAT }}` altrove restando verde.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -30,20 +30,20 @@ const source = (file) => readFileSync(path.join(ROOT, '.github/workflows', file)
 test('lo scanner riconosce if: env.GITHUB_PAT e PUSH_TOKEN interpolato', () => {
   const badIf = findViolations([
     '      - name: Guard',
-    '        if: env.GITHUB_PAT_NANAKO != \'\'',
+    '        if: env.CORPUS_RUNTIME_PAT != \'\'',
     '        run: echo hi',
   ].join('\n'), 'fixture.yml');
   assert.equal(badIf.some((f) => f.kind === 'if-env-token'), true, 'if: env.PAT deve essere un finding');
 
   const badPush = findViolations(
-    '          PUSH_TOKEN: ${{ env.GITHUB_PAT_NANAKO }}\n',
+    '          PUSH_TOKEN: ${{ env.CORPUS_RUNTIME_PAT }}\n',
     'fixture.yml',
   );
   assert.equal(badPush.some((f) => f.kind === 'env-context-handoff'), true);
   assert.equal(badPush.some((f) => f.kind === 'probe-env-push-token'), true);
 
   const badFallback = findViolations(
-    '          GH_TOKEN: ${{ env.GITHUB_PAT_NANAKO || secrets.GITHUB_TOKEN }}\n',
+    '          GH_TOKEN: ${{ env.CORPUS_RUNTIME_PAT || secrets.GITHUB_TOKEN }}\n',
     'fixture.yml',
   );
   assert.equal(
@@ -55,14 +55,14 @@ test('lo scanner riconosce if: env.GITHUB_PAT e PUSH_TOKEN interpolato', () => {
 
 test('lo scanner non confonde GITHUB_PAT: con la chiave PAT: e ignora i commenti', () => {
   const actionInput = findViolations([
-    '          github_token: ${{ env.GITHUB_PAT_NANAKO }}',
-    '          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}',
+    '          github_token: ${{ env.CORPUS_RUNTIME_PAT }}',
+    '          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}',
     '          GITHUB_PAT: ${{ env.GITHUB_PAT }}',
   ].join('\n'), 'fixture.yml');
   assert.deepEqual(actionInput, [], 'gli input Codex e GITHUB_PAT: non sono chiavi operative del gate');
 
   const commented = findViolations(
-    '      # Lo step di apply e\' gatato su `env.GITHUB_PAT_NANAKO != \'\'`\n',
+    '      # Lo step di apply e\' gatato su `env.CORPUS_RUNTIME_PAT != \'\'`\n',
     'fixture.yml',
   );
   assert.deepEqual(commented, [], 'un commento che cita l\'anti-pattern non è un handoff');
@@ -76,14 +76,14 @@ test('una sonda senza PUSH_TOKEN dalla shell è un finding; con la forma runtime
   assert.equal(missing.some((f) => f.kind === 'probe-missing-shell-token'), true);
 
   const ok = findViolations(
-    `          PUSH_TOKEN="$GITHUB_PAT_NANAKO" node scripts/ci/${PROBE_SCRIPT}\n`,
+    `          PUSH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/${PROBE_SCRIPT}\n`,
     'fixture.yml',
   );
   assert.deepEqual(ok, []);
 
   const tokenInAnotherStep = findViolations([
     '      - name: Token in another step',
-    '        run: PUSH_TOKEN="$GITHUB_PAT_NANAKO" echo ready',
+    '        run: PUSH_TOKEN="$CORPUS_RUNTIME_PAT" echo ready',
     '      - name: Probe',
     '        run: node scripts/ci/probe-workflow-scope.mjs',
   ].join('\n'), 'fixture.yml');
@@ -96,7 +96,7 @@ test('una sonda senza PUSH_TOKEN dalla shell è un finding; con la forma runtime
   const sameBlock = findViolations([
     '      - name: Probe',
     '        run: |',
-    '          PUSH_TOKEN="$GITHUB_PAT_NANAKO" node scripts/ci/probe-workflow-scope.mjs',
+    '          PUSH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/probe-workflow-scope.mjs',
   ].join('\n'), 'fixture.yml');
   assert.deepEqual(sameBlock, []);
 });
@@ -153,11 +153,11 @@ test('ogni consumer critico re-inietta il token runtime nel comando che muta Git
     'issue-triage-sweep.yml': /GITHUB_PAT="\$runtime_pat" node scripts\/ci\/triage-sweep\.mjs/,
     'pr-autorebase.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/pr-autorebase\.mjs/,
     'review-quota-rescuer.yml': /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs/,
-    'pr-redcheck-fixer.yml': /push_token="\$\{GITHUB_PAT_NANAKO:-\}"/,
+    'pr-redcheck-fixer.yml': /push_token="\$\{CORPUS_RUNTIME_PAT:-\}"/,
     // Il re-queue di recycle deve passare il sender gate di issue-fix: PAT
     // con identita' verificata, non l'App token (frontaliere-automation[bot]).
-    'recycle-stale-prs.yml': /PAT="\$\{GITHUB_PAT_NANAKO:-\}"[\s\S]*?GH_TOKEN="\$PAT" gh api user/,
-    'transport-identical-twins.yml': /PUSH_TOKEN="\$GITHUB_PAT_NANAKO" node scripts\/ci\/probe-workflow-scope\.mjs/,
+    'recycle-stale-prs.yml': /PAT="\$\{CORPUS_RUNTIME_PAT:-\}"[\s\S]*?GH_TOKEN="\$PAT" gh api user/,
+    'transport-identical-twins.yml': /PUSH_TOKEN="\$CORPUS_RUNTIME_PAT" node scripts\/ci\/probe-workflow-scope\.mjs/,
     'transport-identical-twins-realign.yml': /export GH_TOKEN="\$runtime_pat"/,
   };
   for (const [file, pattern] of Object.entries(required)) {
@@ -174,7 +174,7 @@ test('le letture cross-repo del trasporto usano il PAT runtime anche nei dry-run
   };
 
   const transportDryRun = step(source('transport-identical-twins.yml'), "Cosa c'e' da portare (dry-run)");
-  assert.match(transportDryRun, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"/);
+  assert.match(transportDryRun, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   assert.match(transportDryRun, /export GH_TOKEN="\$runtime_pat"/);
   assert.match(transportDryRun, /node scripts\/ci\/transport-identical-twins\.mjs/);
 
@@ -206,7 +206,7 @@ test('i consumer del lease usano il PAT runtime per il bucket REST separato', ()
       } else {
         assert.match(
           step,
-          /if \[ -n "\$\{GITHUB_PAT_NANAKO:-\}" \]; then[\s\S]*export GH_TOKEN="\$GITHUB_PAT_NANAKO"/,
+          /if \[ -n "\$\{CORPUS_RUNTIME_PAT:-\}" \]; then[\s\S]*export GH_TOKEN="\$CORPUS_RUNTIME_PAT"/,
           `${file}: il lease non passa il PAT dalla shell runtime nello stesso step`,
         );
       }
@@ -236,7 +236,7 @@ test('issue-fix passa la capability workflows dalla shell runtime al prompt', ()
   assert.match(yaml, /steps\.scope_guard\.outputs\.has_workflows_token/);
   assert.doesNotMatch(
     yaml,
-    /\$\{\{\s*env\.GITHUB_PAT_NANAKO\s*!=/,
+    /\$\{\{\s*env\.CORPUS_RUNTIME_PAT\s*!=/,
     'il prompt non deve valutare la presenza del PAT prima del caricamento runtime',
   );
 });
@@ -260,7 +260,7 @@ test('la sonda del repo e le regex esportate restano allineate', () => {
   const probe = readFileSync(new URL('../../scripts/ci/probe-workflow-scope.mjs', import.meta.url), 'utf8');
   assert.match(probe, /const token = process\.env\.PUSH_TOKEN/,
     'la sonda deve continuare a rifiutare di indovinare l\'identità da GH_TOKEN');
-  assert.match(PROBE_SHELL_PUSH_TOKEN_RE.source, /GITHUB_PAT_NANAKO/);
+  assert.match(PROBE_SHELL_PUSH_TOKEN_RE.source, /CORPUS_RUNTIME_PAT/);
   assert.match('PUSH_TOKEN="$CORPUS_RUNTIME_PAT"', PROBE_SHELL_PUSH_TOKEN_RE);
   assert.match('GH_TOKEN: ${{ env.CORPUS_RUNTIME_PAT }}', ENV_CONTEXT_HANDOFF_RE);
   assert.match(IF_ENV_TOKEN_RE.source, /GITHUB_PAT/);
@@ -296,7 +296,7 @@ test('routing federato confina il PAT al figlio e conserva lo stato del comando'
     env, readPat: async () => { throw new Error('fixture unavailable'); }, spawnImpl: spawnWith(''),
   }), 7);
   assert.equal(await runCorpusRoutingWithPat('/tmp/runner-fixture.sh', {
-    env: { ...env, GITHUB_PAT_NANAKO: 'historical-fixture', CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: '' },
+    env: { ...env, CORPUS_RUNTIME_PAT: 'historical-fixture', CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: '' },
     readPat: async () => assert.fail('missing federation reached Remote Config'),
     spawnImpl: spawnWith(''),
   }), 7);
@@ -412,7 +412,10 @@ test('fix e decompose preparano gli helper da uno SHA fidato prima del bridge', 
     assert.match(auth, /create_credentials_file: false/);
     assert.match(auth, /export_environment_variables: false/);
     assert.match(yaml, /codex_corpus_rc_access_token: \$\{\{ steps\.corpus_rc_before\.outputs\.access_token \}\}/);
-    assert.doesNotMatch(yaml, /env\.CORPUS_RUNTIME_PAT/);
+    // The loader does not hand the owner PAT to these two workflows (no opt-in), so the
+    // only `env.` reference left is the codex_github_token input, which stays empty by design.
+    assert.doesNotMatch(yaml.replace(/^\s*codex_github_token:.*$/gm, ''), /env\.CORPUS_RUNTIME_PAT/);
+    assert.doesNotMatch(yaml, /CORPUS_RC_LOAD_OWNER_PAT: '1'/);
   }
 });
 

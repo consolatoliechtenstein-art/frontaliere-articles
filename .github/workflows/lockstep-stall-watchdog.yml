@@ -57,6 +57,7 @@ on:
         default: '3'
 
 permissions:
+  id-token: write
   contents: read
   issues: write
   pull-requests: read
@@ -93,25 +94,30 @@ jobs:
       # Nessun `npm ci`: lo scanner usa solo builtin Node, `gh` e
       # `scripts/lib/github-issue-creator.mjs`.
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente — si prosegue col GITHUB_TOKEN (la issue si aprirà comunque, la raccoglie lo sweep)."
-            exit 0
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Watch the engine lockstep
         env:
-          # `GITHUB_PAT_NANAKO` arriva da Remote Config (GITHUB_ENV) ed è quello
+          # `CORPUS_RUNTIME_PAT` arriva da Remote Config (GITHUB_ENV) ed è quello
           # che fa emettere l'evento `issues: opened`; il fallback shell tiene
           # la guardia viva anche quando RC non risponde.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -120,7 +126,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           export GH_TOKEN="${runtime_pat:-$GH_TOKEN}"
           args=(--threshold-hours "$THRESHOLD_HOURS")
           if [ "${DRY_RUN:-false}" = "true" ]; then args+=(--dry-run); fi

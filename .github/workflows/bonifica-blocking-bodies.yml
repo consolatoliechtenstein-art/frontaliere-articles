@@ -49,6 +49,7 @@ on:
         type: string
 
 permissions:
+  id-token: write
   contents: write
   pull-requests: write
   issues: read
@@ -93,21 +94,25 @@ jobs:
       - name: Setup isolated article source runtime
         uses: ./.github/actions/setup-article-source-runtime
 
-      - name: Prepare Firebase credentials for open-proposal guard
+      - name: Authenticate Remote Config (workload identity) — for open-proposal guard
+        id: corpus_rc_auth
         continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente: il guard userà il GITHUB_TOKEN e resterà fail-closed"
-            exit 0
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load current-repository API credentials for open-proposal guard
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # Una PR di bonifica alla volta (modello `transport-identical-twins.yml`):
@@ -120,12 +125,12 @@ jobs:
         run: |
           set -euo pipefail
           echo "api_pat_loaded=false" >> "$GITHUB_OUTPUT"
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
             echo "api_pat_loaded=true" >> "$GITHUB_OUTPUT"
             echo "Bonifica guard uses the current-repository PAT for its read-only API call."
           else
-            echo "::warning::GITHUB_PAT_NANAKO non disponibile: il guard usa GITHUB_TOKEN e resta fail-closed"
+            echo "::warning::CORPUS_RUNTIME_PAT non disponibile: il guard usa GITHUB_TOKEN e resta fail-closed"
           fi
           gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | [.head.repo.full_name, .head.ref] | @tsv' |
             awk -F '\t' -v repo="$REPO" '$1 == repo { print $2 }' > /tmp/open-prs.txt
@@ -274,22 +279,26 @@ jobs:
           fi
           echo "Scaffolding: prerequisiti dimostrati nel checkout e su main (locali: $LOCALE)."
 
-      - name: Prepare Firebase credentials
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth_2
         if: steps.guard.outputs.open_bonifiche == '0' && steps.guard.outputs.api_pat_loaded != 'true'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON assente: Remote Config e' l'unica fonte delle chiavi MT e del PAT"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
-      # Chiavi della cascata MT e `GITHUB_PAT_NANAKO` per il push.
+      # Chiavi della cascata MT e `CORPUS_RUNTIME_PAT` per il push.
       - name: Load secrets from Remote Config
         if: steps.guard.outputs.open_bonifiche == '0' && steps.guard.outputs.api_pat_loaded != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth_2.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # `--apply` solo nel ramo `APPLY=true`. Una run tutta
@@ -374,9 +383,9 @@ jobs:
             echo "::error::campione #7683 non pubblicato: $FALSE_FRIEND_WRITTEN coppie false-friend scritte sul runner, nessun commit"
             exit 1
           fi
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::error::GITHUB_PAT_NANAKO assente: $WRITTEN coppie scritte sul runner andrebbero perse"
+            echo "::error::CORPUS_RUNTIME_PAT assente: $WRITTEN coppie scritte sul runner andrebbero perse"
             exit 1
           fi
           BRANCH="bonifica/blocking-bodies-${GITHUB_RUN_ID}"

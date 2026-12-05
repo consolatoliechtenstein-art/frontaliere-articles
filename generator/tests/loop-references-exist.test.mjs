@@ -794,7 +794,7 @@ const DECLARED_ABSENT = {
       'issue #5280 del sito, che nomina il workflow che il push dell\'App non poteva scrivere. ' +
       'E\' cronaca dell\'incidente che motiva `APP_TOKEN_WORKFLOWS`, non un referente. Su questo ' +
       'repo l\'intero meccanismo e\' inerte per un\'altra ragione ancora: non c\'e\' GitHub App, ' +
-      'lo script warn-exit, e i workflow qui spingono con GITHUB_PAT_NANAKO.',
+      'lo script warn-exit, e i workflow qui spingono con CORPUS_RUNTIME_PAT.',
   },
   'scripts/ci/mint-app-token.mjs :: deploy.yml': {
     kind: 'site-only',

@@ -1863,7 +1863,8 @@ test('il drain usa OIDC per leggere il PAT del corpus dal template server prima 
     /CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino[\s\S]*CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: \$\{\{ steps\.cover_rc_auth\.outputs\.access_token \}\}/u,
   );
   assert.ok(requirePat > load && initialize > requirePat, 'il PAT deve essere verificato prima di avviare il drain');
-  assert.match(drain.slice(load, requirePat), /GITHUB_PAT_NANAKO: unused-by-cover-drain/u);
+  // The loader only exports the owner PAT on an explicit opt-in: the drain never asks for it.
+  assert.doesNotMatch(drain.slice(load, requirePat), /CORPUS_RC_LOAD_OWNER_PAT: '1'/u);
   const wrappedSteps = drain.split(/^      - name: /mu).slice(1)
     .filter((step) => /shell: node scripts\/ci\/run-cover-drain-with-pat\.mjs \{0\}/u.test(step));
   assert.deepEqual(wrappedSteps.map((step) => step.split('\n', 1)[0]), [

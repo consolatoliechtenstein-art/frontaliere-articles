@@ -127,8 +127,8 @@ test('il valore del titolo digest è validato prima del prompt Codex e passato c
 
 test('il classificatore usa il PAT runtime e non il bucket installation del runner', () => {
   const outcome = stepBlock('Classify outcome (work-done, not CLI exit)');
-  const guardAt = outcome.indexOf('if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then');
-  const exportAt = outcome.indexOf('export GH_TOKEN="$GITHUB_PAT_NANAKO"');
+  const guardAt = outcome.indexOf('if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then');
+  const exportAt = outcome.indexOf('export GH_TOKEN="$CORPUS_RUNTIME_PAT"');
   const queryAt = outcome.indexOf('if DIGEST_MATCHES=');
 
   assert.ok(guardAt !== -1, 'il classificatore deve verificare il PAT caricato dal runtime');
