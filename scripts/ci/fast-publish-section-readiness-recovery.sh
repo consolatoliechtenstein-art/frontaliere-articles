@@ -58,6 +58,11 @@ if [ -n "${ADVANCE_FROM:-}" ] || [ -n "${RENDER_SOURCE:-}" ]; then
   elif [ "$API_COMMIT" != "$main" ]; then
     echo '::error::recovery API: la pulizia richiede il rilascio sulla HEAD corrente'
     exit 1
+  elif ! git show "$main:generator/data/canton-sections.json" | jq -e --arg section "$SECTION" '
+    [.cantons[] | select(.section == $section)] | length == 1 and .[0].enabled == false
+  ' >/dev/null; then
+    echo "::error::recovery API: disattivazione di $SECTION non confermata sulla HEAD corrente, nessun cleanup accodato"
+    exit 1
   fi
   recovery_kind='API advance'
   nonce_variant='api-'

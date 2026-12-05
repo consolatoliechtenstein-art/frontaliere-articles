@@ -237,6 +237,8 @@ case "$*" in
   'rev-parse --is-shallow-repository') echo false ;;
   'fetch --no-tags origin main:refs/remotes/origin/main') exit 0 ;;
   'rev-parse refs/remotes/origin/main'|'rev-parse FETCH_HEAD') echo "$TEST_MAIN" ;;
+  "show $TEST_MAIN:generator/data/canton-sections.json")
+    printf '{"cantons":[{"section":"canton-ow","enabled":%s}]}\n' "$TEST_SECTION_ENABLED" ;;
   "merge-base --is-ancestor $ADVANCE_FROM $API_COMMIT"|"merge-base --is-ancestor $RENDER_SOURCE $API_COMMIT"|"merge-base --is-ancestor $API_COMMIT $TEST_MAIN")
     [ "$*" != "merge-base --is-ancestor $TEST_REJECT" ] ;;
   *) exit 99 ;;
@@ -333,6 +335,31 @@ test('API advance: dispatches the same section with source and API pinned to a v
   }
   assert.match(dispatches[0], /section=canton-ow.*bootstrap=true.*dispatch_nonce=readiness-recovery-g1-api-5150-canton-ow/u);
 }), { timeout: 60_000 });
+
+test('API advance: cleanup is dispatched only when the pinned current profile is inactive', () => {
+  for (const enabled of [true, false]) {
+    withRoot('section-api-cleanup-', (root) => {
+      const advance = {
+        ADVANCE_FROM: 'a'.repeat(40),
+        RENDER_SOURCE: 'c'.repeat(40),
+        TEST_MAIN: PUBLISHED,
+        TEST_SECTION_ENABLED: String(enabled),
+        TARGET_CLEANUP: 'true',
+        TARGET_BOOTSTRAP: 'false',
+        TARGET_REMOVE_STALE: 'true',
+      };
+      const { result, dispatches } = runRecovery(root, { advance });
+      assert.equal(result.status, enabled ? 1 : 0, result.stderr + result.stdout);
+      if (enabled) {
+        assert.match(result.stdout, /disattivazione.*non confermata/u);
+        assert.deepEqual(dispatches, []);
+      } else {
+        assert.equal(dispatches.length, 1);
+        assert.match(dispatches[0], /cleanup_inactive_surface=true/u);
+      }
+    });
+  }
+}, { timeout: 60_000 });
 
 test('API advance: divergence in any ancestry check remains fail-closed', () => {
   const renderer = 'c'.repeat(40);
