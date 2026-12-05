@@ -396,13 +396,15 @@ function distinctiveHeadlineTokens(text, sourceKeys) {
  * Somiglianza fra due titoli: l'UNICA implementazione, condivisa da
  * `create-article.mjs` (`headlineSimilarity`, che decide anche se un
  * candidato Google News e' la stessa notizia di una fonte diretta) e dal
- * controllo sulle bozze in attesa. Jaccard sempre; la containment (un titolo
- * interamente contenuto nell'altro) solo se il piu' corto ha almeno
- * `minContainmentTokens` token distintivi: «Lugano» e' contenuto al 100% in
- * «Lugano, ospedale: nuovo reparto» senza che le due notizie siano la stessa,
- * e sostituire l'URL di una con quello dell'altra genera l'articolo dalla
- * pagina sbagliata. `minContainmentTokens: 0` ripristina la containment
- * incondizionata (segnali Trends, brevi per natura). `sources` sono i nomi,
+ * controllo sulle bozze in attesa. Jaccard e containment (un titolo
+ * interamente contenuto nell'altro) valgono solo se il piu' corto ha almeno
+ * `minContainmentTokens` token distintivi, altrimenti la somiglianza e' 0:
+ * «Lugano» e' contenuto al 100% in «Lugano, ospedale: nuovo reparto», e due
+ * titoli generici con lo stesso unico token («Lugano» e «Lugano, meteo») hanno
+ * Jaccard 1, senza che le notizie siano la stessa; sostituire l'URL di una con
+ * quello dell'altra genera l'articolo dalla pagina sbagliata.
+ * `minContainmentTokens: 0` ripristina Jaccard e containment incondizionati
+ * (segnali Trends, brevi per natura). `sources` sono i nomi,
  * host o URL delle testate note dei due titoli: solo il loro suffisso si toglie.
  */
 export function headlineSimilarity(a, b, {
@@ -413,9 +415,12 @@ export function headlineSimilarity(a, b, {
   const aTokens = distinctiveHeadlineTokens(a, sourceKeys);
   const bTokens = distinctiveHeadlineTokens(b, sourceKeys);
   if (aTokens.length === 0 || bTokens.length === 0) return 0;
-  const jaccard = jaccardSim(aTokens, bTokens);
   const shorter = Math.min(new Set(aTokens).size, new Set(bTokens).size);
-  if (shorter < minContainmentTokens) return jaccard;
+  // Il limite vale anche per il Jaccard: due titoli generici che condividono
+  // l'unico token distintivo («Lugano» e «Lugano, meteo») hanno Jaccard 1 senza
+  // essere la stessa notizia. Sotto il minimo non c'e' prova sufficiente.
+  if (shorter < minContainmentTokens) return 0;
+  const jaccard = jaccardSim(aTokens, bTokens);
   return Math.max(jaccard, containmentSim(aTokens, bTokens), containmentSim(bTokens, aTokens));
 }
 

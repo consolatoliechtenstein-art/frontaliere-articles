@@ -499,6 +499,29 @@ test('un titolo di un solo token distintivo non e la stessa notizia di un titolo
   assert.equal(pending.findPendingDraftConflict(draft, { sourceUrl: 'https://b.ch/2', headline: short }), null);
 });
 
+test('due titoli brevi che condividono solo «Lugano» non sono la stessa notizia: il limite vale anche per il Jaccard', () => {
+  // Rilievo della review: prima il Jaccard restava 1 per due titoli generici con lo stesso unico token distintivo.
+  const pairs = [
+    ['Lugano: ecco cosa sapere', 'Lugano, tutto quello che c\'e\' da sapere'],
+    ['Lugano oggi', 'Lugano, la notizia di oggi'],
+    ['Lugano', 'Lugano'],
+  ];
+  for (const [a, b] of pairs) {
+    // Senza il limite (come i segnali Trends) il punteggio sarebbe pieno: il caso e' reale.
+    assert.equal(pending.headlineSimilarity(a, b, { minContainmentTokens: 0 }), 1, `${a} | ${b}`);
+    assert.equal(pending.headlineSimilarity(a, b), 0, `${a} | ${b}`);
+    assert.ok(pending.pendingDraftHeadlineSimilarity(a, b) < pending.PENDING_DRAFT_HEADLINE_SIMILARITY, `${a} | ${b}`);
+    assert.ok(pending.pendingDraftHeadlineSimilarity(b, a) < pending.PENDING_DRAFT_HEADLINE_SIMILARITY, `${b} | ${a}`);
+  }
+  // La bozza in attesa con un titolo breve non scarta una notizia con fonte diversa.
+  const drafts = [draftFor('lugano-breve', { sourceUrl: 'https://a.ch/1', headline: 'Lugano oggi', title: 'Lugano oggi' })];
+  assert.equal(pending.findPendingDraftConflict(drafts, { sourceUrl: 'https://b.ch/2', headline: 'Lugano, la notizia di oggi' }), null);
+  // La stessa fonte resta un conflitto, qualunque sia il titolo.
+  assert.equal(pending.findPendingDraftConflict(drafts, { sourceUrl: 'https://a.ch/1', headline: 'Lugano, la notizia di oggi' })?.reason, 'same-source');
+  // Con i segnali Trends (limite a 0) il comportamento di prima resta.
+  assert.equal(pending.headlineSimilarity('Lugano', 'Lugano', { minContainmentTokens: 0 }), 1);
+});
+
 test('con almeno 3 token distintivi la containment vale: il titolo breve contenuto in quello lungo e la stessa notizia', () => {
   const short = 'Ospedale Lugano reparto cardiologia';
   const long = 'Lugano, ospedale: nuovo reparto di cardiologia aperto ai frontalieri';
