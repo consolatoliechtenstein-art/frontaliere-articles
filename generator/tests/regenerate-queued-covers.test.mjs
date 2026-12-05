@@ -1605,21 +1605,19 @@ test('il workflow pubblica in parallelo, ha una scadenza interna e acka per sezi
   assert.doesNotMatch(workflow, /cron: '0 \*\/2 \* \* \*'/);
   assert.match(workflow, /workflow_run:\s*\n\s+workflows: \['Generation health watchdog', 'Generate Blog Article'\]\s*\n\s+types: \[completed\]/u);
   assert.match(workflow, /recovery_gate:\s*[\s\S]*?should_drain: \$\{\{ steps\.resolve\.outputs\.should_drain \}\}/u);
-  assert.match(workflow, /UPSTREAM_WORKFLOW: \$\{\{ github\.event\.workflow_run\.path \}\}/u);
+  assert.match(workflow, /UPSTREAM_WORKFLOW_PATH: \$\{\{ github\.event\.workflow_run\.path \}\}/u);
+  assert.match(workflow, /UPSTREAM_RUN_NAME: \$\{\{ github\.event\.workflow_run\.name \}\}/u);
   assert.match(workflow, /UPSTREAM_CONCLUSION: \$\{\{ github\.event\.workflow_run\.conclusion \}\}/u);
   assert.match(workflow, /UPSTREAM_EVENT: \$\{\{ github\.event\.workflow_run\.event \}\}/u);
   assert.match(workflow, /UPSTREAM_HEAD_COMMIT_MESSAGE: \$\{\{ github\.event\.workflow_run\.head_commit\.message \}\}/u);
   assert.match(workflow, /EVENT_NAME: \$\{\{ github\.event_name \}\}/u);
-  assert.match(
-    workflow,
-    /case "\$\{UPSTREAM_WORKFLOW:-\}" in[\s\S]*'\.github\/workflows\/generation-health-watchdog\.yml'[\s\S]*if \[ "\$\{UPSTREAM_EVENT:-\}" != 'schedule' \]; then[\s\S]*watchdog event is \$\{UPSTREAM_EVENT:-unknown\}/u,
-  );
-  assert.match(
-    workflow,
-    /'\.github\/workflows\/generate-article\.yml'[\s\S]*push\)[\s\S]*cover_drain_marker="\$\(node scripts\/ci\/cover-drain-commit\.mjs is-cover-drain\)"[\s\S]*if \[ "\$cover_drain_marker" = 'true' \][\s\S]*generator push came from this cover drain/u,
-  );
-  assert.match(workflow, /schedule\) ;;[\s\S]*generator event is \$\{UPSTREAM_EVENT:-unknown\}/u);
-  assert.doesNotMatch(workflow, /UPSTREAM_EVENT:-\}"[^\n]*workflow_dispatch/);
+  assert.match(workflow, /upstream_should_drain="\$\(node scripts\/ci\/cover-drain-trigger\.mjs\)"/u);
+  assert.match(workflow, /if \[ "\$upstream_should_drain" != 'true' \]; then/u);
+  const trigger = fs.readFileSync(new URL('../../scripts/ci/cover-drain-trigger.mjs', import.meta.url), 'utf8');
+  assert.match(trigger, /generation-health-watchdog\.yml/u);
+  assert.match(trigger, /generate-article\.yml/u);
+  assert.match(trigger, /case 'workflow_dispatch'/u);
+  assert.match(trigger, /PRODUCTION_CLOCK_RUN_NAME_RE/u);
   assert.match(workflow, /watchdog_max_age_hours=.*COVER_QUEUE_MAX_AGE_HOURS/u);
   assert.match(workflow, /recovery_age_hours=\$\(\(watchdog_max_age_hours - 2\)\)/u);
   assert.match(workflow, /imageRegenerationActionableAt/);
@@ -1629,7 +1627,7 @@ test('il workflow pubblica in parallelo, ha una scadenza interna e acka per sezi
   assert.match(workflow, /read -r queue_count actionable_count oldest_actionable_age_hours/);
   assert.match(
     workflow,
-    /if \[ "\$\{UPSTREAM_WORKFLOW:-\}" = '\.github\/workflows\/generation-health-watchdog\.yml' \][\s\S]*?watchdog recovery enabled:[\s\S]*?age gate applies to generator wake-ups only/u,
+    /if \[ "\$\{UPSTREAM_WORKFLOW_PATH:-\}" = '\.github\/workflows\/generation-health-watchdog\.yml' \][\s\S]*?watchdog recovery enabled:[\s\S]*?age gate applies to generator wake-ups only/u,
   );
   assert.match(workflow, /cover queue has no actionable items: recovery deferred until cooldown expiry/u);
   assert.match(workflow, /oldest_actionable_age_hours/);
