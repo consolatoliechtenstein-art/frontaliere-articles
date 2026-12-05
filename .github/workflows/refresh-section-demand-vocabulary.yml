@@ -41,6 +41,7 @@ on:
         type: boolean
 
 permissions:
+  id-token: write
   contents: write
   pull-requests: write
 
@@ -75,28 +76,32 @@ jobs:
       - name: Setup isolated article source runtime
         uses: ./.github/actions/setup-article-source-runtime
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON assente: servono il service account di Search Console e il PAT del push"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: false
+          export_environment_variables: false
 
       # Il loader esce 0 anche quando non carica niente: il controllo di
       # successo e' esplicito nello step dopo.
       - name: Load secrets from Remote Config
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Remote Config loaded
         run: |
           set -euo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::Remote Config non caricato (GITHUB_PAT_NANAKO assente): senza PAT la PR non farebbe partire i check"
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::Remote Config non caricato (CORPUS_RUNTIME_PAT assente): senza PAT la PR non farebbe partire i check"
             exit 1
           fi
 
@@ -108,7 +113,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          GH_TOKEN="$GITHUB_PAT_NANAKO" gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | [.head.repo.full_name, .head.ref] | @tsv' |
+          GH_TOKEN="$CORPUS_RUNTIME_PAT" gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | [.head.repo.full_name, .head.ref] | @tsv' |
             awk -F '\t' -v repo="$REPO" '$1 == repo { print $2 }' > /tmp/open-prs.txt
           OPEN=$(grep -c '^chore/section-demand-vocabulary-' /tmp/open-prs.txt || true)
           echo "open_refreshes=$OPEN" >> "$GITHUB_OUTPUT"
@@ -166,7 +171,7 @@ jobs:
           git checkout -b "$BRANCH"
           git add -- "$FILE"
           git commit -m "chore(selezione): rinnovo vocabolario di domanda per sezione"
-          git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
+          git remote set-url origin "https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/${REPO}.git"
           git push origin "$BRANCH"
           {
             echo '## Implementato'
@@ -175,7 +180,7 @@ jobs:
             echo '## Non implementato (ancora)'
             echo "- Nessuna modifica al ranker ne' ai profili: il rinnovo cambia solo i dati. **Stato:** \`Nessun lavoro dovuto\`"
           } > /tmp/pr-body.md
-          GH_TOKEN="$GITHUB_PAT_NANAKO" gh pr create --repo "$REPO" --base main --head "$BRANCH" \
+          GH_TOKEN="$CORPUS_RUNTIME_PAT" gh pr create --repo "$REPO" --base main --head "$BRANCH" \
             --title "chore(selezione): rinnovo vocabolario di domanda per sezione" \
             --body-file /tmp/pr-body.md
 

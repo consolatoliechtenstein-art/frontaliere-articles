@@ -105,6 +105,9 @@ const blogMetaCantonAppenzelloIt: Record<string, string> = {
     'blog.article.vigilanza-stato-civile.title': 'San Gallo assume vigilanza sullo stato civile',
     'blog.article.vigilanza-stato-civile.excerpt': 'Nell\'agosto 2026 il Consiglio cantonale di Appenzello Esterno ha modificato la legge, base indicata per il passaggio della vigilanza a San Gallo.',
     'blog.article.vigilanza-stato-civile.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.voto-polizia-appenzello.title': 'La legge di polizia di Appenzello Esterno va al voto',
+    'blog.article.voto-polizia-appenzello.excerpt': 'Il Consiglio cantonale ha approvato la revisione il 24 agosto; il Governo ha confermato il referendum.',
+    'blog.article.voto-polizia-appenzello.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonAppenzelloIt;

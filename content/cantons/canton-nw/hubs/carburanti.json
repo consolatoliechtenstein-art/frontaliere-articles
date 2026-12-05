@@ -4,14 +4,14 @@
   "section": "canton-nw",
   "canton": "NW",
   "topic": "carburanti",
-  "updatedAt": "2026-11-26T07:02:23.749Z",
-  "contentHash": "f74576b4ad629b00605f7c4a991ac286ca5c3eb6c1663f27b9f9899b987ad835",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "c67717e71946ceac1024e46e973eb7efa9c6799078c4df0cd8eb1b4ced3a4cd0",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-25T17:35:23.405Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2027-01-02T00:00:00.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,23 +42,29 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "VCS premia Canton Nidvaldo per bande ciclabili a Ennetbürgen",
+          "url": "/articoli-nidvaldo/vcs-riconoscimento-nidvaldo/",
+          "excerpt": "Il riconoscimento «VCS-Auszeichnung für Mensch und Umwelt 2026» riguarda bande ciclabili larghe 1,75 metri sulla strada cantonale a Ennetbürgen, ora definite.",
+          "date": "2026-11-28T20:24:18.155Z"
+        },
         {
           "title": "Stansstad cerca addetto/a per finanze e servizi sociali",
           "url": "/articoli-nidvaldo/stansstad-finanze-servizi-sociali/",
@@ -82,12 +88,6 @@
           "url": "/articoli-nidvaldo/hergiswil-bergstrasse-gru/",
           "excerpt": "A Hergiswil il tratto interessato della Bergstrasse sarà chiuso il 25 novembre 2026 per lo smontaggio di una gru.",
           "date": "2026-11-03T00:08:28.441Z"
-        },
-        {
-          "title": "Ponte sullo Scheidgraben chiuso a Ennetbürgen",
-          "url": "/articoli-nidvaldo/chiusura-ponte-scheidgraben/",
-          "excerpt": "Il ponte tra Alpenstrasse e Seefeld sarà chiuso per lavori di risanamento dal 3 novembre 2026 alle 16.30 al 6 novembre alle 08.00.",
-          "date": "2026-10-30T20:11:37.696Z"
         }
       ],
       "links": [
@@ -100,7 +100,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "NW",
@@ -110,14 +110,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -129,23 +129,29 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "VCS awards Canton Nidwalden for cycle lanes in Ennetbürgen",
+          "url": "/en/nidwalden-articles/vcs-nidwalden-recognition/",
+          "excerpt": "The «VCS-Auszeichnung für Mensch und Umwelt 2026» award concerns 1,75-meter-wide cycle lanes on the cantonal road in Ennetbürgen, now made permanent.",
+          "date": "2026-11-28T20:24:18.155Z"
+        },
         {
           "title": "Stansstad is looking for a finance and social services officer",
           "url": "/en/nidwalden-articles/stansstad-finance-social-office/",
@@ -169,12 +175,6 @@
           "url": "/en/nidwalden-articles/hergiswil-bergstrasse-crane/",
           "excerpt": "In Hergiswil, the affected section of Bergstrasse will be closed on November 25, 2026, for the dismantling of a crane.",
           "date": "2026-11-03T00:08:28.441Z"
-        },
-        {
-          "title": "Bridge over the Scheidgraben closed in Ennetbürgen",
-          "url": "/en/nidwalden-articles/scheidgraben-bridge-closure/",
-          "excerpt": "The bridge between Alpenstrasse and Seefeld will be closed for renovation work from November 3, 2026, at 16.30 until November 6 at 08.00.",
-          "date": "2026-10-30T20:11:37.696Z"
         }
       ],
       "links": [
@@ -187,7 +187,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "NW",
@@ -197,14 +197,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -216,23 +216,29 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "VCS zeichnet den Kanton Nidwalden für Radstreifen in Ennetbürgen aus",
+          "url": "/de/nidwalden-artikel/vcs-nidwalden-auszeichnung/",
+          "excerpt": "Die Auszeichnung «VCS-Auszeichnung für Mensch und Umwelt 2026» betrifft die 1,75 Meter breiten Radstreifen an der Kantonsstraße in Ennetbürgen, die nun dauerhaft bestehen.",
+          "date": "2026-11-28T20:24:18.155Z"
+        },
         {
           "title": "Stansstad sucht Mitarbeiter/in für Finanzen und Sozialdienste",
           "url": "/de/nidwalden-artikel/stansstad-finanzverwaltung-sozialamt/",
@@ -256,12 +262,6 @@
           "url": "/de/nidwalden-artikel/hergiswil-bergstrasse-kran/",
           "excerpt": "Im betroffenen Abschnitt wird die Bergstrasse während des Abbaus des Krans als vollständig gesperrt angegeben.",
           "date": "2026-11-03T00:08:28.441Z"
-        },
-        {
-          "title": "Brücke über den Scheidgraben in Ennetbürgen gesperrt",
-          "url": "/de/nidwalden-artikel/sperrung-scheidgraben-bruecke/",
-          "excerpt": "Dokumentiert sind die Brücke über den Scheidgraben, die Lage zwischen Alpenstrasse und Seefeld, der Grund der Sanierungsarbeiten und die Führung über die Hauptstrasse für Fußgänger und Radfahrer.",
-          "date": "2026-10-30T20:11:37.696Z"
         }
       ],
       "links": [
@@ -274,7 +274,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "NW",
@@ -284,14 +284,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -303,23 +303,29 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-25T17:35:23.405Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Le VCS récompense le canton de Nidwald pour les bandes cyclables à Ennetbürgen",
+          "url": "/fr/articles-nidwald/vcs-nidwald-reconnaissance/",
+          "excerpt": "La distinction «VCS-Auszeichnung für Mensch und Umwelt 2026» concerne des bandes cyclables de 1,75 mètre de large sur la route cantonale à Ennetbürgen, désormais délimitées.",
+          "date": "2026-11-28T20:24:18.155Z"
+        },
         {
           "title": "Stansstad recrute pour les finances et services sociaux",
           "url": "/fr/articles-nidwald/stansstad-finances-affaires-sociales/",
@@ -343,12 +349,6 @@
           "url": "/fr/articles-nidwald/hergiswil-bergstrasse-grue/",
           "excerpt": "À Hergiswil, le tronçon concerné de la Bergstrasse sera fermé le 25 novembre 2026 pour le démontage d'une grue.",
           "date": "2026-11-03T00:08:28.441Z"
-        },
-        {
-          "title": "Pont sur le Scheidgraben fermé à Ennetbürgen",
-          "url": "/fr/articles-nidwald/fermeture-pont-scheidgraben/",
-          "excerpt": "Le pont entre Alpenstrasse et Seefeld sera fermé pour des travaux d’assainissement du 3 novembre 2026 à 16.30 au 6 novembre à 08.00.",
-          "date": "2026-10-30T20:11:37.696Z"
         }
       ],
       "links": [
@@ -361,7 +361,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

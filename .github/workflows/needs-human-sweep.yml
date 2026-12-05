@@ -46,7 +46,7 @@ name: Automation backlog sweep (Codex Luna Max, weekly)
 #    legge il registro delle decisioni gia' prese con lo stesso `gh api` e con
 #    lo stesso `GITHUB_TOKEN`, ed e' fail-open — se il recupero non riesce il
 #    pre-pass torna al comportamento precedente invece di morire.
-# 2. **Identità: `GITHUB_PAT_NANAKO`** (niente GitHub App qui), caricato dal
+# 2. **Identità: `CORPUS_RUNTIME_PAT`** (niente GitHub App qui), caricato dal
 #    ponte Remote Config `generator/scripts/load-rc-env.mjs` — come
 #    `issue-decompose.yml`. È un requisito del solo run Claude, che crea/aggiorna
 #    il digest e deve poter far scattare `issue-triage` sulle issue che tocca.
@@ -178,23 +178,29 @@ jobs:
         with:
           node-version: '22'
 
-      # Ponte Remote Config → env: da qui arriva `GITHUB_PAT_NANAKO`.
+      # Ponte Remote Config → env: da qui arriva `CORPUS_RUNTIME_PAT`.
       # `continue-on-error` mantiene leggibili i preflight con GITHUB_TOKEN;
       # senza PAT la corsia Codex riceve input vuoto e si ferma fail-closed
       # prima di poter eseguire operazioni sul repository.
-      - name: Write Firebase SA (se presente)
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
         continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -uo pipefail
-          if [ -n "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Ensure VISION autonomy label (zero-Claude)
@@ -262,8 +268,8 @@ jobs:
           SITE_REPO: valerielinc-ops/frontaliere-si-o-no
         with:
           codex_auth_json: ${{ secrets.CODEX_AUTH_JSON }}
-          github_token: ${{ env.GITHUB_PAT_NANAKO || secrets.GITHUB_TOKEN }}
-          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          github_token: ${{ env.CORPUS_RUNTIME_PAT || secrets.GITHUB_TOKEN }}
+          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}
           codex_site_github_token: ${{ env.GITHUB_PAT }}
           prompt: |
             Sei lo sweep settimanale del backlog `needs-human` + `automation-deferred` di questo repo (il CORPUS, `$REPO`). Il tuo compito: lasciare all'umano solo decisioni realmente mancanti e rimettere il resto nel ciclo autonomo. NON implementi fix e NON apri PR.
@@ -296,14 +302,14 @@ jobs:
           DIGEST_TITLE_VALIDATION: ${{ steps.digest_title.outcome }}
         run: |
           set -uo pipefail
-          # The sweep loads GITHUB_PAT_NANAKO through GITHUB_ENV above.  Do not
+          # The sweep loads CORPUS_RUNTIME_PAT through GITHUB_ENV above.  Do not
           # let this high-volume, paginated read fall back to the installation
           # GITHUB_TOKEN: that is the bucket that exhausted in run 39242871594.
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::needs-human-sweep: GITHUB_PAT_NANAKO non disponibile dopo load-rc-env; non uso GITHUB_TOKEN per il classificatore."
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::needs-human-sweep: CORPUS_RUNTIME_PAT non disponibile dopo load-rc-env; non uso GITHUB_TOKEN per il classificatore."
             exit 1
           fi
-          export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           if [ "$DIGEST_TITLE_VALIDATION" != "success" ]; then
             echo "::error::needs-human-sweep: validazione DIGEST_TITLE non riuscita (outcome=$DIGEST_TITLE_VALIDATION); il run non è consegnato."
             exit 1

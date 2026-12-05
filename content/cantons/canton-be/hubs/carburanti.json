@@ -4,14 +4,14 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "carburanti",
-  "updatedAt": "2026-11-27T18:54:22.160Z",
-  "contentHash": "337bde04b7b3d38b4ba1ad60eb8b33df0b829bb8334991596e3c1d26d3fa4190",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "14ccb54e9b2140e22d0d1da446a89830a3d713ebdb6194cce4becc9386963285",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-26T17:17:35.133Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2027-01-02T00:00:00.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,23 +42,35 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-26T17:17:35.133Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Gran Consiglio trasmette mozione sui divieti balneari",
+          "url": "/articoli-berna/gran-consiglio-divieti-balneari/",
+          "excerpt": "Il Gran Consiglio ha trasmesso la mozione sui divieti balneari temporanei; resta pendente il reclamo qualitativo sullo Spital Thun.",
+          "date": "2026-12-04T12:35:59.043Z"
+        },
+        {
+          "title": "FDP Berna punta a due seggi alle elezioni federali 2027",
+          "url": "/articoli-berna/fdp-berna-due-seggi-2027/",
+          "excerpt": "La FDP del Canton Berna annuncia due liste e punta a riportare a due i seggi al Consiglio nazionale.",
+          "date": "2026-12-04T00:31:19.784Z"
+        },
         {
           "title": "Governo Berna prende atto petizione sulla fisioterapia",
           "url": "/articoli-berna/risposta-petizione-fisioterapia-berna/",
@@ -76,18 +88,6 @@
           "url": "/articoli-berna/bienne-corrieri-salariati-2026/",
           "excerpt": "Il titolo pubblicato l'11 novembre 2026 alle 05:55 annuncia a Bienne la soppressione di tutti i corrieri salariati di Just Eat.",
           "date": "2026-11-12T04:56:56.824Z"
-        },
-        {
-          "title": "Consiglio di Stato approva sostegno AfA, nomina e revisione AFV",
-          "url": "/articoli-berna/consiglio-stato-approva-pratiche/",
-          "excerpt": "Il Consiglio di Stato ha approvato CHF 360'000 per l'AfA (2026-2028), la nomina di Sabine Dändliker (dal 1° aprile 2027) e la revisione parziale del Polizeigesetz (AFV).",
-          "date": "2026-11-07T13:23:00.798Z"
-        },
-        {
-          "title": "Governo di Berna apre consultazione sulla legge sul personale",
-          "url": "/articoli-berna/revisione-legge-personale-berna/",
-          "excerpt": "Il Governo cantonale apre la consultazione sulla revisione parziale della legge sul personale: il termine è fissato al 12 febbraio 2027.",
-          "date": "2026-11-06T23:39:10.303Z"
         }
       ],
       "links": [
@@ -100,7 +100,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-27T18:54:22.160Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BE",
@@ -110,14 +110,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -129,23 +129,35 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-26T17:17:35.133Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Grand Council refers motion on bathing bans",
+          "url": "/en/bern-articles/bern-council-temporary-swimming-bans/",
+          "excerpt": "The Grand Council has referred the motion on temporary bathing bans; the quality complaint regarding Spital Thun remains pending.",
+          "date": "2026-12-04T12:35:59.043Z"
+        },
+        {
+          "title": "FDP Bern aims for two seats in the 2027 federal elections",
+          "url": "/en/bern-articles/bern-fdp-two-seats-2027/",
+          "excerpt": "The FDP of the Canton of Bern announces two lists and aims to return to two seats in the National Council.",
+          "date": "2026-12-04T00:31:19.784Z"
+        },
         {
           "title": "Bern Government takes note of physiotherapy petition",
           "url": "/en/bern-articles/bern-physiotherapy-petition-response/",
@@ -163,18 +175,6 @@
           "url": "/en/bern-articles/biel-salaried-couriers-2026/",
           "excerpt": "The headline published on November 11, 2026 at 05:55 announces in Biel the elimination of all salaried Just Eat couriers.",
           "date": "2026-11-12T04:56:56.824Z"
-        },
-        {
-          "title": "Council of State approves AfA support, appointment and AFV revision",
-          "url": "/en/bern-articles/cantonal-council-approves-measures/",
-          "excerpt": "The State Council approved CHF 360'000 for AfA (2026-2028), the appointment of Sabine Dändliker (from April 1, 2027) and the partial revision of the Polizeigesetz (AFV).",
-          "date": "2026-11-07T13:23:00.798Z"
-        },
-        {
-          "title": "Government of Bern opens consultation on personnel law",
-          "url": "/en/bern-articles/bern-personnel-law-consultation/",
-          "excerpt": "The cantonal government is opening the consultation on the partial revision of the personnel law: the deadline is set for February 12, 2027.",
-          "date": "2026-11-06T23:39:10.303Z"
         }
       ],
       "links": [
@@ -187,7 +187,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-27T18:54:22.160Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BE",
@@ -197,14 +197,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -216,23 +216,35 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-26T17:17:35.133Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Grosser Rat überweist Motion zu Badeverboten",
+          "url": "/de/bern-artikel/bern-badeverbote-hitze/",
+          "excerpt": "Der Grosse Rat hat die Motion zu vorübergehenden Badeverboten überwiesen; die Qualitätsbeschwerde zum Spital Thun ist weiterhin hängig.",
+          "date": "2026-12-04T12:35:59.043Z"
+        },
+        {
+          "title": "FDP Bern strebt bei den eidgenössischen Wahlen 2027 zwei Sitze an",
+          "url": "/de/bern-artikel/fdp-bern-zwei-sitze-2027/",
+          "excerpt": "Die FDP des Kantons Bern kündigt zwei Listen an und strebt an, die Sitze im Nationalrat wieder auf zwei zu erhöhen.",
+          "date": "2026-12-04T00:31:19.784Z"
+        },
         {
           "title": "Regierung Bern nimmt Physiotherapie-Petition zur Kenntnis",
           "url": "/de/bern-artikel/antwort-petition-physiotherapie-bern/",
@@ -250,18 +262,6 @@
           "url": "/de/bern-artikel/biel-angestellte-kuriere-2026/",
           "excerpt": "Die am 11. November 2026 um 05:55 Uhr veröffentlichte Schlagzeile kündigt in Biel die Streichung aller angestellten Kuriere von Just Eat an.",
           "date": "2026-11-12T04:56:56.824Z"
-        },
-        {
-          "title": "Staatsrat genehmigt Unterstützung für AfA, Ernennung und Revision der AFV",
-          "url": "/de/bern-artikel/staatsrat-genehmigt-massnahmen/",
-          "excerpt": "Der Staatsrat hat CHF 360'000 für die AfA (2026-2028), die Ernennung von Sabine Dändliker (ab 1. April 2027) und die Teilrevision des Polizeigesetzes (AFV) genehmigt.",
-          "date": "2026-11-07T13:23:00.798Z"
-        },
-        {
-          "title": "Regierung des Kantons Bern eröffnet Vernehmlassung zum Personalgesetz",
-          "url": "/de/bern-artikel/bern-personalgesetz-vernehmlassung/",
-          "excerpt": "Die Kantonsregierung eröffnet die Vernehmlassung zur Teilrevision des Personalgesetzes: Die Frist ist auf den 12. Februar 2027 festgelegt.",
-          "date": "2026-11-06T23:39:10.303Z"
         }
       ],
       "links": [
@@ -274,7 +274,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-27T18:54:22.160Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BE",
@@ -284,14 +284,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -303,23 +303,35 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-11-26T17:17:35.133Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Le Grand Conseil transmet une motion sur les interdictions de baignade",
+          "url": "/fr/articles-berne/berne-interdictions-baignade-chaleur/",
+          "excerpt": "Le Grand Conseil a transmis la motion sur les interdictions temporaires de baignade ; la réclamation relative à la qualité concernant le Spital Thun reste en suspens.",
+          "date": "2026-12-04T12:35:59.043Z"
+        },
+        {
+          "title": "Le PLR bernois vise deux sièges aux élections fédérales de 2027",
+          "url": "/fr/articles-berne/plr-berne-deux-sieges-2027/",
+          "excerpt": "Le PLR du canton de Berne annonce deux listes et vise à ramener à deux le nombre de sièges au Conseil national.",
+          "date": "2026-12-04T00:31:19.784Z"
+        },
         {
           "title": "Le gouvernement bernois prend acte de la pétition sur la physiothérapie",
           "url": "/fr/articles-berne/reponse-petition-physiotherapie-berne/",
@@ -337,18 +349,6 @@
           "url": "/fr/articles-berne/bienne-coursiers-salaries-2026/",
           "excerpt": "Le titre publié le 11 novembre 2026 à 05:55 annonce à Bienne la suppression de tous les coursiers salariés de Just Eat.",
           "date": "2026-11-12T04:56:56.824Z"
-        },
-        {
-          "title": "Conseil d'État approuve soutien AfA, nomme et révise l'AFV",
-          "url": "/fr/articles-berne/conseil-etat-approuve-mesures/",
-          "excerpt": "Le Conseil d'État a approuvé CHF 360'000 pour l'AfA (2026-2028), la nomination de Sabine Dändliker (à partir du 1er avril 2027) et la révision partielle du Polizeigesetz (AFV).",
-          "date": "2026-11-07T13:23:00.798Z"
-        },
-        {
-          "title": "Le Gouvernement de Berne ouvre la consultation sur la loi sur le personnel",
-          "url": "/fr/articles-berne/berne-loi-personnel-consultation/",
-          "excerpt": "Le Gouvernement cantonal ouvre la consultation sur la révision partielle de la loi sur le personnel : le délai est fixé au 12 février 2027.",
-          "date": "2026-11-06T23:39:10.303Z"
         }
       ],
       "links": [
@@ -361,7 +361,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-27T18:54:22.160Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

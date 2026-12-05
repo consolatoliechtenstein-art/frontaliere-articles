@@ -4,12 +4,12 @@
   "section": "canton-basilea",
   "canton": "BASILEA",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "6db35eacd951e6daf41e7617ee2e459f77e9abc76f32cf6fc3a6b44aad476ce0",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "a8419c111bdd1e9ba824aecabb42479caee26a4c384ae9e83286a7a111d43cfd",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "81",
+          "value": "66",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Lieschtler Schaufensterbummel",
-              "detail": "Liestal",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/liestal/lieschtler-schaufensterbummel_A6qnDJQ"
+              "label": "Niggi Näggi im Salz mit Schifffahrten auf dem Rhein",
+              "detail": "Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/niggi-naeggi-im-salz-mit-schifffahrten-auf-dem-rhein/"
             },
             {
-              "label": "Offene Beziehung",
+              "label": "Hausführung",
+              "detail": "cheesmeyer, Sissach",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/sissach/hausfuehrung_AQ9mqud"
+            },
+            {
+              "label": "Ständeli mit den Jugendchören Vivace und ATempo!",
+              "detail": "Röm.-kath. Kirche St. Theresia, Allschwil",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/allschwil/staendeli-mit-den-jugendchoeren-vivace-und-atempo_Asdtbem"
+            },
+            {
+              "label": "Death Angel",
+              "detail": "Z7 Konzertfabrik Pratteln, Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/pratteln/death-angel_A6WKcC3"
+            },
+            {
+              "label": "Night of the Jumps",
+              "detail": "St. Jakobshalle Basel, Basel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/night-of-the-jumps/"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
+              "detail": "Theater Fauteuil - Tabourettli",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/basel/the-sparklettes-helvetia-bockt_A1pQFQ1"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
               "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/offene-beziehung/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/the-sparklettes-helvetia-bockt-2/"
             },
             {
-              "label": "1. Breitensport Junioren- & Juniorinnenturnier",
-              "detail": "Kunsteisbahn Sissach, Sissach",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/1-breitensport-junioren-juniorinnenturnier/"
+              "label": "30. Chlausä-Cup",
+              "detail": "Zunzgen — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/30-chlausaecup/"
             },
             {
-              "label": "ImpulsTage – Kreativität",
-              "detail": "Impulszentrum Holdenweid, Hölstein",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/wissen/hoelstein/impulstage-kreativitaet_AnGq7AW"
+              "label": "BMT - Dickens' Weihnachtslied",
+              "detail": "Basler Marionetten-Theater, Basel — in corso, ultimo giorno: 5 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/bmt-dickens-weihnachtslied/"
             },
             {
-              "label": "Wiehnachtsmärt 4125 Riehen",
-              "detail": "Landgasthofsaal, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/wiehnachtsmaert-4125-riehen/"
-            },
-            {
-              "label": "Weihnachtsmarkt in der Sonnenhalde",
-              "detail": "Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-in-der-sonnenhalde/"
-            },
-            {
-              "label": "Wiener Kaffeehaus - Salonorchester „Da Capo“",
-              "detail": "Pflegheim Wendelin, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/riehen/wiener-kaffeehaus_A2aErvD"
-            },
-            {
-              "label": "Comedy Kiss Presents: Dan Pulzello - Comedy in US English",
-              "detail": "The Beast Comedy Club, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/comedy-kiss-presents-sean-mcloughlin-white-elephant-1/"
-            },
-            {
-              "label": "Jenseits – Basel Sinfonietta",
-              "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/basel-sinfonietta-1/"
-            },
-            {
-              "label": "Konzert - Streichorchester trifft Marimba",
-              "detail": "Evang.-ref. Theodorskirche, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-streichorchester-trifft-marimba/"
+              "label": "Silvan-Zingg-Trio & Gäste",
+              "detail": "Theater Fauteuil - Kaisersaal — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/basel/silvan-zingg-trio-und-gaeste_ArYDS87"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/basilea/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/basilea/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BASILEA",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "81",
+          "value": "66",
           "note": "from the site’s events calendar"
         }
       ],
@@ -138,69 +138,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Lieschtler Schaufensterbummel",
-              "detail": "Liestal",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/liestal/lieschtler-schaufensterbummel_A6qnDJQ"
+              "label": "Niggi Näggi im Salz mit Schifffahrten auf dem Rhein",
+              "detail": "Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/niggi-naeggi-im-salz-mit-schifffahrten-auf-dem-rhein/"
             },
             {
-              "label": "Offene Beziehung",
+              "label": "Hausfhr",
+              "detail": "cheesmeyer, Sissach",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/sissach/hausfuehrung_AQ9mqud"
+            },
+            {
+              "label": "Ständeli mit den Jugendchören Vivace und ATempo!",
+              "detail": "Röm.-kath. Kirche St. Theresia, Allschwil",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/allschwil/staendeli-mit-den-jugendchoeren-vivace-und-atempo_Asdtbem"
+            },
+            {
+              "label": "Death Angel",
+              "detail": "Z7 Konzertfabrik Pratteln, Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/pratteln/death-angel_A6WKcC3"
+            },
+            {
+              "label": "Night of the Jumps",
+              "detail": "St. Jakobshalle Basel, Basel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/night-of-the-jumps/"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
+              "detail": "Theater Fauteuil - Tabourettli",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/basel/the-sparklettes-helvetia-bockt_A1pQFQ1"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
               "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/offene-beziehung/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/the-sparklettes-helvetia-bockt-2/"
             },
             {
-              "label": "1. Breitensport Junioren- & Juniorinnenturnier",
-              "detail": "Kunsteisbahn Sissach, Sissach",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/1-breitensport-junioren-juniorinnenturnier/"
+              "label": "30. Chlausä-Cup",
+              "detail": "Zunzgen — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/30-chlausaecup/"
             },
             {
-              "label": "ImpulsTage – Kreativität",
-              "detail": "Impulszentrum Holdenweid, Hölstein",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/wissen/hoelstein/impulstage-kreativitaet_AnGq7AW"
+              "label": "BMT - Dickens' Weihnachtslied",
+              "detail": "Basler Marionetten-Theater, Basel — ongoing, last day: 5 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/bmt-dickens-weihnachtslied/"
             },
             {
-              "label": "Wiehnachtsmärt 4125 Riehen",
-              "detail": "Landgasthofsaal, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/wiehnachtsmaert-4125-riehen/"
-            },
-            {
-              "label": "Weihnachtsmarkt in der Sonnenhalde",
-              "detail": "Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-in-der-sonnenhalde/"
-            },
-            {
-              "label": "Wiener Kaffeehaus - Salonorchester „Da Capo“",
-              "detail": "Pflegheim Wendelin, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/riehen/wiener-kaffeehaus_A2aErvD"
-            },
-            {
-              "label": "Comedy Kiss Presents: Dan Pulzello - Comedy in US English",
-              "detail": "The Beast Comedy Club, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/comedy-kiss-presents-sean-mcloughlin-white-elephant-1/"
-            },
-            {
-              "label": "Jenseits – Basel Sinfonietta",
-              "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/basel-sinfonietta-1/"
-            },
-            {
-              "label": "Konzert - Streichorchester trifft Marimba",
-              "detail": "Evang.-ref. Theodorskirche, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-streichorchester-trifft-marimba/"
+              "label": "Silvan-Zingg-Trio & G G",
+              "detail": "Theater Fauteuil - Kaisersaal — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/basel/silvan-zingg-trio-und-gaeste_ArYDS87"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/basel/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/basel/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BASILEA",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "81",
+          "value": "66",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -243,69 +243,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Lieschtler Schaufensterbummel",
-              "detail": "Liestal",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/liestal/lieschtler-schaufensterbummel_A6qnDJQ"
+              "label": "Niggi Näggi im Salz mit Schifffahrten auf dem Rhein",
+              "detail": "Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/niggi-naeggi-im-salz-mit-schifffahrten-auf-dem-rhein/"
             },
             {
-              "label": "Offene Beziehung",
+              "label": "Hausf ①hrung",
+              "detail": "cheesmeyer, Sissach",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/sissach/hausfuehrung_AQ9mqud"
+            },
+            {
+              "label": "Ständeli mit den Jugendchören Vivace und ATempo!",
+              "detail": "Röm.-kath. Kirche St. Theresia, Allschwil",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/allschwil/staendeli-mit-den-jugendchoeren-vivace-und-atempo_Asdtbem"
+            },
+            {
+              "label": "Death Angel",
+              "detail": "Z7 Konzertfabrik Pratteln, Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/pratteln/death-angel_A6WKcC3"
+            },
+            {
+              "label": "Night of the Jumps",
+              "detail": "St. Jakobshalle Basel, Basel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/night-of-the-jumps/"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
+              "detail": "Theater Fauteuil - Tabourettli",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/basel/the-sparklettes-helvetia-bockt_A1pQFQ1"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
               "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/offene-beziehung/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/the-sparklettes-helvetia-bockt-2/"
             },
             {
-              "label": "1. Breitensport Junioren- & Juniorinnenturnier",
-              "detail": "Kunsteisbahn Sissach, Sissach",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/1-breitensport-junioren-juniorinnenturnier/"
+              "label": "30. Chlausä-Cup",
+              "detail": "Zunzgen — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/30-chlausaecup/"
             },
             {
-              "label": "ImpulsTage – Kreativität",
-              "detail": "Impulszentrum Holdenweid, Hölstein",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/wissen/hoelstein/impulstage-kreativitaet_AnGq7AW"
+              "label": "BMT - Dickens' Weihnachtslied",
+              "detail": "Basler Marionetten-Theater, Basel — läuft, letzter Tag: 5. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/bmt-dickens-weihnachtslied/"
             },
             {
-              "label": "Wiehnachtsmärt 4125 Riehen",
-              "detail": "Landgasthofsaal, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/wiehnachtsmaert-4125-riehen/"
-            },
-            {
-              "label": "Weihnachtsmarkt in der Sonnenhalde",
-              "detail": "Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-in-der-sonnenhalde/"
-            },
-            {
-              "label": "Wiener Kaffeehaus - Salonorchester „Da Capo“",
-              "detail": "Pflegheim Wendelin, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/riehen/wiener-kaffeehaus_A2aErvD"
-            },
-            {
-              "label": "Comedy Kiss Presents: Sean McLoughlin - White Elephant",
-              "detail": "The Beast Comedy Club, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/comedy-kiss-presents-sean-mcloughlin-white-elephant-1/"
-            },
-            {
-              "label": "Jenseits – Basel Sinfonietta",
-              "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/basel-sinfonietta-1/"
-            },
-            {
-              "label": "Konzert - Streichorchester trifft Marimba",
-              "detail": "Evang.-ref. Theodorskirche, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-streichorchester-trifft-marimba/"
+              "label": "Silvan-Zingg-Trio & G Graffste",
+              "detail": "Theater Fauteuil - Kaisersaal — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/basel/silvan-zingg-trio-und-gaeste_ArYDS87"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/basel/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/basel/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BASILEA",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "81",
+          "value": "66",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -348,69 +348,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Lieschtler Schaufensterbummel",
-              "detail": "Liestal",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/liestal/lieschtler-schaufensterbummel_A6qnDJQ"
+              "label": "Niggi Näggi im Salz mit Schifffahrten auf dem Rhein",
+              "detail": "Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/niggi-naeggi-im-salz-mit-schifffahrten-auf-dem-rhein/"
             },
             {
-              "label": "Offene Beziehung",
+              "label": "Visite guidée de la maison",
+              "detail": "cheesmeyer, Sissach",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/sissach/hausfuehrung_AQ9mqud"
+            },
+            {
+              "label": "Ständeli mit den Jugendchören Vivace und ATempo!",
+              "detail": "Röm.-kath. Kirche St. Theresia, Allschwil",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/allschwil/staendeli-mit-den-jugendchoeren-vivace-und-atempo_Asdtbem"
+            },
+            {
+              "label": "Death Angel",
+              "detail": "Z7 Konzertfabrik Pratteln, Pratteln",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/pratteln/death-angel_A6WKcC3"
+            },
+            {
+              "label": "Night of the Jumps",
+              "detail": "St. Jakobshalle Basel, Basel",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/night-of-the-jumps/"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
+              "detail": "Theater Fauteuil - Tabourettli",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/basel/the-sparklettes-helvetia-bockt_A1pQFQ1"
+            },
+            {
+              "label": "The Sparklettes - Helvetia bockt",
               "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/offene-beziehung/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/the-sparklettes-helvetia-bockt-2/"
             },
             {
-              "label": "1. Breitensport Junioren- & Juniorinnenturnier",
-              "detail": "Kunsteisbahn Sissach, Sissach",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/1-breitensport-junioren-juniorinnenturnier/"
+              "label": "30. Chlausä-Cup",
+              "detail": "Zunzgen — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/30-chlausaecup/"
             },
             {
-              "label": "ImpulsTage – Kreativität",
-              "detail": "Impulszentrum Holdenweid, Hölstein",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/wissen/hoelstein/impulstage-kreativitaet_AnGq7AW"
+              "label": "BMT - Dickens' Weihnachtslied",
+              "detail": "Basler Marionetten-Theater, Basel — en cours, dernier jour : 5 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/bmt-dickens-weihnachtslied/"
             },
             {
-              "label": "Wiehnachtsmärt 4125 Riehen",
-              "detail": "Landgasthofsaal, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/wiehnachtsmaert-4125-riehen/"
-            },
-            {
-              "label": "Weihnachtsmarkt in der Sonnenhalde",
-              "detail": "Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsmarkt-in-der-sonnenhalde/"
-            },
-            {
-              "label": "Wiener Kaffeehaus - Salonorchester „Da Capo“",
-              "detail": "Pflegheim Wendelin, Riehen",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/riehen/wiener-kaffeehaus_A2aErvD"
-            },
-            {
-              "label": "Comedy Kiss Presents: Dan Pulzello - Comedy in US English",
-              "detail": "The Beast Comedy Club, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/comedy-kiss-presents-sean-mcloughlin-white-elephant-1/"
-            },
-            {
-              "label": "Jenseits – Basel Sinfonietta",
-              "detail": "Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/basel-sinfonietta-1/"
-            },
-            {
-              "label": "Konzert - Streichorchester trifft Marimba",
-              "detail": "Evang.-ref. Theodorskirche, Basel",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-streichorchester-trifft-marimba/"
+              "label": "Silvan-Zingg-Trio et G G",
+              "detail": "Theater Fauteuil - Kaisersaal — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/basel/silvan-zingg-trio-und-gaeste_ArYDS87"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/bale/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/bale/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

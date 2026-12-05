@@ -195,7 +195,7 @@ test('body edits re-enter through the trusted recovery, not through a tests.yml 
 });
 
 test('body recovery moves read polling to the runtime PAT and keeps mutations on the action token', () => {
-  assert.match(recovery, /const runtimeReadToken = process\.env\.GITHUB_PAT_NANAKO/);
+  assert.match(recovery, /const runtimeReadToken = process\.env\.CORPUS_RUNTIME_PAT/);
   assert.match(recovery, /authorization: `token \$\{runtimeReadToken\}`/);
   assert.match(recovery, /withRuntimeReadToken\(\{ \.\.\.repo, pull_number: number \}\)/);
   assert.match(recovery, /github\.graphql\(`\n\s+mutation DisablePullRequestAutoMerge/);

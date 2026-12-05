@@ -32,6 +32,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: write
   pull-requests: write
   actions: write
@@ -87,21 +88,25 @@ jobs:
         if: steps.preflight.outputs.skip != 'true'
         uses: ./.github/actions/setup-article-source-runtime
 
-      - name: Prepare Firebase credentials
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
         if: steps.preflight.outputs.skip != 'true'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON assente: il bridge Remote Config non e' disponibile"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/auto-live-sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/auto-live-sa.json" >> "$GITHUB_ENV"
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load operational token from Remote Config
         if: steps.preflight.outputs.skip != 'true'
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Resolve trigger
@@ -177,9 +182,9 @@ jobs:
           NEEDS_BOOTSTRAP: ${{ steps.plan.outputs.needs_bootstrap }}
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::error::GITHUB_PAT_NANAKO assente: impossibile dispatchare i producer senza usare GITHUB_TOKEN"
+            echo "::error::CORPUS_RUNTIME_PAT assente: impossibile dispatchare i producer senza usare GITHUB_TOKEN"
             exit 1
           fi
           export GH_TOKEN="$runtime_pat"
@@ -205,9 +210,9 @@ jobs:
           CDN_BASE: https://cdn.frontaliereticino.ch/edge/sections
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::error::GITHUB_PAT_NANAKO assente: impossibile creare la PR di rollout"
+            echo "::error::CORPUS_RUNTIME_PAT assente: impossibile creare la PR di rollout"
             exit 1
           fi
           export GH_TOKEN="$runtime_pat"
@@ -245,7 +250,7 @@ jobs:
           git add -- sections/registry.json
           git commit -m "chore(sections): auto-live ${MODE} ${READY}"
           test "$(git branch --show-current)" = "$branch"
-          git remote set-url origin "https://x-access-token:${GITHUB_PAT_NANAKO}@github.com/${REPO}.git"
+          git remote set-url origin "https://x-access-token:${CORPUS_RUNTIME_PAT}@github.com/${REPO}.git"
           git push origin "HEAD:$branch"
           git remote set-url origin "https://github.com/${REPO}.git"
 

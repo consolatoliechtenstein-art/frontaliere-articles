@@ -352,7 +352,7 @@ export const CANTON_ARTICLES: Article[] = [
  id: 'lucerna-prova-corsie-autobus',
  category: 'pratico',
  date: '2026-11-28T14:42:57.208Z',
- image: '/images/blog/article-autobus-elettrici-mendrisiotto-amsa.webp',
+ image: '/images/blog/article-lucerna-prova-corsie-autobus.webp',
  hasCalculator: true,
  articleType: 'news',
  canton: ['LU'],

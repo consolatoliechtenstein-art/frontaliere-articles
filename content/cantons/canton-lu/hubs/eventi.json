@@ -4,17 +4,17 @@
   "section": "canton-lu",
   "canton": "LU",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "4ed369e8c04c3e4e54340d361f275e1f482b59f7be0c43385f02a09672871595",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "23e02c0bf1a22804d2f39ffa1352268e0652e8c388fc0c105cb3976b60da1183",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "46",
+          "value": "56",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,74 +38,95 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Besichtigung Pavillon Manal, Horw",
-              "detail": "Horw",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7626931"
+              "label": "Repair Café Bourbaki Bar",
+              "detail": "Bourbaki Bar/Bistro",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
             },
             {
-              "label": "Digital Safety Clinic",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7801246"
+              "label": "Claire Huangci Klavierrezital",
+              "detail": "Kloster Sursee, Sursee",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
             },
             {
-              "label": "öffentliche Sagenführung 28.11",
-              "detail": "Willisau Tourismus, Willisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/oeffentliche-sagenfuehrung-2811/"
+              "label": "Haben sie einen Vogel?",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — in corso, ultimo giorno: 23 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
             },
             {
-              "label": "ELVIS - Christmas Dinner und Show",
-              "detail": "Wasserschloss Wyher, Ettiswil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/ettiswil/elvis-christmas-dinner-und-show_AXAa1Na"
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/ich-brech-die-herzen-im-maihof_AGWSTkU"
+              "label": "ballabile",
+              "detail": "Lucerna — in corso, ultimo giorno: 18 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof, Luzern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/ich-brech-die-herzen-im-maihof/"
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             },
             {
-              "label": "Tanzveranstaltung",
-              "detail": "Hotel 3 Könige, Entlebuch",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/entlebuch/tanzveranstaltung_A5F331t"
+              "label": "Samichlaus-Brunch Schloss Wyher",
+              "detail": "Ettiswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlaus-brunch-schloss-wyher/"
             },
             {
-              "label": "The Sound of James Bond – Licenced to Thrill",
-              "detail": "Lucerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-sound-of-james-bond-licenced-to-thrill/"
+              "label": "öffentliche Führung im Kloster St. Urban | 06.12",
+              "detail": "Grenzklang-Ensemble",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/oeffentliche-fuehrung-im-kloster-st-urban-0612/"
             },
             {
-              "label": "Esther Hasler - Lichtjahre",
-              "detail": "Kulturmühle, Horw",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/horw/esther-hasler-lichtjahre_AZ5cpPF"
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Messe Luzern AG, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/european-outdoor-film-tour-2627-eoft-6/"
             },
             {
-              "label": "Wine & Dine Trüffelevent",
-              "detail": "Oberkirch LU, Oberkirch — in corso, ultimo giorno: 28 novembre 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/wine-dine-trueffelevent/"
+              "label": "Harfenklänge in Luthern Bad",
+              "detail": "Klosterkeller Luthern Bad, Luthern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/lucerna/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Winter Qi Gong Waldfriedhof Staffeln",
+              "date": "2026-12-03T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694314"
+            },
+            {
+              "label": "Winter Qi Gong Inseli",
+              "date": "2026-11-30T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694125"
+            },
+            {
+              "label": "Bewegung und Begegnung - Feldenkrais",
+              "date": "2026-11-29T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7648423"
+            },
+            {
+              "label": "Urnengang vom 29. November 2026",
+              "date": "2026-11-28T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/6773767"
+            },
             {
               "label": "Besichtigung Pavillon Manal, Horw",
               "date": "2026-11-27T23:00:00.000Z",
@@ -115,29 +136,9 @@
               "label": "Digital Safety Clinic",
               "date": "2026-11-27T23:00:00.000Z",
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
-            },
-            {
-              "label": "Winter Qi Gong Waldfriedhof Staffeln",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7694311"
-            },
-            {
-              "label": "Wissen am Mittag",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7660909"
-            },
-            {
-              "label": "Salonkonzert",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7463725"
-            },
-            {
-              "label": "30. Sitzung des Grossen Stadtrates von Luzern vom 26. November 2026",
-              "date": "2026-11-25T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7800919"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -171,7 +172,7 @@
           "url": "/eventi/lucerna/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "LU",
@@ -181,7 +182,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "46",
+          "value": "56",
           "note": "from the site’s events calendar"
         }
       ],
@@ -192,74 +193,95 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Besichtigung Pavillon Manal, Horw",
-              "detail": "Horw",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7626931"
+              "label": "Repair Café Bourbaki Bar",
+              "detail": "Bourbaki Bar/Bistro",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
             },
             {
-              "label": "Digital Safety Clinic",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7801246"
+              "label": "Claire Huangci Klavierrezital",
+              "detail": "Kloster Sursee, Sursee",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
             },
             {
-              "label": "öffentliche Sagenführung 28.11",
-              "detail": "Willisau Tourismus, Willisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/oeffentliche-sagenfuehrung-2811/"
+              "label": "Haben sie einen Vogel?",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — ongoing, last day: 23 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
             },
             {
-              "label": "ELVIS - Christmas Dinner und Show",
-              "detail": "Wasserschloss Wyher, Ettiswil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/ettiswil/elvis-christmas-dinner-und-show_AXAa1Na"
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — ongoing, last day: 13 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/ich-brech-die-herzen-im-maihof_AGWSTkU"
+              "label": "danceable",
+              "detail": "Lucerna — ongoing, last day: 18 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof, Luzern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/ich-brech-die-herzen-im-maihof/"
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — ongoing, last day: 6 December 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             },
             {
-              "label": "Tanzveranstaltung",
-              "detail": "Hotel 3 Könige, Entlebuch",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/entlebuch/tanzveranstaltung_A5F331t"
+              "label": "Samichlaus-Brunch Schloss Wyher",
+              "detail": "Ettiswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlaus-brunch-schloss-wyher/"
             },
             {
-              "label": "The Sound of James Bond – Licenced to Thrill",
-              "detail": "Lucerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-sound-of-james-bond-licenced-to-thrill/"
+              "label": "öffentliche Führung im Kloster St. Urban | 06.12",
+              "detail": "Grenzklang-Ensemble",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/oeffentliche-fuehrung-im-kloster-st-urban-0612/"
             },
             {
-              "label": "Esther Hasler - Lichtjahre",
-              "detail": "Kulturmühle, Horw",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/horw/esther-hasler-lichtjahre_AZ5cpPF"
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Messe Luzern AG, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/european-outdoor-film-tour-2627-eoft-6/"
             },
             {
-              "label": "Wine & Dine Trüffelevent",
-              "detail": "Oberkirch LU, Oberkirch — ongoing, last day: 28 November 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/wine-dine-trueffelevent/"
+              "label": "Harfenklänge in Luthern Bad",
+              "detail": "Klosterkeller Luthern Bad, Luthern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/lucerne/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Winter Qi Gong Waldfriedhof Staffeln",
+              "date": "2026-12-03T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694314"
+            },
+            {
+              "label": "Winter Qi Gong Inseli",
+              "date": "2026-11-30T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694125"
+            },
+            {
+              "label": "Bewegung und Begegnung - Feldenkrais",
+              "date": "2026-11-29T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7648423"
+            },
+            {
+              "label": "Urnengang vom 29. November 2026",
+              "date": "2026-11-28T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/6773767"
+            },
             {
               "label": "Besichtigung Pavillon Manal, Horw",
               "date": "2026-11-27T23:00:00.000Z",
@@ -269,29 +291,9 @@
               "label": "Digital Safety Clinic",
               "date": "2026-11-27T23:00:00.000Z",
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
-            },
-            {
-              "label": "Winter Qi Gong Waldfriedhof Staffeln",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7694311"
-            },
-            {
-              "label": "Wissen am Mittag",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7660909"
-            },
-            {
-              "label": "Salonkonzert",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7463725"
-            },
-            {
-              "label": "30. Sitzung des Grossen Stadtrates von Luzern vom 26. November 2026",
-              "date": "2026-11-25T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7800919"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -325,7 +327,7 @@
           "url": "/en/events/lucerne/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "LU",
@@ -335,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "46",
+          "value": "56",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -346,74 +348,95 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Besichtigung Pavillon Manal, Horw",
-              "detail": "Horw",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7626931"
+              "label": "Repair Café Bourbaki Bar",
+              "detail": "Bourbaki Bar/Bistro",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
             },
             {
-              "label": "Digital Safety Clinic",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7801246"
+              "label": "Claire Huangci Klavierrezital",
+              "detail": "Kloster Sursee, Sursee",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
             },
             {
-              "label": "öffentliche Sagenführung 28.11",
-              "detail": "Willisau Tourismus, Willisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/oeffentliche-sagenfuehrung-2811/"
+              "label": "Haben sie einen Vogel?",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — läuft, letzter Tag: 23. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
             },
             {
-              "label": "ELVIS - Christmas Dinner und Show",
-              "detail": "Wasserschloss Wyher, Ettiswil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/ettiswil/elvis-christmas-dinner-und-show_AXAa1Na"
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/ich-brech-die-herzen-im-maihof_AGWSTkU"
+              "label": "tanzbar",
+              "detail": "Lucerna — läuft, letzter Tag: 18. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof, Luzern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/ich-brech-die-herzen-im-maihof/"
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             },
             {
-              "label": "Tanzveranstaltung",
-              "detail": "Hotel 3 Könige, Entlebuch",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/entlebuch/tanzveranstaltung_A5F331t"
+              "label": "Samichlaus-Brunch Schloss Wyher",
+              "detail": "Ettiswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlaus-brunch-schloss-wyher/"
             },
             {
-              "label": "The Sound of James Bond – Licenced to Thrill",
-              "detail": "Lucerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-sound-of-james-bond-licenced-to-thrill/"
+              "label": "öffentliche Führung im Kloster St. Urban | 06.12",
+              "detail": "Grenzklang-Ensemble",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/oeffentliche-fuehrung-im-kloster-st-urban-0612/"
             },
             {
-              "label": "Esther Hasler - Lichtjahre",
-              "detail": "Kulturmühle, Horw",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/horw/esther-hasler-lichtjahre_AZ5cpPF"
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Messe Luzern AG, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/european-outdoor-film-tour-2627-eoft-6/"
             },
             {
-              "label": "Wine & Dine Trüffelevent",
-              "detail": "Oberkirch LU, Oberkirch — läuft, letzter Tag: 28. November 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/wine-dine-trueffelevent/"
+              "label": "Harfenklänge in Luthern Bad",
+              "detail": "Klosterkeller Luthern Bad, Luthern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/luzern/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Winter Qi Gong Waldfriedhof Staffeln",
+              "date": "2026-12-03T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694314"
+            },
+            {
+              "label": "Winter Qi Gong Inseli",
+              "date": "2026-11-30T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694125"
+            },
+            {
+              "label": "Bewegung und Begegnung - Feldenkrais",
+              "date": "2026-11-29T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7648423"
+            },
+            {
+              "label": "Urnengang vom 29. November 2026",
+              "date": "2026-11-28T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/6773767"
+            },
             {
               "label": "Besichtigung Pavillon Manal, Horw",
               "date": "2026-11-27T23:00:00.000Z",
@@ -423,29 +446,9 @@
               "label": "Digital Safety Clinic",
               "date": "2026-11-27T23:00:00.000Z",
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
-            },
-            {
-              "label": "Winter Qi Gong Waldfriedhof Staffeln",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7694311"
-            },
-            {
-              "label": "Wissen am Mittag",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7660909"
-            },
-            {
-              "label": "Salonkonzert",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7463725"
-            },
-            {
-              "label": "30. Sitzung des Grossen Stadtrates von Luzern vom 26. November 2026",
-              "date": "2026-11-25T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7800919"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -479,7 +482,7 @@
           "url": "/de/veranstaltungen/luzern/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "LU",
@@ -489,7 +492,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "46",
+          "value": "56",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -500,74 +503,95 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Besichtigung Pavillon Manal, Horw",
-              "detail": "Horw",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7626931"
+              "label": "Repair Café Bourbaki Bar",
+              "detail": "Bourbaki Bar/Bistro",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
             },
             {
-              "label": "Digital Safety Clinic",
-              "date": "2026-11-28",
-              "url": "https://www.stadtluzern.ch/sitzung/7801246"
+              "label": "Claire Huangci Klavierrezital",
+              "detail": "Kloster Sursee, Sursee",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
             },
             {
-              "label": "öffentliche Sagenführung 28.11",
-              "detail": "Willisau Tourismus, Willisau",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/oeffentliche-sagenfuehrung-2811/"
+              "label": "Un Noël avec des plumes",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — en cours, dernier jour : 23 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
             },
             {
-              "label": "ELVIS - Christmas Dinner und Show",
-              "detail": "Wasserschloss Wyher, Ettiswil",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/ettiswil/elvis-christmas-dinner-und-show_AXAa1Na"
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/ich-brech-die-herzen-im-maihof_AGWSTkU"
+              "label": "dansant",
+              "detail": "Lucerna — en cours, dernier jour : 18 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
             },
             {
-              "label": "«Ich brech’ die Herzen…» im MaiHof",
-              "detail": "Der MaiHof, Luzern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/ich-brech-die-herzen-im-maihof/"
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             },
             {
-              "label": "Tanzveranstaltung",
-              "detail": "Hotel 3 Könige, Entlebuch",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/entlebuch/tanzveranstaltung_A5F331t"
+              "label": "Samichlaus-Brunch Schloss Wyher",
+              "detail": "Ettiswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/samichlaus-brunch-schloss-wyher/"
             },
             {
-              "label": "The Sound of James Bond – Licenced to Thrill",
-              "detail": "Lucerne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-sound-of-james-bond-licenced-to-thrill/"
+              "label": "öffentliche Führung im Kloster St. Urban | 06.12",
+              "detail": "Grenzklang-Ensemble",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/oeffentliche-fuehrung-im-kloster-st-urban-0612/"
             },
             {
-              "label": "Esther Hasler - Lichtjahre",
-              "detail": "Kulturmühle, Horw",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/horw/esther-hasler-lichtjahre_AZ5cpPF"
+              "label": "European Outdoor Film Tour 26/27 - EOFT",
+              "detail": "Messe Luzern AG, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/european-outdoor-film-tour-2627-eoft-6/"
             },
             {
-              "label": "Wine & Dine Trüffelevent",
-              "detail": "Oberkirch LU, Oberkirch — en cours, dernier jour : 28 novembre 2026",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/wine-dine-trueffelevent/"
+              "label": "Harfenklänge in Luthern Bad",
+              "detail": "Klosterkeller Luthern Bad, Luthern",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/lucerne/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Winter Qi Gong Waldfriedhof Staffeln",
+              "date": "2026-12-03T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694314"
+            },
+            {
+              "label": "Winter Qi Gong Inseli",
+              "date": "2026-11-30T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7694125"
+            },
+            {
+              "label": "Bewegung und Begegnung - Feldenkrais",
+              "date": "2026-11-29T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/7648423"
+            },
+            {
+              "label": "Urnengang vom 29. November 2026",
+              "date": "2026-11-28T23:00:00.000Z",
+              "url": "https://www.stadtluzern.ch/_rte/anlass/6773767"
+            },
             {
               "label": "Besichtigung Pavillon Manal, Horw",
               "date": "2026-11-27T23:00:00.000Z",
@@ -577,29 +601,9 @@
               "label": "Digital Safety Clinic",
               "date": "2026-11-27T23:00:00.000Z",
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
-            },
-            {
-              "label": "Winter Qi Gong Waldfriedhof Staffeln",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7694311"
-            },
-            {
-              "label": "Wissen am Mittag",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7660909"
-            },
-            {
-              "label": "Salonkonzert",
-              "date": "2026-11-26T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7463725"
-            },
-            {
-              "label": "30. Sitzung des Grossen Stadtrates von Luzern vom 26. November 2026",
-              "date": "2026-11-25T23:00:00.000Z",
-              "url": "https://www.stadtluzern.ch/_rte/anlass/7800919"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -633,7 +637,7 @@
           "url": "/fr/evenements/lucerne/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

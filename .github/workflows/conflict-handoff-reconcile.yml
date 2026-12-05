@@ -21,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  id-token: write
   contents: read
   issues: write
   pull-requests: read
@@ -58,20 +59,26 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "⚠️ Nessuna Firebase SA — GITHUB_PAT_NANAKO non caricato; reconciler inerte per evitare un routing agent:fix senza evento al fixer."
-          fi
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         id: load_rc_env
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Reconcile conflict hand-offs (zero-Claude)
@@ -81,9 +88,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::warning::Nessun GITHUB_PAT_NANAKO runtime → reconciler inerte (agent:fix via GITHUB_TOKEN non riattiverebbe issue-fix)."
+            echo "::warning::Nessun CORPUS_RUNTIME_PAT runtime → reconciler inerte (agent:fix via GITHUB_TOKEN non riattiverebbe issue-fix)."
             exit 0
           fi
           GH_TOKEN="$runtime_pat" node scripts/ci/reconcile-conflict-handoffs.mjs

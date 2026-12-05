@@ -105,6 +105,9 @@ const blogMetaCantonAppenzelloDe: Record<string, string> = {
     'blog.article.vigilanza-stato-civile.title': 'St. Gallen übernimmt die Aufsicht über das Zivilstandswesen',
     'blog.article.vigilanza-stato-civile.excerpt': 'Im August 2026 änderte der Kantonsrat von Appenzell Ausserrhoden das Gesetz, das als Grundlage für den Übergang der Aufsicht an St. Gallen angegeben wird.',
     'blog.article.vigilanza-stato-civile.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.voto-polizia-appenzello.title': 'Das Polizeigesetz von Appenzell Ausserrhoden kommt zur Abstimmung',
+    'blog.article.voto-polizia-appenzello.excerpt': 'Der Kantonsrat hat die Revision am 24. August genehmigt; die Regierung hat das Referendum bestätigt.',
+    'blog.article.voto-polizia-appenzello.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonAppenzelloDe;

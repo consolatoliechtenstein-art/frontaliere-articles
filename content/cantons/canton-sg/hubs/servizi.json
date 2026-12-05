@@ -4,8 +4,8 @@
   "section": "canton-sg",
   "canton": "SG",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "a2bcd4d831ec83bd64e21e4d21575bc286f4dabc3917ed75c13c3a9c71742473",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "9239d4cbeb0e9513debcb45119a6ddda51e622ab8056504d2b06af1075f70f96",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -13,8 +13,18 @@
       "keyFacts": 1
     },
     {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
+    },
+    {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -30,6 +40,11 @@
           "value": "577,10 CHF",
           "note": "regione di premio 1, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "10",
+          "note": "offerta mediana 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -59,10 +74,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "SG7266",
+              "value": "3950 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
+            },
+            {
+              "label": "SG71101",
+              "value": "1000 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6758"
+            },
+            {
+              "label": "SG60608",
+              "value": "800 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6757"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "St. Gallen",
+              "value": "-2 °C",
+              "detail": "oggi da -3 a 0 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Institut für Rechtsmedizin: Stabwechsel erfolgt",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/institut-fuer-rechtsmedizin-stabwechsel-erfolgt-2026-12-01/"
+            },
+            {
+              "label": "Klinik für Radio-Onkologie: Chefarzt-Nachfolge",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/klinik-fuer-radio-onkologie-chefarzt-nachfolge-2026-12-01/"
+            },
             {
               "label": "Neues Fast-Track-Angebot der Rheumatologie",
               "date": "2026-11-26",
@@ -82,33 +152,23 @@
               "label": "Freitag, 13.11.2026 Reformpartnerschaft, öffentliche Gesundheit, 1450 und Digitalisierung",
               "date": "2026-11-13",
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
-            },
-            {
-              "label": "Donnerstag, 12.11.2026 Frauengesundheitstag 2026: Forschungsergebnisse wirksam in die Praxis bringen",
-              "date": "2026-11-12",
-              "url": "https://presse.vorarlberg.at/land/public/Frauengesundheitstag-2026-Forschungsergebnisse-wirksam-in-die-Praxis-bringen"
-            },
-            {
-              "label": "Gewinn Wissenschaftspreis 2026 in Mikrochirurgie",
-              "date": "2026-11-12",
-              "url": "https://www.h-och.ch/ueber-uns/news/gewinn-wissenschaftspreis-2026-in-mikrochirurgie-2026-11-12/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
-        {
-          "title": "SBB chiudono gli sportelli a St.Margrethen e Uznach",
-          "url": "/articoli-san-gallo/sbb-sportelli-st-margrethen-uznach/",
-          "excerpt": "Dall'inizio del 2027 le SBB puntano sul self-service a St.Margrethen e Uznach: il 3% dei biglietti è ancora venduto allo sportello.",
-          "date": "2026-10-23T00:23:33.274Z"
-        },
         {
           "title": "Casse malati: amministrazione varia da 103 a 445 franchi",
           "url": "/articoli-san-gallo/casse-malati-amministrazione-costi-2025/",
           "excerpt": "Nel 2025 i costi amministrativi medi delle casse malati svizzere sono stati 191,15 CHF per persona, con minimo 103,35 CHF e massimo 445,20 CHF.",
           "date": "2026-10-08T10:59:45.512Z"
+        },
+        {
+          "title": "SBB chiudono gli sportelli a St.Margrethen e Uznach",
+          "url": "/articoli-san-gallo/sbb-sportelli-st-margrethen-uznach/",
+          "excerpt": "Dall'inizio del 2027 le SBB puntano sul self-service a St.Margrethen e Uznach: il 3% dei biglietti è ancora venduto allo sportello.",
+          "date": "2026-10-23T00:23:33.274Z"
         },
         {
           "title": "Permesso di dimora B San Gallo: requisiti e rinnovo",
@@ -174,7 +234,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SG",
@@ -187,6 +247,11 @@
           "value": "577.10 CHF",
           "note": "premium region 1, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "10",
+          "note": "typical bid 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -216,10 +281,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "SG7266",
+              "value": "3,950 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
+            },
+            {
+              "label": "SG71101",
+              "value": "1,000 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6758"
+            },
+            {
+              "label": "SG60608",
+              "value": "800 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6757"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "St. Gallen",
+              "value": "-2 °C",
+              "detail": "today from -3 to 0 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Institut für Rechtsmedizin: Stabwechsel erfolgt",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/institut-fuer-rechtsmedizin-stabwechsel-erfolgt-2026-12-01/"
+            },
+            {
+              "label": "Klinik für Radio-Onkologie: Chefarzt-Nachfolge",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/klinik-fuer-radio-onkologie-chefarzt-nachfolge-2026-12-01/"
+            },
             {
               "label": "Neues Fast-Track-Angebot der Rheumatologie",
               "date": "2026-11-26",
@@ -239,33 +359,23 @@
               "label": "Freitag, 13.11.2026 Reformpartnerschaft, öffentliche Gesundheit, 1450 und Digitalisierung",
               "date": "2026-11-13",
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
-            },
-            {
-              "label": "Donnerstag, 12.11.2026 Frauengesundheitstag 2026: Forschungsergebnisse wirksam in die Praxis bringen",
-              "date": "2026-11-12",
-              "url": "https://presse.vorarlberg.at/land/public/Frauengesundheitstag-2026-Forschungsergebnisse-wirksam-in-die-Praxis-bringen"
-            },
-            {
-              "label": "Gewinn Wissenschaftspreis 2026 in Mikrochirurgie",
-              "date": "2026-11-12",
-              "url": "https://www.h-och.ch/ueber-uns/news/gewinn-wissenschaftspreis-2026-in-mikrochirurgie-2026-11-12/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
-        {
-          "title": "SBB close the ticket offices in St.Margrethen and Uznach",
-          "url": "/en/st-gallen-articles/sbb-ticket-counters-st-margrethen-uznach/",
-          "excerpt": "From the beginning of 2027, SBB are focusing on self-service in St.Margrethen and Uznach: 3% of tickets are still sold at the counter.",
-          "date": "2026-10-23T00:23:33.274Z"
-        },
         {
           "title": "Health insurance funds: administration ranges from 103 to 445 francs",
           "url": "/en/st-gallen-articles/health-insurance-funds-administration-ranges-from-103-to-445-francs/",
           "excerpt": "In 2025, the average administrative costs of Swiss health insurers were 191,15 CHF per person, with a minimum of 103,35 CHF and a maximum of 445,20 CHF.",
           "date": "2026-10-08T10:59:45.512Z"
+        },
+        {
+          "title": "SBB close the ticket offices in St.Margrethen and Uznach",
+          "url": "/en/st-gallen-articles/sbb-ticket-counters-st-margrethen-uznach/",
+          "excerpt": "From the beginning of 2027, SBB are focusing on self-service in St.Margrethen and Uznach: 3% of tickets are still sold at the counter.",
+          "date": "2026-10-23T00:23:33.274Z"
         },
         {
           "title": "Residence Permit B St. Gallen: Requirements and Renewal",
@@ -327,7 +437,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SG",
@@ -340,6 +450,11 @@
           "value": "577.10 CHF",
           "note": "Prämienregion 1, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "10",
+          "note": "mittleres Gebot 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -369,10 +484,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "SG7266",
+              "value": "3’950 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
+            },
+            {
+              "label": "SG71101",
+              "value": "1’000 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6758"
+            },
+            {
+              "label": "SG60608",
+              "value": "800 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6757"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "St. Gallen",
+              "value": "-2 °C",
+              "detail": "heute -3 bis 0 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Institut für Rechtsmedizin: Stabwechsel erfolgt",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/institut-fuer-rechtsmedizin-stabwechsel-erfolgt-2026-12-01/"
+            },
+            {
+              "label": "Klinik für Radio-Onkologie: Chefarzt-Nachfolge",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/klinik-fuer-radio-onkologie-chefarzt-nachfolge-2026-12-01/"
+            },
             {
               "label": "Neues Fast-Track-Angebot der Rheumatologie",
               "date": "2026-11-26",
@@ -392,33 +562,23 @@
               "label": "Freitag, 13.11.2026 Reformpartnerschaft, öffentliche Gesundheit, 1450 und Digitalisierung",
               "date": "2026-11-13",
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
-            },
-            {
-              "label": "Donnerstag, 12.11.2026 Frauengesundheitstag 2026: Forschungsergebnisse wirksam in die Praxis bringen",
-              "date": "2026-11-12",
-              "url": "https://presse.vorarlberg.at/land/public/Frauengesundheitstag-2026-Forschungsergebnisse-wirksam-in-die-Praxis-bringen"
-            },
-            {
-              "label": "Gewinn Wissenschaftspreis 2026 in Mikrochirurgie",
-              "date": "2026-11-12",
-              "url": "https://www.h-och.ch/ueber-uns/news/gewinn-wissenschaftspreis-2026-in-mikrochirurgie-2026-11-12/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
-        {
-          "title": "SBB schließen Schalter in St.Margrethen und Uznach",
-          "url": "/de/st-gallen-artikel/sbb-schalter-st-margrethen-uznach/",
-          "excerpt": "Ab Anfang 2027 setzen die SBB in St.Margrethen und Uznach auf Selbstbedienung: 3% der Tickets werden noch am Schalter verkauft.",
-          "date": "2026-10-23T00:23:33.274Z"
-        },
         {
           "title": "Krankenkassen: Verwaltungskosten reichen von 103 bis 445 Franken",
           "url": "/de/st-gallen-artikel/krankenkassen-verwaltungskosten-reichen-von-103-bis-445-franken/",
           "excerpt": "Im Jahr 2025 betrugen die durchschnittlichen Verwaltungskosten der Schweizer Krankenkassen 191,15 CHF pro Person, mit einem Minimum von 103,35 CHF und einem Maximum von 445,20 CHF.",
           "date": "2026-10-08T10:59:45.512Z"
+        },
+        {
+          "title": "SBB schließen Schalter in St.Margrethen und Uznach",
+          "url": "/de/st-gallen-artikel/sbb-schalter-st-margrethen-uznach/",
+          "excerpt": "Ab Anfang 2027 setzen die SBB in St.Margrethen und Uznach auf Selbstbedienung: 3% der Tickets werden noch am Schalter verkauft.",
+          "date": "2026-10-23T00:23:33.274Z"
         },
         {
           "title": "Aufenthaltsbewilligung B St. Gallen: Voraussetzungen und Verlängerung",
@@ -480,7 +640,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SG",
@@ -493,6 +653,11 @@
           "value": "577,10 CHF",
           "note": "région de primes 1, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "10",
+          "note": "offre centrale 600 CHF"
         }
       ],
       "dataBlocks": [
@@ -522,10 +687,65 @@
           "updatedAt": "2026-11-15T11:58:26.359Z"
         },
         {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "SG7266",
+              "value": "3 950 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
+            },
+            {
+              "label": "SG71101",
+              "value": "1 000 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6758"
+            },
+            {
+              "label": "SG60608",
+              "value": "800 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T18:30:00.000Z",
+              "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6757"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "St. Gallen",
+              "value": "-2 °C",
+              "detail": "aujourd’hui de -3 à 0 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
+        },
+        {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Institut für Rechtsmedizin: Stabwechsel erfolgt",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/institut-fuer-rechtsmedizin-stabwechsel-erfolgt-2026-12-01/"
+            },
+            {
+              "label": "Klinik für Radio-Onkologie: Chefarzt-Nachfolge",
+              "date": "2026-12-01",
+              "url": "https://www.h-och.ch/ueber-uns/news/klinik-fuer-radio-onkologie-chefarzt-nachfolge-2026-12-01/"
+            },
             {
               "label": "Neues Fast-Track-Angebot der Rheumatologie",
               "date": "2026-11-26",
@@ -545,33 +765,23 @@
               "label": "Freitag, 13.11.2026 Reformpartnerschaft, öffentliche Gesundheit, 1450 und Digitalisierung",
               "date": "2026-11-13",
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
-            },
-            {
-              "label": "Donnerstag, 12.11.2026 Frauengesundheitstag 2026: Forschungsergebnisse wirksam in die Praxis bringen",
-              "date": "2026-11-12",
-              "url": "https://presse.vorarlberg.at/land/public/Frauengesundheitstag-2026-Forschungsergebnisse-wirksam-in-die-Praxis-bringen"
-            },
-            {
-              "label": "Gewinn Wissenschaftspreis 2026 in Mikrochirurgie",
-              "date": "2026-11-12",
-              "url": "https://www.h-och.ch/ueber-uns/news/gewinn-wissenschaftspreis-2026-in-mikrochirurgie-2026-11-12/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
-        {
-          "title": "Les SBB ferment les guichets à St.Margrethen et Uznach",
-          "url": "/fr/articles-saint-gall/guichets-sbb-st-margrethen-uznach/",
-          "excerpt": "À partir du début de 2027, les SBB misent sur le libre-service à St.Margrethen et Uznach : 3% des billets sont encore vendus au guichet.",
-          "date": "2026-10-23T00:23:33.274Z"
-        },
         {
           "title": "Caisses-maladie : les coûts administratifs varient de 103 à 445 francs",
           "url": "/fr/articles-saint-gall/caisses-maladie-les-couts-administratifs-varient-de-103-a-445-francs/",
           "excerpt": "En 2025, les coûts administratifs moyens des caisses-maladie suisses se sont élevés à 191,15 CHF par personne, avec un minimum de 103,35 CHF et un maximum de 445,20 CHF.",
           "date": "2026-10-08T10:59:45.512Z"
+        },
+        {
+          "title": "Les SBB ferment les guichets à St.Margrethen et Uznach",
+          "url": "/fr/articles-saint-gall/guichets-sbb-st-margrethen-uznach/",
+          "excerpt": "À partir du début de 2027, les SBB misent sur le libre-service à St.Margrethen et Uznach : 3% des billets sont encore vendus au guichet.",
+          "date": "2026-10-23T00:23:33.274Z"
         },
         {
           "title": "Permis de séjour B Saint-Gall : exigences et renouvellement",
@@ -629,7 +839,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

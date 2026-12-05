@@ -191,7 +191,7 @@ test('il listener separato ascolta solo publish-api verde su main', () => {
   assert.match(apiOnlyListenerWorkflow, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/u);
   assert.match(apiOnlyListenerWorkflow, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/u);
   assert.match(apiOnlyListenerWorkflow, /actions: write/u);
-  assert.doesNotMatch(apiOnlyListenerWorkflow, /FIREBASE_SERVICE_ACCOUNT_JSON|GITHUB_PAT_NANAKO/u);
+  assert.doesNotMatch(apiOnlyListenerWorkflow, /FIREBASE_SERVICE_ACCOUNT_JSON|CORPUS_RUNTIME_PAT/u);
   assert.doesNotMatch(workflow, /^  workflow_run:/mu, 'la workflow Fast non deve creare run di follow-up');
 });
 
@@ -721,7 +721,7 @@ test('il coordinator prepara Remote Config prima del dispatch API', () => {
 test('reconcile evita un backfill duplicato sulla stessa revisione e conserva la coorte del flip', () => {
   const source = readFileSync(new URL('../../.github/workflows/reconcile-section-pages.yml', import.meta.url), 'utf8');
   assert.match(source, /^  actions: write/m);
-  assert.doesNotMatch(source, /GITHUB_PAT_NANAKO|FIREBASE_SERVICE_ACCOUNT_JSON/);
+  assert.doesNotMatch(source, /CORPUS_RUNTIME_PAT|FIREBASE_SERVICE_ACCOUNT_JSON/);
   assert.ok(source.includes('GH_TOKEN: ${{ github.token }}\n          PENDING_EDGE_FLIP:'));
   assert.ok(source.includes('GH_TOKEN: ${{ github.token }}\n          REPOSITORY: ${{ github.repository }}\n          SOURCE_COMMIT:'));
   const start = source.indexOf('          set -euo pipefail', source.indexOf('- name: Backfill (dispatch'));

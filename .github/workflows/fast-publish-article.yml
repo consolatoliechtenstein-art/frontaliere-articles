@@ -795,8 +795,10 @@ jobs:
         if: needs.resolve.outputs.skip != 'true'
         run: bash scripts/lib/npm-ci-retry.sh
 
-      - name: Authenticate editorial shard publisher
-        if: needs.resolve.outputs.skip != 'true' && (matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
+      # Ogni shard (editoriali e uri/vaud/vallese) legge Remote Config con la
+      # stessa identita' federata: il repo non ha chiavi di service account.
+      - name: Authenticate shard publisher
+        if: needs.resolve.outputs.skip != 'true'
         uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
           project_id: frontaliere-ticino
@@ -804,19 +806,6 @@ jobs:
           service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
           create_credentials_file: true
           export_environment_variables: true
-
-      - name: Prepare Firebase credentials
-        if: needs.resolve.outputs.skip != 'true' && !(matrix.target.shard == 'articolifrontaliere' || matrix.target.shard == 'articolisvizzera')
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON is not set — Remote Config is the only source of the shard PAT and the R2 credentials"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
 
       - name: Load secrets from Remote Config
         if: needs.resolve.outputs.skip != 'true'

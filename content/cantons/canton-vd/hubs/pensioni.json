@@ -4,8 +4,8 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "pensioni",
-  "updatedAt": "2026-11-26T07:02:23.749Z",
-  "contentHash": "a508cbeefe70b2a7e169b02db1dac035257accba0ee2109505fffd5ae9fc54ce",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "60b3f73711f8b292e253eb709d8ece31f28e48d10aa26c50f499d78351e4ad4f",
   "blocks": [
     {
       "id": "parametri-previdenza",
@@ -24,7 +24,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-25T16:08:35.229Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -136,6 +136,11 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
+              "label": "Horaires de fin 2026 et début 2027",
+              "date": "2026-12-02",
+              "url": "https://www.cpev.ch/actualites/horaires-de-fin-2026-et-debut-2027"
+            },
+            {
               "label": "Calendrier des rentes 2027",
               "date": "2026-11-17",
               "url": "https://www.cpev.ch/actualites/calendrier-des-rentes-2027"
@@ -159,14 +164,9 @@
               "label": "Une nouvelle salle communautaire disponible à Morges",
               "date": "2026-10-05",
               "url": "https://www.cpev.ch/actualites/une-nouvelle-salle-communautaire-disponible-morges"
-            },
-            {
-              "label": "Première séance d’information et d’échange avec les parties prenantes de la Caisse",
-              "date": "2026-09-30",
-              "url": "https://www.cpev.ch/actualites/premiere-seance-dinformation-et-dechange-avec-les-parties-prenantes-de-la-caisse"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -214,7 +214,7 @@
           "url": "/pensioni/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "VD",
@@ -323,6 +323,11 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
+              "label": "Horaires de fin 2026 et début 2027",
+              "date": "2026-12-02",
+              "url": "https://www.cpev.ch/actualites/horaires-de-fin-2026-et-debut-2027"
+            },
+            {
               "label": "Calendrier des rentes 2027",
               "date": "2026-11-17",
               "url": "https://www.cpev.ch/actualites/calendrier-des-rentes-2027"
@@ -346,14 +351,9 @@
               "label": "Une nouvelle salle communautaire disponible à Morges",
               "date": "2026-10-05",
               "url": "https://www.cpev.ch/actualites/une-nouvelle-salle-communautaire-disponible-morges"
-            },
-            {
-              "label": "Première séance d’information et d’échange avec les parties prenantes de la Caisse",
-              "date": "2026-09-30",
-              "url": "https://www.cpev.ch/actualites/premiere-seance-dinformation-et-dechange-avec-les-parties-prenantes-de-la-caisse"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -401,7 +401,7 @@
           "url": "/en/pensions/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "VD",
@@ -510,6 +510,11 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
+              "label": "Horaires de fin 2026 et début 2027",
+              "date": "2026-12-02",
+              "url": "https://www.cpev.ch/actualites/horaires-de-fin-2026-et-debut-2027"
+            },
+            {
               "label": "Calendrier des rentes 2027",
               "date": "2026-11-17",
               "url": "https://www.cpev.ch/actualites/calendrier-des-rentes-2027"
@@ -533,14 +538,9 @@
               "label": "Une nouvelle salle communautaire disponible à Morges",
               "date": "2026-10-05",
               "url": "https://www.cpev.ch/actualites/une-nouvelle-salle-communautaire-disponible-morges"
-            },
-            {
-              "label": "Première séance d’information et d’échange avec les parties prenantes de la Caisse",
-              "date": "2026-09-30",
-              "url": "https://www.cpev.ch/actualites/premiere-seance-dinformation-et-dechange-avec-les-parties-prenantes-de-la-caisse"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -588,7 +588,7 @@
           "url": "/de/renten/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "VD",
@@ -697,6 +697,11 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
+              "label": "Horaires de fin 2026 et début 2027",
+              "date": "2026-12-02",
+              "url": "https://www.cpev.ch/actualites/horaires-de-fin-2026-et-debut-2027"
+            },
+            {
               "label": "Calendrier des rentes 2027",
               "date": "2026-11-17",
               "url": "https://www.cpev.ch/actualites/calendrier-des-rentes-2027"
@@ -720,14 +725,9 @@
               "label": "Une nouvelle salle communautaire disponible à Morges",
               "date": "2026-10-05",
               "url": "https://www.cpev.ch/actualites/une-nouvelle-salle-communautaire-disponible-morges"
-            },
-            {
-              "label": "Première séance d’information et d’échange avec les parties prenantes de la Caisse",
-              "date": "2026-09-30",
-              "url": "https://www.cpev.ch/actualites/premiere-seance-dinformation-et-dechange-avec-les-parties-prenantes-de-la-caisse"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -775,7 +775,7 @@
           "url": "/fr/retraites/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

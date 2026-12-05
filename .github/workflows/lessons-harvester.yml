@@ -55,21 +55,25 @@ jobs:
       # repository's workflows. Load the current-repository PAT early so the
       # read-only duplicate guard does not spend that bucket when the PAT is
       # available; the guard still falls back to GITHUB_TOKEN fail-closed.
-      - name: Prepare Firebase credentials for open-proposal guard
+      - name: Authenticate Remote Config (workload identity) — for open-proposal guard
+        id: corpus_rc_auth
         continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente: il guard userà il GITHUB_TOKEN e resterà fail-closed"
-            exit 0
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/lessons-codex-sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/lessons-codex-sa.json" >> "$GITHUB_ENV"
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load current-repository API credentials for open-proposal guard
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # One pending proposal at a time: if a harvest PR is already open and
@@ -101,12 +105,12 @@ jobs:
           # a green guard.
           set -euo pipefail
           echo "api_pat_loaded=false" >> "$GITHUB_OUTPUT"
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
             echo "api_pat_loaded=true" >> "$GITHUB_OUTPUT"
             echo "Open-proposal guard uses the current-repository PAT for its read-only API call."
           else
-            echo "::warning::GITHUB_PAT_NANAKO non disponibile: il guard usa GITHUB_TOKEN e resta fail-closed"
+            echo "::warning::CORPUS_RUNTIME_PAT non disponibile: il guard usa GITHUB_TOKEN e resta fail-closed"
           fi
           # `head.repo.full_name == env.REPO`: su una PR da un FORK `head.ref` non
           # e' qualificato, quindi chiunque puo' aprire un branch chiamato come
@@ -184,30 +188,34 @@ jobs:
       # The Codex bridge performs the proposal commit/push and opens a PR. A
       # GITHUB_TOKEN would suppress the PR event and leave the proposal without
       # tests/review, so the current-repository PAT is loaded before the action.
-      - name: Prepare Firebase credentials for Lessons Codex bridge
+      - name: Authenticate Remote Config (workload identity) — for Lessons Codex bridge
+        id: corpus_rc_auth_2
         if: steps.guard.outputs.open_proposals == '0' && steps.harvest.outputs.has_novel == 'true' && steps.guard.outputs.api_pat_loaded != 'true'
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -z "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT_JSON assente: il bridge Codex non può caricare GITHUB_PAT_NANAKO"
-            exit 1
-          fi
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/lessons-codex-sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/lessons-codex-sa.json" >> "$GITHUB_ENV"
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load current-repository Codex credentials
         if: steps.guard.outputs.open_proposals == '0' && steps.harvest.outputs.has_novel == 'true' && steps.guard.outputs.api_pat_loaded != 'true'
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth_2.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Require current-repository Codex PAT
         if: steps.guard.outputs.open_proposals == '0' && steps.harvest.outputs.has_novel == 'true'
         run: |
           set -euo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::error::GITHUB_PAT_NANAKO assente: il Codex bridge resta fail-closed"
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::error::CORPUS_RUNTIME_PAT assente: il Codex bridge resta fail-closed"
             exit 1
           fi
 
@@ -221,8 +229,8 @@ jobs:
           REPO: ${{ github.repository }}
         with:
           codex_auth_json: ${{ secrets.CODEX_AUTH_JSON }}
-          github_token: ${{ env.GITHUB_PAT_NANAKO }}
-          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          github_token: ${{ env.CORPUS_RUNTIME_PAT }}
+          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}
           # The runner GITHUB_TOKEN remains available only to zero-agent
           # bookkeeping steps; it is never an operational Codex credential.
           # Schedule/manual-dispatch → actor umano (owner) oggi, ma stesso

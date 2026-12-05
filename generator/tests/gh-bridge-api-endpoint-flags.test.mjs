@@ -11,10 +11,15 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CORPUS_REPOSITORY,
   resolveGhScope,
   validateGhArgs,
 } from '../../.github/actions/claude-codex-fallback/gh-bridge-server.mjs';
+
+// Fixture owner: the bridge derives its corpus from the runner environment, so
+// the test pins the environment instead of a hard-coded production account.
+const CORPUS_REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
+delete process.env.GITHUB_REPOSITORY;
+process.env.CODEX_GH_CORPUS_REPOSITORY = CORPUS_REPOSITORY;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = 'valerielinc-ops/frontaliere-si-o-no';

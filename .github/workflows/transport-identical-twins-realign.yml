@@ -35,6 +35,7 @@ on:
         default: false
 
 permissions:
+  id-token: write
   contents: write
   pull-requests: read
 
@@ -89,19 +90,25 @@ jobs:
       # Il PAT corpus-owned permette il push sul branch protetto quando le
       # regole lo consentono; senza caricarlo il job non può materializzare la
       # correzione del solo manifest.
-      - name: Write Firebase SA (se presente)
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
         continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -uo pipefail
-          if [ -n "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-sa.json"
-            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Riallinea e committa la baseline su main
@@ -111,9 +118,9 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::warning::Nessun GITHUB_PAT_NANAKO runtime → riallineamento post-merge inerte."
+            echo "::warning::Nessun CORPUS_RUNTIME_PAT runtime → riallineamento post-merge inerte."
             exit 0
           fi
           export GH_TOKEN="$runtime_pat"
@@ -162,10 +169,10 @@ jobs:
       - name: PAT assente — segnala il blocco
         if: always() && hashFiles('.github/workflows/transport-identical-twins-realign.yml') != ''
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
             exit 0
           fi
-          echo "::error::GITHUB_PAT_NANAKO assente: la correzione post-merge del manifest è blocked: credenziale Remote Config non disponibile."
+          echo "::error::CORPUS_RUNTIME_PAT assente: la correzione post-merge del manifest è blocked: credenziale Remote Config non disponibile."
           exit 1
 
   realign-adapted:
@@ -185,19 +192,25 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Write Firebase SA (se presente)
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth_2
         continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -uo pipefail
-          if [ -n "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-sa.json"
-            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth_2.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # Le letture (PR del corpus, storia e PR del sito) usano il PAT caricato
@@ -217,7 +230,7 @@ jobs:
           args=()
           if [ -n "${INPUT_PATHS:-}" ]; then args+=("--paths=${INPUT_PATHS}"); fi
           if [ -n "${INPUT_SITE_PRS:-}" ]; then args+=("--site-prs=${INPUT_SITE_PRS}"); fi
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -n "$runtime_pat" ]; then
             export GH_TOKEN="$runtime_pat"
           fi
@@ -226,7 +239,7 @@ jobs:
             # lo stesso, ma il job resta rosso per dire che non ha scritto.
             node scripts/ci/realign-adapted-baseline.mjs --dry-run ${args[@]+"${args[@]}"}
             if [ "${INPUT_DRY_RUN:-}" != "true" ]; then
-              echo "::error::GITHUB_PAT_NANAKO assente: il riallineamento delle baseline adapted è blocked: credenziale Remote Config non disponibile."
+              echo "::error::CORPUS_RUNTIME_PAT assente: il riallineamento delle baseline adapted è blocked: credenziale Remote Config non disponibile."
               exit 1
             fi
             exit 0

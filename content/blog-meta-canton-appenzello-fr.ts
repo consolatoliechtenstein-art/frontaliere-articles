@@ -105,6 +105,9 @@ const blogMetaCantonAppenzelloFr: Record<string, string> = {
     'blog.article.vigilanza-stato-civile.title': 'Saint-Gall assume la surveillance de l’état civil',
     'blog.article.vigilanza-stato-civile.excerpt': 'En août 2026, le Conseil cantonal d’Appenzell Rhodes-Extérieures a modifié la loi, base indiquée pour le transfert de la surveillance à Saint-Gall.',
     'blog.article.vigilanza-stato-civile.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.voto-polizia-appenzello.title': 'La loi sur la police d’Appenzell Rhodes-Extérieures est soumise au vote',
+    'blog.article.voto-polizia-appenzello.excerpt': 'Le Conseil cantonal a approuvé la révision le 24 août ; le Gouvernement a confirmé le référendum.',
+    'blog.article.voto-polizia-appenzello.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonAppenzelloFr;

@@ -56,16 +56,9 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Prepare Firebase credentials for rate-limit reads
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: >-
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/orphan-push-warn-sa.json; echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/orphan-push-warn-sa.json" >> "$GITHUB_ENV"; else echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente — orphan-push-warn resta sul GITHUB_TOKEN."; fi
-
-      - name: Load secrets from Remote Config for rate-limit reads
-        continue-on-error: true
-        run: node orphan-rc-loader/generator/scripts/load-rc-env.mjs
-
+      # No Remote Config here: this workflow only runs on pushes to branches other
+      # than main, and workload identity federation is accepted only for main.
+      # The rate-limit report below uses the job GITHUB_TOKEN.
       - name: Classify push on a closed PR branch (orphan push)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,11 +73,12 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           set -uo pipefail
+          # shellcheck disable=SC2329 # invoked through the EXIT trap below
           report_budget() {
             token_name=GITHUB_TOKEN
-            if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-              export GH_TOKEN="$GITHUB_PAT_NANAKO"
-              token_name=GITHUB_PAT_NANAKO
+            if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+              export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+              token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
             fi
             if [ -f orphan-rc-loader/scripts/ci/report-rate-limit-budget.mjs ]; then
               RATE_LIMIT_WORKFLOW=orphan-push-warn RATE_LIMIT_TOKEN_NAME="$token_name" \
@@ -93,8 +87,8 @@ jobs:
             rm -f /tmp/orphan-push-warn-sa.json
           }
           trap report_budget EXIT
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           # Niente `set -e`: un gh che fallisce non deve rendere rosso il push.
           # Il job e' un segnale; l'exit e' sempre 0.

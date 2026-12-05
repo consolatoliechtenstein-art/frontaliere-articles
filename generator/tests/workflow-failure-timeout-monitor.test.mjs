@@ -101,7 +101,7 @@ test('il monitor esegue anche il resolver delle issue timeout scoped', () => {
   assert.match(resolve, /^        continue-on-error: true$/m);
   assert.match(resolve, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   assert.match(resolve, /GH_REPO: \$\{\{ github\.repository \}\}/);
-  assert.match(resolve, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"/);
+  assert.match(resolve, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   assert.match(resolve, /node scripts\/ci\/scan-job-timeouts\.mjs --resolve --dry-run/);
   assert.match(resolve, /else\n\s+node scripts\/ci\/scan-job-timeouts\.mjs --resolve\n\s+fi/);
   assert.equal(

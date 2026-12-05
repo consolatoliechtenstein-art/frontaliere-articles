@@ -418,20 +418,25 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Prepare Firebase credentials for site routing
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          if [ -n "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/review-scope-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/review-scope-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente: routing identical senza token sito sarà fail-closed."
-          fi
+      - name: Authenticate Remote Config (workload identity) — for site routing
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load site token from Remote Config
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Materialize trusted review scope from main
@@ -654,20 +659,26 @@ jobs:
           cache: npm
 
 
-      - name: Prepare Firebase credentials
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "⚠️ Nessuna Firebase SA — GITHUB_PAT non caricato; il push del fix userà GITHUB_TOKEN (non ri-triggera la re-review automatica)."
-          fi
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth_2
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config (GITHUB_PAT)
         id: load_rc_env
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth_2.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # Primary identity for the fix push below = GitHub App installation token
@@ -695,7 +706,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if [ -n "${APP_TOKEN:-}" ] || [ -n "${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}" ]; then
+          if [ -n "${APP_TOKEN:-}" ] || [ -n "${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}" ]; then
             echo "Token operativo runtime disponibile: nessun alert token-down."
             exit 0
           fi
@@ -717,8 +728,8 @@ jobs:
         # Il lease è una scansione ad alto volume: preferisce il PAT runtime,
         # così non consuma il bucket REST dell'installation GITHUB_TOKEN.
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           node scripts/ci/check-quota-backoff.mjs
 
@@ -743,7 +754,7 @@ jobs:
       # workflow: il secondo percorso può essere valutato prima dell'aggiornamento
       # di GITHUB_ENV e trasformare un token valido in una falsa assenza.
       # APP_TOKEN_WORKFLOWS è la capability verificata da mint-app-token.mjs;
-      # GITHUB_PAT_NANAKO resta il fallback con scope workflows storico.
+      # CORPUS_RUNTIME_PAT resta il fallback con scope workflows storico.
       - name: Round cap + capability guard + tier
         id: guard
         if: steps.quota_lease.outputs.lease_allowed == 'true'
@@ -755,8 +766,8 @@ jobs:
         run: |
           set -uo pipefail
           write_output() { printf '%s\n' "$1" >> "$GITHUB_OUTPUT"; }
-          runtime_pat="${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}"
-          workflow_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}"
+          workflow_pat="${CORPUS_RUNTIME_PAT:-}"
           has_push_token=false
           has_workflows_token=false
           if [ -n "${APP_TOKEN:-}" ]; then
@@ -1006,7 +1017,7 @@ jobs:
         run: |
           set -euo pipefail
           push_token="${APP_TOKEN:-}"
-          runtime_pat="${GITHUB_PAT_NANAKO:-${GITHUB_PAT:-}}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-${GITHUB_PAT:-}}"
           if [ -z "$push_token" ] \
             || { [ "${APP_TOKEN_WORKFLOWS:-false}" != "true" ] && [ -n "$runtime_pat" ]; }; then
             push_token="$runtime_pat"
@@ -1473,8 +1484,8 @@ jobs:
           # essere usato come credenziale operativa per un fix che deve innescare
           # la re-review dentro tests.yml. L'action si ferma prima di invocare
           # Codex quando il PAT esplicito manca.
-          github_token: ${{ env.GITHUB_PAT_NANAKO }}
-          codex_github_token: ${{ env.GITHUB_PAT_NANAKO }}
+          github_token: ${{ env.CORPUS_RUNTIME_PAT }}
+          codex_github_token: ${{ env.CORPUS_RUNTIME_PAT }}
           # Le review/PR autonome sono di claude[bot] / github-actions[bot] /
           # frontaliere-automation[bot] (App): le PR aggiornate via App token
           # triggerano con actor = l'App → senza whitelist la action aborta
@@ -1868,7 +1879,7 @@ jobs:
           QUOTA_LEASE_TARGET: ${{ needs.preflight.outputs.pr_number }}
           QUOTA_LEASE_TOKEN: ${{ steps.quota_lease.outputs.lease_token }}
         run: |
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
           fi
           node scripts/ci/release-quota-lease.mjs

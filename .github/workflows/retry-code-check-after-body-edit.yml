@@ -31,6 +31,7 @@ on:
     types: [edited]
 
 permissions:
+  id-token: write
   actions: write
   checks: write
   contents: read
@@ -71,19 +72,25 @@ jobs:
             generator/scripts/lib/fetch-with-ref-timeout.mjs
           persist-credentials: false
 
-      - name: Prepare Firebase credentials for runtime read token
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/body-recovery-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/body-recovery-sa.json" >> "$GITHUB_ENV"
-          else
-            echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON assente — body recovery resta sul GITHUB_TOKEN."
-          fi
+      - name: Authenticate Remote Config (workload identity) — for runtime read token
+        id: corpus_rc_auth
+        continue-on-error: true
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
       - name: Load secrets from Remote Config for runtime read token
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       - name: Retry a failed body or review gate on the current head
@@ -116,7 +123,7 @@ jobs:
             const failClosedReserveMs = Math.min(15000, Math.max(1, Math.floor(recoveryWindowMs / 10)));
             const retryDeadline = recoveryDeadline - failClosedReserveMs;
             const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-            const runtimeReadToken = process.env.GITHUB_PAT_NANAKO || '';
+            const runtimeReadToken = process.env.CORPUS_RUNTIME_PAT || '';
             const withRuntimeReadToken = options => runtimeReadToken
               ? {
                 ...options,
@@ -399,9 +406,9 @@ jobs:
           RATE_LIMIT_WORKFLOW: retry-code-check-after-body-edit
         run: |
           token_name=GITHUB_TOKEN
-          if [ -n "${GITHUB_PAT_NANAKO:-}" ]; then
-            export GH_TOKEN="$GITHUB_PAT_NANAKO"
-            token_name=GITHUB_PAT_NANAKO
+          if [ -n "${CORPUS_RUNTIME_PAT:-}" ]; then
+            export GH_TOKEN="$CORPUS_RUNTIME_PAT"
+            token_name=GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART
           fi
           RATE_LIMIT_TOKEN_NAME="$token_name" node scripts/ci/report-rate-limit-budget.mjs
 

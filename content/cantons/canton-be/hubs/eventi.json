@@ -4,17 +4,17 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "eventi",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "8213ff8921dc12f393a9d50cfc72f1300d60da3a16348bf0551be7e402545223",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "b2016bb625fec56614660771694b9461401c2ab7204bc3288b6ae6a807eb16e6",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-11-27T16:21:34.268Z",
+      "updatedAt": "2026-12-04T12:37:38.762Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "180",
+          "value": "157",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Christmas exhibition Oey",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/christmas-exhibition-oey/"
-            },
-            {
-              "label": "Esperienza del mercatino di Natale di Brienz",
-              "detail": "Brienz, Brienz (BE)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/esperienza-del-mercatino-di-natale-di-brienz-2025/"
-            },
-            {
-              "label": "Weihnachtsreiten",
-              "detail": "Schwarzenburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsreiten/"
-            },
-            {
-              "label": "31th Course des Pavés",
-              "detail": "La Neuveville",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/31th-course-des-paves/"
-            },
-            {
-              "label": "Diemtigtal Star Trail",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/diemtigtal-star-trail/"
-            },
-            {
-              "label": "Sarina School Swimming Competition",
-              "detail": "Hallenbad Sportzentrum Gstaad AG, Saanen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/sarina-schulwettschwimmen/"
-            },
-            {
-              "label": "Repair Café \" Reparieren statt wegwerfen\"",
-              "detail": "Freizeitstätte Langnau, Langnau im Emmental",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/langnau-im-emmental/repair-cafe-reparieren-statt-wegwerfen_ATJAJ8D"
-            },
-            {
-              "label": "Eisbaden & Atmung Workshop",
+              "label": "noe&friends | christmas specials",
               "detail": "Bern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eisbaden-atmung-workshop/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
             },
             {
-              "label": "Visite guidée Nouveau Musée Bienne (NMB)",
+              "label": "Stärnesinge",
+              "detail": "Gemeindeverwaltung Laupen, Laupen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+            },
+            {
+              "label": "Märit im Advent",
+              "detail": "Schulhaus Eriswil, Eriswil",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+            },
+            {
+              "label": "Weihnachtstage auf dem Bauernhof",
+              "detail": "Oberbalm",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+            },
+            {
+              "label": "Grittibänz et Contes",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/visite-guidee-nouveau-musee-bienne-nmb/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
             },
             {
-              "label": "Alexandra Frosio \"Café Schwuppdiwupp\" für Kinder ab 5 Jahren",
-              "detail": "Theater \"die Tonne\", Laupen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/alexandra-frosio-cafe-schwuppdiwupp-fuer-kinder-ab-5-jahren/"
+              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
+              "detail": "Oey-Diemtigen, Diemtigen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+            },
+            {
+              "label": "Chlouse-Märit Spiez",
+              "detail": "Spiez Marketing AG, Spiez",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
+            },
+            {
+              "label": "Concerts of the Cantate Choir Zweisimmen",
+              "detail": "Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
+            },
+            {
+              "label": "Konzerte des Cantate Chors Zweisimmen",
+              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
+            },
+            {
+              "label": "Eine Weihnachtserzählung nach Charles Dickens",
+              "detail": "Interlaken",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/berna/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -113,7 +113,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -153,7 +153,7 @@
           "url": "/eventi/berna/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BE",
@@ -163,7 +163,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "180",
+          "value": "157",
           "note": "from the site’s events calendar"
         }
       ],
@@ -174,69 +174,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Christmas exhibition Oey",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/christmas-exhibition-oey/"
-            },
-            {
-              "label": "Experience Christmas Market Brienz",
-              "detail": "Brienz, Brienz (BE)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/esperienza-del-mercatino-di-natale-di-brienz-2025/"
-            },
-            {
-              "label": "Weihnachtsreiten",
-              "detail": "Schwarzenburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsreiten/"
-            },
-            {
-              "label": "31th Course des Pavés",
-              "detail": "La Neuveville",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/31th-course-des-paves/"
-            },
-            {
-              "label": "Diemtigtal Star Trail",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/diemtigtal-star-trail/"
-            },
-            {
-              "label": "Sarina School Swimming Competition",
-              "detail": "Hallenbad Sportzentrum Gstaad AG, Saanen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/sarina-schulwettschwimmen/"
-            },
-            {
-              "label": "Repair Café \" Reparieren statt wegwerfen\"",
-              "detail": "Freizeitstätte Langnau, Langnau im Emmental",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/langnau-im-emmental/repair-cafe-reparieren-statt-wegwerfen_ATJAJ8D"
-            },
-            {
-              "label": "Eisbaden & Atmung Workshop",
+              "label": "noe&friends | christmas specials",
               "detail": "Bern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eisbaden-atmung-workshop/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
             },
             {
-              "label": "Visite guidée Nouveau Musée Bienne (NMB)",
+              "label": "Stärnesinge",
+              "detail": "Gemeindeverwaltung Laupen, Laupen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+            },
+            {
+              "label": "Märit im Advent",
+              "detail": "Schulhaus Eriswil, Eriswil",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+            },
+            {
+              "label": "Weihnachtstage auf dem Bauernhof",
+              "detail": "Oberbalm",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+            },
+            {
+              "label": "Grittibänz et Contes",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/visite-guidee-nouveau-musee-bienne-nmb/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
             },
             {
-              "label": "Alexandra Frosio \"Café Schwuppdiwupp\" für Kinder ab 5 Jahren",
-              "detail": "Theater \"die Tonne\", Laupen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/alexandra-frosio-cafe-schwuppdiwupp-fuer-kinder-ab-5-jahren/"
+              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
+              "detail": "Oey-Diemtigen, Diemtigen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+            },
+            {
+              "label": "Chlouse-Märit Spiez",
+              "detail": "Spiez Marketing AG, Spiez",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
+            },
+            {
+              "label": "Concerts of the Cantate Choir Zweisimmen",
+              "detail": "Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
+            },
+            {
+              "label": "Concerts of the Cantate Choir Zweisimmen",
+              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
+            },
+            {
+              "label": "Eine Weihnachtserzählung nach Charles Dickens",
+              "detail": "Interlaken",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/bern/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -249,7 +249,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -289,7 +289,7 @@
           "url": "/en/events/bern/this-weekend/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BE",
@@ -299,7 +299,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "180",
+          "value": "157",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -310,69 +310,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Weihnachtsausstellung Oey",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/christmas-exhibition-oey/"
-            },
-            {
-              "label": "Erlebnis Weihnachtsmarkt Brienz",
-              "detail": "Brienz, Brienz (BE)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/esperienza-del-mercatino-di-natale-di-brienz-2025/"
-            },
-            {
-              "label": "Weihnachtsreiten",
-              "detail": "Schwarzenburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsreiten/"
-            },
-            {
-              "label": "31. Course des Pavés",
-              "detail": "La Neuveville",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/31th-course-des-paves/"
-            },
-            {
-              "label": "Diemtigtaler Sternenweg",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/diemtigtal-star-trail/"
-            },
-            {
-              "label": "Sarina-Schulwettschwimmen",
-              "detail": "Hallenbad Sportzentrum Gstaad AG, Saanen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/sarina-schulwettschwimmen/"
-            },
-            {
-              "label": "Repair Café \" Reparieren statt wegwerfen\"",
-              "detail": "Freizeitstätte Langnau, Langnau im Emmental",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/langnau-im-emmental/repair-cafe-reparieren-statt-wegwerfen_ATJAJ8D"
-            },
-            {
-              "label": "Eisbaden & Atmung Workshop",
+              "label": "noe&friends | christmas specials",
               "detail": "Bern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eisbaden-atmung-workshop/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
             },
             {
-              "label": "Visite guidée Nouveau Musée Bienne (NMB)",
+              "label": "Stärnesinge",
+              "detail": "Gemeindeverwaltung Laupen, Laupen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+            },
+            {
+              "label": "Märit im Advent",
+              "detail": "Schulhaus Eriswil, Eriswil",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+            },
+            {
+              "label": "Weihnachtstage auf dem Bauernhof",
+              "detail": "Oberbalm",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+            },
+            {
+              "label": "Grittibänz et Contes",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/visite-guidee-nouveau-musee-bienne-nmb/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
             },
             {
-              "label": "Alexandra Frosio \"Café Schwuppdiwupp\" für Kinder ab 5 Jahren",
-              "detail": "Theater \"die Tonne\", Laupen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/alexandra-frosio-cafe-schwuppdiwupp-fuer-kinder-ab-5-jahren/"
+              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
+              "detail": "Oey-Diemtigen, Diemtigen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+            },
+            {
+              "label": "Chlouse-Märit Spiez",
+              "detail": "Spiez Marketing AG, Spiez",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
+            },
+            {
+              "label": "Konzerte des Cantate Chors Zweisimmen",
+              "detail": "Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
+            },
+            {
+              "label": "Konzerte des Cantate Chors Zweisimmen",
+              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
+            },
+            {
+              "label": "Eine Weihnachtserzählung nach Charles Dickens",
+              "detail": "Interlaken",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/bern/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -385,7 +385,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -425,7 +425,7 @@
           "url": "/de/veranstaltungen/bern/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BE",
@@ -435,7 +435,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "180",
+          "value": "157",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -446,69 +446,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Exposition de Noël Oey",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/christmas-exhibition-oey/"
-            },
-            {
-              "label": "Marché de Noël de Brienz",
-              "detail": "Brienz, Brienz (BE)",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/esperienza-del-mercatino-di-natale-di-brienz-2025/"
-            },
-            {
-              "label": "Weihnachtsreiten",
-              "detail": "Schwarzenburg",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtsreiten/"
-            },
-            {
-              "label": "31ème Course des Pavés",
-              "detail": "La Neuveville",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/31th-course-des-paves/"
-            },
-            {
-              "label": "Diemtigtal Star Trail",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/diemtigtal-star-trail/"
-            },
-            {
-              "label": "Course de natation scolaire de Sarina",
-              "detail": "Hallenbad Sportzentrum Gstaad AG, Saanen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/sarina-schulwettschwimmen/"
-            },
-            {
-              "label": "Repair Café \" Reparieren statt wegwerfen\"",
-              "detail": "Freizeitstätte Langnau, Langnau im Emmental",
-              "date": "2026-11-28",
-              "url": "https://www.guidle.com/it/veranstaltungen/langnau-im-emmental/repair-cafe-reparieren-statt-wegwerfen_ATJAJ8D"
-            },
-            {
-              "label": "Eisbaden & Atmung Workshop",
+              "label": "noe&friends | christmas specials",
               "detail": "Bern",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eisbaden-atmung-workshop/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
             },
             {
-              "label": "Visite guidée Nouveau Musée Bienne (NMB)",
+              "label": "Stärnesinge",
+              "detail": "Gemeindeverwaltung Laupen, Laupen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+            },
+            {
+              "label": "Märit im Advent",
+              "detail": "Schulhaus Eriswil, Eriswil",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+            },
+            {
+              "label": "Journées de Noël à la ferme",
+              "detail": "Oberbalm",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+            },
+            {
+              "label": "Grittibänz et Contes",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/visite-guidee-nouveau-musee-bienne-nmb/"
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
             },
             {
-              "label": "Alexandra Frosio \"Café Schwuppdiwupp\" für Kinder ab 5 Jahren",
-              "detail": "Theater \"die Tonne\", Laupen",
-              "date": "2026-11-28",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/alexandra-frosio-cafe-schwuppdiwupp-fuer-kinder-ab-5-jahren/"
+              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
+              "detail": "Oey-Diemtigen, Diemtigen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+            },
+            {
+              "label": "Chlouse-Märit Spiez",
+              "detail": "Spiez Marketing AG, Spiez",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
+            },
+            {
+              "label": "Concerts du chœur Cantate de Zweisimmen",
+              "detail": "Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
+            },
+            {
+              "label": "Concerts du chœur Cantate de Zweisimmen",
+              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
+              "date": "2026-12-05",
+              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
+            },
+            {
+              "label": "Eine Weihnachtserzählung nach Charles Dickens",
+              "detail": "Interlaken",
+              "date": "2026-12-05",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/berne/",
-          "updatedAt": "2026-11-27T16:21:34.268Z"
+          "updatedAt": "2026-12-04T12:37:38.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -521,7 +521,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -561,7 +561,7 @@
           "url": "/fr/evenements/berne/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

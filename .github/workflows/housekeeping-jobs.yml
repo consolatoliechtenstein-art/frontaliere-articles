@@ -20,5 +20,7 @@ jobs:
     uses: valerielinc-ops/frontaliere-si-o-no/.github/workflows/housekeeping-jobs-logic.yml@1ad3a094c4face8ca18530e45b27a148abe52e34 # sito #15403
     with:
       lane: ${{ matrix.lane }}
-    secrets:
-      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+    # Nessun segreto passato: questo repo non ha FIREBASE_SERVICE_ACCOUNT_JSON
+    # (l'autenticazione dei workflow e' federata, WIF). Il segreto del workflow
+    # riusabile e' opzionale; finche' il sito non adotta la federazione nel
+    # `-logic`, le lane girano senza chiavi Remote Config (degradano, non falliscono).

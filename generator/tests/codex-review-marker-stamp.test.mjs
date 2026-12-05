@@ -19,7 +19,7 @@ import { reviewInputRevisions } from '../../scripts/ci/lib/review-input-revision
 const run = promisify(execFile);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ACTION_DIR = path.join(ROOT, '.github/actions/claude-codex-fallback');
-const CORPUS_REPOSITORY = 'nanakokyobashi-rgb/frontaliere-articles';
+const CORPUS_REPOSITORY = 'consolatoliechtenstein-art/frontaliere-articles';
 const SITE_REPOSITORY = 'valerielinc-ops/frontaliere-si-o-no';
 const REVIEW_PR = '8488';
 const HEAD_SHA = 'e'.repeat(40);
@@ -74,6 +74,7 @@ done
       CODEX_GH_WORKSPACE: root,
       CODEX_GH_SCRATCH: root,
       CODEX_GH_REPOSITORY: repository,
+      CODEX_GH_CORPUS_REPOSITORY: CORPUS_REPOSITORY,
       CODEX_GH_HOST: 'github.com',
       CODEX_GH_REVIEW_INPUT_REVISION: expectedRevision,
       CODEX_GH_REVIEW_PR_NUMBER: REVIEW_PR,

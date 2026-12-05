@@ -212,7 +212,30 @@ function runVerify(args) {
   return 0;
 }
 
+/**
+ * Token Search Console dal client OAuth che Remote Config consegna al loader
+ * (GSC_CLIENT_ID/GSC_CLIENT_SECRET/GSC_REFRESH_TOKEN). E' la credenziale dei
+ * workflow di Actions: l'identita' federata `corpus-actions-ci` legge solo
+ * Remote Config e non e' un utente della proprieta' Search Console.
+ */
+export async function gscOAuthToken(env = process.env, fetchImpl = fetch) {
+  const clientId = (env.GSC_CLIENT_ID || '').trim();
+  const clientSecret = (env.GSC_CLIENT_SECRET || '').trim();
+  const refreshToken = (env.GSC_REFRESH_TOKEN || '').trim();
+  if (!clientId || !clientSecret || !refreshToken) return null;
+  const res = await fetchImpl('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken, grant_type: 'refresh_token' }),
+  });
+  if (!res.ok) throw new Error(`token OAuth GSC rifiutato (${res.status})`);
+  const { access_token: token } = await res.json();
+  if (!token) throw new Error('token OAuth GSC assente nella risposta');
+  return token;
+}
+
 async function gscToken() {
+  const oauthToken = await gscOAuthToken();
+  if (oauthToken) return oauthToken;
   if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     const fallback = path.join(os.homedir(), '.config', 'frontaliere', 'sa-frontaliere-ticino.json');
     if (fs.existsSync(fallback)) process.env.GOOGLE_APPLICATION_CREDENTIALS = fallback;

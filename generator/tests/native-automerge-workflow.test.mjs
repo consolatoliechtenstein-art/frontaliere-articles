@@ -91,7 +91,7 @@ test('scarica helper affidabili dal main del corpus senza consumare la quota RES
   assert.match(source, /'scripts\/ci\/native-automerge-gate\.mjs' "\$gate_tmp"/);
   assert.match(source, /'scripts\/ci\/review-test-policy\.mjs' "\$policy_tmp"/);
   assert.match(source, /'scripts\/ci\/lib\/fetchPrFiles\.mjs' "\$files_tmp"/);
-  assert.match(source, /GITHUB_PAT_NANAKO/);
+  assert.match(source, /CORPUS_RUNTIME_PAT/);
   assert.doesNotMatch(source, /gh pr merge/);
 });
 

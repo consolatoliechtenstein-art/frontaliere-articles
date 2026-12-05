@@ -8,10 +8,17 @@
  * ─── CI mode (GitHub Actions) ────────────────────────────────────────────
  *   Writes KEY=VALUE or delimiter blocks to $GITHUB_ENV so every subsequent
  *   step sees the exact value, including values containing newlines.
- *   Run AFTER the "Prepare Firebase credentials" step:
+ *   Run AFTER a google-github-actions/auth step (workload identity
+ *   federation, no service-account key in the repository secrets) and pass its
+ *   access token. Set CORPUS_RC_LOAD_OWNER_PAT=1 to also load the corpus
+ *   owner's PAT from the firebase-server namespace as CORPUS_RUNTIME_PAT:
  *
  *     - name: Load secrets from Remote Config
- *       run: node scripts/load-rc-env.mjs
+ *       env:
+ *         CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+ *         CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+ *         CORPUS_RC_LOAD_OWNER_PAT: '1'
+ *       run: node generator/scripts/load-rc-env.mjs
  *
  * ─── Local mode ──────────────────────────────────────────────────────────
  *   Prints export KEY=VALUE lines to stdout.  Use with eval:
@@ -93,12 +100,19 @@ export const RC_TO_ENV = {
   PAGESPEED_API_KEY:              ['PAGESPEED_API_KEY'],
   FB_PAGE_ID:                     ['FB_PAGE_ID'],
   GITHUB_PAT:                     ['GITHUB_PAT', 'GH_MODELS_PAT'],
-  // Provisioned in Remote Config for the nanako-side pushes but never mapped
-  // here, which made it inert: this file is the ONLY Remote Config → env
-  // bridge, so an unmapped param stays `undefined` no matter what RC holds —
-  // exactly the trap the OMNIROUTE_PROVIDER_ALLOWLIST note below describes.
-  // Absent from RC on any project that has not created it: simply skipped.
-  GITHUB_PAT_NANAKO:              ['GITHUB_PAT_NANAKO'],
+  // The corpus owner's operational PAT lives in the `firebase-server`
+  // namespace, not in the client template every other entry reads, and only
+  // when the job opts in with CORPUS_RC_LOAD_OWNER_PAT=1: the agent jobs that
+  // keep the PAT inside the routing shell (issue-fix, issue-decompose) never
+  // ask for it, so it never reaches GITHUB_ENV there. The env name is the one
+  // the routing shell already hands to its children (CORPUS_RUNTIME_PAT).
+  // Needs the federated token (CORPUS_REMOTE_CONFIG_ACCESS_TOKEN) or a service
+  // account; without them the entry is skipped like any absent parameter.
+  GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART: {
+    source: 'server',
+    optIn: 'CORPUS_RC_LOAD_OWNER_PAT',
+    env: ['CORPUS_RUNTIME_PAT'],
+  },
   // Reddit candidates stay disabled in the corpus unless the owner explicitly
   // approves Data API use. The consumer requires the exact string "true".
   REDDIT_DATA_API_APPROVED:       ['REDDIT_DATA_API_APPROVED'],
@@ -350,9 +364,8 @@ export const RC_TO_ENV = {
   COHERE_API_KEY:                 ['COHERE_API_KEY'],
   CF_API_TOKEN:                   ['CF_API_TOKEN'],
   CF_ACCOUNT_ID:                  ['CF_ACCOUNT_ID'],
-  // Also present in RC and also unmapped until now. Same reasoning as
-  // GITHUB_PAT_NANAKO above — a credential nobody can read is not a fallback,
-  // it is a credential that looks configured.
+  // Also present in RC and also unmapped until now: a credential nobody can
+  // read is not a fallback, it is a credential that looks configured.
   CF_GLOBAL_API_KEY:              ['CF_GLOBAL_API_KEY'],
   // Cloudflare R2 S3 deploy credentials for the CDN (CDN_TARGET=r2). Derived
   // from CF_API_TOKEN by scripts/set-r2-rc.mjs (AccessKeyId = token id, Secret
@@ -655,7 +668,6 @@ export function instagramInsightsValuePolicy(rcKey) {
  * switch must not drown a real configuration drift in the warning list.
  */
 export const EXPECTED_ABSENT_RC_KEYS = new Set([
-  'GITHUB_PAT_NANAKO',
   ...Array.from({ length: 8 }, (_, index) => `GH_MODELS_PAT_${index + 2}`),
   'FIREBASE_API_KEY',
   'MAILEROO_ACCOUNT_API_KEY',
@@ -992,7 +1004,7 @@ export const RC_FETCH_TIMEOUT_MS = 30_000;
  * getRcValue() can read it. Throws on failure so the caller can fall back to
  * plain env vars.
  */
-async function fetchTemplateViaRest(source) {
+async function fetchTemplateViaRest(source, { serverProjectQuery = false } = {}) {
   let accessToken = process.env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN;
   let projectId = process.env.CORPUS_REMOTE_CONFIG_PROJECT_ID;
   if (!accessToken) {
@@ -1004,7 +1016,12 @@ async function fetchTemplateViaRest(source) {
   if (!projectId) throw new Error('Remote Config project ID is missing');
 
   const namespace = source === 'server' ? '/namespaces/firebase-server' : '';
-  const url = `https://firebaseremoteconfig.googleapis.com/v1/projects/${encodeURIComponent(projectId)}${namespace}/remoteConfig`;
+  let url = `https://firebaseremoteconfig.googleapis.com/v1/projects/${encodeURIComponent(projectId)}${namespace}/remoteConfig`;
+  // The server namespace read that corpus-github-pat.mjs performs in production
+  // names the project in the query as well; the operator path historically does not.
+  if (source === 'server' && serverProjectQuery) {
+    url += `?project=${encodeURIComponent(`projects/${projectId}`)}`;
+  }
   let lastErr;
   for (let attempt = 1; attempt <= RC_FETCH_ATTEMPTS; attempt++) {
     let rcRes;
@@ -1063,6 +1080,43 @@ function resolveRcMode() {
     return null;
   }
   return { operatorOnly, source };
+}
+
+/** A mapping is either the client-template env list or { source: 'server', optIn, env }. */
+export function rcMappingEnvKeys(mapping) {
+  return Array.isArray(mapping) ? mapping : mapping?.env ?? [];
+}
+
+/** Entries that live in the firebase-server namespace and need an explicit opt-in. */
+export function isServerRcMapping(mapping) {
+  return !Array.isArray(mapping) && mapping?.source === 'server';
+}
+
+/** Whether this job asked for at least one server-namespace parameter. */
+export function serverRcEntriesRequested(env = process.env) {
+  return Object.values(RC_TO_ENV).some((mapping) => isServerRcMapping(mapping)
+    && env[mapping.optIn] === '1');
+}
+
+/** Server templates may group parameters; getRcValue() reads a flat map. */
+export function flattenServerTemplate(template) {
+  const parameters = { ...(template?.parameters ?? {}) };
+  for (const group of Object.values(template?.parameterGroups ?? {})) {
+    Object.assign(parameters, group?.parameters ?? {});
+  }
+  return { ...template, parameters };
+}
+
+async function fetchServerTemplateForOptIn(operatorOnly) {
+  if (operatorOnly || !serverRcEntriesRequested()) return null;
+  try {
+    return flattenServerTemplate(await fetchTemplateViaRest('server', { serverProjectQuery: true }));
+  } catch (err) {
+    // Non-blocking like every other loader failure: the consumer already
+    // fails closed when CORPUS_RUNTIME_PAT is empty.
+    console.warn(`⚠️  Server Remote Config unavailable (${err.message}) — owner PAT not loaded.`);
+    return null;
+  }
 }
 
 async function main({ operatorOnly, source }) {
@@ -1134,7 +1188,7 @@ async function main({ operatorOnly, source }) {
     }
   }
 
-  await writeRcEnvironment(template, { operatorOnly, source });
+  await writeRcEnvironment(template, { operatorOnly, source }, await fetchServerTemplateForOptIn(operatorOnly));
 }
 
 export async function exportRcEnvironment(template) {
@@ -1142,7 +1196,7 @@ export async function exportRcEnvironment(template) {
   if (mode) await writeRcEnvironment(template, mode);
 }
 
-async function writeRcEnvironment(template, { operatorOnly, source }) {
+async function writeRcEnvironment(template, { operatorOnly, source }, serverTemplate = null) {
   const writeToGithubEnv = Boolean(process.env.GITHUB_ENV);
   const paramCount = Object.keys(template.parameters || {}).length;
   const statusLog = writeToGithubEnv ? console.log : console.error;
@@ -1161,9 +1215,17 @@ async function writeRcEnvironment(template, { operatorOnly, source }) {
     lines.push(writeToGithubEnv ? `${RC_LOADED_MARKER}=1` : `export ${RC_LOADED_MARKER}='1'`);
   }
 
-  for (const [rcKey, envKeys] of Object.entries(RC_TO_ENV)) {
+  for (const [rcKey, mapping] of Object.entries(RC_TO_ENV)) {
     if (rcKey.startsWith('OPERATOR_') !== operatorOnly) continue;
-    const value = getRcValue(template, rcKey, source);
+    const envKeys = rcMappingEnvKeys(mapping);
+    let value;
+    if (isServerRcMapping(mapping)) {
+      // Not requested (or the server template could not be read): nothing to do.
+      if (!serverTemplate || process.env[mapping.optIn] !== '1') continue;
+      value = getRcValue(serverTemplate, rcKey, 'server');
+    } else {
+      value = getRcValue(template, rcKey, source);
+    }
 
     // See shouldExportRcValue: getRcValue() already distinguishes "absent" (null)
     // from "present but empty" (''), and collapsing the two hid an RC key whose

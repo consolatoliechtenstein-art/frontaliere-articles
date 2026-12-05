@@ -162,22 +162,22 @@ test('guard di una PR alla volta sul prefisso bonifica/blocking-bodies, e tutti 
 test('il guard bonifica preferisce il PAT del repo prima del bucket API dell\'installation token', () => {
   const g = stepIndex((s) => /^Guard/.test(s.name));
   const guard = STEPS[g];
-  const prep = stepIndex((s) => s.name === 'Prepare Firebase credentials for open-proposal guard');
+  const prep = stepIndex((s) => s.name === 'Authenticate Remote Config (workload identity) — for open-proposal guard');
   const load = stepIndex((s) => s.name === 'Load current-repository API credentials for open-proposal guard');
   assert.ok(prep > -1 && load > prep && g > load, 'il PAT non viene preparato prima del guard');
   assert.match(guard.run, /api_pat_loaded=false/);
-  assert.match(guard.run, /if \[ -n "\$\{GITHUB_PAT_NANAKO:-\}" \]/);
-  assert.match(guard.run, /export GH_TOKEN="\$GITHUB_PAT_NANAKO"/);
-  const prepare = STEPS.find((s) => s.name === 'Prepare Firebase credentials');
+  assert.match(guard.run, /if \[ -n "\$\{CORPUS_RUNTIME_PAT:-\}" \]/);
+  assert.match(guard.run, /export GH_TOKEN="\$CORPUS_RUNTIME_PAT"/);
+  const prepare = STEPS.find((s) => s.name === 'Authenticate Remote Config (workload identity)');
   assert.ok(prepare, 'manca la preparazione delle credenziali per le scritture');
   assert.match(prepare.if, /steps\.guard\.outputs\.api_pat_loaded != 'true'/);
 });
 
-test('il branch della PR ha il prefisso del guard e il push usa GITHUB_PAT_NANAKO', () => {
+test('il branch della PR ha il prefisso del guard e il push usa CORPUS_RUNTIME_PAT', () => {
   const pr = STEPS.find((s) => /gh pr create/.test(s.run));
   assert.ok(pr, 'nessun passo apre la PR');
   assert.match(pr.run, /BRANCH="bonifica\/blocking-bodies-\$\{GITHUB_RUN_ID\}"/);
-  assert.match(pr.run, /runtime_pat="\$\{GITHUB_PAT_NANAKO:-\}"/);
+  assert.match(pr.run, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
   assert.match(pr.run, /x-access-token:\$\{runtime_pat\}@github\.com/);
   assert.match(pr.run, /git push origin "\$BRANCH"/);
   assert.doesNotMatch(pr.run, /HEAD:/, 'la bonifica non pusha mai sul branch su cui gira');
@@ -321,7 +321,7 @@ test('la rete del commit ferma le scritture false-friend senza campione, prima d
     FALSE_FRIEND_WRITTEN: '2',
     SAMPLE_VERIFIED: 'false',
     WRITTEN: '3',
-    GITHUB_PAT_NANAKO: 'x',
+    CORPUS_RUNTIME_PAT: 'x',
     PATH: `${process.env.PATH}`,
   });
   assert.equal(blocked.status, 1);
@@ -358,7 +358,7 @@ function fakeBin({ staged = 0, gh = '' } = {}) {
 
 test('la rete del commit esce 1 se i file in stage non sono le coppie scritte, prima di git commit', () => {
   const pr = STEPS.find((s) => /gh pr create/.test(s.run));
-  const base = { FALSE_FRIEND_WRITTEN: '0', SAMPLE_VERIFIED: 'false', GITHUB_PAT_NANAKO: 'x', GITHUB_RUN_ID: '1', REPO: 'o/r', OUT_DIR: '/tmp/x', LOCALE: 'en', RUN_URL: 'https://github.com/o/r/actions/runs/1' };
+  const base = { FALSE_FRIEND_WRITTEN: '0', SAMPLE_VERIFIED: 'false', CORPUS_RUNTIME_PAT: 'x', GITHUB_RUN_ID: '1', REPO: 'o/r', OUT_DIR: '/tmp/x', LOCALE: 'en', RUN_URL: 'https://github.com/o/r/actions/runs/1' };
   const mismatch = fakeBin({ staged: 1 });
   try {
     const res = runStep(pr, { ...base, WRITTEN: '2', PATH: mismatch.PATH });
@@ -547,7 +547,7 @@ test('gli input non sono interpolati dentro un run:', () => {
 });
 
 test('permessi, timeout e niente npm ci nudo', () => {
-  assert.match(SRC, /\npermissions:\n {2}contents: write\n {2}pull-requests: write\n {2}issues: read\n/);
+  assert.match(SRC, /\npermissions:\n {2}id-token: write\n {2}contents: write\n {2}pull-requests: write\n {2}issues: read\n/);
   assert.match(SRC, /timeout-minutes: 90/);
   assert.match(active, /bash scripts\/lib\/npm-ci-retry\.sh/);
 });

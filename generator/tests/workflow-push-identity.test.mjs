@@ -139,7 +139,7 @@ function census(dir = WORKFLOWS) {
 const jobFrom = (yaml) => pushIdentityOf(jobsOf(yaml)[0]);
 
 const PUSH_WITH_PAT = [
-  '          auth="$(printf \'x-access-token:%s\' "$GITHUB_PAT_NANAKO" | base64 | tr -d \'\\n\')"',
+  '          auth="$(printf \'x-access-token:%s\' "$CORPUS_RUNTIME_PAT" | base64 | tr -d \'\\n\')"',
   '          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:main',
 ];
 const workflowWith = ({ checkoutInputs = [], before = [], push = PUSH_WITH_PAT }) => [

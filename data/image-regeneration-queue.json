@@ -5,31 +5,31 @@
       "articleId": "arianna-di-claudio-roma",
       "title": "Arianna di claudio alla festa del cinema di roma",
       "fallbackImage": "/images/places/lugano-view.webp",
-      "reason": "All image providers failed for article-arianna-di-claudio-roma: openai-codex (vision gate rejected image: Generic train-platform scene fits the commuting theme, but includes a clearly visible foreground person.); fal (Fal image request fail",
+      "reason": "All image providers failed for article-arianna-di-claudio-roma: openai-codex (vision gate rejected image: Generic synthetic-looking railway scene relevant to commuting, but a clearly visible person is in the foreground.); fal (Fal image req",
       "status": "failed",
-      "failureCount": 74,
+      "failureCount": 75,
       "requestedAt": "2026-10-18T07:27:16.643Z",
-      "lastFailureAt": "2026-12-05T05:11:26.509Z"
+      "lastFailureAt": "2026-12-05T12:19:28.443Z"
     },
     {
       "articleId": "cisl-ricerca-lavoratori-ritiene",
       "title": "55,6% lavoratori frontalieri ritiene stipendio inferiore a residente svizzero",
       "fallbackImage": "/images/blog/article-ricerca-cisl-frontalieri-2026.webp",
-      "reason": "All image providers failed for article-cisl-ricerca-lavoratori-ritiene: openai-codex (vision gate rejected image: Generic synthetic editorial scene suggests a commuter reflecting on finances, with a train outside and money-related items on ",
+      "reason": "All image providers failed for article-cisl-ricerca-lavoratori-ritiene: openai-codex (vision gate rejected image: A generic commuter is clearly visible in the foreground.); fal (Fal image request failed with HTTP 403: {\"detail\":\"User is loc",
       "status": "failed",
-      "failureCount": 69,
+      "failureCount": 70,
       "requestedAt": "2026-10-24T19:06:53.846Z",
-      "lastFailureAt": "2026-12-05T05:12:41.950Z"
+      "lastFailureAt": "2026-12-05T12:20:39.696Z"
     },
     {
       "articleId": "sem-chiasso-personale-due-mesi",
       "title": "Sem riapre Chiasso: Ors cerca personale per due mesi in più",
       "fallbackImage": "/images/blog/article-chiasso-via-motta-lavoro.webp",
-      "reason": "All image providers failed for article-sem-chiasso-personale-due-mesi: openai-codex (vision gate rejected image: Generic synthetic boutique scene, but it does not clearly match the Chiasso and ORS staffing topic.); fal (Fal image request fa",
+      "reason": "All image providers failed for article-sem-chiasso-personale-due-mesi: openai-codex (vision gate rejected image: Generic synthetic transit scene relevant to the Ticino commuting context, but two recognizable people are prominent in the fore",
       "status": "failed",
-      "failureCount": 1,
+      "failureCount": 2,
       "requestedAt": "2026-11-26T08:46:31.297Z",
-      "lastFailureAt": "2026-12-05T05:13:51.506Z"
+      "lastFailureAt": "2026-12-05T12:22:12.647Z"
     },
     {
       "articleId": "protocollo-lavoro-remoto-2024",
@@ -65,44 +65,11 @@
       "articleId": "svizzera-schengen-controlli-frontalieri",
       "title": "Possibili controlli ai confini se la Svizzera esce da Schengen",
       "fallbackImage": "/images/blog/article-rapporto-consiglio-federale-schengen.webp",
-      "reason": "All image providers failed for article-svizzera-schengen-controlli-frontalieri: openai-codex (vision gate rejected image: Generic border-crossing scene with commuter traffic; a sma",
-      "status": "queued",
-      "failureCount": 0,
+      "reason": "All image providers failed for article-svizzera-schengen-controlli-frontalieri: openai-codex (vision gate rejected image: Generic synthetic-looking border checkpoint scene relevant to the subject. The car appears to show a recognizable bran",
+      "status": "failed",
+      "failureCount": 1,
       "requestedAt": "2026-11-27T10:54:42.564Z",
-      "lastFailureAt": "2026-11-27T10:54:42.564Z",
-      "retryHint": "no-text"
-    },
-    {
-      "articleId": "autorizzazione-edilizia-cantone-svitto",
-      "title": "Autorizzazione edilizia Cantone Svitto: regole e uffici cantonali",
-      "fallbackImage": "/images/blog/article-assistenza-sociale-svitto-criterio-bisogno.webp",
-      "reason": "All image providers failed for article-autorizzazione-edilizia-cantone-svitto: openai-codex (vision gate rejected image: Generic planning office scene relevant to building authoriz",
-      "status": "queued",
-      "failureCount": 0,
-      "requestedAt": "2026-11-28T00:21:37.175Z",
-      "lastFailureAt": "2026-11-28T00:21:37.175Z",
-      "retryHint": "no-text"
-    },
-    {
-      "articleId": "voto-federale-iniziative-referendum",
-      "title": "Voti federali: quattro date annuali e soglie di firme",
-      "fallbackImage": "/images/blog/article-lucerna-elezioni-calendario-voto.webp",
-      "reason": "All image providers failed for article-voto-federale-iniziative-referendum: openai-codex (vision gate rejected image: Photograph of the Swiss Parliament building in Bern; lettering",
-      "status": "queued",
-      "failureCount": 0,
-      "requestedAt": "2026-11-28T01:17:57.732Z",
-      "lastFailureAt": "2026-11-28T01:17:57.732Z",
-      "retryHint": "no-text"
-    },
-    {
-      "articleId": "lucerna-prova-corsie-autobus",
-      "title": "Lucerna prova corsie bus e modifiche alle fermate",
-      "fallbackImage": "/images/blog/article-autobus-elettrici-mendrisiotto-amsa.webp",
-      "reason": "All image providers failed for article-lucerna-prova-corsie-autobus: openai-codex (vision gate rejected image: Generic city-bus traffic scene, but vehicle plates and visible car ba",
-      "status": "queued",
-      "failureCount": 0,
-      "requestedAt": "2026-11-28T14:42:57.730Z",
-      "lastFailureAt": "2026-11-28T14:42:57.730Z",
+      "lastFailureAt": "2026-12-05T12:24:13.033Z",
       "retryHint": "no-text"
     },
     {

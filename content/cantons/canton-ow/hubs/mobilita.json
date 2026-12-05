@@ -4,17 +4,17 @@
   "section": "canton-ow",
   "canton": "OW",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T09:50:55.309Z",
-  "contentHash": "a506487d1c428249af3625848b27cb722310a9c055fb1af29a6ff5d40bb3b2d8",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "414cff727d5122041aecee3c5441fec61700d1ecad1ccfa194daca9068ad0d35",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T00:05:50.684Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -27,13 +27,13 @@
       "keyFacts": [
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "6",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "7",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
-          "value": "1",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "value": "2",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -75,6 +75,12 @@
               "date": "2026-11-21T01:33:00.000Z"
             },
             {
+              "label": "Ächerlistrasse 6064 Kerns <-> Ächerlipass, Kerns Situazione: chiusa Causa: chiusura invernale",
+              "value": "Chiusura",
+              "detail": "fine prevista: 4 aprile 2027",
+              "date": "2026-12-03T07:50:00.000Z"
+            },
+            {
               "label": "A8 Sarnen <-> Hergiswil tra Svincolo autostradale Alpnach Nord E Svincolo autostradale Alpnach Süd Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: corsie…",
               "value": "Cantiere",
               "detail": "fine prevista: 30 aprile 2027",
@@ -82,13 +88,23 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Medienmitteilung Zentralschweizer Polizeikorps: Sicher unterwegs im Strassenverkehr",
+              "date": "2026-12-03",
+              "url": "https://www.ow.ch/_rte/information/140125"
+            },
+            {
+              "label": "Änderung der Verkehrsregelnverordnung und der Verkehrszulassungsverordnung sowie Erlass einer Departementsverordnung zur einheitlichen Regelung privater Ausnahmetransportbegleitung",
+              "date": "2026-11-30",
+              "url": "https://www.ow.ch/_rte/information/140002"
+            },
             {
               "label": "Auf Panoramastrasse wird Wintersperre signalisiert",
               "date": "2026-11-19",
@@ -110,7 +126,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -144,7 +160,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-27T09:50:55.309Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "OW",
@@ -154,13 +170,13 @@
       "keyFacts": [
         {
           "label": "Road closures in force or imminent",
-          "value": "6",
-          "note": "reports as of 27 November 2026"
+          "value": "7",
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
-          "value": "1",
-          "note": "reports as of 27 November 2026"
+          "value": "2",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
@@ -202,6 +218,12 @@
               "date": "2026-11-21T01:33:00.000Z"
             },
             {
+              "label": "Ächerlistrasse 6064 Kerns <-> Ächerlipass, Kerns Situazione: chiusa Causa: chiusura invernale",
+              "value": "Closure",
+              "detail": "until 4 April 2027",
+              "date": "2026-12-03T07:50:00.000Z"
+            },
+            {
               "label": "A8 Sarnen <-> Hergiswil tra Svincolo autostradale Alpnach Nord E Svincolo autostradale Alpnach Süd Situazione: problemi di traffico cantiere, lunghezza [km] 0.5 Limitazione del traffico: corsie…",
               "value": "Roadworks",
               "detail": "until 30 April 2027",
@@ -209,13 +231,23 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Medienmitteilung Zentralschweizer Polizeikorps: Sicher unterwegs im Strassenverkehr",
+              "date": "2026-12-03",
+              "url": "https://www.ow.ch/_rte/information/140125"
+            },
+            {
+              "label": "Änderung der Verkehrsregelnverordnung und der Verkehrszulassungsverordnung sowie Erlass einer Departementsverordnung zur einheitlichen Regelung privater Ausnahmetransportbegleitung",
+              "date": "2026-11-30",
+              "url": "https://www.ow.ch/_rte/information/140002"
+            },
             {
               "label": "Auf Panoramastrasse wird Wintersperre signalisiert",
               "date": "2026-11-19",
@@ -237,7 +269,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -271,7 +303,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-27T09:50:55.309Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "OW",
@@ -281,13 +313,13 @@
       "keyFacts": [
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "6",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "7",
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
-          "value": "1",
-          "note": "Meldungen vom 27. November 2026"
+          "value": "2",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -329,6 +361,12 @@
               "date": "2026-11-21T01:33:00.000Z"
             },
             {
+              "label": "Ächerlistrasse 6064 Kerns <-> Ächerlipass, Kerns Sachlage: Strecke gesperrt Ursache: Wintersperre",
+              "value": "Sperrung",
+              "detail": "bis 4. April 2027",
+              "date": "2026-12-03T07:50:00.000Z"
+            },
+            {
               "label": "A8 Sarnen <-> Hergiswil zwischen Anschluss Alpnach-Nord und Anschluss Alpnach-Süd Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.5 Verkehrsführung: Fahrbahnverengung Zusatz 1: vorübergehende…",
               "value": "Baustelle",
               "detail": "bis 30. April 2027",
@@ -336,13 +374,23 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Medienmitteilung Zentralschweizer Polizeikorps: Sicher unterwegs im Strassenverkehr",
+              "date": "2026-12-03",
+              "url": "https://www.ow.ch/_rte/information/140125"
+            },
+            {
+              "label": "Änderung der Verkehrsregelnverordnung und der Verkehrszulassungsverordnung sowie Erlass einer Departementsverordnung zur einheitlichen Regelung privater Ausnahmetransportbegleitung",
+              "date": "2026-11-30",
+              "url": "https://www.ow.ch/_rte/information/140002"
+            },
             {
               "label": "Auf Panoramastrasse wird Wintersperre signalisiert",
               "date": "2026-11-19",
@@ -364,7 +412,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -398,7 +446,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-27T09:50:55.309Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "OW",
@@ -408,13 +456,13 @@
       "keyFacts": [
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "6",
-          "note": "signalements au 27 novembre 2026"
+          "value": "7",
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
-          "value": "1",
-          "note": "signalements au 27 novembre 2026"
+          "value": "2",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -456,6 +504,12 @@
               "date": "2026-11-21T01:33:00.000Z"
             },
             {
+              "label": "Ächerlistrasse 6064 Kerns <-> Ächerlipass, Kerns Situation: fermé Raison: fermeture hivernale",
+              "value": "Fermeture",
+              "detail": "jusqu’au 4 avril 2027",
+              "date": "2026-12-03T07:50:00.000Z"
+            },
+            {
               "label": "A8 Sarnen <-> Hergiswil entre Jonction autoroutière Alpnach-Nord et Jonction autoroutière Alpnach-Sud Situation: trafic perturbé travaux, longueur [km] 0.5 Gestion du trafic: rétrécissement des…",
               "value": "Chantier",
               "detail": "jusqu’au 30 avril 2027",
@@ -463,13 +517,23 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T00:05:50.684Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Medienmitteilung Zentralschweizer Polizeikorps: Sicher unterwegs im Strassenverkehr",
+              "date": "2026-12-03",
+              "url": "https://www.ow.ch/_rte/information/140125"
+            },
+            {
+              "label": "Änderung der Verkehrsregelnverordnung und der Verkehrszulassungsverordnung sowie Erlass einer Departementsverordnung zur einheitlichen Regelung privater Ausnahmetransportbegleitung",
+              "date": "2026-11-30",
+              "url": "https://www.ow.ch/_rte/information/140002"
+            },
             {
               "label": "Auf Panoramastrasse wird Wintersperre signalisiert",
               "date": "2026-11-19",
@@ -491,7 +555,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -525,7 +589,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-27T09:50:55.309Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

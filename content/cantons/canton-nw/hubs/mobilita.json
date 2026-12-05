@@ -4,17 +4,17 @@
   "section": "canton-nw",
   "canton": "NW",
   "topic": "mobilita",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "01e47659fd747fc67c40429cf138b68cfeada584f157b2957e6f7267361cf332",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "ff97a65abd620e3bf83bcf912bf0d5285d4a898d8752d97a78c6f06f87323fea",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
-      "keyFacts": 1
+      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -26,9 +26,14 @@
       "intro": "Nel Canton Nidvaldo, spostarsi per lavoro significa fare i conti con cantieri, chiusure, trasporto pubblico e, dove c’è un confine, con le attese ai valichi. Questa pagina riunisce le limitazioni in corso, i tempi di attesa rilevati e gli articoli della redazione su traffico e trasporti.\n\nIl territorio non ha un confine nazionale: i temi che contano sono quelli di chi vive e lavora in Svizzera. Le fonti ufficiali pubblicano in tedesco; dati, avvisi e articoli sono raccolti qui e aggiornati quando cambiano.",
       "keyFacts": [
         {
-          "label": "Cantieri attivi o imminenti",
+          "label": "Chiusure stradali in corso o imminenti",
           "value": "1",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+        },
+        {
+          "label": "Cantieri attivi o imminenti",
+          "value": "3",
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -38,20 +43,58 @@
           "description": "Limitazioni in corso o in partenza nei prossimi giorni sulle strade e sul trasporto pubblico del cantone.",
           "items": [
             {
+              "label": "A2 S. Gottardo -> Luzern Svincolo autostradale Buochs Situazione: problemi di traffico cantiere, lunghezza [km] 0.3 Limitazione del traffico: corsia d'emergenza chiusa Aggiunta 1: limite temporaneo…",
+              "value": "Chiusura",
+              "detail": "fine prevista: 23 dicembre 2026",
+              "date": "2026-11-30T06:37:00.000Z"
+            },
+            {
               "label": "A2 S. Gottardo -> Luzern Svincolo autostradale Stans Süd Situazione: problemi di traffico cantiere, lunghezza [km] 0.05 Aggiunta 1: limite temporaneo larghezza Larghezza carreggiata [m] 3.5",
               "value": "Cantiere",
               "detail": "fine prevista: 11 dicembre 2026",
               "date": "2026-11-24T05:55:00.000Z"
+            },
+            {
+              "label": "A2 S. Gottardo -> Luzern tra Svincolo autostradale Buochs E Svincolo autostradale Stans Süd Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova viabilità…",
+              "value": "Cantiere",
+              "detail": "fine prevista: 23 dicembre 2026",
+              "date": "2026-12-01T11:23:00.000Z"
+            },
+            {
+              "label": "A2 Luzern -> S. Gottardo Svincolo autostradale Stansstad Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova viabilità",
+              "value": "Cantiere",
+              "detail": "fine prevista: 19 gennaio 2027",
+              "date": "2026-12-03T06:12:00.000Z"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Die Umsetzung des Gesamtverkehrskonzepts ist auf Kurs",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140074"
+            },
+            {
+              "label": "Fahrplanwechsel bringt Verbesserungen im öffentlichen Verkehr",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140068"
+            },
+            {
+              "label": "Kanalsanierung Bürgenstockstrasse, in der Nacht vom 3. auf den 4. Dezember",
+              "date": "2026-12-01",
+              "url": "https://www.ennetbuergen.ch/_rte/information/3067912"
+            },
+            {
+              "label": "Temporäre Strassensperrung Erlenwäldlistrasse 3",
+              "date": "2026-11-30",
+              "url": "https://www.buochs.ch/_rte/information/3065833"
+            },
             {
               "label": "Strassensperrung Büelbrücke 03.12.2026",
               "date": "2026-11-26",
@@ -61,29 +104,9 @@
               "label": "Öffentliche Planauflage – Strassenbauprojekt inkl. Landerwerbs- bzw. Enteignungsplan: Kantonsstrasse KH4, Etappe 2, Ennetbürgen",
               "date": "2026-11-24",
               "url": "https://www.ennetbuergen.ch/_rte/information/3063571"
-            },
-            {
-              "label": "Lawinengefahr: Sperrung Winterwanderweg Alpgschwänd – Sagenboden (Fräkmünt)",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3056395"
-            },
-            {
-              "label": "Bergstrasse 4: Strassensperrung am 25.11.2026 infolge Krandemontage",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3037699"
-            },
-            {
-              "label": "Öffnungszeiten Sammelstelle Bahnhof am 07.12.2026",
-              "date": "2026-11-19",
-              "url": "https://www.hergiswil.ch/_rte/information/3054196"
-            },
-            {
-              "label": "Dorf-Advent 28./29.11.2026: Verkehrsbehinderungen",
-              "date": "2026-11-17",
-              "url": "https://www.hergiswil.ch/_rte/information/2300212"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -92,6 +115,12 @@
           "url": "/articoli-nidvaldo/chiusura-ponte-scheidgraben/",
           "excerpt": "Il ponte tra Alpenstrasse e Seefeld sarà chiuso per lavori di risanamento dal 3 novembre 2026 alle 16.30 al 6 novembre alle 08.00.",
           "date": "2026-10-30T20:11:37.696Z"
+        },
+        {
+          "title": "VCS premia Canton Nidvaldo per bande ciclabili a Ennetbürgen",
+          "url": "/articoli-nidvaldo/vcs-riconoscimento-nidvaldo/",
+          "excerpt": "Il riconoscimento «VCS-Auszeichnung für Mensch und Umwelt 2026» riguarda bande ciclabili larghe 1,75 metri sulla strada cantonale a Ennetbürgen, ora definite.",
+          "date": "2026-11-28T20:24:18.155Z"
         },
         {
           "title": "Dorfstrasse: imbocco chiuso dal 9 al 27 novembre 2026",
@@ -129,7 +158,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "NW",
@@ -138,9 +167,14 @@
       "intro": "In Nidwalden, getting to work means dealing with roadworks, closures, public transport and, where there is a border, waiting times at the crossings. This page brings together current restrictions, measured waiting times and our articles on traffic and transport.\n\nThe area has no national border: the topics that matter are those of people living and working in Switzerland. Official sources publish in German; data, notices and articles are collected here and updated when they change.",
       "keyFacts": [
         {
-          "label": "Roadworks active or imminent",
+          "label": "Road closures in force or imminent",
           "value": "1",
-          "note": "reports as of 27 November 2026"
+          "note": "reports as of 5 December 2026"
+        },
+        {
+          "label": "Roadworks active or imminent",
+          "value": "3",
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
@@ -150,20 +184,58 @@
           "description": "Restrictions in force or starting in the coming days on the canton’s roads and public transport.",
           "items": [
             {
+              "label": "A2 S. Gottardo -> Luzern Svincolo autostradale Buochs Situazione: problemi di traffico cantiere, lunghezza [km] 0.3 Limitazione del traffico: corsia d'emergenza chiusa Aggiunta 1: limite temporaneo…",
+              "value": "Closure",
+              "detail": "until 23 December 2026",
+              "date": "2026-11-30T06:37:00.000Z"
+            },
+            {
               "label": "A2 S. Gottardo -> Luzern Svincolo autostradale Stans Süd Situazione: problemi di traffico cantiere, lunghezza [km] 0.05 Aggiunta 1: limite temporaneo larghezza Larghezza carreggiata [m] 3.5",
               "value": "Roadworks",
               "detail": "until 11 December 2026",
               "date": "2026-11-24T05:55:00.000Z"
+            },
+            {
+              "label": "A2 S. Gottardo -> Luzern tra Svincolo autostradale Buochs E Svincolo autostradale Stans Süd Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova viabilità…",
+              "value": "Roadworks",
+              "detail": "until 23 December 2026",
+              "date": "2026-12-01T11:23:00.000Z"
+            },
+            {
+              "label": "A2 Luzern -> S. Gottardo Svincolo autostradale Stansstad Situazione: problemi di traffico cantiere, lunghezza [km] 0.2 Limitazione del traffico: nuova viabilità",
+              "value": "Roadworks",
+              "detail": "until 19 January 2027",
+              "date": "2026-12-03T06:12:00.000Z"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Die Umsetzung des Gesamtverkehrskonzepts ist auf Kurs",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140074"
+            },
+            {
+              "label": "Fahrplanwechsel bringt Verbesserungen im öffentlichen Verkehr",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140068"
+            },
+            {
+              "label": "Kanalsanierung Bürgenstockstrasse, in der Nacht vom 3. auf den 4. Dezember",
+              "date": "2026-12-01",
+              "url": "https://www.ennetbuergen.ch/_rte/information/3067912"
+            },
+            {
+              "label": "Temporäre Strassensperrung Erlenwäldlistrasse 3",
+              "date": "2026-11-30",
+              "url": "https://www.buochs.ch/_rte/information/3065833"
+            },
             {
               "label": "Strassensperrung Büelbrücke 03.12.2026",
               "date": "2026-11-26",
@@ -173,29 +245,9 @@
               "label": "Öffentliche Planauflage – Strassenbauprojekt inkl. Landerwerbs- bzw. Enteignungsplan: Kantonsstrasse KH4, Etappe 2, Ennetbürgen",
               "date": "2026-11-24",
               "url": "https://www.ennetbuergen.ch/_rte/information/3063571"
-            },
-            {
-              "label": "Lawinengefahr: Sperrung Winterwanderweg Alpgschwänd – Sagenboden (Fräkmünt)",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3056395"
-            },
-            {
-              "label": "Bergstrasse 4: Strassensperrung am 25.11.2026 infolge Krandemontage",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3037699"
-            },
-            {
-              "label": "Öffnungszeiten Sammelstelle Bahnhof am 07.12.2026",
-              "date": "2026-11-19",
-              "url": "https://www.hergiswil.ch/_rte/information/3054196"
-            },
-            {
-              "label": "Dorf-Advent 28./29.11.2026: Verkehrsbehinderungen",
-              "date": "2026-11-17",
-              "url": "https://www.hergiswil.ch/_rte/information/2300212"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -204,6 +256,12 @@
           "url": "/en/nidwalden-articles/scheidgraben-bridge-closure/",
           "excerpt": "The bridge between Alpenstrasse and Seefeld will be closed for renovation work from November 3, 2026, at 16.30 until November 6 at 08.00.",
           "date": "2026-10-30T20:11:37.696Z"
+        },
+        {
+          "title": "VCS awards Canton Nidwalden for cycle lanes in Ennetbürgen",
+          "url": "/en/nidwalden-articles/vcs-nidwalden-recognition/",
+          "excerpt": "The «VCS-Auszeichnung für Mensch und Umwelt 2026» award concerns 1,75-meter-wide cycle lanes on the cantonal road in Ennetbürgen, now made permanent.",
+          "date": "2026-11-28T20:24:18.155Z"
         },
         {
           "title": "Dorfstrasse: entrance closed from November 9 to 27, 2026",
@@ -241,7 +299,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "NW",
@@ -250,9 +308,14 @@
       "intro": "In Nidwalden bedeutet der Arbeitsweg, mit Baustellen, Sperrungen, dem öffentlichen Verkehr und – wo es eine Grenze gibt – mit Wartezeiten an den Übergängen zu rechnen. Diese Seite bündelt die laufenden Einschränkungen, die gemessenen Wartezeiten und die Artikel der Redaktion zu Verkehr und Mobilität.\n\nDas Gebiet hat keine Landesgrenze: Es zählen die Themen jener, die in der Schweiz leben und arbeiten. Die offiziellen Quellen publizieren auf Deutsch; Daten, Mitteilungen und Artikel werden hier gesammelt und bei Änderungen aktualisiert.",
       "keyFacts": [
         {
-          "label": "Aktive oder bevorstehende Baustellen",
+          "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "1",
-          "note": "Meldungen vom 27. November 2026"
+          "note": "Meldungen vom 5. Dezember 2026"
+        },
+        {
+          "label": "Aktive oder bevorstehende Baustellen",
+          "value": "3",
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -262,20 +325,58 @@
           "description": "Laufende oder in den nächsten Tagen beginnende Einschränkungen auf den Strassen und im öffentlichen Verkehr des Kantons.",
           "items": [
             {
+              "label": "A2 Gotthard -> Luzern Anschluss Buochs Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.3 Verkehrsführung: Pannenstreifen gesperrt Zusatz 1: vorübergehende Begrenzung der Breite Fahrbahnbreite…",
+              "value": "Sperrung",
+              "detail": "bis 23. Dezember 2026",
+              "date": "2026-11-30T06:37:00.000Z"
+            },
+            {
               "label": "A2 Gotthard -> Luzern Anschluss Stans-Süd Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.05 Zusatz 1: vorübergehende Begrenzung der Breite Fahrbahnbreite [m] 3.5",
               "value": "Baustelle",
               "detail": "bis 11. Dezember 2026",
               "date": "2026-11-24T05:55:00.000Z"
+            },
+            {
+              "label": "A2 Gotthard -> Luzern zwischen Anschluss Buochs und Anschluss Stans-Süd Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: veränderte Verkehrsführung auf einen Fahrstreifen…",
+              "value": "Baustelle",
+              "detail": "bis 23. Dezember 2026",
+              "date": "2026-12-01T11:23:00.000Z"
+            },
+            {
+              "label": "A2 Luzern -> Gotthard Anschluss Stansstad Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 0.2 Verkehrsführung: veränderte Verkehrsführung",
+              "value": "Baustelle",
+              "detail": "bis 19. Januar 2027",
+              "date": "2026-12-03T06:12:00.000Z"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Die Umsetzung des Gesamtverkehrskonzepts ist auf Kurs",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140074"
+            },
+            {
+              "label": "Fahrplanwechsel bringt Verbesserungen im öffentlichen Verkehr",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140068"
+            },
+            {
+              "label": "Kanalsanierung Bürgenstockstrasse, in der Nacht vom 3. auf den 4. Dezember",
+              "date": "2026-12-01",
+              "url": "https://www.ennetbuergen.ch/_rte/information/3067912"
+            },
+            {
+              "label": "Temporäre Strassensperrung Erlenwäldlistrasse 3",
+              "date": "2026-11-30",
+              "url": "https://www.buochs.ch/_rte/information/3065833"
+            },
             {
               "label": "Strassensperrung Büelbrücke 03.12.2026",
               "date": "2026-11-26",
@@ -285,29 +386,9 @@
               "label": "Öffentliche Planauflage – Strassenbauprojekt inkl. Landerwerbs- bzw. Enteignungsplan: Kantonsstrasse KH4, Etappe 2, Ennetbürgen",
               "date": "2026-11-24",
               "url": "https://www.ennetbuergen.ch/_rte/information/3063571"
-            },
-            {
-              "label": "Lawinengefahr: Sperrung Winterwanderweg Alpgschwänd – Sagenboden (Fräkmünt)",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3056395"
-            },
-            {
-              "label": "Bergstrasse 4: Strassensperrung am 25.11.2026 infolge Krandemontage",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3037699"
-            },
-            {
-              "label": "Öffnungszeiten Sammelstelle Bahnhof am 07.12.2026",
-              "date": "2026-11-19",
-              "url": "https://www.hergiswil.ch/_rte/information/3054196"
-            },
-            {
-              "label": "Dorf-Advent 28./29.11.2026: Verkehrsbehinderungen",
-              "date": "2026-11-17",
-              "url": "https://www.hergiswil.ch/_rte/information/2300212"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -316,6 +397,12 @@
           "url": "/de/nidwalden-artikel/sperrung-scheidgraben-bruecke/",
           "excerpt": "Dokumentiert sind die Brücke über den Scheidgraben, die Lage zwischen Alpenstrasse und Seefeld, der Grund der Sanierungsarbeiten und die Führung über die Hauptstrasse für Fußgänger und Radfahrer.",
           "date": "2026-10-30T20:11:37.696Z"
+        },
+        {
+          "title": "VCS zeichnet den Kanton Nidwalden für Radstreifen in Ennetbürgen aus",
+          "url": "/de/nidwalden-artikel/vcs-nidwalden-auszeichnung/",
+          "excerpt": "Die Auszeichnung «VCS-Auszeichnung für Mensch und Umwelt 2026» betrifft die 1,75 Meter breiten Radstreifen an der Kantonsstraße in Ennetbürgen, die nun dauerhaft bestehen.",
+          "date": "2026-11-28T20:24:18.155Z"
         },
         {
           "title": "Dorfstrasse: Zufahrt vom 9. bis 27. November 2026 gesperrt",
@@ -353,7 +440,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "NW",
@@ -362,9 +449,14 @@
       "intro": "À Nidwald, se déplacer pour le travail, c’est composer avec les chantiers, les fermetures, les transports publics et, là où il y a une frontière, l’attente aux postes-frontières. Cette page réunit les restrictions en cours, les temps d’attente mesurés et les articles de la rédaction sur le trafic et les transports.\n\nLe territoire n’a pas de frontière nationale : les thèmes qui comptent sont ceux des personnes qui vivent et travaillent en Suisse. Les sources officielles publient en allemand ; données, avis et articles sont réunis ici et mis à jour lorsqu’ils changent.",
       "keyFacts": [
         {
-          "label": "Chantiers actifs ou imminents",
+          "label": "Fermetures de routes en cours ou imminentes",
           "value": "1",
-          "note": "signalements au 27 novembre 2026"
+          "note": "signalements au 5 décembre 2026"
+        },
+        {
+          "label": "Chantiers actifs ou imminents",
+          "value": "3",
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -374,20 +466,58 @@
           "description": "Restrictions en cours ou débutant dans les prochains jours sur les routes et les transports publics du canton.",
           "items": [
             {
+              "label": "A2 St-Gothard -> Lucerne Jonction autoroutière Buochs Situation: trafic perturbé travaux, longueur [km] 0.3 Gestion du trafic: bande d'arrêt d'urgence fermée Complément 1: limitation temporaire de…",
+              "value": "Fermeture",
+              "detail": "jusqu’au 23 décembre 2026",
+              "date": "2026-11-30T06:37:00.000Z"
+            },
+            {
               "label": "A2 St-Gothard -> Lucerne Jonction autoroutière Stans-Sud Situation: trafic perturbé travaux, longueur [km] 0.05 Complément 1: limitation temporaire de largeur largeur de la voie [m] 3.5",
               "value": "Chantier",
               "detail": "jusqu’au 11 décembre 2026",
               "date": "2026-11-24T05:55:00.000Z"
+            },
+            {
+              "label": "A2 St-Gothard -> Lucerne entre Jonction autoroutière Buochs et Jonction autoroutière Stans-Sud Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: nouveau plan de circulation…",
+              "value": "Chantier",
+              "detail": "jusqu’au 23 décembre 2026",
+              "date": "2026-12-01T11:23:00.000Z"
+            },
+            {
+              "label": "A2 Lucerne -> St-Gothard Jonction autoroutière Stansstad Situation: trafic perturbé travaux, longueur [km] 0.2 Gestion du trafic: nouveau plan de circulation",
+              "value": "Chantier",
+              "detail": "jusqu’au 19 janvier 2027",
+              "date": "2026-12-03T06:12:00.000Z"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Die Umsetzung des Gesamtverkehrskonzepts ist auf Kurs",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140074"
+            },
+            {
+              "label": "Fahrplanwechsel bringt Verbesserungen im öffentlichen Verkehr",
+              "date": "2026-12-03",
+              "url": "https://www.nw.ch/_rte/information/140068"
+            },
+            {
+              "label": "Kanalsanierung Bürgenstockstrasse, in der Nacht vom 3. auf den 4. Dezember",
+              "date": "2026-12-01",
+              "url": "https://www.ennetbuergen.ch/_rte/information/3067912"
+            },
+            {
+              "label": "Temporäre Strassensperrung Erlenwäldlistrasse 3",
+              "date": "2026-11-30",
+              "url": "https://www.buochs.ch/_rte/information/3065833"
+            },
             {
               "label": "Strassensperrung Büelbrücke 03.12.2026",
               "date": "2026-11-26",
@@ -397,29 +527,9 @@
               "label": "Öffentliche Planauflage – Strassenbauprojekt inkl. Landerwerbs- bzw. Enteignungsplan: Kantonsstrasse KH4, Etappe 2, Ennetbürgen",
               "date": "2026-11-24",
               "url": "https://www.ennetbuergen.ch/_rte/information/3063571"
-            },
-            {
-              "label": "Lawinengefahr: Sperrung Winterwanderweg Alpgschwänd – Sagenboden (Fräkmünt)",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3056395"
-            },
-            {
-              "label": "Bergstrasse 4: Strassensperrung am 25.11.2026 infolge Krandemontage",
-              "date": "2026-11-23",
-              "url": "https://www.hergiswil.ch/_rte/information/3037699"
-            },
-            {
-              "label": "Öffnungszeiten Sammelstelle Bahnhof am 07.12.2026",
-              "date": "2026-11-19",
-              "url": "https://www.hergiswil.ch/_rte/information/3054196"
-            },
-            {
-              "label": "Dorf-Advent 28./29.11.2026: Verkehrsbehinderungen",
-              "date": "2026-11-17",
-              "url": "https://www.hergiswil.ch/_rte/information/2300212"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -428,6 +538,12 @@
           "url": "/fr/articles-nidwald/fermeture-pont-scheidgraben/",
           "excerpt": "Le pont entre Alpenstrasse et Seefeld sera fermé pour des travaux d’assainissement du 3 novembre 2026 à 16.30 au 6 novembre à 08.00.",
           "date": "2026-10-30T20:11:37.696Z"
+        },
+        {
+          "title": "Le VCS récompense le canton de Nidwald pour les bandes cyclables à Ennetbürgen",
+          "url": "/fr/articles-nidwald/vcs-nidwald-reconnaissance/",
+          "excerpt": "La distinction «VCS-Auszeichnung für Mensch und Umwelt 2026» concerne des bandes cyclables de 1,75 mètre de large sur la route cantonale à Ennetbürgen, désormais délimitées.",
+          "date": "2026-11-28T20:24:18.155Z"
         },
         {
           "title": "Dorfstrasse : entrée fermée du 9 au 27 novembre 2026",
@@ -465,7 +581,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

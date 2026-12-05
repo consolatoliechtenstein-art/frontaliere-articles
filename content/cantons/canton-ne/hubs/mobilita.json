@@ -4,22 +4,22 @@
   "section": "canton-ne",
   "canton": "NE",
   "topic": "mobilita",
-  "updatedAt": "2026-11-27T18:19:07.194Z",
-  "contentHash": "842c3c09ecb6add85270127cc84283769e6eeb6a97e2b3c66e43a493b356cf61",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "f892c1bb6730c5b160170448dddbccb1c356c796a0a415926089f843024ae1db",
   "blocks": [
     {
       "id": "attese-valichi",
-      "updatedAt": "2026-11-26T23:59:59.000Z",
+      "updatedAt": "2026-12-04T23:59:59.000Z",
       "keyFacts": 1
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-11-27T09:11:52.310Z",
+      "updatedAt": "2026-12-05T08:31:08.283Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T01:13:06.824Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -33,47 +33,47 @@
         {
           "label": "Valico più scorrevole della settimana",
           "value": "0 min",
-          "note": "Biaufond, settimana conclusa: 26 novembre 2026"
+          "note": "Biaufond, settimana conclusa: 4 dicembre 2026"
         },
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "1",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "3",
-          "note": "segnalazioni aggiornate: 27 novembre 2026"
+          "note": "segnalazioni aggiornate: 5 dicembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attese ai valichi",
-          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 20 novembre 2026 – 26 novembre 2026, dal più scorrevole al più lento.",
+          "description": "Tempo medio di attesa ai valichi del cantone nella settimana 28 novembre 2026 – 4 dicembre 2026, dal più scorrevole al più lento.",
           "items": [
             {
               "label": "Biaufond",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/biaufond/oggi/"
-            },
-            {
-              "label": "Col-des-Roches (Col France)",
-              "value": "0 min",
-              "detail": "47 rilevazioni",
-              "url": "/traffico-dogane/col-des-roches/oggi/"
             },
             {
               "label": "Les Verrières",
               "value": "0 min",
-              "detail": "47 rilevazioni",
+              "detail": "48 rilevazioni",
               "url": "/traffico-dogane/les-verrieres/oggi/"
+            },
+            {
+              "label": "Col-des-Roches (Col France)",
+              "value": "0,1 min",
+              "detail": "48 rilevazioni",
+              "url": "/traffico-dogane/col-des-roches/oggi/"
             }
           ],
           "sourceName": "Monitoraggio dei valichi di Frontaliere Ticino",
           "sourceUrl": "/traffico-dogane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -83,19 +83,19 @@
             {
               "label": "A20 Diramazione Neuchâtel-Vauseyon <-> La Chaux-de-Fonds tra Svincolo autostradale Bas-du-Reymond E Raccordo autostradale Diramazione Neuchâtel-Vauseyon Situazione: chiusa cantiere, lunghezza [km]…",
               "value": "Chiusura",
-              "detail": "fine prevista: 12 dicembre 2026",
-              "date": "2026-12-07T21:00:00.000Z"
+              "detail": "fine prevista: 9 dicembre 2026",
+              "date": "2026-12-02T14:55:00.000Z"
             },
             {
               "label": "Neuchâtel, Vaud et Fribourg s'engagent pour l'avenir de la navigation sur les trois lacs",
               "value": "Traffico",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/neuchatel-vaud-et-fribourg-sengagent-pour-lavenir-de-la-navigation-sur-les-trois-lacs"
             },
             {
               "label": "Ouverture officielle de la piste cyclable mixte vélos-piétons entre Saint-Blaise et Cornaux",
               "value": "Traffico",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/ouverture-officielle-de-la-piste-cyclable-mixte-velos-pietons-entre-saint-blaise-et-cornaux"
             },
             {
@@ -118,7 +118,7 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -141,7 +141,7 @@
               "url": "https://www.neuchatelville.ch/medias/actualites/detail/circulation-perturbee-et-stationnement-difficile-avant-et-pendant-la-fete-des-vendanges-privilegiez-les-parkings-exterieurs"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -195,7 +195,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "NE",
@@ -206,47 +206,47 @@
         {
           "label": "Fastest crossing of the week",
           "value": "0 min",
-          "note": "Biaufond, week ending 26 November 2026"
+          "note": "Biaufond, week ending 4 December 2026"
         },
         {
           "label": "Road closures in force or imminent",
           "value": "1",
-          "note": "reports as of 27 November 2026"
+          "note": "reports as of 5 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "3",
-          "note": "reports as of 27 November 2026"
+          "note": "reports as of 5 December 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Border crossing waits",
-          "description": "Average waiting time at the canton’s border crossings in the week from 20 November 2026 to 26 November 2026, fastest first.",
+          "description": "Average waiting time at the canton’s border crossings in the week from 28 November 2026 to 4 December 2026, fastest first.",
           "items": [
             {
               "label": "Biaufond",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/biaufond/today/"
-            },
-            {
-              "label": "Col-des-Roches (Col France)",
-              "value": "0 min",
-              "detail": "47 readings",
-              "url": "/en/border-wait/col-des-roches/today/"
             },
             {
               "label": "Les Verrières",
               "value": "0 min",
-              "detail": "47 readings",
+              "detail": "48 readings",
               "url": "/en/border-wait/les-verrieres/today/"
+            },
+            {
+              "label": "Col-des-Roches (Col France)",
+              "value": "0.1 min",
+              "detail": "48 readings",
+              "url": "/en/border-wait/col-des-roches/today/"
             }
           ],
           "sourceName": "Frontaliere Ticino border-crossing monitoring",
           "sourceUrl": "/en/border-wait/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -256,19 +256,19 @@
             {
               "label": "A20 Diramazione Neuchâtel-Vauseyon <-> La Chaux-de-Fonds tra Svincolo autostradale Bas-du-Reymond E Raccordo autostradale Diramazione Neuchâtel-Vauseyon Situazione: chiusa cantiere, lunghezza [km]…",
               "value": "Closure",
-              "detail": "until 12 December 2026",
-              "date": "2026-12-07T21:00:00.000Z"
+              "detail": "until 9 December 2026",
+              "date": "2026-12-02T14:55:00.000Z"
             },
             {
               "label": "Neuchâtel, Vaud et Fribourg s'engagent pour l'avenir de la navigation sur les trois lacs",
               "value": "Traffic",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/neuchatel-vaud-et-fribourg-sengagent-pour-lavenir-de-la-navigation-sur-les-trois-lacs"
             },
             {
               "label": "Ouverture officielle de la piste cyclable mixte vélos-piétons entre Saint-Blaise et Cornaux",
               "value": "Traffic",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/ouverture-officielle-de-la-piste-cyclable-mixte-velos-pietons-entre-saint-blaise-et-cornaux"
             },
             {
@@ -291,7 +291,7 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -314,7 +314,7 @@
               "url": "https://www.neuchatelville.ch/medias/actualites/detail/circulation-perturbee-et-stationnement-difficile-avant-et-pendant-la-fete-des-vendanges-privilegiez-les-parkings-exterieurs"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -368,7 +368,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "NE",
@@ -379,47 +379,47 @@
         {
           "label": "Schnellster Grenzübergang der Woche",
           "value": "0 Min.",
-          "note": "Biaufond, Woche bis 26. November 2026"
+          "note": "Biaufond, Woche bis 4. Dezember 2026"
         },
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "1",
-          "note": "Meldungen vom 27. November 2026"
+          "note": "Meldungen vom 5. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "3",
-          "note": "Meldungen vom 27. November 2026"
+          "note": "Meldungen vom 5. Dezember 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Wartezeiten an den Grenzübergängen",
-          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 20. November 2026 bis 26. November 2026, vom schnellsten zum langsamsten.",
+          "description": "Durchschnittliche Wartezeit an den Grenzübergängen des Kantons in der Woche vom 28. November 2026 bis 4. Dezember 2026, vom schnellsten zum langsamsten.",
           "items": [
             {
               "label": "Biaufond",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/biaufond/heute/"
-            },
-            {
-              "label": "Col-des-Roches (Col France)",
-              "value": "0 Min.",
-              "detail": "47 Messungen",
-              "url": "/de/wartezeit-grenze/col-des-roches/heute/"
             },
             {
               "label": "Les Verrières",
               "value": "0 Min.",
-              "detail": "47 Messungen",
+              "detail": "48 Messungen",
               "url": "/de/wartezeit-grenze/les-verrieres/heute/"
+            },
+            {
+              "label": "Col-des-Roches (Col France)",
+              "value": "0.1 Min.",
+              "detail": "48 Messungen",
+              "url": "/de/wartezeit-grenze/col-des-roches/heute/"
             }
           ],
           "sourceName": "Grenzübergangs-Monitoring von Frontaliere Ticino",
           "sourceUrl": "/de/wartezeit-grenze/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -427,21 +427,21 @@
           "description": "Laufende oder in den nächsten Tagen beginnende Einschränkungen auf den Strassen und im öffentlichen Verkehr des Kantons.",
           "items": [
             {
-              "label": "A20 Verzweigung Neuenburg-Vauseyon <-> La Chaux-de-Fonds zwischen Anschluss Bas-du-Reymond und Autobahndreieck Verzweigung Neuenburg-Vauseyon Sachlage: Strecke gesperrt Baustelle, Länge [km] 16.1…",
+              "label": "A20 Verzweigung Neuenburg-Vauseyon <-> La Chaux-de-Fonds zwischen Anschluss Bas-du-Reymond und Autobahndreieck Verzweigung Neuenburg-Vauseyon Sachlage: Strecke gesperrt Baustelle, Länge [km] 16.1",
               "value": "Sperrung",
-              "detail": "bis 12. Dezember 2026",
-              "date": "2026-12-07T21:00:00.000Z"
+              "detail": "bis 9. Dezember 2026",
+              "date": "2026-12-02T14:55:00.000Z"
             },
             {
               "label": "Neuchâtel, Vaud et Fribourg s'engagent pour l'avenir de la navigation sur les trois lacs",
               "value": "Verkehr",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/neuchatel-vaud-et-fribourg-sengagent-pour-lavenir-de-la-navigation-sur-les-trois-lacs"
             },
             {
               "label": "Ouverture officielle de la piste cyclable mixte vélos-piétons entre Saint-Blaise et Cornaux",
               "value": "Verkehr",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/ouverture-officielle-de-la-piste-cyclable-mixte-velos-pietons-entre-saint-blaise-et-cornaux"
             },
             {
@@ -464,7 +464,7 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -487,7 +487,7 @@
               "url": "https://www.neuchatelville.ch/medias/actualites/detail/circulation-perturbee-et-stationnement-difficile-avant-et-pendant-la-fete-des-vendanges-privilegiez-les-parkings-exterieurs"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -541,7 +541,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "NE",
@@ -552,47 +552,47 @@
         {
           "label": "Poste-frontière le plus fluide de la semaine",
           "value": "0 min",
-          "note": "Biaufond, semaine jusqu’au 26 novembre 2026"
+          "note": "Biaufond, semaine jusqu’au 4 décembre 2026"
         },
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "1",
-          "note": "signalements au 27 novembre 2026"
+          "note": "signalements au 5 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "3",
-          "note": "signalements au 27 novembre 2026"
+          "note": "signalements au 5 décembre 2026"
         }
       ],
       "dataBlocks": [
         {
           "id": "attese-valichi",
           "title": "Attente aux postes-frontières",
-          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 20 novembre 2026 au 26 novembre 2026, du plus fluide au plus lent.",
+          "description": "Temps d’attente moyen aux postes-frontières du canton pendant la semaine du 28 novembre 2026 au 4 décembre 2026, du plus fluide au plus lent.",
           "items": [
             {
               "label": "Biaufond",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/biaufond/aujourd-hui/"
-            },
-            {
-              "label": "Col-des-Roches (Col France)",
-              "value": "0 min",
-              "detail": "47 relevés",
-              "url": "/fr/temps-attente-douane/col-des-roches/aujourd-hui/"
             },
             {
               "label": "Les Verrières",
               "value": "0 min",
-              "detail": "47 relevés",
+              "detail": "48 relevés",
               "url": "/fr/temps-attente-douane/les-verrieres/aujourd-hui/"
+            },
+            {
+              "label": "Col-des-Roches (Col France)",
+              "value": "0,1 min",
+              "detail": "48 relevés",
+              "url": "/fr/temps-attente-douane/col-des-roches/aujourd-hui/"
             }
           ],
           "sourceName": "Suivi des postes-frontières de Frontaliere Ticino",
           "sourceUrl": "/fr/temps-attente-douane/",
-          "updatedAt": "2026-11-26T23:59:59.000Z"
+          "updatedAt": "2026-12-04T23:59:59.000Z"
         },
         {
           "id": "chiusure-cantieri",
@@ -600,21 +600,21 @@
           "description": "Restrictions en cours ou débutant dans les prochains jours sur les routes et les transports publics du canton.",
           "items": [
             {
-              "label": "A20 Echangeur de Neuchâtel-Vauseyon <-> La Chaux-de-Fonds entre Jonction autoroutière Bas-du-Reymond et Echangeur Echangeur de Neuchâtel-Vauseyon Situation: fermé travaux, longueur [km] 16.1 Gestion…",
+              "label": "A20 Echangeur de Neuchâtel-Vauseyon <-> La Chaux-de-Fonds entre Jonction autoroutière Bas-du-Reymond et Echangeur Echangeur de Neuchâtel-Vauseyon Situation: fermé travaux, longueur [km] 16.1",
               "value": "Fermeture",
-              "detail": "jusqu’au 12 décembre 2026",
-              "date": "2026-12-07T21:00:00.000Z"
+              "detail": "jusqu’au 9 décembre 2026",
+              "date": "2026-12-02T14:55:00.000Z"
             },
             {
               "label": "Neuchâtel, Vaud et Fribourg s'engagent pour l'avenir de la navigation sur les trois lacs",
               "value": "Trafic",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/neuchatel-vaud-et-fribourg-sengagent-pour-lavenir-de-la-navigation-sur-les-trois-lacs"
             },
             {
               "label": "Ouverture officielle de la piste cyclable mixte vélos-piétons entre Saint-Blaise et Cornaux",
               "value": "Trafic",
-              "date": "2026-11-27T09:11:52.310Z",
+              "date": "2026-12-05T08:31:08.283Z",
               "url": "https://www.ne.ch/communiques-de-presse/ouverture-officielle-de-la-piste-cyclable-mixte-velos-pietons-entre-saint-blaise-et-cornaux"
             },
             {
@@ -637,7 +637,7 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-11-27T09:11:52.310Z"
+          "updatedAt": "2026-12-05T08:31:08.283Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -660,7 +660,7 @@
               "url": "https://www.neuchatelville.ch/medias/actualites/detail/circulation-perturbee-et-stationnement-difficile-avant-et-pendant-la-fete-des-vendanges-privilegiez-les-parkings-exterieurs"
             }
           ],
-          "updatedAt": "2026-11-27T01:13:06.824Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -714,7 +714,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-11-27T18:19:07.194Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

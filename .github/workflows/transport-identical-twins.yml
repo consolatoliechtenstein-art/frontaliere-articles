@@ -38,6 +38,7 @@ on:
         type: string
 
 permissions:
+  id-token: write
   contents: write
   pull-requests: write
 
@@ -100,22 +101,28 @@ jobs:
             echo "Una PR di trasporto e' gia' aperta — niente di nuovo oggi."
           fi
 
-      - name: Write Firebase SA (se presente)
+      - name: Authenticate Remote Config (workload identity)
+        id: corpus_rc_auth
         if: steps.guard.outputs.open_transports == '0'
         continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -uo pipefail
-          if [ -n "${FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]; then
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > /tmp/firebase-sa.json
-            echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json" >> "$GITHUB_ENV"
-          fi
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
+        with:
+          project_id: frontaliere-ticino
+          workload_identity_provider: projects/957502085858/locations/global/workloadIdentityPools/corpus-github-actions/providers/github
+          service_account: corpus-actions-ci@frontaliere-ticino.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.remoteconfig
+          create_credentials_file: true
+          export_environment_variables: true
 
-      # Ponte Remote Config → env: da qui arriva `GITHUB_PAT_NANAKO`.
+      # Ponte Remote Config → env: da qui arriva `CORPUS_RUNTIME_PAT`.
       - name: Load secrets from Remote Config
         if: steps.guard.outputs.open_transports == '0'
         continue-on-error: true
+        env:
+          CORPUS_REMOTE_CONFIG_PROJECT_ID: frontaliere-ticino
+          CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
+          CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
       # La copia usa il PAT caricato sopra, non il GITHUB_TOKEN del workflow.
@@ -129,11 +136,11 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
-          if [ -z "${GITHUB_PAT_NANAKO:-}" ]; then
-            echo "::warning::Nessun GITHUB_PAT_NANAKO runtime → probe workflow scope saltata."
+          if [ -z "${CORPUS_RUNTIME_PAT:-}" ]; then
+            echo "::warning::Nessun CORPUS_RUNTIME_PAT runtime → probe workflow scope saltata."
             exit 0
           fi
-          PUSH_TOKEN="$GITHUB_PAT_NANAKO" node scripts/ci/probe-workflow-scope.mjs
+          PUSH_TOKEN="$CORPUS_RUNTIME_PAT" node scripts/ci/probe-workflow-scope.mjs
 
       # Il dry-run gira SEMPRE, anche senza PAT: il report nel log e' gia' la
       # meta' osservativa, e senza di lui un run senza credenziali non
@@ -151,7 +158,7 @@ jobs:
           SITE_REF: main
         run: |
           set -uo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -n "$runtime_pat" ]; then
             export GH_TOKEN="$runtime_pat"
           fi
@@ -189,9 +196,9 @@ jobs:
           SITE_REF: main
         run: |
           set -euo pipefail
-          runtime_pat="${GITHUB_PAT_NANAKO:-}"
+          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
           if [ -z "$runtime_pat" ]; then
-            echo "::warning::Nessun GITHUB_PAT_NANAKO runtime → trasporto inerte; il dry-run resta osservabile."
+            echo "::warning::Nessun CORPUS_RUNTIME_PAT runtime → trasporto inerte; il dry-run resta osservabile."
             exit 0
           fi
           export GH_TOKEN="$runtime_pat"
@@ -440,7 +447,7 @@ jobs:
       # Il rosso dei blocchi permanenti e dei mismatch vive QUI e non dentro
       # uno dei due rami.
       #
-      # Lo step di apply e' gatato su `env.GITHUB_PAT_NANAKO != ''`, e il passo
+      # Lo step di apply e' gatato su `env.CORPUS_RUNTIME_PAT != ''`, e il passo
       # che popola quel PAT (`Load secrets from Remote Config`) e'
       # `continue-on-error: true`: se Remote Config non risponde, l'apply viene
       # SALTATO. Un rosso che vivesse solo li' sparirebbe insieme allo step, e

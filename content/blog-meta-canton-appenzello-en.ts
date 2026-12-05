@@ -105,6 +105,9 @@ const blogMetaCantonAppenzelloEn: Record<string, string> = {
     'blog.article.vigilanza-stato-civile.title': 'St. Gallen takes over supervision of civil status',
     'blog.article.vigilanza-stato-civile.excerpt': 'In August 2026, the Cantonal Council of Appenzell Ausserrhoden amended the law, the stated basis for the transfer of supervision to St. Gallen.',
     'blog.article.vigilanza-stato-civile.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.voto-polizia-appenzello.title': 'Appenzell Ausserrhoden\'s Police Act goes to a vote',
+    'blog.article.voto-polizia-appenzello.excerpt': 'The Cantonal Council approved the revision on August 24; the Government confirmed the referendum.',
+    'blog.article.voto-polizia-appenzello.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonAppenzelloEn;
