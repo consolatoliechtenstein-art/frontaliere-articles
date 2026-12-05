@@ -478,3 +478,47 @@ test('isInCantonArea condivisa non e\' toccata: continua a non vedere il demonim
   assert.equal(profileOf('ZG').isLocalArea('Zuger Schloss verschmiert'), false);
   assert.equal(profileOf('ZG').anchors('Zuger Schloss verschmiert', 'https://example.invalid/a'), true);
 });
+
+test('«Zug» nudo: «um» davanti e\' locativo («Verkehr um Zug»), blocca solo «Zug um Zug»', () => {
+  // Rilievo della review: `um` bloccava sempre «Zug» nudo.
+  for (const text of [
+    'Verkehr um Zug: Baustelle sorgt für Staus',
+    'Verkehr um Zug bricht zusammen',
+    'Staus um Zug am Montagmorgen',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+    assert.equal(findCantonNewsAnchor('ZG', text)?.kind, 'bare-zug', text);
+  }
+  // La locuzione resta esclusa, anche con maiuscole e punteggiatura diverse.
+  for (const text of ['Zug um Zug zum Erfolg', 'Es geht Zug um Zug voran', 'ZUG UM ZUG zum Ziel', 'Zug, um Zug zu gewinnen: die Partie']) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // Con lessico ferroviario vicino «um Zug» resta treno.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Fahrplan: Bahnverkehr um Zug eingeschränkt'), false);
+});
+
+test('«Freiburg» debole: la guardia tedesca vale sulla stessa finestra del segnale svizzero', () => {
+  // Rilievo della review: guardia a ±6 parole, segnale positivo a ±10.
+  // «Bundesliga» a 8 parole dalla menzione, «Bulle» a 4: prima ancorava.
+  for (const text of [
+    'Freiburger Fans feiern in Bulle am Samstag nach dem Spiel Bundesliga',
+    'Freiburger Fans feiern in Bulle am Samstag nach Spiel der Bundesliga weiter',
+    'Stadt Freiburg Gemeinderat in Murten diskutiert am Dienstag über Parkplätze Baden-Württemberg',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('FR', text), false, text);
+  }
+  // Stessa distanza ma senza indizio tedesco: il segnale svizzero basta.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans feiern in Bulle am Samstag nach dem Spiel Sieg'), true);
+  // Un indizio tedesco OLTRE la finestra larga non conta.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans feiern in Bulle am Samstag nach dem Spiel und dem Fest mit allen Freunden aus Bundesliga'), true);
+});
+
+test('«Fribourg-en-Brisgau»: i trattini Unicode (U+2010-U+2015, U+2212) valgono come ASCII', () => {
+  // Rilievo della review: `prepare()` non normalizzava i trattini.
+  for (const dash of ['-', '‐', '‑', '‒', '–', '—', '―', '−']) {
+    const text = `Fribourg${dash}en${dash}Brisgau: nouveau stade`;
+    assert.equal(hasCantonNewsAnchor('FR', text), false, JSON.stringify(text));
+  }
+  // Il cantone resta ancorato quando nominato altrove nello stesso testo.
+  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade. Le canton de Fribourg réagit'), true);
+});

@@ -47,7 +47,8 @@
  *   - «Freiburg» nudo e' anche Friburgo in Brisgovia (Germania): contano solo
  *     «Kanton/Stadt Freiburg», «Fribourg», «fribourgeois», «Freiburger»; le
  *     forme deboli («Stadt Freiburg», «Freiburger») saltano solo se la FRASE
- *     della menzione (±`LOCAL_WORDS` parole) nomina Breisgau, Baden-
+ *     della menzione (±`POSITIVE_WORDS` parole, la finestra del segnale
+ *     positivo) nomina Breisgau, Baden-
  *     Württemberg, Schwarzwald, Bundesliga…; una menzione estranea nel lead
  *     non le spegne, e un riferimento esplicito al cantone («Kanton
  *     Freiburg», «Freiburger Kantonsrat», «canton de Fribourg») prevale;
@@ -121,8 +122,8 @@ const FRIBOURG_BREISGAU_RE = /breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]d
  *     guardia (nessun controllo di contesto);
  *   - `weakRequire`: segnale POSITIVO richiesto nel contesto locale (piu' largo,
  *     `POSITIVE_WORDS`) perche' un match `weak` valga;
- *   - `weakGuard`: se il CONTESTO LOCALE della menzione (la frase, ±`LOCAL_WORDS`
- *     parole) lo soddisfa, il match dei termini marcati `weak` salta;
+ *   - `weakGuard`: se il CONTESTO LOCALE della menzione (la frase, ±`POSITIVE_WORDS`
+ *     parole, la stessa finestra di `weakRequire`) lo soddisfa, il match dei termini marcati `weak` salta;
  *   - `strip`: frasi che nominano il luogo senza parlarne, cancellate prima.
  * Tutti i pattern sono minuscoli e senza flag: i flag li decide `compile`.
  */
@@ -288,8 +289,15 @@ const ZUG_BLOCK_BEFORE = new Set([
   'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'kein', 'keinen',
   'im', 'vom', 'zum', 'am', 'beim', 'ins', 'ans', 'per', 'pro', 'jeder', 'jeden', 'jedem', 'dieser',
   'diesem', 'diesen', 'letzter', 'letzten', 'nächster', 'nächsten', 'naechster', 'naechsten', 'erster',
-  'ersten', 'zweiter', 'ganzer', 'ganzen', 'welchen', 'welcher', 'um',
+  'ersten', 'zweiter', 'ganzer', 'ganzen', 'welchen', 'welcher',
 ]);
+
+/**
+ * «um» NON blocca da solo («Verkehr um Zug» e' locativo, come «Staus um Zug»):
+ * blocca solo nella locuzione «Zug um Zug», dove il secondo «Zug» e' preceduto
+ * da «Zug um».
+ */
+const ZUG_UM_ZUG_BEFORE_RE = /(?<![\p{L}\p{N}-])zug[\s,;:–—-]+um[\s,;:–—-]*$/iu;
 
 /** Parole che, subito DOPO «Zug», lo fanno treno o locuzione («Zug nach», «Zug entgleist»). */
 const ZUG_BLOCK_AFTER = new Set([
@@ -370,6 +378,7 @@ function bareZug(text) {
     const prev = WORD_BEFORE_RE.exec(text.slice(0, m.index))?.[1]?.toLowerCase();
     const next = WORD_AFTER_RE.exec(text.slice(m.index + m[0].length))?.[1]?.toLowerCase();
     if (prev && ZUG_BLOCK_BEFORE.has(prev)) continue;
+    if (prev === 'um' && ZUG_UM_ZUG_BEFORE_RE.test(text.slice(0, m.index))) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
     const ctx = localContext(text, m.index, m.index + m[0].length);
     if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
@@ -402,9 +411,13 @@ const COMPILED = new Map(Object.entries(DEFS).map(([code, def]) => {
   return [code, Object.freeze({ terms, strip, weakGuard: def.weakGuard || null, weakRequire: def.weakRequire || null })];
 }));
 
-/** Normalizza (NFC, apostrofi tipografici) cio' che il testo puo' avere in forma diversa. */
+/** Normalizza (NFC, apostrofi tipografici, trattini Unicode) cio' che il testo puo' avere in forma diversa. */
 function prepare(text) {
-  return String(text ?? '').normalize('NFC').replace(/[’‘`´]/gu, '\'');
+  return String(text ?? '').normalize('NFC')
+    .replace(/[’‘`´]/gu, '\'')
+    // Trattini Unicode (U+2010-U+2015) e segno meno (U+2212) → '-': i pattern
+    // con un trattino letterale («fribourg-en-brisgau») non li vedrebbero.
+    .replace(/[\u2010-\u2015\u2212]/gu, '-');
 }
 
 /**
@@ -434,9 +447,13 @@ export function findCantonNewsAnchor(code, text) {
     const global = new RegExp(term.re.source, `${term.re.flags}g`);
     for (const m of hay.matchAll(global)) {
       const end = m.index + m[0].length;
-      if (def.weakGuard.test(localContext(hay, m.index, end))) continue;
+      // La guardia vale sulla stessa finestra larga del segnale positivo: un indizio
+      // tedesco a 7-10 parole non puo' essere ignorato mentre un segnale svizzero
+      // alla stessa distanza viene accettato.
+      const wide = localContext(hay, m.index, end, POSITIVE_WORDS);
+      if (def.weakGuard.test(wide)) continue;
       // Segnale positivo: l'assenza di indizi tedeschi non prova il cantone.
-      if (def.weakRequire && !def.weakRequire.test(localContext(hay, m.index, end, POSITIVE_WORDS))) continue;
+      if (def.weakRequire && !def.weakRequire.test(wide)) continue;
       return { term: m[0], kind: term.kind };
     }
   }
