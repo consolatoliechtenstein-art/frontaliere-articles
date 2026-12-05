@@ -218,7 +218,7 @@ jobs:
           # a source commit: resolve the live dispatch ref. workflow_run,
           # bounded replays, and bootstrap keep their exact source revision.
           ref: ${{ github.event.workflow_run.head_sha || inputs.source_commit || (github.event_name == 'workflow_dispatch' && inputs.bootstrap != true && github.ref) || github.sha }}
-          # Il floor richiede la storia precedente: un checkout shallow blocca il render.
+          # Il floor richiede la storia: un checkout shallow blocca il render.
           fetch-depth: 0
           # Resolve needs source corpus/code, not generated data/dist/public.
           # Exclude those trees so transfers cannot consume the resolve budget.
@@ -688,7 +688,7 @@ jobs:
           path: ${{ runner.temp }}/fast-publish-stage-${{ matrix.target.section }}.json
           if-no-files-found: error
 
-      # Il marcatore di fallimento, distinto dallo stage, abilita il replay full-section.
+      # Marcatore di fallimento (non di stage): abilita il replay full-section.
       - name: Record failed stage marker
         if: failure()
         env:
@@ -710,8 +710,7 @@ jobs:
   coordinate_api_release:
     needs: [resolve, stage]
     # Nessuna barriera tutto-o-niente: una gamba di stage fallita o sostituita
-    # dal pending piu' recente non blocca le altre. Il coordinator lavora sulle
-    # sole sezioni con artifact di stage (vedi final_matrix).
+    # non blocca le altre; il coordinator usa le sole sezioni con artifact.
     if: >-
       !cancelled() &&
       needs.resolve.result == 'success' &&
@@ -904,11 +903,13 @@ jobs:
       matrix:
         target: ${{ fromJSON(needs.coordinate_api_release.outputs.final_matrix) }}
     concurrency:
-      # Dry-run e target non eleggibili vivono in un gruppo separato (group
-      # annotato dal resolver): non sostituiscono il pending reale di un push.
+      # Come lo stage: dry-run e non eleggibili in un gruppo separato.
       group: ${{ matrix.target.group || format('fast-publish-{0}', matrix.target.section) }}
       cancel-in-progress: false
       queue: single
+    env: # handoff API: scripts/lib/fast-publish-api-handoff.mjs
+      FAST_PUBLISH_API_HANDOFF: ${{ vars.FAST_PUBLISH_API_HANDOFF }}
+      API_HANDOFF_TARGET: ${{ toJSON(matrix.target) }}
     steps:
       - name: Checkout workflow source
         uses: actions/checkout@v7
@@ -1186,7 +1187,7 @@ jobs:
           FAST_PUBLISH_API_WAIT_MS: '5400000'
         run: node scripts/ci/wait-fast-publish-api-readiness.mjs
 
-      # Dopo il timeout API, accoda fino a tre recovery senza contenderne una attiva.
+      # Timeout API: fino a tre recovery, mai sopra una run viva.
       - name: Skip readiness recovery when the section already has a live run
         id: readiness_live_guard
         if: always() && needs.resolve.outputs.dry != 'true' && (steps.wait_recovered_api.outputs.readiness_timeout == 'true' || steps.wait_slot_api.outputs.readiness_timeout == 'true')
