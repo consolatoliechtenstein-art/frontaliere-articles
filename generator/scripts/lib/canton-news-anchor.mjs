@@ -41,8 +41,12 @@
  *     bernese: conta solo «Kanton Jura»/«canton du Jura» o «jurassien»; «arc
  *     jurassien» e «chaîne jurassienne» non sono il cantone;
  *   - «Freiburg» nudo e' anche Friburgo in Brisgovia (Germania): contano solo
- *     «Kanton/Stadt Freiburg», «Fribourg», «fribourgeois», «Freiburger», e
- *     solo senza Breisgau/Baden-Württemberg/Schwarzwald nel testo;
+ *     «Kanton/Stadt Freiburg», «Fribourg», «fribourgeois», «Freiburger»; le
+ *     forme deboli («Stadt Freiburg», «Freiburger») saltano solo se la FRASE
+ *     della menzione (±`LOCAL_WORDS` parole) nomina Breisgau, Baden-
+ *     Württemberg, Schwarzwald, Bundesliga…; una menzione estranea nel lead
+ *     non le spegne, e un riferimento esplicito al cantone («Kanton
+ *     Freiburg», «Freiburger Kantonsrat», «canton de Fribourg») prevale;
  *   - «Basel» e' la citta' e il cantone, e «Basel-Stadt»/«Basel-Landschaft»
  *     stanno nello stesso gruppo URL (BASILEA); «Basel III», il «Basler
  *     Ausschuss», «Art Basel Miami» e «Neuenburg am Rhein» sono cancellati;
@@ -86,7 +90,10 @@ const FRIBOURG_BREISGAU_RE = /breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]d
  *   - `demonyms`: demonimi/aggettivi con le desinenze;
  *   - `formal`: nomi validi SOLO dopo FORMAL_PREFIX (omonimi);
  *   - `caseSensitive`: come `names` ma con l'iniziale maiuscola obbligatoria;
- *   - `weakGuard`: se il testo lo soddisfa, i termini marcati `weak` saltano;
+ *   - `explicit`: riferimenti inequivocabili al cantone, che prevalgono sulla
+ *     guardia (nessun controllo di contesto);
+ *   - `weakGuard`: se il CONTESTO LOCALE della menzione (la frase, ±`LOCAL_WORDS`
+ *     parole) lo soddisfa, il match dei termini marcati `weak` salta;
  *   - `strip`: frasi che nominano il luogo senza parlarne, cancellate prima.
  * Tutti i pattern sono minuscoli e senza flag: i flag li decide `compile`.
  */
@@ -123,6 +130,7 @@ const DEFS = Object.freeze({
   },
   FR: {
     names: ['fribourg'],
+    explicit: ['kantons?\\s+freiburg', 'freiburger\\s+(?:kanton\\w*|staatsrat|grossrat|grosser\\s+rat)'],
     formal: ['freiburg', 'friburgo'],
     demonyms: [`fribourgeois${FR_END}`],
     weakDemonyms: [`freiburger${DE_END}`],
@@ -260,7 +268,7 @@ const ZUG_BLOCK_AFTER = new Set([
   'verspaetet', 'fällt', 'faellt', 'fallen', 'der',
 ]);
 
-/** Lessico ferroviario: nel testo, «Zug» non e' il cantone se non e' qualificato. */
+/** Lessico ferroviario: nel contesto della menzione, «Zug» non e' il cantone se non e' qualificato. */
 const ZUG_TRAIN_CONTEXT_RE = new RegExp(
   `${BEFORE}(?:bahn\\w*|sbb|gleis\\w*|lok(?:f[uü]hrer\\w*)?|zugf[uü]hrer\\w*|entgleis\\w*|passagier\\w*|reisende\\w*|`
   + 'fahrg[aä]st\\w*|perron\\w*|bahn[uü]bergang\\w*|versp[aä]t\\w*|zugverkehr|zugausfall|schiene\\w*|intercity|ice|s-bahn|'
@@ -269,23 +277,43 @@ const ZUG_TRAIN_CONTEXT_RE = new RegExp(
   'iu',
 );
 
+/**
+ * Quante parole per lato contano come «contesto della menzione». Titolo e
+ * sommario arrivano al gate incollati con uno spazio, quindi la sola frase non
+ * separa il titolo dal lead: il tetto in parole si'.
+ */
+export const LOCAL_WORDS = 6;
+const SENTENCE_BREAK_RE = /[.!?…]\s+|\n/u;
+
+/**
+ * Il contesto locale di una menzione in `text[start, end)`: la sua frase,
+ * limitata a `LOCAL_WORDS` parole per lato. Una parola come «Bundesliga» o
+ * «SBB» lontana dalla menzione, o in un'altra frase, non la riguarda.
+ */
+function localContext(text, start, end) {
+  const left = text.slice(0, start).split(SENTENCE_BREAK_RE).pop().split(/\s+/u).filter(Boolean).slice(-LOCAL_WORDS);
+  const right = text.slice(end).split(SENTENCE_BREAK_RE)[0].split(/\s+/u).filter(Boolean).slice(0, LOCAL_WORDS);
+  return `${left.join(' ')} ${text.slice(start, end)} ${right.join(' ')}`;
+}
+
 const WORD_BEFORE_RE = /([\p{L}\p{N}]+)[\s,;:–—-]*$/u;
 const WORD_AFTER_RE = /^[\s,;:–—-]*([\p{L}\p{N}]+)/u;
 
 /**
  * «Zug» nudo come cantone/citta' di Zugo: iniziale maiuscola, nessun articolo
  * davanti, nessun verbo o preposizione da treno dietro, nessun lessico
- * ferroviario nel testo. «Zug verteilt 150 Millionen» si'; «der Zug»,
- * «Zug entgleist», «Zug nach Basel» no.
+ * ferroviario nel contesto locale della menzione (la stessa frase, ±
+ * `LOCAL_WORDS` parole). «Zug verteilt 150 Millionen» si'; «der Zug»,
+ * «Zug entgleist», «Zug nach Basel» no. Ogni menzione si giudica da sola.
  */
 function bareZug(text) {
-  if (ZUG_TRAIN_CONTEXT_RE.test(text)) return null;
   const re = /(?<![\p{L}\p{N}-])Zug(?![\p{L}\p{N}-])/gu;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const prev = WORD_BEFORE_RE.exec(text.slice(0, m.index))?.[1]?.toLowerCase();
     const next = WORD_AFTER_RE.exec(text.slice(m.index + m[0].length))?.[1]?.toLowerCase();
     if (prev && ZUG_BLOCK_BEFORE.has(prev)) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
+    if (ZUG_TRAIN_CONTEXT_RE.test(localContext(text, m.index, m.index + m[0].length))) continue;
     return m[0];
   }
   return null;
@@ -305,6 +333,7 @@ const COMPILED = new Map(Object.entries(DEFS).map(([code, def]) => {
   // Genitivo tedesco («Luzerns Stadtrat», «Solothurns Grundwasser»).
   add((def.names || []).map((source) => `${source}s?`), 'name');
   add(def.caseSensitive, 'name', { caseSensitive: true });
+  add(def.explicit, 'explicit');
   add(def.demonyms, 'demonym');
   add(def.weakDemonyms, 'demonym', { weak: true });
   for (const source of def.formal || []) {
@@ -321,8 +350,8 @@ function prepare(text) {
 
 /**
  * La prima prova che `text` nomina il cantone `code` (gruppo URL: «ZG»,
- * «APPENZELLO», «BASILEA»…), o `null`. `kind` e' `name`, `demonym` o `formal`
- * («Kanton X», «Stadt X», «canton de X»); `bare-zug` per «Zug» senza altri
+ * «APPENZELLO», «BASILEA»…), o `null`. `kind` e' `name`, `demonym`, `explicit` o
+ * `formal` («Kanton X», «Stadt X», «canton de X»); `bare-zug` per «Zug» senza altri
  * segnali.
  *
  * @param {string} code
@@ -335,11 +364,20 @@ export function findCantonNewsAnchor(code, text) {
   let hay = prepare(text);
   if (!hay.trim()) return null;
   for (const re of def.strip) hay = hay.replace(re, ' ');
-  const guarded = def.weakGuard ? def.weakGuard.test(hay) : false;
   for (const term of def.terms) {
-    if (term.weak && guarded) continue;
-    const m = term.re.exec(hay);
-    if (m) return { term: m[0], kind: term.kind };
+    if (!term.weak || !def.weakGuard) {
+      const m = term.re.exec(hay);
+      if (m) return { term: m[0], kind: term.kind };
+      continue;
+    }
+    // Termine debole: la guardia guarda il contesto di OGNI menzione, non il
+    // testo intero, e solo un'altra menzione non guardata lo ancora.
+    const global = new RegExp(term.re.source, `${term.re.flags}g`);
+    for (const m of hay.matchAll(global)) {
+      if (!def.weakGuard.test(localContext(hay, m.index, m.index + m[0].length))) {
+        return { term: m[0], kind: term.kind };
+      }
+    }
   }
   if (String(code).toUpperCase() === 'ZG') {
     const zug = bareZug(hay);

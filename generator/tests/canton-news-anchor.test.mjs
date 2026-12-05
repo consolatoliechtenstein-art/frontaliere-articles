@@ -93,7 +93,7 @@ test('demonimi tedeschi e francesi dell\'elenco del compito', () => {
   };
   for (const [code, demonyms] of Object.entries(cases)) {
     for (const d of demonyms) {
-      const found = findCantonNewsAnchor(code, `Der ${d} Kantonsrat entscheidet`);
+      const found = findCantonNewsAnchor(code, `Der ${d} Verein entscheidet`);
       assert.equal(found?.kind, 'demonym', `${code}: ${d}`);
     }
   }
@@ -197,6 +197,79 @@ test('«Freiburg» tedesco e Friburgo in Brisgovia non sono il cantone', () => {
   for (const text of notFr) {
     assert.equal(hasCantonNewsAnchor('FR', text), false, text);
   }
+});
+
+/** Come la run: titolo e sommario incollati con uno spazio. */
+const withLead = (headline, lead) => `${headline} ${lead}`;
+
+test('«Freiburg»: la guardia guarda la frase della menzione, non il lead intero', () => {
+  // Rilievo della review: una menzione estranea nel lead non deve spegnere il match svizzero.
+  assert.equal(
+    hasCantonNewsAnchor('FR', withLead(
+      'Freiburger Regierung erhöht die Prämienverbilligung für Familien',
+      'Der Staatsrat hat das Budget verabschiedet. Im Sport gewinnt der Verein in der Bundesliga gegen Bayern München.',
+    )),
+    true,
+  );
+  assert.equal(
+    hasCantonNewsAnchor('FR', withLead(
+      'Freiburger Regierung erhöht die Prämienverbilligung für Familien im ganzen Kanton, die Vorlage kommt im Frühling vors Parlament',
+      'Beim Fussball spielt Deutschland eine Rolle, die Bundesliga ist weit weg.',
+    )),
+    true,
+  );
+  assert.equal(hasCantonNewsAnchor('FR', withLead('Stadt Freiburg baut ein neues Schulhaus für 300 Kinder im Quartier Schönberg', 'Auch die Bundesliga ist ein Thema in Deutschland.')), true);
+  // Nel contesto della menzione la guardia scatta ancora.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'SC Freiburg gewinnt in der Bundesliga'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'SC Freiburg gewinnt'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Die Stadt Freiburg in Baden-Württemberg erhöht die Gebühren'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Studenten im Schwarzwald unterwegs'), false);
+  // Una menzione guardata non cancella una seconda, non guardata, piu' lontana.
+  assert.equal(
+    hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen. Die Freiburger Regierung hat gestern das Budget verabschiedet'),
+    true,
+  );
+});
+
+test('«Freiburg»: un riferimento cantonale esplicito prevale sulla guardia', () => {
+  for (const text of [
+    'Kanton Freiburg setzt auf Deutschland und die Bundesliga',
+    'Freiburger Kantonsrat besucht ein Bundesliga-Spiel in Deutschland',
+    'Freiburger Staatsrat reist nach Baden-Württemberg',
+    'Le canton de Fribourg accueille un match de Bundesliga',
+    'Fribourg: Deutschland und Baden-Württemberg investieren in den Kanton',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('FR', text), true, text);
+  }
+  assert.equal(findCantonNewsAnchor('FR', 'Kanton Freiburg setzt auf Deutschland')?.kind, 'explicit');
+});
+
+test('«Zug» nudo: il lessico ferroviario conta solo nel contesto della menzione', () => {
+  // Stesso caso del rilievo: lessico da treno in un'altra frase o lontano dalla menzione.
+  assert.equal(
+    hasCantonNewsAnchor('ZG', withLead(
+      'Zug verteilt 150 Millionen Franken an Unternehmen',
+      'Die Regierung hat den Beschluss gefasst. Die SBB bauen den Bahnhof und die Gleise um.',
+    )),
+    true,
+  );
+  assert.equal(
+    hasCantonNewsAnchor('ZG', withLead(
+      'Zug verteilt 150 Millionen Franken an Unternehmen und Gemeinden im ganzen Kanton, die Nachfrage ist gross',
+      'Gleichzeitig meldet die SBB Verspätungen auf der Strecke.',
+    )),
+    true,
+  );
+  // Nel contesto della menzione resta treno.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung auf der Strecke'), false);
+  // «SBB» e' a 8 parole dalla menzione: fuori dal contesto locale, e il titolo nomina davvero Zugo.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Neuer SBB-Fahrplan: Das ändert sich in Luzern und Zug'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'SBB-Fahrplan: Das ändert sich in Zug'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Zug entgleist', 'Die Lok kippt auf die Seite.')), false);
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Der Zug nach Basel', 'Die SBB melden eine Verspätung.')), false);
+  // Ogni menzione si giudica da sola: la seconda, senza lessico da treno, ancora.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung. In Zug verteilt der Kanton Geld an Firmen'), true);
 });
 
 test('«Basel» (BS e BL nello stesso gruppo) contro Basilea III e gli omonimi', () => {
