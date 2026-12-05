@@ -522,6 +522,26 @@
       }
     },
     {
+      "path": "scripts/ci/fast-publish-api-handoff.mjs",
+      "mode": "corpus-only",
+      "reason": "CLI della consegna del finalize Fast Publish al listener API (FAST_PUBLISH_API_HANDOFF): gate di render e consumo del marker nel risveglio api-handoff-*, riattivazione delle sezioni consegnate dal listener di publish-api. Il sito non possiede il publisher R2 delle sezioni ne' il suo lane, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": "a1a4d1c7763994a6",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/lib/fast-publish-api-handoff.mjs",
+      "mode": "corpus-only",
+      "reason": "Contratto del marker di consegna API (edge/sections/_api-handoffs/<sezione>.json): allowlist dell'interruttore, nonce deterministico, unione delle consegne, decisione di salto del render e segnalazione dei marker orfani per fast-publish-section e reconcile-section-pages. Corpus-only: la pubblicazione R2 delle sezioni vive solo qui.",
+      "baseline": {
+        "site": null,
+        "corpus": "0225dc997a4ffb79",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "scripts/ci/live-fast-publish-sections.mjs",
       "mode": "corpus-only",
       "reason": "Elenca le sezioni cantonali che hanno gia' una run viva di fast-publish-section (qualunque commit, evento o ruolo) per evitare che reconcile e readiness-recovery dispatchino un recupero sopra il pending queue:single della sezione. Il sito non possiede il publisher corpus-side né questo helper, quindi il path resta corpus-only per costruzione.",
