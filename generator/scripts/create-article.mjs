@@ -23687,7 +23687,9 @@ async function main() {
         {
           ...NONNEWS_RATE_LIMIT_RETRY,
           // Nessuna attesa, tentativo o timeout oltre il tempo residuo meno la riserva.
-          deadlineMs: () => RUN_START_MS + RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS,
+          deadlineMs: () => _sigtermStopRequested
+            ? Date.now()
+            : RUN_START_MS + RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS,
           log: (m) => console.error(m),
         },
       );
@@ -23716,8 +23718,13 @@ async function main() {
           otherCantonArticles: otherCantonRecentArticles,
           isPreflightDuplicate: (topic) => preFlightEvergreenCheck({ keyword: topic.keyword }).duplicate === true,
           fetchPage: nonNewsPagedFetch,
-          hasTimeLeft: () => RUN_WALL_BUDGET_MS - (Date.now() - RUN_START_MS) >= MIN_VIABLE_ATTEMPT_MS,
+          hasTimeLeft: () => !_sigtermStopRequested
+            && RUN_WALL_BUDGET_MS - (Date.now() - RUN_START_MS) >= MIN_VIABLE_ATTEMPT_MS,
         });
+        if (_sigtermStopRequested) {
+          RUN_REPORT.notes.push('Canton non-news loop stopped after SIGTERM');
+          break;
+        }
         if (pick?.timeExhausted) {
           // Stesso esito dichiarato della riserva controllata a inizio tentativo.
           RUN_REPORT.notes.push(`Canton non-news loop stopped early: minimum-viable-attempt reserve (attempt=${attempt})`);

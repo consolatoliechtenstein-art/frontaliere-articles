@@ -423,8 +423,37 @@ test('scadenza: nessuna attesa, retry o timeout oltre il tempo residuo; riserva 
   const pick = await pickNonNewsTopic({ section: 'canton-vs', pool: pool(a), now: NOW, fetchPage: slowFetch, hasTimeLeft: () => left });
   assert.equal(pick.timeExhausted, true);
   assert.equal(pick.topic, null);
-  assert.match(CREATE_ARTICLE, /hasTimeLeft: \(\) => RUN_WALL_BUDGET_MS - \(Date\.now\(\) - RUN_START_MS\) >= MIN_VIABLE_ATTEMPT_MS/);
-  assert.match(CREATE_ARTICLE, /deadlineMs: \(\) => RUN_START_MS \+ RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS/);
+  let stopRequested = false;
+  let stopClock = 5_000_000;
+  let stopFetches = 0;
+  let stoppedPage;
+  const stopAwareFetch = withRateLimitRetry(async () => {
+    stopFetches += 1;
+    return { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: null };
+  }, {
+    attempts: 3,
+    baseMs: 5_000,
+    delayMs: 0,
+    now: () => stopClock,
+    sleepImpl: async (ms) => { stopRequested = true; stopClock += ms; },
+    deadlineMs: () => stopRequested ? stopClock : stopClock + 30_000,
+  });
+  const stoppedPick = await pickNonNewsTopic({
+    section: 'canton-vs', pool: pool(a), now: NOW,
+    fetchPage: async (url) => { stoppedPage = await stopAwareFetch(url); return stoppedPage; },
+    hasTimeLeft: () => !stopRequested,
+  });
+  assert.equal(stopFetches, 1);
+  assert.equal(stoppedPage.deadlineExceeded, true);
+  assert.equal(stoppedPick.timeExhausted, true);
+  assert.equal(stoppedPick.topic, null);
+  assert.match(CREATE_ARTICLE, /hasTimeLeft: \(\) => !_sigtermStopRequested\s+&& RUN_WALL_BUDGET_MS - \(Date\.now\(\) - RUN_START_MS\) >= MIN_VIABLE_ATTEMPT_MS/);
+  assert.match(CREATE_ARTICLE, /deadlineMs: \(\) => _sigtermStopRequested\s+\? Date\.now\(\)\s+: RUN_START_MS \+ RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS/);
+  const nonNewsSelection = CREATE_ARTICLE.slice(
+    CREATE_ARTICLE.indexOf('const pick = await pickNonNewsTopic({'),
+    CREATE_ARTICLE.indexOf('await generateAndValidateArticle(topic.source.url'),
+  );
+  assert.match(nonNewsSelection, /if \(_sigtermStopRequested\) \{\s*RUN_REPORT\.notes\.push\('Canton non-news loop stopped after SIGTERM'\);\s*break;\s*\}/);
   assert.match(CREATE_ARTICLE, /if \(pick\?\.timeExhausted\)/);
 });
 
