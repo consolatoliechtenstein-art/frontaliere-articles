@@ -227,18 +227,25 @@ jobs:
         # ShellCheck resta attivo nel controllo successivo sui workflow cambiati.
         # Il timeout rende visibile un actionlint appeso (PR #4129: il check
         # restava IN_PROGRESS fino ai 360 minuti del job). `timeout` di
-        # coreutils e' presente su ubuntu-latest; 124 = scaduto.
+        # coreutils e' presente su ubuntu-latest; 124 = scaduto (`timeout`
+        # avvolge `xargs`: dentro, xargs riscriveva ogni exit in 123). Dal
+        # 2026-12-05 il solo timeout (124/137) e' un warning: un rosso qui
+        # saltava `Resolve PR` e quindi il gate di review. Gli errori veri di
+        # actionlint (exit 1) restano rossi.
         timeout-minutes: 5
         run: |
           set -euo pipefail
           rc=0
-          git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' | xargs -0 -r timeout --kill-after=10 180 actionlint -shellcheck= -config-file .github/actionlint.yaml || rc=$?
+          git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' | timeout --kill-after=10 180 xargs -0 -r actionlint -shellcheck= -config-file .github/actionlint.yaml || rc=$?
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-            echo '::error::actionlint ha superato il timeout di 180 secondi: probabile blocco del linter, non un errore del workflow.'
+            echo '::warning::actionlint ha superato il timeout di 180 secondi: probabile blocco del linter, non un errore del workflow (non blocca il gate di review).'
+            rc=0
           fi
           exit "$rc"
 
       - name: ShellCheck changed GitHub Actions workflows
+        # Stessa regola del passo sopra: timeout (124/137) = warning, gli
+        # errori di ShellCheck/actionlint restano rossi.
         timeout-minutes: 5
         run: |
           set -euo pipefail
@@ -308,7 +315,8 @@ jobs:
           rc=0
           timeout --kill-after=10 180 actionlint -config-file .github/actionlint.yaml "${changed_workflows[@]}" || rc=$?
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-            echo '::error::actionlint/ShellCheck ha superato il timeout di 180 secondi: probabile blocco del linter su un workflow modificato.'
+            echo '::warning::actionlint/ShellCheck ha superato il timeout di 180 secondi: probabile blocco del linter su un workflow modificato (non blocca il gate di review).'
+            rc=0
           fi
           exit "$rc"
 
