@@ -71,7 +71,8 @@
             "q": "When will the form for the 2027 round be available?",
             "a": "The form for the 2027 application procedure should be available from February 2027 on the website of the Finance Directorate, with an announcement through the media. Any changes to the next round are still under consideration and have not been decided. The legal framework provides for an annual maximum of CHF 150 million through 2028; from 2029, the State Council will submit the maximum amount to be approved to the Cantonal Council each year, together with the budget."
           }
-        ]
+        ],
+        "body1": "## TL;DR\n- The State Council decided the allocation on 1st December 2026.\n- 113 of the 138 dossiers were accepted, in whole or in part.\n- CHF 150 million will be paid on 10 December.\n\n## Key facts\n- Programme: law on the development of the economic piazza (GSE)\n- Available funds: CHF 150 million\n- Applications received: 113\n- Full approvals: 55\n- Partial approvals: 58\n- Payment: 10 December 2026\n\n### The first allocation of the programme\nThe Canton of Zug has concluded the first round of support for the development of the economic piazza. On 1 December 2026 the State Council decided how to distribute the CHF 150 million available. According to the cantonal communication, the demand was high: out of 138 requests, 113 were approved fully or partially. The other 25 were rejected or were not examined on the merits.\n\nThe measure is based on the law on the development of the economic piazza, referred to as GSE. The Canton declares that it wants to preserve the its own attractiveness for value-added activities even in the presence of changed international tax conditions. The program supports innovative activities and the reduction of greenhouse gas emissions in supply chains. They can benefit from incentives for businesses and plants with fiscal affiliation to Canton Zugo.\n\nAmong the accepted applications, 55 received full approval and 58 a partial approval. The distinction is relevant because a favorable outcome does not imply that every request was funded for the entire proposed amount: the cantonal communication records both types of acceptance. The allocation of funds was decided by the canton government, while the Direzione delle finanze is evaluating possible changes for next year based on the experience gained.\n\nThe first round was new in both For those who have applied to the responsible authority, and the Canton reports that the process has involved some difficulties. The allocation decision has been made and payment is scheduled for 10 December. For those working in companies or facilities subject to fiscal regulation in Zugo, the concrete fact is that the support concerns innovative initiatives and emissions reductions along the supply chain, not a contribution directed indiscriminately to all economic activities.\n\n### Scope of support\nThe territorial criterion indicated is fiscal belonging to Canton Zugo; the two admitted areas are innovation and sustainability. The communication does not describe the measure as a general intervention on salaries or employee taxes: it presents instead a program aimed at business activities. and their facilities. The next round is under evaluation, but any changes have not yet been decided."
       },
       "de": {
         "title": "Zug vergibt CHF 150 Millionen: 113 Anträge angenommen",
@@ -127,9 +128,8 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "en.body3",
     "de.body1",
     "fr.body1",
@@ -137,13 +137,14 @@
     "fr.body3"
   ],
   "createdAt": "2026-12-04T18:11:50.200Z",
-  "updatedAt": "2026-12-04T18:24:42.277Z",
+  "updatedAt": "2026-12-05T00:18:48.043Z",
   "verifiedAt": "2026-12-04T18:11:50.200Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body2",
     "en.faq[0].q",
     "en.faq[0].a",
