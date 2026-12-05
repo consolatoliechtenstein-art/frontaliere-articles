@@ -5514,9 +5514,9 @@
       "sitePath": ".github/corpus-workflows/translate-pending.yml",
       "mode": "identical",
       "baseline": {
-        "site": "83c4952a2e7494e4",
-        "corpus": "83c4952a2e7494e4",
-        "alignedAt": "2026-12-01"
+        "site": "73f55a76e1b5aac0",
+        "corpus": "73f55a76e1b5aac0",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -5526,8 +5526,8 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "55f5c904c6fed520",
-        "corpus": "55f5c904c6fed520",
+        "site": "0c4dcdfa0c2ea164",
+        "corpus": "0c4dcdfa0c2ea164",
         "alignedAt": "2026-12-05"
       }
     },
@@ -5637,7 +5637,7 @@
       "reason": "Runtime zero-dependency corpus-only del watchdog translate: censisce la liveness corrente con query status complete, misura l'eta' del detentore dal job attivo (`jobs.started_at`) invece che dalla coda del workflow e quella di un rerun pending dall'attempt corrente (`run_started_at`, fail-closed se illeggibile o anteriore a `created_at`) invece che dalla prima creazione, non riclassifica come pending una run workflow-level ancora `in_progress` quando il job `translate` e' gia' terminale e resta attivo solo il recovery/post-processing, rifiuta fail-closed (`future_timestamp`) ogni istante di misura oltre la tolleranza di skew `MAX_CLOCK_SKEW_SECONDS` invece di azzerarne l'eta', dichiara la copertura bounded della discovery storica, legge le risposte JSON solo da stream bounded o da fallback con lunghezza dichiarata ed emette soltanto JSON redatto GET-only con prova schedule verificata; la recovery resta blocked per policy, target dedupe e successor guard, mentre il pin del blob del workflow target resta fail-closed.",
       "baseline": {
         "site": null,
-        "corpus": "ffeface9e587c7b3",
+        "corpus": "cdce5fed61bd35cd",
         "alignedAt": "2026-12-05"
       }
     },
