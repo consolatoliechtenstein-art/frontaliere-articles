@@ -113,12 +113,46 @@ jobs:
             *) echo "::error::Cannot compare the full push diff for renderer refresh"; exit "$status" ;;
           esac
 
+      # The tranche ledger is an artifact named after scope and plan commit,
+      # written by the publisher only after a batch passed its origin gate.
+      # Logic lives in scripts/ci/renderer-refresh-ledger.mjs.
+      - name: Locate the tranche ledger
+        id: ledger
+        if: github.event_name != 'push' || steps.shared_change.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
+        run: |
+          set -euo pipefail
+          name="$(node scripts/ci/renderer-refresh-ledger.mjs artifact-name --plan-commit "$SOURCE_COMMIT" --scope "$REFRESH_SCOPE")"
+          for attempt in 1 2 3; do
+            if pages="$(timeout --kill-after=5s 60s gh api -X GET --paginate --slurp \
+              "repos/$GITHUB_REPOSITORY/actions/artifacts" -f "name=$name" -f per_page=100)"; then
+              node scripts/ci/renderer-refresh-ledger.mjs pick-artifact --name "$name" <<<"$pages" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
+          done
+          echo "::error::Cannot read the tranche ledger $name; refusing to plan without it"
+          exit 1
+
+      - name: Download the tranche ledger
+        if: steps.ledger.outputs.artifact_id != ''
+        uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.ledger.outputs.run_id }}
+          artifact-ids: ${{ steps.ledger.outputs.artifact_id }}
+          path: ${{ runner.temp }}/renderer-refresh-ledger-prior
+
       - name: Resolve next shard batch
         id: plan
         if: github.event_name != 'push' || steps.shared_change.outputs.changed == 'true'
         env:
           REFRESH_SCOPE: ${{ inputs.scope || 'all' }}
           REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+          LEDGER_RUN: ${{ steps.ledger.outputs.run_id }}
           REFRESH_LIVE: ${{ github.event_name == 'push' || inputs.dry_run == false }}
           FAST_PUBLISH_ARMED: ${{ vars.FAST_PUBLISH_ARMED }}
         run: |
@@ -128,11 +162,17 @@ jobs:
           fi
           echo "live=$REFRESH_LIVE" >> "$GITHUB_OUTPUT"
           plan="$RUNNER_TEMP/renderer-refresh-plan.json"
+          ledger_prior="$RUNNER_TEMP/renderer-refresh-ledger-prior/renderer-refresh-ledger.json"
+          # An empty after_cursor resumes after the last batch the ledger confirmed.
+          after_cursor="$(node scripts/ci/renderer-refresh-ledger.mjs resume --ledger "$ledger_prior" \
+            --ledger-run "$LEDGER_RUN" --plan-commit "$SOURCE_COMMIT" --scope "$REFRESH_SCOPE" \
+            --after-cursor "$REFRESH_AFTER_CURSOR")"
           node scripts/ci/renderer-refresh-plan.mjs \
             --scope "$REFRESH_SCOPE" \
-            --after-cursor "$REFRESH_AFTER_CURSOR" > "$plan"
+            --after-cursor "$after_cursor" > "$plan"
           {
             echo "plan=$plan"
+            echo "after_cursor=$after_cursor"
             echo "selected=$(jq '.selected | length' "$plan")"
             echo "section=$(jq -r '.selected[0].section // empty' "$plan")"
             echo "article_only=$(jq -r '(.firstForSection | not)' "$plan")"
@@ -143,10 +183,13 @@ jobs:
             echo "- registered pages in scope: $(jq '.total' "$plan")"
             echo "- next batch: $(jq '.selected | length' "$plan") article IDs in $(jq -r '.selected[0].section // "none"' "$plan")"
             echo "- remaining after this batch: $(jq '.remainingCount' "$plan")"
-            printf '%s%s%s\n' '- resume after a failed batch: `' "${REFRESH_AFTER_CURSOR:-start}" '`'
+            printf '%s%s%s\n' '- resume after a failed batch: `' "${after_cursor:-start}" '`'
             echo "- resume cursor after success: \`$(jq -r '.nextCursor // "none"' "$plan")\`"
             echo "- aggregate archive/landing pages: $(jq -r 'if .firstForSection then "included for this shard" else "already covered for this shard" end' "$plan")"
           } >> "$GITHUB_STEP_SUMMARY"
+          node scripts/ci/renderer-refresh-ledger.mjs carry --ledger "$ledger_prior" --ledger-run "$LEDGER_RUN" \
+            --plan "$plan" --plan-commit "$SOURCE_COMMIT" \
+            --out "$RUNNER_TEMP/renderer-refresh-ledger.json" --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Dry-run summary
         if: steps.plan.outcome == 'success' && steps.plan.outputs.live != 'true'
@@ -176,6 +219,7 @@ jobs:
           jq --arg nonce "$nonce" --arg planCommit "$SOURCE_COMMIT" --arg publishCommit "$publish_commit" '
             {
               $nonce, $planCommit, $publishCommit, scope, nextCursor, remainingCount,
+              total, batchIndex, batchCount,
               section: .selected[0].section,
               articleIds: [.selected[].id],
               articleOnly: (.firstForSection | not)
@@ -190,7 +234,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.handoff.outputs.nonce }}
-          path: ${{ runner.temp }}/renderer-refresh-handoff.json
+          path: |
+            ${{ runner.temp }}/renderer-refresh-handoff.json
+            ${{ runner.temp }}/renderer-refresh-ledger.json
           if-no-files-found: error
           retention-days: 30
 
@@ -211,7 +257,7 @@ jobs:
         if: steps.handoff.outputs.nonce != ''
         env:
           CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: ${{ steps.corpus_rc_auth.outputs.access_token }}
-          REFRESH_AFTER_CURSOR: ${{ inputs.after_cursor }}
+          REFRESH_AFTER_CURSOR: ${{ steps.plan.outputs.after_cursor }}
           HANDOFF_NONCE: ${{ steps.handoff.outputs.nonce }}
           PUBLISH_COMMIT: ${{ steps.handoff.outputs.publish_commit }}
           REFRESH_PLAN: ${{ steps.plan.outputs.plan }}

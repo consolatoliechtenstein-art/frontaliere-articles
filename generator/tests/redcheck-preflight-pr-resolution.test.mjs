@@ -9,7 +9,9 @@
  * - `workflow_run` leggeva una sola pagina di PR aperte, e ogni errore
  *   dell'API diventava «nessuna PR». Sul sito lo stesso fallback ha nascosto
  *   per 5 giorni un `--slurp --jq` che il gh reale rifiuta
- *   (valerielinc-ops/frontaliere-si-o-no#9797).
+ *   (valerielinc-ops/frontaliere-si-o-no#9797). Dal 2026-12-05 la PR si
+ *   cerca con `commits/{sha}/pulls` della run (una chiamata, nessuna
+ *   paginazione delle PR aperte); un errore resta un rosso.
  *
  * Il test esegue lo snippet VERO dello step con un gh finto che si comporta
  * come quello reale sulle combinazioni di flag.
@@ -55,7 +57,7 @@ case "$2" in
   */actions/workflows/tests.yml/runs\\?head_sha=*)
     [ "$FAIL_MODE" = runs ] && exit 1
     [ -n "$FAILED_RUNS" ] && echo "$FAILED_RUNS";;
-  */pulls\\?state=open*)
+  */commits/*/pulls)
     [ "$FAIL_MODE" = pulls ] && exit 1
     [ -n "$OPEN_PRS" ] && printf '%s\\n' "$OPEN_PRS";;
   *) exit 1;;
@@ -110,13 +112,15 @@ test('dispatch: run illeggibili o HEAD malformata fanno fallire il job', () => {
   assert.doesNotMatch(malformed.ghCalls, /runs\?head_sha=&/);
 });
 
-test('workflow_run: la PR si cerca paginata, senza --slurp, e vince la prima', () => {
+test('workflow_run: la PR si cerca per commit della run, senza --slurp, e vince la prima', () => {
   const { result, ghCalls } = run({ dispatch: false, openPrs: '42\n77' });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /RESOLVED PR=42 RUN_ID=777/);
-  const list = ghCalls.split('\n').find((line) => line.includes('pulls?state=open')) ?? '';
-  assert.match(list, /--paginate/);
-  assert.doesNotMatch(list, /--slurp/);
+  const lists = ghCalls.split('\n').filter((line) => line.includes(`commits/${HEAD}/pulls`));
+  assert.equal(lists.length, 1, ghCalls);
+  assert.doesNotMatch(lists[0], /--slurp|--paginate/);
+  assert.match(lists[0], /select\(\.state=="open" and \.head\.ref=="fix\/issue-1"\)/);
+  assert.doesNotMatch(ghCalls, /pulls\?state=open/);
 });
 
 test('workflow_run: una lista illeggibile fa fallire il job invece di sembrare «nessuna PR»', () => {
