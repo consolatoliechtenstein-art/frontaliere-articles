@@ -77,7 +77,8 @@ jobs:
         id: resolve
         env:
           EVENT_NAME: ${{ github.event_name }}
-          UPSTREAM_WORKFLOW: ${{ github.event.workflow_run.name }}
+          UPSTREAM_WORKFLOW: ${{ github.event.workflow_run.path }}
+          UPSTREAM_RUN_NAME: ${{ github.event.workflow_run.name }}
           UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           UPSTREAM_EVENT: ${{ github.event.workflow_run.event }}
           UPSTREAM_HEAD_COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message }}
@@ -95,14 +96,14 @@ jobs:
             exit 0
           fi
           case "${UPSTREAM_WORKFLOW:-}" in
-            'Generation health watchdog')
+            '.github/workflows/generation-health-watchdog.yml')
               if [ "${UPSTREAM_EVENT:-}" != 'schedule' ]; then
                 echo 'should_drain=false' >> "$GITHUB_OUTPUT"
                 echo "watchdog event is ${UPSTREAM_EVENT:-unknown}: cover drain deferred to the next backstop"
                 exit 0
               fi
               ;;
-            'Generate Blog Article')
+            '.github/workflows/generate-article.yml')
               case "${UPSTREAM_EVENT:-}" in
                 push)
                   export COVER_DRAIN_COMMIT_MESSAGE="${UPSTREAM_HEAD_COMMIT_MESSAGE:-}"
@@ -114,6 +115,14 @@ jobs:
                   fi
                   ;;
                 schedule) ;;
+                workflow_dispatch)
+                  clock_run_pattern='^\[dispatch-source-key=auto-scan\] \[dispatch-mode=production\] \[loop-clock corpus-generation-slot-(frontaliere|svizzera)@[^]]+\] \[generation-slot generate-article/(frontaliere|svizzera)/[^]]+\] Generate Blog Article$'
+                  if [[ ! "${UPSTREAM_RUN_NAME:-}" =~ $clock_run_pattern ]]; then
+                    echo 'should_drain=false' >> "$GITHUB_OUTPUT"
+                    echo 'generator dispatch is outside the production clock: cover drain deferred'
+                    exit 0
+                  fi
+                  ;;
                 *)
                   echo 'should_drain=false' >> "$GITHUB_OUTPUT"
                   echo "generator event is ${UPSTREAM_EVENT:-unknown}: cover drain deferred to the next backstop"
@@ -181,7 +190,7 @@ jobs:
             echo 'cover queue has no actionable items: recovery deferred until cooldown expiry'
             exit 0
           fi
-          if [ "${UPSTREAM_WORKFLOW:-}" = 'Generation health watchdog' ]; then
+          if [ "${UPSTREAM_WORKFLOW:-}" = '.github/workflows/generation-health-watchdog.yml' ]; then
             echo 'should_drain=true' >> "$GITHUB_OUTPUT"
             echo "watchdog recovery enabled: scheduled health signal found ${actionable_count} actionable cover(s); age gate applies to generator wake-ups only"
             exit 0
