@@ -798,13 +798,17 @@ jobs:
   await_api_release:
     name: await api release
     needs: [resolve, coordinate_api_release]
-    if: ${{ !cancelled() && needs.coordinate_api_release.outputs.wait_api == 'true' }}
+    # result == success: un coordinator fallito dopo `decision` lascia comunque wait_api=true
+    # (gli output di un job fallito restano visibili) ma il finalize non parte: niente attesa a vuoto.
+    if: ${{ !cancelled() && needs.coordinate_api_release.result == 'success' && needs.coordinate_api_release.outputs.wait_api == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 10 (checkout) + 5 (node) + 25 (attesa) + 5 di margine: la scadenza del job non precede mai quella dell'attesa.
+    timeout-minutes: 45
     outputs:
       readiness_timeout: ${{ steps.await.outputs.readiness_timeout }}
     steps:
       - name: Checkout workflow source
+        timeout-minutes: 10
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
@@ -812,6 +816,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
+        timeout-minutes: 5
         uses: actions/setup-node@v7
         with:
           node-version: '22'

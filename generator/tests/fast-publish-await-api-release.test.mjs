@@ -240,8 +240,7 @@ test('il job di attesa non ha concurrency ne credenziali e parte solo con wait_a
   assert.doesNotMatch(job, /FIREBASE|R2_|CF_API_TOKEN|load-rc-env|npm-ci-retry/u, 'solo letture HTTP: nessun secret e nessun install');
   assert.match(job, /needs: \[resolve, coordinate_api_release\]/u);
   assert.match(job, /needs\.coordinate_api_release\.outputs\.wait_api == 'true'/u);
-  assert.match(job, /if: \$\{\{ !cancelled\(\) && needs\.coordinate_api_release\.outputs\.wait_api == 'true' \}\}/u, 'dry-run e API gia pronta: wait_api e false, il job non parte');
-  assert.match(job, /timeout-minutes: 30/u);
+  assert.match(job, /if: \$\{\{ !cancelled\(\) && needs\.coordinate_api_release\.result == 'success' && needs\.coordinate_api_release\.outputs\.wait_api == 'true' \}\}/u, 'dry-run e API gia pronta: wait_api e false, il job non parte');
   assert.match(job, /readiness_timeout: \$\{\{ steps\.await\.outputs\.readiness_timeout \}\}/u);
   assert.ok(workflow.indexOf('\n  coordinate_api_release:') < workflow.indexOf('\n  await_api_release:'));
   assert.ok(workflow.indexOf('\n  await_api_release:') < workflow.indexOf('\n  finalize:'));
@@ -280,4 +279,40 @@ test('allo scadere il finalize non rende e accoda la recovery: il timeout non pe
   const queueStep = finalize.slice(queue, finalize.indexOf('\n      - name:', queue + 1));
   assert.match(queueStep, /if: always\(\) && needs\.resolve\.outputs\.dry != 'true' && \(steps\.wait_recovered_api\.outputs\.readiness_timeout == 'true' \|\| steps\.wait_slot_api\.outputs\.readiness_timeout == 'true'\)/u);
   assert.match(queueStep, /fast-publish-section-readiness-recovery\.sh/u);
+});
+
+// ───────── rilievi di review (PR #110) ─────────
+
+test('un coordinator fallito dopo `decision` non avvia l attesa: stessa condizione di risultato del finalize', () => {
+  // Gli output di un job fallito restano visibili ai dipendenti: wait_api=true scritto da `decision`
+  // sopravvive a un `Dispatch publish-api` fallito. Il finalize non parte in quel caso, quindi
+  // un'attesa di 25 minuti sarebbe a vuoto: il job di attesa deve richiedere result == 'success'.
+  const coordinator = jobBlock('coordinate_api_release');
+  const decisionAt = coordinator.indexOf('id: decision');
+  const dispatchAt = coordinator.indexOf('- name: Dispatch publish-api for the staged release');
+  assert.ok(decisionAt >= 0 && dispatchAt > decisionAt, 'il dispatch segue lo step che scrive wait_api e puo fallire');
+  assert.match(coordinator, /wait_api: \$\{\{ steps\.decision\.outputs\.wait_api \}\}/u);
+  assert.match(jobBlock('await_api_release'), /needs\.coordinate_api_release\.result == 'success'/u);
+  assert.match(jobBlock('finalize'), /needs\.coordinate_api_release\.result == 'success' \|\| needs\.coordinate_api_release\.result == 'skipped'/u);
+});
+
+test('la scadenza del job non precede mai l attesa: timeout del job >= step di setup + attesa + 5 minuti', () => {
+  const job = jobBlock('await_api_release');
+  const jobMinutes = Number(/^    timeout-minutes: (\d+)$/mu.exec(job)?.[1]);
+  const stepMinutes = (name) => Number(new RegExp(`- name: ${name}\\n {8}timeout-minutes: (\\d+)\\n`, 'u').exec(job)?.[1]);
+  const checkout = stepMinutes('Checkout workflow source');
+  const setup = stepMinutes('Setup Node');
+  const waitMinutes = Number(/FAST_PUBLISH_API_WAIT_MS: '(\d+)'/u.exec(job)?.[1]) / 60_000;
+  assert.ok(checkout > 0 && setup > 0, 'checkout e setup-node hanno un tetto proprio');
+  assert.equal(waitMinutes, 25);
+  assert.ok(jobMinutes >= checkout + setup + waitMinutes + 5,
+    `job ${jobMinutes} min < ${checkout} + ${setup} + ${waitMinutes} + 5: il job potrebbe scadere senza readiness_timeout`);
+});
+
+test('nessuna concurrency per release attesa: con queue single il pending sostituito non riceverebbe il proprio esito', () => {
+  // Prova per costruzione: un gruppo per release con `queue: single` cancella il job pending piu vecchio
+  // (nessun output per la sua run); con `queue: max` ogni run riceve l esito ma le attese dello stesso gruppo
+  // si serializzano (in caso di timeout la N-esima run vede l esito dopo N x 25 minuti). Inoltre l helper
+  // accetta come servita una release discendente (apiReleaseServed), quindi release diverse si risolvono insieme.
+  assert.doesNotMatch(jobBlock('await_api_release'), /^    concurrency:/mu);
 });
