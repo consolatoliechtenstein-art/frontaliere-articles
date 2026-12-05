@@ -114,6 +114,9 @@ const blogMetaCantonSgIt: Record<string, string> = {
     'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'Nuova legge per fermate autobus: baie separate su strade cantonali',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'Il Consiglio cantonale di San Gallo sostiene la modifica della legge sulle strade per rendere le fermate in baia la regola per le nuove fermate degli autobus sulle strade cantonali.',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.san-gallo-mandato-cellulari-scuola.title': 'San Gallo: mandato per una legge sui cellulari a scuola',
+    'blog.article.san-gallo-mandato-cellulari-scuola.excerpt': 'Il Consiglio cantonale incarica il governo di preparare una legge per vietare i cellulari nell\'intero perimetro delle scuole dell\'obbligo.',
+    'blog.article.san-gallo-mandato-cellulari-scuola.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonSgIt;

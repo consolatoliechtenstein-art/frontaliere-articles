@@ -114,6 +114,9 @@ const blogMetaCantonSgFr: Record<string, string> = {
     'blog.article.cambio-legge-fermate-autobus-san-gallo.title': 'Nouvelle loi pour les arrêts de bus : baies séparées sur les routes cantonales',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.excerpt': 'Le Conseil cantonal de Saint-Gall soutient la modification de la loi sur les routes afin que les arrêts en baie deviennent la règle pour les nouveaux arrêts de bus sur les routes cantonales.',
     'blog.article.cambio-legge-fermate-autobus-san-gallo.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.san-gallo-mandato-cellulari-scuola.title': 'Saint-Gall : mandat pour une loi sur les téléphones portables à l’école',
+    'blog.article.san-gallo-mandato-cellulari-scuola.excerpt': 'Le Conseil cantonal charge le gouvernement de préparer une loi visant à interdire les téléphones portables dans l’ensemble du périmètre des écoles de la scolarité obligatoire.',
+    'blog.article.san-gallo-mandato-cellulari-scuola.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonSgFr;
