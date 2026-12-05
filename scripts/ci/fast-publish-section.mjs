@@ -100,6 +100,7 @@ const FAST_PUBLISH_TRIGGER_REFRESH_PATHS = new Set([
   'scripts/ci/resolve-workflow-run-push-range.mjs',
   'scripts/ci/fetch-push-base-if-missing.sh',
   'scripts/ci/section-source-unaffected.sh',
+  'scripts/ci/fast-publish-section-push-range.sh',
   'scripts/ci/fast-publish-section-resolve.sh',
   'scripts/ci/fast-publish-section-edge-candidate.sh',
   'scripts/ci/fast-publish-section-preflight.sh',

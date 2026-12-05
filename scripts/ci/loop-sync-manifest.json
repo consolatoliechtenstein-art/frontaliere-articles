@@ -337,8 +337,8 @@
       "reason": "Sezione e shard Pages di un fast-publish derivati da ARTICLE_SECTION_CORE (lista attiva): regex dei corpi, sezione di un corpo, shard di una sezione e mapping image-only dal registry agli id, con errore esplicito per le sezioni servite da R2 (shardKey null). Esiste solo qui perche' fast-publish-article.yml e publish-article-fast.mjs che lo usano pubblicano dal corpus; il sito non ha un fast-publish che derivi la sezione dal path di un corpo.",
       "baseline": {
         "site": null,
-        "corpus": "39847766877ca5be",
-        "alignedAt": "2026-10-05"
+        "corpus": "a7bc958d34f8e85a",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -387,8 +387,8 @@
       "reason": "Recovery bounded della stessa sezione dopo timeout di readiness o avanzamento API verificato. Il recupero per avanzamento usa un commit sorgente e API comune e conserva i controlli contro storie divergenti. Il sito non possiede il publisher corpus-side ne' questo helper, quindi il path resta corpus-only per costruzione.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-28"
+        "corpus": "36c5f8b7b3104448",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -407,8 +407,28 @@
       "reason": "Attesa bounded della readiness dell'API pubblicata dopo un fast-publish, usata dai workflow del corpus. Il sito non pubblica l'API dal corpus ne' possiede questo helper, quindi il path resta corpus-only per costruzione.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-28"
+        "corpus": "67c01c5f39e3e134",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/await-fast-publish-api-release.mjs",
+      "mode": "corpus-only",
+      "reason": "Attesa non bloccante, fuori dallo slot di sezione, della release API servita da un fast-publish: gira in un job senza concurrency prima del finalize, cosi' la coda di publish-api non tiene lo slot `fast-publish-<sezione>`. Il sito non pubblica l'API dal corpus ne' possiede questo helper, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": "4ddb1c2dddd589de",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/fast-publish-section-push-range.sh",
+      "mode": "corpus-only",
+      "reason": "Risoluzione della provenienza (before/after/source) di fast-publish-section, estratta dal workflow per restare sotto il limite di 64 KiB del parser GitHub. Il sito non pubblica le sezioni cantonali dal corpus, quindi il path resta corpus-only per costruzione.",
+      "baseline": {
+        "site": null,
+        "corpus": "cab804b490b4b80e",
+        "alignedAt": "2026-12-05"
       }
     },
     {
