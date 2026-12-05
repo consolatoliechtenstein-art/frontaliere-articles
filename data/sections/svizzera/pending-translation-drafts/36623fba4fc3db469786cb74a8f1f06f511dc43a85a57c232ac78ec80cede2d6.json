@@ -107,7 +107,8 @@
             "q": "How are minimum wages changing in the tourism sector?",
             "a": "In the hotel and restaurant sector, the expected wage increase is 0,6%. For employees in category II with a federal certificate of practical training or equivalent qualification, the gross monthly salary will rise from 4.070 to 4.094 francs. For seasonal workers, these increases will take effect at the start of the summer season on May 1, 2027."
           }
-        ]
+        ],
+        "body2": "### The comparison between nominal and real\nThe nominal and real figures describe two different stages: UBS defines nominal as the change that does not take inflation into account, while the real value takes price trends into account. For 2027, the reported relationship is 1% minus 0.8%, equal to 0.2 percentage points. For the current year, the forecast nominal increase of 1.1% and the expected purchasing power growth of 0.4% are consistent with inflation then estimated at 0.7%: the subtraction yields 0.4 points. These are calculations based on the average values presented, not an individual forecast for every paycheck.\n\nComparison between the two years shows that average nominal progression falls from 1.1% to 1%, a reduction of 0.1 percentage points. In the same comparison, forecast inflation rises from 0.7% to 0.8%, while the real increase in purchasing power falls from 0.4% to 0.2%. This latter value is stated to be lower both than the long-term average and than the increase expected for the current year. The useful figure for assessing the cost of living is therefore the relationship between forecast wage growth and price growth, not the nominal percentage alone.\n\nInflation estimates have undergone separate revisions. For the current year, UBS now forecasts an average of 0.7%, compared with 0.6% in previous estimates, due to rising oil prices. For 2027, inflation is expected at 0.8%, that is, 0.2 percentage points above the September forecast. The source presents these revisions as estimates of consumer prices and not as changes already recorded for every household.\n\n### The impact of health insurance premiums\nUBS experts also consider the effect of health insurance premiums on disposable income: for 2027 they estimate an average increase of 5%. In their view, higher healthcare costs reduce income growth by about 0.3 percentage points, more than the expected real increase in wages. Between 0.3 and 0.2 points the difference is 0.1. These are aggregate figures reported by the experts: the source does not quantify the effect on the disposable income of individual workers nor indicate the amount of individual premiums."
       },
       "de": {
         "title": "Schweiz 2027: Lohnwachstum von 1 % erwartet",
@@ -163,23 +164,23 @@
       "linkedinUrl": "https://www.linkedin.com/in/marco-ferrari-frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "en.body1",
-    "en.body2",
     "de.body1",
     "de.body3",
     "fr.body2",
     "fr.body3"
   ],
   "createdAt": "2026-12-05T17:25:09.261Z",
-  "updatedAt": "2026-12-05T17:36:31.921Z",
+  "updatedAt": "2026-12-05T20:06:47.528Z",
   "verifiedAt": "2026-12-05T17:25:09.261Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body2",
     "en.body3",
     "en.faq[0].q",
     "en.faq[0].a",
