@@ -38,17 +38,23 @@ test('valore assente o malformato ricade sul ripiego', () => {
   assert.equal(corpusPat({ CORPUS_RUNTIME_PAT: 'rt', GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART: 'own' }), 'own');
 });
 
-test('allowlist: owner corrente e storico, mai al posto uno dell\'altro', () => {
+test('allowlist: solo l\'owner corrente, mai l\'account storico', () => {
   const env = {};
-  assert.deepEqual(corpusTrustedOwners(env), [corpusOwner(env), ...HISTORICAL_CORPUS_OWNERS]);
+  assert.deepEqual(corpusTrustedOwners(env), [corpusOwner(env)]);
   const re = trustedActorRegExp({ env });
-  for (const login of [corpusOwner(env), ...HISTORICAL_CORPUS_OWNERS, 'valerielinc-ops', 'claude[bot]', 'github-actions[bot]']) {
+  for (const login of [corpusOwner(env), 'valerielinc-ops', 'claude[bot]', 'github-actions[bot]']) {
     assert.ok(re.test(login), login);
   }
+  // L'account sospeso il 2026-11-29 resta solo per leggere i riferimenti storici:
+  // un login che non controlliamo piu' non firma claim, lease o PR del ciclo.
+  for (const login of HISTORICAL_CORPUS_OWNERS) assert.ok(!re.test(login), login);
   assert.ok(!re.test('someone-else'));
   assert.ok(!re.test(`x${corpusOwner(env)}`));
-  const historicalOnly = trustedActorRegExp({ owners: HISTORICAL_CORPUS_OWNERS });
-  assert.ok(!historicalOnly.test(corpusOwner(env)));
+  // Un elenco vuoto non apre un'alternativa vuota: il login '' non passa.
+  const none = trustedActorRegExp({ owners: [] });
+  assert.ok(!none.test(''));
+  assert.ok(!none.test(corpusOwner(env)));
+  assert.ok(none.test('valerielinc-ops'));
 });
 
 test('CLI per gli script shell', () => {

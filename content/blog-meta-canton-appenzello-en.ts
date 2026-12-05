@@ -108,6 +108,9 @@ const blogMetaCantonAppenzelloEn: Record<string, string> = {
     'blog.article.voto-polizia-appenzello.title': 'Appenzell Ausserrhoden\'s Police Act goes to a vote',
     'blog.article.voto-polizia-appenzello.excerpt': 'The Cantonal Council approved the revision on August 24; the Government confirmed the referendum.',
     'blog.article.voto-polizia-appenzello.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.innerrhoden-giustizia-digitale.title': 'Appenzell Innerrhoden participates in digital justice',
+    'blog.article.innerrhoden-giustizia-digitale.excerpt': 'Appenzell Innerrhoden participates in the digitalization of justice.',
+    'blog.article.innerrhoden-giustizia-digitale.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonAppenzelloEn;

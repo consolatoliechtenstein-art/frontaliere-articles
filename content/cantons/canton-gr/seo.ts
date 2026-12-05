@@ -977,6 +977,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-orario-chur-west-bus': {
+    title: 'Orario: nuove linee bus a Chur West e più treni notturni',
+    description: 'Dal 13 dicembre entra in vigore il nuovo orario: nuove linee di bus per Chur West, più treni notturni da Zurigo e alcuni collegamenti soppressi.',
+    keywords: 'frontalieri, ticino, svizzera, italia, orario, nuove, linee, chur',
+    ogTitle: 'Cambio d\'orario: novità per Coira e Zurigo',
+    ogDescription: 'Il cambio d\'orario entra in vigore il 13 dicembre. Il sommario segnala più treni notturni da Zurigo e nuove linee di bus a Coira; il titolo precisa che i bus riguardano la stazione di Chur West. Sono menzionati anche collegamenti che verranno meno.',
+    canonicalPath: '/articoli-grigioni/orario-chur-west-bus/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Orario: nuove linee bus a Chur West e più treni notturni",
+      "description": "Dal 13 dicembre entra in vigore il nuovo orario: nuove linee di bus per Chur West, più treni notturni da Zurigo e alcuni collegamenti soppressi.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-orario-chur-west-bus.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-05T20:03:56+00:00",
+      "dateModified": "2026-12-05T20:03:56+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-grigioni/orario-chur-west-bus/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

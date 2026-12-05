@@ -907,7 +907,7 @@ const rlRun = (over = {}) => ({
 const rlComment = (state, id = 10, over = {}) => ({
   id,
   created_at: rlIso(RL_NOW - 1000 + id),
-  user: { login: 'nanakokyobashi-rgb' },
+  user: { login: 'github-actions[bot]' },
   body: reviewRateLimitRetryBody({
     head: RL_HEAD, sourceRunId: '36105446627', sourceAttempt: 1, resetAt: RL_NOW - 2000, state, runId: '9', issuedAt: RL_NOW - 1000,
   }),

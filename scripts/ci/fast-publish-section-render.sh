@@ -3,6 +3,31 @@
 # state through the environment; keeping the orchestration here prevents the
 # workflow scalar from reintroducing GitHub's parser-size failure.
 set -euo pipefail
+# Consegna al listener API (FAST_PUBLISH_API_HANDOFF, vedi
+# scripts/lib/fast-publish-api-handoff.mjs). Senza interruttore nessuno dei due
+# rami scatta: il file esiste solo se l'attesa ha consegnato la sezione e i
+# nonce `api-handoff-*` li crea solo il listener a interruttore acceso.
+if [ -f "${RUNNER_TEMP:-/nonexistent}/fast-publish-api-handoff.json" ]; then
+  echo "::notice::finalize di $SECTION consegnato al listener API: nessun render sotto questo slot"
+  echo 'api_handoff=true' >> "$GITHUB_OUTPUT"
+  exit 0
+fi
+if [[ "${DISPATCH_NONCE:-}" =~ ^api-handoff- ]] && [ "${DRY:-}" != 'true' ]; then
+  if [ "$(node scripts/ci/fast-publish-api-handoff.mjs render-gate)" = 'skip' ]; then
+    echo 'api_handoff_skipped=true' >> "$GITHUB_OUTPUT"
+    exit 0
+  fi
+  # Il marker si consuma solo dopo un render produttivo di questo step.
+  api_handoff_clear() {
+    local rc=$?
+    if [ "$rc" = 0 ] && grep -q '^rendered_head=' "$GITHUB_OUTPUT" \
+      && ! grep -q '^stale_handoff=true' "$GITHUB_OUTPUT"; then
+      node scripts/ci/fast-publish-api-handoff.mjs clear-after-render || true
+    fi
+    return "$rc"
+  }
+  trap api_handoff_clear EXIT
+fi
 article_ids_file="$RUNNER_TEMP/fast-section-article-ids.json"
 missing_page_paths_file="$RUNNER_TEMP/fast-section-missing-page-paths.json"
 known_missing_page_paths_file="$RUNNER_TEMP/fast-section-known-missing-page-paths.json"

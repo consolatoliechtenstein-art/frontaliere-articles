@@ -95,10 +95,26 @@ export function planRendererRefresh({
   const firstForSection = selected.length > 0
     && (!cursor || cursor.section !== selected[0].section);
 
+  // Batches never cross a section, so the tranche length is counted per
+  // section: completed rows before the cursor plus the rows still pending.
+  // A chain that only follows nextCursor yields ceil(n / batchSize) per
+  // section (59 for the observed 4541/2921 plan) and a stable batch index.
+  const batchesFor = (count) => Math.ceil(count / batchSize);
+  let batchesDone = 0;
+  let batchCount = 0;
+  for (const section of SECTIONS) {
+    const done = rows.slice(0, start).filter((row) => row.section === section).length;
+    const left = pending.filter((row) => row.section === section).length;
+    batchesDone += batchesFor(done);
+    batchCount += batchesFor(done) + batchesFor(left);
+  }
+
   return {
     scope,
     batchSize,
     total: rows.length,
+    batchCount,
+    batchIndex: selected.length > 0 ? batchesDone + 1 : null,
     remainingBefore: pending.length,
     selected,
     remainingCount,
