@@ -60,8 +60,26 @@ on:
 # riporterebbe gli sfratti in silenzio.
 #
 # Stessa fix, stessa causa, sul sito: valerielinc-ops/frontaliere-si-o-no#7497.
+#
+# FILTRO SUGLI EVENTI IRRILEVANTI (2026-12-05). `on: issues: [labeled]` non ha un
+# filtro per nome di label: GitHub crea UNA run per OGNI label applicata a OGNI
+# issue (il 04/12: 148 run di questo workflow a fronte di 5 issue nuove, quasi
+# tutte scartate dall'`if:` del job). La run esiste comunque, ma non deve
+# entrare nella coda dell'issue: una label qualunque (`fu-prio:high`, `bug`...)
+# messa mentre il fixer lavora (fino a 360 minuti) o mentre c'e' gia' una pending
+# valida finiva nello stesso gruppo e SFRATTAVA la pending utile, con
+# l'evento `labeled` gia' consumato. Il gruppo per-issue vale quindi solo per
+# l'evento che il job accetta davvero (label `agent:fix` + sender autorizzato,
+# le stesse condizioni dell'`if:` dei job `l11_contract` e `fix`); ogni altro
+# evento prende un gruppo proprio `issue-fix-skip-<run_id>`, unico, che non
+# aspetta e non sfratta nessuno e termina in pochi secondi senza runner.
+#
+# `cancel-in-progress` resta `false` PER SCELTA: il fixer in corso ha diagnosi,
+# commit WIP e lease di quota; cancellarlo per una seconda `agent:fix` sulla
+# stessa issue butterebbe un run da ~1M token, e il gate di dispatch stantio
+# (`check-stale-issue-dispatch.mjs`) gestisce gia' la seconda run serializzata.
 concurrency:
-  group: issue-fix-${{ github.event.issue.number || github.run_id }}
+  group: ${{ (github.event.label.name == 'agent:fix' && (github.event.sender.login == github.repository_owner || github.event.sender.login == 'valerielinc-ops' || startsWith(github.event.sender.login, 'claude'))) && format('issue-fix-{0}', github.event.issue.number || github.run_id) || format('issue-fix-skip-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:

@@ -4,8 +4,8 @@
   "section": "canton-sh",
   "canton": "SH",
   "topic": "pensioni",
-  "updatedAt": "2026-11-26T07:02:23.749Z",
-  "contentHash": "e8187f190484c865fbe4705f87402ff4a464cd2096a9fdfa0f1b0cb622bf72da",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "d60f2dc01bcba38c68199a31a87705d8e9d05dc12ae6e76192bae7b535675ec7",
   "blocks": [
     {
       "id": "parametri-previdenza",
@@ -24,7 +24,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-25T16:08:35.229Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -136,6 +136,16 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
+              "label": "Familienausgleichskasse",
+              "date": "2026-12-03T14:07:17.000Z",
+              "url": "https://www.svash.ch/familienausgleichskasse/"
+            },
+            {
+              "label": "Erhöhung der Rentenleistungen",
+              "date": "2026-11-30T15:19:40.000Z",
+              "url": "https://www.svash.ch/erhoehung-der-rentenleistungen-2/"
+            },
+            {
               "label": "13. AHV-Rente",
               "date": "2026-11-19T15:37:45.000Z",
               "url": "https://www.svash.ch/13-ahv-rente-2/"
@@ -151,7 +161,7 @@
               "url": "https://www.pksh.ch/ersatzwahl-mitglied-der-verwaltungskommission-2/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -181,7 +191,7 @@
           "url": "/pensioni/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SH",
@@ -290,6 +300,16 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
+              "label": "Familienausgleichskasse",
+              "date": "2026-12-03T14:07:17.000Z",
+              "url": "https://www.svash.ch/familienausgleichskasse/"
+            },
+            {
+              "label": "Erhöhung der Rentenleistungen",
+              "date": "2026-11-30T15:19:40.000Z",
+              "url": "https://www.svash.ch/erhoehung-der-rentenleistungen-2/"
+            },
+            {
               "label": "13. AHV-Rente",
               "date": "2026-11-19T15:37:45.000Z",
               "url": "https://www.svash.ch/13-ahv-rente-2/"
@@ -305,7 +325,7 @@
               "url": "https://www.pksh.ch/ersatzwahl-mitglied-der-verwaltungskommission-2/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -335,7 +355,7 @@
           "url": "/en/pensions/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SH",
@@ -444,6 +464,16 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
+              "label": "Familienausgleichskasse",
+              "date": "2026-12-03T14:07:17.000Z",
+              "url": "https://www.svash.ch/familienausgleichskasse/"
+            },
+            {
+              "label": "Erhöhung der Rentenleistungen",
+              "date": "2026-11-30T15:19:40.000Z",
+              "url": "https://www.svash.ch/erhoehung-der-rentenleistungen-2/"
+            },
+            {
               "label": "13. AHV-Rente",
               "date": "2026-11-19T15:37:45.000Z",
               "url": "https://www.svash.ch/13-ahv-rente-2/"
@@ -459,7 +489,7 @@
               "url": "https://www.pksh.ch/ersatzwahl-mitglied-der-verwaltungskommission-2/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -489,7 +519,7 @@
           "url": "/de/renten/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SH",
@@ -598,6 +628,16 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
+              "label": "Familienausgleichskasse",
+              "date": "2026-12-03T14:07:17.000Z",
+              "url": "https://www.svash.ch/familienausgleichskasse/"
+            },
+            {
+              "label": "Erhöhung der Rentenleistungen",
+              "date": "2026-11-30T15:19:40.000Z",
+              "url": "https://www.svash.ch/erhoehung-der-rentenleistungen-2/"
+            },
+            {
               "label": "13. AHV-Rente",
               "date": "2026-11-19T15:37:45.000Z",
               "url": "https://www.svash.ch/13-ahv-rente-2/"
@@ -613,7 +653,7 @@
               "url": "https://www.pksh.ch/ersatzwahl-mitglied-der-verwaltungskommission-2/"
             }
           ],
-          "updatedAt": "2026-11-25T16:08:35.229Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -643,7 +683,7 @@
           "url": "/fr/retraites/"
         }
       ],
-      "updatedAt": "2026-11-26T07:02:23.749Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

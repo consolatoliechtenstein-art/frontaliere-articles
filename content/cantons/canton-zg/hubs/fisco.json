@@ -4,8 +4,8 @@
   "section": "canton-zg",
   "canton": "ZG",
   "topic": "fisco",
-  "updatedAt": "2026-11-15T12:42:19.424Z",
-  "contentHash": "7a09cdd3aa54ed00eb91f1d6b34f7da5bf93558c9c94771ed3e31a6358836d94",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "9fea16054a3127861eae5eb00228a85fbf3629158105db46d1028b3ba1833ebb",
   "blocks": [
     {
       "id": "onere-fiscale",
@@ -19,7 +19,7 @@
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-14T21:43:27.949Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -110,12 +110,17 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
+              "label": "Kanton Zug zahlt 150 Millionen Franken für Innovation und Nachhaltigkeit aus",
+              "date": "2026-12-01",
+              "url": "https://zg.ch/de/news/2026/December/standortentwicklung-gse-foerderrunde-2026"
+            },
+            {
               "label": "Nationaler Zukunftstag 2026",
               "date": "2026-11-12",
               "url": "https://zg.ch/de/news/2026/November/nationaler-zukunftstag-2026"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -191,7 +196,7 @@
           "url": "/fisco/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "ZG",
@@ -279,12 +284,17 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
+              "label": "Kanton Zug zahlt 150 Millionen Franken für Innovation und Nachhaltigkeit aus",
+              "date": "2026-12-01",
+              "url": "https://zg.ch/de/news/2026/December/standortentwicklung-gse-foerderrunde-2026"
+            },
+            {
               "label": "Nationaler Zukunftstag 2026",
               "date": "2026-11-12",
               "url": "https://zg.ch/de/news/2026/November/nationaler-zukunftstag-2026"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -360,7 +370,7 @@
           "url": "/en/tax/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "ZG",
@@ -448,12 +458,17 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
+              "label": "Kanton Zug zahlt 150 Millionen Franken für Innovation und Nachhaltigkeit aus",
+              "date": "2026-12-01",
+              "url": "https://zg.ch/de/news/2026/December/standortentwicklung-gse-foerderrunde-2026"
+            },
+            {
               "label": "Nationaler Zukunftstag 2026",
               "date": "2026-11-12",
               "url": "https://zg.ch/de/news/2026/November/nationaler-zukunftstag-2026"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -529,7 +544,7 @@
           "url": "/de/steuern/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "ZG",
@@ -617,12 +632,17 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
+              "label": "Kanton Zug zahlt 150 Millionen Franken für Innovation und Nachhaltigkeit aus",
+              "date": "2026-12-01",
+              "url": "https://zg.ch/de/news/2026/December/standortentwicklung-gse-foerderrunde-2026"
+            },
+            {
               "label": "Nationaler Zukunftstag 2026",
               "date": "2026-11-12",
               "url": "https://zg.ch/de/news/2026/November/nationaler-zukunftstag-2026"
             }
           ],
-          "updatedAt": "2026-11-14T21:43:27.949Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -698,7 +718,7 @@
           "url": "/fr/fiscalite/"
         }
       ],
-      "updatedAt": "2026-11-15T12:42:19.424Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

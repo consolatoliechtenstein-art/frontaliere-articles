@@ -4,13 +4,18 @@
   "section": "canton-gl",
   "canton": "GL",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T06:56:04.789Z",
-  "contentHash": "d3f97f598c7e6d689ef3c37ea94ed5af7ed1b25c108c517b61bdb4cbcf6f105d",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "5a6507efb7871b97f66dcab190779fee081f8eb58b6b55cb40348283b6c25610",
   "blocks": [
     {
       "id": "premi-cassa-malati",
       "updatedAt": "2026-11-15T11:58:26.359Z",
       "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "keyFacts": 0
     }
   ],
   "locales": {
@@ -42,6 +47,20 @@
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Glarus",
+              "value": "2 °C",
+              "detail": "oggi da 0 a 9 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         }
       ],
       "curatedArticles": [
@@ -58,16 +77,16 @@
           "date": "2026-09-18T04:16:44.938Z"
         },
         {
-          "title": "Premi cassa malati Canton Glarona: fasce, franchigie e riduzione",
-          "url": "/articoli-svizzera/premi-lamal-glarona-modelli-franchigie/",
-          "excerpt": "Nel Cantone di Glarona i premi LAMal variano per fascia di premio e franchigia; è possibile ottenere la riduzione cantonale entro tre mesi dall’iscrizione.",
-          "date": "2026-09-16T11:54:46.142Z"
-        },
-        {
           "title": "Premi cassa malati Glarona: come ottenere riduzione",
           "url": "/articoli-svizzera/lamal-glarona-sussidio-premi/",
           "excerpt": "Come funzionano i premi dell'assicurazione malattia obbligatoria in Glarona, quali sono le franchigie disponibili e come richiedere i sussidi cantonali di riduzione.",
           "date": "2026-08-23T12:40:50.239Z"
+        },
+        {
+          "title": "Premi cassa malati Canton Glarona: fasce, franchigie e riduzione",
+          "url": "/articoli-svizzera/premi-lamal-glarona-modelli-franchigie/",
+          "excerpt": "Nel Cantone di Glarona i premi LAMal variano per fascia di premio e franchigia; è possibile ottenere la riduzione cantonale entro tre mesi dall’iscrizione.",
+          "date": "2026-09-16T11:54:46.142Z"
         },
         {
           "title": "Premi cassa malati Cantone Glarona e riduzione premi",
@@ -121,7 +140,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "GL",
@@ -151,6 +170,20 @@
           "sourceName": "Federal Office of Public Health (FOPH)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Glarus",
+              "value": "2 °C",
+              "detail": "today from 0 to 9 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         }
       ],
       "curatedArticles": [
@@ -167,16 +200,16 @@
           "date": "2026-09-18T04:16:44.938Z"
         },
         {
-          "title": "Health insurance premiums Canton Glarus: bands, deductibles and reduction",
-          "url": "/en/swiss-articles/lamal-premiums-glarus-models-deductibles/",
-          "excerpt": "In the Canton of Glarus, LAMal premiums vary by premium range and deductible; it is possible to obtain the cantonal reduction within three months of registration.",
-          "date": "2026-09-16T11:54:46.142Z"
-        },
-        {
           "title": "Glarus health insurance premiums: how to obtain a reduction",
           "url": "/en/swiss-articles/lamal-glarus-subsidy-premiums/",
           "excerpt": "How compulsory health insurance premiums work in Glarus, what deductibles are available and how to claim cantonal reduction benefits.",
           "date": "2026-08-23T12:40:50.239Z"
+        },
+        {
+          "title": "Health insurance premiums Canton Glarus: bands, deductibles and reduction",
+          "url": "/en/swiss-articles/lamal-premiums-glarus-models-deductibles/",
+          "excerpt": "In the Canton of Glarus, LAMal premiums vary by premium range and deductible; it is possible to obtain the cantonal reduction within three months of registration.",
+          "date": "2026-09-16T11:54:46.142Z"
         },
         {
           "title": "Health insurance premiums Canton Glarus and premium reductions",
@@ -226,7 +259,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "GL",
@@ -256,6 +289,20 @@
           "sourceName": "Bundesamt für Gesundheit (BAG)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Glarus",
+              "value": "2 °C",
+              "detail": "heute 0 bis 9 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         }
       ],
       "curatedArticles": [
@@ -272,16 +319,16 @@
           "date": "2026-09-18T04:16:44.938Z"
         },
         {
-          "title": "Krankenkassenprämien Kanton Glarus: Zeitabschnitte, Selbstbehalte und Kürzungen",
-          "url": "/de/schweiz-artikel/lamal-beitraege-glarus-modelle-selbstbehalte/",
-          "excerpt": "Im Kanton Glarus variieren die KVG-Prämien je nach Prämienspanne und Franchise; die kantonale Reduktion ist innerhalb von drei Monaten nach der Anmeldung möglich.",
-          "date": "2026-09-16T11:54:46.142Z"
-        },
-        {
           "title": "Krankenkassenprämien Glarus: So erhalten Sie eine Ermäßigung",
           "url": "/de/schweiz-artikel/kvg-glarus-subsidie-praemien/",
           "excerpt": "Wie funktionieren die Prämien der obligatorischen Krankenversicherung in Glarus, welche Franchisen stehen zur Verfügung und wie beantragt man kantonale Reduktionsbeiträge?",
           "date": "2026-08-23T12:40:50.239Z"
+        },
+        {
+          "title": "Krankenkassenprämien Kanton Glarus: Zeitabschnitte, Selbstbehalte und Kürzungen",
+          "url": "/de/schweiz-artikel/lamal-beitraege-glarus-modelle-selbstbehalte/",
+          "excerpt": "Im Kanton Glarus variieren die KVG-Prämien je nach Prämienspanne und Franchise; die kantonale Reduktion ist innerhalb von drei Monaten nach der Anmeldung möglich.",
+          "date": "2026-09-16T11:54:46.142Z"
         },
         {
           "title": "Krankenkassenprämien Kanton Glarus und Prämienverbilligung",
@@ -331,7 +378,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "GL",
@@ -361,6 +408,20 @@
           "sourceName": "Office fédéral de la santé publique (OFSP)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Glarus",
+              "value": "2 °C",
+              "detail": "aujourd’hui de 0 à 9 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         }
       ],
       "curatedArticles": [
@@ -377,16 +438,16 @@
           "date": "2026-09-18T04:16:44.938Z"
         },
         {
-          "title": "Primes caisse-maladie Canton de Glaris : fourchettes, franchises et réduction",
-          "url": "/fr/articles-suisse/cotisations-lamal-glaris-modeles-franchises/",
-          "excerpt": "Dans le canton de Glaris, les primes LAMal varient selon la fourchette de primes et de franchises ; la réduction cantonale peut être obtenue dans les trois mois suivant l'inscription.",
-          "date": "2026-09-16T11:54:46.142Z"
-        },
-        {
           "title": "Primes caisse-maladie Glaris : comment obtenir une réduction",
           "url": "/fr/articles-suisse/lam-glaris-subside-cotisations/",
           "excerpt": "Comment fonctionnent les primes de l'assurance maladie obligatoire à Glaris, quelles sont les franchises disponibles et comment demander les allocations cantonales de réduction.",
           "date": "2026-08-23T12:40:50.239Z"
+        },
+        {
+          "title": "Primes caisse-maladie Canton de Glaris : fourchettes, franchises et réduction",
+          "url": "/fr/articles-suisse/cotisations-lamal-glaris-modeles-franchises/",
+          "excerpt": "Dans le canton de Glaris, les primes LAMal varient selon la fourchette de primes et de franchises ; la réduction cantonale peut être obtenue dans les trois mois suivant l'inscription.",
+          "date": "2026-09-16T11:54:46.142Z"
         },
         {
           "title": "Primes caisse-maladie canton de Glaris et réduction des primes",
@@ -432,7 +493,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T06:56:04.789Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

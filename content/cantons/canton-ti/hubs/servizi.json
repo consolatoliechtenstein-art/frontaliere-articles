@@ -4,8 +4,8 @@
   "section": "canton-ti",
   "canton": "TI",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "fad2d567737463c29efa76d916cfb4b20bd5f449480f4c653e988e8fbb89db90",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "e3902ff798388b044a4b952900f6ad739b71a42ec20036cbe90a64823dff4565",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,12 +14,22 @@
     },
     {
       "id": "farmacie-di-turno",
-      "updatedAt": "2026-11-27T14:16:33.130Z",
+      "updatedAt": "2026-12-05T06:06:31.246Z",
+      "keyFacts": 0
+    },
+    {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -35,6 +45,11 @@
           "value": "740,20 CHF",
           "note": "regione di premio 1, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "2",
+          "note": "offerta mediana 7325 CHF"
         }
       ],
       "dataBlocks": [
@@ -64,39 +79,97 @@
           "description": "Prossimi turni di guardia pubblicati dalla fonte ufficiale del cantone.",
           "items": [
             {
-              "label": "Riviera",
-              "detail": "Lodrino, Biasca e Valli",
-              "date": "2026-11-27T17:00:00.000Z"
+              "label": "Visagno",
+              "detail": "Claro, Biasca e Valli",
+              "date": "2026-12-04T17:00:00.000Z"
             },
             {
-              "label": "MGM Azione",
+              "label": "Malè",
               "detail": "Bellinzona, Bellinzonese",
-              "date": "2026-11-27T17:30:00.000Z"
+              "date": "2026-12-04T17:30:00.000Z"
             },
             {
-              "label": "Ronchi",
-              "detail": "Castel San Pietro, Mendrisiotto",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Farmacia Viganello",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "Farmacia Castagnola",
-              "detail": "Castagnola, Luganese",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Amavita Lurà",
+              "detail": "Mendrisio, Mendrisiotto",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "della Posta",
-              "detail": "Sementina, Bellinzonese",
-              "date": "2026-11-30T17:30:00.000Z"
+              "label": "Farmacia Airone",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-07T07:00:00.000Z"
             },
             {
-              "label": "San Giorgio",
-              "detail": "Morbio Inferiore, Mendrisiotto",
-              "date": "2026-12-01T07:00:00.000Z"
+              "label": "Pharmantica",
+              "detail": "Biasca, Biasca e Valli",
+              "date": "2026-12-07T17:00:00.000Z"
             }
           ],
           "sourceName": "Servizio ufficiale dei turni farmacia",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-11-27T14:16:33.130Z"
+          "updatedAt": "2026-12-05T06:06:31.246Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "TI976",
+              "value": "13.600 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1548"
+            },
+            {
+              "label": "TI10825",
+              "value": "1050 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1547"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Bellinzona",
+              "value": "5 °C",
+              "detail": "oggi da 4 a 10 °C"
+            },
+            {
+              "label": "Chiasso",
+              "value": "4 °C",
+              "detail": "oggi da 3 a 10 °C"
+            },
+            {
+              "label": "Locarno",
+              "value": "6 °C",
+              "detail": "oggi da 4 a 12 °C"
+            },
+            {
+              "label": "Lugano",
+              "value": "2 °C",
+              "detail": "oggi da 4 a 11 °C"
+            },
+            {
+              "label": "Mendrisio",
+              "value": "4 °C",
+              "detail": "oggi da 3 a 9 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -104,37 +177,37 @@
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
             {
+              "label": "Il Prof. Dr. med. Thomas Zilli nominato nuovo Capo Area Ricerca e Insegnamento dell’EOC",
+              "date": "2026-12-03",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-ari.html"
+            },
+            {
+              "label": "Calendario dell’Avvento della Gentilezza EOC 2026",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/calendario-avvento.html"
+            },
+            {
+              "label": "Giornata mondiale contro l’AIDS",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-aids.html"
+            },
+            {
+              "label": "Attività fisica e cervello",
+              "date": "2026-11-30",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/attivit--fisica-e-cervello.html"
+            },
+            {
+              "label": "3° Simposio infermieristico di riabilitazione REHA TICINO",
+              "date": "2026-11-27",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/3--Simposio-infermieristico.html"
+            },
+            {
               "label": "Una panchina per riflettere. Una sosta per il cambiamento",
               "date": "2026-11-25",
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
-            },
-            {
-              "label": "Il Green Team dell’EOC vince il Planetary Health Award 2026 della FMH",
-              "date": "2026-11-18",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-greenaward.html"
-            },
-            {
-              "label": "Privilegiare il trattamento ambulatoriale, ricorrendo al ricovero stazionario solo quando clinicamente necessario",
-              "date": "2026-11-16",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/hsk0.html"
-            },
-            {
-              "label": "Giornata Mondiale Prematurità",
-              "date": "2026-11-15",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-prematuri.html"
-            },
-            {
-              "label": "Un nuovo spazio di gioco, sorrisi e condivisione all'Istituto Pediatrico della Svizzera Italiana",
-              "date": "2026-11-12",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/parco-giochi.html"
-            },
-            {
-              "label": "La fotobiomodulazione arriva all’Ospedale Italiano di Lugano per migliorare la qualità di vita durante la radioterapia",
-              "date": "2026-11-10",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/fotobiomodulazione.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +295,7 @@
           "url": "/meteo-frontalieri/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "TI",
@@ -235,6 +308,11 @@
           "value": "740.20 CHF",
           "note": "premium region 1, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "2",
+          "note": "typical bid 7,325 CHF"
         }
       ],
       "dataBlocks": [
@@ -264,39 +342,97 @@
           "description": "Upcoming duty shifts published by the canton’s official service.",
           "items": [
             {
-              "label": "Riviera",
-              "detail": "Lodrino, Biasca e Valli",
-              "date": "2026-11-27T17:00:00.000Z"
+              "label": "Visagno",
+              "detail": "Claro, Biasca e Valli",
+              "date": "2026-12-04T17:00:00.000Z"
             },
             {
-              "label": "MGM Azione",
+              "label": "Malè",
               "detail": "Bellinzona, Bellinzonese",
-              "date": "2026-11-27T17:30:00.000Z"
+              "date": "2026-12-04T17:30:00.000Z"
             },
             {
-              "label": "Ronchi",
-              "detail": "Castel San Pietro, Mendrisiotto",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Farmacia Viganello",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "Farmacia Castagnola",
-              "detail": "Castagnola, Luganese",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Amavita Lurà",
+              "detail": "Mendrisio, Mendrisiotto",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "della Posta",
-              "detail": "Sementina, Bellinzonese",
-              "date": "2026-11-30T17:30:00.000Z"
+              "label": "Farmacia Airone",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-07T07:00:00.000Z"
             },
             {
-              "label": "San Giorgio",
-              "detail": "Morbio Inferiore, Mendrisiotto",
-              "date": "2026-12-01T07:00:00.000Z"
+              "label": "Pharmantica",
+              "detail": "Biasca, Biasca e Valli",
+              "date": "2026-12-07T17:00:00.000Z"
             }
           ],
           "sourceName": "Official pharmacy duty service",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-11-27T14:16:33.130Z"
+          "updatedAt": "2026-12-05T06:06:31.246Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "TI976",
+              "value": "13,600 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1548"
+            },
+            {
+              "label": "TI10825",
+              "value": "1,050 CHF",
+              "detail": "current bid",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1547"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Bellinzona",
+              "value": "5 °C",
+              "detail": "today from 4 to 10 °C"
+            },
+            {
+              "label": "Chiasso",
+              "value": "4 °C",
+              "detail": "today from 3 to 10 °C"
+            },
+            {
+              "label": "Locarno",
+              "value": "6 °C",
+              "detail": "today from 4 to 12 °C"
+            },
+            {
+              "label": "Lugano",
+              "value": "2 °C",
+              "detail": "today from 4 to 11 °C"
+            },
+            {
+              "label": "Mendrisio",
+              "value": "4 °C",
+              "detail": "today from 3 to 9 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -304,37 +440,37 @@
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
             {
+              "label": "Il Prof. Dr. med. Thomas Zilli nominato nuovo Capo Area Ricerca e Insegnamento dell’EOC",
+              "date": "2026-12-03",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-ari.html"
+            },
+            {
+              "label": "Calendario dell’Avvento della Gentilezza EOC 2026",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/calendario-avvento.html"
+            },
+            {
+              "label": "Giornata mondiale contro l’AIDS",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-aids.html"
+            },
+            {
+              "label": "Attività fisica e cervello",
+              "date": "2026-11-30",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/attivit--fisica-e-cervello.html"
+            },
+            {
+              "label": "3° Simposio infermieristico di riabilitazione REHA TICINO",
+              "date": "2026-11-27",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/3--Simposio-infermieristico.html"
+            },
+            {
               "label": "Una panchina per riflettere. Una sosta per il cambiamento",
               "date": "2026-11-25",
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
-            },
-            {
-              "label": "Il Green Team dell’EOC vince il Planetary Health Award 2026 della FMH",
-              "date": "2026-11-18",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-greenaward.html"
-            },
-            {
-              "label": "Privilegiare il trattamento ambulatoriale, ricorrendo al ricovero stazionario solo quando clinicamente necessario",
-              "date": "2026-11-16",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/hsk0.html"
-            },
-            {
-              "label": "Giornata Mondiale Prematurità",
-              "date": "2026-11-15",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-prematuri.html"
-            },
-            {
-              "label": "Un nuovo spazio di gioco, sorrisi e condivisione all'Istituto Pediatrico della Svizzera Italiana",
-              "date": "2026-11-12",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/parco-giochi.html"
-            },
-            {
-              "label": "La fotobiomodulazione arriva all’Ospedale Italiano di Lugano per migliorare la qualità di vita durante la radioterapia",
-              "date": "2026-11-10",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/fotobiomodulazione.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -417,7 +553,7 @@
           "url": "/en/commute-weather/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "TI",
@@ -430,6 +566,11 @@
           "value": "740.20 CHF",
           "note": "Prämienregion 1, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "2",
+          "note": "mittleres Gebot 7’325 CHF"
         }
       ],
       "dataBlocks": [
@@ -459,39 +600,97 @@
           "description": "Nächste Notfalldienste gemäss der offiziellen Stelle des Kantons.",
           "items": [
             {
-              "label": "Riviera",
-              "detail": "Lodrino, Biasca e Valli",
-              "date": "2026-11-27T17:00:00.000Z"
+              "label": "Visagno",
+              "detail": "Claro, Biasca e Valli",
+              "date": "2026-12-04T17:00:00.000Z"
             },
             {
-              "label": "MGM Azione",
+              "label": "Malè",
               "detail": "Bellinzona, Bellinzonese",
-              "date": "2026-11-27T17:30:00.000Z"
+              "date": "2026-12-04T17:30:00.000Z"
             },
             {
-              "label": "Ronchi",
-              "detail": "Castel San Pietro, Mendrisiotto",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Farmacia Viganello",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "Farmacia Castagnola",
-              "detail": "Castagnola, Luganese",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Amavita Lurà",
+              "detail": "Mendrisio, Mendrisiotto",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "della Posta",
-              "detail": "Sementina, Bellinzonese",
-              "date": "2026-11-30T17:30:00.000Z"
+              "label": "Farmacia Airone",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-07T07:00:00.000Z"
             },
             {
-              "label": "San Giorgio",
-              "detail": "Morbio Inferiore, Mendrisiotto",
-              "date": "2026-12-01T07:00:00.000Z"
+              "label": "Pharmantica",
+              "detail": "Biasca, Biasca e Valli",
+              "date": "2026-12-07T17:00:00.000Z"
             }
           ],
           "sourceName": "Offizieller Apotheken-Notfalldienst",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-11-27T14:16:33.130Z"
+          "updatedAt": "2026-12-05T06:06:31.246Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "TI976",
+              "value": "13’600 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1548"
+            },
+            {
+              "label": "TI10825",
+              "value": "1’050 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1547"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Bellinzona",
+              "value": "5 °C",
+              "detail": "heute 4 bis 10 °C"
+            },
+            {
+              "label": "Chiasso",
+              "value": "4 °C",
+              "detail": "heute 3 bis 10 °C"
+            },
+            {
+              "label": "Locarno",
+              "value": "6 °C",
+              "detail": "heute 4 bis 12 °C"
+            },
+            {
+              "label": "Lugano",
+              "value": "2 °C",
+              "detail": "heute 4 bis 11 °C"
+            },
+            {
+              "label": "Mendrisio",
+              "value": "4 °C",
+              "detail": "heute 3 bis 9 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -499,37 +698,37 @@
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
             {
+              "label": "Il Prof. Dr. med. Thomas Zilli nominato nuovo Capo Area Ricerca e Insegnamento dell’EOC",
+              "date": "2026-12-03",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-ari.html"
+            },
+            {
+              "label": "Calendario dell’Avvento della Gentilezza EOC 2026",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/calendario-avvento.html"
+            },
+            {
+              "label": "Giornata mondiale contro l’AIDS",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-aids.html"
+            },
+            {
+              "label": "Attività fisica e cervello",
+              "date": "2026-11-30",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/attivit--fisica-e-cervello.html"
+            },
+            {
+              "label": "3° Simposio infermieristico di riabilitazione REHA TICINO",
+              "date": "2026-11-27",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/3--Simposio-infermieristico.html"
+            },
+            {
               "label": "Una panchina per riflettere. Una sosta per il cambiamento",
               "date": "2026-11-25",
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
-            },
-            {
-              "label": "Il Green Team dell’EOC vince il Planetary Health Award 2026 della FMH",
-              "date": "2026-11-18",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-greenaward.html"
-            },
-            {
-              "label": "Privilegiare il trattamento ambulatoriale, ricorrendo al ricovero stazionario solo quando clinicamente necessario",
-              "date": "2026-11-16",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/hsk0.html"
-            },
-            {
-              "label": "Giornata Mondiale Prematurità",
-              "date": "2026-11-15",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-prematuri.html"
-            },
-            {
-              "label": "Un nuovo spazio di gioco, sorrisi e condivisione all'Istituto Pediatrico della Svizzera Italiana",
-              "date": "2026-11-12",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/parco-giochi.html"
-            },
-            {
-              "label": "La fotobiomodulazione arriva all’Ospedale Italiano di Lugano per migliorare la qualità di vita durante la radioterapia",
-              "date": "2026-11-10",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/fotobiomodulazione.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -612,7 +811,7 @@
           "url": "/de/pendler-wetter/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "TI",
@@ -625,6 +824,11 @@
           "value": "740,20 CHF",
           "note": "région de primes 1, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "2",
+          "note": "offre centrale 7 325 CHF"
         }
       ],
       "dataBlocks": [
@@ -654,39 +858,97 @@
           "description": "Prochaines gardes publiées par le service officiel du canton.",
           "items": [
             {
-              "label": "Riviera",
-              "detail": "Lodrino, Biasca e Valli",
-              "date": "2026-11-27T17:00:00.000Z"
+              "label": "Visagno",
+              "detail": "Claro, Biasca e Valli",
+              "date": "2026-12-04T17:00:00.000Z"
             },
             {
-              "label": "MGM Azione",
+              "label": "Malè",
               "detail": "Bellinzona, Bellinzonese",
-              "date": "2026-11-27T17:30:00.000Z"
+              "date": "2026-12-04T17:30:00.000Z"
             },
             {
-              "label": "Ronchi",
-              "detail": "Castel San Pietro, Mendrisiotto",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Farmacia Viganello",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "Farmacia Castagnola",
-              "detail": "Castagnola, Luganese",
-              "date": "2026-11-28T07:00:00.000Z"
+              "label": "Amavita Lurà",
+              "detail": "Mendrisio, Mendrisiotto",
+              "date": "2026-12-05T07:00:00.000Z"
             },
             {
-              "label": "della Posta",
-              "detail": "Sementina, Bellinzonese",
-              "date": "2026-11-30T17:30:00.000Z"
+              "label": "Farmacia Airone",
+              "detail": "Lugano, Luganese",
+              "date": "2026-12-07T07:00:00.000Z"
             },
             {
-              "label": "San Giorgio",
-              "detail": "Morbio Inferiore, Mendrisiotto",
-              "date": "2026-12-01T07:00:00.000Z"
+              "label": "Pharmantica",
+              "detail": "Biasca, Biasca e Valli",
+              "date": "2026-12-07T17:00:00.000Z"
             }
           ],
           "sourceName": "Service officiel des pharmacies de garde",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-11-27T14:16:33.130Z"
+          "updatedAt": "2026-12-05T06:06:31.246Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "TI976",
+              "value": "13 600 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1548"
+            },
+            {
+              "label": "TI10825",
+              "value": "1 050 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-06T19:00:00.000Z",
+              "url": "https://www.carieauktion.ti.ch/ecari-auktion/ui/app/details/app?id=1547"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Bellinzona",
+              "value": "5 °C",
+              "detail": "aujourd’hui de 4 à 10 °C"
+            },
+            {
+              "label": "Chiasso",
+              "value": "4 °C",
+              "detail": "aujourd’hui de 3 à 10 °C"
+            },
+            {
+              "label": "Locarno",
+              "value": "6 °C",
+              "detail": "aujourd’hui de 4 à 12 °C"
+            },
+            {
+              "label": "Lugano",
+              "value": "2 °C",
+              "detail": "aujourd’hui de 4 à 11 °C"
+            },
+            {
+              "label": "Mendrisio",
+              "value": "4 °C",
+              "detail": "aujourd’hui de 3 à 9 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -694,37 +956,37 @@
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
             {
+              "label": "Il Prof. Dr. med. Thomas Zilli nominato nuovo Capo Area Ricerca e Insegnamento dell’EOC",
+              "date": "2026-12-03",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-ari.html"
+            },
+            {
+              "label": "Calendario dell’Avvento della Gentilezza EOC 2026",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/calendario-avvento.html"
+            },
+            {
+              "label": "Giornata mondiale contro l’AIDS",
+              "date": "2026-12-01",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-aids.html"
+            },
+            {
+              "label": "Attività fisica e cervello",
+              "date": "2026-11-30",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/attivit--fisica-e-cervello.html"
+            },
+            {
+              "label": "3° Simposio infermieristico di riabilitazione REHA TICINO",
+              "date": "2026-11-27",
+              "url": "https://www.eoc.ch/media-e-news/news/2026/3--Simposio-infermieristico.html"
+            },
+            {
               "label": "Una panchina per riflettere. Una sosta per il cambiamento",
               "date": "2026-11-25",
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
-            },
-            {
-              "label": "Il Green Team dell’EOC vince il Planetary Health Award 2026 della FMH",
-              "date": "2026-11-18",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/cs-greenaward.html"
-            },
-            {
-              "label": "Privilegiare il trattamento ambulatoriale, ricorrendo al ricovero stazionario solo quando clinicamente necessario",
-              "date": "2026-11-16",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/hsk0.html"
-            },
-            {
-              "label": "Giornata Mondiale Prematurità",
-              "date": "2026-11-15",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/gm-prematuri.html"
-            },
-            {
-              "label": "Un nuovo spazio di gioco, sorrisi e condivisione all'Istituto Pediatrico della Svizzera Italiana",
-              "date": "2026-11-12",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/parco-giochi.html"
-            },
-            {
-              "label": "La fotobiomodulazione arriva all’Ospedale Italiano di Lugano per migliorare la qualità di vita durante la radioterapia",
-              "date": "2026-11-10",
-              "url": "https://www.eoc.ch/media-e-news/news/2026/fotobiomodulazione.html"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -804,7 +1066,7 @@
           "url": "/fr/meteo-frontaliers/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

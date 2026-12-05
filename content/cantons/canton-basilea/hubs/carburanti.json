@@ -4,14 +4,14 @@
   "section": "canton-basilea",
   "canton": "BASILEA",
   "topic": "carburanti",
-  "updatedAt": "2026-11-28T00:24:25.001Z",
-  "contentHash": "c7ab27eaef499f3b119825bf347bdb829a49af46311be0d2b15baab14af592cd",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "3968fddce5427bec801c86a3b83ce56a957ec2671518d5ceb9031323e5bedcbb",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-11-27T16:58:07.780Z",
+      "updatedAt": "2026-12-04T15:17:45.096Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-02T00:00:00.000Z"
+      "carryUntilAt": "2026-12-11T13:48:19.000Z"
     }
   ],
   "locales": {
@@ -23,14 +23,14 @@
       "keyFacts": [
         {
           "label": "Benzina 95 — Svizzera",
-          "value": "2,120 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Svizzera",
-          "value": "2,410 CHF/l",
-          "note": "media nazionale ufficiale, 1 ottobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "media nazionale ufficiale, 1 novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -42,43 +42,43 @@
           "items": [
             {
               "label": "Benzina 95 — Svizzera",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Svizzera",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "media nazionale ufficiale",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzina 95 — Francia",
-              "value": "1,990 EUR/l",
-              "detail": "media regionale: minimo 1,895 EUR/l, 99 stazioni rilevate",
-              "date": "2026-11-27T15:41:00.000Z"
+              "value": "1,961 EUR/l",
+              "detail": "media regionale: minimo 1,879 EUR/l, 97 stazioni rilevate",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Diesel — Francia",
-              "value": "2,127 EUR/l",
-              "detail": "media regionale: minimo 1,989 EUR/l, 102 stazioni rilevate",
-              "date": "2026-11-27T16:07:18.000Z"
+              "value": "2,080 EUR/l",
+              "detail": "media regionale: minimo 1,979 EUR/l, 105 stazioni rilevate",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Benzina 95 — Germania",
-              "value": "1,915 EUR/l",
-              "detail": "media regionale: minimo 1,909 EUR/l, 7 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1,885 EUR/l",
+              "detail": "media regionale: minimo 1,859 EUR/l, 7 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Germania",
-              "value": "2,120 EUR/l",
-              "detail": "media regionale: minimo 2,099 EUR/l, 7 stazioni rilevate",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,109 EUR/l",
+              "detail": "media regionale: minimo 2,079 EUR/l, 7 stazioni rilevate",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
@@ -124,7 +124,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "BASILEA",
@@ -134,14 +134,14 @@
       "keyFacts": [
         {
           "label": "Petrol 95 — Switzerland",
-          "value": "2.120 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.000 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Switzerland",
-          "value": "2.410 CHF/l",
-          "note": "official national average, 1 October 2026",
+          "value": "2.340 CHF/l",
+          "note": "official national average, 1 November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -153,43 +153,43 @@
           "items": [
             {
               "label": "Petrol 95 — Switzerland",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Switzerland",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "official national average",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Petrol 95 — France",
-              "value": "1.990 EUR/l",
-              "detail": "regional average: lowest 1.895 EUR/l, 99 stations surveyed",
-              "date": "2026-11-27T15:41:00.000Z"
+              "value": "1.961 EUR/l",
+              "detail": "regional average: lowest 1.879 EUR/l, 97 stations surveyed",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2.127 EUR/l",
-              "detail": "regional average: lowest 1.989 EUR/l, 102 stations surveyed",
-              "date": "2026-11-27T16:07:18.000Z"
+              "value": "2.080 EUR/l",
+              "detail": "regional average: lowest 1.979 EUR/l, 105 stations surveyed",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Petrol 95 — Germany",
-              "value": "1.915 EUR/l",
-              "detail": "regional average: lowest 1.909 EUR/l, 7 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1.885 EUR/l",
+              "detail": "regional average: lowest 1.859 EUR/l, 7 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Germany",
-              "value": "2.120 EUR/l",
-              "detail": "regional average: lowest 2.099 EUR/l, 7 stations surveyed",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.109 EUR/l",
+              "detail": "regional average: lowest 2.079 EUR/l, 7 stations surveyed",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
@@ -235,7 +235,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "BASILEA",
@@ -245,14 +245,14 @@
       "keyFacts": [
         {
           "label": "Benzin 95 — Schweiz",
-          "value": "2.120 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.000 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Schweiz",
-          "value": "2.410 CHF/l",
-          "note": "offizieller nationaler Durchschnitt, 1. Oktober 2026",
+          "value": "2.340 CHF/l",
+          "note": "offizieller nationaler Durchschnitt, 1. November 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -264,43 +264,43 @@
           "items": [
             {
               "label": "Benzin 95 — Schweiz",
-              "value": "2.120 CHF/l",
+              "value": "2.000 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Schweiz",
-              "value": "2.410 CHF/l",
+              "value": "2.340 CHF/l",
               "detail": "offizieller nationaler Durchschnitt",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Benzin 95 — Frankreich",
-              "value": "1.990 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.895 EUR/l, 99 erfasste Tankstellen",
-              "date": "2026-11-27T15:41:00.000Z"
+              "value": "1.961 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.879 EUR/l, 97 erfasste Tankstellen",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Diesel — Frankreich",
-              "value": "2.127 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.989 EUR/l, 102 erfasste Tankstellen",
-              "date": "2026-11-27T16:07:18.000Z"
+              "value": "2.080 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.979 EUR/l, 105 erfasste Tankstellen",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Benzin 95 — Deutschland",
-              "value": "1.915 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.909 EUR/l, 7 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1.885 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.859 EUR/l, 7 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Deutschland",
-              "value": "2.120 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.099 EUR/l, 7 erfasste Tankstellen",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2.109 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 2.079 EUR/l, 7 erfasste Tankstellen",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
@@ -346,7 +346,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "BASILEA",
@@ -356,14 +356,14 @@
       "keyFacts": [
         {
           "label": "Essence 95 — Suisse",
-          "value": "2,120 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,000 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         },
         {
           "label": "Diesel — Suisse",
-          "value": "2,410 CHF/l",
-          "note": "moyenne nationale officielle, 1er octobre 2026",
+          "value": "2,340 CHF/l",
+          "note": "moyenne nationale officielle, 1er novembre 2026",
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)"
         }
       ],
@@ -375,43 +375,43 @@
           "items": [
             {
               "label": "Essence 95 — Suisse",
-              "value": "2,120 CHF/l",
+              "value": "2,000 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Diesel — Suisse",
-              "value": "2,410 CHF/l",
+              "value": "2,340 CHF/l",
               "detail": "moyenne nationale officielle",
-              "date": "2026-10-01T00:00:00.000Z"
+              "date": "2026-11-01T00:00:00.000Z"
             },
             {
               "label": "Essence 95 — France",
-              "value": "1,990 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,895 EUR/l, 99 stations relevées",
-              "date": "2026-11-27T15:41:00.000Z"
+              "value": "1,961 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,879 EUR/l, 97 stations relevées",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2,127 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,989 EUR/l, 102 stations relevées",
-              "date": "2026-11-27T16:07:18.000Z"
+              "value": "2,080 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,979 EUR/l, 105 stations relevées",
+              "date": "2026-12-04T13:48:19.000Z"
             },
             {
               "label": "Essence 95 — Allemagne",
-              "value": "1,915 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,909 EUR/l, 7 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "1,885 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,859 EUR/l, 7 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             },
             {
               "label": "Diesel — Allemagne",
-              "value": "2,120 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,099 EUR/l, 7 stations relevées",
-              "date": "2026-11-27T16:58:07.780Z"
+              "value": "2,109 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 2,079 EUR/l, 7 stations relevées",
+              "date": "2026-12-04T15:17:45.096Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-11-27T16:58:07.780Z"
+          "updatedAt": "2026-12-04T15:17:45.096Z"
         }
       ],
       "curatedArticles": [],
@@ -457,7 +457,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-11-28T00:24:25.001Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

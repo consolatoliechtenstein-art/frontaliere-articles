@@ -99,6 +99,9 @@ const blogMetaCantonLuFr: Record<string, string> = {
     'blog.article.lucerna-prova-corsie-autobus.title': 'Lucerne teste des voies de bus et des modifications aux arrêts',
     'blog.article.lucerna-prova-corsie-autobus.excerpt': 'À partir de la mi-décembre, le canton teste des voies de bus, une voie réservée aux autobus et des modifications aux arrêts Weggismatt, Seefeldstrasse et St. Klemens.',
     'blog.article.lucerna-prova-corsie-autobus.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.lucerna-ap30-riserve-prezzi.title': 'Lucerne soutient l’AP30+ avec des réserves sur les prix',
+    'blog.article.lucerna-ap30-riserve-prezzi.excerpt': 'Le Conseil d’État lucernois soutient en principe l’AP30+, mais rejette les interventions de l’État sur les prix et les réductions des paiements directs.',
+    'blog.article.lucerna-ap30-riserve-prezzi.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonLuFr;

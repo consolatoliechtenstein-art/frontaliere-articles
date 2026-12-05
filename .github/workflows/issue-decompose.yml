@@ -39,8 +39,24 @@ on:
 #   `cancelled`, 6 `success`. E' il peggio messo dei tre: undici run distrutte
 #   per ogni decomposizione riuscita, e il drainer ne promuove UNA per tick —
 #   a sfrattare erano interamente gli eventi delle altre issue.
+#
+# FILTRO SUGLI EVENTI IRRILEVANTI (2026-12-05). `on: issues: [labeled]` non ha un
+# filtro per nome di label: GitHub crea una run per OGNI label applicata a OGNI
+# issue (il 04/12: 148 run di questo workflow a fronte di 5 issue nuove, tutte
+# scartate dall'`if:` del job tranne le decomposizioni vere). La run esiste
+# comunque, ma non deve entrare nella coda dell'issue: una label qualunque
+# messa mentre la decomposizione e' in corso (fino a 90 minuti) finiva nello
+# stesso gruppo e SFRATTAVA la pending utile, con l'evento `labeled` gia'
+# consumato. Il gruppo per-issue vale quindi solo per l'evento che il job accetta
+# davvero (label `agent:decompose` + sender autorizzato, le stesse condizioni
+# dell'`if:` del job `decompose`); ogni altro evento prende un gruppo proprio
+# `issue-decompose-skip-<run_id>`, unico, che non aspetta e non sfratta nessuno.
+#
+# `cancel-in-progress` resta `false` PER SCELTA: cancellare una decomposizione a
+# meta' lascerebbe sub-issue create senza il marker `DECOMPOSED_INTO` sul padre,
+# e la run successiva ne creerebbe un secondo set duplicato.
 concurrency:
-  group: issue-decompose-${{ github.event.issue.number || github.run_id }}
+  group: ${{ (github.event.label.name == 'agent:decompose' && (github.event.sender.login == github.repository_owner || github.event.sender.login == 'valerielinc-ops' || startsWith(github.event.sender.login, 'claude'))) && format('issue-decompose-{0}', github.event.issue.number || github.run_id) || format('issue-decompose-skip-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:

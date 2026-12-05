@@ -4,8 +4,8 @@
   "section": "canton-so",
   "canton": "SO",
   "topic": "servizi",
-  "updatedAt": "2026-11-28T17:11:28.288Z",
-  "contentHash": "643ef026b86f3359b81be6681576122589527b221a8fec10e478818eede855ee",
+  "updatedAt": "2026-12-05T13:03:56.566Z",
+  "contentHash": "d64ed383d8023e0cca88979a6c289881a3d5a6b9e5aacabad14a0b2cc7cd6710",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,12 +14,22 @@
     },
     {
       "id": "farmacie-di-turno",
-      "updatedAt": "2026-11-27T14:17:23.364Z",
+      "updatedAt": "2026-12-05T06:07:19.666Z",
+      "keyFacts": 0
+    },
+    {
+      "id": "aste-targhe",
+      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "keyFacts": 1
+    },
+    {
+      "id": "meteo",
+      "updatedAt": "2026-12-05T08:08:31.797Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-11-27T15:38:08.536Z",
+      "updatedAt": "2026-12-04T19:56:36.657Z",
       "keyFacts": 0
     }
   ],
@@ -35,6 +45,11 @@
           "value": "606 CHF",
           "note": "regione di premio 0, franchigia 300 CHF",
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)"
+        },
+        {
+          "label": "Aste di targhe in corso",
+          "value": "6",
+          "note": "offerta mediana 710 CHF"
         }
       ],
       "dataBlocks": [
@@ -61,28 +76,83 @@
             {
               "label": "Saner Apotheke Dornach",
               "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-11-29T08:00:00.000Z"
+              "date": "2026-12-06T08:00:00.000Z"
             },
             {
-              "label": "Apotheke Coop-Vitality - Grenchen",
-              "detail": "Grenchen, Solothurn",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Apotheke - Drogerie Kurz",
+              "detail": "Trimbach, Olten",
+              "date": "2026-12-06T09:00:00.000Z"
             },
             {
-              "label": "Apotheke zum Kreuz",
-              "detail": "Olten, Olten",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Weissenstein Apotheke",
+              "detail": "Langendorf, Solothurn",
+              "date": "2026-12-06T09:00:00.000Z"
             }
           ],
           "sourceName": "Servizio ufficiale dei turni farmacia",
           "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Aste delle targhe",
+          "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
+          "items": [
+            {
+              "label": "SO6105",
+              "value": "1200 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3428&locale=de_CH"
+            },
+            {
+              "label": "SO8909",
+              "value": "1200 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3430&locale=de_CH"
+            },
+            {
+              "label": "SO9918",
+              "value": "1200 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3429&locale=de_CH"
+            }
+          ],
+          "sourceName": "Ufficio cantonale della circolazione",
+          "sourceUrl": "https://eauktion.so.ch/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Meteo",
+          "description": "Temperatura attuale e previsione di oggi nelle città del cantone seguite dal sito.",
+          "items": [
+            {
+              "label": "Solothurn",
+              "value": "-1 °C",
+              "detail": "oggi da -1 a 3 °C"
+            }
+          ],
+          "sourceName": "Meteo di Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Petition «Nein zum Abbau bei der Spitalseelsorge» eingereicht",
+              "date": "2026-12-02",
+              "url": "https://so.ch/parlament/aktuell/aktuell/news/petition-nein-zum-abbau-bei-der-spitalseelsorge-eingereicht/"
+            },
+            {
+              "label": "Pilotprojekt: ergänztes Impfangebot in Apotheken für Jugendliche",
+              "date": "2026-12-01",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/pilotprojekt-ergaenztes-impfangebot-in-apotheken-fuer-jugendliche/"
+            },
             {
               "label": "Die Arbeitslosenquote verharrte im Oktober bei 3,0 Prozent",
               "date": "2026-11-05",
@@ -102,19 +172,9 @@
               "label": "Die Arbeitslosenquote sank im September auf 3,0 Prozent",
               "date": "2026-10-06",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/die-arbeitslosenquote-sank-im-september-auf-30-prozent/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stagnierte im August bei 3,1 Prozent",
-              "date": "2026-09-07",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stagnierte-im-august-bei-31-prozent-1/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stieg im Juli 2026 auf 3,1 Prozent",
-              "date": "2026-08-06",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stieg-im-juli-2026-auf-31-prozent/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -194,7 +254,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "en": {
       "canton": "SO",
@@ -207,6 +267,11 @@
           "value": "606 CHF",
           "note": "premium region 0, CHF 300 deductible",
           "sourceName": "Federal Office of Public Health (FOPH)"
+        },
+        {
+          "label": "Plate auctions running",
+          "value": "6",
+          "note": "typical bid 710 CHF"
         }
       ],
       "dataBlocks": [
@@ -233,28 +298,83 @@
             {
               "label": "Saner Apotheke Dornach",
               "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-11-29T08:00:00.000Z"
+              "date": "2026-12-06T08:00:00.000Z"
             },
             {
-              "label": "Apotheke Coop-Vitality - Grenchen",
-              "detail": "Grenchen, Solothurn",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Apotheke - Drogerie Kurz",
+              "detail": "Trimbach, Olten",
+              "date": "2026-12-06T09:00:00.000Z"
             },
             {
-              "label": "Apotheke zum Kreuz",
-              "detail": "Olten, Olten",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Weissenstein Apotheke",
+              "detail": "Langendorf, Solothurn",
+              "date": "2026-12-06T09:00:00.000Z"
             }
           ],
           "sourceName": "Official pharmacy duty service",
           "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Number plate auctions",
+          "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
+          "items": [
+            {
+              "label": "SO6105",
+              "value": "1,200 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3428&locale=de_CH"
+            },
+            {
+              "label": "SO8909",
+              "value": "1,200 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3430&locale=de_CH"
+            },
+            {
+              "label": "SO9918",
+              "value": "1,200 CHF",
+              "detail": "current bid",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3429&locale=de_CH"
+            }
+          ],
+          "sourceName": "Cantonal road traffic office",
+          "sourceUrl": "https://eauktion.so.ch/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Weather",
+          "description": "Current temperature and today’s forecast in the canton’s cities covered by the site.",
+          "items": [
+            {
+              "label": "Solothurn",
+              "value": "-1 °C",
+              "detail": "today from -1 to 3 °C"
+            }
+          ],
+          "sourceName": "Frontaliere Ticino weather",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Petition «Nein zum Abbau bei der Spitalseelsorge» eingereicht",
+              "date": "2026-12-02",
+              "url": "https://so.ch/parlament/aktuell/aktuell/news/petition-nein-zum-abbau-bei-der-spitalseelsorge-eingereicht/"
+            },
+            {
+              "label": "Pilotprojekt: ergänztes Impfangebot in Apotheken für Jugendliche",
+              "date": "2026-12-01",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/pilotprojekt-ergaenztes-impfangebot-in-apotheken-fuer-jugendliche/"
+            },
             {
               "label": "Die Arbeitslosenquote verharrte im Oktober bei 3,0 Prozent",
               "date": "2026-11-05",
@@ -274,19 +394,9 @@
               "label": "Die Arbeitslosenquote sank im September auf 3,0 Prozent",
               "date": "2026-10-06",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/die-arbeitslosenquote-sank-im-september-auf-30-prozent/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stagnierte im August bei 3,1 Prozent",
-              "date": "2026-09-07",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stagnierte-im-august-bei-31-prozent-1/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stieg im Juli 2026 auf 3,1 Prozent",
-              "date": "2026-08-06",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stieg-im-juli-2026-auf-31-prozent/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -362,7 +472,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "de": {
       "canton": "SO",
@@ -375,6 +485,11 @@
           "value": "606 CHF",
           "note": "Prämienregion 0, Franchise 300 CHF",
           "sourceName": "Bundesamt für Gesundheit (BAG)"
+        },
+        {
+          "label": "Laufende Kontrollschild-Auktionen",
+          "value": "6",
+          "note": "mittleres Gebot 710 CHF"
         }
       ],
       "dataBlocks": [
@@ -401,28 +516,83 @@
             {
               "label": "Saner Apotheke Dornach",
               "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-11-29T08:00:00.000Z"
+              "date": "2026-12-06T08:00:00.000Z"
             },
             {
-              "label": "Apotheke Coop-Vitality - Grenchen",
-              "detail": "Grenchen, Solothurn",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Apotheke - Drogerie Kurz",
+              "detail": "Trimbach, Olten",
+              "date": "2026-12-06T09:00:00.000Z"
             },
             {
-              "label": "Apotheke zum Kreuz",
-              "detail": "Olten, Olten",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Weissenstein Apotheke",
+              "detail": "Langendorf, Solothurn",
+              "date": "2026-12-06T09:00:00.000Z"
             }
           ],
           "sourceName": "Offizieller Apotheken-Notfalldienst",
           "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Kontrollschild-Auktionen",
+          "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
+          "items": [
+            {
+              "label": "SO6105",
+              "value": "1’200 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3428&locale=de_CH"
+            },
+            {
+              "label": "SO8909",
+              "value": "1’200 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3430&locale=de_CH"
+            },
+            {
+              "label": "SO9918",
+              "value": "1’200 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3429&locale=de_CH"
+            }
+          ],
+          "sourceName": "Kantonales Strassenverkehrsamt",
+          "sourceUrl": "https://eauktion.so.ch/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Wetter",
+          "description": "Aktuelle Temperatur und heutige Prognose in den Städten des Kantons, die die Website abdeckt.",
+          "items": [
+            {
+              "label": "Solothurn",
+              "value": "-1 °C",
+              "detail": "heute -1 bis 3 °C"
+            }
+          ],
+          "sourceName": "Wetter von Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Petition «Nein zum Abbau bei der Spitalseelsorge» eingereicht",
+              "date": "2026-12-02",
+              "url": "https://so.ch/parlament/aktuell/aktuell/news/petition-nein-zum-abbau-bei-der-spitalseelsorge-eingereicht/"
+            },
+            {
+              "label": "Pilotprojekt: ergänztes Impfangebot in Apotheken für Jugendliche",
+              "date": "2026-12-01",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/pilotprojekt-ergaenztes-impfangebot-in-apotheken-fuer-jugendliche/"
+            },
             {
               "label": "Die Arbeitslosenquote verharrte im Oktober bei 3,0 Prozent",
               "date": "2026-11-05",
@@ -442,19 +612,9 @@
               "label": "Die Arbeitslosenquote sank im September auf 3,0 Prozent",
               "date": "2026-10-06",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/die-arbeitslosenquote-sank-im-september-auf-30-prozent/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stagnierte im August bei 3,1 Prozent",
-              "date": "2026-09-07",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stagnierte-im-august-bei-31-prozent-1/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stieg im Juli 2026 auf 3,1 Prozent",
-              "date": "2026-08-06",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stieg-im-juli-2026-auf-31-prozent/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -530,7 +690,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     },
     "fr": {
       "canton": "SO",
@@ -543,6 +703,11 @@
           "value": "606 CHF",
           "note": "région de primes 0, franchise 300 CHF",
           "sourceName": "Office fédéral de la santé publique (OFSP)"
+        },
+        {
+          "label": "Enchères de plaques en cours",
+          "value": "6",
+          "note": "offre centrale 710 CHF"
         }
       ],
       "dataBlocks": [
@@ -569,28 +734,83 @@
             {
               "label": "Saner Apotheke Dornach",
               "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-11-29T08:00:00.000Z"
+              "date": "2026-12-06T08:00:00.000Z"
             },
             {
-              "label": "Apotheke Coop-Vitality - Grenchen",
-              "detail": "Grenchen, Solothurn",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Apotheke - Drogerie Kurz",
+              "detail": "Trimbach, Olten",
+              "date": "2026-12-06T09:00:00.000Z"
             },
             {
-              "label": "Apotheke zum Kreuz",
-              "detail": "Olten, Olten",
-              "date": "2026-11-29T09:00:00.000Z"
+              "label": "Weissenstein Apotheke",
+              "detail": "Langendorf, Solothurn",
+              "date": "2026-12-06T09:00:00.000Z"
             }
           ],
           "sourceName": "Service officiel des pharmacies de garde",
           "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-11-27T14:17:23.364Z"
+          "updatedAt": "2026-12-05T06:07:19.666Z"
+        },
+        {
+          "id": "aste-targhe",
+          "title": "Enchères de plaques",
+          "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
+          "items": [
+            {
+              "label": "SO6105",
+              "value": "1 200 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3428&locale=de_CH"
+            },
+            {
+              "label": "SO8909",
+              "value": "1 200 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3430&locale=de_CH"
+            },
+            {
+              "label": "SO9918",
+              "value": "1 200 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-09T16:00:00.000Z",
+              "url": "https://eauktion.so.ch/ecari-auction/ui/app/details/app?id=3429&locale=de_CH"
+            }
+          ],
+          "sourceName": "Office cantonal de la circulation",
+          "sourceUrl": "https://eauktion.so.ch/ecari-auction/ui/app/init?locale=de_CH",
+          "updatedAt": "2026-12-05T07:42:41.981Z"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo",
+          "description": "Température actuelle et prévision du jour dans les villes du canton suivies par le site.",
+          "items": [
+            {
+              "label": "Solothurn",
+              "value": "-1 °C",
+              "detail": "aujourd’hui de -1 à 3 °C"
+            }
+          ],
+          "sourceName": "Météo de Frontaliere Ticino",
+          "updatedAt": "2026-12-05T08:08:31.797Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Petition «Nein zum Abbau bei der Spitalseelsorge» eingereicht",
+              "date": "2026-12-02",
+              "url": "https://so.ch/parlament/aktuell/aktuell/news/petition-nein-zum-abbau-bei-der-spitalseelsorge-eingereicht/"
+            },
+            {
+              "label": "Pilotprojekt: ergänztes Impfangebot in Apotheken für Jugendliche",
+              "date": "2026-12-01",
+              "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/pilotprojekt-ergaenztes-impfangebot-in-apotheken-fuer-jugendliche/"
+            },
             {
               "label": "Die Arbeitslosenquote verharrte im Oktober bei 3,0 Prozent",
               "date": "2026-11-05",
@@ -610,19 +830,9 @@
               "label": "Die Arbeitslosenquote sank im September auf 3,0 Prozent",
               "date": "2026-10-06",
               "url": "https://so.ch/verwaltung/staatskanzlei/medien/medienmitteilung/news/die-arbeitslosenquote-sank-im-september-auf-30-prozent/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stagnierte im August bei 3,1 Prozent",
-              "date": "2026-09-07",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stagnierte-im-august-bei-31-prozent-1/"
-            },
-            {
-              "label": "Die Arbeitslosenquote stieg im Juli 2026 auf 3,1 Prozent",
-              "date": "2026-08-06",
-              "url": "https://so.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft-und-arbeit/aktuell/aktuell/news/die-arbeitslosenquote-stieg-im-juli-2026-auf-31-prozent/"
             }
           ],
-          "updatedAt": "2026-11-27T15:38:08.536Z"
+          "updatedAt": "2026-12-04T19:56:36.657Z"
         }
       ],
       "curatedArticles": [
@@ -694,7 +904,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-11-28T17:11:28.288Z"
+      "updatedAt": "2026-12-05T13:03:56.566Z"
     }
   }
 }

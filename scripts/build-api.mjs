@@ -40,6 +40,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { buildSectionFeeds, RSS_SECTIONS } from './lib/rss-feed-body-adapter.mjs';
 import { inspectCorpusExcerptCompleteness } from '../generator/scripts/repair-plain-excerpts.mjs';
@@ -1769,6 +1770,15 @@ if (releaseEmitted) {
   );
 }
 
+// SHA-256 of the bytes on disk for every artifact written so far. `files` says
+// how long a document is; it cannot tell a stale copy of the same length from
+// the current one, and a consumer that decides URLs from meta/sitemap needs
+// exactly that (cross-section related candidates). Additive: `files` keeps its
+// shape, consumers that do not know `fileHashes` ignore it.
+const fileHashes = Object.fromEntries(
+  Object.keys(written).map((name) => [name, createHash('sha256').update(fs.readFileSync(path.join(OUT, name))).digest('hex')]),
+);
+
 // Written last: it records the byte size of every other artifact.
 write('manifest.json', {
   schema: 1,
@@ -1824,6 +1834,7 @@ write('manifest.json', {
     articleBodies: articleBodyApi.capability,
   },
   files: written,
+  fileHashes,
 });
 
 // The body API's count source is the bytes on disk, not emitArticleBodyApi's
@@ -1887,7 +1898,12 @@ console.log(`[build-api] wrote ${Object.keys(written).length} files to dist/api`
 // peggiore proprio perche' non fallisce da solo (AGENTS.md).
 {
   const declared = JSON.parse(fs.readFileSync(path.join(OUT, 'manifest.json'), 'utf-8')).files;
+  const declaredHashes = JSON.parse(fs.readFileSync(path.join(OUT, 'manifest.json'), 'utf-8')).fileHashes ?? {};
   const mismatches = [];
+  for (const [name, hash] of Object.entries(declaredHashes)) {
+    const actual = createHash('sha256').update(fs.readFileSync(path.join(OUT, name))).digest('hex');
+    if (actual !== hash) mismatches.push(`${name}: declared sha256 ${hash}, on disk ${actual}`);
+  }
   for (const [name, size] of Object.entries(declared)) {
     const actual = fs.statSync(path.join(OUT, name)).size;
     if (actual !== size) mismatches.push(`${name}: declared ${size}, on disk ${actual}`);
