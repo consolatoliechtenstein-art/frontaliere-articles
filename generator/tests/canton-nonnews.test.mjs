@@ -361,7 +361,7 @@ test('429: il wrapper e\' unico, nella libreria, e la generazione lo usa con bud
   assert.equal(verifyWithRateLimitRetry, withRateLimitRetry);
   assert.ok(GENERATION_RATE_LIMIT_RETRY.attempts <= 3 && GENERATION_RATE_LIMIT_RETRY.maxWaitMs <= 15_000);
   assert.match(CREATE_ARTICLE, /withRateLimitRetry as withNonNewsRateLimitRetry/);
-  assert.match(CREATE_ARTICLE, /withNonNewsRateLimitRetry\(\s*\(pageUrl\) => fetchNonNewsSourcePage\(pageUrl\),\s*\{ \.\.\.NONNEWS_RATE_LIMIT_RETRY/);
+  assert.match(CREATE_ARTICLE, /withNonNewsRateLimitRetry\(\s*\(pageUrl, fetchOpts\) => fetchNonNewsSourcePage\(pageUrl, fetchOpts\),\s*\{\s*\.\.\.NONNEWS_RATE_LIMIT_RETRY/);
   assert.match(CREATE_ARTICLE, /fetchPage: nonNewsPagedFetch,/);
   assert.doesNotMatch(CREATE_ARTICLE, /fetchPage: \(pageUrl\) => fetchNonNewsSourcePage\(pageUrl\)/);
   // percorso di generazione: un 429 transitorio non scarta il candidato
@@ -390,6 +390,42 @@ test('429 a budget esaurito: il cooldown di Retry-After dell\'host resta', async
   waits.length = 0;
   await paced('https://a.example/2');
   assert.equal(waits[0], 30_000); // non solo i 100 ms di pausa gentile
+});
+
+test('scadenza: nessuna attesa, retry o timeout oltre il tempo residuo; riserva ricontrollata dopo il fetch', async () => {
+  let clock = 9_000_000;
+  const waits = [];
+  const seen = [];
+  const sleepImpl = async (ms) => { waits.push(ms); clock += ms; };
+  const raw429 = async (url, opts) => { seen.push(opts?.timeoutMs); return { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: null }; };
+  // scadenza a 3 s: l'attesa di 5 s non ci sta, quindi nessun retry
+  const near = withRateLimitRetry(raw429, { attempts: 3, baseMs: 5_000, delayMs: 0, sleepImpl, now: () => clock, deadlineMs: () => clock + 3_000 });
+  const r = await near('https://a.example/1');
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0], 3_000); // timeout del fetch accorciato al residuo
+  assert.deepEqual(waits, []);
+  assert.equal(r.rateLimited, true);
+  assert.equal(r.deadlineExceeded, true);
+  // scadenza gia' passata: nemmeno il primo fetch
+  seen.length = 0;
+  const past = withRateLimitRetry(raw429, { sleepImpl, now: () => clock, deadlineMs: clock - 1 });
+  const p = await past('https://b.example/1');
+  assert.equal(seen.length, 0);
+  assert.equal(p.deadlineExceeded, true);
+  // senza scadenza il fetch non riceve alcun timeout forzato
+  seen.length = 0;
+  await withRateLimitRetry(async (u, o) => { seen.push(o); return { ok: true, status: 200, text: 'x' }; })('https://c.example/');
+  assert.deepEqual(seen, [undefined]);
+  // riserva insufficiente dopo il fetch: candidato non accettato
+  const a = topic('a', 'guida permessi lavoro stranieri');
+  let left = true;
+  const slowFetch = async () => { left = false; return { ok: true, status: 200, text: pageFor(a) }; };
+  const pick = await pickNonNewsTopic({ section: 'canton-vs', pool: pool(a), now: NOW, fetchPage: slowFetch, hasTimeLeft: () => left });
+  assert.equal(pick.timeExhausted, true);
+  assert.equal(pick.topic, null);
+  assert.match(CREATE_ARTICLE, /hasTimeLeft: \(\) => RUN_WALL_BUDGET_MS - \(Date\.now\(\) - RUN_START_MS\) >= MIN_VIABLE_ATTEMPT_MS/);
+  assert.match(CREATE_ARTICLE, /deadlineMs: \(\) => RUN_START_MS \+ RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS/);
+  assert.match(CREATE_ARTICLE, /if \(pick\?\.timeExhausted\)/);
 });
 
 test('429 persistente: non verificabile, non fallito, non timbrato, exit diverso da 0', async () => {

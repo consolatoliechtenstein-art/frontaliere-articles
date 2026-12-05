@@ -3685,7 +3685,7 @@
       "reason": "La manopola Remote Config CANTON_NONNEWS_SECTIONS (F4.2 del piano cadenza 20 articoli per sezione): lista delle sezioni cantonali che, senza notizie, ripiegano su un pool di argomenti da pagine ufficiali del cantone invece di uscire con CANTON_EVERGREEN_POOL_DISABLED (stessa sintassi di CANTON_HIGH_CADENCE_SECTIONS, vuota = comportamento di prima). Contiene la scelta dell'argomento (fonte ufficiale HTTP 200 con almeno 3 citazioni verbatim, copertura a 90 giorni sul ledger delle fonti, guardia anti-template fra cantoni) e il SOURCE CONTENT della generazione. Corpus-only: il pool news, i profili e la generazione cantonale vivono solo qui; il sito consuma gli articoli pubblicati come JSON.",
       "baseline": {
         "site": null,
-        "corpus": "6fbbf0e998976e6b",
+        "corpus": "c397f9c95e5198a6",
         "alignedAt": "2026-12-05"
       }
     },
@@ -3935,7 +3935,7 @@
       "reason": "Test della manopola CANTON_NONNEWS_SECTIONS e del pool non-news cantonale (F4.2): lista vuota = comportamento di oggi, candidato non-news senza notizie, copertura a 90 giorni, fonte non raggiungibile, guardia anti-template. Corpus-only come il codice che copre.",
       "baseline": {
         "site": null,
-        "corpus": "dc674cc51b9ff4e3",
+        "corpus": "372f0cda0a802869",
         "alignedAt": "2026-12-05"
       }
     },

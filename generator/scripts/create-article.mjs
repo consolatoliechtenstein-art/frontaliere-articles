@@ -23678,8 +23678,13 @@ async function main() {
       // budget ridotto: il run ha una scadenza. Uno per run, cosi' la pausa per
       // host vale fra un tentativo e l'altro.
       const nonNewsPagedFetch = withNonNewsRateLimitRetry(
-        (pageUrl) => fetchNonNewsSourcePage(pageUrl),
-        { ...NONNEWS_RATE_LIMIT_RETRY, log: (m) => console.error(m) },
+        (pageUrl, fetchOpts) => fetchNonNewsSourcePage(pageUrl, fetchOpts),
+        {
+          ...NONNEWS_RATE_LIMIT_RETRY,
+          // Nessuna attesa, tentativo o timeout oltre il tempo residuo meno la riserva.
+          deadlineMs: () => RUN_START_MS + RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS,
+          log: (m) => console.error(m),
+        },
       );
       for (let attempt = 1; attempt <= NONNEWS_MAX_ATTEMPTS; attempt++) {
         if (newAttemptWallExceeded()) {
@@ -23706,7 +23711,13 @@ async function main() {
           otherCantonArticles: otherCantonRecentArticles,
           isPreflightDuplicate: (topic) => preFlightEvergreenCheck({ keyword: topic.keyword }).duplicate === true,
           fetchPage: nonNewsPagedFetch,
+          hasTimeLeft: () => RUN_WALL_BUDGET_MS - (Date.now() - RUN_START_MS) >= MIN_VIABLE_ATTEMPT_MS,
         });
+        if (pick?.timeExhausted) {
+          // Stesso esito dichiarato della riserva controllata a inizio tentativo.
+          RUN_REPORT.notes.push(`Canton non-news loop stopped early: minimum-viable-attempt reserve (attempt=${attempt})`);
+          break;
+        }
         if (!pick) {
           // Riga propria e non `reportEvergreenPoolSaturation`: quella e' il
           // contratto del pool evergreen nazionale (watchdog e denominatore).

@@ -257,7 +257,7 @@ export function parseRetryAfterMs(value, now = Date.now()) {
  *
  * @returns {Promise<{ ok: boolean, status: number, text: string, error?: string }>}
  */
-export async function fetchSourcePage(url, { fetchImpl = globalThis.fetch, timeoutMs = 25_000 } = {}) {
+export async function fetchSourcePage(url, { fetchImpl = globalThis.fetch, timeoutMs = FETCH_TIMEOUT_MS } = {}) {
   try {
     const res = await fetchImpl(url, {
       headers: { 'user-agent': NONNEWS_USER_AGENT, accept: 'text/html,application/xhtml+xml', 'accept-language': 'de,fr;q=0.8,it;q=0.5' },
@@ -296,6 +296,9 @@ export const MAX_RATE_LIMIT_ATTEMPTS = 5;
 const RATE_LIMIT_BASE_MS = 5_000;
 const RATE_LIMIT_MAX_WAIT_MS = 120_000;
 
+/** Timeout di un singolo fetch di fonte. */
+export const FETCH_TIMEOUT_MS = 25_000;
+
 /** Pausa minima fra due richieste allo stesso host. */
 export const POLITE_DELAY_MS = 400;
 
@@ -316,19 +319,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export function withRateLimitRetry(fetchPage, {
   delayMs = POLITE_DELAY_MS, attempts = MAX_RATE_LIMIT_ATTEMPTS, baseMs = RATE_LIMIT_BASE_MS,
   maxWaitMs = RATE_LIMIT_MAX_WAIT_MS, sleepImpl = sleep, now = Date.now, log = () => {},
+  deadlineMs = null, fetchTimeoutMs = FETCH_TIMEOUT_MS,
 } = {}) {
   const nextFreeAt = new Map();
   const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
-  const pace = async (host) => {
-    const wait = (nextFreeAt.get(host) ?? 0) - now();
-    if (wait > 0) await sleepImpl(wait);
-  };
+  const deadline = () => (typeof deadlineMs === 'function' ? deadlineMs() : deadlineMs);
+  const remaining = () => { const d = deadline(); return Number.isFinite(d) ? d - now() : Infinity; };
+  const timedOut = () => ({ ok: false, status: 0, text: '', error: 'deadline', deadlineExceeded: true });
   return async (url) => {
     const host = hostOf(url);
     let page;
     for (let attempt = 1; attempt <= attempts; attempt++) {
-      await pace(host);
-      page = await fetchPage(url);
+      // Con una scadenza ne' attese ne' tentativi (ne' il timeout del fetch)
+      // possono superarla: l'ultima risposta utile resta, altrimenti `deadline`.
+      const pause = (nextFreeAt.get(host) ?? 0) - now();
+      if (pause > 0) {
+        if (pause >= remaining()) return page ? { ...page, rateLimited: page.status === 429, deadlineExceeded: true } : timedOut();
+        await sleepImpl(pause);
+      }
+      const left = remaining();
+      if (left <= 0) return page ? { ...page, rateLimited: page.status === 429, deadlineExceeded: true } : timedOut();
+      page = await fetchPage(url, Number.isFinite(left) ? { timeoutMs: Math.max(1, Math.min(fetchTimeoutMs, left)) } : undefined);
       nextFreeAt.set(host, now() + delayMs);
       if (page?.status !== 429) return page;
       const wait = Math.min(maxWaitMs, Math.max(baseMs * 2 ** (attempt - 1), page.retryAfterMs ?? 0));
@@ -337,6 +348,7 @@ export function withRateLimitRetry(fetchPage, {
         if (page.retryAfterMs) nextFreeAt.set(host, now() + Math.min(maxWaitMs, Math.max(delayMs, page.retryAfterMs)));
         break;
       }
+      if (wait >= remaining()) return { ...page, rateLimited: true, deadlineExceeded: true };
       log(`… ${host} HTTP 429, tentativo ${attempt}/${attempts}, attendo ${Math.round(wait / 1000)}s`);
       nextFreeAt.set(host, now() + wait);
     }
@@ -459,11 +471,13 @@ export function rotationStart(section, now, size) {
  * @param {(topic: any) => boolean} [args.isPreflightDuplicate]
  * @param {(url: string) => Promise<{ok: boolean, status: number, text: string, error?: string}>} args.fetchPage
  * @param {Set<string>} [args.excludeIds] gia' tentati in questo run
- * @returns {Promise<{ topic: any, pageText: string, verified: string[], skipped: Array<{id: string, reason: string, detail?: string}> } | null>}
+ * @param {() => boolean} [args.hasTimeLeft] riserva di tempo ancora sufficiente (ricontrollata dopo ogni fetch)
+ * @returns {Promise<{ timeExhausted: true, topic: null, skipped: Array<any> } | { topic: any, pageText: string, verified: string[], skipped: Array<{id: string, reason: string, detail?: string}> } | null>}
  */
 export async function pickNonNewsTopic({
   section, pool, now = Date.now(), isRejected = () => false, isCovered = () => false,
   otherCantonArticles = [], isPreflightDuplicate = () => false, fetchPage, excludeIds = new Set(),
+  hasTimeLeft = () => true,
 }) {
   const topics = Array.isArray(pool?.topics) ? pool.topics : [];
   const skipped = [];
@@ -477,6 +491,9 @@ export async function pickNonNewsTopic({
     if (clone) { skipped.push({ id: topic.id, reason: 'template-clone', detail: clone.id }); continue; }
     if (isPreflightDuplicate(topic)) { skipped.push({ id: topic.id, reason: 'preflight-duplicate' }); continue; }
     const page = await fetchPage(topic.source.url);
+    // La riserva si ricontrolla dopo il fetch (che puo' aver speso minuti):
+    // senza tempo per generare il candidato non si accetta.
+    if (!hasTimeLeft()) return { timeExhausted: true, topic: null, skipped };
     if (!page?.ok) { skipped.push({ id: topic.id, reason: 'source-unreachable', detail: page?.error || `HTTP ${page?.status}` }); continue; }
     const check = verifyTopicOnPage(topic, page.text);
     if (!check.ok) { skipped.push({ id: topic.id, reason: 'facts-unverified', detail: `${check.found.length}/${MIN_VERIFIED_FACTS}` }); continue; }
