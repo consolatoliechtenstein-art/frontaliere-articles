@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-orario-chur-west-bus.webp",
-      "sha256": "f929c7629320f13263c7bc57e6c89a75f980bcb9a3a5f425d04c1e806d4f0928"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-orario-chur-west-bus-480w.webp",
-      "sha256": "5dbb00dd1598442eea6c5e64c489dc0b4978fcdc139b4c79f9de250cebdbee40"
-    }
-  ]
+  "items": []
 }
