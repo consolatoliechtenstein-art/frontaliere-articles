@@ -214,6 +214,68 @@ test('create-article: tentativi nuovi sulla morbida, convergenza dopo il fact-ch
   assert.match(SRC, /draftPassedGates: false,\n\s+deadlineApplied: null,/);
 });
 
+// RV-5: il controllo sta in TESTA al ciclo dei tentativi, non solo davanti a ogni `continue`:
+// i rami che riaprono un tentativo senza controllo proprio (contenuto corto, ripetizione,
+// coerenza, YMYL...) continuavano a generare fino a `maxAttempts` o al tetto duro.
+const LOOP_HEAD_RE = /for \(let attempt = 1; !pendingTranslationDraft && attempt <= maxAttempts; attempt\+\+\) \{\n((?:\s*\/\/[^\n]*\n)+)(\s+if \(attempt > 1\) \{\n[\s\S]*?\n\s{4}\}\n)(\s*\/\/ Cost accounting for the rejection ledger[\s\S]*?RUN_REPORT\.factuality\.attempts \+= 1;)/;
+
+test('ciclo dei tentativi: la morbida si controlla in testa, prima di ogni tentativo dopo il primo', () => {
+  const m = LOOP_HEAD_RE.exec(SRC);
+  assert.ok(m, 'il controllo comune deve stare subito all\'apertura del for dei tentativi');
+  const guard = m[2];
+  // solo dopo il primo tentativo (il primo lo copre newTopicWallExceeded all'apertura del topic)
+  assert.match(guard, /^\s+if \(attempt > 1\) \{\n\s+RUN_DEADLINE\.clearConverging\(\);\n\s+if \(newAttemptWallExceeded\(\)\) \{/);
+  // stesso esito dei controlli puntuali: rifiuto di qualita' dichiarato, non un errore d'infrastruttura
+  assert.match(guard, /throw qualityRejectError\(/);
+  // il tentativo bloccato non e' aperto: non entra nel conto di `factuality.attempts`
+  assert.ok(SRC.indexOf(guard) < SRC.indexOf('RUN_REPORT.factuality.attempts += 1;', SRC.indexOf(guard)));
+  assert.equal((SRC.match(/if \(attempt > 1\) \{\n\s+RUN_DEADLINE\.clearConverging\(\);\n\s+if \(newAttemptWallExceeded\(\)\)/g) || []).length, 1);
+  // il ciclo non cambia per TRANSLATION_RESUME: con una bozza in attesa il for non entra mai
+  assert.match(SRC, /for \(let attempt = 1; !pendingTranslationDraft && attempt <= maxAttempts; attempt\+\+\) \{/);
+});
+
+test('ciclo dei tentativi: con la morbida scaduta e contenuto corto al primo tentativo, nessun secondo tentativo', () => {
+  const guard = LOOP_HEAD_RE.exec(SRC)[2];
+  const run = (expired) => {
+    const logs = [];
+    const state = { opened: [], attempts: 0 };
+    const deadline = { cleared: 0, softMs: SOFT_MS, clearConverging() { this.cleared += 1; } };
+    const newAttemptWallExceeded = () => expired();
+    const qualityRejectError = (message) => Object.assign(new Error(message), { qualityReject: true });
+    const loop = new Function(
+      'RUN_DEADLINE', 'newAttemptWallExceeded', 'qualityRejectError', 'console', 'state', 'maxAttempts', 'shortAt',
+      `for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        ${guard}
+        state.attempts += 1;
+        state.opened.push(attempt);
+        if (attempt === shortAt) continue; // il ramo del contenuto corto: continue diretto
+        break;
+      }`,
+    );
+    let thrown = null;
+    try {
+      loop(deadline, newAttemptWallExceeded, qualityRejectError, { error: (m) => logs.push(m) }, state, 6, 1);
+    } catch (e) {
+      thrown = e;
+    }
+    return { state, thrown, logs, deadline };
+  };
+
+  // morbida scaduta dopo il primo tentativo corto: il secondo non si apre, rifiuto di qualita'
+  const late = run(() => true);
+  assert.deepEqual(late.state.opened, [1]);
+  assert.equal(late.state.attempts, 1);
+  assert.equal(late.thrown?.qualityReject, true);
+  assert.match(late.thrown.message, /Scadenza morbida superata prima del tentativo 2\/6/);
+  assert.match(late.logs.join('\n'), /Scadenza morbida \(15min\) superata prima del tentativo 2\/6/);
+  assert.equal(late.deadline.cleared, 1, 'la bozza nuova e\' non verificata: convergenza azzerata prima del controllo');
+
+  // morbida non scaduta: la rigenerazione resta permessa, come prima
+  const early = run(() => false);
+  assert.deepEqual(early.state.opened, [1, 2]);
+  assert.equal(early.thrown, null);
+});
+
 // ── Morbida di JOB: il tempo dei tentativi precedenti si toglie ────────────────
 
 function withReports(files, fn) {

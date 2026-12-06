@@ -24359,6 +24359,27 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   let preTranslationExcerptRepairs = [];
 
   for (let attempt = 1; !pendingTranslationDraft && attempt <= maxAttempts; attempt++) {
+    // F3.A.5, PUNTO COMUNE: ogni tentativo successivo al primo si apre da qui,
+    // qualunque `continue` lo abbia causato (contenuto corto, ripetizione, gate,
+    // fact-check, coerenza, YMYL...). Il primo tentativo del topic e' gia'
+    // coperto da `newTopicWallExceeded()` all'apertura del topic. La bozza
+    // nuova e' di nuovo non verificata, quindi la convergenza si azzera PRIMA
+    // del controllo (la morbida torna a valere); il tentativo bloccato non e'
+    // aperto e non entra nel conto di `factuality.attempts`. Stesso esito dei
+    // controlli puntuali sotto: rifiuto di qualita' dichiarato, nessuna
+    // rigenerazione fino a `maxAttempts` o al tetto duro.
+    if (attempt > 1) {
+      RUN_DEADLINE.clearConverging();
+      if (newAttemptWallExceeded()) {
+        console.error(
+          `  ⏱️  Scadenza morbida (${Math.round(RUN_DEADLINE.softMs / 60000)}min) superata prima del tentativo ${attempt}/${maxAttempts} `
+          + '— niente nuova rigenerazione.',
+        );
+        throw qualityRejectError(
+          `Scadenza morbida superata prima del tentativo ${attempt}/${maxAttempts}: nessuna nuova rigenerazione`,
+        );
+      }
+    }
     // Cost accounting for the rejection ledger. Counted here — at the top of
     // the loop, before any early `continue` — because an attempt abandoned on
     // the wall-clock guard below still consumed the run's budget, and a cost
