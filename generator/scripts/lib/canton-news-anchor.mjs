@@ -462,7 +462,7 @@ const ZUG_TRAIN_ACRONYMS = ['SBB', 'BLS', 'ZB', 'SOB', 'RHB', 'ICE', 'TGV', 'CFF
 /** Frasi: solo «Halt auf Verlangen». «fällt aus», «steht still», «kommt … an», «20 Minuten später» sono parole comuni (una festa «fällt aus»): non provano il treno. */
 const ZUG_TRAIN_PHRASES_RE = new RegExp(`${BEFORE}halt\\s+auf\\s+verlangen${AFTER}`, 'iu');
 const ZUG_TRAIN_WORD_RE = new RegExp(
-  `${BEFORE}(?:(?:${ZUG_TRAIN_WORDS.join('|')})(?:-\\p{L}+)*|bahn(?:-(?!brechend)\\p{L}+)*|lok(?:-\\p{L}+)*)${AFTER}`,
+  `${BEFORE}(?:(?:${ZUG_TRAIN_WORDS.join('|')})(?:-\\p{L}+)*|bahn(?!-brechend)(?:-\\p{L}+)*|lok(?:-\\p{L}+)*)${AFTER}`,
   'iu',
 );
 const ZUG_TRAIN_ACRONYM_RE = new RegExp(`${BEFORE}(?:${ZUG_TRAIN_ACRONYMS.join('|')})(?:-\\p{L}+)*${AFTER}`, 'u');
@@ -721,7 +721,7 @@ const ZUG_GENERIC_INSTITUTION_WORDS_RE = new RegExp(
 function institutionalAfterSeparator(rest, { generic = false } = {}) {
   // Solo la frase del titolo dopo il separatore: il lead e' un'altra frase (`joinHeadlineAndLead`) e un'istituzione
   // del lead non puo' dare il legame a «Zug:» mentre il suo marcatore estero resta fuori dalla menzione.
-  const clause = rest.split(/[.!?…](?:\s|$)|\n/u)[0];
+  const clause = rest.split(/[.!?…](?:\s|$)|[;\n]/u)[0];
   const head = clause.split(/\s+/u).filter(Boolean).slice(0, 5).join(' ');
   return INSTITUTION_WORDS_RE.test(head) || (generic && ZUG_GENERIC_INSTITUTION_WORDS_RE.test(head))
     || ZUG_INSTITUTIONAL_VERB_RE.test(` ${head}`) || FR_INSTITUTIONAL_VERB_RE.test(` ${head}`);
@@ -913,8 +913,14 @@ export function ambiguousToponymAnchor(text, toponym) {
 
 /** Il toponimo ambiguo `toponym` o un errore: lo stesso controllo di coerenza vale per ogni percorso. */
 const ambiguousSpec = (toponym) => AMBIGUOUS_TOPONYMS[String(toponym || '').toLowerCase()];
+/** Codice automobilistico/ISO del Paese estero subito dopo la menzione: `(DE)`, `(D)`, `(AT)`. Solo in maiuscolo. */
+const FOREIGN_COUNTRY_SUFFIX_AFTER_RE = /^\s*\(\s*(?:DE|D|AT)\s*\)/u;
 /** `true` se la menzione in `[index, index+length)` di `text` e' giudicata ESTERA dalla sua frase. */
 function mentionIsForeign(spec, text, index, length) {
+  // Il codice del Paese attaccato alla menzione («Neuenburg (DE)», «Stadt Freiburg (D)»): e' l'omonimo estero, anche se
+  // la frase non ha altri marcatori. Solo come SUFFISSO della menzione (non in qualunque punto della frase): «Freiburg (FR)»
+  // e' il cantone, e un «(DE)» di un'altra menzione della stessa frase non la riguarda.
+  if (FOREIGN_COUNTRY_SUFFIX_AFTER_RE.test(text.slice(index + length))) return true;
   // Una forma cantonale ESPLICITA («Kanton Zug», «canton de Fribourg», «Kanton Neuenburg», «cantone di X») non e' ambigua:
   // e' sempre l'ancora del suo cantone e nessun marcatore, estero o ferroviario, la annulla.
   if (CANTON_BEFORE_RE.test(text.slice(0, index))) return false;

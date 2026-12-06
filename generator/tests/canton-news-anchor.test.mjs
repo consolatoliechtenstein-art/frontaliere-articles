@@ -1411,3 +1411,19 @@ test('review 08:52Z: demonimo + parola ferroviaria, flag delle forme case-sensit
   assert.equal(hasCantonNewsAnchor('ZG', withLead('Zug: Entscheid vertagt', 'Gemeinde in Bayern streitet weiter.')), false);
   assert.equal(hasCantonNewsAnchor('ZG', withLead('Zug: Gemeinde beschliesst Budget', 'Mehr dazu.')), true);
 });
+
+test('review 09:28Z: «;» chiude la proposizione dell\'istituzione, codice Paese come suffisso, bahn-brechend', () => {
+  // L'istituzione di una seconda proposizione (dopo «;») non da' il legame a «Zug:».
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Neue Velowege; Kantonsrat in Zürich beschliesst'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Kantonsrat beschliesst Budget'), true);
+  // Il codice del Paese estero attaccato alla menzione la rende estera; il codice del cantone no.
+  assert.equal(hasCantonNewsAnchor('NE', 'Neuenburg (DE) eröffnet Kantonsspital'), false);
+  assert.equal(hasCantonNewsAnchor('NE', 'Neuenburg (NE) eröffnet Kantonsspital'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg (DE): Gemeinderat tagt'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburg (FR): Staatsrat tagt'), true);
+  // Il «(DE)» di un'altra menzione della frase non annulla quella cantonale esplicita.
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg (DE) und Kanton Freiburg'), true);
+  assert.doesNotMatch(maskForeignToponymMentions('NE', 'Neuenburg (DE) eröffnet'), /Neuenburg/u);
+  // «bahn-brechend» non e' lessico ferroviario: un legame locativo valido resta tale.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Konzert in Zug mit bahn-brechend neuer Musik'), true);
+});
