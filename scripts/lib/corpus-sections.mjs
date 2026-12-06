@@ -519,6 +519,24 @@ export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody) {
 }
 
 /**
+ * La stessa regola, per chi legge SOLO la riga della mappa slug e non ha i corpi
+ * sotto mano (la release di una sezione letta da git, il gate prima di accendere
+ * una sezione, il riconciliatore delle landing). Il corpo di una lingua nasce
+ * insieme al suo slug (`create-article`, «aggiungi lingua»), quindi qui basta lo
+ * slug: una riga SENZA lo slug di quella lingua non ha pagina, ne' link, ne'
+ * hreflang, e la URL ripiegata sull'id di chi non guarda la riga e' una 404.
+ * Un articolo senza riga resta incluso, come in `articleHasLocalePage`.
+ *
+ * @param {Partial<Record<string, string>> | undefined} row riga della mappa slug
+ * @param {string} locale
+ * @returns {boolean}
+ */
+export function articleRowHasLocale(row, locale) {
+  if (!row) return true;
+  return isArticleLocalePageEmitted(row[locale], false, true);
+}
+
+/**
  * La parte dell'unione d'archivio che ha una pagina in `locale`.
  *
  * @param {Iterable<string>} union

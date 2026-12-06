@@ -19,11 +19,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detectLanguageWithConfidence } from '../../generator/scripts/lib/detect-language.mjs';
 import '../../host/cantonSectionsBootstrap.mjs';
-import { CORPUS_SECTIONS } from '../lib/corpus-sections.mjs';
+import { CORPUS_SECTIONS, sectionSourceSurfaces } from '../lib/corpus-sections.mjs';
+import { parseLocalizedArticleSlugMap } from '../lib/article-slug-uniqueness.mjs';
 import { floorFrom } from '../lib/corpus-floors.mjs';
 import { extractBodyFields } from '../lib/article-body-api.mjs';
-import { sectionWriteSurfaces } from '../lib/article-surfaces.mjs';
-import { partialResumeDirFor, TRANSLATION_LOCALES as PARTIAL_LOCALES } from '../../generator/scripts/lib/partial-translation-publish.mjs';
 
 export { extractBodyFields };
 
@@ -79,36 +78,30 @@ function registryEntryCount(root, rel) {
   }
 }
 /**
- * Articoli pubblicati IN PARTE (decisione 17: IT piu' le lingue verificate): il
- * record di ripresa `data/sections/<sezione>/partial-publish-resume/*.json`
- * dichiara quali lingue mancano di proposito. Per quelle (e solo quelle) un
- * body assente NON e' una violazione `missing-file`: la lingua non ha ne' slug
- * ne' pagina finche' la ripresa non la aggiunge. Ogni altra assenza resta rossa.
+ * Articoli pubblicati IN PARTE (decisione 17: IT piu' le lingue verificate).
+ * Le lingue ATTESE di un articolo si ricavano dalla sua riga della mappa slug:
+ * una lingua senza slug non ha pagina, quindi non richiede il body; una lingua
+ * CON slug lo richiede, come sempre. E' la regola «pagina = slug + body» del
+ * resto del corpus (`isArticleLocalePageEmitted`), e NON dipende da nessun
+ * marcatore: il record di ripresa puo' scadere o sparire e l'articolo, che
+ * resta con le lingue pubblicate, non rende rosso questo controllo. Un articolo
+ * senza riga (o una mappa illeggibile) non e' esentato: resta rosso.
  *
- * @returns {Map<string, Set<string>>} `<id>.ts` -> lingue dichiarate mancanti
+ * @returns {Map<string, Set<string>>} `<id>.ts` -> lingue senza slug nella riga
  */
 export function partialLocalesByFile(root, sectionName) {
   const result = new Map();
-  let dir;
+  let slugs;
   try {
-    dir = partialResumeDirFor(sectionWriteSurfaces(sectionName).pendingTranslationDir);
+    const surfaces = sectionSourceSurfaces(sectionName);
+    const source = fs.readFileSync(path.join(root, surfaces.slugFile), 'utf8');
+    slugs = parseLocalizedArticleSlugMap(source, surfaces.slugExport);
   } catch {
-    return result;
+    return result; // senza mappa leggibile non si esenta niente
   }
-  const absolute = dir ? path.join(root, dir) : null;
-  if (!absolute || !fs.existsSync(absolute)) return result;
-  for (const name of fs.readdirSync(absolute)) {
-    if (!/^[a-f0-9]{64}\.json$/u.test(name)) continue;
-    let record;
-    try {
-      record = JSON.parse(fs.readFileSync(path.join(absolute, name), 'utf8'));
-    } catch {
-      continue; // un record illeggibile non autorizza nessuna assenza
-    }
-    if (!record || typeof record.articleId !== 'string' || record.section !== sectionName
-      || !Array.isArray(record.missingLocales)) continue;
-    const locales = new Set(record.missingLocales.filter((locale) => PARTIAL_LOCALES.includes(locale)));
-    if (locales.size > 0) result.set(`${record.articleId}.ts`, locales);
+  for (const [articleId, row] of Object.entries(slugs)) {
+    const absent = TARGET_LOCALES.filter((locale) => typeof row?.[locale] !== 'string' || row[locale].trim() === '');
+    if (absent.length > 0) result.set(`${articleId}.ts`, new Set(absent));
   }
   return result;
 }
@@ -214,7 +207,7 @@ function inspectLocale({
     const relativePath = path.join(bodyRoot.rel, locale, file);
     const filePath = path.join(root, relativePath);
     if (!localeFiles.has(file)) {
-      // Lingua tolta di proposito da una pubblicazione parziale con record vivo.
+      // Lingua senza slug nella riga: pubblicazione parziale, nessuna pagina da servire.
       if (partialByFile.get(file)?.has(locale)) continue;
       addViolation(violations, {
         code: 'missing-file',

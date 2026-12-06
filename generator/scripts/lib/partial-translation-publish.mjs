@@ -244,11 +244,23 @@ function readPartialResumeFile(file, section) {
   return record;
 }
 
-export function listPartialResumeRecords(directory, section) {
+export function listPartialResumeRecords(directory, section, { onInvalid } = {}) {
   if (!directory || !fs.existsSync(directory)) return [];
-  return fs.readdirSync(directory)
-    .filter((name) => /^[a-f0-9]{64}\.json$/u.test(name))
-    .map((name) => readPartialResumeFile(path.join(directory, name), section))
+  const records = [];
+  for (const name of fs.readdirSync(directory).filter((candidate) => /^[a-f0-9]{64}\.json$/u.test(candidate))) {
+    // Senza `onInvalid` un record rovinato lancia, come sempre; con `onInvalid`
+    // si scarta SOLO quel record e gli altri restano leggibili.
+    if (typeof onInvalid !== 'function') {
+      records.push(readPartialResumeFile(path.join(directory, name), section));
+      continue;
+    }
+    try {
+      records.push(readPartialResumeFile(path.join(directory, name), section));
+    } catch (error) {
+      onInvalid(name, error);
+    }
+  }
+  return records
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.articleId.localeCompare(b.articleId));
 }
 

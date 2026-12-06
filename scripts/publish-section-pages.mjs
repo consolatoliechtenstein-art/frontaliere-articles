@@ -85,7 +85,7 @@ import { scanTopLevelArticleRecords } from './lib/article-registry-reader.mjs';
 import { createEngineCorpusView } from './lib/engine-corpus-view.mjs';
 import { sanitizeHtmlDocument } from './lib/sanitize-control-chars.mjs';
 import { reportStrippedControlChars } from '../generator/scripts/lib/control-char-write-report.mjs';
-import { activeCorpusCoreMap, sectionSourceSurfaces } from './lib/corpus-sections.mjs';
+import { activeCorpusCoreMap, archiveSlugsForLocale, articleRowHasLocale, sectionSourceSurfaces } from './lib/corpus-sections.mjs';
 import { assertHubLocaleSlug, assertHubTopicEntries } from './lib/assert-hub-locale-slug.mjs';
 import { EDGE_SECTION_REGISTRY_FILE, SECTION_REGISTRY_FILE, sectionRoutes, validateEdgeSectionRegistry } from './lib/section-registry.mjs';
 import {
@@ -654,6 +654,10 @@ export function articleReleasePages(section, { ids, slugs }) {
   const pages = [];
   for (const id of ids) {
     for (const locale of RELEASE_LOCALES) {
+      // Una riga di pubblicazione parziale non ha la lingua mancante: la pagina
+      // non esiste, e la URL ripiegata sull'id sarebbe una 404 annunciata nella
+      // release. Un articolo senza riga resta sull'id, come sempre.
+      if (!articleRowHasLocale(slugs[id], locale)) continue;
       const slug = slugs[id]?.[locale] ?? id;
       if (typeof slug !== 'string' || !slug.trim()) continue;
       const route = routes.get(locale);
@@ -763,16 +767,36 @@ function archiveArticleIds(metaSource, slugSource, slugConst) {
 
 /** Archive `/tutti/` + page-N URLs emitted by the shared archive renderer. */
 export function archiveReleasePages(section, input) {
-  const articleIds = Array.isArray(input)
-    ? new Set(input.map((page) => page.id).filter(Boolean))
+  // Per lingua: l'archivio impagina solo gli articoli che hanno una pagina in
+  // QUELLA lingua. Una lingua che perde articoli parziali puo' scendere di una
+  // pagina, e annunciare la page-N che non esiste sarebbe una 404 nella release.
+  const articleIdsByLocale = Array.isArray(input)
+    ? (() => {
+      const byLocale = new Map(RELEASE_LOCALES.map((locale) => [locale, new Set()]));
+      for (const page of input) {
+        if (!page.id) continue;
+        // Una voce senza lingua (un semplice `{ id }`) vale per tutte.
+        for (const locale of byLocale.has(page.locale) ? [page.locale] : RELEASE_LOCALES) byLocale.get(locale).add(page.id);
+      }
+      return byLocale;
+    })()
     : (() => {
       if (input.slugSource === null) throw new Error(`${section}: archivio senza slug map`);
-      return archiveArticleIds(input.metaSource, input.slugSource, input.slugConst);
+      const ids = archiveArticleIds(input.metaSource, input.slugSource, input.slugConst);
+      const rows = isEmptySlugMap(input.slugSource, input.slugConst)
+        ? {}
+        : parseArticleUrlSlugs(input.slugSource, input.slugConst);
+      // Solo la riga slug: i corpi non sono leggibili da una release in git, e
+      // nascono insieme allo slug (vedi articleRowHasLocale).
+      return new Map(RELEASE_LOCALES.map((locale) => [
+        locale,
+        archiveSlugsForLocale(ids, rows, locale, () => true),
+      ]));
     })();
-  const totalPages = Math.max(1, Math.ceil(articleIds.size / ARTICLES_PAGE_SIZE));
   const routes = new Map(normalizedSectionRoutes(section).map((route) => [route.locale, route]));
   return RELEASE_LOCALES.flatMap((locale) => {
     const route = routes.get(locale);
+    const totalPages = Math.max(1, Math.ceil(articleIdsByLocale.get(locale).size / ARTICLES_PAGE_SIZE));
     return Array.from({ length: totalPages }, (_, index) => {
       const page = index + 1;
       const suffix = page === 1 ? `/${CANTON_ARCHIVE_ALL_SLUG[locale]}/` : `/${CANTON_ARCHIVE_ALL_SLUG[locale]}/page-${page}/`;

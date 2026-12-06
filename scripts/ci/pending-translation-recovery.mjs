@@ -123,8 +123,11 @@ export function capturePendingTranslationRecovery({ root = repositoryRoot(), sec
     let partialResume = [];
     if (pendingDirectoryChanged(root, partialRelative)) {
       try {
-        partialResume = listPartialResumeRecords(partialAbsolute, name)
-          .filter((record) => trackedAtHead(root, path.relative(root, partialResumeFilePath(partialAbsolute, record.articleId))));
+        // Un record rovinato si scarta da solo, con un warning: gli altri
+        // conservano il loro backoff.
+        partialResume = listPartialResumeRecords(partialAbsolute, name, {
+          onInvalid: (file, error) => warn(`section '${name}': partial publish record ${file} not saved, validation failed: ${error?.message ?? error}`),
+        }).filter((record) => trackedAtHead(root, path.relative(root, partialResumeFilePath(partialAbsolute, record.articleId))));
       } catch (error) {
         warn(`section '${name}': partial publish records not saved, validation failed: ${error?.message ?? error}`);
         partialResume = [];
@@ -188,9 +191,18 @@ export function restorePendingTranslationRecovery({ root = repositoryRoot(), sec
       if (new Set(drafts.map(({ articleId }) => articleId)).size !== drafts.length) {
         throw new Error('pending translation checkpoint has duplicate article identities');
       }
-      const records = Array.isArray(entry.partialResume)
-        ? entry.partialResume.map((record) => normalizePartialResumeRecord(record, name))
-        : [];
+      // Un record non normalizzabile si scarta da solo (warning): non trascina
+      // le bozze ne' gli altri record della sezione.
+      const records = [];
+      if (Array.isArray(entry.partialResume)) {
+        for (const candidate of entry.partialResume) {
+          try {
+            records.push(normalizePartialResumeRecord(candidate, name));
+          } catch (error) {
+            warn(`section '${name}': partial publish record ${candidate?.articleId ?? '?'} not restored, validation failed: ${error?.message ?? error}`);
+          }
+        }
+      }
       if (records.length > 0 && entry.partialResumeDir !== partialRelative) {
         throw new Error('partial publish checkpoint has an invalid path');
       }

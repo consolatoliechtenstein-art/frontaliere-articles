@@ -48,6 +48,7 @@ import {
   normalizePartialResumeRecord,
   partialResumeDelayMs,
   partialResumeDirFor,
+  partialResumeFilePath,
   partialResumeStatus,
   partialTranslationPublishEnabled,
   planPartialPublish,
@@ -464,7 +465,7 @@ function bodyFile(id, text) {
   return `const b: Record<string, string> = {\n    'blog.article.${id}.body1': '${text}',\n    'blog.article.${id}.body2': '${text} due',\n    'blog.article.${id}.body3': '${text} tre',\n};\nexport default b;\n`;
 }
 
-test('completezza body: missing-file ammesso SOLO per la lingua dichiarata nel record vivo', () => withTmp((tmp) => {
+test('completezza body: le lingue attese vengono dalla riga slug, mai da un record di ripresa', () => withTmp((tmp) => {
   const id = 'bonus-mobilita-cantone-esempio';
   const bodyDir = 'services/locales/blog-body';
   for (const [locale, text] of [
@@ -477,35 +478,53 @@ test('completezza body: missing-file ammesso SOLO per la lingua dichiarata nel r
   }
   fs.mkdirSync(path.join(tmp, bodyDir, 'de'), { recursive: true });
   const bodyRoots = [{ rel: bodyDir, name: 'frontaliere', floorPolicy: 'family', registryFile: 'content/blog-articles-data.ts' }];
-  const inspect = () => inspectBlogLocaleCompleteness({ root: tmp, bodyRoots, minItalianFiles: 0, minItalianFields: 0 });
+  const inspect = (extra = {}) => inspectBlogLocaleCompleteness({ root: tmp, bodyRoots, minItalianFiles: 0, minItalianFields: 0, ...extra });
+  const codes = (report) => report.violations.map((violation) => `${violation.code}:${violation.locale}`);
+  const writeSlugs = (row) => {
+    fs.mkdirSync(path.join(tmp, 'content'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'content/routerBlogData.ts'),
+      `export const BLOG_SLUGS: Record<string, { it: string; en?: string; de?: string; fr?: string }> = {\n  '${id}': { ${row} },\n};\n`);
+  };
 
-  // Senza record la lingua mancante e' una violazione, come oggi.
-  const without = inspect();
-  assert.deepEqual(without.violations.map((violation) => `${violation.code}:${violation.locale}`), ['missing-file:de']);
+  // Riga con slug it/en/fr e senza de, NESSUN record di ripresa (scaduto o mai scritto): verde.
+  writeSlugs("it: 'bonus-mobilita-cantone-esempio', en: 'mobility-bonus-example-canton', fr: 'bonus-mobilite-canton-exemple'");
+  assert.equal(fs.existsSync(path.join(tmp, 'data/sections/frontaliere/partial-publish-resume')), false);
+  assert.equal(inspect().ok, true, 'senza record la lingua senza slug non richiede il body');
 
-  // Con il record vivo la sola lingua dichiarata e' ammessa.
+  // Un record di ripresa per de non cambia niente, e uno su un'ALTRA lingua non esenta de: conta solo la riga.
   const dir = path.join(tmp, 'data/sections/frontaliere/partial-publish-resume');
-  writePartialResumeRecord(dir, 'frontaliere', fixtureRecord());
+  writePartialResumeRecord(dir, 'frontaliere', { ...fixtureRecord(), missingLocales: ['fr'] });
   assert.equal(inspect().ok, true);
-
-  // Un record per un'ALTRA lingua non autorizza l'assenza di de.
   fs.rmSync(dir, { recursive: true, force: true });
-  const frOnly = { ...fixtureRecord(), missingLocales: ['fr'] };
-  writePartialResumeRecord(dir, 'frontaliere', frOnly);
-  assert.deepEqual(inspect().violations.map((violation) => `${violation.code}:${violation.locale}`), ['missing-file:de']);
 
   // Con --changed-paths vale la stessa regola.
-  fs.rmSync(dir, { recursive: true, force: true });
-  writePartialResumeRecord(dir, 'frontaliere', fixtureRecord());
-  const scoped = inspectBlogLocaleCompleteness({
-    root: tmp, bodyRoots, minItalianFiles: 0, minItalianFields: 0,
-    changedPaths: [`${bodyDir}/it/${id}.ts`, `${bodyDir}/en/${id}.ts`, `${bodyDir}/fr/${id}.ts`],
-  });
+  const scoped = inspect({ changedPaths: [`${bodyDir}/it/${id}.ts`, `${bodyDir}/en/${id}.ts`, `${bodyDir}/fr/${id}.ts`] });
   assert.equal(scoped.ok, true);
-  // Un file di un'altra lingua mancante (en) resta rosso anche col record per de.
+
+  // Riga CON slug de e body de mancante: rosso, come oggi (anche con un record che lo dichiara).
+  writeSlugs("it: 'bonus-mobilita-cantone-esempio', en: 'mobility-bonus-example-canton', de: 'mobilitaetsbonus-beispiel-kanton', fr: 'bonus-mobilite-canton-exemple'");
+  writePartialResumeRecord(dir, 'frontaliere', fixtureRecord());
+  assert.deepEqual(codes(inspect()), ['missing-file:de']);
+  fs.rmSync(dir, { recursive: true, force: true });
+  assert.deepEqual(codes(inspect()), ['missing-file:de']);
+
+  // Un articolo senza riga nella mappa non e' esentato; una mappa illeggibile non esenta niente.
+  fs.writeFileSync(path.join(tmp, 'content/routerBlogData.ts'), `export const BLOG_SLUGS = {\n};\n`);
+  assert.deepEqual(codes(inspect()), ['missing-file:de']);
+  fs.writeFileSync(path.join(tmp, 'content/routerBlogData.ts'), 'non e\' una mappa');
+  assert.deepEqual(codes(inspect()), ['missing-file:de']);
+
+  // Il file di un'altra lingua mancante (en) resta rosso anche con la riga parziale.
+  writeSlugs("it: 'bonus-mobilita-cantone-esempio', en: 'mobility-bonus-example-canton', fr: 'bonus-mobilite-canton-exemple'");
   fs.rmSync(path.join(tmp, bodyDir, 'en', `${id}.ts`));
-  assert.deepEqual(inspect().violations.map((violation) => `${violation.code}:${violation.locale}`), ['missing-file:en']);
+  assert.deepEqual(codes(inspect()), ['missing-file:en']);
 }));
+
+test('completezza body: il gate non importa piu\' il record di ripresa', () => {
+  const gate = fs.readFileSync(path.join(ROOT, 'scripts/ci/check-blog-locale-completeness.mjs'), 'utf8');
+  assert.doesNotMatch(gate, /partial-publish-resume|partialResumeDirFor|record\.missingLocales/u);
+  assert.match(gate, /parseLocalizedArticleSlugMap\(source, surfaces\.slugExport\)/u);
+});
 
 test('il recovery dei run falliti conserva il tentativo consumato di un record GIA\' pubblicato, non i nuovi', () => withTmp((tmp) => {
   const git = (...args) => execFileSync('git', args, { cwd: tmp, encoding: 'utf8' });
@@ -542,6 +561,59 @@ test('il recovery dei run falliti conserva il tentativo consumato di un record G
     assert.equal(records[0].attempts, 1, 'il tentativo consumato sopravvive al reset');
     assert.equal(records[0].nextAttemptAt, claimed.nextAttemptAt);
   } finally {
+    fs.rmSync(path.dirname(checkpoint), { recursive: true, force: true });
+  }
+}));
+
+test('il recovery scarta SOLO il record rovinato, con un log, e gli altri conservano il backoff', () => withTmp((tmp) => {
+  const git = (...args) => execFileSync('git', args, { cwd: tmp, encoding: 'utf8' });
+  git('init', '-q');
+  git('config', 'user.email', 'test@example.test');
+  git('config', 'user.name', 'Test');
+  const relative = 'data/sections/frontaliere/partial-publish-resume';
+  const dir = path.join(tmp, relative);
+  const first = fixtureRecord();
+  const secondId = 'secondo-articolo-parziale-esempio';
+  const secondBase = fixtureRecord();
+  const second = { ...secondBase, articleId: secondId, draft: { ...secondBase.draft, articleId: secondId } };
+  writePartialResumeRecord(dir, 'frontaliere', first);
+  writePartialResumeRecord(dir, 'frontaliere', second);
+  git('add', '-A');
+  git('commit', '-q', '-m', 'seed');
+
+  // Entrambi consumano un tentativo, poi il file del secondo si rovina su disco.
+  const claimedFirst = claimPartialResumeAttempt(first, at(HOUR));
+  updatePartialResumeRecord(dir, 'frontaliere', claimedFirst);
+  updatePartialResumeRecord(dir, 'frontaliere', claimPartialResumeAttempt(second, at(HOUR)));
+  fs.writeFileSync(partialResumeFilePath(dir, secondId), '{ non e\' json');
+
+  const warnings = [];
+  const originalError = console.error;
+  console.error = (...args) => { warnings.push(args.join(' ')); };
+  const checkpoint = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'partial-checkpoint-')), 'checkpoint.json');
+  try {
+    const count = capturePendingTranslationRecovery({ root: tmp, section: 'frontaliere', checkpointPath: checkpoint });
+    assert.equal(count, 1, 'il record sano si cattura anche se un altro e\' rovinato');
+    assert.ok(warnings.some((line) => line.includes('partial publish record') && line.includes('not saved')), 'il record scartato lascia un log');
+    const snapshot = JSON.parse(fs.readFileSync(checkpoint, 'utf8'));
+    assert.deepEqual(snapshot.sections.frontaliere.partialResume.map((record) => record.articleId), [first.articleId]);
+
+    // Lato restore: un record non normalizzabile nel checkpoint non trascina via gli altri.
+    snapshot.sections.frontaliere.partialResume.push({ ...snapshot.sections.frontaliere.partialResume[0], articleId: 'terzo-rovinato', attempts: 'molti' });
+    fs.writeFileSync(checkpoint, JSON.stringify(snapshot));
+    git('reset', '--hard', 'HEAD', '-q');
+    git('clean', '-fdq');
+    warnings.length = 0;
+    const staged = restorePendingTranslationRecovery({ root: tmp, section: 'frontaliere', checkpointPath: checkpoint });
+    assert.ok(staged >= 1);
+    assert.ok(warnings.some((line) => line.includes('partial publish record terzo-rovinato not restored')), 'il record scartato lascia un log');
+    const restored = listPartialResumeRecords(dir, 'frontaliere');
+    const byId = new Map(restored.map((record) => [record.articleId, record]));
+    assert.equal(byId.get(first.articleId).attempts, 1, 'il record sano conserva il tentativo consumato');
+    assert.equal(byId.get(first.articleId).nextAttemptAt, claimedFirst.nextAttemptAt);
+    assert.equal(byId.has('terzo-rovinato'), false);
+  } finally {
+    console.error = originalError;
     fs.rmSync(path.dirname(checkpoint), { recursive: true, force: true });
   }
 }));
@@ -590,15 +662,21 @@ test('create-article: i writer scrivono solo le lingue pubblicate e il record se
   assert.match(CREATE_ARTICLE, /Array\.isArray\(data\._partialLocales\) && data\._partialLocales\.includes\(locale\)\) continue;/u);
 });
 
-test('create-article: la ripresa consuma il tentativo su disco PRIMA della chiamata e non passa dalla pipeline di generazione', () => {
+test('create-article: la ripresa consuma il tentativo su disco quando parte la chiamata al provider e non passa dalla pipeline di generazione', () => {
   const start = CREATE_ARTICLE.indexOf('// ── Ripresa della lingua mancante di un articolo pubblicato in parte ──');
   const draftBlock = CREATE_ARTICLE.indexOf('// A verified Italian draft has priority over a new candidate.');
   assert.ok(start > 0 && draftBlock > start);
   const block = CREATE_ARTICLE.slice(start, draftBlock);
   assert.match(block, /!DRY_RUN_SCAN && PARTIAL_RESUME_DIR && !url && partialTranslationPublishEnabled\(\)/u);
-  const claim = block.indexOf('updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, claimedRecord)');
-  const call = block.indexOf('await resumePartialPublishRecord(claimedRecord)');
-  assert.ok(claim > 0 && call > claim, 'claim durevole prima della chiamata');
+  assert.match(block, /!readSlugRow\(read\(SECTION\.slugDataFile\), due\.articleId\)\.it\) \{\s+removePartialResumeRecord\(PARTIAL_RESUME_DIR, due\.articleId\);/u, 'un articolo ritirato chiude il suo record');
+  assert.match(block, /await resumePartialPublishRecord\(claimedRecord, \{\s+consumeAttempt: \(\) => updatePartialResumeRecord\(PARTIAL_RESUME_DIR, SECTION_NAME, claimedRecord\),/u);
+  // Il tentativo si scrive nel momento in cui parte il provider, non al claim.
+  const fnAt = CREATE_ARTICLE.indexOf('async function resumePartialPublishRecord(');
+  const resumeFn = CREATE_ARTICLE.slice(fnAt, CREATE_ARTICLE.indexOf('/** Strip a string down to a URL-safe slug segment', fnAt));
+  const consumeAt = resumeFn.lastIndexOf('\n  consume();\n');
+  const providerAt = resumeFn.indexOf('await translateArticle(data)');
+  assert.ok(consumeAt > 0 && providerAt > consumeAt, 'tentativo consumato subito prima della chiamata al provider');
+  assert.match(resumeFn, /\} catch \(error\) \{\s+consume\(\);\s+throw error;/u);
   assert.doesNotMatch(block, /generateAndValidateArticle\(/u);
   assert.match(block, /removePartialResumeRecord\(PARTIAL_RESUME_DIR, record\.articleId\)/u);
 

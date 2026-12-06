@@ -55,6 +55,8 @@ import {
   CORPUS_SECTIONS,
   KNOWN_SECTION_IDS,
   SECTION_LOCALES,
+  articleHasLocalePage,
+  createBodyPresence,
   sectionSourceSurfaces,
 } from './corpus-sections.mjs';
 
@@ -632,13 +634,40 @@ function metadataArticleIds(source) {
   return new Set([...source.matchAll(META_TITLE_KEY_RE)].map((match) => match[1]));
 }
 
-/** Ogni locale deve esporre tutti gli ID del registro, non solo un file. */
+/**
+ * Ogni locale deve esporre tutti gli ID del registro, non solo un file.
+ *
+ * Unica eccezione: un articolo pubblicato in modo parziale (decisione 17, la
+ * lingua mancante e' in ripresa) non ha il meta di quella lingua, e il gate non
+ * lo scambia per un file troncato. La lingua esiste se la riga della mappa slug
+ * ne ha lo slug e, fuori da `it`, se ne esiste il corpo: e' la regola di
+ * `articleHasLocalePage`, la stessa dei lettori di build-api. Si consulta solo
+ * quando MANCA qualcosa; una lingua con slug e corpo ma senza meta resta un
+ * difetto, e `it` non ha eccezioni (il registro e' italiano-canonico).
+ */
 export function validateLocaleMetadata(root, section, registryIds) {
   const prefix = `${path.basename(sourceOf(section).metaPrefix)}-`;
+  let partialRows = null;
+  const absentByDesign = (locale, id) => {
+    if (locale === 'it') return false;
+    if (partialRows === null) {
+      try {
+        partialRows = {
+          slugs: readSlugMap(root, section),
+          hasBody: createBodyPresence(fs, path, root, sourceOf(section).bodyDir, SECTION_META_LOCALES),
+        };
+      } catch {
+        // Senza mappa slug leggibile non si puo' giudicare: resta il difetto.
+        partialRows = false;
+      }
+    }
+    if (!partialRows || !partialRows.slugs[id]) return false;
+    return !articleHasLocalePage(id, locale, partialRows.slugs, partialRows.hasBody);
+  };
   for (const locale of SECTION_META_LOCALES) {
     const rel = path.join('content', `${prefix}${locale}.ts`);
     const ids = metadataArticleIds(readReference(root, rel, `${section} locale metadata`));
-    const missing = [...registryIds].filter((id) => !ids.has(id));
+    const missing = [...registryIds].filter((id) => !ids.has(id) && !absentByDesign(locale, id));
     if (missing.length) {
       const error = new Error(
         `${rel}: meta incompleta — ${ids.size} ID title, ${registryIds.size} richiesti; ` +

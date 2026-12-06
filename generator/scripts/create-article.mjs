@@ -22891,16 +22891,29 @@ async function main() {
       RUN_REPORT.notes.push(`Partial publish resume closed (expired after ${record.attempts} attempts): ${record.articleId} stays without ${record.missingLocales.join(', ')}`);
       console.error(`PARTIAL_RESUME_EXPIRED section=${SECTION_NAME} article=${record.articleId} attempts=${record.attempts} missing=${record.missingLocales.join(',')}`);
     }
-    const claimedRecord = due ? claimPartialResumeAttempt(due) : null;
+    // Un articolo ritirato (o la cui riga slug non c'e' piu') non ha una lingua
+    // da aggiungere: il record si chiude qui, senza pagare il provider.
+    let resumable = due;
+    if (due && !readSlugRow(read(SECTION.slugDataFile), due.articleId).it) {
+      removePartialResumeRecord(PARTIAL_RESUME_DIR, due.articleId);
+      RUN_REPORT.notes.push(`Partial publish resume closed (no slug row, article retired?): ${due.articleId}`);
+      console.error(`PARTIAL_RESUME_CLOSED section=${SECTION_NAME} article=${due.articleId} reason=no-slug-row`);
+      resumable = null;
+    }
+    const claimedRecord = resumable ? claimPartialResumeAttempt(resumable) : null;
     if (claimedRecord) {
-      updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, claimedRecord);
+      // Il tentativo si scrive su disco SOLO quando parte la chiamata al provider
+      // (`consumeAttempt`, dentro resumePartialPublishRecord): un run ucciso prima
+      // non lo perde, uno ucciso durante la chiamata si' (stessa regola delle bozze).
       console.error(
         `PARTIAL_RESUME section=${SECTION_NAME} article=${claimedRecord.articleId} attempt=${claimedRecord.attempts} `
         + `missing=${claimedRecord.missingLocales.join(',')} nextAttemptAt=${claimedRecord.nextAttemptAt}`,
       );
       let outcome = { added: [], remaining: claimedRecord.missingLocales, reason: 'rejected' };
       try {
-        outcome = await resumePartialPublishRecord(claimedRecord);
+        outcome = await resumePartialPublishRecord(claimedRecord, {
+          consumeAttempt: () => updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, claimedRecord),
+        });
       } catch (error) {
         if (!(isQualityRejectError(error) || isDuplicateError(error) || error?.pendingBodyTranslations)) throw error;
         outcome.reason = `rejected:${error?.name || 'Error'}`;
@@ -22928,10 +22941,15 @@ async function main() {
         RUN_REPORT.article.id = resumedArticle.id;
         RUN_REPORT.article.url = `${BASE_URL}/${SECTION.hubSlug.it}/${resumedArticle.id}/`;
         RUN_REPORT.article.title = resumedArticle.content?.it?.title || null;
+        // L'articolo esiste gia': questa e' una lingua aggiunta, non un articolo
+        // prodotto: chi a valle annuncia o conta articoli nuovi deve leggere
+        // `kind` (oggi nessun passo del corpus annuncia da questi output).
+        RUN_REPORT.article.kind = 'language-added';
         RUN_REPORT.notes.push(`Partial publish resume: added ${outcome.added.join(', ')} to ${resumedArticle.id}`);
         const ghOutput = process.env.GITHUB_OUTPUT;
         if (ghOutput) {
           const { appendFileSync } = await import('fs');
+          appendFileSync(ghOutput, `kind=language-added\n`);
           appendFileSync(ghOutput, `article_id=${resumedArticle.id}\n`);
           appendFileSync(ghOutput, `article_url=${RUN_REPORT.article.url}\n`);
           appendFileSync(ghOutput, `section=${SECTION_NAME}\n`);
@@ -26522,18 +26540,33 @@ function assertFactualityGatesWithScratch(article, { url, pageContent, sourceDat
  *
  * @returns {Promise<{ added: string[], remaining: string[], reason: string }>}
  */
-async function resumePartialPublishRecord(claimedRecord) {
+async function resumePartialPublishRecord(claimedRecord, { consumeAttempt }) {
   const draft = claimedRecord.draft;
   const data = structuredClone(draft.data);
   const url = draft.sourceUrl;
   const pageContent = draft.pageContent;
   const targets = [...claimedRecord.missingLocales];
-  // Le URL gia' pubblicate sono la verita': lo slug di una lingua viva non si cambia.
-  const publishedRow = readSlugRow(read(SECTION.slugDataFile), data.id);
-  data.slugs = { ...(data.slugs || {}), ...publishedRow };
-  for (const locale of targets) delete data.slugs[locale];
-  clearPendingTranslationFields(data, claimedRecord.missingFields);
-  RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
+  // Il tentativo conta quando la chiamata al provider PARTE, non al claim: un run
+  // ucciso prima non lo spreca. Se la preparazione locale lancia, lo si consuma
+  // comunque prima di rilanciare, cosi' un record rovinato non gira all'infinito.
+  let attemptConsumed = false;
+  const consume = () => {
+    if (attemptConsumed) return;
+    attemptConsumed = true;
+    consumeAttempt();
+  };
+  try {
+    // Le URL gia' pubblicate sono la verita': lo slug di una lingua viva non si cambia.
+    const publishedRow = readSlugRow(read(SECTION.slugDataFile), data.id);
+    data.slugs = { ...(data.slugs || {}), ...publishedRow };
+    for (const locale of targets) delete data.slugs[locale];
+    clearPendingTranslationFields(data, claimedRecord.missingFields);
+    RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
+  } catch (error) {
+    consume();
+    throw error;
+  }
+  consume();
   try {
     await translateArticle(data);
   } catch (error) {
