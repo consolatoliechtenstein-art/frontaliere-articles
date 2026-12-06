@@ -155,8 +155,9 @@ function queryConflicts(a, b) {
   try { qa = queryOf(a); qb = queryOf(b); } catch { return false; }
   for (const key of new Set([...qa.keys()])) {
     if (!qb.has(key)) continue;
-    const left = [...qa.getAll(key)].sort().join('\u0000');
-    const right = [...qb.getAll(key)].sort().join('\u0000');
+    // L'ordine dei valori ripetuti e' parte dell'identita' (`normalizeSourceUrl` lo conserva): `id=1&id=2` != `id=2&id=1`.
+    const left = qa.getAll(key).join('\u0000');
+    const right = qb.getAll(key).join('\u0000');
     if (left !== right) return true;
   }
   return false;
@@ -267,16 +268,25 @@ function isArticleNode(node) {
  * del nodo sia per quella della pagina.
  */
 function jsonLdNodeDeclarations(node) {
-  const entities = [].concat(node.mainEntityOfPage ?? []);
   return {
-    urls: [
-      node.url,
-      ...entities.map((entity) => (typeof entity === 'string' ? entity : null)),
-      ...entities.map((entity) => (entity && typeof entity === 'object' ? entity['@id'] : null)),
-      ...entities.map((entity) => (entity && typeof entity === 'object' ? entity.url : null)),
-    ],
-    ids: [node['@id']],
+    urls: [...declaredUrlValues(node.url), ...declaredUrlValues(node.mainEntityOfPage)],
+    ids: declaredUrlValues(node['@id'], { objects: false }),
   };
+}
+
+/**
+ * Ogni valore di URL di JSON-LD puo' essere una stringa, un ARRAY di stringhe o di oggetti, o un oggetto con `@id`/`url`
+ * (`url: [a, b]`, `mainEntityOfPage: [{ '@id': a }, b]`): tutti si appiattiscono nella stessa lista e ognuno si verifica,
+ * cosi' un URL discordante in un array non e' scartato in silenzio e non basta il titolo a promuovere il nodo.
+ */
+function declaredUrlValues(value, { objects = true, depth = 0 } = {}) {
+  if (depth > 4 || value === null || value === undefined) return [];
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap((item) => declaredUrlValues(item, { objects, depth: depth + 1 }));
+  if (objects && typeof value === 'object') {
+    return [...declaredUrlValues(value['@id'], { objects: false, depth: depth + 1 }), ...declaredUrlValues(value.url, { objects: false, depth: depth + 1 })];
+  }
+  return [];
 }
 
 /** Identita' del NODO JSON-LD, con i suoi URL e la sua headline. */

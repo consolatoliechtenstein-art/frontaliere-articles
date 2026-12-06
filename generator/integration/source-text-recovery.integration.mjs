@@ -304,6 +304,26 @@ test('redirect: un parametro di query identificante che cambia non promuove l\'U
   assert.equal(proven('https://www.example.ch/it/news/credito-strada-cantonale?id=8'), false);
 });
 
+test('JSON-LD: url, mainEntityOfPage e @id come ARRAY si verificano uno per uno (un URL discordante rifiuta anche a titolo uguale)', () => {
+  const ref = referenceOf(REF);
+  const other = 'https://www.example.ch/news/altra';
+  const doc = (node) => new JSDOM(ldPage(node)).window.document;
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: [PAGE_URL, other] })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: [other, PAGE_URL] })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: [PAGE_URL, { '@id': other }] })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: [{ url: other }] })), ref), '');
+  // Un array di soli URL coincidenti (anche con ripetizioni) vale come uno solo.
+  assert.match(jsonLdText(doc(ARTICLE_LD({ url: [PAGE_URL, PAGE_URL] })), ref), /credito/);
+  assert.match(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: [{ '@id': PAGE_URL }] })), ref), /credito/);
+});
+
+test('redirect: l\'ordine dei valori ripetuti di un parametro e\' identita\' (`?id=1&id=2` != `?id=2&id=1`)', () => {
+  const requested = 'https://www.example.ch/news/credito-strada-cantonale?id=1&id=2';
+  const proven = (finalUrl) => referenceOf({ sourceUrl: requested, headline: HEADLINE, finalUrl }).finalProven;
+  assert.equal(proven('https://www.example.ch/it/news/credito-strada-cantonale?id=2&id=1'), false);
+  assert.equal(proven('https://www.example.ch/it/news/credito-strada-cantonale?id=1&id=2'), true);
+});
+
 test('primario non filtrato (naive-fallback): se la pagina offre un testo filtrato vince quello, senza la navigazione', () => {
   const junk = 'Menu Home Accedi Abbonati Newsletter Meteo Sport Cultura Economia Politica Cronaca '.repeat(8);
   const html = `<html><head><link rel="canonical" href="${PAGE_URL}"><script type="application/ld+json">${JSON.stringify(ARTICLE_LD({ url: PAGE_URL }))}</script></head><body><div>${junk}</div></body></html>`;
