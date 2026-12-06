@@ -29,15 +29,11 @@
     "imagePrompt": "Editorial DSLR photograph of photovoltaic panels and local electricity distribution lines in the rural landscape of Canton Schwyz, Switzerland. Natural daylight, documentary realism, no people, logos, or text.",
     "imageAlt": {
       "it": "Illustrazione editoriale di pannelli fotovoltaici e rete elettrica nel paesaggio del Canton Svitto.",
-      "en": "Editorial illustration of photovoltaic panels and an electricity grid in the landscape of Canton Schwyz.",
-      "de": "Redaktionelle Illustration von Photovoltaikanlagen und Stromnetz in der Landschaft des Kantons Schwyz.",
-      "fr": "Illustration éditoriale de panneaux photovoltaïques et du réseau électrique dans le canton de Schwytz."
+      "en": "Editorial illustration of photovoltaic panels and an electricity grid in the landscape of Canton Schwyz."
     },
     "slugs": {
       "it": "ews-vendite-elettriche",
-      "en": "ews-electricity-sales-fall",
-      "de": "ews-stromabsatz-rueckgang",
-      "fr": "ews-recul-ventes-electricite"
+      "en": "ews-electricity-sales-fall"
     },
     "content": {
       "it": {
@@ -81,45 +77,6 @@
             "a": "There are 1,730 photovoltaic systems in operation in the area served by EWS, with a total capacity of 52 MWp. The company reports growing demand for storage systems and charging stations, but further weakened demand for new photovoltaic systems. It also invested CHF 5.1 million in new tangible assets."
           }
         ]
-      },
-      "de": {
-        "title": "EWS: Stromverkäufe um CHF 1,6 Millionen gesunken",
-        "excerpt": "Im Jahr 2025/26 verzeichnete EWS eine Gesamtleistung von CHF 82,9 Millionen und einen leicht gestiegenen Jahresgewinn von CHF 3,96 Millionen.",
-        "body2": "### Vergleich von Werten und Mengen\nDie Daten von EWS beschreiben unterschiedliche Kennzahlen: Die Gesamtleistung wird in Franken ausgedrückt, während die transportierte Elektrizität in Kilowattstunden gemessen wird. Dass der erste Wert sinkt und der zweite steigt, zeigt für sich genommen nicht, welche Position die wirtschaftliche Entwicklung bestimmt hat. Die Mitteilung enthält keine Aufschlüsselung der Einnahmen oder Kosten, anhand derer sich dies nachvollziehen ließe.\n\nAus den veröffentlichten Zahlen lässt sich ein ungefährer Vergleich mit dem Vorjahr ableiten. Wenn CHF 82,9 Millionen 87,5 % des Vorjahreswerts entsprechen, betrug die Gesamtleistung im Vorjahr etwa CHF 94,7 Millionen: 82,9 geteilt durch 0,875. Die Differenz entspricht etwa CHF 11,8 Millionen. Dies ist eine mathematische Schätzung auf Basis der angegebenen gerundeten Daten und kein von EWS separat ausgewiesener Wert.\n\nDieselbe Berechnung der Mengen ergibt für das Vorjahr eine Menge von annähernd 248 Millionen kWh: 255 geteilt durch 1,028, da die Menge um 2,8 % gestiegen ist. Bei Privat- und Geschäftskunden beträgt der arithmetische Abstand zwischen den jeweiligen Veränderungen 6,4 Prozentpunkte: +1,1 % gegenüber -5,3 %. Dieser Vergleich ermöglicht jedoch keine Berechnung der Gesamtveränderung des Verbrauchs, da die Quelle den Anteil der beiden Gruppen an der Gesamtmenge nicht angibt. Betriebsergebnis und Jahresgewinn entwickelten sich zudem unterschiedlich: Das Betriebsergebnis sank, während der Jahresgewinn leicht zunahm.",
-        "faq": [
-          {
-            "q": "Wie schloss das Geschäftsjahr 2025/26 der EWS ab?",
-            "a": "Das EWS verzeichnete ein Betriebsergebnis von CHF 4,6 Millionen, ein Rückgang um 2,1% gegenüber dem Vorjahr. Der Jahresgewinn ist dagegen um 0,3% gestiegen und erreichte CHF 3,96 Millionen. Die Gesamtleistung sank um 12,5% auf CHF 82,9 Millionen. Das Unternehmen gab diese Ergebnisse am Mittwoch bekannt."
-          },
-          {
-            "q": "Wie viel Strom wurde transportiert und wie hat sich der Verbrauch verändert?",
-            "a": "Die von EWS transportierte Strommenge stieg um 2,8 % auf 255 Millionen Kilowattstunden. Privatkunden entnahmen 1,1 % mehr, während die Nachfrage der Geschäftskunden um 5,3 % sank. Die Quelle gibt nicht an, welchen Anteil jede Gruppe am Gesamtverbrauch hat, sodass sich aus diesen Prozentsätzen die Gesamtveränderung nicht ableiten lässt."
-          },
-          {
-            "q": "Welche Daten zu Photovoltaik und Investitionen werden angegeben?",
-            "a": "Im von EWS versorgten Gebiet sind 1.730 Photovoltaikanlagen in Betrieb, mit einer Gesamtleistung von 52 MWp. Das Unternehmen berichtet von einer steigenden Nachfrage nach Speichern und Ladestationen, aber einer weiter abgeschwächten Nachfrage nach neuen Photovoltaikanlagen. Außerdem hat es CHF 5,1 Millionen in neue Sachanlagen investiert."
-          }
-        ]
-      },
-      "fr": {
-        "title": "EWS : ventes d’électricité en baisse de 1,6 million de CHF",
-        "excerpt": "En 2025/26, EWS a enregistré une prestation totale de 82,9 millions de CHF et un bénéfice annuel de 3,96 millions de CHF, en légère hausse.",
-        "body1": "## En bref\n- Baisse des ventes d’électricité de CHF 1,6 million\n- Prestation globale : -12,5 % à CHF 82,9 millions\n- Bénéfice annuel en hausse de 0,3 % à CHF 3,96 millions\n\n## Faits clés\n- Entreprise : Elektrizitätswerk Schwyz (EWS)\n- Exercice : 2025/26\n- Électricité transportée : 255 millions de kWh\n\nL’Elektrizitätswerk Schwyz (EWS) a clôturé l’exercice 2025/26 avec une baisse de CHF 1,6 million du chiffre des ventes d’électricité. Malgré des recettes plus faibles dans le secteur de l’électricité, l’entreprise a réalisé un résultat opérationnel de CHF 4,6 millions. Le résultat opérationnel a reculé de 2,1 % par rapport à l’année précédente ; le bénéfice annuel, en revanche, a augmenté de 0,3 %, atteignant CHF 3,96 millions. L’EWS a communiqué ses résultats mercredi.\n\n### Prestations et consommation\nLa prestation totale du fournisseur a diminué pour la deuxième année consécutive. Au cours de l’exercice qui vient de s’achever, le recul a été de 12,5 %, à CHF 82,9 millions. Le communiqué distingue ce chiffre économique de la quantité d’électricité transportée : cette dernière a augmenté de 2,8 %, pour atteindre 255 millions de kilowattheures.\n\nLes variations de la demande diffèrent également selon la clientèle. Les clients privés ont prélevé 1,1 % d’électricité en plus, tandis que la demande des clients professionnels a diminué de 5,3 %. L’EWS fait donc état d’une hausse des volumes transportés et de la consommation privée, parallèlement à un recul des recettes liées à l’électricité et de la demande des entreprises. Le texte fourni n’indique pas de détails supplémentaires permettant de réconcilier ces variations.",
-        "body2": "### Comparaison entre valeurs et volumes\nLes données de l’EWS décrivent des indicateurs différents : la prestation globale est exprimée en francs, tandis que l’électricité transportée est mesurée en kilowattheures. Le fait que la première valeur baisse et que la seconde augmente n’indique pas, à lui seul, quel poste a déterminé l’évolution économique. La communication ne fournit pas de ventilation des recettes ou des coûts qui permette de le reconstituer.\n\nD’après les chiffres publiés, on peut établir une comparaison approximative avec l’année précédente. Si CHF 82,9 millions représentent 87,5 % de la valeur précédente, la prestation globale de l’année précédente s’élevait à environ CHF 94,7 millions : 82,9 divisé par 0,875. La différence correspond à environ CHF 11,8 millions. Il s’agit d’une estimation mathématique fondée sur les données arrondies publiées, et non d’une valeur distincte indiquée par l’EWS.\n\nLe même calcul appliqué aux volumes donne une quantité précédente proche de 248 millions de kWh : 255 divisé par 1,028, compte tenu de la hausse de 2,8 %. Pour les clients privés et professionnels, l’écart arithmétique entre les variations respectives est de 6,4 points de pourcentage : +1,1 % contre -5,3 %. Cette comparaison ne permet toutefois pas de calculer la variation globale de la consommation, car la source n’indique pas le poids des deux groupes dans le total. Le résultat opérationnel et le bénéfice ont en outre suivi des évolutions distinctes : le premier a baissé, tandis que le second a légèrement augmenté.",
-        "faq": [
-          {
-            "q": "Comment s’est clôturé l’exercice 2025/26 de l’EWS ?",
-            "a": "L'EWS a enregistré un résultat opérationnel de CHF 4,6 millions, en baisse de 2,1 % par rapport à l'année précédente. Le bénéfice annuel a en revanche augmenté de 0,3 %, atteignant CHF 3,96 millions. La performance globale a reculé de 12,5 % à CHF 82,9 millions. L'entreprise a communiqué ces résultats mercredi."
-          },
-          {
-            "q": "Quelle quantité d’électricité a été transportée et comment la consommation a-t-elle évolué ?",
-            "a": "La quantité d’électricité transportée par EWS a augmenté de 2,8 % pour atteindre 255 millions de kilowattheures. Les clients privés ont prélevé 1,1 % de plus, tandis que la demande des clients commerciaux a baissé de 5,3 %. La source n’indique pas le poids de chaque groupe dans la consommation totale et ne permet donc pas de déduire de ces pourcentages l’évolution totale."
-          },
-          {
-            "q": "Quelles données sont rapportées sur le photovoltaïque et les investissements ?",
-            "a": "Sur le territoire desservi par EWS, 1.730 installations photovoltaïques sont en service, pour une puissance totale de 52 MWp. L’entreprise fait état d’une demande croissante de systèmes de stockage et de bornes de recharge, mais d’une demande encore plus faible pour de nouvelles installations photovoltaïques. Elle a également investi 5,1 millions de CHF dans de nouvelles immobilisations corporelles."
-          }
-        ]
       }
     },
     "seo": {
@@ -139,14 +96,10 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 2,
-  "missingFields": [
-    "de.body1",
-    "de.body3",
-    "fr.body3"
-  ],
+  "attempts": 3,
+  "missingFields": [],
   "createdAt": "2026-12-06T04:39:48.606Z",
-  "updatedAt": "2026-12-06T10:29:34.661Z",
+  "updatedAt": "2026-12-06T16:15:24.584Z",
   "verifiedAt": "2026-12-06T04:39:48.606Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -164,7 +117,9 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body1",
     "de.body2",
+    "de.body3",
     "de.faq[0].q",
     "de.faq[0].a",
     "de.faq[1].q",
@@ -175,6 +130,7 @@
     "fr.excerpt",
     "fr.body1",
     "fr.body2",
+    "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",
     "fr.faq[1].q",
