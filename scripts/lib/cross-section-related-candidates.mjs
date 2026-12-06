@@ -24,7 +24,12 @@
  */
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { publishedArticleLocales, SECTION_PATHS } from './build-sitemap.mjs';
+import { sectionLocalePagePredicate } from './corpus-sections.mjs';
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const CROSS_SECTION_LOCALES = Object.freeze(['it', 'en', 'de', 'fr']);
 const SITE_ORIGIN = 'https://frontaliereticino.ch';
@@ -86,13 +91,14 @@ const metaField = (meta, id, field) => {
  * Puro: costruisce i candidati di UNA sezione.
  * @param {{ name: string, paths?: Record<string,string>, registry: Array<{id: string, date?: string}>,
  *   slugMap: Record<string, Record<string,string>>, fallbackReasons?: object,
+ *   hasLocalePage: (articleId: string, locale: string) => boolean (obbligatorio: regola «pagina emessa»),
  *   metaByLocale: Record<string, Record<string,string>>, indexablePaths: Set<string> }} section
  */
 export function buildSectionCandidates(section) {
   const paths = section.paths ?? SECTION_PATHS[section.name];
   const candidates = [];
   for (const article of section.registry) {
-    const published = publishedArticleLocales(article, paths, section.slugMap, new Set(), section.fallbackReasons);
+    const published = publishedArticleLocales(article, paths, section.slugMap, new Set(), section.fallbackReasons, section.hasLocalePage);
     const locales = {};
     for (const { locale, prefix, slug } of published) {
       const href = `${prefix}${slug}/`;
@@ -142,10 +148,13 @@ function createLimiter(max) {
  * @param {number} [opts.timeoutMs] scadenza complessiva (default 45 s)
  * @param {number} [opts.concurrency] richieste in volo (default e tetto 6)
  * @param {{warn: Function}} [opts.logger]
+ * @param {string} [opts.root] radice del checkout dove leggere i corpi (default: questo repo)
+ * @param {typeof sectionLocalePagePredicate} [opts.localePagePredicate] costruttore del predicato (iniettabile nei test)
  */
 export async function loadPublishedCrossSectionCandidates({
   apiBase, currentSection, sections, fetchImpl = fetch,
   timeoutMs = DEFAULT_LOAD_TIMEOUT_MS, concurrency = MAX_CONCURRENT_FETCHES, logger = console,
+  root = REPO_ROOT, localePagePredicate = sectionLocalePagePredicate,
 }) {
   const base = String(apiBase).replace(/\/+$/, '');
   const controller = new AbortController();
@@ -241,7 +250,10 @@ export async function loadPublishedCrossSectionCandidates({
       const metaByLocale = {};
       for (const [i, locale] of CROSS_SECTION_LOCALES.entries()) metaByLocale[locale] = await meta[i];
       const indexablePaths = sitemapLocPaths(await sitemap);
-      candidates.push(...buildSectionCandidates({ name, registry: rows, slugMap, fallbackReasons, metaByLocale, indexablePaths }));
+      // Regola «pagina emessa»: stessa costruzione della sitemap della sezione,
+      // sui corpi del checkout (la sitemap pubblicata resta il filtro piu' stretto).
+      const hasLocalePage = localePagePredicate(fs, path, root, name, { urlSlugs: slugMap });
+      candidates.push(...buildSectionCandidates({ name, registry: rows, slugMap, fallbackReasons, hasLocalePage, metaByLocale, indexablePaths }));
     }
     if (unlisted.length) {
       logger.warn(`[cross-section-related] documenti non elencati in manifest.files, accettati senza controllo dei byte: ${[...new Set(unlisted)].join(', ')}`);
@@ -280,6 +292,7 @@ export function engineUsesCrossSectionCandidates({ readFile = (url) => fs.readFi
 let memo = null;
 export async function crossSectionCandidatesForRender({
   currentSection, sections, apiBase, env = process.env, logger = console, fetchImpl, engineUses = engineUsesCrossSectionCandidates,
+  loadOptions = {},
 }) {
   if (env.CROSS_SECTION_RELATED === '0') return [];
   if (typeof engineUses === 'function' ? !engineUses() : !engineUses) return [];
@@ -289,7 +302,7 @@ export async function crossSectionCandidatesForRender({
   try {
     const timeoutMs = Number.parseInt(env.CROSS_SECTION_RELATED_TIMEOUT_MS ?? '', 10);
     value = await loadPublishedCrossSectionCandidates({
-      apiBase, currentSection, sections, fetchImpl, logger,
+      apiBase, currentSection, sections, fetchImpl, logger, ...loadOptions,
       ...(timeoutMs > 0 ? { timeoutMs } : {}),
     });
   } catch (error) {

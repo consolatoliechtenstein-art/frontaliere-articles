@@ -187,10 +187,12 @@ test('lingue pubblicate di una riga parziale: nessuna URL ne\' hreflang de, le a
     [PARTIAL]: { it: PARTIAL, en: 'mobility-bonus-example-canton', fr: 'bonus-mobilite-canton-exemple' },
   };
   const paths = { it: '/articoli-frontaliere/', en: '/en/cross-border-articles/', de: '/de/grenzgaenger-artikel/', fr: '/fr/articles-frontalier/' };
-  const partial = publishedArticleLocales({ id: PARTIAL }, paths, slugMap);
+  // Il predicato dice «corpo presente» ovunque: e' la sola riga slug a togliere de.
+  const everyPage = () => true;
+  const partial = publishedArticleLocales({ id: PARTIAL }, paths, slugMap, new Set(), {}, everyPage);
   assert.deepEqual(partial.map(({ locale }) => locale), ['it', 'en', 'fr']);
   assert.ok(partial.every(({ prefix, slug }) => !prefix.includes('/de/') && slug !== undefined));
-  const complete = publishedArticleLocales({ id: COMPLETE }, paths, slugMap);
+  const complete = publishedArticleLocales({ id: COMPLETE }, paths, slugMap, new Set(), {}, everyPage);
   assert.deepEqual(complete.map(({ locale }) => locale), LOCALES, 'l\'articolo completo non cambia');
 });
 

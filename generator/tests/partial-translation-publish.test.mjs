@@ -401,7 +401,8 @@ test('build-sitemap su una riga parziale: nessuna URL /de/ e nessun hreflang de 
     { id: 'articolo-completo', date: '2026-12-01' },
     { id: 'bonus-mobilita-cantone-esempio', date: '2026-12-05' },
   ];
-  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, {});
+  // Il predicato dice «corpo presente» ovunque: e' la sola riga slug a togliere de.
+  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, {}, new Set(), {}, () => true);
   assert.equal(count, 2);
   // Il comportamento sull'articolo completo non cambia: ha le sue alternate de.
   assert.match(xml, /vollstaendiger-artikel/);

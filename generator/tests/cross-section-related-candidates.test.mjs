@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {
   DEFAULT_LOAD_TIMEOUT_MS,
@@ -12,8 +14,12 @@ import {
   resetCrossSectionCandidatesMemo,
   sitemapLocPaths,
 } from '../../scripts/lib/cross-section-related-candidates.mjs';
+import { sectionLocalePagePredicate, sectionSourceSurfaces } from '../../scripts/lib/corpus-sections.mjs';
 import { SECTION_PATHS, buildSitemap, buildFamilySectionSitemap } from '../../scripts/lib/build-sitemap.mjs';
 
+// I test che non riguardano i corpi dichiarano «ogni pagina esiste»: il predicato
+// resta obbligatorio, e dal checkout non dipende l'esito.
+const ALL_PAGES = { localePagePredicate: () => () => true };
 const PATHS = { it: '/blog/', en: '/en/blog/', de: '/de/blog/', fr: '/fr/blog/' };
 const meta = (locale, id, title) => ({ [`blog.article.${id}.title`]: `${title} ${locale}`, [`blog.article.${id}.excerpt`]: `exc ${locale}` });
 const section = (over = {}) => ({
@@ -31,6 +37,7 @@ const section = (over = {}) => ({
     fr: meta('fr', 'a1', 'Un'),
   },
   indexablePaths: new Set(['/blog/uno/', '/en/blog/one/', '/de/blog/eins/', '/fr/blog/un/', '/blog/due/', '/en/blog/two/']),
+  hasLocalePage: () => true,
   ...over,
 });
 
@@ -46,6 +53,48 @@ test('candidates carry every published locale and nothing guessed', () => {
   assert.equal(a1.locales.it.title, 'Uno it');
   // a2 has no de/fr slug: those locales are absent, not invented.
   assert.deepEqual(Object.keys(a2.locales).sort(), ['en', 'it']);
+});
+
+test('an article with a de slug and meta but no de body has no de candidate; without the predicate the build throws', () => {
+  // Esempio inventato: `a1` ha slug e meta de, ma il corpo de non esiste.
+  const noDeBody = (id, locale) => !(id === 'a1' && locale === 'de');
+  const [a1, a2] = buildSectionCandidates(section({ hasLocalePage: noDeBody }));
+  assert.deepEqual(Object.keys(a1.locales).sort(), ['en', 'fr', 'it']);
+  assert.deepEqual(Object.keys(a2.locales).sort(), ['en', 'it']);
+  const { hasLocalePage: _dropped, ...withoutPredicate } = section();
+  assert.throws(() => buildSectionCandidates(withoutPredicate), /hasLocalePage e' obbligatorio/);
+  assert.throws(() => buildSectionCandidates(section({ hasLocalePage: null })), /hasLocalePage e' obbligatorio/);
+});
+
+test('with the real predicate (bodies on disk) the same article has no de candidate', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cross-section-bodies-'));
+  try {
+    const bodyDir = path.join(root, sectionSourceSurfaces('frontaliere').bodyDir);
+    for (const [locale, ids] of Object.entries({ it: ['a1', 'a2'], en: ['a1', 'a2'], de: ['a2'], fr: ['a1'] })) {
+      fs.mkdirSync(path.join(bodyDir, locale), { recursive: true });
+      for (const id of ids) fs.writeFileSync(path.join(bodyDir, locale, `${id}.ts`), '');
+    }
+    const base = section();
+    const hasLocalePage = sectionLocalePagePredicate(fs, path, root, 'frontaliere', { urlSlugs: base.slugMap, legacyIds: new Set() });
+    const [a1] = buildSectionCandidates({ ...base, hasLocalePage });
+    assert.deepEqual(Object.keys(a1.locales).sort(), ['en', 'fr', 'it'], 'a1 ha slug e meta de ma non il corpo de');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the loader builds the predicate of each OTHER section from its published slug map and the given root', async () => {
+  const { fetchImpl } = api();
+  const calls = [];
+  const spy = (fsImpl, np, root, name, options) => {
+    calls.push({ fsImpl, root, name, slugIds: Object.keys(options.urlSlugs) });
+    return () => true;
+  };
+  await loadPublishedCrossSectionCandidates({
+    apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl, root: '/radice/inventata', localePagePredicate: spy,
+  });
+  assert.deepEqual(calls.map(({ name, root, slugIds }) => [name, root, slugIds]), [['svizzera', '/radice/inventata', ['s1']]]);
+  assert.equal(calls[0].fsImpl, fs);
 });
 
 test('a path missing from the section sitemap (noindex / shadowed) is never a candidate', () => {
@@ -101,11 +150,11 @@ const SECTIONS = [
 
 test('loader reads other sections over HTTP, skips the current one and unindexed pages', async () => {
   const { fetchImpl, fetched } = api();
-  const candidates = await loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test/', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl });
+  const candidates = await loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test/', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl });
   assert.deepEqual(candidates.map((c) => `${c.section}:${c.articleId}`), ['svizzera:s1']);
   assert.ok(fetched.every((url) => url.startsWith('https://api.test/')));
   assert.ok(!fetched.some((url) => url.includes('articles.json') && !url.includes('swiss')));
-  const fromChSide = await loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'svizzera', sections: SECTIONS, fetchImpl });
+  const fromChSide = await loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'svizzera', sections: SECTIONS, fetchImpl });
   // `old` belongs to another commit and a2 is not in the sitemap: only a1 qualifies.
   assert.deepEqual(fromChSide.map((c) => c.articleId), ['a1']);
 });
@@ -113,7 +162,7 @@ test('loader reads other sections over HTTP, skips the current one and unindexed
 test('documents of different commits are refused', async () => {
   const { fetchImpl } = api('c1', 'c2');
   await assert.rejects(
-    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl }),
+    loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl }),
     /commit/,
   );
 });
@@ -122,18 +171,18 @@ test('render helper is fail-open, honours the kill switch and loads once', async
   resetCrossSectionCandidatesMemo();
   const warnings = [];
   const failing = async () => ({ ok: false, status: 503 });
-  const value = await crossSectionCandidatesForRender({
+  const value = await crossSectionCandidatesForRender({ loadOptions: ALL_PAGES,
     currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, logger: { warn: (m) => warnings.push(m) }, fetchImpl: failing, engineUses: true,
   });
   assert.deepEqual(value, []);
   assert.equal(warnings.length, 1);
   resetCrossSectionCandidatesMemo();
   const { fetchImpl, fetched } = api();
-  assert.deepEqual(await crossSectionCandidatesForRender({ currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: { CROSS_SECTION_RELATED: '0' }, fetchImpl, engineUses: true }), []);
+  assert.deepEqual(await crossSectionCandidatesForRender({ loadOptions: ALL_PAGES, currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: { CROSS_SECTION_RELATED: '0' }, fetchImpl, engineUses: true }), []);
   assert.equal(fetched.length, 0);
-  const first = await crossSectionCandidatesForRender({ currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, fetchImpl, engineUses: true, logger: { warn() {} } });
+  const first = await crossSectionCandidatesForRender({ loadOptions: ALL_PAGES, currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, fetchImpl, engineUses: true, logger: { warn() {} } });
   const count = fetched.length;
-  assert.equal(await crossSectionCandidatesForRender({ currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, fetchImpl, engineUses: true }), first);
+  assert.equal(await crossSectionCandidatesForRender({ loadOptions: ALL_PAGES, currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, fetchImpl, engineUses: true }), first);
   assert.equal(fetched.length, count);
   resetCrossSectionCandidatesMemo();
 });
@@ -151,7 +200,7 @@ test('loader waits at most the overall deadline and aborts what is still in flig
   });
   const started = Date.now();
   await assert.rejects(
-    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: hanging, timeoutMs: 60 }),
+    loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: hanging, timeoutMs: 60 }),
     /scadenza di 60 ms/,
   );
   assert.ok(Date.now() - started < 2000);
@@ -163,7 +212,7 @@ test('render helper turns the deadline into a warning and no candidates, and rea
   resetCrossSectionCandidatesMemo();
   const warnings = [];
   const hanging = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
-  const value = await crossSectionCandidatesForRender({
+  const value = await crossSectionCandidatesForRender({ loadOptions: ALL_PAGES,
     currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', engineUses: true, fetchImpl: hanging,
     env: { CROSS_SECTION_RELATED_TIMEOUT_MS: '40' }, logger: { warn: (m) => warnings.push(m) },
   });
@@ -186,7 +235,7 @@ test('at most six requests are in flight at once', async () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     try { return await inner(url, init); } finally { inFlight -= 1; }
   };
-  await loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'nessuna', sections: [...SECTIONS, ...many], fetchImpl: counted, concurrency: 50 });
+  await loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'nessuna', sections: [...SECTIONS, ...many], fetchImpl: counted, concurrency: 50 });
   assert.ok(peak <= MAX_CONCURRENT_FETCHES, `peak ${peak}`);
   assert.ok(peak > 1);
 });
@@ -199,7 +248,7 @@ test('meta and sitemap are bound to the manifest by declared bytes', async () =>
     return { ...response, text: async () => '{"blog.article.zzz.title":"altro"}' };
   };
   await assert.rejects(
-    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: tampered }),
+    loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: tampered }),
     /meta-ch-it\.json: \d+ byte letti, il manifest ne dichiara \d+/,
   );
 });
@@ -207,7 +256,7 @@ test('meta and sitemap are bound to the manifest by declared bytes', async () =>
 test('registry and slugs, bound by commit, may be unlisted with one warning; meta and sitemap may not', async () => {
   const { fetchImpl } = api();
   const warnings = [];
-  const candidates = await loadPublishedCrossSectionCandidates({
+  const candidates = await loadPublishedCrossSectionCandidates({ ...ALL_PAGES,
     apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl, logger: { warn: (m) => warnings.push(m) },
   });
   assert.equal(candidates.length, 1);
@@ -215,7 +264,7 @@ test('registry and slugs, bound by commit, may be unlisted with one warning; met
   assert.match(warnings[0], /non elencati in manifest\.files/);
   const unlisted = api('c1', 'c1', { files: false });
   await assert.rejects(
-    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: unlisted.fetchImpl, logger: { warn() {} } }),
+    loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: unlisted.fetchImpl, logger: { warn() {} } }),
     /non elencato in manifest\.files/,
   );
 });
@@ -232,7 +281,7 @@ test('same length, different content: refused by hash (stale sitemap cannot re-e
   const stale = current.replace('ch-uno', 'ch-due');
   assert.equal(Buffer.byteLength(stale), Buffer.byteLength(current));
   await assert.rejects(
-    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: swapSitemap(fetchImpl, stale) }),
+    loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl: swapSitemap(fetchImpl, stale) }),
     /sitemap-blog-ch\.xml: SHA-256 .* diverso/,
   );
 });
@@ -241,11 +290,11 @@ test('manifest without fileHashes (first render after the merge): no candidates,
   resetCrossSectionCandidatesMemo();
   const { fetchImpl } = api('c1', 'c1', { hashes: false });
   await assert.rejects(
-    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl }),
+    loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'frontaliere', sections: SECTIONS, fetchImpl }),
     /il manifest non pubblica un hash/,
   );
   const warnings = [];
-  const value = await crossSectionCandidatesForRender({
+  const value = await crossSectionCandidatesForRender({ loadOptions: ALL_PAGES,
     currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, fetchImpl, engineUses: true, logger: { warn: (m) => warnings.push(m) },
   });
   assert.deepEqual(value, []);
@@ -262,7 +311,7 @@ test('a malformed hash is treated as absent', async () => {
     return { ...response, text: async () => JSON.stringify({ ...manifest, fileHashes: { ...manifest.fileHashes, 'meta-it.json': 'abc' } }) };
   };
   await assert.rejects(
-    loadPublishedCrossSectionCandidates({ apiBase: 'https://api.test', currentSection: 'svizzera', sections: SECTIONS, fetchImpl: broken }),
+    loadPublishedCrossSectionCandidates({ ...ALL_PAGES, apiBase: 'https://api.test', currentSection: 'svizzera', sections: SECTIONS, fetchImpl: broken }),
     /meta-it\.json: il manifest non pubblica un hash/,
   );
 });
@@ -270,7 +319,7 @@ test('a malformed hash is treated as absent', async () => {
 test('nothing is downloaded while the engine has no crossSectionCandidates entry point', async () => {
   resetCrossSectionCandidatesMemo();
   const { fetchImpl, fetched } = api();
-  assert.deepEqual(await crossSectionCandidatesForRender({
+  assert.deepEqual(await crossSectionCandidatesForRender({ loadOptions: ALL_PAGES,
     currentSection: 'frontaliere', sections: SECTIONS, apiBase: 'https://api.test', env: {}, fetchImpl, engineUses: () => false,
   }), []);
   assert.equal(fetched.length, 0);
@@ -291,8 +340,9 @@ const realCandidates = (section, xml) => buildSectionCandidates({
   slugMap: REAL_SLUGS,
   metaByLocale: { it: meta('it', 'a1', 'Uno'), en: meta('en', 'a1', 'One'), de: meta('de', 'a1', 'Eins'), fr: meta('fr', 'a1', 'Un') },
   indexablePaths: sitemapLocPaths(xml),
+  hasLocalePage: () => true,
 });
-const historical = () => buildSitemap([{ id: 'a1', date: '2026-11-20' }], 'frontaliere', REAL_SLUGS, REAL_META).xml;
+const historical = () => buildSitemap([{ id: 'a1', date: '2026-11-20' }], 'frontaliere', REAL_SLUGS, REAL_META, new Set(), {}, () => true).xml;
 const SIT = 'https://frontaliereticino.ch';
 
 test('historical sitemap (one IT <loc>, others as alternates): all four languages are candidates', () => {
@@ -335,7 +385,7 @@ test('a localized candidate needs ITS OWN path in the sitemap, not only the Ital
 
 test('cantonal (family) sitemap, one <loc> per language, is unchanged', () => {
   const { xml } = buildFamilySectionSitemap({
-    section: 'canton-ti', entries: [{ id: 'a1', date: '2026-11-20' }], slugMap: REAL_SLUGS, meta: REAL_META, pageSize: 12,
+    section: 'canton-ti', entries: [{ id: 'a1', date: '2026-11-20' }], slugMap: REAL_SLUGS, meta: REAL_META, pageSize: 12, hasLocalePage: () => true,
   });
   const [c] = realCandidates('canton-ti', xml);
   assert.deepEqual(Object.keys(c.locales).sort(), ['de', 'en', 'fr', 'it']);
