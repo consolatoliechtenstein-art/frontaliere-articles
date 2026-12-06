@@ -22,7 +22,7 @@ const titlesFor = (entries) => Object.fromEntries(
   locales.map(l => [l, Object.fromEntries(entries.map(a => [`blog.article.${a.id}.title`, `${l.toUpperCase()} headline ${a.id}`]))]),
 );
 
-function render(entries, clock, { meta = titlesFor(entries), slugPrefix = 'fisco', hasLocalePage = null } = {}) {
+function render(entries, clock, { meta = titlesFor(entries), slugPrefix = 'fisco', hasLocalePage = () => true } = {}) {
   const outputs = new Map();
   const slugMap = Object.fromEntries(entries.map(a => [a.id, Object.fromEntries(locales.map(l => [l, `${slugPrefix}-${a.id}-${l}`]))]));
   class Clock extends Date { static now() { return Date.parse(clock); } }
@@ -41,7 +41,7 @@ function render(entries, clock, { meta = titlesFor(entries), slugPrefix = 'fisco
     SECTION_META_BY_LOCALE: { frontaliere: meta, svizzera: {} },
     SECTION_SITEMAP_SHADOW: { frontaliere: new Set(), svizzera: new Set() },
     SECTION_PATHS: { frontaliere: Object.fromEntries(locales.map(l => [l, `/${l}/news/`])), svizzera: {} },
-    // Regola «pagina emessa»: per sezione, il predicato `(id, locale) => boolean` (o null = solo slug).
+    // Regola «pagina emessa»: per sezione, il predicato `(id, locale) => boolean` (obbligatorio: `() => true` quando il test non riguarda i corpi).
     localePageEmitted: () => hasLocalePage,
     SITE, LOCALES: locales, NEWS_CANDIDATES: 'news.xml', isWithinNewsWindow, publishedArticleLocales,
     NEWS_SITEMAP_WINDOW_HOURS, isReservedPublishedSlug, xmlEsc, sanitizeXmlDocument, assertNoControlChars,

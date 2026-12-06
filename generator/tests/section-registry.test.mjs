@@ -122,6 +122,8 @@ import {
   sectionBootstrapLockKey,
 } from '../../scripts/lib/section-bootstrap-lock.mjs';
 
+// Predicato «pagina emessa» obbligatorio: i test che non riguardano i corpi dichiarano che ogni pagina esiste.
+const ALL_PAGES = () => true;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const COMMIT = 'ce0973785b6fff2ce470b7f7dcba7c1ebdb9dd48';
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -349,7 +351,7 @@ test('sitemap di sezione: landing, 6 hub indicizzabili, archivio paginato, artic
     { id: 'c', date: '2026-10-05' },
   ];
   const slugMap = Object.fromEntries(entries.map(({ id }) => [id, { it: `${id}-it`, en: `${id}-en`, de: `${id}-de`, fr: `${id}-fr` }]));
-  const built = buildFamilySectionSitemap({ section: 'canton-ti', entries, slugMap, meta: {}, pageSize: 2 });
+  const built = buildFamilySectionSitemap({ section: 'canton-ti', entries, slugMap, meta: {}, pageSize: 2, hasLocalePage: ALL_PAGES });
   // (landing + 6 hub + canonical page-1 archive) x 4 locali + 3 articoli x 4 locali.
   assert.equal(built.pageCount, (1 + 6 + 1) * 4);
   assert.equal(built.articleCount, 3);
@@ -367,7 +369,7 @@ test('sitemap di sezione: landing, 6 hub indicizzabili, archivio paginato, artic
   assert.ok(!built.xml.includes('/tutti/page-2/'));
   assert.ok(!/noindex/.test(built.xml));
   // Gli articoli hanno la stessa forma della sitemap blog.
-  const blocks = buildArticleUrlBlocks(entries, { it: '/articoli-ticino/', en: '/en/ticino-articles/', de: '/de/tessin-artikel/', fr: '/fr/articles-tessin/' }, slugMap, {});
+  const blocks = buildArticleUrlBlocks(entries, { it: '/articoli-ticino/', en: '/en/ticino-articles/', de: '/de/tessin-artikel/', fr: '/fr/articles-tessin/' }, slugMap, {}, new Set(), { emitLocalizedLocs: true, hasLocalePage: ALL_PAGES });
   assert.ok(blocks.every((block) => built.xml.includes(block)));
   // Ogni locale pubblicata e' una loc propria e ripete lo stesso set di
   // alternate; una regressione che torni alle sole alternate IT deve fallire.
@@ -380,7 +382,7 @@ test('sitemap di sezione: landing, 6 hub indicizzabili, archivio paginato, artic
     }
   }
   // Una pagina di sezione ritirata dal registro in una locale esce in tutte e quattro.
-  const cut = buildFamilySectionSitemap({ section: 'canton-ti', entries, slugMap, meta: {}, pageSize: 2,
+  const cut = buildFamilySectionSitemap({ section: 'canton-ti', entries, slugMap, meta: {}, pageSize: 2, hasLocalePage: ALL_PAGES,
     retiredPaths: new Set(['/en/ticino-articles/fuel/']) });
   assert.equal(cut.pageCount, built.pageCount - 4);
   assert.ok(!cut.xml.includes('/articoli-ticino/carburanti/'));
@@ -446,7 +448,7 @@ test('sitemap storica: il refactor in blocchi lascia l\'output identico', () => 
   const entries = [{ id: 'x', date: '2026-01-01', image: 'https://cdn.example/x.webp' }];
   const slugMap = { x: { it: 'x-it', en: 'x-en', de: 'x-de', fr: 'x-fr' } };
   const meta = { 'blog.article.x.title': 'T & <b>', 'blog.article.x.imageAlt': 'A' };
-  const { xml, count } = buildSitemap(entries, 'svizzera', slugMap, meta);
+  const { xml, count } = buildSitemap(entries, 'svizzera', slugMap, meta, new Set(), {}, ALL_PAGES);
   assert.equal(count, 1);
   assert.equal(
     xml,
@@ -454,7 +456,7 @@ test('sitemap storica: il refactor in blocchi lascia l\'output identico', () => 
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n' +
       '        xmlns:xhtml="http://www.w3.org/1999/xhtml"\n' +
       '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
-      buildArticleUrlBlocks(entries, SECTION_PATHS.svizzera, slugMap, meta).join('\n') +
+      buildArticleUrlBlocks(entries, SECTION_PATHS.svizzera, slugMap, meta, new Set(), { hasLocalePage: ALL_PAGES }).join('\n') +
       '\n</urlset>\n',
   );
 });
@@ -1649,6 +1651,7 @@ test('sitemap di sezione: le pagine d\'archivio si contano sull\'unione del rend
     slugMap: { a: { it: 'a-it' }, c: { en: 'c-en' } },
     meta: { 'blog.article.a.title': 'A', 'blog.article.b.title': 'B' },
     pageSize: 2,
+    hasLocalePage: ALL_PAGES,
   });
   assert.equal(built.articleCount, 1);
   assert.ok(!built.xml.includes('<loc>https://frontaliereticino.ch/articoli-ticino/tutti/page-2/</loc>'));
@@ -1661,6 +1664,7 @@ test('sitemap cantonale: una traduzione assente non diventa una loc o un alterna
     slugMap: { a: { it: 'a-it', en: 'a-en', de: 'a-de' } },
     meta: {},
     pageSize: 24,
+    hasLocalePage: ALL_PAGES,
   });
   assert.equal(built.articleCount, 1);
   assert.equal(built.articleUrlCount, 3);
@@ -1679,6 +1683,7 @@ test('sitemap cantonale: uno slug IT provvisorio non diventa una loc tradotta', 
     fallbackReasons: { a: { en: { source: 'it-slug', reason: 'translation-pending' } } },
     meta: {},
     pageSize: 24,
+    hasLocalePage: ALL_PAGES,
   });
   assert.equal(built.articleCount, 1);
   assert.equal(built.articleUrlCount, 3);
@@ -1696,6 +1701,7 @@ test('sitemap cantonale: uno slug IT provvisorio rifiuta l’identità prima del
       fallbackReasons: { a: { it: { source: 'it-slug', reason: 'invalid-canonical-test' } } },
       meta: {},
       pageSize: 24,
+      hasLocalePage: ALL_PAGES,
     }),
     /slug IT provvisorio/,
   );

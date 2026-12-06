@@ -145,8 +145,8 @@ import {
   PUBLISHED_API_SECTIONS,
   archivePageLocs,
   archivePagesByLocale,
-  articleHasLocalePage,
   createBodyPresence,
+  sectionLocalePagePredicate,
   activeApiFamilies,
   sectionRssLayout,
   assertActiveSectionsPublishable,
@@ -645,11 +645,9 @@ const slugMapOf = (section) => SECTION_SLUG_MODULES[section].slugs;
 const localePageEmittedBySection = new Map();
 const localePageEmitted = (sectionId) => {
   if (!localePageEmittedBySection.has(sectionId)) {
-    const hasBody = createBodyPresence(fs, path, ROOT, PUBLISHED_BY_SECTION[sectionId].bodyDir, LOCALES);
-    const slugs = slugMapOf(sectionId);
     localePageEmittedBySection.set(
       sectionId,
-      (articleId, locale) => articleHasLocalePage(articleId, locale, slugs, hasBody),
+      sectionLocalePagePredicate(fs, path, ROOT, sectionId, { urlSlugs: slugMapOf(sectionId) }),
     );
   }
   return localePageEmittedBySection.get(sectionId);
@@ -1493,7 +1491,7 @@ write('news-ticker-live.json', { schema: 1, articles: tickerArticles });
     return normalized !== '' && normalized !== rawTitleKey(articleId);
   };
 
-  const collect = (entries, sectionId, slugMap, metaByLocale, shadowed = new Set(), fallbackReasons = {}, hasLocalePage = null) => {
+  const collect = (entries, sectionId, slugMap, metaByLocale, shadowed, fallbackReasons, hasLocalePage) => {
     const paths = SECTION_PATHS[sectionId];
     for (const a of entries) {
       const slug = slugMap?.[a.id]?.it;

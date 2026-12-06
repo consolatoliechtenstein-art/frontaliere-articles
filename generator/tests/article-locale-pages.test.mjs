@@ -30,8 +30,10 @@ import {
   isArticleLocalePageEmitted,
   LEGACY_FALLBACK_BODY_ARTICLES_FILE,
   readLegacyFallbackBodyArticleIds,
+  sectionLocalePagePredicate,
+  sectionSourceSurfaces,
 } from '../../scripts/lib/corpus-sections.mjs';
-import { buildFamilySectionSitemap, buildSitemap, publishedArticleLocales, SECTION_PATHS } from '../../scripts/lib/build-sitemap.mjs';
+import { buildArticleUrlBlocks, buildFamilySectionSitemap, buildSitemap, publishedArticleLocales, SECTION_PATHS } from '../../scripts/lib/build-sitemap.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const buildApi = fs.readFileSync(path.join(ROOT, 'scripts', 'build-api.mjs'), 'utf8');
@@ -46,6 +48,9 @@ const LOCALES = ['it', 'en', 'de', 'fr'];
  * file sul disco.
  */
 const NO_LEGACY_LIST = new Set();
+
+/** Per i test che non riguardano i corpi: ogni pagina esiste. Il predicato resta obbligatorio. */
+const ALL_PAGES_EXIST = () => true;
 
 /** Fixture: id, quali lingue hanno slug e quali hanno il corpo. */
 function fixture(rows) {
@@ -201,7 +206,7 @@ test('pageSize non valido e\' un errore, non una divisione per zero', () => {
 });
 
 test('build-api conta le pagine d\'archivio per lingua con la regola «pagina emessa»', () => {
-  assert.match(buildApi, /archivePagesByLocale,\s*\n\s*articleHasLocalePage,\s*\n\s*createBodyPresence,[^}]*\} from '\.\/lib\/corpus-sections\.mjs'/);
+  assert.match(buildApi, /archivePagesByLocale,\s*\n\s*createBodyPresence,\s*\n\s*sectionLocalePagePredicate,[^}]*\} from '\.\/lib\/corpus-sections\.mjs'/);
   assert.match(buildApi, /archivePagesByLocale\(\{/);
   assert.match(buildApi, /archivePageLocs\(pagesByLocale,/);
   // La catena della sitemap non e' piu' «per ogni lingua, 1..pages dell'unione».
@@ -220,6 +225,8 @@ test('build-api conta le pagine d\'archivio per lingua con la regola «pagina em
 
 test('build-api passa la regola «pagina emessa» alle sitemap degli articoli e ai candidati news', () => {
   assert.match(buildApi, /const localePageEmitted = \(sectionId\) =>/);
+  // Il predicato di sezione ha UN solo costruttore, in corpus-sections.mjs.
+  assert.match(buildApi, /sectionLocalePagePredicate\(fs, path, ROOT, sectionId, \{ urlSlugs: slugMapOf\(sectionId\) \}\)/);
   assert.match(buildApi, /hasLocalePage: localePageEmitted\(section\.section\),/);
   // sitemap storica: settimo argomento di buildSitemap; news: settimo di collect.
   assert.equal(buildApi.match(/^\s*localePageEmitted\(section\.section\),$/gm)?.length, 2);
@@ -297,7 +304,7 @@ test('sitemap storica: una lingua senza corpo non ha alternate, l\'IT resta, il 
   assert.deepEqual(alternatesOf(block('orfano')).map((row) => row.split(' ')[0]), ['it', 'x-default']);
 
   // L'articolo completo e' byte per byte quello della sitemap senza la regola.
-  const without = buildSitemap(entries, 'frontaliere', urlSlugs, {}, new Set(), {}).xml;
+  const without = buildSitemap(entries, 'frontaliere', urlSlugs, {}, new Set(), {}, ALL_PAGES_EXIST).xml;
   const completeWithout = without.match(/<url>[\s\S]*?<\/url>/g).find((b) => b.includes('it-completo/'));
   assert.equal(block('completo'), completeWithout);
   assert.equal(alternatesOf(block('completo')).length, 5);
@@ -321,16 +328,82 @@ test('sitemap di famiglia: nessun <loc> ne\' alternate per la lingua senza corpo
   const args = { entries: completeEntries, slugMap: complete.urlSlugs };
   assert.equal(
     run({ ...args, hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, complete.urlSlugs, complete.hasBody, NO_LEGACY_LIST) }).xml,
-    run(args).xml,
+    run({ ...args, hasLocalePage: ALL_PAGES_EXIST }).xml,
   );
 });
 
-test('publishedArticleLocales: il predicato non tocca l\'italiano e senza predicato non cambia nulla', () => {
+test('publishedArticleLocales: il predicato non tocca l\'italiano; «tutte le pagine esistono» lascia la sola regola dello slug', () => {
   const { entries, urlSlugs, hasLocalePage } = sitemapFixture();
   const paths = SECTION_PATHS.frontaliere;
   const orfano = entries.find((e) => e.id === 'orfano');
   assert.deepEqual(publishedArticleLocales(orfano, paths, urlSlugs, new Set(), {}, hasLocalePage).map((r) => r.locale), ['it']);
-  assert.deepEqual(publishedArticleLocales(orfano, paths, urlSlugs).map((r) => r.locale), ['it', 'en', 'de', 'fr']);
+  assert.deepEqual(publishedArticleLocales(orfano, paths, urlSlugs, new Set(), {}, ALL_PAGES_EXIST).map((r) => r.locale), ['it', 'en', 'de', 'fr']);
+});
+
+test('il predicato «pagina emessa» e\' OBBLIGATORIO: senza, ogni funzione che decide gli URL localizzati lancia', () => {
+  const { entries, urlSlugs } = sitemapFixture();
+  const paths = SECTION_PATHS.frontaliere;
+  const [first] = entries;
+  for (const missing of [undefined, null, 'si', {}]) {
+    assert.throws(() => publishedArticleLocales(first, paths, urlSlugs, new Set(), {}, missing), /hasLocalePage e' obbligatorio/);
+    assert.throws(() => buildSitemap(entries, 'frontaliere', urlSlugs, {}, new Set(), {}, missing), /buildSitemap: hasLocalePage/);
+    assert.throws(() => buildArticleUrlBlocks(entries, paths, urlSlugs, {}, new Set(), { hasLocalePage: missing }), /buildArticleUrlBlocks: hasLocalePage/);
+    assert.throws(
+      () => buildFamilySectionSitemap({ section: 'canton-ti', entries, slugMap: urlSlugs, meta: {}, pageSize: 20, hasLocalePage: missing }),
+      /buildFamilySectionSitemap: hasLocalePage/,
+    );
+  }
+  // Anche chiamando senza l'argomento, o senza opzioni.
+  assert.throws(() => publishedArticleLocales(first, paths, urlSlugs), /obbligatorio/);
+  assert.throws(() => buildSitemap(entries, 'frontaliere', urlSlugs, {}), /obbligatorio/);
+  assert.throws(() => buildArticleUrlBlocks(entries, paths, urlSlugs, {}), /obbligatorio/);
+  assert.throws(() => buildFamilySectionSitemap({ section: 'canton-ti', entries, slugMap: urlSlugs, meta: {}, pageSize: 20 }), /obbligatorio/);
+});
+
+test('sectionLocalePagePredicate: i corpi della sezione dal disco, la mappa slug del chiamante, una sola costruzione', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'section-predicate-'));
+  try {
+    // `frontaliere`: corpi in `<root>/<bodyDir>/<lingua>/<id>.ts`. Esempi inventati.
+    const bodyDir = path.join(root, sectionSourceSurfaces('frontaliere').bodyDir);
+    for (const [locale, ids] of Object.entries({ it: ['completo', 'senza-de'], en: ['completo', 'senza-de'], de: ['completo'], fr: ['completo', 'senza-de'] })) {
+      fs.mkdirSync(path.join(bodyDir, locale), { recursive: true });
+      for (const id of ids) fs.writeFileSync(path.join(bodyDir, locale, `${id}.ts`), '');
+    }
+    const { urlSlugs } = fixture([{ id: 'completo' }, { id: 'senza-de' }]);
+    const predicate = sectionLocalePagePredicate(fs, path, root, 'frontaliere', { urlSlugs, legacyIds: NO_LEGACY_LIST });
+    assert.equal(predicate('completo', 'de'), true);
+    assert.equal(predicate('senza-de', 'de'), false, 'slug de presente, corpo de assente: nessuna pagina');
+    assert.equal(predicate('senza-de', 'en'), true);
+    assert.equal(predicate('senza-de', 'it'), true);
+    assert.throws(() => sectionLocalePagePredicate(fs, path, root, 'frontaliere', {}), /urlSlugs/);
+    assert.throws(() => sectionLocalePagePredicate(fs, path, root, 'sezione-che-non-esiste', { urlSlugs }));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('createBodyPresence espone le lingue con cui e\' costruito, e isLegacyFallbackArticle itera quelle (una sola fonte)', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'body-locales-'));
+  try {
+    // Un corpo SOLO in `es`, una lingua che SECTION_LOCALES non conosce: se
+    // l'insieme venisse da SECTION_LOCALES l'articolo parrebbe senza corpo.
+    fs.mkdirSync(path.join(root, 'corpi', 'es'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'corpi', 'it'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'corpi', 'es', 'solo-es.ts'), '');
+    fs.writeFileSync(path.join(root, 'corpi', 'it', 'altro.ts'), '');
+    const hasBody = createBodyPresence(fs, path, root, 'corpi', ['it', 'en', 'de', 'fr', 'es']);
+    assert.deepEqual([...hasBody.locales], ['it', 'en', 'de', 'fr', 'es']);
+    assert.ok(Object.isFrozen(hasBody.locales));
+    const urlSlugs = { 'solo-es': { it: 'it-solo-es', en: 'en-solo-es', de: 'de-solo-es', fr: 'fr-solo-es' }, 'senza-corpo': { it: 'a', en: 'b', de: 'c', fr: 'd' } };
+    // Senza elenco (null): «senza corpo in nessuna lingua» e' deciso sulle lingue di `hasBody`.
+    assert.equal(articleHasLocalePage('solo-es', 'de', urlSlugs, hasBody, null), false, 'ha un corpo (es): non e\' un legacy, il de non ha corpo');
+    assert.equal(articleHasLocalePage('senza-corpo', 'de', urlSlugs, hasBody, null), true, 'nessun corpo in nessuna lingua di hasBody: legacy');
+    // Lo stesso albero costruito sulle sole lingue di sezione non vede il corpo `es`.
+    const narrower = createBodyPresence(fs, path, root, 'corpi', ['it', 'en', 'de', 'fr']);
+    assert.equal(articleHasLocalePage('solo-es', 'de', urlSlugs, narrower, null), true, 'senza `es` l\'articolo non ha corpo: legacy');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 // ── Elenco chiuso dei legacy: nessun corpo in nessuna lingua, pagine vive ────

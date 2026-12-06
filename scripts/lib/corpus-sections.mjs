@@ -538,14 +538,18 @@ function defaultLegacyFallbackIds() {
  * articolo. Il file di corpo si chiama `<articleId>.ts` (1:1 con l'id, come
  * assume il fast path dell'engine). Una cartella assente vale insieme vuoto.
  * Il predicato restituito porta `treeHasBodies`: falso solo se nessuna lingua
- * ha un corpo (albero sparse senza corpus).
+ * ha un corpo (albero sparse senza corpus), e `locales`: le lingue con cui e'
+ * stato costruito. E' l'UNICA fonte dell'insieme di lingue su cui si decide se
+ * un articolo ha un corpo in qualche lingua (`isLegacyFallbackArticle`): un
+ * `hasBody` costruito su un insieme diverso da `SECTION_LOCALES` non puo'
+ * divergere dalla regola.
  *
  * @param {{ readdirSync: Function }} fs
  * @param {{ join: Function }} np
  * @param {string} root
  * @param {string} bodyDir cartella dei corpi della sezione, relativa a `root`
  * @param {readonly string[]} locales
- * @returns {((locale: string, articleId: string) => boolean) & { treeHasBodies: boolean }}
+ * @returns {((locale: string, articleId: string) => boolean) & { treeHasBodies: boolean, locales: readonly string[] }}
  */
 export function createBodyPresence(fs, np, root, bodyDir, locales) {
   /** @type {Map<string, Set<string>>} */
@@ -565,6 +569,7 @@ export function createBodyPresence(fs, np, root, bodyDir, locales) {
   }
   const hasBody = (locale, articleId) => ids.get(locale)?.has(articleId) ?? false;
   hasBody.treeHasBodies = [...ids.values()].some((set) => set.size > 0);
+  hasBody.locales = Object.freeze([...locales]);
   return hasBody;
 }
 
@@ -581,7 +586,10 @@ export function createBodyPresence(fs, np, root, bodyDir, locales) {
  */
 function isLegacyFallbackArticle(articleId, hasBody, legacyIds) {
   if (legacyIds) return legacyIds.has(articleId);
-  return !SECTION_LOCALES.some((locale) => hasBody(locale, articleId));
+  // Le lingue sono quelle con cui `hasBody` e' stato costruito (`hasBody.locales`):
+  // una sola fonte. Una funzione qualunque, senza `locales`, usa le lingue di sezione.
+  const locales = Array.isArray(hasBody.locales) ? hasBody.locales : SECTION_LOCALES;
+  return !locales.some((locale) => hasBody(locale, articleId));
 }
 
 /**
@@ -608,6 +616,37 @@ export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody, legac
     hasBody.treeHasBodies !== false,
     isLegacyFallbackArticle(articleId, hasBody, legacyIds),
   );
+}
+
+/**
+ * Il predicato «pagina emessa» di UNA sezione: `(articleId, locale) => boolean`.
+ * E' l'unico costruttore: sitemap storica e di famiglia, candidati news, indice
+ * discovery e candidati cross-sezione lo chiamano tutti, cosi' nessuno di loro
+ * puo' dimenticare la regola della pagina. Usa `createBodyPresence` con la
+ * cartella dei corpi della sezione (`sectionSourceSurfaces(sectionId).bodyDir`) e
+ * `articleHasLocalePage` con la mappa slug della sezione, che il chiamante ha
+ * gia' (modulo TS in build-api, `slugs.json` pubblicato altrove: questo modulo
+ * non importa TypeScript). Un solo elenco di corpi per predicato, letto alla
+ * costruzione. I job di pubblicazione girano su checkout completo e sono
+ * one-shot; su un checkout sparse con pochi corpi l'esito non e' rappresentativo
+ * per costruzione (e `treeHasBodies` e' falso solo se non ne esiste nessuno).
+ *
+ * @param {{ readdirSync: Function }} fs
+ * @param {{ join: Function }} np
+ * @param {string} root
+ * @param {string} sectionId
+ * @param {{ urlSlugs: Readonly<Record<string, Partial<Record<string, string>>>>,
+ *   legacyIds?: ReadonlySet<string> | null, locales?: readonly string[] }} options
+ * @returns {(articleId: string, locale: string) => boolean}
+ */
+export function sectionLocalePagePredicate(fs, np, root, sectionId, { urlSlugs, legacyIds, locales = SECTION_LOCALES } = {}) {
+  if (!urlSlugs || typeof urlSlugs !== 'object') {
+    throw new TypeError(`sectionLocalePagePredicate(${sectionId}): urlSlugs (la mappa slug della sezione) e' obbligatorio`);
+  }
+  const hasBody = createBodyPresence(fs, np, root, sectionSourceSurfaces(sectionId).bodyDir, locales);
+  return (articleId, locale) => (legacyIds === undefined
+    ? articleHasLocalePage(articleId, locale, urlSlugs, hasBody)
+    : articleHasLocalePage(articleId, locale, urlSlugs, hasBody, legacyIds));
 }
 
 /**

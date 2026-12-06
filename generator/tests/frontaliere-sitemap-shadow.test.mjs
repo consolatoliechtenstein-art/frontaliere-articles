@@ -98,7 +98,7 @@ const entries = [
 
 test('buildSitemap drops canonical-shadowed frontaliere slugs from sitemap-blog.xml, keeps the winner and unrelated pages', () => {
   const shadowed = new Set(SHADOWED_SLUGS);
-  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, shadowed);
+  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, shadowed, {}, () => true);
 
   for (const slug of SHADOWED_SLUGS) {
     assert.ok(
@@ -118,7 +118,7 @@ test('buildSitemap drops canonical-shadowed frontaliere slugs from sitemap-blog.
 });
 
 test('buildSitemap with an empty shadow set (pre-fix behaviour) lists all four — proves the fixture actually exercises the filter', () => {
-  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, new Set());
+  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, new Set(), {}, () => true);
   for (const slug of SHADOWED_SLUGS) {
     assert.ok(xml.includes(`<loc>https://frontaliereticino.ch/articoli-frontaliere/${slug}/</loc>`));
   }
