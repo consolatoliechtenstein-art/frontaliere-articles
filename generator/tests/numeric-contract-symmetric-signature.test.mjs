@@ -180,6 +180,8 @@ test('4. ogni codice ISO 4217 e\' una valuta; le sigle che non lo sono no', asyn
   await rejects('Il premio è AUD 5 oggi.', 'The prize is CAD 5 today.', 'en', 'AUD → CAD');
   await rejects('Il premio è 5 SEK oggi.', 'The prize is 5 NOK today.', 'en', 'SEK → NOK dopo la cifra');
   await rejects('Il premio è AUD 5 oggi.', 'The prize is EUR 5 today.', 'en', 'AUD → EUR');
+  await accepts('Il premio è XCG 5 oggi.', 'The prize is XCG 5 today.', 'en', 'XCG 5 → XCG 5 (fiorino dei Caraibi, 2025)');
+  await rejects('Il premio è XCG 5 oggi.', 'The prize is EUR 5 today.', 'en', 'XCG → EUR');
   await rejects('Il premio è 5 AUD oggi.', 'The prize is USD 5 today.', 'en', 'AUD → USD (sigla scritta come simbolo)');
   await rejects('Il cambio AUD/CAD 0,91 oggi.', 'The AUD/NZD 0.91 rate today.', 'en', 'coppia con codici ISO');
   await accepts('Il cambio AUD/CAD 0,91 oggi.', 'The AUD/CAD 0.91 rate today.', 'en', 'stessa coppia');
