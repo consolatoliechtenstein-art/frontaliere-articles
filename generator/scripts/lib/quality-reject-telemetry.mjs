@@ -86,6 +86,9 @@ export function qualityRejectOtherKind(error) {
   return OTHER_KIND_RX.exec(message)?.[0] || 'no-prefix';
 }
 
+/** error -> report che lo hanno gia' contato (un errore, un conteggio). */
+const RECORDED_REJECTS = new WeakMap();
+
 /**
  * Un rigetto di headline (conta EVENTI di rigetto, non headline distinte: la stessa
  * headline riprovata e respinta di nuovo conta ogni volta):
@@ -95,6 +98,14 @@ export function qualityRejectOtherKind(error) {
  */
 export function recordHeadlineQualityReject(report, error) {
   if (!report || typeof report !== 'object') return;
+  // Lo stesso errore puo' attraversare piu' catch (quello del ciclo e poi quello
+  // di primo livello che lo riceve rilanciato): si conta una volta per report.
+  if (error && typeof error === 'object') {
+    let seen = RECORDED_REJECTS.get(error);
+    if (!seen) RECORDED_REJECTS.set(error, seen = new WeakSet());
+    if (seen.has(report)) return;
+    seen.add(report);
+  }
   const gate = qualityRejectGateOf(error);
   recordQualityReject(report, `headline:${gate}`);
   if (gate !== 'other') return;

@@ -3704,7 +3704,7 @@
       "reason": "Rilevatore puro dei fatti chiave senza valore nelle quattro lingue. Lo scanner di #1054 usa la forma di riferimento per misurare 53 file-locale/29 articoli; il gate di #1055 rimuove una coppia solo se restano almeno tre fatti e rifiuta il payload sotto soglia. E' una libreria del generatore del corpus e non ha gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "1a04ec6a7d6d22c3",
+        "corpus": "42a9f90c6cc18b3a",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4442,7 +4442,7 @@
       "reason": "Testa la misura #1054, il parser nelle quattro lingue e la regola #1055 che rimuove i fatti vuoti sopra soglia e rifiuta quelli sotto soglia. E' una suite node:test del generatore del corpus, senza gemello operativo sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "6f48b1c5d39e7279",
+        "corpus": "b345e89cd44b7ca0",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4462,7 +4462,7 @@
       "reason": "Contatori del run report `qualityRejectsByGate` ed `editorialVotes`: solo nomi di gate/provider e conteggi, nessun testo. Telemetria del generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "3f06920c68fd276b",
+        "corpus": "28a096cd12820457",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4482,7 +4482,7 @@
       "reason": "Suite node:test dei contatori `qualityRejectsByGate`/`editorialVotes` e del loro cablaggio in create-article. Generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "94eaf66b1d85e518",
+        "corpus": "e097a2745c3ebb9c",
         "alignedAt": "2026-12-06"
       }
     },

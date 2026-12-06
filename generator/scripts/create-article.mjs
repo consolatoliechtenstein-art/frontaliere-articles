@@ -6329,9 +6329,12 @@ function assertGeneratedArticleQuality(data, { cantonBody = null } = {}) {
     const result = stripVacuousFacts(localeContent.body1);
     if (result.rejected) {
       const sections = result.rejectedSections.join(', ');
+      const reason = result.rejectedLabelless.length > 0
+        ? `contiene ${result.rejectedLabelless.length} fatti senza etichetta`
+        : 'sotto la soglia di 3 fatti dopo la rimozione dei non-valori';
       throw qualityRejectError(
         `[key-facts-specificity] ${logArticleId} `
-        + `${locale}: sezione ${safeSignalDiagnosticTextForLog(sections || 'Fatti chiave', RUN_REPORT)} sotto la soglia di 3 fatti dopo la rimozione dei non-valori`,
+        + `${locale}: sezione ${safeSignalDiagnosticTextForLog(sections || 'Fatti chiave', RUN_REPORT)} ${reason}`,
       );
     }
     if (result.changed) {
@@ -27889,6 +27892,10 @@ if (invokedDirectly) {
     await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
   }
   if (isQualityRejectError(e)) {
+    // Percorso manuale diretto (`node create-article.mjs <url>`) e ripresa della
+    // bozza: arrivano qui senza passare dai catch dei cicli che registrano il
+    // rifiuto. L'errore gia' contato da un ciclo non si conta due volte.
+    recordHeadlineQualityReject(RUN_REPORT, e);
     finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes, `Deferred (content quality rejected, slop not published): ${safeErrorMessage}`] });
     console.error(`\n⚠️  Differito: nessun articolo conforme prodotto in questa run (rigetto qualità — slop non pubblicato). Riprovo al prossimo run. ${safeErrorMessage}`);
     // Ragione legittima #5 di dieci — vedi EXIT_NO_ARTICLE_DECLARED.

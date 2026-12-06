@@ -68,7 +68,7 @@ test('i due tipi di conteggio hanno prefissi distinti e uniti diversi (voto per 
   // originalityFailures); `headline:<gate>` = una per headline chiusa da un rigetto di qualita'.
   assert.match(source, /for \(const \{ assessment \} of originalityFailures\) \{\s+recordQualityReject\(RUN_REPORT, `editorial_originality:\$\{assessment\.classification\}`\)/);
   const headlineSites = source.match(/recordHeadlineQualityReject\(RUN_REPORT, e\)/g) || [];
-  assert.equal(headlineSites.length, 3, 'un sito per ciascun ramo del ciclo headline e uno per il catch non-news');
+  assert.equal(headlineSites.length, 4, 'un sito per ciascun ramo del ciclo headline, uno per il catch non-news e uno per il catch di primo livello (percorso manuale)');
   // Il catch di canton-nonnews registra il gate subito dopo aver riconosciuto il rigetto di qualita'.
   assert.match(source, /if \(!isDuplicate && !isQualityReject\) throw e; \/\/ Infrastructure error → propagate\n\s+if \(isQualityReject\) recordHeadlineQualityReject\(RUN_REPORT, e\);\n\s+const now = Date\.now\(\);/);
   const report = {};
@@ -201,4 +201,32 @@ test('chiavi come `constructor` e `__proto__` sono nomi ordinari: nessun contegg
   assert.equal(qualityRejectOtherKind(new Error('__proto__: x')), 'no-prefix');
   // Il JSON del report conserva le chiavi.
   assert.match(JSON.stringify(report.qualityRejectsByGate), /"constructor":2/);
+});
+
+test('un errore gia\' contato da un ciclo non si conta di nuovo nel catch di primo livello', () => {
+  const report = {};
+  const error = new Error('[key-facts-specificity] sezione senza etichetta');
+  recordHeadlineQualityReject(report, error);
+  recordHeadlineQualityReject(report, error);
+  assert.equal(report.qualityRejectsByGate['headline:key-facts-specificity'], 1);
+  // Un report diverso conta lo stesso errore una volta.
+  const other = {};
+  recordHeadlineQualityReject(other, error);
+  assert.equal(other.qualityRejectsByGate['headline:key-facts-specificity'], 1);
+});
+
+test('il percorso manuale diretto registra il rifiuto di qualita\' nel catch di primo livello', () => {
+  const source = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/create-article.mjs'), 'utf8');
+  // Il percorso manuale chiama generateAndValidateArticle senza try/catch locale...
+  const manual = source.indexOf('// ── Manual URL mode ──');
+  assert.ok(manual > 0);
+  assert.match(source.slice(manual, manual + 700), /await generateAndValidateArticle\(url, null\);\s*\}/);
+  assert.ok(!/catch/.test(source.slice(manual, manual + 700)));
+  // ...e il catch di primo livello registra solo gli errori di qualita'.
+  const top = source.indexOf('}).catch(async (e) => {\n  const safeErrorMessage');
+  assert.ok(top > manual);
+  const branch = source.indexOf('if (isQualityRejectError(e)) {', top);
+  assert.ok(branch > top);
+  assert.match(source.slice(branch, branch + 700), /recordHeadlineQualityReject\(RUN_REPORT, e\);[\s\S]*finalizeRunReport\('deferred'/);
+  assert.equal((source.slice(top).match(/recordHeadlineQualityReject\(/g) || []).length, 1);
 });
