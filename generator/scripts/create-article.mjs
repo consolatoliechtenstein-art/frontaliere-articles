@@ -420,6 +420,7 @@ import {
   MAX_PENDING_TRANSLATION_ATTEMPTS,
 } from './lib/pending-article-translations.mjs';
 import { escapeRegExpLiteral } from './lib/escape-regexp.mjs';
+import { applyArticleTranslateCodexBudget } from './lib/article-translate-budget-env.mjs';
 import {
   isReservedPublishedSlug,
   findArticleIdentityServiceMarkers,
@@ -27119,6 +27120,11 @@ if (invokedDirectly) {
   // Stesso confine dei due handler qui sopra: il tetto di durata e' del
   // processo CLI (CREATE_ARTICLE_MAX_WALL_MS), non di chi importa il modulo.
   installCodexTranslateProcessDeadline();
+  // Budget Codex di traduzione dichiarato da Remote Config per i soli articoli
+  // (ARTICLE_TRANSLATE_CODEX_MAX_CALLS/_MAX_MS): copiato sulle chiavi condivise
+  // solo se il workflow non le ha gia' impostate. Il tier le legge a ogni
+  // chiamata, quindi basta farlo prima di main().
+  applyArticleTranslateCodexBudget();
 
   // When LOCAL_LLM_ENABLED and the model fills the runner disk, even
   // process.stdout/stderr writes fail with ENOSPC — Node.js crashes with an

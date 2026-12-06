@@ -7968,6 +7968,16 @@
       }
     },
     {
+      "path": "generator/scripts/lib/article-translate-budget-env.mjs",
+      "mode": "corpus-only",
+      "reason": "Copia i budget Codex di traduzione ARTICLE_TRANSLATE_CODEX_MAX_CALLS/_MAX_MS (Remote Config, decisione 18 del 05/12/2026) sulle chiavi condivise FREE_TRANSLATE_CODEX_* solo nel percorso CLI di create-article.mjs e solo se non gia' impostate, cosi' translate-pending e batch-faq non ereditano il valore degli articoli. Il sito non ha Remote Config per questo budget.",
+      "baseline": {
+        "site": null,
+        "corpus": "6b8aa0a5b0f5c684",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
       "path": "scripts/ci/section-manifest-completeness.mjs",
       "mode": "corpus-only",
       "reason": "Controllo di completezza del manifest delle pagine di una sezione cantonale dopo un render incrementale (decisione del proprietario del 2026-12-05): confronta il manifest pubblicato con le pagine attese dal sorgente. Appartiene al publisher cantonale del corpus, il sito non ha ne' il manifest ne' questo controllo.",
