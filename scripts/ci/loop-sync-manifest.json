@@ -7691,7 +7691,7 @@
       "reason": "Atteso per lingua del passo «Validate what was rendered» di fast-publish-article: ricava dalla riga slug e dai body quali articoli devono avere la pagina in ciascuna lingua (regola «pagina = slug + body»), cosi' una pubblicazione parziale non pretende la pagina della lingua mancante. Vive nel corpus: lo usa solo il workflow del repo pubblicatore.",
       "baseline": {
         "site": null,
-        "corpus": "6d0425213b3118d6",
+        "corpus": "ef65412748ef9fc1",
         "alignedAt": "2026-12-06"
       }
     },
