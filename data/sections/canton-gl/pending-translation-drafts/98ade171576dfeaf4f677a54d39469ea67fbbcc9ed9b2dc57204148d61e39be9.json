@@ -90,7 +90,8 @@
             "q": "Ist der Steuerfuss 2028 bereits endgültig?",
             "a": "Nein. Der Landrat beabsichtigt, ihn für 2028 bei 58 % zu belassen, doch die endgültige Entscheidung liegt bei der Landsgemeinde im Mai 2027. Das Parlament hat mit 40 Stimmen gegen 11 und einer Enthaltung einen Vorschlag der UDC abgelehnt, der eine Senkung um 2 % verlangte. Die Abstimmung im Parlament legt somit die Position des Landrats fest, nicht den endgültigen Ausgang des Verfahrens."
           }
-        ]
+        ],
+        "body3": "### Kosten und Entscheidung über den Steuerfuss\nBei der Präsentation des Voranschlags Ende September hatte der Finanzdirektor und Landammann Markus Heer (PS) bereits eine Bilanz zu den Auswirkungen des Entlastungspakets 2025+ gezogen. Laut Heer hatte das Paket das Kostenwachstum vorübergehend gebremst und die Einnahmen verbessert. Er hatte jedoch auch darauf hingewiesen, dass die strukturellen Faktoren, die den Kosten zugrunde liegen, weiterhin bestehen.\n\nUnter den am stärksten steigenden Ausgaben nennt die Regierung jene des Gesundheitsbereichs. Der Bericht erwähnt insbesondere die Prämienverbilligungen und die Beiträge an die Spitäler und die Langzeitpflege. Er nennt keine Beträge, Budgetanteile oder Wachstumsraten für die einzelnen Posten: Er ermöglicht daher, die genannten Bereiche zu identifizieren, nicht aber festzustellen, welcher davon am stärksten ins Gewicht fällt. Die UDC hatte Kürzungen bei verschiedenen Haushaltsposten gefordert und dies mit der Ausgangslage begründet; die Vorschläge wurden abgelehnt.\n\nSeparat will der Landrat den Steuerfuss bei 58 % im Jahr 2028 belassen. Das Parlament lehnte mit 40 Stimmen gegen 11 und einer Enthaltung einen UDC-Vorschlag ab, der eine Senkung um 2 % verlangte. Die Abstimmung legt die Position des Landrats fest, schließt das Verfahren aber nicht ab: Die abschließende Entscheidung obliegt der Landsgemeinde im Mai 2027. Der Bericht legt daher nicht das endgültige Ergebnis der Versammlung vor, sondern gibt an, wann es verkündet wird. Der Lohnposten, die Defizitschätzungen und der Steuerfuss sind unterschiedliche Elemente der Diskussion über den Voranschlag: Die verfügbaren Zahlen stellen keinen direkten Zusammenhang zwischen der Entscheidung über 58 % und den einzelnen Gesundheitsausgaben her."
       },
       "fr": {
         "title": "Le Landrat de Glaris réduit les fonds destinés aux ajustements de 2027",
@@ -126,19 +127,18 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
     "en.body1",
     "en.body2",
     "de.body1",
     "de.body2",
-    "de.body3",
     "fr.body1",
     "fr.body2",
     "fr.body3"
   ],
   "createdAt": "2026-12-06T07:45:18.543Z",
-  "updatedAt": "2026-12-06T08:00:04.736Z",
+  "updatedAt": "2026-12-06T13:27:50.164Z",
   "verifiedAt": "2026-12-06T07:45:18.543Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -154,6 +154,7 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body3",
     "de.faq[0].q",
     "de.faq[0].a",
     "de.faq[1].q",
