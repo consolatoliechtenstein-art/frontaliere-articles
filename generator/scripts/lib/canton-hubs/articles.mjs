@@ -223,7 +223,8 @@ export function keywordTopicScore(article, topicConfig) {
   let requiredHit = !topicConfig.requiredTerms;
   let excluded = false;
   for (const locale of HUB_LOCALES) {
-    if (!articleHasHubLocale(article, locale)) continue;
+    // Una lingua che l'articolo non ha (pubblicazione parziale) non ha ne' titolo ne' estratto.
+    if (article.title?.[locale] === undefined && article.excerpt?.[locale] === undefined) continue;
     const terms = topicConfig.terms?.[locale] ?? [];
     const requiredTerms = topicConfig.requiredTerms?.[locale] ?? [];
     const inTitle = Math.min(2, termHits(article.title[locale], terms));
