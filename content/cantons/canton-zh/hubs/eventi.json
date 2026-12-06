@@ -4,17 +4,17 @@
   "section": "canton-zh",
   "canton": "ZH",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "2c148f01ae3c8295931a430e9afd9454301ae611d7c7e5c4393f409c054e3950",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "ac0450a08a612a2f45a270283db5de81a77397c1de25e91dcea4f84de2fd31b0",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "238",
+          "value": "236",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Schaustelle im Dynamo Zürich",
-              "detail": "Zurigo, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
-            },
-            {
-              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
-              "detail": "Kloten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
-            },
-            {
-              "label": "Offene Tür der Doku-Stelle des VVD",
-              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
-            },
-            {
-              "label": "Einfach da sein - Gemeinsam unterwegs",
-              "detail": "Regensberg",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
-            },
-            {
-              "label": "Mit dem Dampfzug zum Samichlaus",
-              "detail": "Wildnispark Zürich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
-            },
-            {
-              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
-              "detail": "Uster",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
-            },
-            {
-              "label": "European Outdoor Film Tour 26/27 - EOFT",
-              "detail": "Winterthur",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
-            },
-            {
-              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "label": "Kunst nach Wahl",
               "detail": "Zurich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kunst-nach-wahl/"
             },
             {
-              "label": "Warehouse - Mahmut Orhan",
-              "detail": "Warehouse",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+              "label": "Chlaus-Zmorge",
+              "detail": "Urdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlaus-zmorge/"
             },
             {
-              "label": "Adventskonzert",
-              "detail": "Stadthalle Bülach, Bülach",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
+              "label": "Bewegung, Entspannung & Brunch",
+              "detail": "Turbenthal",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/bewegung-entspannung-brunch-2/"
+            },
+            {
+              "label": "Chlaus - Koffermärt Volketswil",
+              "detail": "Gemeinschaftszentrum «In der Au», Volketswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chlaus-koffermaert-volketswil/"
+            },
+            {
+              "label": "Dan White's Kinderzaubershow",
+              "detail": "KMM Kulturzentrum, Dürnten",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dan-whites-kinderzaubershow/"
+            },
+            {
+              "label": "Führung in der Ausstellung \"Swiss Design Collection\"",
+              "detail": "Museum für Gestaltung Zürich, Toni-Areal, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/fuehrung-in-der-ausstellung-swiss-design-collection_APQ7MTZ"
+            },
+            {
+              "label": "4. Kammerkonzert",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/4-kammerkonzert/"
+            },
+            {
+              "label": "Besuch von Samichlaus und Schmutzli",
+              "detail": "Mönchaltorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/besuch-von-samichlaus-und-schmutzli/"
+            },
+            {
+              "label": "Winterzauber mit de Tante Carmen",
+              "detail": "Rapidplatz, Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterzauber-mit-de-tante-carmen-1/"
+            },
+            {
+              "label": "Grittibänzglück im Lehmofen",
+              "detail": "Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenzglueck-im-lehmofen/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/zurigo/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -113,7 +113,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -141,7 +141,7 @@
           "url": "/eventi/zurigo/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "ZH",
@@ -151,7 +151,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "238",
+          "value": "236",
           "note": "from the site’s events calendar"
         }
       ],
@@ -162,69 +162,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Schaustelle im Dynamo Zürich",
-              "detail": "Zurigo, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
-            },
-            {
-              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
-              "detail": "Kloten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
-            },
-            {
-              "label": "Offene Tür der Doku-Stelle des VVD",
-              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
-            },
-            {
-              "label": "Just Be There - On the Road Together",
-              "detail": "Regensberg",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
-            },
-            {
-              "label": "Mit dem Dampfzug zum Samichlaus",
-              "detail": "Wildnispark Zürich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
-            },
-            {
-              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
-              "detail": "Uster",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
-            },
-            {
-              "label": "European Outdoor Film Tour 26/27 - EOFT",
-              "detail": "Winterthur",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
-            },
-            {
-              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "label": "Kunst nach Wahl",
               "detail": "Zurich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kunst-nach-wahl/"
             },
             {
-              "label": "- Mahmut Orhan",
-              "detail": "Warehouse",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+              "label": "Chlaus-Zmorge",
+              "detail": "Urdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlaus-zmorge/"
             },
             {
-              "label": "Adventskonzert",
-              "detail": "Stadthalle Bülach, Bülach",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
+              "label": "Bewegung, Entspannung & Brunch",
+              "detail": "Turbenthal",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/bewegung-entspannung-brunch-2/"
+            },
+            {
+              "label": "Chlaus - Koffermärt Volketswil",
+              "detail": "Gemeinschaftszentrum «In der Au», Volketswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chlaus-koffermaert-volketswil/"
+            },
+            {
+              "label": "Dan White's Kinderzaubershow",
+              "detail": "KMM Kulturzentrum, Dürnten",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dan-whites-kinderzaubershow/"
+            },
+            {
+              "label": "Führung in der Ausstellung \"Swiss Design Collection\"",
+              "detail": "Museum für Gestaltung Zürich, Toni-Areal, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/fuehrung-in-der-ausstellung-swiss-design-collection_APQ7MTZ"
+            },
+            {
+              "label": "4. Kammerkonzert",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/4-kammerkonzert/"
+            },
+            {
+              "label": "Besuch von Samichlaus und Schmutzli",
+              "detail": "Mönchaltorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/besuch-von-samichlaus-und-schmutzli/"
+            },
+            {
+              "label": "Winterzauber mit de Tante Carmen",
+              "detail": "Rapidplatz, Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterzauber-mit-de-tante-carmen-1/"
+            },
+            {
+              "label": "Grittibänz Glück im Lehmofen",
+              "detail": "Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenzglueck-im-lehmofen/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/zurich/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -237,7 +237,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -265,7 +265,7 @@
           "url": "/en/events/zurich/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "ZH",
@@ -275,7 +275,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "238",
+          "value": "236",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -286,69 +286,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Schaustelle im Dynamo Zürich",
-              "detail": "Zurigo, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
-            },
-            {
-              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
-              "detail": "Kloten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
-            },
-            {
-              "label": "Offene Tür der Doku-Stelle des VVD",
-              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
-            },
-            {
-              "label": "Einfach da sein – Gemeinsam unterwegs",
-              "detail": "Regensberg",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
-            },
-            {
-              "label": "Mit dem Dampfzug zum Samichlaus",
-              "detail": "Wildnispark Zürich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
-            },
-            {
-              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
-              "detail": "Uster",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
-            },
-            {
-              "label": "European Outdoor Film Tour 26/27 - EOFT",
-              "detail": "Winterthur",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
-            },
-            {
-              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "label": "Kunst nach Wahl",
               "detail": "Zurich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kunst-nach-wahl/"
             },
             {
-              "label": "Lager - Mahmut Orhan",
-              "detail": "Warehouse",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+              "label": "Chlaus-Zmorge",
+              "detail": "Urdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlaus-zmorge/"
             },
             {
-              "label": "Adventskonzert",
-              "detail": "Stadthalle Bülach, Bülach",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
+              "label": "Bewegung, Entspannung & Brunch",
+              "detail": "Turbenthal",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/bewegung-entspannung-brunch-2/"
+            },
+            {
+              "label": "Chlaus - Koffermärt Volketswil",
+              "detail": "Gemeinschaftszentrum «In der Au», Volketswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chlaus-koffermaert-volketswil/"
+            },
+            {
+              "label": "Dan White's Kinderzaubershow",
+              "detail": "KMM Kulturzentrum, Dürnten",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dan-whites-kinderzaubershow/"
+            },
+            {
+              "label": "Führung in der Ausstellung \"Swiss Design Collection\"",
+              "detail": "Museum für Gestaltung Zürich, Toni-Areal, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/fuehrung-in-der-ausstellung-swiss-design-collection_APQ7MTZ"
+            },
+            {
+              "label": "4. Kammerkonzert",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/4-kammerkonzert/"
+            },
+            {
+              "label": "Besuch von Samichlaus und Schmutzli",
+              "detail": "Mönchaltorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/besuch-von-samichlaus-und-schmutzli/"
+            },
+            {
+              "label": "Winterzauber mit de Tante Carmen",
+              "detail": "Rapidplatz, Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterzauber-mit-de-tante-carmen-1/"
+            },
+            {
+              "label": "Grittibänz Glück im Lehmofen",
+              "detail": "Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenzglueck-im-lehmofen/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/zurich/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -361,7 +361,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -389,7 +389,7 @@
           "url": "/de/veranstaltungen/zurich/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "ZH",
@@ -399,7 +399,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "238",
+          "value": "236",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -410,69 +410,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Schaustelle im Dynamo Zürich",
-              "detail": "Zurigo, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/schaustelle-im-dynamo-zuerich-5-6-dezember-2026/"
-            },
-            {
-              "label": "Fiire mit de Chliine - Tauferinnerungsfeier",
-              "detail": "Kloten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fiire-mit-de-chliine-tauferinnerungsfeier/"
-            },
-            {
-              "label": "Offene Tür der Doku-Stelle des VVD",
-              "detail": "Ortsgeschichtliche Dokumentationsstelle, Dübendorf",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/duebendorf/offene-tuer-der-doku-stelle-des-vvd_ADPnnVD"
-            },
-            {
-              "label": "Être simplement là – En route ensemble",
-              "detail": "Regensberg",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/suche/regensberg/einfach-da-sein-gemeinsam-unterwegs_AFBpVi4"
-            },
-            {
-              "label": "Mit dem Dampfzug zum Samichlaus",
-              "detail": "Wildnispark Zürich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/mit-dem-dampfzug-zum-samichlaus/"
-            },
-            {
-              "label": "miam-Konzerte für Kinder zwischen 0 und 6 Jahren",
-              "detail": "Uster",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/miam-konzerte-fuer-kinder-zwischen-0-und-6-jahren/"
-            },
-            {
-              "label": "European Outdoor Film Tour 26/27 - EOFT",
-              "detail": "Winterthur",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/european-outdoor-film-tour-2627-eoft-5/"
-            },
-            {
-              "label": "Zauberpark mit Kids Disco by Papagallo",
+              "label": "Kunst nach Wahl",
               "detail": "Zurich, Zürich",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/zauberpark-mit-kids-disco-by-papagallo/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/kunst-nach-wahl/"
             },
             {
-              "label": "Entrepôt - Mahmut Orhan",
-              "detail": "Warehouse",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zuerich/warehouse-mahmut-orhan_AhMfWQg"
+              "label": "Chlaus-Zmorge",
+              "detail": "Urdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/chlaus-zmorge/"
             },
             {
-              "label": "Adventskonzert",
-              "detail": "Stadthalle Bülach, Bülach",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/adventskonzert/"
+              "label": "Bewegung, Entspannung & Brunch",
+              "detail": "Turbenthal",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/bewegung-entspannung-brunch-2/"
+            },
+            {
+              "label": "Chlaus - Koffermärt Volketswil",
+              "detail": "Gemeinschaftszentrum «In der Au», Volketswil",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chlaus-koffermaert-volketswil/"
+            },
+            {
+              "label": "Dan White's Kinderzaubershow",
+              "detail": "KMM Kulturzentrum, Dürnten",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dan-whites-kinderzaubershow/"
+            },
+            {
+              "label": "Führung in der Ausstellung \"Swiss Design Collection\"",
+              "detail": "Museum für Gestaltung Zürich, Toni-Areal, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zuerich/fuehrung-in-der-ausstellung-swiss-design-collection_APQ7MTZ"
+            },
+            {
+              "label": "4. Kammerkonzert",
+              "detail": "Zurich, Zürich",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/4-kammerkonzert/"
+            },
+            {
+              "label": "Besuch von Samichlaus und Schmutzli",
+              "detail": "Mönchaltorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/besuch-von-samichlaus-und-schmutzli/"
+            },
+            {
+              "label": "Winterzauber mit de Tante Carmen",
+              "detail": "Rapidplatz, Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterzauber-mit-de-tante-carmen-1/"
+            },
+            {
+              "label": "Grittibänz Glück im Lehmofen",
+              "detail": "Dietikon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenzglueck-im-lehmofen/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/zurich/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -485,7 +485,7 @@
               "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/erhoehung-staedtische-beitraege-zurich-film-festival.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -513,7 +513,7 @@
           "url": "/fr/evenements/zurich/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

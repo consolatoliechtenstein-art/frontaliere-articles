@@ -4,17 +4,17 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "b2016bb625fec56614660771694b9461401c2ab7204bc3288b6ae6a807eb16e6",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "44558a04adbaee345c78cf93c82a5472e803bbb2f429d188625dcd1f88b4e45a",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "157",
+          "value": "152",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "noe&friends | christmas specials",
-              "detail": "Bern",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
+              "label": "Dr Samichlous chund z Bsuech",
+              "detail": "Grindelwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chund-z-bsuech/"
             },
             {
-              "label": "Stärnesinge",
-              "detail": "Gemeindeverwaltung Laupen, Laupen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+              "label": "Sale of freshly baked bread at the Oven House",
+              "detail": "Ringgenberg, Ringgenberg (BE)",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sale-of-freshly-baked-bread-at-the-oven-house/"
             },
             {
-              "label": "Märit im Advent",
-              "detail": "Schulhaus Eriswil, Eriswil",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+              "label": "Modellbahnbörse Köniz",
+              "detail": "Oberstufenzentrum Köniz, Köniz",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/modellbahnboerse-koeniz/"
             },
             {
-              "label": "Weihnachtstage auf dem Bauernhof",
-              "detail": "Oberbalm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+              "label": "Adventsschloss mit Handwerksmarkt",
+              "detail": "Burgdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsschloss-mit-handwerksmarkt/"
             },
             {
-              "label": "Grittibänz et Contes",
+              "label": "Offenes Schaudepot",
+              "detail": "Medizinsammlung Inselspital Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/offenes-schaudepot_AGM8PjV"
+            },
+            {
+              "label": "Visita guidata pubblica",
+              "detail": "Langnau i.E.",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/visita-guidata-pubblica-7/"
+            },
+            {
+              "label": "Sonntags-Zmittag von Fragile Bern Espace Mittelland in Bern",
+              "detail": "Jugendherberge Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/sonntags-zmittag-von-fragile-bern-espace-mittelland-in-bern_A6kBJ5h"
+            },
+            {
+              "label": "espace OUVERT + Open Take Club",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/espace-ouvert-open-take-club/"
             },
             {
-              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+              "label": "Hedwig Hayoz-Häfeli : Seelenfutter Teil II Sonntagnachmittag",
+              "detail": "Galerie am Königweg",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/hedwig-hayoz-haefeli-seelenfutter-teil-ii-sonntagnachmittag_A5PRbf5"
             },
             {
-              "label": "Chlouse-Märit Spiez",
-              "detail": "Spiez Marketing AG, Spiez",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
-            },
-            {
-              "label": "Concerts of the Cantate Choir Zweisimmen",
-              "detail": "Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
-            },
-            {
-              "label": "Konzerte des Cantate Chors Zweisimmen",
-              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
-            },
-            {
-              "label": "Eine Weihnachtserzählung nach Charles Dickens",
-              "detail": "Interlaken",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
+              "label": "Fugen und Flammen: Barocke Meisterwerke, zeitgenössische Klänge",
+              "detail": "Thun",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fugen-und-flammen-barocke-meisterwerke-zeitgenoessische-klaenge/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/berna/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -113,7 +113,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -153,7 +153,7 @@
           "url": "/eventi/berna/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "BE",
@@ -163,7 +163,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "157",
+          "value": "152",
           "note": "from the site’s events calendar"
         }
       ],
@@ -174,69 +174,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "noe&friends | christmas specials",
-              "detail": "Bern",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
+              "label": "Dr Samichlous chund z Bsuech",
+              "detail": "Grindelwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chund-z-bsuech/"
             },
             {
-              "label": "Stärnesinge",
-              "detail": "Gemeindeverwaltung Laupen, Laupen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+              "label": "Sale of freshly baked bread at the Oven House",
+              "detail": "Ringgenberg, Ringgenberg (BE)",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sale-of-freshly-baked-bread-at-the-oven-house/"
             },
             {
-              "label": "Märit im Advent",
-              "detail": "Schulhaus Eriswil, Eriswil",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+              "label": "Modellbahnbörse Köniz",
+              "detail": "Oberstufenzentrum Köniz, Köniz",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/modellbahnboerse-koeniz/"
             },
             {
-              "label": "Weihnachtstage auf dem Bauernhof",
-              "detail": "Oberbalm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+              "label": "Adventsschloss mit Handwerksmarkt",
+              "detail": "Burgdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsschloss-mit-handwerksmarkt/"
             },
             {
-              "label": "Grittibänz et Contes",
+              "label": "Offenes Schaudepot",
+              "detail": "Medizinsammlung Inselspital Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/offenes-schaudepot_AGM8PjV"
+            },
+            {
+              "label": "Public guided tour",
+              "detail": "Langnau i.E.",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/visita-guidata-pubblica-7/"
+            },
+            {
+              "label": "Sunday Lunch from Fragile Bern Espace Mittelland in Bern",
+              "detail": "Jugendherberge Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/sonntags-zmittag-von-fragile-bern-espace-mittelland-in-bern_A6kBJ5h"
+            },
+            {
+              "label": "espace OUVERT + Open Take Club",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/espace-ouvert-open-take-club/"
             },
             {
-              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+              "label": "Hedwig Hayoz-Häfeli: Seelenfutter Part II Sunday Afternoon",
+              "detail": "Galerie am Königweg",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/hedwig-hayoz-haefeli-seelenfutter-teil-ii-sonntagnachmittag_A5PRbf5"
             },
             {
-              "label": "Chlouse-Märit Spiez",
-              "detail": "Spiez Marketing AG, Spiez",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
-            },
-            {
-              "label": "Concerts of the Cantate Choir Zweisimmen",
-              "detail": "Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
-            },
-            {
-              "label": "Concerts of the Cantate Choir Zweisimmen",
-              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
-            },
-            {
-              "label": "Eine Weihnachtserzählung nach Charles Dickens",
-              "detail": "Interlaken",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
+              "label": "Fugen und Flammen: Barocke Meisterwerke, zeitgenössische Klänge",
+              "detail": "Thun",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fugen-und-flammen-barocke-meisterwerke-zeitgenoessische-klaenge/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/bern/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -249,7 +249,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -289,7 +289,7 @@
           "url": "/en/events/bern/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "BE",
@@ -299,7 +299,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "157",
+          "value": "152",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -310,69 +310,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "noe&friends | christmas specials",
-              "detail": "Bern",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
+              "label": "Dr Samichlous chund z Bsuech",
+              "detail": "Grindelwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chund-z-bsuech/"
             },
             {
-              "label": "Stärnesinge",
-              "detail": "Gemeindeverwaltung Laupen, Laupen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+              "label": "«Grittibänze» aus dem Holzofen 2026",
+              "detail": "Ringgenberg, Ringgenberg (BE)",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sale-of-freshly-baked-bread-at-the-oven-house/"
             },
             {
-              "label": "Märit im Advent",
-              "detail": "Schulhaus Eriswil, Eriswil",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+              "label": "Modellbahnbörse Köniz",
+              "detail": "Oberstufenzentrum Köniz, Köniz",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/modellbahnboerse-koeniz/"
             },
             {
-              "label": "Weihnachtstage auf dem Bauernhof",
-              "detail": "Oberbalm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+              "label": "Adventsschloss mit Handwerksmarkt",
+              "detail": "Burgdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsschloss-mit-handwerksmarkt/"
             },
             {
-              "label": "Grittibänz et Contes",
+              "label": "Offenes Schaudepot",
+              "detail": "Medizinsammlung Inselspital Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/offenes-schaudepot_AGM8PjV"
+            },
+            {
+              "label": "Öffentliche Führung",
+              "detail": "Langnau i.E.",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/visita-guidata-pubblica-7/"
+            },
+            {
+              "label": "Sonntags-Zmorge von Fragile Bern Espace Mittelland in Bern",
+              "detail": "Jugendherberge Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/sonntags-zmittag-von-fragile-bern-espace-mittelland-in-bern_A6kBJ5h"
+            },
+            {
+              "label": "espace OUVERT + Open Take Club",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/espace-ouvert-open-take-club/"
             },
             {
-              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+              "label": "Hedwig Hayoz-Häfeli: Seelenfutter Teil II Sonntagnachmittag",
+              "detail": "Galerie am Königweg",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/hedwig-hayoz-haefeli-seelenfutter-teil-ii-sonntagnachmittag_A5PRbf5"
             },
             {
-              "label": "Chlouse-Märit Spiez",
-              "detail": "Spiez Marketing AG, Spiez",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
-            },
-            {
-              "label": "Konzerte des Cantate Chors Zweisimmen",
-              "detail": "Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
-            },
-            {
-              "label": "Konzerte des Cantate Chors Zweisimmen",
-              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
-            },
-            {
-              "label": "Eine Weihnachtserzählung nach Charles Dickens",
-              "detail": "Interlaken",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
+              "label": "Fugen und Flammen: Barocke Meisterwerke, zeitgenössische Klänge",
+              "detail": "Thun",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fugen-und-flammen-barocke-meisterwerke-zeitgenoessische-klaenge/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/bern/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -385,7 +385,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -425,7 +425,7 @@
           "url": "/de/veranstaltungen/bern/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "BE",
@@ -435,7 +435,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "157",
+          "value": "152",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -446,69 +446,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "noe&friends | christmas specials",
-              "detail": "Bern",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/noefriends-christmas-specials/"
+              "label": "Dr Samichlous chund z Bsuech",
+              "detail": "Grindelwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chund-z-bsuech/"
             },
             {
-              "label": "Stärnesinge",
-              "detail": "Gemeindeverwaltung Laupen, Laupen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/laupen-be/staernesinge_AiCJpq5"
+              "label": "Sale of freshly baked bread at the Oven House",
+              "detail": "Ringgenberg, Ringgenberg (BE)",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sale-of-freshly-baked-bread-at-the-oven-house/"
             },
             {
-              "label": "Märit im Advent",
-              "detail": "Schulhaus Eriswil, Eriswil",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/maerit-im-advent/"
+              "label": "Modellbahnbörse Köniz",
+              "detail": "Oberstufenzentrum Köniz, Köniz",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/modellbahnboerse-koeniz/"
             },
             {
-              "label": "Journées de Noël à la ferme",
-              "detail": "Oberbalm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtstage-auf-dem-bauernhof/"
+              "label": "Adventsschloss mit Handwerksmarkt",
+              "detail": "Burgdorf",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsschloss-mit-handwerksmarkt/"
             },
             {
-              "label": "Grittibänz et Contes",
+              "label": "Offenes Schaudepot",
+              "detail": "Medizinsammlung Inselspital Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/offenes-schaudepot_AGM8PjV"
+            },
+            {
+              "label": "Visite guidée publique",
+              "detail": "Langnau i.E.",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/visita-guidata-pubblica-7/"
+            },
+            {
+              "label": "Déjeuner du dimanche de Fragile Berne Espace Mittelland à Berne",
+              "detail": "Jugendherberge Bern, Bern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/sonntags-zmittag-von-fragile-bern-espace-mittelland-in-bern_A6kBJ5h"
+            },
+            {
+              "label": "espace OUVERT + Open Take Club",
               "detail": "Biel, Biel/Bienne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grittibaenz-et-contes/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/espace-ouvert-open-take-club/"
             },
             {
-              "label": "Grittibänze-Backen im historischen «Ofehüsi Diemtigen»",
-              "detail": "Oey-Diemtigen, Diemtigen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/backen-im-historischen-ofehuesi-diemtigen-1/"
+              "label": "Hedwig Hayoz-Häfeli : Quatrième partie II Dimanche après-midi",
+              "detail": "Galerie am Königweg",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/bern/hedwig-hayoz-haefeli-seelenfutter-teil-ii-sonntagnachmittag_A5PRbf5"
             },
             {
-              "label": "Chlouse-Märit Spiez",
-              "detail": "Spiez Marketing AG, Spiez",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/chlouse-maerit-spiez-1/"
-            },
-            {
-              "label": "Concerts du chœur Cantate de Zweisimmen",
-              "detail": "Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/concerts-of-the-cantate-choir-zweisimmen/"
-            },
-            {
-              "label": "Concerts du chœur Cantate de Zweisimmen",
-              "detail": "Evang.-ref. Kirche Zweisimmen, Zweisimmen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/classique/zweisimmen/concerts-du-mois-de-fevrier-a-zweisimmen_ApjYCQD"
-            },
-            {
-              "label": "Eine Weihnachtserzählung nach Charles Dickens",
-              "detail": "Interlaken",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/eine-weihnachtserzaehlung-nach-charles-dickens/"
+              "label": "Fugen und Flammen: Barocke Meisterwerke, zeitgenössische Klänge",
+              "detail": "Thun",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fugen-und-flammen-barocke-meisterwerke-zeitgenoessische-klaenge/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/berne/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -521,7 +521,7 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/ueber-26-tonnen-zwiebeln-und-360-marktstaende-am-zibelemaerit"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -561,7 +561,7 @@
           "url": "/fr/evenements/berne/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

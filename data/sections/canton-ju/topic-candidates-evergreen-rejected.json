@@ -4,25 +4,9 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-ju::https://www.estrepublicain.fr/economie/2026/11/25/nouveaux-accords-entre-l-europe-et-la-suisse-ce-que-les-frontaliers-peuvent-en-attendre": {
+    "canton-ju::prespend-relevance:bc2faa3c:https://www.macommune.info/frontaliers-franco-suisses-le-formulaire-2041-as-a-transmettre-avant-le-1er-janvier-2027#2b4d2773": {
       "section": "canton-ju",
-      "ts": 1795662633717
-    },
-    "canton-ju::https://www.rfj.ch/rfj/actualite/region/20261125-pas-de-hausse-des-deductions-fiscales-pour-les-primes-d-assurance-maladie.html": {
-      "section": "canton-ju",
-      "ts": 1795663443043
-    },
-    "canton-ju::https://www.rfj.ch/rfj/actualite/economie/20261125-nouvelle-deduction-forfaitaire-possible-pour-les-salaries-suisses.html": {
-      "section": "canton-ju",
-      "ts": 1795663939044
-    },
-    "canton-ju::https://www.rfj.ch/rfj/actualite/economie/20261126-la-penurie-de-main-d-oeuvre-qualifiee-a-poursuivi-son-repli-en-2026.html": {
-      "section": "canton-ju",
-      "ts": 1795684613005
-    },
-    "canton-ju::https://www.rfj.ch/rfj/actualite/region/20261127-un-leger-benefice-au-budget-2027-de-la-ville-de-delemont.html": {
-      "section": "canton-ju",
-      "ts": 1795792937678
+      "ts": 1796548519651
     }
   }
 }

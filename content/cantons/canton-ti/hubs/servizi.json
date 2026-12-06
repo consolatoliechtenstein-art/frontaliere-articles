@@ -4,8 +4,8 @@
   "section": "canton-ti",
   "canton": "TI",
   "topic": "servizi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "e3902ff798388b044a4b952900f6ad739b71a42ec20036cbe90a64823dff4565",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "35e0eb79e55c321a175421a8361bf324f2b8c013bae90d93876abdd1384b1e84",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,22 +14,22 @@
     },
     {
       "id": "farmacie-di-turno",
-      "updatedAt": "2026-12-05T06:06:31.246Z",
+      "updatedAt": "2026-12-06T03:31:16.378Z",
       "keyFacts": 0
     },
     {
       "id": "aste-targhe",
-      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "updatedAt": "2026-12-05T20:28:48.727Z",
       "keyFacts": 1
     },
     {
       "id": "meteo",
-      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "updatedAt": "2026-12-06T01:52:01.762Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -111,7 +111,7 @@
           ],
           "sourceName": "Servizio ufficiale dei turni farmacia",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-12-05T06:06:31.246Z"
+          "updatedAt": "2026-12-06T03:31:16.378Z"
         },
         {
           "id": "aste-targhe",
@@ -135,7 +135,7 @@
           ],
           "sourceName": "Ufficio cantonale della circolazione",
           "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -144,32 +144,32 @@
           "items": [
             {
               "label": "Bellinzona",
-              "value": "5 °C",
-              "detail": "oggi da 4 a 10 °C"
+              "value": "4 °C",
+              "detail": "oggi da 2 a 9 °C"
             },
             {
               "label": "Chiasso",
+              "value": "1 °C",
+              "detail": "oggi da 1 a 9 °C"
+            },
+            {
+              "label": "Locarno",
               "value": "4 °C",
               "detail": "oggi da 3 a 10 °C"
             },
             {
-              "label": "Locarno",
-              "value": "6 °C",
-              "detail": "oggi da 4 a 12 °C"
-            },
-            {
               "label": "Lugano",
-              "value": "2 °C",
-              "detail": "oggi da 4 a 11 °C"
+              "value": "4 °C",
+              "detail": "oggi da 3 a 9 °C"
             },
             {
               "label": "Mendrisio",
-              "value": "4 °C",
-              "detail": "oggi da 3 a 9 °C"
+              "value": "1 °C",
+              "detail": "oggi da 2 a 7 °C"
             }
           ],
           "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -207,7 +207,7 @@
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -295,7 +295,7 @@
           "url": "/meteo-frontalieri/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "TI",
@@ -374,7 +374,7 @@
           ],
           "sourceName": "Official pharmacy duty service",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-12-05T06:06:31.246Z"
+          "updatedAt": "2026-12-06T03:31:16.378Z"
         },
         {
           "id": "aste-targhe",
@@ -398,7 +398,7 @@
           ],
           "sourceName": "Cantonal road traffic office",
           "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -407,32 +407,32 @@
           "items": [
             {
               "label": "Bellinzona",
-              "value": "5 °C",
-              "detail": "today from 4 to 10 °C"
+              "value": "4 °C",
+              "detail": "today from 2 to 9 °C"
             },
             {
               "label": "Chiasso",
+              "value": "1 °C",
+              "detail": "today from 1 to 9 °C"
+            },
+            {
+              "label": "Locarno",
               "value": "4 °C",
               "detail": "today from 3 to 10 °C"
             },
             {
-              "label": "Locarno",
-              "value": "6 °C",
-              "detail": "today from 4 to 12 °C"
-            },
-            {
               "label": "Lugano",
-              "value": "2 °C",
-              "detail": "today from 4 to 11 °C"
+              "value": "4 °C",
+              "detail": "today from 3 to 9 °C"
             },
             {
               "label": "Mendrisio",
-              "value": "4 °C",
-              "detail": "today from 3 to 9 °C"
+              "value": "1 °C",
+              "detail": "today from 2 to 7 °C"
             }
           ],
           "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -470,7 +470,7 @@
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -553,7 +553,7 @@
           "url": "/en/commute-weather/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "TI",
@@ -632,7 +632,7 @@
           ],
           "sourceName": "Offizieller Apotheken-Notfalldienst",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-12-05T06:06:31.246Z"
+          "updatedAt": "2026-12-06T03:31:16.378Z"
         },
         {
           "id": "aste-targhe",
@@ -656,7 +656,7 @@
           ],
           "sourceName": "Kantonales Strassenverkehrsamt",
           "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -665,32 +665,32 @@
           "items": [
             {
               "label": "Bellinzona",
-              "value": "5 °C",
-              "detail": "heute 4 bis 10 °C"
+              "value": "4 °C",
+              "detail": "heute 2 bis 9 °C"
             },
             {
               "label": "Chiasso",
+              "value": "1 °C",
+              "detail": "heute 1 bis 9 °C"
+            },
+            {
+              "label": "Locarno",
               "value": "4 °C",
               "detail": "heute 3 bis 10 °C"
             },
             {
-              "label": "Locarno",
-              "value": "6 °C",
-              "detail": "heute 4 bis 12 °C"
-            },
-            {
               "label": "Lugano",
-              "value": "2 °C",
-              "detail": "heute 4 bis 11 °C"
+              "value": "4 °C",
+              "detail": "heute 3 bis 9 °C"
             },
             {
               "label": "Mendrisio",
-              "value": "4 °C",
-              "detail": "heute 3 bis 9 °C"
+              "value": "1 °C",
+              "detail": "heute 2 bis 7 °C"
             }
           ],
           "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -728,7 +728,7 @@
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -811,7 +811,7 @@
           "url": "/de/pendler-wetter/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "TI",
@@ -890,7 +890,7 @@
           ],
           "sourceName": "Service officiel des pharmacies de garde",
           "sourceUrl": "https://www.ofct.ch/farmacieturno/",
-          "updatedAt": "2026-12-05T06:06:31.246Z"
+          "updatedAt": "2026-12-06T03:31:16.378Z"
         },
         {
           "id": "aste-targhe",
@@ -914,7 +914,7 @@
           ],
           "sourceName": "Office cantonal de la circulation",
           "sourceUrl": "https://www.carieauktion.ti.ch/ecari-auktion/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -923,32 +923,32 @@
           "items": [
             {
               "label": "Bellinzona",
-              "value": "5 °C",
-              "detail": "aujourd’hui de 4 à 10 °C"
+              "value": "4 °C",
+              "detail": "aujourd’hui de 2 à 9 °C"
             },
             {
               "label": "Chiasso",
+              "value": "1 °C",
+              "detail": "aujourd’hui de 1 à 9 °C"
+            },
+            {
+              "label": "Locarno",
               "value": "4 °C",
               "detail": "aujourd’hui de 3 à 10 °C"
             },
             {
-              "label": "Locarno",
-              "value": "6 °C",
-              "detail": "aujourd’hui de 4 à 12 °C"
-            },
-            {
               "label": "Lugano",
-              "value": "2 °C",
-              "detail": "aujourd’hui de 4 à 11 °C"
+              "value": "4 °C",
+              "detail": "aujourd’hui de 3 à 9 °C"
             },
             {
               "label": "Mendrisio",
-              "value": "4 °C",
-              "detail": "aujourd’hui de 3 à 9 °C"
+              "value": "1 °C",
+              "detail": "aujourd’hui de 2 à 7 °C"
             }
           ],
           "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -986,7 +986,7 @@
               "url": "https://www.eoc.ch/media-e-news/news/2026/stop-violenza.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -1066,7 +1066,7 @@
           "url": "/fr/meteo-frontaliers/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

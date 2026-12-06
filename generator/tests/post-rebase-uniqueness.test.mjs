@@ -1014,3 +1014,31 @@ function assertWorkflowRebaseGate(workflow) {
 test('entrambi i generatori controllano la registry dopo il rebase e bloccano un esito negativo', () => {
   for (const workflow of [WORKFLOW, CORE_WORKFLOW]) assertWorkflowRebaseGate(workflow);
 });
+
+test('righe parziali (decisione 17): due articoli senza la stessa lingua non sono un duplicato di slug', () => {
+  // Nessun `de` su nessuno dei due: `undefined === undefined` NON e' una collisione.
+  const partialOld = { it: 'articolo-parziale-uno', en: 'partial-article-one', fr: 'article-partiel-un' };
+  const partialNew = { it: 'articolo-parziale-due', en: 'partial-article-two', fr: 'article-partiel-deux' };
+  const producedBase = snapshot({ [FIRST.section]: { ids: ['articolo-parziale-uno'], localizedSlugs: { 'articolo-parziale-uno': partialOld } } });
+  const both = {
+    [FIRST.section]: {
+      ids: ['articolo-parziale-uno', 'articolo-parziale-due'],
+      localizedSlugs: { 'articolo-parziale-uno': partialOld, 'articolo-parziale-due': partialNew },
+    },
+  };
+  const { violations } = findPostRebaseViolations({ producedBase, produced: snapshot(both), against: snapshot(both) });
+  assert.deepEqual(violations.filter((v) => v.kind === 'duplicate-localized-slug'), []);
+  // Una collisione vera sulla lingua pubblicata resta rossa anche con le righe parziali.
+  const clash = {
+    [FIRST.section]: {
+      ids: ['articolo-parziale-uno', 'articolo-parziale-due'],
+      localizedSlugs: {
+        'articolo-parziale-uno': partialOld,
+        'articolo-parziale-due': { ...partialNew, en: partialOld.en },
+      },
+    },
+  };
+  const found = findPostRebaseViolations({ producedBase, produced: snapshot(clash), against: snapshot(clash) }).violations
+    .filter((v) => v.kind === 'duplicate-localized-slug');
+  assert.deepEqual(found.map((v) => v.locale), ['en']);
+});

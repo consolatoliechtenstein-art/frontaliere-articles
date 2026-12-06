@@ -124,12 +124,19 @@ export function pendingTranslationFieldDescriptors(data) {
   return fields;
 }
 
-/** Only fields without a usable locale translation are retried. */
-export function missingPendingTranslationFields(data) {
+/**
+ * Only fields without a usable locale translation are retried.
+ *
+ * `excludeLocales`: lingue gia' escluse dalla pubblicazione (pubblicazione
+ * parziale, decisione 17): i loro campi mancano per scelta e non si contano
+ * piu' come difetto dell'articolo.
+ */
+export function missingPendingTranslationFields(data, { excludeLocales = [] } = {}) {
   const bodyPending = new Set(
     pendingBodyTranslations(data).map(({ locale, field }) => `${locale}.${field}`),
   );
   return pendingTranslationFieldDescriptors(data)
+    .filter(({ locale }) => !excludeLocales.includes(locale))
     .filter(({ key, locale, field, source, faqIndex, faqPart }) => {
       const content = data?.content?.[locale];
       const value = faqPart ? content?.faq?.[faqIndex]?.[faqPart] : content?.[field];
