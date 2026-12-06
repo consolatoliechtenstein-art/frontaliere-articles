@@ -155,13 +155,25 @@ const namesRegExp = (names) => new RegExp(`\\b(?:${names.join('|')})\\b`);
 const BORDER_AMBIGUOUS = ['gaggiolo', 'brogeda', 'ceresio', 'ponte tresa'];
 const BORDER_AMBIGUOUS_RE = namesRegExp(BORDER_AMBIGUOUS);
 /**
+ * Italian comuni whose own name holds «Ticino» (the river), normalizeText
+ * output: Lombardy (Boffalora sopra Ticino, Bernate Ticino, Vizzola Ticino,
+ * Santo Stefano Ticino) and Piedmont (Castelletto sopra Ticino, Marano
+ * Ticino). They are not the canton. canton-classifier.mjs keeps its own
+ * wider pattern on the original text (it cannot be imported from here: it
+ * imports this module).
+ */
+export const ITALIAN_TICINO_COMUNI = Object.freeze([
+  'boffalora sopra ticino', 'bernate ticino', 'vizzola ticino', 'santo stefano ticino',
+  'castelletto sopra ticino', 'castelletto ticino', 'marano ticino',
+]);
+/**
  * Italian places whose name contains a Ticino one, blanked before reading for
  * canton-ti: Ponte Chiasso (Como) holds «chiasso», Brissago-Valtravaglia (VA)
  * «brissago», the Tre Valli Varesine «tre valli», the Valle and Parco del
  * Ticino (Lombardy) «ticino», Porto Ceresio and Lavena Ponte Tresa (VA) the
  * border names above.
  */
-const ITALIAN_BORDER_HOMONYMS_RE = /\b(?:lavena ponte tresa|ponte chiasso|brissago valtravaglia|porto ceresio|tre valli varesine|(?:valle|parco|parco lombardo|parco regionale) del ticino)\b/g;
+const ITALIAN_BORDER_HOMONYMS_RE = new RegExp(`\\b(?:lavena ponte tresa|ponte chiasso|brissago valtravaglia|porto ceresio|tre valli varesine|(?:valle|parco|parco lombardo|parco regionale) del ticino|${ITALIAN_TICINO_COMUNI.join('|')})\\b`, 'g');
 
 /**
  * The area a reading is made for. `local` is the one of the frontaliere
@@ -482,6 +494,26 @@ function placesOf(sentence, tokens, area) {
   return places;
 }
 
+/**
+ * Nouns a demonym can qualify without naming the athlete or the club: the
+ * crowd and the others around the event («tifosi ticinesi»).
+ */
+const NOT_THE_ATHLETE = new Set([
+  'tifosi', 'tifoso', 'pubblico', 'spettatori', 'spettatore', 'sostenitori', 'supporter',
+  'appassionati', 'folla', 'ultras', 'curva', 'organizzatori', 'organizzatore', 'autorita',
+  'giornalisti', 'stampa', 'sponsor', 'cittadini', 'media', 'televisione', 'radio',
+]);
+
+/**
+ * A demonym tied to the sporting subject: one that does not qualify the crowd
+ * («il tennista ticinese», «il ticinese Rossi», not «tifosi ticinesi»).
+ */
+function demonymOfAthlete(tokens, area) {
+  return tokens.some((token, i) => area.adjectives.test(token.norm)
+    && !NOT_THE_ATHLETE.has(tokens[i - 1]?.norm)
+    && !NOT_THE_ATHLETE.has(tokens[i + 1]?.norm));
+}
+
 /** Stem occurrences whose event is placed in the area. */
 function localStemHits(text, area = AREAS.local) {
   if (!text || typeof text !== 'string') return 0;
@@ -512,7 +544,7 @@ function localStemHits(text, area = AREAS.local) {
         // The venue is the event place nearest to the sport word, so «vince a
         // Parigi, poi si allena a Tenero» is Paris's, not Tenero's.
         let ticinoAthleteAtHome = false;
-        if (area.adjectives !== undefined && area.adjectives.test(normalizeText(sentence))) {
+        if (area.adjectives !== undefined && demonymOfAthlete(tokens, area)) {
           let venue = null;
           for (const place of places) {
             if (!place.event) continue;

@@ -356,6 +356,14 @@ test('Ticino only: sport is the club or the athlete of Ticino, never the venue a
   }
   // L'atleta ticinese conta con la sede nel cantone, come prima non conta da solo o altrove.
   assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince a Parigi'), false);
+  // Il demonimo conta se lega l'atleta o la squadra, non il pubblico; la sede da sola non basta.
+  assert.equal(isTicinoLocalNews('Federer vince a Tenero davanti ai tifosi ticinesi'), false);
+  assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Zurigo'), false);
+  assert.equal(isTicinoLocalNews("L'HC Lugano batte lo Zurigo alla Cornèr Arena"), true);
+  // Comuni italiani che hanno «Ticino» nel nome non sono il cantone.
+  for (const text of ['Incidente a Boffalora sopra Ticino', 'Incidente a Bernate Ticino', 'Rapina a Marano Ticino']) {
+    assert.equal(isTicinoLocalNews(text), false, text);
+  }
   // Il luogo e' quello piu' vicino alla parola sportiva, non uno qualsiasi della frase.
   assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Parigi, poi si allena a Tenero'), false);
   assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Lugano davanti al pubblico di casa'), true);
