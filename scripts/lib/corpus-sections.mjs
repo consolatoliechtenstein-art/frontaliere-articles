@@ -432,5 +432,155 @@ export function sectionForBodyPath(rel, coreList = activeCorpusCoreEntries()) {
   return owner ? { section: owner.section, id, locale } : null;
 }
 
+// ── Pagina emessa per lingua ────────────────────────────────────────────────
+//
+// Il sito pubblica anche articoli con lingue parziali: italiano piu' le lingue
+// verificate. Una lingua mancante non ha pagina, link, feed ne' hreflang. Chi
+// ELENCA pagine (le pagine d'archivio che build-api annuncia in sitemap, le
+// card dell'hub di refresh-hub-landing) deve contare e filtrare con la stessa
+// regola dell'emettitore (`engine/ogPagesPlugin.ts`), altrimenti annuncia o
+// linka pagine che non esistono. Regola «pagina emessa»:
+//   - la riga della mappa slug dell'articolo ha lo slug di quella lingua
+//     (non vuoto);
+//   - se la lingua non e' `it`, esiste anche il corpo di quella lingua. Se il
+//     corpo IT non c'e' (checkout parziale) l'articolo non si puo' giudicare e
+//     resta la sola regola dello slug, come nell'engine;
+//   - un articolo SENZA riga nella mappa slug non e' descritto dal registro:
+//     resta incluso, come fanno gli emettitori d'archivio (nessun cambio per
+//     dati completi).
+// Implementata qui e non importata da `engine/shared/articleReaderSource.mjs`
+// perche' `isArticleLocalePageEmitted` esiste solo nell'engine del lockstep piu'
+// recente: serve con l'engine di main e con quello nuovo. Il predicato e' lo
+// stesso, riga per riga. Questo modulo e' gia' un input di entrambi i
+// publisher, cosi' la regola non aggiunge un file fuori dai loro filtri.
+
+/**
+ * Stessa funzione di `isArticleLocalePageEmitted` dell'engine: serve lo slug
+ * della lingua E, per le lingue non italiane, il corpo di quella lingua.
+ *
+ * @param {string | undefined} slug
+ * @param {boolean} hasItalianBody
+ * @param {boolean} hasLocaleBody
+ * @returns {boolean}
+ */
+export function isArticleLocalePageEmitted(slug, hasItalianBody, hasLocaleBody) {
+  if (typeof slug !== 'string' || slug.trim().length === 0) return false;
+  return !(hasItalianBody && !hasLocaleBody);
+}
+
+/**
+ * Presenza dei corpi: un elenco di directory per lingua, non una lettura per
+ * articolo. Il file di corpo si chiama `<articleId>.ts` (1:1 con l'id, come
+ * assume il fast path dell'engine). Una cartella assente vale insieme vuoto.
+ *
+ * @param {{ readdirSync: Function }} fs
+ * @param {{ join: Function }} np
+ * @param {string} root
+ * @param {string} bodyDir cartella dei corpi della sezione, relativa a `root`
+ * @param {readonly string[]} locales
+ * @returns {(locale: string, articleId: string) => boolean}
+ */
+export function createBodyPresence(fs, np, root, bodyDir, locales) {
+  /** @type {Map<string, Set<string>>} */
+  const ids = new Map();
+  for (const locale of locales) {
+    const set = new Set();
+    let files = [];
+    try {
+      files = fs.readdirSync(np.join(root, bodyDir, locale));
+    } catch (error) {
+      if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') throw error;
+    }
+    for (const file of files) {
+      if (typeof file === 'string' && file.endsWith('.ts')) set.add(file.slice(0, -'.ts'.length));
+    }
+    ids.set(locale, set);
+  }
+  return (locale, articleId) => ids.get(locale)?.has(articleId) ?? false;
+}
+
+/**
+ * Se l'articolo ha la pagina in `locale`.
+ *
+ * @param {string} articleId
+ * @param {string} locale
+ * @param {Readonly<Record<string, Partial<Record<string, string>>>>} urlSlugs mappa slug della sezione
+ * @param {(locale: string, articleId: string) => boolean} hasBody
+ * @returns {boolean}
+ */
+export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody) {
+  const row = urlSlugs?.[articleId];
+  if (!row) return true;
+  return isArticleLocalePageEmitted(
+    row[locale],
+    hasBody('it', articleId),
+    locale === 'it' ? true : hasBody(locale, articleId),
+  );
+}
+
+/**
+ * La parte dell'unione d'archivio che ha una pagina in `locale`.
+ *
+ * @param {Iterable<string>} union
+ * @param {Readonly<Record<string, Partial<Record<string, string>>>>} urlSlugs
+ * @param {string} locale
+ * @param {(locale: string, articleId: string) => boolean} hasBody
+ * @returns {Set<string>}
+ */
+export function archiveSlugsForLocale(union, urlSlugs, locale, hasBody) {
+  const out = new Set();
+  for (const id of union) {
+    if (articleHasLocalePage(id, locale, urlSlugs, hasBody)) out.add(id);
+  }
+  return out;
+}
+
+/**
+ * Numero di pagine d'archivio per lingua: `ceil(articoli con pagina / pageSize)`,
+ * almeno 1 (una pagina vuota viene comunque emessa). Stessa formula e stessa
+ * dimensione di pagina dell'emettitore (`renderArticleHubPagesCore`); l'ordine
+ * degli articoli nelle pagine non entra nel conteggio.
+ *
+ * @param {{
+ *   union: Iterable<string>,
+ *   urlSlugs: Readonly<Record<string, Partial<Record<string, string>>>>,
+ *   locales: readonly string[],
+ *   pageSize: number,
+ *   hasBody: (locale: string, articleId: string) => boolean,
+ * }} args
+ * @returns {Record<string, number>}
+ */
+export function archivePagesByLocale({ union, urlSlugs, locales, pageSize, hasBody }) {
+  if (!Number.isInteger(pageSize) || pageSize < 1) {
+    throw new Error(`archivePagesByLocale: pageSize non valido (${pageSize})`);
+  }
+  const all = [...union];
+  return Object.fromEntries(
+    locales.map((locale) => {
+      const total = archiveSlugsForLocale(all, urlSlugs, locale, hasBody).size;
+      return [locale, Math.max(1, Math.ceil(total / pageSize))];
+    }),
+  );
+}
+
+/**
+ * Le pagine d'archivio da elencare, lingua per lingua: page-1..page-N dove N e'
+ * il conteggio di QUELLA lingua. `baseOf(locale)` da' il path di page-1.
+ *
+ * @param {Record<string, number>} pagesByLocale
+ * @param {(locale: string) => string} baseOf
+ * @returns {{ locale: string, page: number, loc: string }[]}
+ */
+export function archivePageLocs(pagesByLocale, baseOf) {
+  const out = [];
+  for (const [locale, pages] of Object.entries(pagesByLocale)) {
+    const base = baseOf(locale);
+    for (let page = 1; page <= pages; page++) {
+      out.push({ locale, page, loc: page === 1 ? base : `${base.slice(0, -1)}/page-${page}/` });
+    }
+  }
+  return out;
+}
+
 /** Ogni sezione nota al core, attiva o no (per controlli di collisione, mai per costruire). */
 export const KNOWN_SECTION_IDS = Object.freeze(Object.keys(ARTICLE_SECTION_CORE_ALL));

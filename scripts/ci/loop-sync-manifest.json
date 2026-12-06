@@ -2786,8 +2786,8 @@
       "reason": "Le sezioni articolo viste dal pubblicatore: superfici sorgente derivate da ARTICLE_SECTION_CORE (+ corpusPath), nomi della superficie pubblicata in dist/api per tipo, politica dei pavimenti per tipo. Corpus-only perche' build-api, i pavimenti e la superficie dist/api esistono solo in questo repo; il sito consuma i JSON via HTTP.",
       "baseline": {
         "site": null,
-        "corpus": "580f18b97f61fe7e",
-        "alignedAt": "2026-10-06"
+        "corpus": "1c89d31bd46b4478",
+        "alignedAt": "2026-12-06"
       }
     },
     {
