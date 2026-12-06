@@ -403,4 +403,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'argovia-servizi-premi-2027',
+ category: 'pratico',
+ date: '2026-12-06T07:36:17.177Z',
+ image: '/images/blog/article-riduzione-premi-argovia-2027.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['AG'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

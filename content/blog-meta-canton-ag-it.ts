@@ -111,6 +111,9 @@ const blogMetaCantonAgIt: Record<string, string> = {
     'blog.article.argovia-uso-gomma-polizia.title': 'Argovia: no al registro sistematico dei colpi di gomma',
     'blog.article.argovia-uso-gomma-polizia.excerpt': 'Tra il 2023 e il 2025 la polizia argoviese ha usato il Gummischrot cinque volte, sempre in relazione a partite di FC Aarau o FC Baden.',
     'blog.article.argovia-uso-gomma-polizia.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.argovia-servizi-premi-2027.title': 'Argovia: rientri gratis e domanda premi entro il 2026',
+    'blog.article.argovia-servizi-premi-2027.excerpt': 'Il portale offre servizi online del Cantone e dei Comuni argoviesi.',
+    'blog.article.argovia-servizi-premi-2027.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonAgIt;
