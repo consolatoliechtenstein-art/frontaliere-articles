@@ -577,7 +577,7 @@ function splitQName(qname) {
  */
 function parseXml(raw) {
   const text = String(raw || '').replace(/^﻿/, '');
-  const document = { children: [], scope: new Map([['xml', XML_NS]]), qname: null };
+  const document = { children: [], scope: new Map([['xml', XML_NS]]), qname: null, base: '' };
   const stack = [document];
   let count = 0;
   for (const match of text.matchAll(XML_TOKEN_RX)) {
@@ -602,15 +602,41 @@ function parseXml(raw) {
       if (name === 'xmlns') scope.set('', value.trim());
       else if (name.startsWith('xmlns:')) scope.set(name.slice(6), value.trim());
     }
+    const base = effectiveBase(parent.base, attrs.get('xml:base'));
     const { prefix, local } = splitQName(match[2]);
     const ns = prefix === null ? null : prefix ? (scope.get(prefix) ?? null) : (scope.get('') ?? '');
-    const element = { qname: match[2], local, ns, attrs, scope, children: [], innerStart: match.index + match[0].length, inner: '' };
+    const element = { qname: match[2], local, ns, attrs, scope, children: [], base, innerStart: match.index + match[0].length, inner: '' };
     parent.children.push(element);
     if (!match[4]) stack.push(element);
   }
   // Elementi rimasti aperti a fine documento: chiusi li'.
   while (stack.length > 1) { const open = stack.pop(); open.inner = text.slice(open.innerStart); }
   return document.children.length === 1 ? document.children[0] : null;
+}
+
+/**
+ * `xml:base` effettivo di un elemento (XML Base): il valore dichiarato si
+ * risolve contro quello ereditato dall'antenato; senza dichiarazione si
+ * eredita. '' = nessuna base. Una base che non diventa assoluta (relativa senza
+ * antenato assoluto, o non valida) resta non assoluta: `resolveXmlLink` la
+ * tratta come non risolvibile (fail-closed), mai come assenza di base.
+ */
+function effectiveBase(inherited, declared) {
+  if (declared === undefined) return inherited;
+  const value = declared.replace(/&amp;/g, '&').trim();
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+    try { return new URL(value).href; } catch { return value; }
+  }
+  if (inherited && /^[a-z][a-z0-9+.-]*:/i.test(inherited)) {
+    try { return new URL(value, inherited).href; } catch { return value; }
+  }
+  return value || inherited;
+}
+
+/** Link assoluto secondo `xml:base`; null se la base e' dichiarata ma non assoluta/valida. */
+function resolveXmlLink(raw, base) {
+  if (!base) return raw;
+  try { return new URL(raw, base).href; } catch { return null; }
 }
 
 /** Valore di un attributo con prefisso nel namespace dato (`rdf:about`), mai il solo nome locale. */
@@ -653,18 +679,29 @@ function collectEntries(element, feed, out = []) {
 
 function entryIdentity(entry, feed) {
   const urls = [];
+  // `xml:base` (Atom, RDF/XML): un link relativo si rende assoluto contro la base
+  // ereditata da feed, voce e dall'elemento stesso PRIMA del confronto. Una base
+  // dichiarata ma non assoluta rende il link non risolvibile: la voce non puo'
+  // provare l'identita' (`unresolvable`), mai ripiegare sul percorso grezzo.
+  const honorsBase = feed.kind === 'atom' || feed.kind === 'rdf';
+  let unresolvable = false;
+  const push = (raw, base) => {
+    const resolved = honorsBase ? resolveXmlLink(raw, base) : raw;
+    if (resolved === null) unresolvable = true;
+    else urls.push(resolved);
+  };
   // `rdf:about`: attributo nel namespace RDF (qualunque prefisso dichiarato);
   // un `about` senza prefisso o di un'estensione non e' identita'.
   if (feed.kind === 'rdf') {
     const about = namespacedAttr(entry, RDF_NS, 'about');
-    if (about) urls.push(about.replace(/&amp;/g, '&'));
+    if (about) push(about.replace(/&amp;/g, '&'), entry.base);
   }
   for (const link of nativeChildren(entry, feed, 'link')) {
     const href = link.attrs.get('href');
     const rel = link.attrs.get('rel');
-    if (href && (!rel || rel === 'alternate')) urls.push(href.replace(/&amp;/g, '&'));
+    if (href && (!rel || rel === 'alternate')) push(href.replace(/&amp;/g, '&'), link.base);
     const value = unwrapCdata(link.inner).replace(/&amp;/g, '&');
-    if (value) urls.push(value);
+    if (value) push(value, link.base);
   }
   for (const local of ['guid', 'id']) {
     for (const element of nativeChildren(entry, feed, local)) {
@@ -678,7 +715,7 @@ function entryIdentity(entry, feed) {
     }
   }
   const rawTitle = unwrapCdata(nativeChildren(entry, feed, 'title')[0]?.inner || '');
-  return { urls, title: htmlToText(rawTitle.includes('&lt;') ? rawTitle.replace(/&lt;/g, '<').replace(/&gt;/g, '>') : rawTitle) };
+  return { urls, unresolvable, title: htmlToText(rawTitle.includes('&lt;') ? rawTitle.replace(/&lt;/g, '<').replace(/&gt;/g, '>') : rawTitle) };
 }
 
 /** La sola voce del feed che corrisponde alla notizia; null se nessuna o piu' di una. */
@@ -687,6 +724,7 @@ function matchingFeedEntry(root, feed, ref) {
   const verified = collectEntries(root, feed)
     .map((entry) => {
       const identity = entryIdentity(entry, feed);
+      if (identity.unresolvable) return { entry, verdict: 'unknown', by: null };
       return { entry, ...verifySourceIdentity({ urls: identity.urls, titles: [identity.title] }, ref) };
     })
     .filter((item) => item.verdict === 'match');

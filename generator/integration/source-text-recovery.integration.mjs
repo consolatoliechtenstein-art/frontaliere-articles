@@ -1017,3 +1017,32 @@ test('pagina: ogni canonical, ogni og:url e ogni url JSON-LD devono corrisponder
   // Nessuna dichiarazione: regola di prima (qui senza titolo coincidente: nessun testo di meta, solo paragrafi se la radice e' verificata).
   assert.equal(metaAndParagraphsText(doc(''), ref), '');
 });
+
+test('atom xml:base: feed, voce e discendente rendono assoluti i link relativi prima del confronto', () => {
+  const body = (fact) => `<content type="html">&lt;p&gt;${fact.repeat(3)}&lt;/p&gt;</content>`;
+  const atom = (entries, feedBase = 'https://www.example.ch/') => `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xml:base="${feedBase}">${entries}</feed>`;
+  const requested = { sourceUrl: PAGE_URL, headline: 'Titolo diverso' };
+  // Base sul feed: `news/credito-strada-cantonale` -> https://www.example.ch/news/credito-strada-cantonale.
+  const viaFeed = atom(`<entry><title>A</title><link rel="alternate" href="news/credito-strada-cantonale"/>${body(FACT)}</entry>`
+    + `<entry><title>B</title><link rel="alternate" href="news/altra"/>${body(OTHER_FACT)}</entry>`);
+  assert.match(extractFeedText(viaFeed, requested), /credito di 120 000 franchi/);
+  assert.doesNotMatch(extractFeedText(viaFeed, requested), /valico|camion/);
+  // Base sulla voce, che ridefinisce quella del feed (percorso relativo alla base del feed).
+  const viaEntry = atom(`<entry xml:base="news/"><title>A</title><link rel="alternate" href="credito-strada-cantonale"/>${body(FACT)}</entry>`
+    + `<entry xml:base="altro/"><title>B</title><link rel="alternate" href="credito-strada-cantonale"/>${body(OTHER_FACT)}</entry>`);
+  assert.match(extractFeedText(viaEntry, requested), /credito di 120 000 franchi/);
+  assert.doesNotMatch(extractFeedText(viaEntry, requested), /valico|camion/);
+  // Base sul discendente (il link) che ridefinisce quella della voce.
+  const viaLink = atom(`<entry xml:base="https://altro.example.org/x/"><title>A</title><link rel="alternate" xml:base="https://www.example.ch/news/" href="credito-strada-cantonale"/>${body(FACT)}</entry>`);
+  assert.match(extractFeedText(viaLink, requested), /credito di 120 000 franchi/);
+  assert.doesNotMatch(extractFeedText(viaLink, requested), /valico|camion/);
+  // Un'identita' diversa resta rifiutata: stessa href relativa, base di un'altra notizia/sito.
+  const otherBase = atom(`<entry xml:base="https://www.example.ch/altre/"><title>A</title><link rel="alternate" href="credito-strada-cantonale"/>${body(OTHER_FACT)}</entry>`);
+  assert.equal(extractFeedText(otherBase, requested), '');
+  const otherSite = atom(`<entry><title>A</title><link rel="alternate" href="news/credito-strada-cantonale"/>${body(OTHER_FACT)}</entry>`, 'https://www.altro.ch/');
+  assert.equal(extractFeedText(otherSite, requested), '');
+  // Base relativa senza antenato assoluto: non risolvibile, mai ripiego sul percorso grezzo
+  // ne' sul titolo uguale a quello richiesto.
+  const unresolved = atom(`<entry><title>${HEADLINE}</title><link rel="alternate" href="news/credito-strada-cantonale"/>${body(OTHER_FACT)}</entry>`, 'relativa/');
+  assert.equal(extractFeedText(unresolved, REF), '');
+});
