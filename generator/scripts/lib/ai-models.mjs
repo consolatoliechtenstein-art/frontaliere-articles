@@ -46,10 +46,10 @@ import { recordLlmProviderRequest } from './llm-call-metrics.mjs';
  * - Google Gemini + Gemma — retired after the Banana Pro incident. The
  *   historical model parser remains only for score/ledger compatibility and
  *   never accepts or exports a Google credential.
- * - Groq (GROQ_API_KEY) — Ultra-fast inference, OpenAI-compatible
- *   Llama 4 Scout, Llama 3.3 70B, Qwen3 32B, Kimi K2, GPT-OSS (1000 req/day each)
- * - OpenRouter (OPENROUTER_API_KEY) — Free tier with 50 req/day
- *   Llama 3.3 70B, Gemma 3 27B, Mistral Small 3.1, DeepSeek R1 Zero, etc. (all ":free")
+ * - Groq (GROQ_API_KEY) — OpenAI-compatible inference; GPT-OSS model IDs are
+ *   active in DEFAULT_CHAIN. Retired Llama/Qwen/Compound IDs remain catalogued.
+ * - OpenRouter (OPENROUTER_API_KEY) — Free `:free` endpoints. Retired IDs remain
+ *   catalogued; current endpoints are pinned below and expanded by discovery.
  * - Cerebras (CEREBRAS_API_KEY) — Ultra-fast inference (free tier)
  *   Llama 3.1 8B/70B, Llama 3.3 70B — very low latency
  * - Together AI (TOGETHER_API_KEY) — Free tier inference
@@ -218,6 +218,16 @@ export const AI_MODELS = Object.freeze({
   // ── OpenRouter free models discovered 2026-05-18 (replace removed Chutes/dead OR ids) ──
   OR_DEEPSEEK_V4_FLASH: 'openrouter/deepseek/deepseek-v4-flash:free',
   OR_LLAMA_3_2_3B:      'openrouter/meta-llama/llama-3.2-3b-instruct:free',
+
+  // ── OpenRouter free models verified in the live endpoint catalog (2026-12-06) ──
+  OR_NEMOTRON_3_ULTRA_550B: 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+  OR_ERNIE_5_5_FLASH:       'openrouter/baidu/ernie-5.5-flash-preview:free',
+  OR_NEMOTRON_3_5_SUPER_VL: 'openrouter/nvidia/nemotron-3.5-super-vl:free',
+  OR_NEMOTRON_3_5_LIGHTNING:'openrouter/nvidia/nemotron-3.5-lightning:free',
+  OR_PARTICLE_1:            'openrouter/particle-ai/particle-1:free',
+  OR_NEMOTRON_3_NANO_OMNI:  'openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  OR_FLINT_1_1:             'openrouter/recursive/flint-v1.1:free',
+  OR_LFM3_1_7B:             'openrouter/liquid/lfm-3-1.7b:free',
 
   // ── Groq additional models (OpenAI-compatible, ultra-fast inference) ──
   GROQ_GEMMA2_9B:      'groq/gemma2-9b-it',
@@ -404,15 +414,18 @@ export const AI_MODELS = Object.freeze({
  * Dynamically re-sorted by success/failure scores during the run.
  * Each GitHub Models model has its own daily limit (UserByModelByDay),
  * so using 24 GH Models gives us 24× the capacity with one API key.
- * Groq models add ultra-fast inference as fallback (9 models, 1000 req/day each).
- * OpenRouter adds 50 extra free requests per day (7 :free models).
+ * Groq adds its currently active inference models as fallbacks.
+ * OpenRouter contributes 10 explicitly pinned free chat endpoints; discovery
+ * also adds currently listed free endpoints when its API key is available.
  * NVIDIA, Cohere, Cloudflare and Z.AI provide additional fallback capacity
  * (Cerebras, Together, Fireworks, HuggingFace, SambaNova and Mistral are
  * retired since 2026-09-25: see RETIRED_FREE_PROVIDERS).
  *
- * Total: 44 models since 2026-12-05 (was 70). Six Groq ids and twenty OpenRouter
- * `:free` ids that answered HTTP 404 in every sampled corpus run, with zero
- * successes, left the chain: see the `removed — HTTP 404` lines below.
+ * Total: 52 statically curated models since 2026-12-06 (was 44). Eight current
+ * OpenRouter free endpoints restore fallback depth after 26 IDs that answered
+ * HTTP 404 in every sampled corpus run left the active chain on 2026-12-05.
+ * Those historical IDs remain in AI_MODELS for ledger compatibility and can
+ * return to the chain through live discovery when their provider lists them.
  * Initial order: quality-based (best first), with provider diversity.
  * During a run, models that succeed frequently rise; models that
  * fail repeatedly (rate-limited, down) sink to the bottom.
@@ -604,6 +617,17 @@ export const DEFAULT_CHAIN = [
   AI_MODELS.CF_LLAMA_3_2_1B,            // Llama 3.2 1B small/fast    (Cloudflare Workers AI)
   // AI_MODELS.CF_QWEN_25_CODER_32B removed — wrapper crash "text.replace is not a function" (2026-05-27, run 26537033519).
   // AI_MODELS.GROQ_LLAMA_3_3_SPEC removed — Groq HTTP 400 "decommissioned" (2026-05-27, run 26537033519).
+
+  // OpenRouter lists these :free chat endpoints as active in its live catalog
+  // (2026-12-06); they restore depth after the measured repeated-404 IDs above.
+  AI_MODELS.OR_NEMOTRON_3_ULTRA_550B,
+  AI_MODELS.OR_ERNIE_5_5_FLASH,
+  AI_MODELS.OR_NEMOTRON_3_5_SUPER_VL,
+  AI_MODELS.OR_NEMOTRON_3_5_LIGHTNING,
+  AI_MODELS.OR_PARTICLE_1,
+  AI_MODELS.OR_NEMOTRON_3_NANO_OMNI,
+  AI_MODELS.OR_FLINT_1_1,
+  AI_MODELS.OR_LFM3_1_7B,
 
   // Last-resort local model. Always sorted below every real remote API
   // (sortChainByScore / _lastResortTier — local/ is never a member of

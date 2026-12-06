@@ -101,6 +101,9 @@ describe('catena: nessun id che risponde solo 404', () => {
     for (const key of [
       'GROQ_GPT_OSS_120B', 'GROQ_GPT_OSS_20B', 'GROQ_GPT_OSS_SAFE',
       'OR_GEMMA_4_31B', 'OR_GEMMA_4_26B', 'ZAI_GLM_45_FLASH', 'COH_CMD_A',
+      'OR_NEMOTRON_3_ULTRA_550B', 'OR_ERNIE_5_5_FLASH',
+      'OR_NEMOTRON_3_5_SUPER_VL', 'OR_NEMOTRON_3_5_LIGHTNING',
+      'OR_PARTICLE_1', 'OR_NEMOTRON_3_NANO_OMNI', 'OR_FLINT_1_1', 'OR_LFM3_1_7B',
     ]) {
       assert.ok(AI_MODELS[key], `AI_MODELS.${key} non esiste`);
       assert.ok(DEFAULT_CHAIN.includes(AI_MODELS[key]), `${key} doveva restare in catena`);
