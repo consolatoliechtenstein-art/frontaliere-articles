@@ -4,8 +4,8 @@
   "section": "canton-basilea",
   "canton": "BASILEA",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "5279c0a9f4147e9f160528a80517d0a51f489c7fc8c787bd8041eaf0738b7fc3",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "1a11296f1f6a2ca51d99f57c3c960fbb08b58136e4c095bcd6e1308d0aab7136",
   "blocks": [
     {
       "id": "attese-valichi",
@@ -14,12 +14,12 @@
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -38,12 +38,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "5",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "16",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -140,19 +140,20 @@
               "date": "2026-12-02T15:56:00.000Z"
             },
             {
-              "label": "A2 Luzern -> Basel tra Raccordo autostradale Diramazione Hagnau E Svincolo autostradale Basel-Badischer Bahnhof Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffico",
-              "date": "2026-12-05T08:23:00.000Z"
-            },
-            {
               "label": "Fahrplanwechsel per 13. Dezember 2026",
               "value": "Trasporto pubblico",
-              "date": "2026-12-05T08:31:08.283Z",
+              "date": "2026-12-06T00:39:24.477Z",
               "url": "https://www.bvb.ch/de/2026/12/03/fahrplanwechsel-per-13-dezember-2026/"
+            },
+            {
+              "label": "Neuer Fahrplan ab 13. Dezember 2026",
+              "value": "Trasporto pubblico",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.bvb.ch/de/2026/12/03/neuer-fahrplan-ab-13-dezember-2026/"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -190,7 +191,7 @@
               "url": "https://www.bvb.ch/de/2026/11/20/scheene-stadtlauf/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -274,7 +275,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "BASILEA",
@@ -290,12 +291,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "5",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "16",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -392,19 +393,20 @@
               "date": "2026-12-02T15:56:00.000Z"
             },
             {
-              "label": "A2 Luzern -> Basel tra Raccordo autostradale Diramazione Hagnau E Svincolo autostradale Basel-Badischer Bahnhof Situazione: traffico fortemente rallentato Causa: traffico congestionato",
-              "value": "Traffic",
-              "date": "2026-12-05T08:23:00.000Z"
-            },
-            {
               "label": "Fahrplanwechsel per 13. Dezember 2026",
               "value": "Public transport",
-              "date": "2026-12-05T08:31:08.283Z",
+              "date": "2026-12-06T00:39:24.477Z",
               "url": "https://www.bvb.ch/de/2026/12/03/fahrplanwechsel-per-13-dezember-2026/"
+            },
+            {
+              "label": "Neuer Fahrplan ab 13. Dezember 2026",
+              "value": "Public transport",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.bvb.ch/de/2026/12/03/neuer-fahrplan-ab-13-dezember-2026/"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -442,7 +444,7 @@
               "url": "https://www.bvb.ch/de/2026/11/20/scheene-stadtlauf/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -526,7 +528,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "BASILEA",
@@ -542,12 +544,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "5",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "16",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -644,19 +646,20 @@
               "date": "2026-12-02T15:56:00.000Z"
             },
             {
-              "label": "A2 Luzern -> Basel zwischen Autobahndreieck Verzweigung Hagnau und Anschluss Basel-Badischer Bahnhof Sachlage: stockender Verkehr Ursache: Verkehrsüberlastung",
-              "value": "Verkehr",
-              "date": "2026-12-05T08:23:00.000Z"
-            },
-            {
               "label": "Fahrplanwechsel per 13. Dezember 2026",
               "value": "Öffentlicher Verkehr",
-              "date": "2026-12-05T08:31:08.283Z",
+              "date": "2026-12-06T00:39:24.477Z",
               "url": "https://www.bvb.ch/de/2026/12/03/fahrplanwechsel-per-13-dezember-2026/"
+            },
+            {
+              "label": "Neuer Fahrplan ab 13. Dezember 2026",
+              "value": "Öffentlicher Verkehr",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.bvb.ch/de/2026/12/03/neuer-fahrplan-ab-13-dezember-2026/"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -694,7 +697,7 @@
               "url": "https://www.bvb.ch/de/2026/11/20/scheene-stadtlauf/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -778,7 +781,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "BASILEA",
@@ -794,12 +797,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "5",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "16",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -896,19 +899,20 @@
               "date": "2026-12-02T15:56:00.000Z"
             },
             {
-              "label": "A2 Lucerne -> Bâle entre Echangeur Echangeur de Hagnau et Jonction autoroutière Bâle-Badischer Bahnhof Situation: trafic en accordéon Raison: surcharge de trafic",
-              "value": "Trafic",
-              "date": "2026-12-05T08:23:00.000Z"
-            },
-            {
               "label": "Fahrplanwechsel per 13. Dezember 2026",
               "value": "Transports publics",
-              "date": "2026-12-05T08:31:08.283Z",
+              "date": "2026-12-06T00:39:24.477Z",
               "url": "https://www.bvb.ch/de/2026/12/03/fahrplanwechsel-per-13-dezember-2026/"
+            },
+            {
+              "label": "Neuer Fahrplan ab 13. Dezember 2026",
+              "value": "Transports publics",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.bvb.ch/de/2026/12/03/neuer-fahrplan-ab-13-dezember-2026/"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -946,7 +950,7 @@
               "url": "https://www.bvb.ch/de/2026/11/20/scheene-stadtlauf/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -1030,7 +1034,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

@@ -4,8 +4,8 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "f93c11ba8307a92cb2531cbb15691df27960889afe6b0992888ad23b928dda3e",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "98bfd653303c5ac337622ddb75fcb0effe53d8763ed804443f2c593ce6674a8a",
   "blocks": [
     {
       "id": "attese-valichi",
@@ -14,12 +14,12 @@
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -38,12 +38,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "11",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "11",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -148,7 +148,7 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -186,7 +186,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -270,7 +270,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "VD",
@@ -286,12 +286,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "11",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "11",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -396,7 +396,7 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -434,7 +434,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -517,7 +517,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "VD",
@@ -533,12 +533,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "11",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "11",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -643,7 +643,7 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -681,7 +681,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -764,7 +764,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "VD",
@@ -780,12 +780,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "11",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "11",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -890,7 +890,7 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -928,7 +928,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90840"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -1012,7 +1012,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

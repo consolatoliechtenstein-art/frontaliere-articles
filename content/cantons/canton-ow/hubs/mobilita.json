@@ -4,17 +4,17 @@
   "section": "canton-ow",
   "canton": "OW",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "414cff727d5122041aecee3c5441fec61700d1ecad1ccfa194daca9068ad0d35",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "2b5b8362d0283de842820c40cfc4c5d9fdefed438dfe601ad3177278a720cce9",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -28,12 +28,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "7",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "2",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -88,7 +88,7 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -126,7 +126,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -160,7 +160,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "OW",
@@ -171,12 +171,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "7",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "2",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -231,7 +231,7 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -269,7 +269,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -303,7 +303,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "OW",
@@ -314,12 +314,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "7",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "2",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -374,7 +374,7 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -412,7 +412,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -446,7 +446,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "OW",
@@ -457,12 +457,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "7",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "2",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -517,7 +517,7 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -555,7 +555,7 @@
               "url": "https://www.ow.ch/_rte/information/138031"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -589,7 +589,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

@@ -4,8 +4,8 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "servizi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "f6134a86a3a01a4844632d8eeffbbd0a1465c6ade59e30655dfb6c214dcc3d75",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "695ff67b019b4c60374eac08cd3629fabf10908e492f652e78e62ec44b9bf253",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,17 +14,17 @@
     },
     {
       "id": "aste-targhe",
-      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "updatedAt": "2026-12-05T20:28:48.727Z",
       "keyFacts": 1
     },
     {
       "id": "meteo",
-      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "updatedAt": "2026-12-06T01:52:01.762Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -97,7 +97,7 @@
           ],
           "sourceName": "Ufficio cantonale della circolazione",
           "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -106,12 +106,12 @@
           "items": [
             {
               "label": "Lausanne",
-              "value": "3 °C",
-              "detail": "oggi da 2 a 6 °C"
+              "value": "2 °C",
+              "detail": "oggi da 1 a 5 °C"
             }
           ],
           "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -149,7 +149,7 @@
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -229,7 +229,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "VD",
@@ -299,7 +299,7 @@
           ],
           "sourceName": "Cantonal road traffic office",
           "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -308,12 +308,12 @@
           "items": [
             {
               "label": "Lausanne",
-              "value": "3 °C",
-              "detail": "today from 2 to 6 °C"
+              "value": "2 °C",
+              "detail": "today from 1 to 5 °C"
             }
           ],
           "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -351,7 +351,7 @@
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -427,7 +427,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "VD",
@@ -497,7 +497,7 @@
           ],
           "sourceName": "Kantonales Strassenverkehrsamt",
           "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -506,12 +506,12 @@
           "items": [
             {
               "label": "Lausanne",
-              "value": "3 °C",
-              "detail": "heute 2 bis 6 °C"
+              "value": "2 °C",
+              "detail": "heute 1 bis 5 °C"
             }
           ],
           "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -549,7 +549,7 @@
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -625,7 +625,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "VD",
@@ -695,7 +695,7 @@
           ],
           "sourceName": "Office cantonal de la circulation",
           "sourceUrl": "https://www.encheres-vd.ch/fr/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -704,12 +704,12 @@
           "items": [
             {
               "label": "Lausanne",
-              "value": "3 °C",
-              "detail": "aujourd’hui de 2 à 6 °C"
+              "value": "2 °C",
+              "detail": "aujourd’hui de 1 à 5 °C"
             }
           ],
           "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -747,7 +747,7 @@
               "url": "https://www.vd.ch/actualites/actualite/news/26756-la-centrale-telephonique-des-medecins-de-garde-ctmg-devient-la-centrale-sante-et-repond-au-058-6-116-116"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -819,7 +819,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

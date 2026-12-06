@@ -4,17 +4,17 @@
   "section": "canton-lu",
   "canton": "LU",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "bb8bbecab18c2c01b8a43c975ebb00faa42aad848d48df2340b453bd987bc4b4",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "c4d18b6da15123e58490529368dcbefa1ddecb8ee7a9fa9dc119bd02a0ce039c",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -28,12 +28,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "5",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "19",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -91,7 +91,7 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -114,7 +114,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -178,7 +178,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "LU",
@@ -189,12 +189,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "5",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "19",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -252,7 +252,7 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -275,7 +275,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -338,7 +338,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "LU",
@@ -349,12 +349,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "5",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "19",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -412,7 +412,7 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -435,7 +435,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -498,7 +498,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "LU",
@@ -509,12 +509,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "5",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "19",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -572,7 +572,7 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -595,7 +595,7 @@
               "url": "https://www.vvl.ch/news/verbundrat-beschliesst-oev-angebot-fuer-2027"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -659,7 +659,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

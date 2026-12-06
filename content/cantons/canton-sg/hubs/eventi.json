@@ -4,12 +4,12 @@
   "section": "canton-sg",
   "canton": "SG",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "17820c6f3cfc644b1845a9fe2704161dffd72b195854831c423c421eb7d27654",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "457afc37d3bbd4cdd0f290f1fe971865e72170f6c54615284a53df60562d2096",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "51",
+          "value": "48",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Achtsamkeit und Meditation am Samstag",
+              "label": "Explora präsentiert: Borneo",
+              "detail": "Rorschach",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/explora-praesentiert-borneo/"
+            },
+            {
+              "label": "Swiss Orchestra #14: «Swiss Romance»",
               "detail": "St. Gallen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/achtsamkeit-und-meditation-am-samstag-1/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/swiss-orchestra-14-swiss-romance-1/"
             },
             {
-              "label": "Wild trifft Whisky",
-              "detail": "Stump's Alpenrose AG, Wildhaus-Alt St. Johann",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-trifft-whisky/"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "*ALTEFABRIK",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rapperswil-sg/racine-naesbombom-und-gernet-schwedenstubete_Ax3cyJH"
             },
             {
-              "label": "Frölein da Capo // Halbzeit-Show",
-              "detail": "Diogenes Theater, Altstätten",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/altstaetten-sg/froelein-da-capo-halbzeit-show_A1jfMdu"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "Rapperswil-Jona",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/racine-naesbombom-gernet-schwedenstubete/"
+            },
+            {
+              "label": "Catherine Tang (CH) Perronnord St.Gallen",
+              "detail": "Restaurant Perronnord",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/st-gallen/catherine-tang-ch-perronnord-stgallen_ApJXEc7"
             },
             {
               "label": "Adventsbrunch-Schiff",
               "detail": "Unterterzen — in corso, ultimo giorno: 13 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsbrunch-schiff/"
             },
             {
               "label": "Engel gibt's nicht nur im Himmel…",
               "detail": "St.Gallen-Bodensee Tourismus — in corso, ultimo giorno: 12 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/engel-gibts-nicht-nur-im-himmel/"
             },
             {
               "label": "Bar per single",
               "detail": "Altstadt St. Gallen, St. Gallen — in corso, ultimo giorno: 18 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/party/st-gallen/barhopping-fuer-singles_A58FSYf"
             },
             {
               "label": "Theater um 5 - für Menschen ab 9 Jahren",
               "detail": "Rorschach — in corso, ultimo giorno: 14 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/theater-um-5-fuer-menschen-ab-9-jahren/"
             },
             {
               "label": "Mittwinter - Bräuche in der kalten Jahreszeit",
               "detail": "San Gallo — in corso, ultimo giorno: 11 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mittwinter-braeuche-in-der-kalten-jahreszeit/"
-            },
-            {
-              "label": "Spiele-Nachmittag",
-              "detail": "DenkBar — in corso, ultimo giorno: 17 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/st-gallen/spiele-nachmittag_AreBuFv"
-            },
-            {
-              "label": "Grosse Führungen im Bergwerk Gonzen Sargans",
-              "detail": "Gonzen Bergwerk, Sargans — in corso, ultimo giorno: 12 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/sargans/oeffentliche-grosse-fuehrungen-im-bergwerk-gonzen-sargans_AEYXbgt"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/san-gallo/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/san-gallo/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "SG",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "51",
+          "value": "48",
           "note": "from the site’s events calendar"
         }
       ],
@@ -138,69 +138,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Achtsamkeit und Meditation am Samstag",
+              "label": "Explora präsentiert: Borneo",
+              "detail": "Rorschach",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/explora-praesentiert-borneo/"
+            },
+            {
+              "label": "Swiss Orchestra #14: «Swiss Romance»",
               "detail": "St. Gallen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/achtsamkeit-und-meditation-am-samstag-1/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/swiss-orchestra-14-swiss-romance-1/"
             },
             {
-              "label": "Wild trifft Whisky",
-              "detail": "Stump's Alpenrose AG, Wildhaus-Alt St. Johann",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-trifft-whisky/"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "*ALTEFABRIK",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rapperswil-sg/racine-naesbombom-und-gernet-schwedenstubete_Ax3cyJH"
             },
             {
-              "label": "Frölein da Capo // Halbzeit-Show",
-              "detail": "Diogenes Theater, Altstätten",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/altstaetten-sg/froelein-da-capo-halbzeit-show_A1jfMdu"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "Rapperswil-Jona",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/racine-naesbombom-gernet-schwedenstubete/"
+            },
+            {
+              "label": "Catherine Tang (CH) Perronnord St.Gallen",
+              "detail": "Restaurant Perronnord",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/st-gallen/catherine-tang-ch-perronnord-stgallen_ApJXEc7"
             },
             {
               "label": "Adventsbrunch-Schiff",
               "detail": "Unterterzen — ongoing, last day: 13 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsbrunch-schiff/"
             },
             {
               "label": "Engel gibt's nicht nur im Himmel…",
               "detail": "St.Gallen-Bodensee Tourismus — ongoing, last day: 12 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/engel-gibts-nicht-nur-im-himmel/"
             },
             {
               "label": "Barhopping for singles",
               "detail": "Altstadt St. Gallen, St. Gallen — ongoing, last day: 18 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/party/st-gallen/barhopping-fuer-singles_A58FSYf"
             },
             {
               "label": "Theater um 5 - für Menschen ab 9 Jahren",
               "detail": "Rorschach — ongoing, last day: 14 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/theater-um-5-fuer-menschen-ab-9-jahren/"
             },
             {
               "label": "Mittwinter - Bräuche in der kalten Jahreszeit",
               "detail": "San Gallo — ongoing, last day: 11 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mittwinter-braeuche-in-der-kalten-jahreszeit/"
-            },
-            {
-              "label": "Games Afternoon",
-              "detail": "DenkBar — ongoing, last day: 17 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/st-gallen/spiele-nachmittag_AreBuFv"
-            },
-            {
-              "label": "Grosse Führungen im Bergwerk Gonzen Sargans",
-              "detail": "Gonzen Bergwerk, Sargans — ongoing, last day: 12 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/sargans/oeffentliche-grosse-fuehrungen-im-bergwerk-gonzen-sargans_AEYXbgt"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/st-gallen/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/st-gallen/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "SG",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "51",
+          "value": "48",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -243,69 +243,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Achtsamkeit und Meditation am Samstag",
+              "label": "Explora präsentiert: Borneo",
+              "detail": "Rorschach",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/explora-praesentiert-borneo/"
+            },
+            {
+              "label": "Swiss Orchestra #14: «Swiss Romance»",
               "detail": "St. Gallen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/achtsamkeit-und-meditation-am-samstag-1/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/swiss-orchestra-14-swiss-romance-1/"
             },
             {
-              "label": "Wild trifft Whisky",
-              "detail": "Stump's Alpenrose AG, Wildhaus-Alt St. Johann",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-trifft-whisky/"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "*ALTEFABRIK",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rapperswil-sg/racine-naesbombom-und-gernet-schwedenstubete_Ax3cyJH"
             },
             {
-              "label": "Frölein da Capo // Halbzeit-Show",
-              "detail": "Diogenes Theater, Altstätten",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/altstaetten-sg/froelein-da-capo-halbzeit-show_A1jfMdu"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "Rapperswil-Jona",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/racine-naesbombom-gernet-schwedenstubete/"
+            },
+            {
+              "label": "Catherine Tang (CH) Perronnord St.Gallen",
+              "detail": "Restaurant Perronnord",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/st-gallen/catherine-tang-ch-perronnord-stgallen_ApJXEc7"
             },
             {
               "label": "Adventsbrunch-Schiff",
               "detail": "Unterterzen — läuft, letzter Tag: 13. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsbrunch-schiff/"
             },
             {
               "label": "Engel gibt's nicht nur im Himmel…",
               "detail": "St.Gallen-Bodensee Tourismus — läuft, letzter Tag: 12. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/engel-gibts-nicht-nur-im-himmel/"
             },
             {
               "label": "Barhopping für Singles",
               "detail": "Altstadt St. Gallen, St. Gallen — läuft, letzter Tag: 18. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/party/st-gallen/barhopping-fuer-singles_A58FSYf"
             },
             {
               "label": "Theater um 5 - für Menschen ab 9 Jahren",
               "detail": "Rorschach — läuft, letzter Tag: 14. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/theater-um-5-fuer-menschen-ab-9-jahren/"
             },
             {
               "label": "Mittwinter - Bräuche in der kalten Jahreszeit",
               "detail": "San Gallo — läuft, letzter Tag: 11. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mittwinter-braeuche-in-der-kalten-jahreszeit/"
-            },
-            {
-              "label": "Nachmittagsspiele",
-              "detail": "DenkBar — läuft, letzter Tag: 17. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/st-gallen/spiele-nachmittag_AreBuFv"
-            },
-            {
-              "label": "Grosse Führungen im Bergwerk Gonzen Sargans",
-              "detail": "Gonzen Bergwerk, Sargans — läuft, letzter Tag: 12. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/sargans/oeffentliche-grosse-fuehrungen-im-bergwerk-gonzen-sargans_AEYXbgt"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/st-gallen/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/st-gallen/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "SG",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "51",
+          "value": "48",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -348,69 +348,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Achtsamkeit und Meditation am Samstag",
+              "label": "Explora präsentiert: Borneo",
+              "detail": "Rorschach",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/explora-praesentiert-borneo/"
+            },
+            {
+              "label": "Swiss Orchestra #14: «Swiss Romance»",
               "detail": "St. Gallen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/achtsamkeit-und-meditation-am-samstag-1/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/swiss-orchestra-14-swiss-romance-1/"
             },
             {
-              "label": "Wild trifft Whisky",
-              "detail": "Stump's Alpenrose AG, Wildhaus-Alt St. Johann",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-trifft-whisky/"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "*ALTEFABRIK",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/rapperswil-sg/racine-naesbombom-und-gernet-schwedenstubete_Ax3cyJH"
             },
             {
-              "label": "Frölein da Capo // Halbzeit-Show",
-              "detail": "Diogenes Theater, Altstätten",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/altstaetten-sg/froelein-da-capo-halbzeit-show_A1jfMdu"
+              "label": "RACINE NÄSBOMBOM & GERNET - Schwedenstubete",
+              "detail": "Rapperswil-Jona",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/racine-naesbombom-gernet-schwedenstubete/"
+            },
+            {
+              "label": "Catherine Tang (CH) Perronnord St.Gallen",
+              "detail": "Restaurant Perronnord",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/st-gallen/catherine-tang-ch-perronnord-stgallen_ApJXEc7"
             },
             {
               "label": "Adventsbrunch-Schiff",
               "detail": "Unterterzen — en cours, dernier jour : 13 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsbrunch-schiff/"
             },
             {
               "label": "Engel gibt's nicht nur im Himmel…",
               "detail": "St.Gallen-Bodensee Tourismus — en cours, dernier jour : 12 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/engel-gibts-nicht-nur-im-himmel/"
             },
             {
               "label": "Barhopping pour les célibataires",
               "detail": "Altstadt St. Gallen, St. Gallen — en cours, dernier jour : 18 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/party/st-gallen/barhopping-fuer-singles_A58FSYf"
             },
             {
               "label": "Theater um 5 - für Menschen ab 9 Jahren",
               "detail": "Rorschach — en cours, dernier jour : 14 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/theater-um-5-fuer-menschen-ab-9-jahren/"
             },
             {
               "label": "Mittwinter - Bräuche in der kalten Jahreszeit",
               "detail": "San Gallo — en cours, dernier jour : 11 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mittwinter-braeuche-in-der-kalten-jahreszeit/"
-            },
-            {
-              "label": "Après-midi jeux",
-              "detail": "DenkBar — en cours, dernier jour : 17 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/st-gallen/spiele-nachmittag_AreBuFv"
-            },
-            {
-              "label": "Grosse Führungen im Bergwerk Gonzen Sargans",
-              "detail": "Gonzen Bergwerk, Sargans — en cours, dernier jour : 12 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/sargans/oeffentliche-grosse-fuehrungen-im-bergwerk-gonzen-sargans_AEYXbgt"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/saint-gall/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/saint-gall/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

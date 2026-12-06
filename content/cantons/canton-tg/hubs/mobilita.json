@@ -4,8 +4,8 @@
   "section": "canton-tg",
   "canton": "TG",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "48672d02d241109c0a795160ff9542aaa5ea5b15e2bfc1377cf79a33a3239833",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "54ef696eaf53c8b462788389ac077f3e1aa18a5ebe14a297ab738b271975cf52",
   "blocks": [
     {
       "id": "attese-valichi",
@@ -14,12 +14,12 @@
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -38,7 +38,7 @@
         {
           "label": "Cantieri attivi o imminenti",
           "value": "1",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -82,6 +82,11 @@
           "description": "Limitazioni in corso o in partenza nei prossimi giorni sulle strade e sul trasporto pubblico del cantone.",
           "items": [
             {
+              "label": "Revocato: A1 St. Gallen -> Zürich tra Svincolo autostradale Münchwilen E Svincolo autostradale Matzingen Situazione: problemi di traffico Causa: incidente Limitazione del traffico: corsia di destra…",
+              "value": "Traffico",
+              "date": "2026-12-05T22:13:00.000Z"
+            },
+            {
               "label": "A7 Kreuzlingen -> Winterthur tra Raccordo autostradale Diramazione Grüneck E Svincolo autostradale Frauenfeld Ost Situazione: problemi di traffico cantiere, lunghezza [km] 1.1 Limitazione del…",
               "value": "Cantiere",
               "detail": "fine prevista: 7 dicembre 2026",
@@ -89,7 +94,7 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -127,7 +132,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -193,7 +198,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "TG",
@@ -209,7 +214,7 @@
         {
           "label": "Roadworks active or imminent",
           "value": "1",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -253,6 +258,11 @@
           "description": "Restrictions in force or starting in the coming days on the canton’s roads and public transport.",
           "items": [
             {
+              "label": "Revocato: A1 St. Gallen -> Zürich tra Svincolo autostradale Münchwilen E Svincolo autostradale Matzingen Situazione: problemi di traffico Causa: incidente Limitazione del traffico: corsia di destra…",
+              "value": "Traffic",
+              "date": "2026-12-05T22:13:00.000Z"
+            },
+            {
               "label": "A7 Kreuzlingen -> Winterthur tra Raccordo autostradale Diramazione Grüneck E Svincolo autostradale Frauenfeld Ost Situazione: problemi di traffico cantiere, lunghezza [km] 1.1 Limitazione del…",
               "value": "Roadworks",
               "detail": "until 7 December 2026",
@@ -260,7 +270,7 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -298,7 +308,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -364,7 +374,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "TG",
@@ -380,7 +390,7 @@
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "1",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -424,6 +434,11 @@
           "description": "Laufende oder in den nächsten Tagen beginnende Einschränkungen auf den Strassen und im öffentlichen Verkehr des Kantons.",
           "items": [
             {
+              "label": "Aufgehoben: A1 St. Gallen -> Zürich zwischen Anschluss Münchwilen und Anschluss Matzingen Sachlage: Verkehrsbehinderung Ursache: Unfall Verkehrsführung: rechter Fahrstreifen blockiert",
+              "value": "Verkehr",
+              "date": "2026-12-05T22:13:00.000Z"
+            },
+            {
               "label": "A7 Kreuzlingen -> Winterthur zwischen Autobahndreieck Verzweigung Grüneck und Anschluss Frauenfeld-Ost Sachlage: Verkehrsbehinderung Baustelle, Länge [km] 1.1 Verkehrsführung: Fahrbahnverengung auf…",
               "value": "Baustelle",
               "detail": "bis 7. Dezember 2026",
@@ -431,7 +446,7 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -469,7 +484,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -535,7 +550,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "TG",
@@ -551,7 +566,7 @@
         {
           "label": "Chantiers actifs ou imminents",
           "value": "1",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -595,6 +610,11 @@
           "description": "Restrictions en cours ou débutant dans les prochains jours sur les routes et les transports publics du canton.",
           "items": [
             {
+              "label": "Révoqué: A1 St-Gall -> Zurich entre Jonction autoroutière Münchwilen et Jonction autoroutière Matzingen Situation: trafic perturbé Raison: accident Gestion du trafic: voie de droite bloquée",
+              "value": "Trafic",
+              "date": "2026-12-05T22:13:00.000Z"
+            },
+            {
               "label": "A7 Kreuzlingen -> Winterthur entre Echangeur Echangeur de Grüneck et Jonction autoroutière Frauenfeld-Est Situation: trafic perturbé travaux, longueur [km] 1.1 Gestion du trafic: rétrécissement des…",
               "value": "Chantier",
               "detail": "jusqu’au 7 décembre 2026",
@@ -602,7 +622,7 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -640,7 +660,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/1-franken-bus-faehrt-auch-im-kommenden-jahr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -706,7 +726,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }
