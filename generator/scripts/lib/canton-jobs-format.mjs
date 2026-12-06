@@ -100,8 +100,9 @@ export const JOBS_FORMAT_MAX_ATTEMPTS = 2;
  * rilettura) x 2 tentativi x 30 s = 4 minuti piu' 4 s di backoff (prima della #140 2 x 4 x 60 s = 8 minuti):
  * piu' di un ottavo della scadenza morbida di 30 minuti del run e, con un cap di sezione stretto, di piu'.
  * Ora `JOBS_FORMAT_TOTAL_BUDGET_MS` vale per lettura e rilettura INSIEME (2 minuti): ogni GET riceve
- * `min(JOBS_FORMAT_GET_TIMEOUT_MS, tempo restante)` e la scadenza e' imposta anche sull'attesa del GET
- * (che coi suoi tentativi interni potrebbe superarla). A budget esaurito il formato salta con
+ * `min(JOBS_FORMAT_GET_TIMEOUT_MS, quota del tempo restante)` e la scadenza e' imposta anche sull'attesa del GET
+ * (che coi suoi tentativi interni potrebbe superarla). La quota e' meta' del resto per i GET della PRIMA lettura
+ * (una lettura lenta non puo' affamare la rilettura) e tutto il resto per la rilettura. A budget esaurito il formato salta con
  * `shard-unavailable` e causa `budget`; una CDN muta o un set non coerente fanno saltare con le altre cause.
  */
 export const JOBS_FORMAT_GET_TIMEOUT_MS = 30_000;
@@ -211,13 +212,18 @@ const AGENCY_BRANDS = [
 ];
 
 /**
- * Parole che dichiarano il mestiere di un datore. `personal` come parola o
- * suffisso («Alfa Personal», «iPersonal») ma non `Personalamt` (l'ufficio
- * del personale di un ente), piu' i termini di collocamento e prestito. Un falso
- * positivo toglie un datore dall'elenco: l'errore sta dal lato sicuro.
+ * Parole che dichiarano il mestiere di un datore. Per il tedesco `personal` conta solo nelle forme
+ * dell'agenzia: `Personal` come parola o suffisso finale («Alfa Personal», «iPersonal», «MediPersonal») e i
+ * composti di collocamento (Personalvermittlung, Personaldienstleistungen, Personalberatung,
+ * Personalleasing, Personalverleih, Personalrekrutierung, Personalagentur) e i plurali «Personaldienste» e
+ * «Personalleistungen» (nomi di agenzie nei dati). Un'azienda con un ufficio del
+ * personale («Muster AG, Personalabteilung», «Personalamt», «Personaldienst») NON e' un'agenzia: il suo
+ * annuncio e' diretto. Poi i termini di collocamento e prestito delle altre lingue. Un falso positivo toglie
+ * un datore dall'elenco: l'errore sta dal lato sicuro, ma non per una parola che compare nel reparto di un'azienda.
  */
 const AGENCY_NAME_RX = new RegExp([
-  '\\b[a-z]*personal(?!amt)[a-z]*\\b', // Personal, Personalvermittlung, Personaldienst(e), Personalleistungen, Personalberatung, iPersonal
+  '\\b[a-z]*personal\\b', // Personal, iPersonal, MediPersonal, Opus Personal
+  '\\bpersonal(?:vermittl|dienstleist|berat|leasing|verleih|rekrutier|agentur|dienste\\b|leistungen\\b)[a-z]*', // Personalvermittlung, Personaldienstleistungen, Personalberatung, Personaldienste (plurale), Personalleistungen
   '\\bpersonnel\\b',
   '\\bstellenvermittlung\\b',
   '\\barbeitsvermittlung\\b',
@@ -427,10 +433,12 @@ export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, ba
   const dir = `${base}/jobs-by-canton`;
   const deadline = now() + budgetMs;
   const budgetError = () => new JobsShardUnavailableError('budget', `budget di ${budgetMs} ms esaurito leggendo ${shardKey}`, { shard: shardKey, budgetMs });
-  // Ogni GET: timeout = min(timeoutMs, tempo restante), e l'attesa stessa e' tagliata alla scadenza
-  // (con i suoi tentativi interni un GET potrebbe altrimenti superarla).
-  const guardedGet = async (url, opts) => {
-    const remaining = deadline - now();
+  // Ogni GET: timeout = min(timeoutMs, quota del tempo restante), e l'attesa stessa e' tagliata alla
+  // stessa quota (con i suoi tentativi interni un GET potrebbe altrimenti superarla). La PRIMA lettura
+  // puo' usare al massimo meta' del tempo restante a ogni GET (`share` 1/2): la meta' di una lettura lenta
+  // ma riuscita resta sempre alla rilettura, che non puo' essere affamata. La rilettura usa tutto il resto.
+  const guardedGetFor = (share) => async (url, opts) => {
+    const remaining = Math.floor((deadline - now()) * share);
     if (remaining <= 0) throw budgetError();
     let timer;
     try {
@@ -442,13 +450,13 @@ export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, ba
       clearTimeout(timer);
     }
   };
-  const options = { getUrl: guardedGet, dir, locale, timeoutMs, retries };
+  const options = { getUrl: guardedGetFor(0.5), dir, locale, timeoutMs, retries };
   const isComplete = ({ jobs, hashOk, expected }) => hashOk && Array.isArray(jobs) && jobs.length === expected;
   let read = await readShardOnce(shardKey, options);
   let rereads = 0;
   if (!isComplete(read)) {
     rereads = 1;
-    read = await readShardOnce(shardKey, { ...options, bust: String(now()) });
+    read = await readShardOnce(shardKey, { ...options, getUrl: guardedGetFor(1), bust: String(now()) });
     if (!isComplete(read)) {
       if (!read.hashOk) {
         throw new JobsShardUnavailableError(
@@ -502,7 +510,41 @@ function normalizeJob(raw, { now, canonicalize }) {
   return { id, slug, title, company, comune: canonicalize(comuneRaw), firstSeenMs };
 }
 
-const dedupeKey = (job) => `${foldText(job.company)}|${foldText(job.title)}|${foldText(job.comune)}`;
+/**
+ * L'identita' di un annuncio grezzo: datore, titolo e comune (canonico) a testo normalizzato. Se manca una
+ * delle tre parti l'annuncio non e' identificabile per contenuto: vale il suo `id`, e senza `id` e' unico.
+ */
+function adIdentity(raw, index, canonicalize) {
+  const company = foldText(cleanText(raw?.company));
+  const title = foldText(cleanText(raw?.title));
+  const comuneRaw = resolveComune(raw);
+  const comune = comuneRaw ? foldText(canonicalize(comuneRaw)) : '';
+  if (company && title && comune) return `ad|${company}|${title}|${comune}`;
+  const id = cleanText(raw?.id);
+  return id ? `id|${id}` : `row|${index}`;
+}
+
+/**
+ * Toglie i doppioni dall'insieme grezzo, mantenendo una sola riga per identita'. Vince la riga utilizzabile
+ * dal formato (campi completi), poi quella con `firstSeenAt` valido e non futuro, poi la piu' vecchia (un
+ * annuncio ricomparso non e' nuovo), poi l'`id` piu' basso: indipendente dall'ordine dei record.
+ */
+function dedupeAds(rows, { now, canonicalize }) {
+  const rank = (raw) => {
+    const ms = parseTime(raw?.firstSeenAt);
+    const usable = ms !== null && !isAfterNow(ms, now);
+    return { valid: normalizeJob(raw, { now, canonicalize }) ? 0 : 1, usable: usable ? 0 : 1, ms: usable ? ms : Infinity, id: cleanText(raw?.id) };
+  };
+  const better = (a, b) => (a.valid - b.valid) || (a.usable - b.usable) || (a.ms === b.ms ? 0 : a.ms - b.ms) || compareText(a.id, b.id);
+  const best = new Map();
+  rows.forEach((raw, index) => {
+    const key = adIdentity(raw, index, canonicalize);
+    const entry = { raw, rank: rank(raw) };
+    const current = best.get(key);
+    if (!current || better(entry.rank, current.rank) < 0) best.set(key, entry);
+  });
+  return [...best.values()].map((e) => e.raw);
+}
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 const stampOf = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
@@ -570,23 +612,18 @@ export function buildJobsDigest({
   const windowStart = Math.max(now - windowHours * HOUR_MS, Number.isFinite(sinceMs) ? sinceMs : -Infinity);
   const isNew = (ms) => ms !== null && ms > windowStart && !isAfterNow(ms, now);
 
+  // UNA sola deduplicazione, per identita' dell'annuncio, PRIMA di ogni aggregazione: conteggio delle agenzie,
+  // elenco, trend, soglie e datori nuovi leggono tutti lo stesso insieme senza doppioni.
   const agencyRows = [];
   const directRows = [];
-  for (const raw of rows) (isAgency(raw) ? agencyRows : directRows).push(raw);
+  for (const raw of dedupeAds(rows, { now, canonicalize })) (isAgency(raw) ? agencyRows : directRows).push(raw);
   const agencyNew = agencyRows.filter((raw) => isNew(parseTime(raw?.firstSeenAt))).length;
 
-  // Annunci nuovi non di agenzia con tutti i campi dell'elenco, piu' recenti prima, senza doppioni.
-  const seen = new Set();
+  // Annunci nuovi non di agenzia con tutti i campi dell'elenco, piu' recenti prima.
   const fresh = directRows
     .map((raw) => normalizeJob(raw, { now, canonicalize }))
     .filter((job) => job && isNew(job.firstSeenMs))
-    .sort((a, b) => b.firstSeenMs - a.firstSeenMs || compareText(a.id, b.id))
-    .filter((job) => {
-      const key = dedupeKey(job);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+    .sort((a, b) => b.firstSeenMs - a.firstSeenMs || compareText(a.id, b.id));
 
   // Il datore con piu' annunci nuovi (almeno 2): entra nel titolo, e' un nome del dato.
   const [topEmployerName, topEmployerCount] = [...countBy(fresh, (j) => j.company)].sort(byCountThenName)[0] || [null, 0];
@@ -769,7 +806,7 @@ export function buildJobsFormatSourceContent(digest) {
     signals.push(`- Professione piu' presente fra i nuovi annunci (dal titolo): ${digest.leaderProfession.label}, ${digest.leaderProfession.count} annunci.`);
   }
   if (digest.growingProfessions.length) {
-    signals.push('- Professioni in crescita rispetto alla settimana prima (annunci ancora attivi comparsi negli ultimi 7 giorni contro i 7 precedenti):');
+    signals.push(`- Professioni in crescita rispetto alla settimana prima (annunci ancora attivi comparsi negli ultimi ${JOBS_FORMAT_TREND_DAYS} giorni contro i ${JOBS_FORMAT_TREND_DAYS} precedenti):`);
     for (const p of digest.growingProfessions) signals.push(`  - ${p.label}: ${p.current} contro ${p.previous}`);
   }
   if (digest.newEmployers.length) {
@@ -791,12 +828,21 @@ export function buildJobsFormatSourceContent(digest) {
 
 // ── Orchestrazione ───────────────────────────────────────────────────────────
 
-/** Ultima pubblicazione del formato nella sezione, dal ledger URL (chiavi `?nuovi=YYYY-MM-DD`). */
-export function lastJobsFormatRunMs(ledger) {
+/**
+ * Ultima pubblicazione del formato nella sezione, dal ledger URL (chiavi `?nuovi=YYYY-MM-DD`). Un `ts`
+ * nel futuro non e' un'ora di pubblicazione credibile (orologio sbagliato, ledger scritto a mano): con `now`
+ * il risultato e' limitato a `min(ts, now)`, cosi' una voce futura non puo' tenere la finestra
+ * chiusa oltre l'istante corrente, e `onFuture({ key, ts, now })` la segnala (il chiamante scrive il log).
+ */
+export function lastJobsFormatRunMs(ledger, { now = null, onFuture = null } = {}) {
   let last = null;
   for (const [key, value] of Object.entries(ledger || {})) {
     if (!/[?&]nuovi=\d{4}-\d{2}-\d{2}/.test(key)) continue;
-    const ts = parseTime(readLedgerEntry(value)?.ts);
+    let ts = parseTime(readLedgerEntry(value)?.ts);
+    if (ts !== null && Number.isFinite(now) && isAfterNow(ts, now)) {
+      if (typeof onFuture === 'function') onFuture({ key, ts, now });
+      ts = now;
+    }
     if (ts !== null && (last === null || ts > last)) last = ts;
   }
   return last;
@@ -833,6 +879,7 @@ export function recentOtherCantonArticles(ledgersBySection, section, { now = Dat
 export async function pickJobsFormat({
   section, now = Date.now(), ledger = {}, otherCantonArticles = [],
   fetchShard = fetchCantonJobsShard, destinations = loadBodyLinkDestinations(), isAgency = isAgencyEmployer,
+  log = (line) => console.warn(line),
 }) {
   const shardKey = cantonCodeOfSection(section);
   if (!shardKey) return { ok: false, reason: 'unknown-canton', detail: section };
@@ -857,7 +904,11 @@ export async function pickJobsFormat({
   }
 
   const digest = buildJobsDigest({
-    jobs: shard.jobs, shardKey, now, sinceMs: lastJobsFormatRunMs(ledger), destinations, isAgency,
+    jobs: shard.jobs, shardKey, now, destinations, isAgency,
+    sinceMs: lastJobsFormatRunMs(ledger, {
+      now,
+      onFuture: ({ key, ts }) => log(`[jobs-format] ${section}: ts nel futuro nel ledger (${key}: ${new Date(ts).toISOString()}), la finestra riparte da adesso`),
+    }),
   });
   if (!digest.landings.canton) return { ok: false, reason: 'no-landing', detail: shardKey };
 
@@ -1052,10 +1103,20 @@ const DATE_TIME_RX = /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{1,2
  * @returns {string[]}
  */
 export function numericExpressions(text, locale = 'it') {
+  return scanNumbers(text, locale).map((claim) => claim.value);
+}
+
+/**
+ * Come `numericExpressions`, ma ogni espressione porta anche `after`: i caratteri che la seguono nel testo
+ * (per leggerne l'unita': «48 ore», «7 giorni»). Le componenti di date e orari non hanno `after`.
+ *
+ * @returns {Array<{ value: string, after: string }>}
+ */
+function scanNumbers(text, locale = 'it') {
   const out = [];
   const thousandsSep = locale === 'en' ? ',' : '.';
   const value = String(text ?? '').replace(DATE_TIME_RX, (match) => {
-    for (const part of match.match(/\d+/g)) out.push(stripLeadingZeros(part));
+    for (const part of match.match(/\d+/g)) out.push({ value: stripLeadingZeros(part), after: '' });
     return ' ';
   });
 
@@ -1112,13 +1173,180 @@ export function numericExpressions(text, locale = 'it') {
     const b = rendered[i + 1];
     if (b && !b.signed && /^\s*[–—-]\s*$/.test(value.slice(a.end, b.start))) {
       const unit = a.percent || b.percent ? '%' : '';
-      out.push(`${a.number}-${b.number}${unit}`);
+      out.push({ value: `${a.number}-${b.number}${unit}`, after: value.slice(b.end, b.end + 16) });
       i += 1;
     } else {
-      out.push(`${a.number}${a.percent ? '%' : ''}`);
+      out.push({ value: `${a.number}${a.percent ? '%' : ''}`, after: value.slice(a.end, a.end + 16) });
     }
   }
   return out;
+}
+
+// ── I fatti numerici del SOURCE CONTENT ──────────────────────────────────────
+
+const intOf = (digits) => stripLeadingZeros(String(digits));
+
+/**
+ * I FATTI NUMERICI del formato, letti dalle sole righe-dato del SOURCE CONTENT (le stesse che
+ * `buildJobsFormatSourceContent` scrive dal digest), ciascuno col suo tipo:
+ *   - `counts`: conteggi di annunci (nuovi, di agenzia, mostrati, per comune, professione, datore, crescita, soglie);
+ *   - `hours`: la durata del periodo osservato, in ore;
+ *   - `days`: i giorni del confronto di crescita;
+ *   - `dates` (`YYYY-MM-DD`) e `times` (`HH:MM`): le sole date e ore indicate dal dato;
+ *   - `names`: i nomi (titoli, datori, comuni, professioni) che contengono una cifra.
+ * Le cifre del TESTO della fonte che non sono fatti (indici dell'elenco, componenti di date, parti di nomi)
+ * non ne fanno parte: una cifra dell'articolo e' ammessa solo se e' un fatto del suo tipo, o se sta dentro una
+ * data o un nome della fonte scritti per intero.
+ *
+ * @param {string} source
+ * @returns {{ counts: Set<string>, hours: Set<string>, days: Set<string>, dates: Set<string>, times: Set<string>, names: string[] }}
+ */
+export function jobsFormatFacts(source) {
+  const text = String(source ?? '');
+  const counts = new Set();
+  const hours = new Set();
+  const days = new Set();
+  const dates = new Set();
+  const times = new Set();
+  const names = new Set();
+  const addCount = (n) => { if (n !== undefined) counts.add(intOf(n)); };
+  const addName = (name) => { if (typeof name === 'string' && /\d/.test(name)) names.add(name); };
+  const addTime = (hh, mm) => times.add(`${String(hh).padStart(2, '0')}:${mm}`);
+  const first = (rx) => rx.exec(text);
+
+  for (const rx of [
+    /^Annunci nuovi di datori diretti[^:\n]*: (\d+)$/m,
+    /^Annunci nuovi di agenzie[^:\n]*: (\d+)$/m,
+    /^Annunci mostrati nell'elenco: (\d+)$/m,
+    /^ELENCO ANNUNCI \((\d+)\):$/m,
+    /^- Professione piu' presente .*, (\d+) annunci\.$/m,
+  ]) addCount(first(rx)?.[1]);
+
+  const dominant = first(/^- Comune dominante: (.+), con (\d+) annunci nuovi su (\d+)\.$/m);
+  if (dominant) { addName(dominant[1]); addCount(dominant[2]); addCount(dominant[3]); }
+  const noDominant = first(/^- Nessun comune domina: i piu' presenti sono (.*)\.$/m);
+  if (noDominant) {
+    for (const m of noDominant[1].matchAll(/(?:^|, )(.+?) \((\d+)\)(?=, |$)/g)) { addName(m[1]); addCount(m[2]); }
+  }
+  for (const m of text.matchAll(/^ {2}- (.+): (\d+) contro (\d+)$/gm)) { addName(m[1]); addCount(m[2]); addCount(m[3]); }
+  for (const m of text.matchAll(/^ {2}- (.+): (\d+) (?:annuncio|annunci)$/gm)) { addName(m[1]); addCount(m[2]); }
+  const trend = first(/^- Professioni in crescita rispetto alla settimana prima \(annunci ancora attivi comparsi negli ultimi (\d+) giorni contro i (\d+) precedenti\):$/m);
+  if (trend) { days.add(intOf(trend[1])); days.add(intOf(trend[2])); }
+
+  const read = first(/^Dato: .* letto il (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) \(UTC\)$/m);
+  if (read) { dates.add(read[1]); addTime(read[2], read[3]); }
+  const period = first(/^Periodo osservato: dal (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) al (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) \(UTC\), circa (\d+) ore$/m);
+  if (period) {
+    dates.add(period[1]); addTime(period[2], period[3]);
+    dates.add(period[4]); addTime(period[5], period[6]);
+    hours.add(intOf(period[7]));
+  }
+  // L'elenco: `N. titolo | Datore: x | Comune: y | Comparso il: data | Link: /percorso`. I campi si leggono
+  // dalla coda (il titolo puo' contenere a sua volta un separatore).
+  for (const m of text.matchAll(/^\d+\. (.+) \| Datore: (.+) \| Comune: (.+) \| Comparso il: (\d{4}-\d{2}-\d{2}) \| Link: \/\S+$/gm)) {
+    addName(m[1]); addName(m[2]); addName(m[3]);
+    dates.add(m[4]);
+  }
+  return { counts, hours, days, dates, times, names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) };
+}
+
+const MONTH_NAMES = {
+  1: ['gennaio', 'january', 'januar', 'janner', 'janvier'],
+  2: ['febbraio', 'february', 'februar', 'fevrier'],
+  3: ['marzo', 'march', 'marz', 'mars'],
+  4: ['aprile', 'april', 'avril'],
+  5: ['maggio', 'may', 'mai'],
+  6: ['giugno', 'june', 'juni', 'juin'],
+  7: ['luglio', 'july', 'juli', 'juillet'],
+  8: ['agosto', 'august', 'aout'],
+  9: ['settembre', 'september', 'septembre'],
+  10: ['ottobre', 'october', 'oktober', 'octobre'],
+  11: ['novembre', 'november'],
+  12: ['dicembre', 'december', 'dezember', 'decembre'],
+};
+const MONTH_BY_NAME = new Map(Object.entries(MONTH_NAMES).flatMap(([n, names]) => names.map((name) => [name, Number(n)])));
+// I nomi dei mesi con e senza accento (`février`/`fevrier`, `März`/`Marz`, `août`/`aout`, `Jänner`/`Janner`).
+const MONTH_ALT = [...MONTH_BY_NAME.keys()]
+  .flatMap((name) => [name, name.replace('fevrier', 'février').replace('aout', 'août').replace('marz', 'märz').replace('janner', 'jänner').replace('decembre', 'décembre')])
+  .filter((v, i, a) => a.indexOf(v) === i)
+  .sort((a, b) => b.length - a.length)
+  .join('|');
+const DAY_SUFFIX = '(?:\\.|º|°|er|st|nd|rd|th)?';
+const TEXT_DATE_DMY_RX = new RegExp(
+  `(?<![\\d.,/-])(?:(\\d{1,2})${DAY_SUFFIX}\\s*(?:-|–|—|al|bis|au|to|and|e|et)\\s+)?(\\d{1,2})${DAY_SUFFIX}\\s+(?:of\\s+|di\\s+|de\\s+)?(${MONTH_ALT})(?![\\p{L}])\\.?(?:,?\\s+(\\d{4})(?!\\d))?`,
+  'giu',
+);
+const TEXT_DATE_MDY_RX = new RegExp(`(?<![\\p{L}])(${MONTH_ALT})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)(?:,?\\s+(\\d{4})(?!\\d))?`, 'giu');
+const ISO_DATE_RX = /(?<![\d.,/-])(\d{4})-(\d{1,2})-(\d{1,2})(?![\d])/g;
+const SLASH_DATE_RX = /(?<![\d.,/-])(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?![\d])/g;
+const CLOCK_RX = /(?<![\d.,:])(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])/g;
+
+const ymdOf = (y, m, d) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const monthNumber = (name) => MONTH_BY_NAME.get(foldText(name));
+
+/**
+ * Toglie dal testo le date e gli orari scritti per INTERO che il dato indica (ISO, `05.12.2026`, `5 dicembre
+ * 2026`, `December 5`, `9:00`, nelle quattro lingue; con o senza anno, anche «4-5 dicembre»): le loro cifre sono
+ * una data della fonte, non numeri liberi. Una data o un orario che il dato non indica restano nel testo, e le
+ * loro componenti vengono rifiutate come numeri.
+ */
+function withoutSourceDates(text, facts, locale = 'it') {
+  const { dates, times } = facts;
+  const hasMonthDay = (m, d, y = null) => [...dates].some((iso) => {
+    const [yy, mm, dd] = iso.split('-').map(Number);
+    return mm === m && dd === d && (y === null || yy === y);
+  });
+  const known = (y, m, d) => dates.has(ymdOf(y, m, d));
+  let out = String(text);
+  out = out.replace(ISO_DATE_RX, (all, y, m, d) => (known(Number(y), Number(m), Number(d)) ? ' ' : all));
+  // `05.12.2026` e `05/12/2026` sono giorno-mese-anno; solo in inglese `12/05/2026` puo' essere mese-giorno.
+  out = out.replace(SLASH_DATE_RX, (all, a, b, y) => {
+    const year = y.length === 2 ? 2000 + Number(y) : Number(y);
+    const sep = all.includes('/') ? '/' : '.';
+    const dmy = known(year, Number(b), Number(a));
+    const mdy = locale === 'en' && sep === '/' && known(year, Number(a), Number(b));
+    return dmy || mdy ? ' ' : all;
+  });
+  out = out.replace(CLOCK_RX, (all, hh, mm, ss) => (times.has(`${hh.padStart(2, '0')}:${mm}`) && (ss === undefined || ss === '00') ? ' ' : all));
+  out = out.replace(TEXT_DATE_DMY_RX, (all, from, d, monthName, y) => {
+    const m = monthNumber(monthName);
+    if (!m) return all;
+    const year = y === undefined ? null : Number(y);
+    if (!hasMonthDay(m, Number(d), year)) return all;
+    if (from !== undefined && !hasMonthDay(m, Number(from), year)) return all;
+    return ' ';
+  });
+  out = out.replace(TEXT_DATE_MDY_RX, (all, monthName, d, y) => {
+    const m = monthNumber(monthName);
+    return m && hasMonthDay(m, Number(d), y === undefined ? null : Number(y)) ? ' ' : all;
+  });
+  return out;
+}
+
+/** Toglie dal testo i nomi della fonte che contengono una cifra («Bau 2000 AG», «Elettricista 80-100%»), per intero. */
+function withoutSourceNames(text, facts) {
+  let out = String(text);
+  for (const name of facts.names) out = out.split(name).join(' ');
+  return out;
+}
+
+const HOUR_UNIT_RX = /^[\s-]*(?:ore|ora|h|std|stunden?|hours?|heures?)(?![\p{L}])/iu;
+const DAY_UNIT_RX = /^[\s-]*(?:giorni|giorno|tage|tagen|tag|days?|jours?)(?![\p{L}])/iu;
+
+/**
+ * Le cifre dell'articolo che non sono un fatto del SOURCE CONTENT, secondo la loro unita': seguite da «ore» (o
+ * hours, Stunden, heures) devono essere la durata del periodo; da «giorni» (days, Tage, jours) i giorni del
+ * confronto; ogni altra e' un conteggio e deve essere uno dei conteggi del dato. Percentuali, decimali,
+ * intervalli e valori con segno non sono mai fatti del formato.
+ */
+export function numbersNotInFacts(text, locale, facts) {
+  const cleaned = withoutSourceDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale);
+  const stray = [];
+  for (const { value, after } of scanNumbers(cleaned, locale)) {
+    const pool = HOUR_UNIT_RX.test(after) ? facts.hours : DAY_UNIT_RX.test(after) ? facts.days : facts.counts;
+    if (!pool.has(value)) stray.push(value);
+  }
+  return [...new Set(stray)];
 }
 
 /** I link Markdown di un testo: `[etichetta](bersaglio)`. */
@@ -1137,7 +1365,8 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *
  * Violazioni (`code`):
  *   - `number-not-in-source`: una cifra dell'articolo (in una qualsiasi lingua)
- *     non compare nel SOURCE CONTENT;
+ *     non e' un FATTO NUMERICO del SOURCE CONTENT (`jobsFormatFacts`: conteggi, ore, giorni del suo tipo), ne' una
+ *     data, un orario o un nome del dato scritti per intero;
  *   - `currency-amount`: un importo in valuta (mai stipendi);
  *   - `foreign-link` (in ogni lingua, contro i percorsi ammessi della lingua): un link a pagine del sito o a siti esterni che
  *     il SOURCE CONTENT non ha indicato;
@@ -1176,12 +1405,13 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
     allowedByLocale.set(locale, allowed);
     return allowed;
   };
-  // Le espressioni numeriche COMPLETE della fonte (italiana): ogni espressione dell'articolo deve esserne una, identica.
-  const allowedNumbers = new Set(numericExpressions(source, 'it'));
+  // I FATTI NUMERICI della fonte, ognuno col suo tipo (conteggi, ore, giorni, date, nomi con cifre): mai le cifre
+  // di indici, date o nomi del testo della fonte come numeri liberi.
+  const facts = jobsFormatFacts(source);
   const violations = [];
 
   for (const { locale, field, text } of publishedTexts(data)) {
-    const stray = [...new Set(numericExpressions(proseWithoutTargets(text), locale).filter((n) => !allowedNumbers.has(n)))];
+    const stray = numbersNotInFacts(text, locale, facts);
     if (stray.length) violations.push({ code: 'number-not-in-source', detail: `${locale}.${field}: ${stray.slice(0, 6).join(', ')}` });
     const money = moneyAmount(text);
     if (money !== null) violations.push({ code: 'currency-amount', detail: `${locale}.${field}: ${money.slice(0, 24)}` });

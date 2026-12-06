@@ -34,6 +34,8 @@ import {
   headlineVariants,
   isAgencyEmployer,
   isJobsFormatSection,
+  jobsFormatFacts,
+  numbersNotInFacts,
   jobsFormatSourceUrl,
   lastJobsFormatRunMs,
   parseJobsFormatSections,
@@ -221,15 +223,15 @@ test('importi: qualunque forma e\' rifiutata (simboli, codici ISO, parole in 4 l
 });
 
 test('marker d\'elenco: solo 1-2 cifre in una sequenza; un anno a inizio riga si controlla', () => {
-  const src = `${JOBS_FORMAT_MARKER}\n1 2 3`;
+  const src = `${JOBS_FORMAT_MARKER}\nFormato: x`;
   const numbers = (text) => verifyJobsFormatArticle({ content: { it: { body1: text } } }, src).violations.filter((v) => v.code === 'number-not-in-source').map((v) => v.detail);
   assert.deepEqual(numbers('2030. Il cantone cresce.'), ['it.body1: 2030']);
   assert.deepEqual(numbers('1. Primo\n2. Secondo\n3. Terzo'), []);
   assert.deepEqual(numbers('1) Primo\n\n2) Secondo'), []);
   // Un marker isolato (nessuna riga vicina con marker) e' un numero come un altro.
   assert.deepEqual(numbers('Testo\n57. Isolato\nAltro'), ['it.body1: 57']);
-  // Un anno dentro un elenco vero non e' un marker.
-  assert.deepEqual(numbers('1. Primo\n2030. Anno\n2. Secondo'), ['it.body1: 2030']);
+  // Un anno dentro un elenco vero non e' un marker, e interrompe la sequenza: i due «1.» e «2.» isolati sono numeri.
+  assert.deepEqual(numbers('1. Primo\n2030. Anno\n2. Secondo'), ['it.body1: 1, 2030, 2']);
 });
 
 test('ledger: l\'articolo del giorno gia\' pubblicato esce PRIMA di scaricare manifest e shard', async () => {
@@ -539,9 +541,9 @@ test('professioni in crescita: ultimi 7 giorni contro i 7 precedenti, dal titolo
 test('datori nuovi: tutti i loro annunci attivi sono nella finestra e nessuna data e\' illeggibile', () => {
   const jobs = [
     ...freshJobs(12),
-    job({ company: 'Nuova Azienda', hoursAgo: 3 }), job({ company: 'Nuova Azienda', hoursAgo: 4 }),
-    job({ company: 'Azienda Storica', hoursAgo: 3 }), job({ company: 'Azienda Storica', hoursAgo: 24 * 20 }),
-    job({ company: 'Azienda Incerta', hoursAgo: 3 }), job({ company: 'Azienda Incerta', hoursAgo: 3, extra: { firstSeenAt: 'boh' } }),
+    job({ title: 'Cuoco', company: 'Nuova Azienda', hoursAgo: 3 }), job({ title: 'Cameriere', company: 'Nuova Azienda', hoursAgo: 4 }),
+    job({ title: 'Cuoco', company: 'Azienda Storica', hoursAgo: 3 }), job({ title: 'Cameriere', company: 'Azienda Storica', hoursAgo: 24 * 20 }),
+    job({ title: 'Cuoco', company: 'Azienda Incerta', hoursAgo: 3 }), job({ title: 'Cameriere', company: 'Azienda Incerta', hoursAgo: 3, extra: { firstSeenAt: 'boh' } }),
     job({ company: 'Opus Personal AG', hoursAgo: 3 }),
   ];
   const d = digestOf(jobs);
@@ -775,15 +777,19 @@ test('espressioni numeriche: complete e normalizzate (intero, decimale, migliaia
   assert.deepEqual(x('05 e 12.0 e 0,50'), ['5', '12', '0.5']);
   assert.deepEqual(x('dal 2026-12-05 09:00 al 05.12.2026'), ['2026', '12', '5', '9', '0', '5', '12', '2026']);
   assert.deepEqual(x(''), []);
-  // I guard: «12 annunci, 6 nuovi» NON autorizza «12,6%»; «12,6%» autorizza «12.6%» in en.
+  // I guard: solo i FATTI della fonte (conteggi, ore, giorni, date e nomi scritti per intero) autorizzano una cifra.
+  const facts = 'Annunci nuovi di datori diretti (non di agenzie di collocamento): 12\nAnnunci mostrati nell\'elenco: 6';
   const verdict = (source, text, locale = 'it') => verifyJobsFormatArticle({ content: { [locale]: { body1: text } } }, `${JOBS_FORMAT_MARKER}\n${source}`).violations.filter((v) => v.code === 'number-not-in-source');
-  assert.equal(verdict('12 annunci, 6 nuovi', 'Il 12,6% dei posti.').length, 1);
-  assert.equal(verdict('12 annunci, 6 nuovi', 'Sono 12 annunci e 6 nuovi.').length, 0);
-  assert.equal(verdict('Quota del 12,6%', 'The share is 12.6%.', 'en').length, 0);
-  assert.equal(verdict('Quota del 12,6%', 'The share is 12%.', 'en').length, 1);
-  assert.equal(verdict('Pensum 80-100%', 'Pensum 80%.').length, 1);
-  assert.equal(verdict('Pensum 80-100%', 'Pensum 80 – 100 %.').length, 0);
-  assert.equal(verdict('Dal 2026-12-05', 'Dal 5 dicembre 2026.').length, 0);
+  assert.equal(verdict(facts, 'Il 12,6% dei posti.').length, 1);
+  assert.equal(verdict(facts, 'Sono 12 annunci e 6 nuovi.').length, 0);
+  assert.equal(verdict(facts, 'The share is 12.6%.', 'en').length, 1, 'una percentuale non e\' mai un fatto del formato');
+  assert.equal(verdict(facts, 'Pensum 12-6.').length, 1, 'un intervallo non e\' mai un fatto');
+  // I nomi del dato con cifre valgono solo scritti per intero.
+  const named = `${facts}\n1. Elettricista 80-100% | Datore: Bau 2000 AG | Comune: Bern | Comparso il: 2026-12-05 | Link: /cerca-lavoro-berna/a/`;
+  assert.equal(verdict(named, 'Cercano un Elettricista 80-100% da Bau 2000 AG.').length, 0);
+  assert.equal(verdict(named, 'Pensum 80%.').length, 1);
+  assert.equal(verdict(named, 'Pensum 100%.').length, 1);
+  assert.equal(verdict(named, 'Fondata nel 2000.').length, 1);
 });
 
 test('importi: UN solo riconoscitore (moneyAmount), `Fr` con e senza punto, in entrambi gli ordini, con confini di parola', () => {
@@ -927,15 +933,15 @@ test('budget: scadenza unica per lettura e rilettura insieme, ogni GET riceve mi
     expected: 14, lengths: [14, 14], hashIndex: 1, onGet: async (url, opts) => { seen.push(opts.timeoutMs); clock += 40_000; },
   });
   await assert.rejects(() => fetchCantonJobsShard('BE', { getUrl: tight.getUrl, now: () => clock, budgetMs: 70_000 }), (e) => e.cause === 'budget');
-  assert.deepEqual(seen, [30_000, 30_000], 'secondo GET con 30 s di resto; il terzo non parte');
+  assert.deepEqual(seen, [30_000, 15_000], 'la prima lettura usa al massimo meta\' del resto a ogni GET: 30 s di resto danno 15 s; il terzo non parte');
   clock = 1_000; seen.length = 0;
   const shortTail = shardServer({ expected: 14, lengths: [14], onGet: async (url, opts) => { seen.push(opts.timeoutMs); clock += 20_000; } });
   await fetchCantonJobsShard('BE', { getUrl: shortTail.getUrl, now: () => clock, budgetMs: 50_000 });
-  assert.deepEqual(seen, [30_000, 30_000]);
+  assert.deepEqual(seen, [25_000, 15_000]);
   clock = 1_000; seen.length = 0;
   const shrinking = shardServer({ expected: 14, lengths: [14], onGet: async (url, opts) => { seen.push(opts.timeoutMs); clock += 25_000; } });
   await fetchCantonJobsShard('BE', { getUrl: shrinking.getUrl, now: () => clock, budgetMs: 40_000 });
-  assert.deepEqual(seen, [30_000, 15_000], 'il secondo GET riceve il resto, 15 s, non 30');
+  assert.deepEqual(seen, [20_000, 7_500], 'meta\' del resto a ogni GET della prima lettura');
   assert.equal(JOBS_FORMAT_TOTAL_BUDGET_MS, 120_000);
 });
 
@@ -946,4 +952,137 @@ test('budget: un GET che non risponde viene tagliato alla scadenza e il formato 
     fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: hang, budgetMs: 30 }),
   });
   assert.deepEqual([r.ok, r.reason, r.cause], [false, 'shard-unavailable', 'budget']);
+});
+
+// ── PD-1e: fatti numerici, una sola deduplicazione, ts futuri, budget, agenzie ─
+
+const numberViolations = (source, text, locale = 'it') => verifyJobsFormatArticle({ content: { [locale]: { body1: `${text}\n\n${jobListOf(source)}` } } }, source)
+  .violations.filter((v) => v.code === 'number-not-in-source').map((v) => v.detail);
+
+test('fatti numerici: 8 offerte nello shard e newCount 3, «8 nuovi annunci» e\' rifiutato, «3 nuovi annunci» passa', () => {
+  const jobs = [
+    ...Array.from({ length: 3 }, (_, i) => job({ title: `Cuoco ${'ABC'[i]}`, company: `Fresca ${i}`, hoursAgo: 3 + i })),
+    ...Array.from({ length: 5 }, (_, i) => job({ title: `Cameriere ${'ABCDE'[i]}`, company: `Vecchia ${i}`, hoursAgo: 24 * 10 + i })),
+  ];
+  const digest = digestOf(jobs);
+  assert.equal(digest.newCount, 3);
+  assert.equal(digest.shardTotal, 8);
+  const source = buildJobsFormatSourceContent(digest);
+  assert.deepEqual(numberViolations(source, 'Compaiono 8 nuovi annunci.'), ['it.body1: 8']);
+  assert.deepEqual(numberViolations(source, 'Compaiono 3 nuovi annunci.'), []);
+  // Gli indici dell\'elenco (1, 2, 3 per riga) non sono fatti: «2 nuovi annunci» con 3 nuovi e' un numero inventato.
+  assert.deepEqual(numberViolations(source, 'Compaiono 2 nuovi annunci.'), ['it.body1: 2']);
+  // La durata e' un fatto in ORE, non un conteggio di annunci.
+  assert.deepEqual(numberViolations(source, `Negli ultimi ${digest.windowHours} nuovi annunci.`), [`it.body1: ${digest.windowHours}`]);
+  assert.deepEqual(numberViolations(source, `Nelle ultime ${digest.windowHours} ore.`), []);
+  assert.deepEqual(numberViolations(source, 'Nelle ultime 47 ore.'), ['it.body1: 47']);
+});
+
+test('fatti numerici: le componenti di una data della fonte non sono numeri liberi, la data intera si', () => {
+  const jobs = Array.from({ length: 3 }, (_, i) => job({ title: `Cuoco ${'ABC'[i]}`, company: `Fresca ${i}`, hoursAgo: 3 + i }));
+  const source = buildJobsFormatSourceContent(digestOf(jobs));
+  assert.match(source, /letto il 2026-12-05 12:00 \(UTC\)/);
+  // «12 nuovi annunci» e «5 nuovi annunci» passavano per le componenti di 2026-12-05 12:00.
+  assert.deepEqual(numberViolations(source, 'Sono 12 nuovi annunci.'), ['it.body1: 12']);
+  assert.deepEqual(numberViolations(source, 'Sono 5 nuovi annunci.'), ['it.body1: 5']);
+  assert.deepEqual(numberViolations(source, 'Sono 2026 nuovi annunci.'), ['it.body1: 2026']);
+  // Una data scritta nel testo che non e' quella della fonte non fa passare «12»: «12.03.2026» resta rifiutata.
+  assert.deepEqual(numberViolations(source, 'Dal 12.03.2026 compaiono 3 annunci.'), ['it.body1: 12, 2026']);
+  // La data intera della fonte, in ogni forma e lingua, e' ammessa.
+  for (const text of ['Dal 2026-12-05 compaiono 3 annunci.', 'Il 05.12.2026 alle 12:00.', 'Il 5 dicembre 2026.', 'Il 5 dicembre, alle 12:00.',
+    'On December 5, 2026.', 'On 5 December.', 'Am 5. Dezember 2026.', 'Le 5 décembre 2026.', 'Le 6 décembre et le 5 décembre.']) {
+    const violations = numberViolations(source, text);
+    // «6 décembre» non e' una data della fonte: solo quella riga ha una violazione.
+    assert.deepEqual(violations, text.startsWith('Le 6') ? ['it.body1: 6'] : [], text);
+  }
+  // Una data che il dato non indica (6 dicembre) e' rifiutata.
+  assert.deepEqual(numberViolations(source, 'Il 6 dicembre 2026.'), ['it.body1: 6, 2026']);
+});
+
+test('fatti numerici: ogni fatto ha il suo tipo e i nomi con cifre valgono solo per intero', () => {
+  const week = (title, count, startHours) => Array.from({ length: count }, (_, i) => job({ title: `${title} ${i % 2 ? 'diplomato' : 'diplomata'}`, company: `${title}-${startHours}-${i}`, hoursAgo: startHours + i }));
+  const digest = digestOf([...week('Infermiere', 6, 2), ...week('Infermiere', 2, 24 * 8), ...week('Cuoco', 4, 5), job({ title: 'Elettricista 80-100%', company: 'Bau 2000 AG', hoursAgo: 4 })]);
+  const source = buildJobsFormatSourceContent(digest);
+  const facts = jobsFormatFacts(source);
+  // I conteggi del digest sono tutti nei fatti; ore e giorni sono a parte; le date solo quelle indicate.
+  for (const n of [digest.newCount, digest.agencyNewCount, digest.listed.length, digest.leaderProfession.count, ...digest.growingProfessions.flatMap((p) => [p.current, p.previous]), ...digest.topComuni.map((c) => c.count)]) {
+    assert.ok(facts.counts.has(String(n)), `conteggio ${n}`);
+  }
+  assert.deepEqual([...facts.hours], [String(digest.windowHours)]);
+  assert.deepEqual([...facts.days].sort(), ['7']);
+  assert.ok(facts.dates.has('2026-12-05') && facts.times.has('12:00'));
+  assert.deepEqual(facts.names.filter((n) => /Bau|Elettricista/.test(n)).sort(), ['Bau 2000 AG', 'Elettricista 80-100%']);
+  assert.equal(facts.counts.has('2000'), false, 'la cifra di un nome non e\' un conteggio');
+  assert.equal(facts.counts.has('100'), false);
+  // Unita': i giorni non sono ore ne' conteggi.
+  assert.deepEqual(numbersNotInFacts('Negli ultimi 7 giorni, in 7 ore, 7 annunci.', 'it', facts), ['7']);
+  assert.deepEqual(numbersNotInFacts('Negli ultimi 7 giorni contro i 7 giorni prima.', 'it', facts), []);
+  assert.deepEqual(numbersNotInFacts('Elettricista 80-100% da Bau 2000 AG.', 'it', facts), []);
+  assert.deepEqual(numbersNotInFacts('Elettricista 80% da Bau 2000.', 'it', facts), ['80%', '2000']);
+});
+
+test('deduplicazione unica: lo stesso annuncio due volte non cambia conteggi, trend, soglie ne\' datori nuovi', () => {
+  const week = (title, count, startHours) => Array.from({ length: count }, (_, i) => job({ title: `${title} ${i % 2 ? 'diplomato' : 'diplomata'}`, company: `${title}-${startHours}-${i}`, hoursAgo: startHours + i }));
+  // Cuoco: solo 2 annunci distinti (sotto la soglia di crescita di 3); il doppione ne farebbe 3.
+  const clean = [...week('Infermiere', 6, 2), ...week('Infermiere', 2, 24 * 8), ...week('Cuoco', 2, 5)];
+  const twin = (raw) => ({ ...raw, id: `${raw.id}-bis`, slug: `${raw.slug}-bis` });
+  const doubled = [...clean, twin(clean[0]), twin(clean[6]), twin(clean[9])];
+  const a = digestOf(clean);
+  const b = digestOf(doubled);
+  assert.deepEqual(a.growingProfessions.map((p) => [p.id, p.current, p.previous]), [['infermiere', 6, 2]]);
+  for (const key of ['newCount', 'agencyNewCount', 'growingProfessions', 'newEmployers', 'leaderProfession', 'topComuni', 'dominantComune', 'topEmployer']) {
+    assert.deepEqual(b[key], a[key], key);
+  }
+  assert.deepEqual(b.listed.map((j) => j.title), a.listed.map((j) => j.title));
+  // Le agenzie sono contate una volta sola.
+  const agency = job({ title: 'Cuoco', company: 'Opus Personal AG', hoursAgo: 3 });
+  assert.equal(digestOf([...clean, agency, twin(agency)]).agencyNewCount, 1);
+  // Lo stesso annuncio visto sia oggi sia 20 giorni fa non e' nuovo (vince la comparsa piu' vecchia), in qualunque ordine.
+  const seenBefore = job({ title: 'Magazziniere', company: 'Ricorrente SA', hoursAgo: 3 });
+  const old = { ...twin(seenBefore), firstSeenAt: new Date(NOW - 20 * 24 * HOUR).toISOString() };
+  for (const order of [[seenBefore, old], [old, seenBefore]]) {
+    assert.equal(digestOf([...clean, ...order]).newCount, a.newCount);
+  }
+  // Un doppione incompleto (senza slug) non toglie l\'annuncio valido dall\'elenco.
+  const broken = { ...twin(clean[0]), slug: '' };
+  assert.equal(digestOf([...clean, broken]).newCount, a.newCount);
+  assert.equal(digestOf([broken, ...clean]).newCount, a.newCount);
+});
+
+test('ts futuro nel ledger: sinceMs limitato a now, con segnalazione, e la finestra non resta chiusa dopo', async () => {
+  const future = NOW + 3 * HOUR;
+  const ledger = { 'https://frontaliereticino.ch/cerca-lavoro-berna?nuovi=2026-12-06': makeLedgerEntry('x', future) };
+  const seen = [];
+  assert.equal(lastJobsFormatRunMs(ledger, { now: NOW, onFuture: (f) => seen.push(f) }), NOW);
+  assert.deepEqual(seen.map((f) => [f.ts, f.now]), [[future, NOW]]);
+  assert.equal(lastJobsFormatRunMs(ledger), future, 'senza now il valore e\' quello del ledger');
+  // Una voce passata e una futura: vince now, non il futuro.
+  const mixed = { ...ledger, 'https://frontaliereticino.ch/cerca-lavoro-berna?nuovi=2026-12-03': makeLedgerEntry('y', NOW - 40 * HOUR) };
+  assert.equal(lastJobsFormatRunMs(mixed, { now: NOW }), NOW);
+  // pickJobsFormat scrive il log e non pubblica un articolo su una finestra vuota (esito dichiarato).
+  const logs = [];
+  const r = await pick(freshJobs(14), { ledger, log: (line) => logs.push(line) });
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'below-threshold');
+  assert.equal(logs.length, 1);
+  assert.match(logs[0], /ts nel futuro nel ledger/);
+});
+
+test('budget: la prima lettura non puo\' consumare tutto, un GET muto e\' tagliato a meta\' del budget', async () => {
+  const seen = [];
+  const hang = async (url, opts) => { seen.push(opts.timeoutMs); return new Promise(() => {}); };
+  const started = Date.now();
+  await assert.rejects(() => fetchCantonJobsShard('BE', { getUrl: hang, budgetMs: 400 }), (e) => e.cause === 'budget');
+  const elapsed = Date.now() - started;
+  assert.ok(elapsed < 330, `tagliato a ~200 ms, non a 400: ${elapsed} ms`);
+  assert.ok(seen[0] <= 200, `timeout del primo GET ${seen[0]}`);
+});
+
+test('agenzie: un\'azienda con un ufficio del personale resta diretta, le forme delle agenzie no', () => {
+  for (const company of ['Muster AG, Personalabteilung', 'Beispiel GmbH Personalwesen', 'Kantonales Personalamt Bern', 'Stadt Zürich, Personaldienst', 'Personalrestaurant Mensa SA']) {
+    assert.equal(isAgencyEmployer({ company }), false, company);
+  }
+  for (const company of ['XY Personalvermittlung AG', 'Beispiel Personaldienstleistungen GmbH', 'Muster Personalberatung AG', 'Alfa Personal SA', 'Personalleasing Nord', 'Beispiel Personalverleih AG']) {
+    assert.equal(isAgencyEmployer({ company }), true, company);
+  }
 });
