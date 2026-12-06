@@ -104,6 +104,36 @@ function usableFinalUrl(finalNorm, requestedNorms) {
   return !requestedNorms.some((requested) => requested.startsWith(`${finalPath}/`));
 }
 
+/**
+ * Identificativi della notizia nel percorso richiesto: lo slug dell'ultimo
+ * segmento (almeno due parole, senza estensione) e gli id numerici (5 cifre o
+ * piu', che non sono un anno). Servono come prova indipendente dopo un redirect.
+ */
+function newsIdentifiers(requestedNorms) {
+  const slugs = new Set();
+  const ids = new Set();
+  for (const requested of requestedNorms) {
+    const path = requested.split('?')[0].split('/').slice(1);
+    const last = (path[path.length - 1] || '').replace(/\.[a-z0-9]{2,5}$/i, '');
+    if (/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+$/u.test(last) && last.length >= 10) slugs.add(last);
+    for (const segment of path) {
+      for (const run of segment.match(/\d{5,}/g) || []) ids.add(run);
+    }
+  }
+  return { slugs, ids };
+}
+
+/** L'URL finale conserva lo slug o un id numerico del percorso richiesto? */
+function finalKeepsNewsIdentifier(finalNorm, requestedNorms) {
+  const { slugs, ids } = newsIdentifiers(requestedNorms);
+  const finalPath = finalNorm.split('?')[0];
+  const segments = finalPath.split('/').slice(1).map((segment) => segment.replace(/\.[a-z0-9]{2,5}$/i, ''));
+  if (segments.some((segment) => slugs.has(segment))) return true;
+  // Solo percorso e query: le cifre dell'host non sono un id di notizia.
+  const runs = new Set(finalNorm.slice(finalNorm.indexOf('/')).match(/\d{5,}/g) || []);
+  return [...ids].some((id) => runs.has(id));
+}
+
 export function referenceOf(opts = {}) {
   const requestedRaw = [].concat(opts.sourceUrl ?? opts.sourceUrls ?? []).filter((value) => typeof value === 'string' && value);
   const requested = requestedRaw.map((value) => normalizeSourceUrl(value)).filter(Boolean);
@@ -113,14 +143,25 @@ export function referenceOf(opts = {}) {
   // pagina ha davvero (quello finale dopo i redirect), non contro quello richiesto.
   const base = (finalNorm ? opts.finalUrl.trim() : '') || requestedRaw.find((value) => normalizeSourceUrl(value)) || undefined;
   // `redirected`: l'indirizzo scaricato non e' quello richiesto (un `finalUrl`
-  // vuoto o assente = nessun redirect noto). `finalRejected`: il redirect porta
-  // alla radice del sito o a un percorso genitore, quindi la pagina scaricata
-  // non e' la notizia richiesta, qualunque sia la sua lunghezza.
+  // vuoto o assente = nessun redirect noto; http->https, `www`, slash finale e
+  // parametri di tracking si normalizzano nello stesso URL e NON sono redirect).
+  // `finalRejected`: il redirect porta alla radice del sito o a un percorso
+  // genitore, quindi la pagina scaricata non e' la notizia richiesta.
   const redirected = finalNorm !== '' && !requested.includes(finalNorm);
   const finalRejected = redirected && !usableFinalUrl(finalNorm, requested);
-  if (redirected && !finalRejected) urls.add(finalNorm);
+  // Il target di un redirect non si autocertifica: ne' il suo URL ne' il suo
+  // canonical provano che sia la notizia richiesta. L'URL finale entra fra quelli
+  // attesi solo con una prova indipendente: lo slug o l'id numerico del percorso
+  // richiesto compaiono nell'URL finale (`finalProven`), oppure, in
+  // `verifySourceIdentity`, il titolo dichiarato coincide con la headline.
+  const finalProven = redirected && !finalRejected && finalKeepsNewsIdentifier(finalNorm, requested);
+  if (finalProven) urls.add(finalNorm);
   const title = normalizeSourceTitle(opts.headline);
-  return { urls, requested: new Set(requested), title, base, redirected, finalRejected, known: urls.size > 0 || title.length > 0 };
+  return {
+    urls, requested: new Set(requested), title, base, redirected, finalRejected, finalProven,
+    finalNorm: redirected && !finalRejected ? finalNorm : '',
+    known: urls.size > 0 || title.length > 0,
+  };
 }
 
 /**
@@ -139,6 +180,9 @@ export function referenceOf(opts = {}) {
  *    redirect lecito) per rifiutare, anche se un altro coincide.
  * 3. Prova positiva: almeno un URL coincide; se nessun URL e' dichiarato vale il
  *    titolo uguale a quello richiesto, anche dopo un redirect.
+ * 4. Dopo un redirect l'URL finale non si autocertifica: e' atteso solo se il
+ *    titolo dichiarato coincide con la headline o se conserva lo slug/id
+ *    numerico del percorso richiesto (`ref.finalProven`).
  *
  * @returns {{verdict: 'match'|'mismatch'|'unknown', by: 'url'|'title'|null}}
  */
@@ -155,10 +199,14 @@ export function verifySourceIdentity(declared, ref) {
     if (typeof raw === 'string' && raw.includes('#')) ids.push(normalized);
     else urls.push(normalized);
   }
-  if (urls.some((value) => !ref.urls.has(value))) return result('mismatch');
-  if ([...urls, ...ids].some((value) => ref.urls.has(value))) return result('match', 'url');
   const titles = (declared?.titles || []).filter((value) => typeof value === 'string');
-  if (ref.title !== '' && titles.some((value) => normalizeSourceTitle(value) === ref.title)) return result('match', 'title');
+  const titleProves = ref.title !== '' && titles.some((value) => normalizeSourceTitle(value) === ref.title);
+  // Dopo un redirect l'URL finale e' atteso solo con la prova indipendente del
+  // titolo (quella dello slug/id e' gia' in `ref.urls`): da solo non prova nulla.
+  const expected = (value) => ref.urls.has(value) || (titleProves && ref.finalNorm !== '' && value === ref.finalNorm);
+  if (urls.some((value) => !expected(value))) return result('mismatch');
+  if ([...urls, ...ids].some((value) => ref.urls.has(value))) return result('match', 'url');
+  if (titleProves) return result('match', 'title');
   return result('unknown');
 }
 
@@ -360,28 +408,46 @@ function unwrapCdata(text) {
 }
 
 /**
- * Documento che E' un feed, riconosciuto dalla radice e dal namespace con
- * qualunque prefisso: Atom (`feed`, namespace Atom), RSS (`rss`) e RDF/RSS 1.0
- * (`RDF`, namespace RDF). BOM, istruzioni di elaborazione, commenti e DOCTYPE
- * davanti alla radice sono saltati; una pagina HTML/XHTML non e' un feed
- * neppure se cita `<rss` nel testo.
+ * UNICA lettura del tag radice di un documento XML: salta BOM, spazi, istruzioni
+ * di elaborazione, commenti e DOCTYPE (anche con sottoinsieme interno), poi legge
+ * nome e attributi del primo elemento tenendo conto delle virgolette (`"` e `'`):
+ * un `>` dentro un valore di attributo non chiude il tag. Ritorna
+ * `{ name, prefix, local, attrs }` (`attrs`: Map nome -> valore, solo coppie con
+ * valore tra virgolette) oppure `null` se il documento non inizia con un elemento
+ * ben formato fino al `>` finale.
  */
-function isFeedDocument(raw) {
-  if (typeof raw !== 'string') return false;
-  let rest = raw.replace(/^\uFEFF/, '');
+export function readXmlRootTag(text) {
+  if (typeof text !== 'string') return null;
+  let rest = text.replace(/^\uFEFF/, '');
   for (let guard = 0; guard < 50; guard += 1) {
     rest = rest.replace(/^\s+/, '');
     const skipped = rest
       .replace(/^<\?[\s\S]*?\?>/, '')
       .replace(/^<!--[\s\S]*?-->/, '')
-      .replace(/^<!DOCTYPE\b(?:[^>[]|\[[\s\S]*?\])*>/i, '');
+      .replace(/^<!DOCTYPE\b(?:"[^"]*"|'[^']*'|[^>["']|\[[\s\S]*?\])*>/i, '');
     if (skipped === rest) break;
     rest = skipped;
   }
-  const root = /^<((?:([\w.-]+):)?([\w.-]+))\b([^>]*)>/.exec(rest);
+  const open = /^<([\w.-]+(?::[\w.-]+)?)(?![\w.:-])((?:"[^"]*"|'[^']*'|[^>"'])*?)\/?>/.exec(rest);
+  if (!open) return null;
+  const [, name, attrText] = open;
+  const attrs = new Map();
+  for (const attr of attrText.matchAll(XML_ATTR_RX)) attrs.set(attr[1], attr[2] ?? attr[3]);
+  const { prefix, local } = splitQName(name);
+  return { name, prefix, local, attrs };
+}
+
+/**
+ * Documento che E' un feed, riconosciuto dalla radice e dal namespace con
+ * qualunque prefisso: Atom (`feed`, namespace Atom), RSS (`rss`) e RDF/RSS 1.0
+ * (`RDF`, namespace RDF). Il tag radice si legge con `readXmlRootTag`; una
+ * pagina HTML/XHTML non e' un feed neppure se cita `<rss` nel testo.
+ */
+function isFeedDocument(raw) {
+  const root = readXmlRootTag(raw);
   if (!root) return false;
-  const [, , prefix, local, attrs] = root;
-  const declares = (uri) => new RegExp(`\\bxmlns${prefix ? `:${prefix}` : ''}\\s*=\\s*["']${uri.replace(/[.?]/g, '\\$&')}["']`).test(attrs);
+  const { prefix, local, attrs } = root;
+  const declares = (uri) => attrs.get(prefix ? `xmlns:${prefix}` : 'xmlns')?.trim() === uri;
   if (local === 'feed') return declares(ATOM_NS);
   if (local === 'RDF') return declares(RDF_NS);
   return local === 'rss';

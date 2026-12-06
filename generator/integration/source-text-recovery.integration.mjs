@@ -17,6 +17,7 @@ import {
   jsonLdText,
   metaAndParagraphsText,
   referenceOf,
+  readXmlRootTag,
 } from '../scripts/lib/source-text-recovery.mjs';
 
 const CREATE_ARTICLE = path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/create-article.mjs');
@@ -258,7 +259,8 @@ test('redirect: la radice del sito o un percorso genitore non sono l\'identita\'
   assert.deepEqual(urlsOf('https://www.example.ch/'), ['example.ch/news/credito-strada-cantonale']);
   assert.deepEqual(urlsOf('https://www.example.ch'), ['example.ch/news/credito-strada-cantonale']);
   assert.deepEqual(urlsOf('https://www.example.ch/news/?utm_source=x'), ['example.ch/news/credito-strada-cantonale']);
-  assert.equal(urlsOf('https://www.example.ch/news/credito-nuovo-slug').length, 2);
+  // Un redirect altrove non si autocertifica: l'URL finale non entra fra quelli attesi senza prova indipendente.
+  assert.equal(urlsOf('https://www.example.ch/news/credito-nuovo-slug').length, 1);
   // Redirect alla home con un solo articolo: home con canonical proprio o senza identita'.
   const ref = { sourceUrl: PAGE_URL, finalUrl: 'https://www.example.ch/', headline: HEADLINE };
   const home = (head) => `<html><head>${head}</head><body><article><h2>Notizia del giorno</h2>${para(OTHER_FACT)}</article></body></html>`;
@@ -269,7 +271,10 @@ test('redirect: la radice del sito o un percorso genitore non sono l\'identita\'
   const redirected = { ...ref, finalUrl: 'https://www.example.ch/news/credito-nuovo-slug' };
   const page = (canonical) => `<html><head><link rel="canonical" href="${canonical}"></head><body><article>${para(FACT)}</article></body></html>`;
   assert.equal(metaAndParagraphsText(new JSDOM(page('https://www.example.ch/news/terza')).window.document, referenceOf(redirected)), '');
-  assert.match(metaAndParagraphsText(new JSDOM(page('https://www.example.ch/news/credito-nuovo-slug')).window.document, referenceOf(redirected)), /credito/);
+  // Il canonical che punta al proprio URL finale non prova la notizia richiesta: serve il titolo.
+  assert.equal(metaAndParagraphsText(new JSDOM(page('https://www.example.ch/news/credito-nuovo-slug')).window.document, referenceOf(redirected)), '');
+  const titled = `<html><head><link rel="canonical" href="https://www.example.ch/news/credito-nuovo-slug"><meta property="og:title" content="${HEADLINE}"></head><body><article>${para(FACT)}</article></body></html>`;
+  assert.match(metaAndParagraphsText(new JSDOM(titled).window.document, referenceOf(redirected)), /credito/);
 });
 
 test('JSON-LD: un URL dichiarato che non combacia rifiuta anche a titolo uguale; titolo solo senza URL', () => {
@@ -694,8 +699,10 @@ test('risultato principale: la lunghezza non basta, servono identita\' e redirec
   assert.equal(ok.recovered, false);
   assert.equal(run('', PAGE_URL).usable, true);
   assert.equal(run('', `${PAGE_URL}/?utm_source=x`).usable, true);
-  // Redirect a un altro slug con canonical = URL finale: ok.
-  assert.equal(run('<link rel="canonical" href="https://www.example.ch/news/credito-nuovo-slug">', 'https://www.example.ch/news/credito-nuovo-slug').usable, true);
+  // Redirect a un altro slug con canonical = URL finale: il target non si autocertifica, scartata.
+  assert.equal(run('<link rel="canonical" href="https://www.example.ch/news/credito-nuovo-slug">', 'https://www.example.ch/news/credito-nuovo-slug').usable, false);
+  // Con il titolo uguale come prova indipendente: ok.
+  assert.equal(run(`<link rel="canonical" href="https://www.example.ch/news/credito-nuovo-slug"><meta property="og:title" content="${HEADLINE}">`, 'https://www.example.ch/news/credito-nuovo-slug').usable, true);
   // Senza nessun riferimento alla notizia non c'e' prova: scartata.
   assert.equal(extractArticleTextRecovering(page('', '').html).usable, false);
 });
@@ -719,7 +726,9 @@ test('verifySourceIdentity: URL relativi risolti contro l\'URL finale; basta un 
   assert.equal(v({ titles: ['Altro titolo'] }).verdict, 'unknown');
   // Risolti contro l'URL FINALE dopo un redirect lecito.
   const redirected = referenceOf({ sourceUrl: PAGE_URL, finalUrl: 'https://www.example.ch/archivio/2026/nuovo-slug', headline: HEADLINE });
-  assert.equal(verifySourceIdentity({ urls: ['nuovo-slug'] }, redirected).verdict, 'match');
+  // L'URL finale da solo non prova: serve il titolo uguale (o lo slug/id conservato, vedi sotto).
+  assert.equal(verifySourceIdentity({ urls: ['nuovo-slug'] }, redirected).verdict, 'mismatch');
+  assert.deepEqual(verifySourceIdentity({ urls: ['nuovo-slug'], titles: [HEADLINE] }, redirected), { verdict: 'match', by: 'title' });
   assert.equal(verifySourceIdentity({ urls: ['/news/altra'] }, redirected).verdict, 'mismatch');
 });
 
@@ -796,4 +805,88 @@ test('feed RSS e Atom: la voce passa dalla stessa funzione (link relativo risolt
   assert.equal(extractFeedText(rss('https://www.example.ch/news/altra'), opts), '');
   assert.ok(extractFeedText(rss(''), opts).length > 200);
   assert.equal(extractFeedText(rss('', 'Altro titolo'), opts), '');
+});
+
+// ── SRC-3: radice XML, redirect che non si autocertificano ────────────────
+const FEED_ITEM = (link) => `<title>${HEADLINE}</title><link>${link}</link><description>${FEED_BODY()}</description>`;
+
+test('readXmlRootTag: nome e attributi con virgolette, dopo prologo, commenti, PI e DOCTYPE', () => {
+  const root = readXmlRootTag('\uFEFF<?xml version="1.0"?><!-- <fake a="1"> --><?pi x?><!DOCTYPE feed [<!ENTITY e "a>b">]><feed xml:lang="a>b" xmlns=\'http://www.w3.org/2005/Atom\'><entry/></feed>');
+  assert.equal(root.local, 'feed');
+  assert.equal(root.attrs.get('xml:lang'), 'a>b');
+  assert.equal(root.attrs.get('xmlns'), 'http://www.w3.org/2005/Atom');
+  assert.equal(readXmlRootTag('<html><body>x</body></html>').local, 'html');
+  assert.equal(readXmlRootTag('testo senza tag'), null);
+  assert.equal(readXmlRootTag(null), null);
+});
+
+test('feed: un attributo con `>` fra virgolette prima di xmlns non impedisce di riconoscere Atom, RSS e RDF', () => {
+  const atom = `<feed xml:lang="a>b" xmlns="http://www.w3.org/2005/Atom"><entry><title>${HEADLINE}</title><link href="${PAGE_URL}"/><summary>${FEED_BODY()}</summary></entry></feed>`;
+  assert.equal(isFeedDocument(atom), true);
+  assert.ok(extractFeedText(atom, REF).length > 200);
+  const atomSingle = atom.replace('xml:lang="a>b"', "xml:lang='a>b'");
+  assert.equal(isFeedDocument(atomSingle), true);
+  assert.equal(extractArticleTextRecovering(atom, REF).method, 'recovered:feed-fields');
+  // Un `xmlns` che compare solo dentro il valore di un altro attributo non lo dichiara.
+  assert.equal(isFeedDocument('<feed note="xmlns=\'http://www.w3.org/2005/Atom\'"><entry/></feed>'), false);
+  // RSS con un commento prima della radice (anche con `>` dentro).
+  const rss = `<?xml version="1.0"?><!-- generato da a>b --><rss version="2.0" x="1>2"><channel><item>${FEED_ITEM(PAGE_URL)}</item></channel></rss>`;
+  assert.equal(isFeedDocument(rss), true);
+  assert.ok(extractFeedText(rss, REF).length > 200);
+  // RDF con attributo contenente `>` prima del namespace.
+  const rdf = `<rdf:RDF title="a>b" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/"><item rdf:about="${PAGE_URL}">${FEED_ITEM(PAGE_URL)}</item></rdf:RDF>`;
+  assert.equal(isFeedDocument(rdf), true);
+  assert.ok(extractFeedText(rdf, REF).length > 200);
+  // Una pagina HTML con attributi simili non e' un feed.
+  assert.equal(isFeedDocument('<html lang="a>b"><body><rss></rss></body></html>'), false);
+});
+
+test('redirect: il target non si autocertifica (URL e canonical propri non bastano)', () => {
+  const ref = (finalUrl) => referenceOf({ sourceUrl: PAGE_URL, finalUrl, headline: HEADLINE });
+  const other = 'https://www.example.ch/news/tutt-altra-notizia';
+  // Redirect a un'ALTRA notizia con canonical su se' stessa: rifiutato.
+  assert.equal(verifySourceIdentity({ urls: [other], titles: ['Tutt\'altra notizia'] }, ref(other)).verdict, 'mismatch');
+  assert.equal(verifySourceIdentity({ urls: [other] }, ref(other)).verdict, 'mismatch');
+  const LONG = `<p>${FACT}</p>`.repeat(16);
+  const page = `<html><head><link rel="canonical" href="${other}"><meta property="og:title" content="Tutt'altra notizia"></head><body><article>${LONG}</article></body></html>`;
+  const result = extractArticleTextRecovering(page, { sourceUrl: PAGE_URL, finalUrl: other, headline: HEADLINE });
+  assert.equal(result.usable, false);
+  assert.equal(result.method, 'identity-rejected');
+  // Stesso articolo con slug diverso e titolo uguale: accettato (per titolo).
+  const sameTitle = 'https://www.example.ch/archivio/nuovo-slug';
+  assert.deepEqual(verifySourceIdentity({ urls: [sameTitle], titles: [HEADLINE] }, ref(sameTitle)), { verdict: 'match', by: 'title' });
+  const okPage = `<html><head><link rel="canonical" href="${sameTitle}"><meta property="og:title" content="${HEADLINE}"></head><body><article>${LONG}</article></body></html>`;
+  assert.equal(extractArticleTextRecovering(okPage, { sourceUrl: PAGE_URL, finalUrl: sameTitle, headline: HEADLINE }).usable, true);
+  // Il titolo non salva un URL dichiarato che non e' ne' il richiesto ne' il finale.
+  assert.equal(verifySourceIdentity({ urls: ['https://www.example.ch/news/terza'], titles: [HEADLINE] }, ref(sameTitle)).verdict, 'mismatch');
+});
+
+test('redirect: lo slug o l\'id numerico del percorso richiesto conservati nell\'URL finale sono la prova', () => {
+  const requested = 'https://www.example.ch/news/48213-credito-strada';
+  const idKept = referenceOf({ sourceUrl: requested, finalUrl: 'https://www.example.ch/notizie/2026/48213', headline: HEADLINE });
+  assert.deepEqual(verifySourceIdentity({ urls: ['https://www.example.ch/notizie/2026/48213'] }, idKept), { verdict: 'match', by: 'url' });
+  const idLost = referenceOf({ sourceUrl: requested, finalUrl: 'https://www.example.ch/notizie/2026/99999', headline: HEADLINE });
+  assert.equal(verifySourceIdentity({ urls: ['https://www.example.ch/notizie/2026/99999'] }, idLost).verdict, 'mismatch');
+  // Le cifre dell'host non sono un id della notizia.
+  const hostDigits = referenceOf({ sourceUrl: requested, finalUrl: 'https://www.news48213.example.ch/altro', headline: HEADLINE });
+  assert.equal(hostDigits.finalProven, false);
+  const slugKept = referenceOf({ sourceUrl: PAGE_URL, finalUrl: 'https://www.example.ch/archivio/credito-strada-cantonale.html', headline: HEADLINE });
+  assert.equal(slugKept.finalProven, true);
+  assert.equal(verifySourceIdentity({ urls: ['https://www.example.ch/archivio/credito-strada-cantonale.html'] }, slugKept).verdict, 'match');
+  // Slug diverso senza id: nessuna prova.
+  assert.equal(referenceOf({ sourceUrl: PAGE_URL, finalUrl: 'https://www.example.ch/archivio/altra-cosa-completamente', headline: HEADLINE }).finalProven, false);
+});
+
+test('redirect equivalenti (http->https, www, slash finale, tracking) restano la stessa notizia', () => {
+  for (const finalUrl of [
+    'http://example.ch/news/credito-strada-cantonale',
+    'https://example.ch/news/credito-strada-cantonale/',
+    `${PAGE_URL}?utm_source=x&fbclid=1`,
+  ]) {
+    const ref = referenceOf({ sourceUrl: PAGE_URL, finalUrl, headline: HEADLINE });
+    assert.equal(ref.redirected, false, finalUrl);
+    assert.deepEqual(verifySourceIdentity({ urls: [finalUrl] }, ref), { verdict: 'match', by: 'url' }, finalUrl);
+  }
+  const html = `<html><head><link rel="canonical" href="http://example.ch/news/credito-strada-cantonale/"></head><body><article>${`<p>${FACT}</p>`.repeat(16)}</article></body></html>`;
+  assert.equal(extractArticleTextRecovering(html, { sourceUrl: PAGE_URL, finalUrl: 'http://example.ch/news/credito-strada-cantonale', headline: HEADLINE }).usable, true);
 });

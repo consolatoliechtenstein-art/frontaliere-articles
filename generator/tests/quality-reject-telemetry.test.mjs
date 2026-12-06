@@ -114,14 +114,14 @@ test('una risposta non parsabile e un provider senza risposta hanno esiti distin
   assert.deepEqual(report.editorialVotes, { 'codex-cli': { 'discarded:malformed:no-json': 1, 'no-response': 1 } });
 });
 
-test('un provider fuori dal filtro dei nomi non collassa in un\'unica chiave: hash corto, mai il testo', () => {
+test('un provider fuori dal filtro dei nomi non collassa in un\'unica chiave: hash a 64 bit, mai il testo', () => {
   assert.equal(providerKeyOf('codex-cli:gpt-5.5'), 'codex-cli:gpt-5.5');
   assert.equal(providerKeyOf(''), 'unknown-provider');
   assert.equal(providerKeyOf(undefined), 'unknown-provider');
   const long = `provider/${'x'.repeat(90)}`;
   const accented = 'modello-più-nuovo';
   const keys = [providerKeyOf(long), providerKeyOf(accented), providerKeyOf(`${long}y`)];
-  for (const key of keys) assert.match(key, /^unknown-provider-[0-9a-f]{8}$/);
+  for (const key of keys) assert.match(key, /^unknown-provider-[0-9a-f]{16}$/);
   assert.equal(new Set(keys).size, 3, 'due provider diversi non si accorpano');
   assert.equal(providerKeyOf(accented), providerKeyOf(accented), 'la chiave e\' stabile');
   const report = {};
@@ -134,4 +134,71 @@ test('un provider fuori dal filtro dei nomi non collassa in un\'unica chiave: ha
 test('il voto scartato come duplicato e\' attribuito al provider che ha risposto, non a quello richiesto', () => {
   assert.match(source, /recordEditorialVote\(RUN_REPORT, earlier\.servedBy, 'discarded:already-voted'\);/);
   assert.doesNotMatch(source, /recordEditorialVote\(RUN_REPORT, modelsToQuery\[i\], 'discarded:already-voted'\)/);
+});
+
+test('le classificazioni vere (con `_`) restano nomi: gate editoriali e voti non finiscono in other/unknown', () => {
+  // Le classificazioni vere: l'insieme ammesso letto da editorial-originality.mjs (la fonte che le emette)
+  // e i due esiti di scarto che `validateEditorialAssessment` produce davvero.
+  const originality = fs.readFileSync(path.join(path.dirname(CREATE_ARTICLE), 'lib/editorial-originality.mjs'), 'utf8');
+  const allowed = [...originality.match(/const CLASSIFICATIONS = new Set\(\[([\s\S]*?)\]\)/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(allowed.length >= 4 && allowed.includes('source_restatement'));
+  const classifications = [...allowed, 'missing_assessment', 'invalid_assessment'];
+  for (const classification of ['missing_assessment', 'invalid_assessment']) {
+    assert.match(originality, new RegExp(`classification: '${classification}'`));
+  }
+  const report = {};
+  for (const classification of classifications) {
+    recordQualityReject(report, `editorial_originality:${classification}`);
+    recordEditorialVote(report, 'codex-cli', classification);
+    recordEditorialVote(report, 'codex-cli', `discarded:${classification}`);
+  }
+  assert.equal(Object.keys(report.qualityRejectsByGate).length, classifications.length);
+  assert.equal(report.qualityRejectsByGate.other, undefined);
+  assert.equal(report.qualityRejectsByGate['editorial_originality:source_restatement'], 1);
+  const outcomes = report.editorialVotes['codex-cli'];
+  assert.equal(outcomes.unknown, undefined);
+  for (const classification of classifications) {
+    assert.equal(outcomes[classification], 1, classification);
+    assert.equal(outcomes[`discarded:${classification}`], 1, classification);
+  }
+  // Esiti fissi del ciclo dei voti.
+  for (const outcome of ['pass', 'no-response', 'discarded:already-voted', 'discarded:malformed:no-json', 'discarded:malformed:invalid-json']) {
+    recordEditorialVote(report, 'groq/qwen3.8-27b', outcome);
+  }
+  assert.equal(Object.keys(report.editorialVotes['groq/qwen3.8-27b']).length, 5);
+  assert.equal(report.editorialVotes['groq/qwen3.8-27b'].unknown, undefined);
+});
+
+test('chiavi come `constructor` e `__proto__` sono nomi ordinari: nessun conteggio ereditato, nessun prototipo toccato', () => {
+  const report = {};
+  recordQualityReject(report, 'constructor');
+  recordQualityReject(report, 'constructor');
+  recordQualityReject(report, '__proto__');
+  recordQualityReject(report, 'toString');
+  recordEditorialVote(report, 'constructor', 'constructor');
+  recordEditorialVote(report, '__proto__', '__proto__');
+  recordEditorialVote(report, 'codex-cli', 'hasOwnProperty');
+  assert.equal(Object.getOwnPropertyDescriptor(report.qualityRejectsByGate, 'constructor').value, 2);
+  assert.equal(Object.getOwnPropertyDescriptor(report.qualityRejectsByGate, '__proto__').value, 1);
+  assert.equal(Object.getOwnPropertyDescriptor(report.qualityRejectsByGate, 'toString').value, 1);
+  assert.equal(Object.getPrototypeOf(report.qualityRejectsByGate), Object.prototype);
+  assert.equal(Object.getOwnPropertyDescriptor(report.editorialVotes.constructor, 'constructor').value, 1);
+  const protoVotes = Object.getOwnPropertyDescriptor(report.editorialVotes, '__proto__').value;
+  assert.equal(Object.getOwnPropertyDescriptor(protoVotes, '__proto__').value, 1);
+  assert.equal(Object.getOwnPropertyDescriptor(report.editorialVotes['codex-cli'], 'hasOwnProperty').value, 1);
+  // Il prototipo globale e' intatto.
+  assert.equal({}.constructor, Object);
+  assert.equal(({}).polluted, undefined);
+  // Per sigla di `other`: `constructor:` e `__proto__:` come prefissi.
+  const other = {};
+  recordHeadlineQualityReject(other, new Error('constructor: dettaglio'));
+  recordHeadlineQualityReject(other, new Error('constructor: altro'));
+  recordHeadlineQualityReject(other, new Error('toString: x'));
+  assert.equal(Object.getOwnPropertyDescriptor(other.qualityRejectOtherKinds, 'constructor').value, 2);
+  // `toString:` ha una maiuscola: non e' una sigla valida, quindi `no-prefix`.
+  assert.deepEqual(Object.keys(other.qualityRejectOtherKinds).sort(), ['constructor', 'no-prefix']);
+  // `__proto__:` non passa `OTHER_KIND_RX` (inizia con `_`): no-prefix, senza effetti.
+  assert.equal(qualityRejectOtherKind(new Error('__proto__: x')), 'no-prefix');
+  // Il JSON del report conserva le chiavi.
+  assert.match(JSON.stringify(report.qualityRejectsByGate), /"constructor":2/);
 });

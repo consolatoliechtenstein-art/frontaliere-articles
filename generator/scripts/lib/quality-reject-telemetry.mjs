@@ -14,15 +14,38 @@
 
 import { createHash } from 'node:crypto';
 
-const SAFE_NAME_RX = /^[A-Za-z0-9._:/@+\-]{1,80}$/;
+// `_` ammesso: `editorial_originality:<classe>` e le classificazioni (`source_restatement`,
+// `missing_assessment`...) lo contengono.
+const SAFE_NAME_RX = /^[A-Za-z0-9_.:/@+\-]{1,80}$/;
 
 function safeName(value, fallback) {
   const text = typeof value === 'string' ? value.trim() : '';
   return SAFE_NAME_RX.test(text) ? text : fallback;
 }
 
+// I contatori sono oggetti semplici (il report e' JSON) ma le chiavi arrivano da
+// nomi, anche `constructor`, `toString` o `__proto__`: si leggono con `Object.hasOwn`
+// e si scrivono con `defineProperty`, che crea sempre una proprieta' propria (un
+// assegnamento a `__proto__` cambierebbe il prototipo e `map.constructor` e' la
+// funzione ereditata, non un conteggio).
+function ownCount(map, key) {
+  return Object.hasOwn(map, key) ? map[key] : 0;
+}
+
+function setOwn(map, key, value) {
+  Object.defineProperty(map, key, { value, enumerable: true, writable: true, configurable: true });
+}
+
 function bump(map, key, by = 1) {
-  map[key] = (map[key] || 0) + by;
+  setOwn(map, key, ownCount(map, key) + by);
+}
+
+/** Il contenitore proprio di `owner[key]`, creato se manca (mai uno ereditato). */
+function ownBucket(owner, key) {
+  if (Object.hasOwn(owner, key) && owner[key] && typeof owner[key] === 'object') return owner[key];
+  const bucket = {};
+  setOwn(owner, key, bucket);
+  return bucket;
 }
 
 /**
@@ -75,38 +98,37 @@ export function recordHeadlineQualityReject(report, error) {
   const gate = qualityRejectGateOf(error);
   recordQualityReject(report, `headline:${gate}`);
   if (gate !== 'other') return;
-  if (!report.qualityRejectOtherKinds || typeof report.qualityRejectOtherKinds !== 'object') report.qualityRejectOtherKinds = {};
-  const kinds = report.qualityRejectOtherKinds;
+  const kinds = ownBucket(report, 'qualityRejectOtherKinds');
   const kind = qualityRejectOtherKind(error);
-  bump(kinds, kind in kinds || Object.keys(kinds).length < MAX_OTHER_KINDS ? kind : OTHER_KINDS_OVERFLOW_KEY);
+  bump(kinds, Object.hasOwn(kinds, kind) || Object.keys(kinds).length < MAX_OTHER_KINDS ? kind : OTHER_KINDS_OVERFLOW_KEY);
 }
 
 /**
  * Chiave di un provider nei voti. Un identificatore ASCII fino a 80 caratteri
- * resta com'e'; altrimenti `unknown-provider-<hash>`: l'hash corto (8 esadecimali
- * dell'identificatore, mai il testo) tiene distinti due provider diversi che il
- * filtro non riconosce, invece di accorparli in un'unica chiave.
+ * resta com'e'; altrimenti `unknown-provider-<hash>`: l'hash (16 esadecimali =
+ * 64 bit di sha256 dell'identificatore, mai il testo) tiene distinti due provider
+ * diversi che il filtro non riconosce, invece di accorparli in un'unica chiave.
+ * L'insieme dei provider NON e' chiuso (modelli, alias e servedBy dei fallback),
+ * quindi non si usa il nome letterale: con 8 esadecimali (32 bit) due nomi ignoti
+ * collidono gia' attorno ai 65 mila; con 64 bit la collisione e' irrilevante.
  */
 export function providerKeyOf(provider) {
   const text = typeof provider === 'string' ? provider.trim() : '';
   if (SAFE_NAME_RX.test(text)) return text;
   if (!text) return 'unknown-provider';
-  return `unknown-provider-${createHash('sha256').update(text).digest('hex').slice(0, 8)}`;
+  return `unknown-provider-${createHash('sha256').update(text).digest('hex').slice(0, 16)}`;
 }
 
 /** `qualityRejectsByGate[gate] += 1` (gate = nome, nessun testo). */
 export function recordQualityReject(report, gate) {
   if (!report || typeof report !== 'object') return;
-  if (!report.qualityRejectsByGate || typeof report.qualityRejectsByGate !== 'object') report.qualityRejectsByGate = {};
-  bump(report.qualityRejectsByGate, safeName(gate, 'other'));
+  bump(ownBucket(report, 'qualityRejectsByGate'), safeName(gate, 'other'));
 }
 
 /** `editorialVotes[provider][outcome] += 1` (provider -> esito -> conteggio). */
 export function recordEditorialVote(report, provider, outcome) {
   if (!report || typeof report !== 'object') return;
-  if (!report.editorialVotes || typeof report.editorialVotes !== 'object') report.editorialVotes = {};
-  const key = providerKeyOf(provider);
-  const votes = report.editorialVotes[key] || (report.editorialVotes[key] = {});
+  const votes = ownBucket(ownBucket(report, 'editorialVotes'), providerKeyOf(provider));
   bump(votes, safeName(outcome, 'unknown'));
 }
 

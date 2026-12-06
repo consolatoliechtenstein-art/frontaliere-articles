@@ -4452,7 +4452,7 @@
       "reason": "Recupero del testo della fonte quando l'estrazione principale rende meno di 400 caratteri utili (menu al posto del testo, feed a 0 caratteri): prova JSON-LD, meta e paragrafi, campi del feed, senza toccare l'estrattore condiviso `extract-article-text.mjs` (mode identical). E' usato solo dal generatore del corpus e il sito non lo importa.",
       "baseline": {
         "site": null,
-        "corpus": "21e51d0f27bebf81",
+        "corpus": "ccbae4b39bbdfa00",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4462,7 +4462,7 @@
       "reason": "Contatori del run report `qualityRejectsByGate` ed `editorialVotes`: solo nomi di gate/provider e conteggi, nessun testo. Telemetria del generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "665d0b13bcaaf760",
+        "corpus": "3f06920c68fd276b",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4472,7 +4472,7 @@
       "reason": "Suite node:test (corsia con dipendenze di generator-ci, usa jsdom) del recupero della fonte (menu, feed, pagina vuota) e del cablaggio che scarta la headline senza ricordare l'URL nel tracker 48 h. Generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "0a61a906b0d4cbc8",
+        "corpus": "a9a5e73064190b7c",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4482,7 +4482,7 @@
       "reason": "Suite node:test dei contatori `qualityRejectsByGate`/`editorialVotes` e del loro cablaggio in create-article. Generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "6f1d44ead26e684b",
+        "corpus": "94eaf66b1d85e518",
         "alignedAt": "2026-12-06"
       }
     },
