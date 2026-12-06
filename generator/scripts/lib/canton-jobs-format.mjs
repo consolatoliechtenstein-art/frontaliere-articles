@@ -89,9 +89,6 @@ export const JOBS_FORMAT_DOMINANT_MIN_SHARE = 0.25;
 export const JOBS_FORMAT_TREND_MIN_JOBS = 3;
 export const JOBS_FORMAT_LEADER_MIN_JOBS = 3;
 
-/** Un set piu' piccolo di cosi', rispetto al conteggio del manifest, e' troncato. */
-export const JOBS_FORMAT_SHARD_MIN_RATIO = 0.9;
-
 export const JOBS_FORMAT_CDN_BASE = 'https://cdn.frontaliereticino.ch/data';
 export const JOBS_FORMAT_SITE_BASE = 'https://frontaliereticino.ch';
 export const JOBS_FORMAT_MAX_ATTEMPTS = 2;
@@ -315,22 +312,27 @@ export function buildComuneCanonicalizer(names) {
 
 // ── Il dato ──────────────────────────────────────────────────────────────────
 
+/** Causa dichiarata del salto per set non completo (`pickJobsFormat` -> `shard-incomplete`). */
+export class JobsShardIncompleteError extends Error {
+  constructor(message, detail) {
+    super(message);
+    this.name = 'JobsShardIncompleteError';
+    this.detail = detail;
+  }
+}
+
 /**
- * Legge lo shard del cantone e il manifest. Lancia con una causa leggibile se la
- * produzione non risponde, se il manifest non ha il conteggio del cantone o se
- * lo shard e' piu' corto di `JOBS_FORMAT_SHARD_MIN_RATIO` del conteggio (set
- * troncato). `getUrl` e' iniettabile (test): di default `getRewireUrl`, con lo
- * UA descrittivo e i tentativi su 5xx/429.
- *
- * @returns {Promise<{ jobs: any[], expected: number, generatedAt: string | null, url: string }>}
+ * Una lettura di manifest e shard. `bust` aggiunge un parametro alla URL per la rilettura: dopo un
+ * deploy la CDN puo' servire il manifest nuovo con lo shard vecchio (o il contrario), e la stessa URL
+ * darebbe la stessa risposta dalla cache.
  */
-export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, base = JOBS_FORMAT_CDN_BASE, locale = 'it', timeoutMs = JOBS_FORMAT_GET_TIMEOUT_MS, retries = JOBS_FORMAT_GET_RETRIES } = {}) {
-  const dir = `${base}/jobs-by-canton`;
+async function readShardOnce(shardKey, { getUrl, dir, locale, timeoutMs, retries, bust = '' }) {
   const manifestUrl = `${dir}/manifest.json`;
   const shardUrl = `${dir}/${shardKey}-${locale}.json`;
+  const suffix = bust ? `?r=${bust}` : '';
   let manifest;
   try {
-    manifest = JSON.parse(await getUrl(manifestUrl, { timeoutMs, retries }));
+    manifest = JSON.parse(await getUrl(`${manifestUrl}${suffix}`, { timeoutMs, retries }));
   } catch (e) {
     throw new Error(`manifest illeggibile (${manifestUrl}): ${e?.message || e}`);
   }
@@ -338,15 +340,46 @@ export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, ba
   if (!Number.isInteger(expected) || expected < 0) throw new Error(`manifest senza conteggio per ${shardKey}`);
   let jobs;
   try {
-    jobs = JSON.parse(await getUrl(shardUrl, { timeoutMs, retries }));
+    jobs = JSON.parse(await getUrl(`${shardUrl}${suffix}`, { timeoutMs, retries }));
   } catch (e) {
     throw new Error(`shard illeggibile (${shardUrl}): ${e?.message || e}`);
   }
   if (!Array.isArray(jobs)) throw new Error(`shard ${shardKey} non e' un array`);
-  if (jobs.length < Math.floor(expected * JOBS_FORMAT_SHARD_MIN_RATIO)) {
-    throw new Error(`shard ${shardKey} troncato: ${jobs.length} annunci contro ${expected} del manifest`);
+  return { jobs, expected, manifest, url: shardUrl };
+}
+
+/**
+ * Legge lo shard del cantone e il manifest. Lancia con una causa leggibile se la
+ * produzione non risponde o se il manifest non ha il conteggio del cantone.
+ *
+ * Il set deve essere COMPLETO: il sito emette manifest e shard dallo stesso array
+ * nella stessa build (`localeJobsSplitPlugin`), quindi il conteggio dello shard e' UGUALE a quello
+ * del manifest. Il manifest non ha versione ne' hash per cantone (solo `generatedAt`, `total`,
+ * `locales`, `byCanton`), quindi il criterio e' il conteggio. Se non coincide si rilegge UNA volta (con un parametro di
+ * cache-busting: e' lo skew CDN fra due deploy); se ancora non coincide lancia
+ * `JobsShardIncompleteError` e il formato salta per quel run, senza pubblicare su un sottoinsieme.
+ * `getUrl` e' iniettabile (test): di default `getRewireUrl`, con lo UA descrittivo e i tentativi su 5xx/429.
+ *
+ * @returns {Promise<{ jobs: any[], expected: number, generatedAt: string | null, url: string, rereads: number }>}
+ */
+export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, base = JOBS_FORMAT_CDN_BASE, locale = 'it', timeoutMs = JOBS_FORMAT_GET_TIMEOUT_MS, retries = JOBS_FORMAT_GET_RETRIES, now = () => Date.now() } = {}) {
+  const dir = `${base}/jobs-by-canton`;
+  const options = { getUrl, dir, locale, timeoutMs, retries };
+  const isComplete = ({ jobs, expected }) => jobs.length === expected;
+  let read = await readShardOnce(shardKey, options);
+  let rereads = 0;
+  if (!isComplete(read)) {
+    rereads = 1;
+    read = await readShardOnce(shardKey, { ...options, bust: String(now()) });
+    if (!isComplete(read)) {
+      throw new JobsShardIncompleteError(
+        `shard ${shardKey} non completo: ${read.jobs.length} annunci contro ${read.expected} del manifest, anche dopo la rilettura`,
+        { shard: shardKey, actual: read.jobs.length, expected: read.expected, rereads },
+      );
+    }
   }
-  return { jobs, expected, generatedAt: typeof manifest.generatedAt === 'string' ? manifest.generatedAt : null, url: shardUrl };
+  const { manifest } = read;
+  return { jobs: read.jobs, expected: read.expected, generatedAt: typeof manifest.generatedAt === 'string' ? manifest.generatedAt : null, url: read.url, rereads };
 }
 
 // ── Selezione ────────────────────────────────────────────────────────────────
@@ -401,13 +434,13 @@ function countBy(items, keyOf) {
 const byCountThenName = (a, b) => b[1] - a[1] || compareText(a[0], b[0]);
 
 /**
- * Sceglie fino a `size` annunci variati: prima rispettando i tetti per datore e
- * per comune, poi riempiendo senza tetti. L'ordine di ingresso (piu' recenti
- * prima) e' quello dell'elenco.
+ * Sceglie fino a `size` annunci variati rispettando SEMPRE i tetti per datore e per comune.
+ * L'ordine di ingresso (piu' recenti prima) e' quello dell'elenco. Se i tetti non lasciano
+ * abbastanza annunci la lista resta piu' corta (sotto `JOBS_FORMAT_LIST_MIN` il formato salta
+ * con `list-too-short`): meglio una lista corta che una lista che viola i tetti.
  */
 function selectListed(fresh, size) {
   const picked = [];
-  const taken = new Set();
   const perEmployer = new Map();
   const perComune = new Map();
   for (const job of fresh) {
@@ -417,13 +450,8 @@ function selectListed(fresh, size) {
     if ((perEmployer.get(employer) || 0) >= JOBS_FORMAT_MAX_PER_EMPLOYER) continue;
     if ((perComune.get(comune) || 0) >= JOBS_FORMAT_MAX_PER_COMUNE) continue;
     picked.push(job);
-    taken.add(job.id);
     perEmployer.set(employer, (perEmployer.get(employer) || 0) + 1);
     perComune.set(comune, (perComune.get(comune) || 0) + 1);
-  }
-  for (const job of fresh) {
-    if (picked.length >= size) break;
-    if (!taken.has(job.id)) { picked.push(job); taken.add(job.id); }
   }
   return picked;
 }
@@ -710,7 +738,7 @@ export function recentOtherCantonArticles(ledgersBySection, section, { now = Dat
  * Prepara l'articolo del giorno per la sezione, o dichiara perche' si salta.
  *
  * Esiti `ok: false` (`reason`): `unknown-canton`, `already-published-today`,
- * `shard-unavailable`, `below-threshold`, `list-too-short`, `no-landing`,
+ * `shard-unavailable`, `shard-incomplete`, `below-threshold`, `list-too-short`, `no-landing`,
  * `template-clone`. Mai lancia per un errore di rete: e' un esito.
  *
  * @returns {Promise<{ ok: true, digest: object, headline: string, sourceUrl: string, sourceContent: string, clones: any[] }
@@ -735,6 +763,8 @@ export async function pickJobsFormat({
   try {
     shard = await fetchShard(shardKey);
   } catch (e) {
+    // Set non completo anche dopo la rilettura: deferimento dichiarato, mai un articolo su un sottoinsieme.
+    if (e instanceof JobsShardIncompleteError) return { ok: false, reason: 'shard-incomplete', detail: e.detail };
     return { ok: false, reason: 'shard-unavailable', detail: String(e?.message || e) };
   }
 
@@ -768,7 +798,7 @@ export async function pickJobsFormat({
 
 const BODY_FIELD_RX = /^(?:title|excerpt|body\d+)$/;
 const CURRENCY_SYMBOL_CLASS = '[$€£¥₣]';
-const NUM = "\\d[\\d.,'’  ]*(?![\\p{L}\\d])";
+const NUM = "\\d[\\d.,'’\\u00a0\\u202f ]*(?![\\p{L}\\d])";
 /**
  * Codici ISO 4217 (lista statica), TUTTI, comprese le sigle che sono anche parole o
  * acronimi (CAD, TRY, ALL, TOP, MAD, PHP, COP...): attaccato a un numero e' sempre una
@@ -787,29 +817,54 @@ const ISO_4217_CODES = [
   'TOP', 'TRY', 'TTD', 'TWD', 'TZS', 'UAH', 'UGX', 'USD', 'UYU', 'UZS', 'VES', 'VND', 'VUV', 'WST', 'XAF', 'XCD', 'XOF',
   'XPF', 'YER', 'ZAR', 'ZMW', 'ZWL',
 ];
-/** Parole di valuta in it, en, de, fr (con la grafia dei dati: Franken, franchi, francs, Euro, dollars...). */
+/**
+ * Elenco CHIUSO di simboli e parole di valuta di `moneyAmount` (it, en, de, fr), con la grafia dei dati:
+ * CHF, Fr, Fr., SFr, SFr., sFr, Franken, franchi, franco, francs, franc, EUR, euro, USD, GBP, dollari, Dollar,
+ * pounds... (i simboli sono in `CURRENCY_SYMBOL_CLASS`, i codici ISO in `ISO_4217_CODES`).
+ */
 const CURRENCY_WORDS = [
-  'franken', 'fr\\.', 'sfr\\.?', 'chf', 'franchi', 'franco', 'francs?', 'franchi svizzeri', 'swiss francs?', 'schweizer franken',
-  'euros?', 'dollari', 'dollaro', 'dollars?', 'dollar', 'sterline', 'sterlina', 'pounds?', 'pfund', 'livres?', 'yen', 'rappen',
+  'schweizer franken', 'franchi svizzeri', 'swiss francs?', 'franken', 'franchi', 'franco', 'francs?', 'franc',
+  'chf', 'sfr\\.?', 'fr\\.?', 'eur', 'euros?', 'usd', 'gbp',
+  'dollari', 'dollaro', 'dollars?', 'dollar', 'sterline', 'sterlina', 'pounds?', 'pfund', 'livres?', 'yen', 'rappen',
   'centesimi', 'cents?', 'centimes?',
 ].join('|');
 const MAGNITUDE = '(?:(?:mila|mille|milioni|milione|mln|mio\\.?|tausend|million(?:en|s)?|thousand|millions?|k)\\s+(?:di\\s+)?)?';
 const ISO_ALT = ISO_4217_CODES.join('|');
 /**
- * La forma di importo e' una sola (valuta accanto a un numero, in entrambi gli ordini); i
- * codici ISO si cercano in maiuscolo (flag senza `i`), simboli e parole senza distinguere le maiuscole.
+ * I codici ISO si cercano in maiuscolo (flag senza `i`: «all», «top», «try» sono parole): attaccati a un
+ * numero sono sempre una valuta, in entrambi gli ordini.
  */
 const CURRENCY_ISO_RX = new RegExp([
   `(?<![\\p{L}\\d])(?:${ISO_ALT})\\s*${NUM}`,
   `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*(?:${ISO_ALT})(?![\\p{L}\\d])`,
 ].join('|'), 'u');
+/**
+ * Simboli e parole, senza distinguere le maiuscole, in entrambi gli ordini (`12 Fr`, `Fr 12`, `Fr. 12.50`)
+ * e la forma svizzera `12.–`. I confini di parola sono lookaround Unicode: «Fr» come venerdi' o Friburgo,
+ * senza un numero attaccato, non e' un importo.
+ */
 const CURRENCY_OTHER_RX = new RegExp([
   `${CURRENCY_SYMBOL_CLASS}\\s*\\d`,
   `\\d\\s*${CURRENCY_SYMBOL_CLASS}`,
   `(?<![\\p{L}])(?:${CURRENCY_WORDS})\\s*${NUM}`,
   `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*${MAGNITUDE}(?:${CURRENCY_WORDS})(?![\\p{L}])`,
+  `(?<![\\p{L}\\d])\\d[\\d']*\\.\\s?[–—-](?![\\p{L}\\d])`,
 ].join('|'), 'iu');
-export const hasCurrencyAmount = (text) => CURRENCY_ISO_RX.test(String(text)) || CURRENCY_OTHER_RX.test(String(text));
+
+/**
+ * L'UNICO riconoscitore di importi in valuta del file: restituisce il primo importo trovato (la
+ * stringa che combacia) o `null`. Ogni controllo di valuta passa da qui.
+ *
+ * @param {unknown} text
+ * @returns {string | null}
+ */
+export function moneyAmount(text) {
+  const value = String(text ?? '');
+  const match = CURRENCY_ISO_RX.exec(value) || CURRENCY_OTHER_RX.exec(value);
+  return match ? match[0].trim() : null;
+}
+
+export const hasCurrencyAmount = (text) => moneyAmount(text) !== null;
 
 /** I testi dell'articolo da controllare, per lingua: titolo, estratto, body e FAQ. */
 function articleTexts(content) {
@@ -888,7 +943,95 @@ function proseWithoutTargets(text) {
   return lines.map((l, i) => (isMarker[i] && (neighbour(i, -1) || neighbour(i, 1)) ? l.replace(LIST_MARKER_RX, '') : l)).join('\n');
 }
 
-const numberTokens = (text) => (String(text).match(/\d+/g) || []).map((t) => String(Number(t)));
+// ── Espressioni numeriche ────────────────────────────────────────────────────
+
+const stripLeadingZeros = (digits) => digits.replace(/^0+(?=\d)/, '');
+
+/** Componenti di date e orari (`2026-12-05`, `05.12.2026`, `09:00`): numeri interi separati, non decimali ne' intervalli. */
+const DATE_TIME_RX = /\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./]\d{1,2}[./]\d{2,4}|\d{1,2}:\d{2}(?::\d{2})?/g;
+
+/**
+ * L'UNICA funzione che legge i numeri di un testo: restituisce le espressioni COMPLETE, normalizzate:
+ * intero, decimale con `,` o `.`, migliaia con `'`, spazio o `.`/`,`, segno, `%` (anche staccato:
+ * `12 %`) e intervallo (`12–15` -> `12-15`, con `%` valido per entrambi gli estremi). Il
+ * separatore a tre cifre e' ambiguo: `1.234` e' migliaia in it/de/fr e decimale in en, `1,234` il contrario.
+ * Qualunque altro separatore seguito da 1-2 o 4+ cifre e' decimale. Zeri non significativi tolti (`05` = `5`,
+ * `12,50` = `12.5`). Date e orari danno i loro interi. Due numeri distinti restano due espressioni:
+ * `12 annunci, 6 nuovi` -> `12`, `6`, mai `12.6`.
+ *
+ * @param {unknown} text
+ * @param {string} [locale] `it` | `en` | `de` | `fr`
+ * @returns {string[]}
+ */
+export function numericExpressions(text, locale = 'it') {
+  const out = [];
+  const thousandsSep = locale === 'en' ? ',' : '.';
+  const value = String(text ?? '').replace(DATE_TIME_RX, (match) => {
+    for (const part of match.match(/\d+/g)) out.push(stripLeadingZeros(part));
+    return ' ';
+  });
+
+  const tokens = [];
+  for (const m of value.matchAll(/\d+(?:[’'   .,]\d+)*/g)) {
+    const chunk = m[0];
+    const parts = chunk.split(/([’'   .,])/);
+    let pos = m.index;
+    let cur = { int: parts[0], dec: null, thousands: false, start: pos, end: pos + parts[0].length };
+    const finish = () => tokens.push(cur);
+    for (let k = 1; k < parts.length; k += 2) {
+      const sep = parts[k];
+      const next = parts[k + 1];
+      const spaceLike = !'.,'.includes(sep);
+      const groupOk = !cur.int.startsWith('0') && (cur.thousands || cur.int.length <= 3);
+      let extended = false;
+      if (cur.dec === null) {
+        if (spaceLike) {
+          if (next.length === 3 && groupOk) { cur.int += next; cur.thousands = true; extended = true; }
+        } else if (next.length === 3 && sep === thousandsSep && groupOk) {
+          cur.int += next; cur.thousands = true; extended = true;
+        } else {
+          cur.dec = next; extended = true;
+        }
+      }
+      if (extended) {
+        cur.end += sep.length + next.length;
+      } else {
+        finish();
+        const start = cur.end + sep.length;
+        cur = { int: next, dec: null, thousands: false, start, end: start + next.length };
+      }
+    }
+    finish();
+  }
+
+  const rendered = tokens.map((t) => {
+    let sign = '';
+    const before = value[t.start - 1];
+    if ((before === '-' || before === '−' || before === '+') && (t.start - 1 === 0 || /[\s(]/.test(value[t.start - 2]))) {
+      sign = before === '+' ? '+' : '-';
+    }
+    let end = t.end;
+    let percent = false;
+    const pct = /^\s*%/.exec(value.slice(end));
+    if (pct) { percent = true; end += pct[0].length; }
+    const dec = t.dec === null ? '' : t.dec.replace(/0+$/, '');
+    const number = `${sign}${stripLeadingZeros(t.int)}${dec ? `.${dec}` : ''}`;
+    return { number, percent, start: t.start - (sign ? 1 : 0), end, signed: Boolean(sign) };
+  });
+
+  for (let i = 0; i < rendered.length; i++) {
+    const a = rendered[i];
+    const b = rendered[i + 1];
+    if (b && !b.signed && /^\s*[–—-]\s*$/.test(value.slice(a.end, b.start))) {
+      const unit = a.percent || b.percent ? '%' : '';
+      out.push(`${a.number}-${b.number}${unit}`);
+      i += 1;
+    } else {
+      out.push(`${a.number}${a.percent ? '%' : ''}`);
+    }
+  }
+  return out;
+}
 
 /** I link Markdown di un testo: `[etichetta](bersaglio)`. */
 function linkTargets(text) {
@@ -910,7 +1053,7 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *   - `currency-amount`: un importo in valuta (mai stipendi);
  *   - `foreign-link` (in ogni lingua, contro i percorsi ammessi della lingua): un link a pagine del sito o a siti esterni che
  *     il SOURCE CONTENT non ha indicato;
- *   - `missing-job-links` (solo it): meno link agli annunci dell'elenco del minimo.
+ *   - `missing-job-links` (in ogni lingua presente): meno link agli annunci dell'elenco del minimo.
  *
  * @param {{ content?: Record<string, Record<string, unknown>> }} data
  * @param {string} pageContent
@@ -945,31 +1088,37 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
     allowedByLocale.set(locale, allowed);
     return allowed;
   };
-  const allowedNumbers = new Set(numberTokens(source));
+  // Le espressioni numeriche COMPLETE della fonte (italiana): ogni espressione dell'articolo deve esserne una, identica.
+  const allowedNumbers = new Set(numericExpressions(source, 'it'));
   const violations = [];
 
   for (const { locale, field, text } of publishedTexts(data)) {
-    const stray = [...new Set(numberTokens(proseWithoutTargets(text)).filter((n) => !allowedNumbers.has(n)))];
+    const stray = [...new Set(numericExpressions(proseWithoutTargets(text), locale).filter((n) => !allowedNumbers.has(n)))];
     if (stray.length) violations.push({ code: 'number-not-in-source', detail: `${locale}.${field}: ${stray.slice(0, 6).join(', ')}` });
-    if (hasCurrencyAmount(text)) violations.push({ code: 'currency-amount', detail: `${locale}.${field}` });
+    const money = moneyAmount(text);
+    if (money !== null) violations.push({ code: 'currency-amount', detail: `${locale}.${field}: ${money.slice(0, 24)}` });
   }
 
+  // Link: per OGNI lingua presente, contro i percorsi ammessi di quella lingua; e il minimo di annunci linkati
+  // si conta per lingua (una traduzione senza link agli annunci e' rifiutata come l'italiano).
   const linkTexts = articleTexts(data?.content);
-  const italian = linkTexts.filter((t) => t.locale === 'it');
-  const usedTargets = new Set();
+  const usedByLocale = new Map();
   for (const { locale, field, text } of linkTexts) {
     const allowed = allowedFor(locale);
+    if (!usedByLocale.has(locale)) usedByLocale.set(locale, new Set());
     for (const target of linkTargets(text)) {
       if (/^nav:[a-z0-9-]+$/.test(target)) continue;
       const path = isSiteTarget(target) ? sitePath(target) : null;
-      if (path !== null && allowed.has(path)) { if (locale === 'it') usedTargets.add(path); continue; }
+      if (path !== null && allowed.has(path)) { usedByLocale.get(locale).add(path); continue; }
       violations.push({ code: 'foreign-link', detail: `${locale}.${field}: ${target.slice(0, 80)}` });
     }
   }
   const minLinked = Math.min(JOBS_FORMAT_LIST_MIN, jobPaths.length);
-  const linkedJobs = jobPaths.filter((p) => usedTargets.has(p)).length;
-  if (italian.length && linkedJobs < minLinked) {
-    violations.push({ code: 'missing-job-links', detail: `${linkedJobs} link agli annunci su ${jobPaths.length} (minimo ${minLinked})` });
+  for (const [locale, used] of usedByLocale) {
+    const linkedJobs = jobPaths.filter((p) => used.has(p)).length;
+    if (linkedJobs < minLinked) {
+      violations.push({ code: 'missing-job-links', detail: `${locale}: ${linkedJobs} link agli annunci su ${jobPaths.length} (minimo ${minLinked})` });
+    }
   }
   return { applies: true, ok: violations.length === 0, violations };
 }

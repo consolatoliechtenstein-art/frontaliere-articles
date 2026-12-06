@@ -23,6 +23,8 @@ import {
   buildJobsFormatSourceContent,
   chooseHeadline,
   hasCurrencyAmount,
+  moneyAmount,
+  numericExpressions,
   JOBS_FORMAT_GET_RETRIES,
   JOBS_FORMAT_GET_TIMEOUT_MS,
   compareText,
@@ -172,9 +174,9 @@ test('guard finale: importo non supportato in seo.description, seo.ogTitle o ima
   assert.equal(verifyJobsFormatArticle(clean(), r.sourceContent, { final: true }).ok, true);
   const bad = (mutate) => verifyJobsFormatArticle(mutate(clean()), r.sourceContent, { final: true });
   const seoDesc = bad((a) => { a.seo.description = 'Stipendi da CHF 95000.'; return a; });
-  assert.ok(seoDesc.violations.some((v) => v.code === 'currency-amount' && v.detail === 'it.seo.description'), JSON.stringify(seoDesc));
+  assert.ok(seoDesc.violations.some((v) => v.code === 'currency-amount' && v.detail.startsWith('it.seo.description')), JSON.stringify(seoDesc));
   const alt = bad((a) => { a.imageAlt.de = 'Buero, Lohn 120000 CHF'; return a; });
-  assert.ok(alt.violations.some((v) => v.code === 'currency-amount' && v.detail === 'de.imageAlt'), JSON.stringify(alt));
+  assert.ok(alt.violations.some((v) => v.code === 'currency-amount' && v.detail.startsWith('de.imageAlt')), JSON.stringify(alt));
   assert.ok(bad((a) => { a.seo.ogDescription = 'Ben 4321 posti.'; return a; }).violations.some((v) => v.code === 'number-not-in-source'));
   assert.ok(bad((a) => { a.seo = { en: { description: 'Pay EUR 5000' } }; return a; }).violations.some((v) => v.detail.startsWith('en.seo.description')));
   assert.ok(bad((a) => { a.content.fr = { title: 'Emplois', seoDescription: 'Salaire 77777' }; return a; }).violations.some((v) => v.detail.startsWith('fr.seoDescription')));
@@ -248,9 +250,9 @@ test('link in tutte le lingue: slug cambiato in una traduzione e\' rifiutato, il
   const r = await pick(freshJobs(14));
   const a = articleFrom(r.sourceContent, { extraBody: 'Fine.' });
   const jobPath = r.sourceContent.match(/\| Link: (\/\S+)$/m)[1];
-  a.content.en = { title: 'New jobs', body1: `See [job](${jobPath}).` };
+  a.content.en = { title: 'New jobs', body1: `See [job](${jobPath}).\n\n${jobListOf(r.sourceContent)}` };
   assert.equal(verifyJobsFormatArticle(a, r.sourceContent).ok, true, 'stesso percorso in en');
-  a.content.de = { title: 'Neue Stellen', body1: `Siehe [Stelle](${jobPath.replace(/\/$/, '')}-geaendert/).` };
+  a.content.de = { title: 'Neue Stellen', body1: `Siehe [Stelle](${jobPath.replace(/\/$/, '')}-geaendert/).\n\n${jobListOf(r.sourceContent)}` };
   const v = verifyJobsFormatArticle(a, r.sourceContent);
   assert.ok(v.violations.some((x) => x.code === 'foreign-link' && x.detail.startsWith('de.body1')), JSON.stringify(v));
   // La pagina del cantone nella lingua della traduzione (da body-link-destinations) e' ammessa.
@@ -258,9 +260,9 @@ test('link in tutte le lingue: slug cambiato in una traduzione e\' rifiutato, il
   const itPage = destinationPaths('it', DEST)['jobs-landing:BE'];
   assert.ok(r.sourceContent.includes(`- Pagina: ${itPage}`));
   const b = articleFrom(r.sourceContent);
-  b.content.en = { title: 'x', body1: `See [BE jobs](${en}).` };
+  b.content.en = { title: 'x', body1: `See [BE jobs](${en}).\n\n${jobListOf(r.sourceContent)}` };
   assert.equal(verifyJobsFormatArticle(b, r.sourceContent).ok, true);
-  b.content.en.body1 = 'See [other](/en/not-allowed/).';
+  b.content.en.body1 = `See [other](/en/not-allowed/).\n\n${jobListOf(r.sourceContent)}`;
   assert.equal(verifyJobsFormatArticle(b, r.sourceContent).ok, false);
 });
 
@@ -394,7 +396,7 @@ test('il dato e\' lo shard del cantone: nessuna lettura del file da 41 MB, UA de
   const body = JSON.stringify(freshJobs(5));
   const getUrl = async (url, opts) => {
     calls.push({ url, opts });
-    return url.endsWith('manifest.json') ? JSON.stringify({ generatedAt: '2026-12-05T09:00:00Z', byCanton: { BE: 5, GR: 100 } }) : body;
+    return url.includes('manifest.json') ? JSON.stringify({ generatedAt: '2026-12-05T09:00:00Z', byCanton: { BE: 5, GR: 100 } }) : body;
   };
   const shard = await fetchCantonJobsShard('BE', { getUrl });
   assert.equal(shard.jobs.length, 5);
@@ -403,8 +405,8 @@ test('il dato e\' lo shard del cantone: nessuna lettura del file da 41 MB, UA de
     'https://cdn.frontaliereticino.ch/data/jobs-by-canton/BE-it.json',
   ]);
   assert.ok(calls.every((c) => !c.url.includes('jobs-it-index')));
-  // Troncato: il manifest dice 100, lo shard ne ha 5.
-  await assert.rejects(() => fetchCantonJobsShard('GR', { getUrl }), /troncato: 5 annunci contro 100/);
+  // Non completo: il manifest dice 100, lo shard ne ha 5, anche dopo la rilettura.
+  await assert.rejects(() => fetchCantonJobsShard('GR', { getUrl }), /non completo: 5 annunci contro 100/);
   // Cantone assente dal manifest.
   await assert.rejects(() => fetchCantonJobsShard('ZZ', { getUrl }), /manifest senza conteggio/);
   // Produzione che non risponde: e' un esito, non un'eccezione del run.
@@ -570,11 +572,16 @@ test('nessuna cifra inventata: ogni numero del titolo e dei segnali e\' nel dato
   for (const n of numbersOf(signals)) assert.ok(computed.has(n), `cifra ${n} nei segnali senza origine`);
 });
 
-function articleFrom(source, { extraBody = '', it = null } = {}) {
+/** L'elenco Markdown degli annunci del SOURCE CONTENT: titolo, datore e comune con il link all'annuncio (uguale in ogni lingua). */
+function jobListOf(source) {
   const rows = [...source.matchAll(/^\d+\. (.*?) \| Datore: (.*?) \| Comune: (.*?) \| Comparso il: .*? \| Link: (\/\S+)$/gm)];
-  const list = rows.map(([, title, company, comune, link]) => `- [${title}](${link}), ${company}, ${comune}`).join('\n');
+  return rows.map(([, title, company, comune, link]) => `- [${title}](${link}), ${company}, ${comune}`).join('\n');
+}
+
+function articleFrom(source, { extraBody = '', it = null } = {}) {
+  const list = jobListOf(source);
   const body = it ?? `Questa settimana nel cantone compaiono nuovi annunci.\n\n${list}\n\nTutte le offerte sono sulla [pagina del cantone](/cerca-lavoro-berna/). ${extraBody}`;
-  return { content: { it: { title: 'Nuovi annunci', excerpt: 'Un riepilogo.', body1: body, body2: 'Altro.' }, en: { title: 'New jobs', body1: 'Jobs.' } } };
+  return { content: { it: { title: 'Nuovi annunci', excerpt: 'Un riepilogo.', body1: body, body2: 'Altro.' }, en: { title: 'New jobs', body1: `Jobs.\n\n${list}` } } };
 }
 
 test('verifica dell\'articolo: un articolo fedele al dato passa', async () => {
@@ -678,4 +685,149 @@ test('URL fonte: landing del cantone con il giorno come parametro, chiave del le
   const r = await pick(freshJobs(13));
   assert.equal(r.sourceUrl, 'https://frontaliereticino.ch/cerca-lavoro-berna/?nuovi=2026-12-05');
   assert.notEqual(newsUrlKey(r.sourceUrl), newsUrlKey(jobsFormatSourceUrl({ ...r.digest, now: NOW + 24 * HOUR })));
+});
+
+// ── Giro 5 (PD-1c): set completo, espressioni numeriche, importi, guard per lingua ──
+
+/** Un getUrl che serve manifest e shard; `plan` decide per ogni lettura (0 = prima, 1 = rilettura) quanti annunci ha lo shard. */
+function shardServer({ expected, lengths }) {
+  const calls = [];
+  let reads = 0;
+  const getUrl = async (url) => {
+    calls.push(url);
+    if (url.includes('manifest.json')) {
+      return JSON.stringify({ generatedAt: '2026-12-05T09:00:00Z', byCanton: { BE: expected } });
+    }
+    const n = lengths[Math.min(reads, lengths.length - 1)];
+    reads += 1;
+    return JSON.stringify(freshJobs(n));
+  };
+  return { getUrl, calls };
+}
+
+test('shard: il set deve essere COMPLETO, un annuncio in meno fa saltare il formato (nessuna tolleranza del 10%)', async () => {
+  const short = shardServer({ expected: 100, lengths: [99] });
+  const r = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: short.getUrl }) });
+  assert.deepEqual([r.ok, r.reason], [false, 'shard-incomplete']);
+  assert.deepEqual(r.detail, { shard: 'BE', actual: 99, expected: 100, rereads: 1 });
+  // Letto due volte: manifest + shard, poi di nuovo manifest + shard (rilettura con parametro anti-cache).
+  assert.equal(short.calls.length, 4);
+  assert.ok(short.calls[2].includes('manifest.json?r=') && short.calls[3].includes('BE-it.json?r='));
+  // Anche un set piu' lungo del manifest non e' quello promesso.
+  await assert.rejects(() => fetchCantonJobsShard('BE', { getUrl: shardServer({ expected: 5, lengths: [6] }).getUrl }), /non completo: 6 annunci contro 5/);
+  // Un set uguale passa alla prima lettura, senza rilettura.
+  const exact = shardServer({ expected: 14, lengths: [14] });
+  const ok = await fetchCantonJobsShard('BE', { getUrl: exact.getUrl });
+  assert.deepEqual([ok.jobs.length, ok.rereads, exact.calls.length], [14, 0, 2]);
+});
+
+test('shard: se la rilettura combacia (skew CDN fra due deploy) il set e\' completo; il log dichiara il deferimento', async () => {
+  const skew = shardServer({ expected: 14, lengths: [10, 14] });
+  const read = await fetchCantonJobsShard('BE', { getUrl: skew.getUrl, now: () => 1 });
+  assert.deepEqual([read.jobs.length, read.rereads], [14, 1]);
+  assert.ok(skew.calls[2].endsWith('manifest.json?r=1'));
+  // create-article stampa il motivo (`shard-incomplete`) e il dettaglio: deferimento esplicito, il run prosegue.
+  const block = CREATE_ARTICLE.slice(CREATE_ARTICLE.indexOf('const jobsGate = shouldRunJobsFormat({'), CREATE_ARTICLE.indexOf('// ── Phase 2: Evergreen fallback'));
+  assert.match(block, /CANTON_JOBS_FORMAT_SKIPPED section=\$\{SECTION_NAME\} reason=\$\{jobsPick\.reason\}\$\{detail\}/);
+});
+
+test('elenco: i tetti per datore e per comune valgono sempre; se non bastano la lista resta corta e il formato salta', async () => {
+  // 14 annunci tutti nello stesso comune: il tetto di 4 per comune lascia 4 annunci, sotto il minimo di 8.
+  const oneComune = await pick(freshJobs(14, { comuni: ['Bern'] }));
+  assert.deepEqual([oneComune.ok, oneComune.reason], [false, 'list-too-short']);
+  assert.deepEqual(oneComune.detail, { listed: 4, required: JOBS_FORMAT_LIST_MIN });
+  // Due comuni: 8 annunci, nessun comune oltre 4 e nessun datore oltre 2.
+  const two = await pick(freshJobs(14, { comuni: ['Bern', 'Thun'] }));
+  assert.equal(two.ok, true);
+  const perComune = new Map();
+  for (const j of two.digest.listed) perComune.set(j.comune, (perComune.get(j.comune) || 0) + 1);
+  assert.ok([...perComune.values()].every((n) => n <= 4), JSON.stringify([...perComune]));
+  assert.equal(two.digest.listed.length, 8);
+});
+
+test('espressioni numeriche: complete e normalizzate (intero, decimale, migliaia, segno, %, intervallo)', () => {
+  const x = (text, locale) => numericExpressions(text, locale);
+  assert.deepEqual(x('12 annunci, 6 nuovi'), ['12', '6']);
+  assert.deepEqual(x('il 12,6% e il 12.6% e 12,60 %'), ['12.6%', '12.6%', '12.6%']);
+  assert.deepEqual(x('12.6%', 'en'), ['12.6%']);
+  assert.deepEqual(x("1'234 e 1 234 e 1.234 e 1.234.567"), ['1234', '1234', '1234', '1234567']);
+  assert.deepEqual(x('1,234 e 1,234,567', 'en'), ['1234', '1234567']);
+  assert.deepEqual(x('1,234 e 1.234,5'), ['1.234', '1234.5']);
+  assert.deepEqual(x('da 12–15 e 8 - 9 e 80-100%'), ['12-15', '8-9', '80-100%']);
+  assert.deepEqual(x('80% - 100%'), ['80-100%']);
+  assert.deepEqual(x('(-3) e +5 e 12-15 non ha segno'), ['-3', '+5', '12-15']);
+  assert.deepEqual(x('05 e 12.0 e 0,50'), ['5', '12', '0.5']);
+  assert.deepEqual(x('dal 2026-12-05 09:00 al 05.12.2026'), ['2026', '12', '5', '9', '0', '5', '12', '2026']);
+  assert.deepEqual(x(''), []);
+  // I guard: «12 annunci, 6 nuovi» NON autorizza «12,6%»; «12,6%» autorizza «12.6%» in en.
+  const verdict = (source, text, locale = 'it') => verifyJobsFormatArticle({ content: { [locale]: { body1: text } } }, `${JOBS_FORMAT_MARKER}\n${source}`).violations.filter((v) => v.code === 'number-not-in-source');
+  assert.equal(verdict('12 annunci, 6 nuovi', 'Il 12,6% dei posti.').length, 1);
+  assert.equal(verdict('12 annunci, 6 nuovi', 'Sono 12 annunci e 6 nuovi.').length, 0);
+  assert.equal(verdict('Quota del 12,6%', 'The share is 12.6%.', 'en').length, 0);
+  assert.equal(verdict('Quota del 12,6%', 'The share is 12%.', 'en').length, 1);
+  assert.equal(verdict('Pensum 80-100%', 'Pensum 80%.').length, 1);
+  assert.equal(verdict('Pensum 80-100%', 'Pensum 80 – 100 %.').length, 0);
+  assert.equal(verdict('Dal 2026-12-05', 'Dal 5 dicembre 2026.').length, 0);
+});
+
+test('importi: UN solo riconoscitore (moneyAmount), `Fr` con e senza punto, in entrambi gli ordini, con confini di parola', () => {
+  for (const t of ['12 Fr', 'Fr 12', 'Fr. 12.50', 'fr. 12', 'SFr 12', 'sFr. 12', '12 SFr.', '12.–', '12.-', 'CHF 12', '12 CHF', '12 Franken',
+    '12 franchi', '12 francs', '12 franc', 'Franc 12', '€ 12', '12 euro', 'EUR 12', '$12', '£ 9', 'USD 9', 'GBP 9', '12 Euro', 'Fr.12', '12 Fr.']) {
+    assert.notEqual(moneyAmount(`Paga ${t} l'ora`), null, t);
+    assert.equal(hasCurrencyAmount(`Paga ${t} l'ora`), true, t);
+  }
+  for (const t of ['Fr, Sa e So', 'Lunedi fino a Fr', 'Fr Friburgo', 'Fribourg Fr.', 'Dal 12 Friburgo', 'Ci sono 12 francesi', '12 anni', 'Fr', 'Fr. Muller', 'Il 12.', 'Sono 3.-ottimi', 'Dal 5.–7 dicembre'.replace('.–', '.–')]) {
+    assert.equal(moneyAmount(t), null, t);
+  }
+  assert.equal(moneyAmount('Paga 12 Fr l\'ora'), '12 Fr');
+  // Il guard usa lo stesso riconoscitore: `12 Fr` in una traduzione e' un importo.
+  const v = verifyJobsFormatArticle({ content: { de: { body1: 'Lohn: 12 Fr pro Stunde, ab 12.' } } }, `${JOBS_FORMAT_MARKER}\n12`);
+  assert.ok(v.violations.some((x) => x.code === 'currency-amount' && x.detail.startsWith('de.body1')), JSON.stringify(v));
+});
+
+test('link: il minimo di annunci linkati si conta per OGNI lingua presente (una traduzione senza link e\' rifiutata)', async () => {
+  const r = await pick(freshJobs(14));
+  const list = jobListOf(r.sourceContent);
+  const full = articleFrom(r.sourceContent);
+  full.content.de = { title: 'Neue Stellen', body1: `Neue Stellen im Kanton.\n\n${list}` };
+  full.content.fr = { title: 'Nouveaux emplois', body1: `Nouveaux emplois.\n\n${list}` };
+  assert.deepEqual(verifyJobsFormatArticle(full, r.sourceContent), { applies: true, ok: true, violations: [] });
+  const noDe = structuredClone(full);
+  noDe.content.de.body1 = 'Neue Stellen im Kanton, ohne Liste.';
+  const v = verifyJobsFormatArticle(noDe, r.sourceContent);
+  assert.deepEqual(v.violations.map((x) => [x.code, x.detail.split(':')[0]]), [['missing-job-links', 'de']]);
+  // Un solo link in fr (sotto il minimo di 8): rifiutata anche li'.
+  const fewFr = structuredClone(full);
+  fewFr.content.fr.body1 = `Nouveaux emplois.\n\n${list.split('\n').slice(0, 3).join('\n')}`;
+  assert.deepEqual(verifyJobsFormatArticle(fewFr, r.sourceContent).violations.map((x) => x.code), ['missing-job-links']);
+  // Anche il guard finale vale per ogni lingua.
+  assert.equal(verifyJobsFormatArticle(noDe, r.sourceContent, { final: true }).ok, false);
+});
+
+test('fonte autosufficiente: con il contenuto fornito fetchPageContent non fa la GET (e il formato lavori lo dichiara)', async () => {
+  const start = CREATE_ARTICLE.indexOf('async function fetchPageContent(');
+  const end = CREATE_ARTICLE.indexOf('// ── Date filtering:', start);
+  assert.ok(start !== -1 && end > start);
+  let networkCalls = 0;
+  const fetchPage = new Function('fetchWithRefTimeout', 'sourcePageFetchHeaders', 'safeSignalSourceUrlForLog', 'safeSignalDiagnosticTextForLog', `
+    let lastSourcePublishedAt = '', lastSourcePageTitle = '';
+    let pendingCantonSourceContent = '', pendingCantonSourcePublishedAt = '', pendingCantonSourceTitle = '';
+    let pendingCantonSourceLead = '', pendingCantonSourcePaywall = '';
+    ${CREATE_ARTICLE.slice(start, end)}
+    return async (url, sourceContext, content) => {
+      pendingCantonSourceContent = content;
+      pendingCantonSourceTitle = sourceContext.headline;
+      const result = await fetchPageContent(url, sourceContext);
+      return { result, publishedAt: lastSourcePublishedAt, title: lastSourcePageTitle };
+    };
+  `)(() => { networkCalls += 1; throw new Error('GET inattesa'); }, () => ({}), (u) => u, (t) => t);
+  const content = `${JOBS_FORMAT_MARKER}\n${'riga di dato '.repeat(30)}`;
+  const flagged = await fetchPage('https://frontaliereticino.ch/cerca-lavoro-berna/?nuovi=2026-12-05', { _cantonSourceSelfContained: true, headline: 'Titolo' }, content);
+  assert.deepEqual([flagged.result, flagged.title, networkCalls], [content, 'Titolo', 0]);
+  // Senza la dichiarazione (fonti CMS) la GET resta: la pagina serve a data e titolo.
+  const plain = await fetchPage('https://frontaliereticino.ch/x/', { headline: 'Titolo' }, content);
+  assert.equal(networkCalls, 1);
+  assert.equal(plain.result, content);
+  // Il blocco del formato annunci la dichiara.
+  assert.match(CREATE_ARTICLE, /_cantonSourceContent: jobsPick\.sourceContent,\n\s+_cantonSourceSelfContained: true,/);
 });

@@ -10516,6 +10516,15 @@ async function fetchPageContent(url, sourceContext = null) {
       'Riporta solo fatti verificabili nel feed, con attribuzione e link alla fonte. Evita di riprodurre il titolo e la prosa dell’estratto.',
     ].filter(Boolean).join('\n');
   }
+  // Fonte che porta il proprio contenuto completo (formato annunci di lavoro: il SOURCE CONTENT e' il
+  // dataset, la «pagina» e' la landing del cantone che non aggiunge nulla): nessuna GET (fino a 15 s) per
+  // poi scartarne l'esito. Vale solo per chi lo dichiara: le fonti CMS usano la pagina per data e titolo.
+  if (sourceContext?._cantonSourceSelfContained === true && suppliedCantonSourceContent.length >= 200) {
+    lastSourcePublishedAt = suppliedCantonSourcePublishedAt;
+    lastSourcePageTitle = suppliedCantonSourceTitle;
+    console.error(`   📄 Contenuto fornito dalla fonte (${suppliedCantonSourceContent.length} chars): nessun download della pagina`);
+    return suppliedCantonSourceContent;
+  }
   // Orphan-query candidates carry a site-relative path (GSC topLandingPage
   // is stored path-only by design, see gscFetcher.mjs:231) — fetch() has no
   // implicit base URL and throws "Failed to parse URL from /..." on these,
@@ -23680,6 +23689,7 @@ async function main() {
                 source: CANTON_JOBS_FORMAT_ID,
                 relatedHeadlines: [],
                 _cantonSourceContent: jobsPick.sourceContent,
+                _cantonSourceSelfContained: true,
               });
               RUN_REPORT.pool = CANTON_JOBS_FORMAT_ID;
               RUN_REPORT.poolSource = CANTON_JOBS_FORMAT_ID;
