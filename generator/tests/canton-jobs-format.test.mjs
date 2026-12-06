@@ -1588,9 +1588,15 @@ test('link: ogni annuncio e\' legato al SUO titolo in ogni lingua; URL sparsi in
   const emphasised = rows.map(([, title, company, comune, link]) => `- [**${title}**](${link}), ${company}, ${comune}`).join('\n');
   { const v = verifyJobsFormatArticle(wrap(emphasised, list, list, list), r.sourceContent); assert.equal(v.ok, true, JSON.stringify(v.violations)); }
   const shortTitleSource = r.sourceContent.replace(/^(1\. ).+?( \| Datore:)/m, '$1IT$2');
-  const partialLabel = rows.map(([, title, company, comune, link], i) => `- [${i === 0 ? 'Qualità' : title}](${link}), ${company}, ${comune}`).join('\n');
-  const partial = verifyJobsFormatArticle(wrap(partialLabel, list, list, list), shortTitleSource);
-  assert.ok(partial.violations.some((x) => x.code === 'missing-job-links'), '"IT" non deve corrispondere a "Qualità"');
+  const shortTitleList = jobListOf(shortTitleSource);
+  const partialLabel = shortTitleList.replace('[IT]', '[Qualità]');
+  assert.notEqual(partialLabel, shortTitleList);
+  for (const locale of ['it', 'en', 'de', 'fr']) {
+    const article = wrap(shortTitleList, shortTitleList, shortTitleList, shortTitleList);
+    article.content[locale].body1 = partialLabel;
+    const verdict = verifyJobsFormatArticle(article, shortTitleSource);
+    assert.deepEqual(verdict.violations.map((x) => [x.code, x.detail.split(':')[0]]), [['missing-job-links', locale]], locale);
+  }
 });
 
 test('importi: ₹ e ₽ e gli altri simboli di valuta sono importi, in entrambi gli ordini', () => {
