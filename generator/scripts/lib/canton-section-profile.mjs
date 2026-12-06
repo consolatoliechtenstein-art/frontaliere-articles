@@ -51,7 +51,7 @@ import {
 } from '../../../engine/shared/articleSectionCore.mjs';
 import { corpusPath } from './corpus-paths.mjs';
 import { buildSourceDomainMap, isInCantonArea, registrableHost } from './canton-classifier.mjs';
-import { hasCantonNewsAnchor } from './canton-news-anchor.mjs';
+import { hasCantonNewsAnchor, maskForeignToponymMentions } from './canton-news-anchor.mjs';
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
 
@@ -816,7 +816,12 @@ export function buildCantonProfile(section, deps) {
   const sourcePathTokens = cantonSourcePathTokens(code);
   const hasSourceGroundedLocalEvidence = (text, sourceUrl, cantonFilterBy) => {
     if (String(cantonFilterBy || '').trim().toUpperCase() === code) return true;
-    if (isLocalArea(text) || termHits(text, institutionNames) > 0 || hasFrontalieriSignal(text)) return true;
+    // Un toponimo ambiguo che l'ancora nuova ha escluso come estero («Neuenburg am Rhein», «Stadt
+    // Freiburg im Breisgau») non rientra dal percorso legacy: `isInCantonArea` lo leggerebbe come il
+    // cantone («Neuenburg» senza guardia, «Stadt» come contesto). Il testo mascherato vale per le tre
+    // prove sul testo; il filtro della fonte (sopra) e l'ancora di fonte (sotto) restano indipendenti.
+    const evidenceText = maskForeignToponymMentions(code, text);
+    if (isLocalArea(evidenceText) || termHits(evidenceText, institutionNames) > 0 || hasFrontalieriSignal(evidenceText)) return true;
     const configuredSource = sourceUrlCanonicalKey(sourceUrl);
     // The publisher's host alone is not evidence about the candidate.
     if (!configuredSource || sourceUrlMap().get(configuredSource) !== code) return false;

@@ -24,6 +24,8 @@ import {
   ambiguousToponymAnchor,
   findCantonNewsAnchor,
   hasCantonNewsAnchor,
+  maskForeignToponymMentions,
+  validateAnchorConfig,
 } from '../scripts/lib/canton-news-anchor.mjs';
 import { ARTICLE_SECTION_CORE_ALL } from '../../engine/shared/articleSectionCore.mjs';
 import { CANTON_DISPLAY_NAMES, buildCantonProfile, cantonSectionIds } from '../scripts/lib/canton-section-profile.mjs';
@@ -576,11 +578,17 @@ test('nessun cantone ancora il testo di un altro', () => {
   );
 });
 
-test('input vuoti o codici ignoti: nessuna ancora, nessuna eccezione', () => {
+test('testo vuoto: nessuna ancora, nessuna eccezione; codice ignoto o assente: errore esplicito', () => {
   assert.equal(findCantonNewsAnchor('ZH', ''), null);
   assert.equal(findCantonNewsAnchor('ZH', null), null);
-  assert.equal(findCantonNewsAnchor('XX', 'Zürcher Parteien'), null);
-  assert.equal(findCantonNewsAnchor(undefined, 'Zürcher Parteien'), null);
+  // Un codice fuori da DEFS non e' «nessuna ancora»: e' un errore del chiamante, e il messaggio lo nomina.
+  assert.throws(() => findCantonNewsAnchor('XX', 'Zürcher Parteien'), /codice di gruppo «XX» assente da DEFS/u);
+  assert.throws(() => findCantonNewsAnchor(undefined, 'Zürcher Parteien'), /codice di gruppo «» assente da DEFS/u);
+  assert.throws(() => findCantonNewsAnchor('', 'Zürcher Parteien'), /assente da DEFS/u);
+  assert.throws(() => hasCantonNewsAnchor('XX', 'Zürcher Parteien'), /«XX»/u);
+  assert.throws(() => maskForeignToponymMentions('XX', 'Zürcher Parteien'), /«XX»/u);
+  // Minuscolo valido resta valido (il codice si normalizza), come prima.
+  assert.equal(hasCantonNewsAnchor('zh', 'Zürcher Parteien'), true);
 });
 
 test('isInCantonArea condivisa non e\' toccata: continua a non vedere il demonimo tedesco', () => {
@@ -1028,7 +1036,7 @@ test('review 04:01Z (3): le chiavi di DEFS coincidono con le 24 sezioni cantonal
   assert.deepEqual([...CANTON_NEWS_ANCHOR_CODES].sort(), canonical);
   assert.deepEqual(canonical, Object.keys(SLUGS.cantons).sort());
   assert.deepEqual(canonical, Object.keys(CANTON_DISPLAY_NAMES).sort());
-  // Ogni sezione canonica e' in mappa: `findCantonNewsAnchor` ritorna `null` senza errore per un codice fuori mappa.
+  // Ogni sezione canonica e' in mappa: `findCantonNewsAnchor` lancia per un codice fuori mappa.
   for (const id of cantonSectionIds()) {
     const code = ARTICLE_SECTION_CORE_ALL[id].canton;
     assert.ok(CANTON_NEWS_ANCHOR_CODES.includes(code), `${id}: ${code} manca in DEFS`);
@@ -1104,4 +1112,117 @@ test('giro 8: i demonimi senza omonimi (Zuger, fribourgeois) restano ancore anch
   assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Firma investiert in Deutschland'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Regierungsrat reist nach Bayern'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Les Fribourgeois votent en Allemagne'), true);
+});
+
+// ── Giro 9: la guardia dello scan sul percorso legacy e il controllo di configurazione (review PR #96, 05:48Z) ──
+
+test('review 05:48Z (1): «Neuenburg am Rhein» e «Stadt Freiburg im Breisgau» non ancorano nemmeno dal percorso legacy', () => {
+  // Il gate composito (`isInCantonArea`) li leggeva come il cantone: «Neuenburg» senza guardia, «Stadt» come contesto.
+  const foreign = [
+    ['NE', 'Neuenburg am Rhein eröffnet den Weihnachtsmarkt'],
+    ['NE', 'Neuenburg am Rhein baut eine neue Rheinbrücke'],
+    ['FR', 'Stadt Freiburg i. Br. eröffnet den Weihnachtsmarkt'],
+    ['FR', 'Stadt Freiburg investiert in Baden-Württemberg'],
+    ['FR', 'Die Stadt Freiburg plant einen Weihnachtsmarkt in Deutschland'],
+    ['FR', 'Stadt Freiburg im Breisgau eröffnet den Weihnachtsmarkt'],
+    ['FR', 'Fribourg-en-Brisgau: nouveau marché de Noël'],
+  ];
+  for (const [code, title] of foreign) {
+    assert.equal(hasCantonNewsAnchor(code, title), false, `ancora nuova: ${title}`);
+    assert.equal(profileOf(code).anchors(title, 'https://example.invalid/a'), false, `anchors(): ${title}`);
+  }
+  // Il motivo e' il legacy: `isInCantonArea` da solo li accetterebbe (tranne il testo gia' escluso dalla stringa «im Breisgau»).
+  assert.equal(isInCantonArea('NE', 'Neuenburg am Rhein eröffnet den Weihnachtsmarkt'), true);
+  assert.equal(isInCantonArea('FR', 'Stadt Freiburg i. Br. eröffnet den Weihnachtsmarkt'), true);
+  assert.equal(isInCantonArea('FR', 'Stadt Freiburg investiert in Baden-Württemberg'), true);
+});
+
+test('review 05:48Z (2): il toponimo del cantone, vero, ancora ancora (anche dal percorso legacy)', () => {
+  const swiss = [
+    ['NE', 'Neuchâtel/Neuenburg: der Kanton senkt die Steuern'],
+    ['NE', 'Neuenburg: Grosser Rat genehmigt das Budget'],
+    ['NE', 'Kanton Neuenburg erhöht die Steuern'],
+    ['FR', 'Freiburg/Fribourg: Staatsrat senkt die Steuern'],
+    ['FR', 'Kanton Freiburg: Grosser Rat beschliesst das Budget'],
+    ['FR', 'Stadt Freiburg baut eine Schule im Kanton Freiburg'],
+    // «Stadt Freiburg» con un contesto svizzero (secondo segnale o legame del percorso legacy, senza marcatore estero).
+    ['FR', 'Stadt Freiburg: Murten und Bulle FR bauen gemeinsam'],
+    ['FR', 'Stadt Freiburg in der Schweiz baut eine Schule'],
+  ];
+  for (const [code, title] of swiss) {
+    assert.equal(profileOf(code).anchors(title, 'https://example.invalid/a'), true, title);
+  }
+});
+
+test('review 05:48Z (3): un toponimo estero e un altro cantone nella stessa frase: passa per l\'altro, non per quello escluso', () => {
+  const title = 'Neuenburg am Rhein und der Kanton Bern: neue Buslinie für Einwohner';
+  assert.equal(profileOf('BE').anchors(title, 'https://example.invalid/a'), true);
+  assert.equal(profileOf('NE').anchors(title, 'https://example.invalid/a'), false);
+  assert.equal(profileOf('NE').anchors('Neuenburg am Rhein und das Neuenburger Parlament', 'https://example.invalid/a'), true);
+  // Anche una prova indipendente di QUEL gruppo (frontalieri, filtro della fonte) passa: la guardia toglie solo la menzione esclusa.
+  assert.equal(profileOf('NE').anchors('Neuenburg am Rhein: Grenzgänger zahlen mehr', 'https://example.invalid/a'), true);
+  assert.equal(profileOf('NE').anchors('Neuenburg am Rhein baut eine Brücke', 'https://example.invalid/a', undefined, 'NE'), true);
+  assert.equal(profileOf('NE').anchors('Neuenburg am Rhein baut eine Brücke', 'https://example.invalid/a', undefined, 'FR'), false);
+});
+
+test('review 05:48Z (4): maskForeignToponymMentions tocca solo le menzioni escluse; senza esclusioni il testo torna identico', () => {
+  assert.equal(maskForeignToponymMentions('NE', 'Neuenburg am Rhein eröffnet'), '  eröffnet');
+  assert.equal(maskForeignToponymMentions('FR', 'Stadt Freiburg investiert in Baden-Württemberg'), 'Stadt   investiert in Baden-Württemberg');
+  assert.equal(maskForeignToponymMentions('ZG', 'Stadt Zug: Zug entgleist, SBB prüft'), 'Stadt  :   entgleist, SBB prüft');
+  // Nessun marcatore: identico, nemmeno normalizzato (apostrofo tipografico, trattino lungo).
+  for (const [code, text] of [['NE', 'Neuenburg: Grosser Rat – Budget'], ['FR', 'Le Conseil d’Etat fribourgeois'], ['ZH', ''], ['ZH', null]]) {
+    assert.equal(maskForeignToponymMentions(code, text), String(text ?? ''));
+  }
+  // I demonimi senza omonimi non si mascherano.
+  assert.match(maskForeignToponymMentions('ZG', 'Zuger Firma investiert in Deutschland'), /Zuger/u);
+  // Un comune con la sigla accanto a un marcatore estero e' annullato, come per il matcher (guard).
+  assert.doesNotMatch(maskForeignToponymMentions('ZG', 'Cham ZG: Fest in Bayern'), /Cham/u);
+});
+
+test('review 05:48Z (5): il classifier condiviso e il profilo senza guardia restano quelli di prima (snapshot)', () => {
+  const snapshot = [
+    ['NE', 'Neuenburg am Rhein eröffnet den Weihnachtsmarkt', true],
+    ['FR', 'Stadt Freiburg i. Br. eröffnet den Weihnachtsmarkt', true],
+    ['FR', 'Stadt Freiburg im Breisgau eröffnet den Weihnachtsmarkt', false],
+    ['FR', 'Stadt Freiburg investiert in Baden-Württemberg', true],
+    ['NE', 'Neuenburg: Grosser Rat genehmigt das Budget', true],
+    ['ZG', 'Zuger Schloss verschmiert', false],
+  ];
+  for (const [code, text, expected] of snapshot) {
+    assert.equal(isInCantonArea(code, text), expected, text);
+    // `isLocalArea` del profilo e' il classifier senza maschera: la guardia vive solo in `anchors`.
+    assert.equal(profileOf(code).isLocalArea(text), expected, text);
+  }
+});
+
+test('configurazione: ogni chiave ambiguous e ogni guard ha la sua voce, o l\'import lancia nominando la chiave', () => {
+  const okSpec = { mention: /x/giu, maskForm: /x/giu, foreign: () => false, link: () => null };
+  // La configurazione vera e' coerente (il modulo si importa).
+  assert.doesNotThrow(() => validateAnchorConfig({ AA: { ambiguous: ['uno'], guard: 'uno' }, BB: {} }, { uno: okSpec }));
+  // Configurazione inventata e incoerente: una chiave `ambiguous` senza voce.
+  assert.throws(
+    () => validateAnchorConfig({ AA: { ambiguous: ['uno', 'due'] } }, { uno: okSpec }),
+    /DEFS\.AA\.ambiguous nomina «due», che non ha una voce in AMBIGUOUS_TOPONYMS/u,
+  );
+  // Un `guard` senza voce.
+  assert.throws(
+    () => validateAnchorConfig({ AA: { ambiguous: ['uno'], guard: 'tre' } }, { uno: okSpec }),
+    /DEFS\.AA\.guard nomina «tre»/u,
+  );
+  // Una voce incompleta (manca `foreign`, `link` non e' una funzione, `maskForm` non e' una regex).
+  assert.throws(() => validateAnchorConfig({}, { uno: { ...okSpec, foreign: undefined } }), /AMBIGUOUS_TOPONYMS\.uno\.foreign/u);
+  assert.throws(() => validateAnchorConfig({}, { uno: { ...okSpec, link: 'x' } }), /AMBIGUOUS_TOPONYMS\.uno\.link/u);
+  assert.throws(() => validateAnchorConfig({}, { uno: { ...okSpec, maskForm: 'x' } }), /AMBIGUOUS_TOPONYMS\.uno\.maskForm/u);
+});
+
+test('codice di gruppo: i profili dei 24 cantoni passano solo codici noti a findCantonNewsAnchor', () => {
+  // Il solo chiamante e' `buildCantonProfile(...).anchors` (canton-section-profile.mjs), con `cantonSectionConfig(section).canton`.
+  const ids = cantonSectionIds();
+  assert.equal(ids.length, 24);
+  for (const id of ids) {
+    const profile = buildCantonProfile(id, { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
+    assert.ok(CANTON_NEWS_ANCHOR_CODES.includes(profile.canton), `${id}: ${profile.canton}`);
+    assert.doesNotThrow(() => profile.anchors('Titolo qualunque senza luoghi', 'https://example.invalid/a'), id);
+    assert.doesNotThrow(() => profile.anchors('', 'https://example.invalid/a'), id);
+  }
 });

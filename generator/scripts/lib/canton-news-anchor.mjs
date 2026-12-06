@@ -98,6 +98,16 @@
  *     conta solo «Kanton Uri», «canton d'Uri», «Urner»; «Lucerne» (la medica)
  *     conta solo con l'iniziale maiuscola.
  *
+ * ## Guardia sul percorso legacy dello scan (`maskForeignToponymMentions`)
+ *
+ * L'ancora nuova e' SOMMATA (OR) al gate composito del profilo, che legge `isInCantonArea`:
+ * quello vede «Neuenburg» senza guardia e «Stadt» come contesto cantonale. Quando questa ancora
+ * esclude un'occorrenza di un toponimo ambiguo come estera (marcatore estero sul testo intero o
+ * forma tolta dagli `strip`), l'esclusione vale in TUTTI i percorsi dello scan: il profilo passa
+ * al gate legacy il testo SENZA quelle occorrenze. Una prova indipendente (un'altra ancora, un
+ * toponimo diverso, il filtro della fonte, i frontalieri) fa ancora passare la notizia.
+ * `isInCantonArea` (registro, hub) non cambia.
+ *
  * Un alias condiviso come «Unterwalden» (NW e OW) non ancora mai da solo: lo
  * decide il filtro `filterCantonSourceHeadlines` sul feed, non questa
  * funzione.
@@ -730,20 +740,55 @@ function namedToponymLink(text, index, term, { siglaAfter, secondSignal, french 
 const AMBIGUOUS_TOPONYMS = Object.freeze({
   zug: {
     mention: /(?<![\p{L}\p{N}-])Zug(?![\p{L}\p{N}-])/giu,
+    // Le forme da MASCHERARE (`maskForeignToponymMentions`) non escludono il trattino: «Fribourg-en-Brisgau» e' una menzione.
+    maskForm: /(?<![\p{L}\p{N}])Zug(?![\p{L}\p{N}])/giu,
     foreign: zugForeignMarker,
     link: zugLink,
   },
   freiburg: {
     mention: /(?<![\p{L}\p{N}-])(?:Fribourg-Gott[eé]ron|Freiburger|Freiburg|Fribourg|Friburgo)(?![\p{L}\p{N}-])/giu,
+    maskForm: /(?<![\p{L}\p{N}])(?:Freiburger|Freiburg|Fribourg|Friburgo)(?![\p{L}\p{N}])/giu,
     foreign: (text) => FREIBURG_FOREIGN_RE.test(text),
     link: (text, index, term) => namedToponymLink(text, index, term, { siglaAfter: SIGLA_FR_AFTER_RE, secondSignal: freiburgSecondSignal, french: true }),
   },
   neuenburg: {
     mention: /(?<![\p{L}\p{N}-])Neuenburg(?![\p{L}\p{N}-])/giu,
+    maskForm: /(?<![\p{L}\p{N}])Neuenburg(?![\p{L}\p{N}])/giu,
     foreign: (text) => NEUENBURG_FOREIGN_RE.test(text),
     link: (text, index, term) => namedToponymLink(text, index, term, { siglaAfter: SIGLA_NE_AFTER_RE, secondSignal: () => false, french: false }),
   },
 });
+
+/**
+ * Controllo di COERENZA della configurazione, eseguito all'import (e testabile con una
+ * configurazione inventata): ogni chiave di `ambiguous` e ogni `guard` di un gruppo deve avere
+ * la sua voce in `ambiguousToponyms` (con `mention`, `maskForm`, `foreign` e `link`), altrimenti
+ * il gruppo ricadrebbe in silenzio su «nessuna ancora» o fallirebbe solo alla prima notizia.
+ * Lancia con un messaggio che nomina il gruppo e la chiave.
+ *
+ * @param {Record<string, { ambiguous?: string[], guard?: string }>} defs
+ * @param {Record<string, object>} ambiguousToponyms
+ */
+export function validateAnchorConfig(defs, ambiguousToponyms) {
+  const known = new Set(Object.keys(ambiguousToponyms));
+  for (const [code, def] of Object.entries(defs)) {
+    for (const key of def.ambiguous || []) {
+      if (!known.has(key)) throw new Error(`canton-news-anchor: DEFS.${code}.ambiguous nomina «${key}», che non ha una voce in AMBIGUOUS_TOPONYMS`);
+    }
+    if (def.guard && !known.has(def.guard)) {
+      throw new Error(`canton-news-anchor: DEFS.${code}.guard nomina «${def.guard}», che non ha una voce in AMBIGUOUS_TOPONYMS`);
+    }
+  }
+  for (const [key, spec] of Object.entries(ambiguousToponyms)) {
+    for (const field of ['mention', 'maskForm']) {
+      if (!(spec?.[field] instanceof RegExp)) throw new Error(`canton-news-anchor: AMBIGUOUS_TOPONYMS.${key}.${field} non e' una regex`);
+    }
+    for (const field of ['foreign', 'link']) {
+      if (typeof spec?.[field] !== 'function') throw new Error(`canton-news-anchor: AMBIGUOUS_TOPONYMS.${key}.${field} non e' una funzione`);
+    }
+  }
+}
+validateAnchorConfig(DEFS, AMBIGUOUS_TOPONYMS);
 
 /**
  * UNICA funzione per ogni toponimo AMBIGUO (un omonimo estero o una parola comune): «Zug»,
@@ -800,6 +845,15 @@ const COMPILED = new Map(Object.entries(DEFS).map(([code, def]) => {
   return [code, Object.freeze({ terms, strip, ambiguous: Object.freeze([...(def.ambiguous || [])]), guard: def.guard || null })];
 }));
 
+/** La definizione compilata del gruppo `code`, o un errore esplicito: un codice sconosciuto non diventa «nessuna ancora» in silenzio. */
+function compiledDef(code, caller) {
+  const def = COMPILED.get(String(code ?? '').toUpperCase());
+  if (!def) {
+    throw new Error(`canton-news-anchor: ${caller}: codice di gruppo «${code ?? ''}» assente da DEFS (gruppi noti: ${CANTON_NEWS_ANCHOR_CODES.join(', ')})`);
+  }
+  return def;
+}
+
 /** Normalizza (NFC, apostrofi tipografici, trattini Unicode) cio' che il testo puo' avere in forma diversa. */
 function prepare(text) {
   return String(text ?? '').normalize('NFC')
@@ -815,13 +869,18 @@ function prepare(text) {
  * («Kanton X», «Stadt X», «canton de X»); `ambiguous-<legame>` per un toponimo AMBIGUO
  * giudicato da `ambiguousToponymAnchor` (`attached`, `city+signal`, `locative`, `title-prefix`).
  *
+ * Un `code` che non e' una chiave di `DEFS` (assente, vuoto, sconosciuto) e' un errore di
+ * configurazione del chiamante, non «nessuna ancora»: lancia, nominando il codice. I
+ * chiamanti di oggi passano `cantonSectionConfig(section).canton`, uno dei 24 gruppi URL
+ * (`buildCantonProfile`, test dei profili di tutti i cantoni).
+ *
  * @param {string} code
  * @param {string} text titolo e sommario, come li giudica la run
  * @returns {{ term: string, kind: string } | null}
+ * @throws {Error} se `code` non e' un gruppo di `DEFS`
  */
 export function findCantonNewsAnchor(code, text) {
-  const def = COMPILED.get(String(code || '').toUpperCase());
-  if (!def) return null;
+  const def = compiledDef(code, 'findCantonNewsAnchor');
   const prepared = prepare(text);
   let hay = prepared;
   if (!hay.trim()) return null;
@@ -849,4 +908,49 @@ export function findCantonNewsAnchor(code, text) {
 /** `true` se il titolo/sommario nomina il cantone `code` in tedesco o francese. */
 export function hasCantonNewsAnchor(code, text) {
   return findCantonNewsAnchor(code, text) !== null;
+}
+
+/**
+ * Il testo di `text` SENZA le menzioni che questa ancora giudica ESTERE: guardia dello scan
+ * (`buildCantonProfile(...).anchors`) per i percorsi LEGACY. Il gate composito
+ * (`hasSourceGroundedLocalEvidence`, che si appoggia a `isInCantonArea`) tratta «Neuenburg» come
+ * nome senza guardia e accetta «Stadt» come contesto cantonale: «Neuenburg am Rhein» e «Stadt
+ * Freiburg im Breisgau» ancorerebbero comunque. Quando il matcher nuovo esclude un toponimo
+ * ambiguo del gruppo per un marcatore estero sul testo intero (Breisgau, «am Rhein», Deutschland,
+ * lessico ferroviario di «Zug»…), o toglie una forma estera con i suoi `strip` («Freiburg i. Br.»,
+ * «Neuenburg am Rhein», «Basel III»), quell'esclusione e' DEFINITIVA per OGNI occorrenza del
+ * toponimo (e, per i gruppi con `guard`, dei comuni con la sigla) in tutti i percorsi dello
+ * scan: le occorrenze si sostituiscono con uno spazio. Il percorso legacy puo' ancora far passare
+ * la notizia, ma solo con una prova INDIPENDENTE (un altro toponimo, un'istituzione, i
+ * frontalieri, il filtro della fonte). Se nulla va mascherato torna `text` identico (nemmeno
+ * normalizzato): nessun cambio per i testi senza marcatore estero. Il classifier condiviso
+ * (`isInCantonArea`, registro, hub) non e' toccato.
+ *
+ * @param {string} code gruppo URL (una chiave di `DEFS`)
+ * @param {string} text
+ * @returns {string}
+ * @throws {Error} se `code` non e' un gruppo di `DEFS`
+ */
+export function maskForeignToponymMentions(code, text) {
+  const def = compiledDef(code, 'maskForeignToponymMentions');
+  const original = String(text ?? '');
+  const prepared = prepare(original);
+  if (!prepared.trim()) return original;
+  let masked = prepared;
+  let changed = false;
+  const maskAll = (re) => {
+    const next = masked.replace(new RegExp(re.source, re.flags), ' ');
+    if (next !== masked) { masked = next; changed = true; }
+  };
+  // Le forme che `findCantonNewsAnchor` toglie prima di cercare («Neuenburg am Rhein», «Freiburg im/i. Br.», «Fribourg-en-Brisgau»).
+  for (const re of def.strip) maskAll(re);
+  for (const toponym of def.ambiguous) {
+    const spec = AMBIGUOUS_TOPONYMS[toponym];
+    if (spec.foreign(prepared)) maskAll(spec.maskForm);
+  }
+  // I comuni con la sigla («Cham ZG») sono ambigui quanto il toponimo del cantone: li annullano gli stessi marcatori.
+  if (def.guard && AMBIGUOUS_TOPONYMS[def.guard].foreign(prepared)) {
+    for (const term of def.terms) if (term.guarded) maskAll(new RegExp(term.re.source, 'giu'));
+  }
+  return changed ? masked : original;
 }
