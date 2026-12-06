@@ -18157,18 +18157,26 @@ async function translateArticle(data) {
       // and has no reading as a separator, so `25.403` in a text that reads the
       // dot as a thousands mark (it/de/fr) and the same `25.403` in English are
       // the same identifier. It only exists after a cue from a CLOSED list
-      // (the object kinds of the Swiss parliaments, in the four languages), with
-      // at most one qualifying word and an optional `n.`/`Nr.`/`No.`; the form
-      // is two digits, a dot and three or four digits (`.000`/`.0000` is a
-      // round amount, never an identifier). Source and target are classified by
-      // the same function; identifiers are compared as identical strings, so
-      // `25,403` in the target (another number) is still rejected.
-      const actIdCueWords = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:iniziativa|mozione|interpellanza|oggetto|messaggio|postulato|geschäft|botschaft|initiative|standesinitiative|volksinitiative|objet|motion|postulat|postulate|interpellation|message|object|business|dispatch)(?:[\s\u00a0]+\p{L}{3,20})?(?:[\s\u00a0]*(?:n\.?|nr\.?|no\.?|n°|nº|№|#))?[\s\u00a0]*$`, 'iu');
-      const actIdCueAbbreviation = /(?<![\p{L}\p{N}_])AP[\s\u00a0]*$/u;
+      // (the object kinds of the Swiss parliaments, in the four languages), then
+      // only qualifiers from a CLOSED list (`parlamentare`, `del`, `numero`,
+      // `Nr.`, `parliamentary`...) and an optional `n.`/`Nr.`/`No.`; any other
+      // word between the cue and the figure (`oggetto costava 25.403`) makes it
+      // an ordinary number. The form is two digits, a dot and three or four
+      // digits (`.000`/`.0000` is a round amount), and an amount with a currency
+      // or a scale after it (`25.403 franchi`, `25.403 million`) is never an
+      // identifier. Source and target are classified by the same function;
+      // identifiers are compared as identical strings, so `25,403` in the
+      // target (another number) is still rejected.
+      const actIdCue = String.raw`(?:iniziativa|mozione|interpellanza|oggetto|messaggio|postulato|geschäft|botschaft|initiative|standesinitiative|volksinitiative|objet|motion|postulat|postulate|interpellation|message|object|business|dispatch)`;
+      const actIdQualifier = String.raw`(?:parlamentare|parlamentari|cantonale|federale|popolare|numero|del|della|dello|concernente|parlamentarische|kantonale|nummer|parlementaire|cantonale|populaire|numéro|parliamentary|cantonal|federal|popular|number)`;
+      const actIdCueWords = new RegExp(String.raw`(?<![\p{L}\p{N}_])${actIdCue}(?:\s+${actIdQualifier})*(?:\s*(?:n\.?|nr\.?|no\.?|n°|nº|№|#))?\s*$`, 'iu');
+      const actIdCueAbbreviation = /(?<![\p{L}\p{N}_])AP\s*$/u;
+      const amountAfterActId = /^\s*(?:chf|fr\.|fr(?![\p{L}])|eur|euro|usd|€|\$|franchi|franco|francs?|franken|dollari|dollars?|milion|million|mio|mrd|miliard|milliard|billion|migliai|thousand|tausend|mille|%|per\s*cento|percent|prozent)/iu;
       const isActIdentifier = (candidate) => {
         if (candidate.unit || candidate.ordinalSuffix || candidate.decadeSuffix || candidate.meridiem || candidate.sign) return false;
         if (!/^\d{2}\.\d{3,4}$/u.test(candidate.unsigned) || /\.0{3,4}$/u.test(candidate.unsigned)) return false;
-        const before = value.slice(Math.max(0, candidate.start - 56), candidate.start);
+        if (amountAfterActId.test(value.slice(candidate.end, candidate.end + 16))) return false;
+        const before = value.slice(Math.max(0, candidate.start - 72), candidate.start);
         return actIdCueWords.test(before) || actIdCueAbbreviation.test(before);
       };
       let previousTargetTimeEnd = null;
@@ -19121,10 +19129,21 @@ async function translateArticle(data) {
     // `21° anno`, `25° anniversario`, `1° trimestre`) is an ordinal that the
     // translation may write as a plain figure (`pillar 3`, `Säule 3`, `âge de
     // 21 ans`) or with its own ordinal (`3rd pillar`, `25. Jahrestag`): both
-    // sides are read as the plain figure at that position. `12°` before any
-    // other word stays a degree and is still rejected. Any other mark (`%`,
-    // currency, time, unit of time) is NOT an annotation: it is a type.
+    // sides are read as the plain figure at that position, but ONLY when the
+    // translation has an equivalent ORDINAL construction: a written ordinal
+    // (`3rd`, `3e`, `3ème`), the noun of the list right before the figure
+    // (`pillar 3`, `Säule 3`, `pilier 3`) or the German ordinal dot before such a
+    // noun (`3. Säule`). A plural with the number in front (`3 pillars`,
+    // `3 Säulen`, `3 piliers`) is a quantity, not the same fact, and is still
+    // rejected. `12°` before any other word stays a degree and is still
+    // rejected. Any other mark (`%`, currency, time, unit of time) is NOT an
+    // annotation: it is a type.
     const ordinalNounAfter = /^[\s\u00a0]+(?:pilastr[oi]|ann[oi]|anniversar(?:io|i)|post[oi]|pian[oi]|trimestre|scudetto|paese)(?![\p{L}\p{N}_])/iu;
+    const ordinalNounBeforeFigure = /(?<![\p{L}\p{N}_])(?:pillar|säule|pilier|pilastro|year|jahr|année|annee|an|anniversary|jahrestag|anniversaire|place|position|rank|platz|rang|floor|stock|étage|etage|piano|quarter|quartal|trimestre|country|land|pays|paese|anno|posto)[\s-]*$/iu;
+    const germanOrdinalDotNoun = /^\.\s+(?:säule|jahr|jahrestag|lebensjahr|platz|rang|stock|quartal|land)/iu;
+    const targetOrdinalConstruction = (other) => other.value.endsWith(':ord')
+      || ordinalNounBeforeFigure.test(joined.slice(Math.max(0, other.index - 16), other.index))
+      || germanOrdinalDotNoun.test(joined.slice(other.end, other.end + 16));
     const rebuildFactSequence = (contract) => {
       contract.factSequence.length = 0;
       const emitted = new Set();
@@ -19145,7 +19164,7 @@ async function translateArticle(data) {
         if (!entry.value.endsWith(':ord') || entry.dateOrdinal || other.dateOrdinal) continue;
         if (!/[°º]$/u.test(bodyText.slice(entry.index, entry.end))) continue;
         if (!ordinalNounAfter.test(bodyText.slice(entry.end, entry.end + 24))) continue;
-        if (!/:(?:ord)?$/u.test(other.value) || other.value.includes('~')) continue;
+        if (!/:(?:ord)?$/u.test(other.value) || other.value.includes('~') || !targetOrdinalConstruction(other)) continue;
         for (const [contract, slot] of [[sourceNumericContract, entry], [joinedNumericContract, other]]) {
           slot.value = slot.value.replace(/:ord$/u, ':');
           contract.values[index] = slot.value;
@@ -19189,7 +19208,40 @@ async function translateArticle(data) {
     // still agree exactly. Dates keep their own rule above and are not touched.
     // The unit of the comparison is a FACT: a figure, or a whole date (the
     // figures of one calendar group are one fact, as in the fact sequence).
-    const figureUnits = (contract) => {
+    //
+    // The class YEAR needs a contextual proof, like the rest of the contract:
+    // the figure is written bare (`2024`, never `2.024`, `2,024`, `2'024`,
+    // `2 024`) and has a year cue right before it (`nel`, `dal`, `in`, `im Jahr`,
+    // `since`, `en`, `l'anno`, `année`...), or a month next to it, or a year
+    // beside it as the other end of a range. A bare number between 1900 and 2099
+    // without proof (`2024 voti`) is an ordinary number.
+    const yearCueBefore = /(?<![\p{L}\p{N}_])(?:nel|nell|nello|nella|nei|negli|dal|dall|dallo|dalla|del|dell|dello|della|dei|degli|al|all|allo|alla|per|il|entro|fino|dopo|prima|durante|tra|fra|in|anno|anni|dall'anno|from|since|until|till|by|before|after|during|of|for|between|year|years|im|am|seit|bis|von|ab|vor|nach|für|zwischen|jahr|jahre|jahres|en|depuis|dès|jusqu|avant|après|pour|dans|entre|année|années|an|ans|le|la|l|de|d|du|des|les|the|der|die|das|dem|den|des|zum|zur|um|auf|auf|su|sul|sull|sulla|budget|bilancio|preventivo|consuntivo|piano|programma|rapporto|voranschlag|rechnung|jahresrechnung|haushalt|bilan|plan|report)['’]?\s*$/iu;
+    const monthNames = '(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|märz|mai|juni|juli|oktober|dezember|janvier|février|fevrier|mars|avril|juin|juillet|août|aout|septembre|octobre|décembre|decembre)';
+    const monthBeforeYear = new RegExp(`(?<![\\p{L}\\p{N}_])${monthNames}[\\s,.]*$`, 'iu');
+    const monthAfterYear = new RegExp(`^[\\s,.]*${monthNames}(?![\\p{L}\\p{N}_])`, 'iu');
+    const yearRangeBefore = /(?:^|[^\p{N}])(?:19|20)\d\d\s*(?:[-–—/]|al|a|bis|to|und|and|et|e)\s*$/iu;
+    const yearRangeAfter = /^\s*(?:[-–—/]|al|a|bis|to|und|and|et|e)\s*(?:19|20)\d\d(?![\p{N}])/iu;
+    const hasYearProof = (text, entry) => {
+      if (!/^(?:19|20)\d\d$/u.test(text.slice(entry.index, entry.end))) return false;
+      const before = text.slice(Math.max(0, entry.index - 24), entry.index);
+      const after = text.slice(entry.end, entry.end + 24);
+      return yearCueBefore.test(before) || monthBeforeYear.test(before) || monthAfterYear.test(after)
+        || yearRangeBefore.test(before) || yearRangeAfter.test(after);
+    };
+    //
+    // The proof is read on BOTH texts for the same digits: `del 2024` in the
+    // source and `the 2024 package` in the translation are one year, whichever
+    // side carries the cue. Digits that have no proof anywhere stay numbers.
+    const provenYearDigits = (...pairs) => {
+      const digits = new Set();
+      for (const [contract, text] of pairs) {
+        for (const entry of contract.entries) {
+          if (entry.calendarGroup === null && hasYearProof(text, entry)) digits.add(text.slice(entry.index, entry.end));
+        }
+      }
+      return digits;
+    };
+    const figureUnits = (contract, text, provenDigits) => {
       const units = [];
       const groups = new Map();
       for (const [index, entry] of contract.entries.entries()) {
@@ -19214,7 +19266,7 @@ async function translateArticle(data) {
         else if (unitMark === 'decade') kind = 'decade';
         else if ((contract.occurrences[index]?.nearKinds ?? []).length > 0) {
           kind = `unit:${[...contract.occurrences[index].nearKinds].sort().join(',')}`;
-        } else if (unitMark === '' && /^(?:19|20)\d\d$/u.test(digits)) kind = 'year';
+        } else if (unitMark === '' && /^(?:19|20)\d\d$/u.test(digits) && provenDigits.has(text.slice(contract.entries[index].index, contract.entries[index].end))) kind = 'year';
         else kind = 'number';
         units.push({ kind, bare, digits, indexes: [index] });
       }
@@ -19222,21 +19274,25 @@ async function translateArticle(data) {
     };
     const alignByTypeClass = (sourceContract, joinedContract) => {
       if (sourceContract.entries.length !== joinedContract.entries.length || sourceContract.entries.length < 2) return null;
-      const sourceUnits = figureUnits(sourceContract);
-      const joinedUnits = figureUnits(joinedContract);
+      const provenDigits = provenYearDigits([sourceContract, bodyText], [joinedContract, joined]);
+      const sourceUnits = figureUnits(sourceContract, bodyText, provenDigits);
+      const joinedUnits = figureUnits(joinedContract, joined, provenDigits);
       if (!sourceUnits || !joinedUnits || sourceUnits.length !== joinedUnits.length) return null;
+      // One queue per class, read with a cursor (no `shift`, which would copy
+      // the queue at every figure): the cost stays linear in the figures.
       const queues = new Map();
       for (const [index, unit] of sourceUnits.entries()) {
-        if (!queues.has(unit.kind)) queues.set(unit.kind, []);
-        queues.get(unit.kind).push(index);
+        if (!queues.has(unit.kind)) queues.set(unit.kind, { items: [], next: 0 });
+        queues.get(unit.kind).items.push(index);
       }
       const occurrences = [];
       const pairing = [];
       let moved = false;
       for (const [index, unit] of joinedUnits.entries()) {
         const queue = queues.get(unit.kind);
-        if (!queue || queue.length === 0) return null;
-        const sourceIndex = queue.shift();
+        if (!queue || queue.next >= queue.items.length) return null;
+        const sourceIndex = queue.items[queue.next];
+        queue.next += 1;
         const sourceUnit = sourceUnits[sourceIndex];
         // Same figure (or the same date), same class, same turn inside the class.
         if (sourceUnit.bare !== unit.bare || sourceUnit.indexes.length !== unit.indexes.length) return null;
@@ -19271,8 +19327,11 @@ async function translateArticle(data) {
           // A year never changes places with a date: that is the calendar
           // proof, which keeps its own rule (`A 2026, B 1° gennaio` must not
           // become `A 1 January, B 2026`).
-          const kinds = [joinedUnits[left].kind, joinedUnits[right].kind];
-          if (kinds.includes('calendar') && kinds.includes('year')) return null;
+          // A bare 1900-2099 figure counts as a year here even without the proof
+          // that the class needs: crossing a date is exactly where it matters.
+          const yearLike = (unit) => unit.kind === 'year' || (unit.digits !== null && /^(?:19|20)\d\d$/u.test(unit.digits));
+          const pair = [joinedUnits[left], joinedUnits[right]];
+          if (pair.some((unit) => unit.kind === 'calendar') && pair.some(yearLike)) return null;
         }
       }
       return moved ? occurrences : null;

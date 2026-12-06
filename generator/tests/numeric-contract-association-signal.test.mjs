@@ -203,9 +203,15 @@ test('3. annotazione: «3° pilastro» -> «pillar 3», ma «12°» altrove rest
   await accepts('Il 3° pilastro aiuta il risparmio.', 'The pillar 3 helps saving.', 'en', '3° pilastro -> pillar 3');
   await accepts('Il 3° pilastro aiuta il risparmio.', 'Die 3. Säule hilft beim Sparen.', 'de', '3° pilastro -> 3. Säule');
   await accepts('Il 3° pilastro aiuta il risparmio.', 'The 3rd pillar helps saving.', 'en', '3° pilastro -> 3rd pillar');
-  await accepts('Il 21° anno di età è la soglia.', 'Le seuil est l\'âge de 21 ans.', 'fr', '21° anno -> 21 ans');
+  await accepts('Il 21° anno di età è la soglia.', 'La 21e année d\'âge est le seuil.', 'fr', '21° anno -> 21e année');
+  await rejects('Il 21° anno di età è la soglia.', 'Le seuil est l\'âge de 21 ans.', 'fr', '21 ans e\' una quantita\', non un ordinale');
   await rejects('Fuori ci sono 12° dopo la pioggia.', 'Outside it is 12 after the rain.', 'en', 'un grado non e\' un ordinale');
   await rejects('Il 3° pilastro aiuta il risparmio.', 'The pillar 4 helps saving.', 'en', 'cifra cambiata');
+  await accepts('Il 3° pilastro aiuta il risparmio.', 'Le pilier 3 aide l\'épargne.', 'fr', '3° pilastro -> pilier 3');
+  await accepts('Il 3° pilastro aiuta il risparmio.', 'Die Säule 3 hilft beim Sparen.', 'de', '3° pilastro -> Säule 3');
+  await rejects('Il 3° pilastro aiuta il risparmio.', 'The 3 pillars help saving.', 'en', '3 pillars e\' una quantita\' (rilievo della review)');
+  await rejects('Il 3° pilastro aiuta il risparmio.', 'Die 3 Säulen helfen beim Sparen.', 'de', '3 Säulen e\' una quantita\'');
+  await rejects('Il 3° pilastro aiuta il risparmio.', 'Les 3 piliers aident l\'épargne.', 'fr', '3 piliers e\' una quantita\'');
 });
 
 test('4. identificativi di atto: «iniziativa 25.403» e\' un token', async () => {
@@ -215,6 +221,26 @@ test('4. identificativi di atto: «iniziativa 25.403» e\' un token', async () =
   await accepts('Il Geschäft 25.403 è in agenda.', 'L\'objet 25.403 est à l\'ordre du jour.', 'fr', 'Geschäft -> objet');
   await rejects('L\'iniziativa 25.403 è stata depositata.', 'Initiative 25,403 was filed.', 'en', '«25,403» e\' un altro numero');
   await rejects('L\'iniziativa 25.403 è stata depositata.', 'Initiative 25.404 was filed.', 'en', 'un altro identificativo');
+});
+
+test('4. un importo dopo un indizio generico non e\' un identificativo (rilievo della review)', async () => {
+  await rejects('L\'oggetto costava 25.403 franchi.', 'The object cost 25.403 francs.', 'en', 'una parola qualsiasi fra indizio e cifra: resta un numero (it 25403, en 25.403)');
+  await rejects('L\'oggetto costava 25.403 franchi.', 'Object costs 25.403 francs.', 'en', 'indizio inglese senza qualificatore');
+  await accepts('L\'oggetto costava 25.403 franchi.', 'The object cost 25,403 francs.', 'en', 'it 25.403 = en 25,403 come numero');
+  await rejects('Iniziativa 25.403 franchi.', 'Initiative 25.403 francs.', 'en', 'un importo con valuta non e\' un identificativo');
+  await accepts('Il Geschäft Nr. 24.3946 è in agenda.', 'Business No. 24.3946 is on the agenda.', 'en', 'Geschäft Nr. 24.3946');
+  await accepts('L\'objet 22.047 è in agenda.', 'Objet 22.047 est à l\'ordre du jour.', 'fr', 'objet 22.047');
+  await accepts('Si veda l\'iniziativa parlamentare 25.403.', 'See parliamentary initiative 25.403.', 'en', 'qualificatore dell\'elenco chiuso');
+});
+
+test('2. la classe anno richiede una prova di contesto (rilievo della review)', async () => {
+  await rejects('Ci sono 2.024 voti e 30 posti.', 'There are 30 votes and 2,024 positions.', 'en', '2.024 con separatore e\' un conteggio, non un anno');
+  await rejects('Ci sono 2024 voti e 30 posti.', 'There are 30 votes and 2024 positions.', 'en', '2024 senza indizio di anno e\' un numero generico');
+  await accepts('Ci sono 2.024 voti e 30 posti.', 'There are 2,024 votes and 30 positions.', 'en', 'stesso ordine');
+  await accepts('Nel 2024 il 30% dei posti è libero.', '30% of the places are free in 2024.', 'en', 'nel 2024 resta un anno');
+  await accepts('Dal 2024 al 2026 il 30% sale.', 'The 30% rises from 2024 to 2026.', 'en', 'intervallo di anni');
+  await accepts('Il pacchetto del 2024 vale il 30% del totale.', 'The 30% of the total is worth the 2024 package.', 'en', 'la prova dell\'anno basta su un solo lato');
+  await accepts('Il simulatore 3° pilastro conta il 30% del totale.', 'Der Säule-3-Simulator zählt 30% des Totals.', 'de', 'Säule-3 composto');
 });
 
 test('4. senza indizio un `25.403` resta un numero con il suo separatore', async () => {
