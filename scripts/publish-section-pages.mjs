@@ -85,7 +85,7 @@ import { scanTopLevelArticleRecords } from './lib/article-registry-reader.mjs';
 import { createEngineCorpusView } from './lib/engine-corpus-view.mjs';
 import { sanitizeHtmlDocument } from './lib/sanitize-control-chars.mjs';
 import { reportStrippedControlChars } from '../generator/scripts/lib/control-char-write-report.mjs';
-import { activeCorpusCoreMap, sectionSourceSurfaces } from './lib/corpus-sections.mjs';
+import { activeCorpusCoreMap, articleHasLocalePage, createBodyPresence, sectionSourceSurfaces } from './lib/corpus-sections.mjs';
 import { assertHubLocaleSlug, assertHubTopicEntries } from './lib/assert-hub-locale-slug.mjs';
 import { EDGE_SECTION_REGISTRY_FILE, SECTION_REGISTRY_FILE, sectionRoutes, validateEdgeSectionRegistry } from './lib/section-registry.mjs';
 import {
@@ -648,14 +648,26 @@ function readGitFile(rootDir, revision, rel) {
   });
 }
 
-/** URL canonici articolo di una release, derivati da registry + slug map. */
-export function articleReleasePages(section, { ids, slugs }) {
+/**
+ * URL canonici articolo di una release, derivati da registry + slug map.
+ *
+ * Una lingua e' una pagina solo se la riga dell'articolo ha il suo slug: il
+ * ripiego sull'id vale SOLO per un articolo senza riga nella mappa (il registro
+ * non lo descrive). Se la riga c'e' e la lingua manca, quella lingua non ha
+ * pagina e `obsoleteArticlePages` ne toglie la vecchia URL. `hasLocalePage`
+ * (opzionale, `(id, locale) => boolean`) aggiunge la regola «pagina emessa»
+ * (slug E corpo della lingua, corpus-sections.mjs); senza, vale lo slug.
+ */
+export function articleReleasePages(section, { ids, slugs, hasLocalePage = null }) {
   const routes = new Map(normalizedSectionRoutes(section).map((route) => [route.locale, route]));
   const pages = [];
   for (const id of ids) {
+    const row = slugs[id];
+    const hasRow = row !== undefined && row !== null;
     for (const locale of RELEASE_LOCALES) {
-      const slug = slugs[id]?.[locale] ?? id;
+      const slug = hasRow ? row[locale] : id;
       if (typeof slug !== 'string' || !slug.trim()) continue;
+      if (hasRow && hasLocalePage !== null && !hasLocalePage(id, locale)) continue;
       const route = routes.get(locale);
       const canonicalPath = `${route.prefix}/${slug}/`.replace(/\/+/g, '/');
       if (!/^\/[a-z0-9][a-z0-9/-]*\/$/.test(canonicalPath) || canonicalPath.includes('..')) {
@@ -742,9 +754,15 @@ export function articleReleaseSnapshot(rootDir, section, revision = null) {
   if (!ids.length) {
     throw new Error(`${section}: release ${revision ?? 'working tree'} ha registry/slugs incoerenti (registro vuoto, slug non vuoti)`);
   }
+  // La regola «pagina emessa» si applica alla release CORRENTE (albero di
+  // lavoro, dove stanno i corpi). Una release precedente letta da git resta
+  // sulla sola regola dello slug: e' un insieme piu' largo, e chi la confronta
+  // (`obsoleteArticlePages`) toglie solo cio' che la corrente non annuncia piu'.
+  const hasBody = revision ? null : createBodyPresence(fs, path, rootDir, source.bodyDir, RELEASE_LOCALES);
   return articleReleasePages(section, {
     ids,
     slugs,
+    hasLocalePage: hasBody ? (id, locale) => articleHasLocalePage(id, locale, slugs, hasBody) : null,
   });
 }
 

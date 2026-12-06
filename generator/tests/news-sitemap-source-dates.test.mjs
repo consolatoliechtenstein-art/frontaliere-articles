@@ -22,7 +22,7 @@ const titlesFor = (entries) => Object.fromEntries(
   locales.map(l => [l, Object.fromEntries(entries.map(a => [`blog.article.${a.id}.title`, `${l.toUpperCase()} headline ${a.id}`]))]),
 );
 
-function render(entries, clock, { meta = titlesFor(entries), slugPrefix = 'fisco' } = {}) {
+function render(entries, clock, { meta = titlesFor(entries), slugPrefix = 'fisco', hasLocalePage = null } = {}) {
   const outputs = new Map();
   const slugMap = Object.fromEntries(entries.map(a => [a.id, Object.fromEntries(locales.map(l => [l, `${slugPrefix}-${a.id}-${l}`]))]));
   class Clock extends Date { static now() { return Date.parse(clock); } }
@@ -41,6 +41,8 @@ function render(entries, clock, { meta = titlesFor(entries), slugPrefix = 'fisco
     SECTION_META_BY_LOCALE: { frontaliere: meta, svizzera: {} },
     SECTION_SITEMAP_SHADOW: { frontaliere: new Set(), svizzera: new Set() },
     SECTION_PATHS: { frontaliere: Object.fromEntries(locales.map(l => [l, `/${l}/news/`])), svizzera: {} },
+    // Regola «pagina emessa»: per sezione, il predicato `(id, locale) => boolean` (o null = solo slug).
+    localePageEmitted: () => hasLocalePage,
     SITE, LOCALES: locales, NEWS_CANDIDATES: 'news.xml', isWithinNewsWindow, publishedArticleLocales,
     NEWS_SITEMAP_WINDOW_HOURS, isReservedPublishedSlug, xmlEsc, sanitizeXmlDocument, assertNoControlChars,
     reportStrippedControlChars() {}, byteSize: s => Buffer.byteLength(s), written: {}, newsCandidateCount: 0,
@@ -93,6 +95,23 @@ test('every published locale page is its own Google News entry, in its own langu
     // the alternates still name all four language versions plus x-default
     assert.equal((block.match(/xhtml:link rel="alternate"/g) || []).length, 5);
   }
+});
+
+test('a locale whose page is not emitted (no body) is not a news candidate and not an alternate', () => {
+  const entries = [{ id: 'one', date: published }, { id: 'two', date: published }];
+  // `one` has no German body; `two` is complete.
+  const hasLocalePage = (id, locale) => !(id === 'one' && locale === 'de');
+  const xml = render(entries, '2026-10-02T18:00:00Z', { hasLocalePage });
+  const blocks = xml.match(/<url>[\s\S]*?<\/url>/g) || [];
+  assert.equal(blocks.length, 7, 'two articles x four languages, minus the page that does not exist');
+  assert.ok(!xml.includes('fisco-one-de'), 'no loc and no alternate towards the missing page');
+  assert.ok(!blocks.some((b) => b.includes('/de/news/fisco-one-de/')));
+  const one = blocks.filter((b) => b.includes('fisco-one-'));
+  assert.equal(one.length, 3);
+  for (const block of one) assert.equal((block.match(/xhtml:link rel="alternate"/g) || []).length, 4, 'it, en, fr, x-default');
+  // The complete article is byte for byte what it was without the rule.
+  const complete = (x) => (x.match(/<url>[\s\S]*?<\/url>/g) || []).filter((b) => b.includes('fisco-two-')).join('\n');
+  assert.equal(complete(xml), complete(render(entries, '2026-10-02T18:00:00Z')));
 });
 
 test('topic does not gate the news sitemap: an off-whitelist article inside the window is listed', () => {

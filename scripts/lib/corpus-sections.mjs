@@ -436,49 +436,57 @@ export function sectionForBodyPath(rel, coreList = activeCorpusCoreEntries()) {
 //
 // Il sito pubblica anche articoli con lingue parziali: italiano piu' le lingue
 // verificate. Una lingua mancante non ha pagina, link, feed ne' hreflang. Chi
-// ELENCA pagine (le pagine d'archivio che build-api annuncia in sitemap, le
-// card dell'hub di refresh-hub-landing) deve contare e filtrare con la stessa
-// regola dell'emettitore (`engine/ogPagesPlugin.ts`), altrimenti annuncia o
-// linka pagine che non esistono. Regola «pagina emessa»:
+// ELENCA o ANNUNCIA pagine (le pagine d'archivio e le URL delle sitemap, le
+// card dell'hub di refresh-hub-landing, le pagine di release delle sezioni)
+// deve usare la stessa regola dell'emettitore
+// (`engine/shared/articleReaderSource.mjs`), altrimenti annuncia o linka pagine
+// che non esistono. Regola «pagina emessa»:
 //   - la riga della mappa slug dell'articolo ha lo slug di quella lingua
 //     (non vuoto);
-//   - se la lingua non e' `it`, esiste anche il corpo di quella lingua. Se il
-//     corpo IT non c'e' (checkout parziale) l'articolo non si puo' giudicare e
-//     resta la sola regola dello slug, come nell'engine;
+//   - se la lingua non e' `it`, esiste anche il corpo di quella lingua, a meno
+//     che l'albero non abbia NESSUN corpo (checkout senza il corpus: non si
+//     puo' giudicare e resta la regola dello slug). Un albero con corpi e'
+//     completo: un articolo senza il corpo della lingua non ha la pagina, anche
+//     quando non ha corpo in nessuna lingua. L'italiano resta sullo slug: la
+//     pagina IT nasce dalla voce SEO, con o senza corpo;
 //   - un articolo SENZA riga nella mappa slug non e' descritto dal registro:
 //     resta incluso, come fanno gli emettitori d'archivio (nessun cambio per
 //     dati completi).
 // Implementata qui e non importata da `engine/shared/articleReaderSource.mjs`
-// perche' `isArticleLocalePageEmitted` esiste solo nell'engine del lockstep piu'
-// recente: serve con l'engine di main e con quello nuovo. Il predicato e' lo
-// stesso, riga per riga. Questo modulo e' gia' un input di entrambi i
-// publisher, cosi' la regola non aggiunge un file fuori dai loro filtri.
+// perche' quell'export esiste solo nell'engine del lockstep piu' recente: serve
+// con l'engine di main e con quello nuovo. Il predicato e' lo stesso, riga per
+// riga (stesso significato degli argomenti). Questo modulo e' gia' un input di
+// entrambi i publisher, cosi' la regola non aggiunge un file fuori dai loro
+// filtri.
 
 /**
  * Stessa funzione di `isArticleLocalePageEmitted` dell'engine: serve lo slug
- * della lingua E, per le lingue non italiane, il corpo di quella lingua.
+ * della lingua E il corpo di quella lingua; lo slug da solo vale solo per un
+ * albero senza alcun corpo.
  *
  * @param {string | undefined} slug
- * @param {boolean} hasItalianBody
- * @param {boolean} hasLocaleBody
+ * @param {boolean} hasLocaleBody l'articolo ha il corpo in questa lingua
+ * @param {boolean} treeHasBodies l'albero ha almeno un corpo, in qualunque lingua
  * @returns {boolean}
  */
-export function isArticleLocalePageEmitted(slug, hasItalianBody, hasLocaleBody) {
+export function isArticleLocalePageEmitted(slug, hasLocaleBody, treeHasBodies) {
   if (typeof slug !== 'string' || slug.trim().length === 0) return false;
-  return !(hasItalianBody && !hasLocaleBody);
+  return hasLocaleBody || !treeHasBodies;
 }
 
 /**
  * Presenza dei corpi: un elenco di directory per lingua, non una lettura per
  * articolo. Il file di corpo si chiama `<articleId>.ts` (1:1 con l'id, come
  * assume il fast path dell'engine). Una cartella assente vale insieme vuoto.
+ * Il predicato restituito porta `treeHasBodies`: falso solo se nessuna lingua
+ * ha un corpo (albero sparse senza corpus).
  *
  * @param {{ readdirSync: Function }} fs
  * @param {{ join: Function }} np
  * @param {string} root
  * @param {string} bodyDir cartella dei corpi della sezione, relativa a `root`
  * @param {readonly string[]} locales
- * @returns {(locale: string, articleId: string) => boolean}
+ * @returns {((locale: string, articleId: string) => boolean) & { treeHasBodies: boolean }}
  */
 export function createBodyPresence(fs, np, root, bodyDir, locales) {
   /** @type {Map<string, Set<string>>} */
@@ -496,25 +504,29 @@ export function createBodyPresence(fs, np, root, bodyDir, locales) {
     }
     ids.set(locale, set);
   }
-  return (locale, articleId) => ids.get(locale)?.has(articleId) ?? false;
+  const hasBody = (locale, articleId) => ids.get(locale)?.has(articleId) ?? false;
+  hasBody.treeHasBodies = [...ids.values()].some((set) => set.size > 0);
+  return hasBody;
 }
 
 /**
- * Se l'articolo ha la pagina in `locale`.
+ * Se l'articolo ha la pagina in `locale`. Un `hasBody` senza `treeHasBodies`
+ * (una funzione qualunque) conta come albero con corpi: la regola rigorosa.
  *
  * @param {string} articleId
  * @param {string} locale
  * @param {Readonly<Record<string, Partial<Record<string, string>>>>} urlSlugs mappa slug della sezione
- * @param {(locale: string, articleId: string) => boolean} hasBody
+ * @param {((locale: string, articleId: string) => boolean) & { treeHasBodies?: boolean }} hasBody
  * @returns {boolean}
  */
 export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody) {
   const row = urlSlugs?.[articleId];
   if (!row) return true;
+  if (locale === 'it') return isArticleLocalePageEmitted(row[locale], true, true);
   return isArticleLocalePageEmitted(
     row[locale],
-    hasBody('it', articleId),
-    locale === 'it' ? true : hasBody(locale, articleId),
+    hasBody(locale, articleId),
+    hasBody.treeHasBodies !== false,
   );
 }
 

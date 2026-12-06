@@ -81,8 +81,14 @@ export function countSitemapEntries(entries, slugMap, shadowed = new Set()) {
  * The Italian slug is mandatory because the registry is Italian-canonical; a
  * missing translation simply has no published URL (and therefore no alternate)
  * instead of becoming a guessed or potentially 404 path.
+ *
+ * `hasLocalePage(articleId, locale)` (opzionale) e' la regola «pagina emessa»
+ * (`articleHasLocalePage` in corpus-sections.mjs): uno slug senza il corpo della
+ * lingua non e' una pagina, quindi non ha ne' `<loc>` ne' alternate. Senza il
+ * predicato resta la sola regola dello slug, come prima. L'italiano non si
+ * filtra mai: e' il canonico e la pagina IT nasce dalla voce SEO.
  */
-export function publishedArticleLocales(article, paths, slugMap, shadowed = new Set(), fallbackReasons = {}) {
+export function publishedArticleLocales(article, paths, slugMap, shadowed = new Set(), fallbackReasons = {}, hasLocalePage = null) {
   const italianSlug = slugMap?.[article.id]?.it;
   if (!sitemapEntryIsEmitted(article, slugMap, shadowed) || shadowed.has(italianSlug)) return [];
   // An article without a trustworthy Italian canonical cannot be represented
@@ -103,7 +109,8 @@ export function publishedArticleLocales(article, paths, slugMap, shadowed = new 
       !prefix ||
       typeof slug !== 'string' ||
       !slug.trim() ||
-      isReservedPublishedSlug(slug)
+      isReservedPublishedSlug(slug) ||
+      (locale !== 'it' && hasLocalePage !== null && !hasLocalePage(article.id, locale))
     ) {
       return [];
     }
@@ -125,8 +132,8 @@ export function publishedArticleLocales(article, paths, slugMap, shadowed = new 
  *   ("Sitemap <loc> URLs MUST self-canonicalize"), so this is the one place
  *   that failure is preventable before it is published.
  */
-export function buildSitemap(entries, section, slugMap, meta, shadowed = new Set(), fallbackReasons = {}) {
-  const urls = buildArticleUrlBlocks(entries, SECTION_PATHS[section], slugMap, meta, shadowed, { fallbackReasons });
+export function buildSitemap(entries, section, slugMap, meta, shadowed = new Set(), fallbackReasons = {}, hasLocalePage = null) {
+  const urls = buildArticleUrlBlocks(entries, SECTION_PATHS[section], slugMap, meta, shadowed, { fallbackReasons, hasLocalePage });
   return {
     xml:
       `<?xml version="1.0" encoding="UTF-8"?>\n` +
@@ -147,7 +154,7 @@ export function buildSitemap(entries, section, slugMap, meta, shadowed = new Set
  * di alternate.
  *
  * @param {Record<string, string>} paths prefisso della sezione per locale (`/articoli-x/`)
- * @param {{emitLocalizedLocs?: boolean, fallbackReasons?: Record<string, Record<string, unknown>>}} [options]
+ * @param {{emitLocalizedLocs?: boolean, fallbackReasons?: Record<string, Record<string, unknown>>, hasLocalePage?: ((articleId: string, locale: string) => boolean) | null}} [options]
  */
 export function buildArticleUrlBlocks(
   entries,
@@ -155,11 +162,11 @@ export function buildArticleUrlBlocks(
   slugMap,
   meta,
   shadowed = new Set(),
-  { emitLocalizedLocs = false, fallbackReasons = {} } = {},
+  { emitLocalizedLocs = false, fallbackReasons = {}, hasLocalePage = null } = {},
 ) {
   const urls = [];
   for (const a of entries) {
-    const localeRows = publishedArticleLocales(a, paths, slugMap, shadowed, fallbackReasons);
+    const localeRows = publishedArticleLocales(a, paths, slugMap, shadowed, fallbackReasons, hasLocalePage);
     const locRows = emitLocalizedLocs ? localeRows : localeRows.filter(({ locale }) => locale === 'it');
     if (locRows.length === 0) continue;
     const italian = localeRows.find(({ locale }) => locale === 'it');
@@ -330,17 +337,19 @@ export function buildFamilySectionSitemap({
   shadowed = new Set(),
   retiredPaths = new Set(),
   fallbackReasons = {},
+  hasLocalePage = null,
 }) {
   const paths = sectionPathsOf(section);
   const articleUrls = buildArticleUrlBlocks(entries, paths, slugMap, meta, shadowed, {
     emitLocalizedLocs: true,
     fallbackReasons,
+    hasLocalePage,
   });
   const articleLocaleCounts = Object.fromEntries(
     SITEMAP_LOCALES.map((locale) => [
       locale,
       (entries ?? []).reduce(
-        (count, article) => count + publishedArticleLocales(article, paths, slugMap, shadowed, fallbackReasons).filter((row) => row.locale === locale).length,
+        (count, article) => count + publishedArticleLocales(article, paths, slugMap, shadowed, fallbackReasons, hasLocalePage).filter((row) => row.locale === locale).length,
         0,
       ),
     ]),

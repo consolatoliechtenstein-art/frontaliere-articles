@@ -145,6 +145,7 @@ import {
   PUBLISHED_API_SECTIONS,
   archivePageLocs,
   archivePagesByLocale,
+  articleHasLocalePage,
   createBodyPresence,
   activeApiFamilies,
   sectionRssLayout,
@@ -636,6 +637,23 @@ for (const section of PUBLISHED_API_SECTIONS) {
   };
 }
 const slugMapOf = (section) => SECTION_SLUG_MODULES[section].slugs;
+// Regola «pagina emessa» (corpus-sections.mjs): uno slug senza il corpo della
+// lingua non e' una pagina, quindi la sitemap degli articoli e i candidati news
+// non lo annunciano ne' come `<loc>` ne' come alternate. Un solo elenco di
+// corpi per sezione, riusato da tutte le superfici; un albero senza corpi
+// (checkout sparse) resta sulla regola dello slug.
+const localePageEmittedBySection = new Map();
+const localePageEmitted = (sectionId) => {
+  if (!localePageEmittedBySection.has(sectionId)) {
+    const hasBody = createBodyPresence(fs, path, ROOT, PUBLISHED_BY_SECTION[sectionId].bodyDir, LOCALES);
+    const slugs = slugMapOf(sectionId);
+    localePageEmittedBySection.set(
+      sectionId,
+      (articleId, locale) => articleHasLocalePage(articleId, locale, slugs, hasBody),
+    );
+  }
+  return localePageEmittedBySection.get(sectionId);
+};
 const reservedSlugEntries = [];
 for (const section of PUBLISHED_API_SECTIONS) {
   const key = section.api.family === null ? section.api.slugsKey : `${section.api.slugsKey}.${section.section}`;
@@ -864,6 +882,7 @@ for (const section of PUBLIC_API_SECTIONS) {
         ...Object.keys(declaredSections.sections[section.section]?.redirects ?? {}),
         ...(declaredSections.sections[section.section]?.gone ?? []),
       ]),
+      hasLocalePage: localePageEmitted(section.section),
     });
     sitemapCounts[section.section] = writeXml(section.api.sitemap, built);
     familySitemapArticles[section.section] = built.articleCount;
@@ -878,6 +897,7 @@ for (const section of PUBLIC_API_SECTIONS) {
       SECTION_META_IT[section.section],
       SECTION_SITEMAP_SHADOW[section.section],
       SECTION_SLUG_MODULES[section.section].fallbackReasons ?? {},
+      localePageEmitted(section.section),
     ),
   );
 }
@@ -1473,7 +1493,7 @@ write('news-ticker-live.json', { schema: 1, articles: tickerArticles });
     return normalized !== '' && normalized !== rawTitleKey(articleId);
   };
 
-  const collect = (entries, sectionId, slugMap, metaByLocale, shadowed = new Set(), fallbackReasons = {}) => {
+  const collect = (entries, sectionId, slugMap, metaByLocale, shadowed = new Set(), fallbackReasons = {}, hasLocalePage = null) => {
     const paths = SECTION_PATHS[sectionId];
     for (const a of entries) {
       const slug = slugMap?.[a.id]?.it;
@@ -1482,7 +1502,8 @@ write('news-ticker-live.json', { schema: 1, articles: tickerArticles });
       // scripts/lib/build-sitemap.mjs): canonical-shadowed and article-index-
       // withdrawn pages must not be listed as their own news candidate.
       if (shadowed.has(slug)) continue;
-      const localeRows = publishedArticleLocales(a, paths, slugMap, shadowed, fallbackReasons);
+      // Regola «pagina emessa»: una lingua senza il suo corpo non e' un candidato.
+      const localeRows = publishedArticleLocales(a, paths, slugMap, shadowed, fallbackReasons, hasLocalePage);
       const italian = localeRows.find(({ locale }) => locale === 'it');
       if (!italian) continue;
       const publishedAt = a.date;
@@ -1563,6 +1584,7 @@ write('news-ticker-live.json', { schema: 1, articles: tickerArticles });
       SECTION_META_BY_LOCALE[section.section],
       SECTION_SITEMAP_SHADOW[section.section],
       SECTION_SLUG_MODULES[section.section].fallbackReasons ?? {},
+      localePageEmitted(section.section),
     );
   }
 

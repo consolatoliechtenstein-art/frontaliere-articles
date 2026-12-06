@@ -2786,7 +2786,7 @@
       "reason": "Le sezioni articolo viste dal pubblicatore: superfici sorgente derivate da ARTICLE_SECTION_CORE (+ corpusPath), nomi della superficie pubblicata in dist/api per tipo, politica dei pavimenti per tipo. Corpus-only perche' build-api, i pavimenti e la superficie dist/api esistono solo in questo repo; il sito consuma i JSON via HTTP.",
       "baseline": {
         "site": null,
-        "corpus": "1c89d31bd46b4478",
+        "corpus": "3ca916678ac1b2ab",
         "alignedAt": "2026-12-06"
       }
     },
@@ -5385,8 +5385,8 @@
       "reason": "Sitemap-XML builder estratto da scripts/build-api.mjs (issue #138 item 1), cosi' e' importabile sotto un node --test puro (nessun import .ts) per un test comportamentale reale. Il sito non ha un file omonimo: costruisce le sue sitemap con un renderer diverso (build-plugins/ogPagesPlugin.ts), non con questo script.",
       "baseline": {
         "site": null,
-        "corpus": "5feedc1fc12196a5",
-        "alignedAt": "2026-10-06"
+        "corpus": "5139c4fdc30939a2",
+        "alignedAt": "2026-12-06"
       }
     },
     {

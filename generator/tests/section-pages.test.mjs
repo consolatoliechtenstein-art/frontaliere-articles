@@ -98,7 +98,7 @@ import { CANTON_LANDING_CARD_LIMIT, SectionSitemapIncoherentError, cdnUrlFor, ex
 import { heroCdnUploads } from '../../scripts/lib/article-render-pipeline.mjs';
 import { cantonSectionPaths } from '../scripts/lib/canton-section-profile.mjs';
 import { corpusPath } from '../scripts/lib/corpus-paths.mjs';
-import { sectionSourceSurfaces } from '../../scripts/lib/corpus-sections.mjs';
+import { articleHasLocalePage, sectionSourceSurfaces } from '../../scripts/lib/corpus-sections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TI = ARTICLE_SECTION_CORE_ALL['canton-ti'];
@@ -1840,6 +1840,78 @@ test('publisher: una riduzione del corpus cancella anche le pagine archivio riti
   assert.equal(current.length, 4, 'una pagina per quattro locali nella release corrente');
   assert.equal(obsolete.length, 4, 'la seconda pagina di archivio viene ritirata per ogni locale');
   assert.ok(obsolete.every((page) => page.kind === 'archive' && page.canonicalPath.includes('/page-2/')));
+});
+
+test('publisher: la riga c\'e\' ma la lingua manca => nessuna pagina in quella lingua; il ripiego sull\'id solo senza riga', () => {
+  const row = (prefix, locales = ['it', 'en', 'de', 'fr']) => Object.fromEntries(locales.map((l) => [l, `${prefix}-${l}`]));
+  const slugs = {
+    completo: row('completo'),
+    parziale: row('parziale', ['it', 'en', 'fr']),
+  };
+  const pages = articleReleasePages('canton-ti', { ids: ['completo', 'parziale', 'senza-riga'], slugs });
+  const byId = (id) => pages.filter((page) => page.id === id).map((page) => page.locale);
+  assert.deepEqual(byId('completo'), ['it', 'en', 'de', 'fr'], 'articolo completo: tutte le lingue, come prima');
+  assert.deepEqual(byId('parziale'), ['it', 'en', 'fr'], 'riga senza de: nessuna pagina de, nemmeno con l\'id');
+  assert.deepEqual(byId('senza-riga'), ['it', 'en', 'de', 'fr'], 'nessuna riga: ripiego storico sull\'id');
+  assert.ok(pages.filter((page) => page.id === 'senza-riga').every((page) => page.canonicalPath.endsWith('/senza-riga/')));
+  assert.ok(!pages.some((page) => page.id === 'parziale' && page.canonicalPath.endsWith('/parziale/')), 'nessuna URL con l\'id');
+});
+
+test('publisher: la lingua tolta toglie la sua vecchia URL e mai le pagine degli articoli completi', () => {
+  const full = (prefix) => Object.fromEntries(['it', 'en', 'de', 'fr'].map((l) => [l, `${prefix}-${l}`]));
+  const previous = articleReleasePages('canton-ti', {
+    ids: ['completo', 'parziale'],
+    slugs: { completo: full('completo'), parziale: full('parziale') },
+  });
+  const current = articleReleasePages('canton-ti', {
+    ids: ['completo', 'parziale'],
+    slugs: { completo: full('completo'), parziale: { it: 'parziale-it', en: 'parziale-en', fr: 'parziale-fr' } },
+  });
+  const obsolete = obsoleteArticlePages(previous, current);
+  assert.deepEqual(obsolete.map((page) => [page.id, page.locale]), [['parziale', 'de']]);
+  assert.ok(obsolete[0].canonicalPath.endsWith('/parziale-de/'));
+  assert.ok(obsolete.every((page) => page.id !== 'completo'), 'nessuna pagina di un articolo completo');
+  // Con tutti gli articoli completi non c'e' nulla da togliere.
+  assert.deepEqual(obsoleteArticlePages(previous, previous), []);
+});
+
+test('publisher: la regola «pagina emessa» (slug e corpo) toglie la lingua senza corpo dalla release', () => {
+  const full = (prefix) => Object.fromEntries(['it', 'en', 'de', 'fr'].map((l) => [l, `${prefix}-${l}`]));
+  const slugs = { completo: full('completo'), 'senza-de': full('senza-de') };
+  const bodies = new Set(['it', 'en', 'de', 'fr'].flatMap((l) => [`${l}/completo`, ...(l === 'de' ? [] : [`${l}/senza-de`])]));
+  const hasBody = (locale, id) => bodies.has(`${locale}/${id}`);
+  const hasLocalePage = (id, locale) => articleHasLocalePage(id, locale, slugs, hasBody);
+  const previous = articleReleasePages('canton-ti', { ids: ['completo', 'senza-de'], slugs });
+  const current = articleReleasePages('canton-ti', { ids: ['completo', 'senza-de'], slugs, hasLocalePage });
+  assert.equal(previous.length, 8);
+  assert.equal(current.length, 7);
+  assert.deepEqual(obsoleteArticlePages(previous, current).map((page) => page.canonicalPath.split('/').filter(Boolean).pop()), ['senza-de-de']);
+});
+
+test('publisher: lo snapshot della release corrente usa i corpi del working tree; senza corpi resta lo slug', () => {
+  const source = sectionSourceSurfaces('canton-ti');
+  const root = mkdtempSync(path.join(tmpdir(), 'release-bodies-'));
+  try {
+    const write = (rel, text) => { mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); writeFileSync(path.join(root, rel), text); };
+    write(source.registryFile, "export const CANTON_ARTICLES: Article[] = [\n  { id: 'a', date: '2026-12-01' },\n  { id: 'b', date: '2026-12-02' },\n];\n");
+    write(source.slugFile, `export const CANTON_SLUGS = {
+  'a': { it: 'a-it', en: 'a-en', de: 'a-de', fr: 'a-fr' },
+  'b': { it: 'b-it', en: 'b-en', de: 'b-de', fr: 'b-fr' },
+};
+`);
+    const locales = (snapshot, id) => snapshot.filter((page) => page.id === id).map((page) => page.locale);
+    // Albero senza corpi (checkout sparse): non si puo' giudicare, restano gli slug.
+    assert.deepEqual(locales(articleReleaseSnapshot(root, 'canton-ti'), 'b'), ['it', 'en', 'de', 'fr']);
+    // Albero con i corpi: `b` non ha il corpo de.
+    for (const locale of ['it', 'en', 'de', 'fr']) {
+      for (const id of locale === 'de' ? ['a'] : ['a', 'b']) write(`${source.bodyDir}/${locale}/${id}.ts`, 'export {};\n');
+    }
+    const snapshot = articleReleaseSnapshot(root, 'canton-ti');
+    assert.deepEqual(locales(snapshot, 'a'), ['it', 'en', 'de', 'fr']);
+    assert.deepEqual(locales(snapshot, 'b'), ['it', 'en', 'fr']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('publisher: una sezione cantonale nuova o vuota ha una release articolo vuota, ma una coppia parziale si ferma', () => {

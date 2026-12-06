@@ -29,6 +29,7 @@ import {
   createBodyPresence,
   isArticleLocalePageEmitted,
 } from '../../scripts/lib/corpus-sections.mjs';
+import { buildFamilySectionSitemap, buildSitemap, publishedArticleLocales, SECTION_PATHS } from '../../scripts/lib/build-sitemap.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const buildApi = fs.readFileSync(path.join(ROOT, 'scripts', 'build-api.mjs'), 'utf8');
@@ -64,12 +65,25 @@ function legacyLocs(total, pageSize, baseOf) {
 const baseOf = (locale) => `${locale === 'it' ? '' : `/${locale}`}/articoli/tutti/`;
 
 test('la regola «pagina emessa» e\' quella dell\'engine: slug della lingua e, se non it, corpo', () => {
+  // (slug, corpo della lingua, albero con corpi)
   assert.equal(isArticleLocalePageEmitted('slug', true, true), true);
-  assert.equal(isArticleLocalePageEmitted('slug', true, false), false, 'corpo IT senza corpo della lingua');
-  assert.equal(isArticleLocalePageEmitted('slug', false, false), true, 'senza corpo IT non si giudica: resta lo slug');
+  assert.equal(isArticleLocalePageEmitted('slug', false, true), false, 'albero con corpi, manca il corpo della lingua');
+  assert.equal(isArticleLocalePageEmitted('slug', false, false), true, 'albero senza alcun corpo: non si giudica, resta lo slug');
   assert.equal(isArticleLocalePageEmitted(undefined, true, true), false);
   assert.equal(isArticleLocalePageEmitted('  ', true, true), false);
   assert.equal(isArticleLocalePageEmitted('', false, false), false);
+});
+
+test('un articolo senza corpo in NESSUNA lingua, in un albero che ha i corpi, non ha pagina fuori dall\'italiano', () => {
+  const { urlSlugs, hasBody } = fixture([
+    { id: 'completo' },
+    { id: 'orfano', bodies: [] },
+  ]);
+  assert.equal(articleHasLocalePage('orfano', 'it', urlSlugs, hasBody), true, 'la pagina IT nasce dalla voce SEO');
+  for (const locale of ['en', 'de', 'fr']) {
+    assert.equal(articleHasLocalePage('orfano', locale, urlSlugs, hasBody), false, locale);
+    assert.equal(articleHasLocalePage('completo', locale, urlSlugs, hasBody), true, locale);
+  }
 });
 
 test('articleHasLocalePage: slug mancante, corpo mancante, riga assente, italiano', () => {
@@ -103,6 +117,8 @@ test('createBodyPresence legge un elenco per lingua e tollera una cartella assen
     assert.equal(hasBody('it', 'nota'), false, 'solo i file .ts sono corpi');
     assert.equal(hasBody('en', 'b'), false);
     assert.equal(hasBody('de', 'a'), false, 'cartella della lingua assente');
+    assert.equal(hasBody.treeHasBodies, true);
+    assert.equal(createBodyPresence(fs, path, root, 'content/assente', LOCALES).treeHasBodies, false, 'nessun corpo: albero sparse');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -151,10 +167,21 @@ test('un\'unione vuota o una lingua senza articoli emette comunque la pagina 1',
   );
 });
 
-test('checkout parziale senza corpi IT: resta la regola dello slug, come nell\'engine', () => {
+test('checkout senza alcun corpo: resta la regola dello slug, come nell\'engine', () => {
   const { union, urlSlugs } = fixture([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
-  const noBodies = () => false;
-  assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', noBodies).size, 3);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-pages-sparse-'));
+  try {
+    const noBodies = createBodyPresence(fs, path, root, 'content/blog-body', LOCALES);
+    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', noBodies).size, 3);
+    // Un albero con corpi ma non quelli di questi articoli li giudica completi.
+    fs.mkdirSync(path.join(root, 'content', 'blog-body', 'de'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'content', 'blog-body', 'de', 'altro.ts'), 'export {};\n');
+    const someBodies = createBodyPresence(fs, path, root, 'content/blog-body', LOCALES);
+    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', someBodies).size, 0);
+    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'it', someBodies).size, 3);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('pageSize non valido e\' un errore, non una divisione per zero', () => {
@@ -162,7 +189,7 @@ test('pageSize non valido e\' un errore, non una divisione per zero', () => {
 });
 
 test('build-api conta le pagine d\'archivio per lingua con la regola «pagina emessa»', () => {
-  assert.match(buildApi, /archivePagesByLocale,\s*\n\s*createBodyPresence,[^}]*\} from '\.\/lib\/corpus-sections\.mjs'/);
+  assert.match(buildApi, /archivePagesByLocale,\s*\n\s*articleHasLocalePage,\s*\n\s*createBodyPresence,[^}]*\} from '\.\/lib\/corpus-sections\.mjs'/);
   assert.match(buildApi, /archivePagesByLocale\(\{/);
   assert.match(buildApi, /archivePageLocs\(pagesByLocale,/);
   // La catena della sitemap non e' piu' «per ogni lingua, 1..pages dell'unione».
@@ -177,6 +204,14 @@ test('build-api conta le pagine d\'archivio per lingua con la regola «pagina em
   // esistono solo nel lockstep.
   assert.ok(!/isArticleLocalePageEmitted/.test(buildApi));
   assert.ok(!/articleArchiveSlugsForLocale/.test(buildApi));
+});
+
+test('build-api passa la regola «pagina emessa» alle sitemap degli articoli e ai candidati news', () => {
+  assert.match(buildApi, /const localePageEmitted = \(sectionId\) =>/);
+  assert.match(buildApi, /hasLocalePage: localePageEmitted\(section\.section\),/);
+  // sitemap storica: settimo argomento di buildSitemap; news: settimo di collect.
+  assert.equal(buildApi.match(/^\s*localePageEmitted\(section\.section\),$/gm)?.length, 2);
+  assert.match(buildApi, /publishedArticleLocales\(a, paths, slugMap, shadowed, fallbackReasons, hasLocalePage\)/);
 });
 
 test('l\'hub filtra le card senza pagina nella lingua e passa anche il predicato all\'engine', () => {
@@ -213,4 +248,75 @@ test('hub: nessuna card /de/ per un articolo senza corpo de, e il successivo pre
   assert.deepEqual(cardsFor('de'), ['/de/sezione/de-recente/', '/de/sezione/de-vecchio/']);
   assert.ok(!cardsFor('de').some((href) => href.includes('nuovo-senza-de')));
   assert.deepEqual(cardsFor('en'), ['/en/sezione/en-nuovo-senza-de/', '/en/sezione/en-recente/']);
+});
+
+// ── Sitemap: nessun <loc> e nessun alternate per una lingua senza corpo ───────
+
+const locsOf = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const alternatesOf = (xml) => [...xml.matchAll(/hreflang="([a-z-]+)" href="([^"]+)"/g)].map((m) => `${m[1]} ${m[2]}`);
+const SITEMAP_ROWS = [
+  { id: 'completo' },
+  { id: 'senza-corpo-de', bodies: ['it', 'en', 'fr'] },
+  { id: 'orfano', bodies: [] },
+];
+const sitemapFixture = () => {
+  const { urlSlugs, hasBody } = fixture(SITEMAP_ROWS);
+  return {
+    entries: SITEMAP_ROWS.map(({ id }) => ({ id, date: '2026-12-01' })),
+    urlSlugs,
+    hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, urlSlugs, hasBody),
+  };
+};
+
+test('sitemap storica: una lingua senza corpo non ha alternate, l\'IT resta, il completo e\' identico', () => {
+  const { entries, urlSlugs, hasLocalePage } = sitemapFixture();
+  const withRule = buildSitemap(entries, 'frontaliere', urlSlugs, {}, new Set(), {}, hasLocalePage).xml;
+  const blocks = withRule.match(/<url>[\s\S]*?<\/url>/g);
+  assert.equal(blocks.length, 3, 'una <url> IT per articolo');
+  const base = SECTION_PATHS.frontaliere;
+  const block = (id) => blocks.find((b) => b.includes(`<loc>https://frontaliereticino.ch${base.it}it-${id}/</loc>`));
+
+  const noDe = alternatesOf(block('senza-corpo-de'));
+  assert.ok(!noDe.some((row) => row.startsWith('hreflang="de"') || row.startsWith('de ')), 'nessun alternate de');
+  assert.deepEqual(noDe.map((row) => row.split(' ')[0]), ['it', 'en', 'fr', 'x-default']);
+  assert.ok(!block('senza-corpo-de').includes('de-senza-corpo-de'));
+
+  // Senza corpo in nessuna lingua: resta solo l'IT (e x-default), nessuna lingua inventata.
+  assert.deepEqual(alternatesOf(block('orfano')).map((row) => row.split(' ')[0]), ['it', 'x-default']);
+
+  // L'articolo completo e' byte per byte quello della sitemap senza la regola.
+  const without = buildSitemap(entries, 'frontaliere', urlSlugs, {}, new Set(), {}).xml;
+  const completeWithout = without.match(/<url>[\s\S]*?<\/url>/g).find((b) => b.includes('it-completo/'));
+  assert.equal(block('completo'), completeWithout);
+  assert.equal(alternatesOf(block('completo')).length, 5);
+});
+
+test('sitemap di famiglia: nessun <loc> ne\' alternate per la lingua senza corpo, il conteggio per lingua lo segue', () => {
+  const { entries, urlSlugs, hasLocalePage } = sitemapFixture();
+  const run = (extra = {}) => buildFamilySectionSitemap({
+    section: 'canton-ti', entries, slugMap: urlSlugs, meta: {}, pageSize: 20, ...extra,
+  });
+  const built = run({ hasLocalePage });
+  const articleLocs = locsOf(built.xml).filter((loc) => /\/(it|en|de|fr)-[a-z-]+\/$/.test(loc));
+  assert.ok(articleLocs.includes(`https://frontaliereticino.ch${SECTION_PATHS['canton-ti'].en}en-senza-corpo-de/`));
+  assert.ok(!articleLocs.some((loc) => loc.includes('de-senza-corpo-de')), 'nessun <loc> de');
+  assert.ok(!articleLocs.some((loc) => loc.includes('-orfano/') && !/\/it-orfano\/$/.test(loc)), 'orfano: solo IT');
+  assert.ok(!alternatesOf(built.xml).some((row) => row.includes('de-senza-corpo-de') || row.includes('de-orfano')));
+  assert.deepEqual(built.articleLocaleCounts, { it: 3, en: 2, de: 1, fr: 2 });
+  // Con dati completi la sitemap e' identica a quella senza la regola.
+  const complete = fixture([{ id: 'a' }, { id: 'b' }]);
+  const completeEntries = [{ id: 'a', date: '2026-12-01' }, { id: 'b', date: '2026-12-01' }];
+  const args = { entries: completeEntries, slugMap: complete.urlSlugs };
+  assert.equal(
+    run({ ...args, hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, complete.urlSlugs, complete.hasBody) }).xml,
+    run(args).xml,
+  );
+});
+
+test('publishedArticleLocales: il predicato non tocca l\'italiano e senza predicato non cambia nulla', () => {
+  const { entries, urlSlugs, hasLocalePage } = sitemapFixture();
+  const paths = SECTION_PATHS.frontaliere;
+  const orfano = entries.find((e) => e.id === 'orfano');
+  assert.deepEqual(publishedArticleLocales(orfano, paths, urlSlugs, new Set(), {}, hasLocalePage).map((r) => r.locale), ['it']);
+  assert.deepEqual(publishedArticleLocales(orfano, paths, urlSlugs).map((r) => r.locale), ['it', 'en', 'de', 'fr']);
 });
