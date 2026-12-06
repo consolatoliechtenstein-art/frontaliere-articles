@@ -441,9 +441,11 @@ function slugEntryValues(entrySource, slugConst, id) {
     if (entrySource[cursor] === '}') break;
     throw new Error(`slug map ${slugConst}: separatore mancante per ${id}/${property.key}`);
   }
-  const missing = SECTION_LOCALES.filter((locale) => !fields.has(locale));
-  if (missing.length > 0) throw new Error(`slug map ${slugConst}: ${id} senza ${missing.join(', ')}`);
-  return Object.fromEntries(SECTION_LOCALES.map((locale) => [locale, fields.get(locale)]));
+  // L'italiano e' obbligatorio; le altre lingue sono facoltative (articolo
+  // pubblicato in parte, decisione 17): la riga porta le lingue che ha, nell'ordine
+  // di SECTION_LOCALES, cosi' una riga completa resta identica a prima.
+  if (!fields.has('it')) throw new Error(`slug map ${slugConst}: ${id} senza it`);
+  return Object.fromEntries(SECTION_LOCALES.filter((locale) => fields.has(locale)).map((locale) => [locale, fields.get(locale)]));
 }
 
 /** Read only the selected slug object; fallback-reason objects stay out of scope. */
