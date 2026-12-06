@@ -58,6 +58,7 @@ import {
   cantonHeadlineSelectionPrompt,
   cantonPromptLines,
 } from '../scripts/lib/canton-section-profile.mjs';
+import { joinHeadlineAndLead } from '../scripts/lib/canton-news-anchor.mjs';
 import { ARTICLE_SIGNAL_LOG_HELPERS } from './lib/article-signal-log-harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -125,6 +126,7 @@ function loadGates(section, cantonProfile = null) {
     'isOffTopicHeadline',
     'joinNewsParts',
     'safeTopicSelectionLogLabel',
+    'joinHeadlineAndLead',
     `${LEXICON_SRC}\n${FILTER_SRC}\n${PRIORITIZE_SRC}\nreturn {
        TOPICAL_KEYWORDS, SVIZZERA_TOPICAL_KEYWORDS, FRONTALIERI_KEYWORDS,
        FRONTALIERE_ADMISSION_KEYWORDS, FRONTALIERE_EVENTS_CULTURE_KEYWORDS,
@@ -146,6 +148,7 @@ function loadGates(section, cantonProfile = null) {
     isOffTopicHeadline,
     joinNewsParts,
     ARTICLE_SIGNAL_LOG_HELPERS.safeTopicSelectionLogLabel,
+    joinHeadlineAndLead,
   );
   return { ...api, logs, runReport, cantonProfile };
 }

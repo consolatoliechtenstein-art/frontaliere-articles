@@ -57,6 +57,7 @@ import {
 } from '../../../engine/shared/articleSectionCore.mjs';
 import { corpusPath } from './corpus-paths.mjs';
 import { buildSourceDomainMap, isInCantonArea, registrableHost } from './canton-classifier.mjs';
+import { hasCantonNewsAnchor, maskForeignToponymMentions } from './canton-news-anchor.mjs';
 import { isTicinoLocalNews, isTicinoLocalNewsSection, restrictTextToTicino } from './local-news.mjs';
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
@@ -837,7 +838,12 @@ export function buildCantonProfile(section, deps) {
   const sourcePathTokens = cantonSourcePathTokens(code);
   const hasSourceGroundedLocalEvidence = (rawText, sourceUrl, cantonFilterBy) => {
     if (String(cantonFilterBy || '').trim().toUpperCase() === code) return true;
-    if (isLocalArea(rawText) || termHits(scoped(rawText), institutionNames) > 0 || hasFrontalieriSignal(rawText)) return true;
+    // Un toponimo ambiguo che l'ancora nuova ha escluso come estero («Neuenburg am Rhein», «Stadt
+    // Freiburg im Breisgau») non rientra dal percorso legacy: `isInCantonArea` lo leggerebbe come il
+    // cantone («Neuenburg» senza guardia, «Stadt» come contesto). Il testo mascherato vale per le tre
+    // prove sul testo; il filtro della fonte (sopra) e l'ancora di fonte (sotto) restano indipendenti.
+    const evidenceText = maskForeignToponymMentions(code, rawText);
+    if (isLocalArea(evidenceText) || termHits(scoped(evidenceText), institutionNames) > 0 || hasFrontalieriSignal(evidenceText)) return true;
     // canton-ti: the local-news reader that admits («l'Ambrì batte il Lugano»: a
     // club, which the canton matcher does not read as a place) anchors too, or the
     // scan would drop what the admission lets through.
@@ -896,10 +902,14 @@ export function buildCantonProfile(section, deps) {
     /**
      * Il gate geografico dello scan: il testo o il sommario nominano un luogo
      * del cantone, un'istituzione del cantone o i suoi frontalieri. Un dominio
-     * locale, da solo, non e' una prova del nesso della notizia.
+     * locale, da solo, non e' una prova del nesso della notizia. In piu'
+     * (`canton-news-anchor.mjs`): nome, demonimo e forme «Kanton X»/«canton de
+     * X» in tedesco e francese, che `isInCantonArea` (italiano) non vede.
      */
     anchors(text, _url, sourceUrl, cantonFilterBy) {
-      return hasSourceGroundedLocalEvidence(text, sourceUrl, cantonFilterBy);
+      return hasSourceGroundedLocalEvidence(text, sourceUrl, cantonFilterBy)
+        // Come ogni punto di decisione di canton-ti: mai il testo grezzo («Marano Ticino» non e' Ticino).
+        || hasCantonNewsAnchor(code, String(scoped(text) ?? ''));
     },
   });
 }
