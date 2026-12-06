@@ -1348,6 +1348,12 @@ const tickerArticles = computeTickerArticles(fs, path, ROOT, ARTICLES, {
   hubLocales: LOCALES,
   metaDir: 'content',
   slugDataFile: FRONTALIERE.slugFile,
+  // Where the bodies live in the corpus (`content/blog-body/<loc>/<id>.ts`):
+  // the engine's «page emitted» rule (slug AND, outside `it`, body) reads it
+  // to keep a slug-without-body locale out of the ticker. An engine that
+  // predates the field ignores it; without it the engine's site default
+  // (`services/locales/blog-body`) is empty here and degrades to slug-only.
+  bodyDir: 'content/blog-body',
 });
 if (tickerArticles.length === 0) {
   throw new Error('news-ticker-live.json would be empty — refusing to publish');
