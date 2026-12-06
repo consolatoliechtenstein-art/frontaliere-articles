@@ -1486,7 +1486,9 @@ jobs:
           # this purge, nor the verification, nor the re-purge ran. Every
           # article adds 16 URLs and the archive adds its own, so a list on
           # the command line is a ceiling on how much may be published at once.
-          bash scripts/ci/retry-cmd.sh node scripts/cf-purge-cache.mjs "--files-from=$RUNNER_TEMP/edge-purge-urls.txt"
+          bash scripts/ci/retry-cmd.sh node scripts/cf-purge-cache.mjs \
+            "--files-from=$RUNNER_TEMP/edge-purge-urls.txt" \
+            --settle-targeted
 
       - name: Verify the article is actually readable
         id: verify_served_fingerprint

@@ -508,6 +508,15 @@ export const RC_TO_ENV = {
   // perche' vuoto e assente vogliono dire la stessa cosa.
   CANTON_NONNEWS_SECTIONS: ['CANTON_NONNEWS_SECTIONS'],
 
+  // Tetto globale di cantoni che generano insieme (ammissione cantonale,
+  // scripts/ci/canton-generation-admit.mjs). Scritto dal controllore automatico
+  // della cadenza insieme a CANTON_NONNEWS_SECTIONS e CANTON_HIGH_CADENCE_SECTIONS.
+  // Precedenza nel job section_gate: `vars.CANTON_GENERATION_MAX_PARALLEL` se
+  // valorizzata, poi questo valore, poi DEFAULT_MAX_PARALLEL (8). Assente o
+  // vuoto = nessun valore da Remote Config (il loader non esporta un vuoto): la
+  // chiave NON sta in ALLOW_EMPTY_RC_KEYS.
+  CANTON_GENERATION_MAX_PARALLEL: ['CANTON_GENERATION_MAX_PARALLEL'],
+
   // Pool evergreen delle sezioni cantonali (WP3.10b): le sezioni (id `canton-ur`,
   // codici `UR` o `all`) che, SOLO senza una notizia utilizzabile, ripiegano su
   // un articolo evergreen del proprio cantone invece di non produrre nulla.
@@ -697,6 +706,7 @@ export const EXPECTED_ABSENT_RC_KEYS = new Set([
   'CANTON_ARTICLE_SECTIONS_KILL',
   'CANTON_HIGH_CADENCE_SECTIONS',
   'CANTON_NONNEWS_SECTIONS',
+  'CANTON_GENERATION_MAX_PARALLEL',
   'CANTON_EVERGREEN_SECTIONS',
   'ASSISTED_APPLICATION_PAYMENT_PROVIDER',
   'SUMUP_API_KEY',
