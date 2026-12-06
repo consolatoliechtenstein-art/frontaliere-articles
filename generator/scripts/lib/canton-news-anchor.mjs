@@ -223,7 +223,7 @@ const DEFS = Object.freeze({
     demonyms: [`obwaldner${DE_END}`, `obwaldien(?:ne)?s?`],
   },
   SG: {
-    names: ['(?:st\\.?\\s*|sankt\\s+)gallen(?!kirch)', 'saint-gall'],
+    names: ['(?:st\\.?\\s*|sankt\\s+)gallen(?![\\s-]*kirch)', 'saint-gall'],
     demonyms: [`(?:st\\.?\\s*|sankt\\s+)galler${DE_END}`, `saint-gallois${FR_END}`],
   },
   SH: {
@@ -436,6 +436,13 @@ export function findCantonNewsAnchor(code, text) {
   let hay = prepare(text);
   if (!hay.trim()) return null;
   for (const re of def.strip) hay = hay.replace(re, ' ');
+  // «Zuger Zug»: con lessico ferroviario nel contesto e' il treno, non il cantone.
+  if (String(code).toUpperCase() === 'ZG') {
+    hay = hay.replace(/(?<![\p{L}\p{N}-])Zuger\s+Zug(?![\p{L}\p{N}-])/giu, (m, off) => {
+      const ctx = localContext(hay, off, off + m.length);
+      return ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx) ? ' ' : m;
+    });
+  }
   for (const term of def.terms) {
     if (!term.weak || !def.weakGuard) {
       const m = term.re.exec(hay);

@@ -530,3 +530,14 @@ test('review RV-3: CHF non prova Friburgo, «Zug» seguito da preposizione resta
   assert.equal(hasCantonNewsAnchor('ZG', 'der Zug aus Zürich hatte Verspätung'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug um Zug zum Erfolg'), false);
 });
+
+test('review RV-3 (2): strip su tutti i gap, Zuger Zug ferroviario, St. Gallen-Kirch', () => {
+  for (const t of ['Art Basel-Miami', 'Art Basel Miami Beach', 'Art Basel-Miami-Beach', 'Art Basel Hong Kong']) {
+    assert.equal(hasCantonNewsAnchor('BASILEA', t), false, t);
+  }
+  assert.equal(hasCantonNewsAnchor('BASILEA', 'Art Basel-Miami: Basler Galerie im Kanton Basel-Stadt zeigt Werke'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Zug entgleist, Fahrplan angepasst'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Regierung senkt die Steuern'), true);
+  assert.equal(hasCantonNewsAnchor('SG', 'St. Gallen-Kirch feiert Dorffest'), false);
+  assert.equal(hasCantonNewsAnchor('SG', 'St. Gallen erhöht die Steuern'), true);
+});
