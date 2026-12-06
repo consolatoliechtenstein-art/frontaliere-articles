@@ -168,12 +168,13 @@ const withSep = (source) => source.replace(/\\s[+*]/gu, SEP);
  * legame: un comune o distretto del cantone, il club e le testate locali. Elenco CHIUSO e
  * MAI il nome del cantone stesso (e' la menzione da legare). «Schweiz», «Bundesrat», «CHF»,
  * «Staatsrat»/«Grossrat» da soli valgono per tutto il paese o per altri cantoni. Comuni con un
- * omonimo in un altro cantone (Schmitten GR, Broye VD, Marly, Cressier) esclusi.
+ * omonimo in un altro cantone o all'estero (Schmitten GR, Broye VD, Marly, Cressier, Bösingen nel Baden-Wuerttemberg) esclusi:
+ * «Bösingen» ancora Friburgo solo con la sigla («Bösingen FR», nei comuni con sigla).
  */
 const FRIBOURG_SECOND_SIGNAL_RE = new RegExp(
   `${BEFORE}(?:freiburger\\s+nachrichten|sensebezirk|sensler|saanebezirk|greyerz(?:bezirk)?|veveyse|`
   + 'murten|morat|d[uü]dingen|romont|estavayer(?:-le-lac)?|t[aä]fers|kerzers|plaffeien|villars-sur-gl[aâ]ne|'
-  + 'givisiez|granges-paccot|ch[aâ]tel-saint-denis|courtepin|w[uü]nnewil|b[oö]singen|gurmels|ueberstorf|'
+  + 'givisiez|granges-paccot|ch[aâ]tel-saint-denis|courtepin|w[uü]nnewil|gurmels|ueberstorf|'
   + `gott[eé]ron|hfr|hocheyfrib)${AFTER}`,
   'iu',
 );

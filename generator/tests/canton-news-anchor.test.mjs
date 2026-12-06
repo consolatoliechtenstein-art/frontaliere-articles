@@ -1427,3 +1427,10 @@ test('review 09:28Z: «;» chiude la proposizione dell\'istituzione, codice Paes
   // «bahn-brechend» non e' lessico ferroviario: un legame locativo valido resta tale.
   assert.equal(hasCantonNewsAnchor('ZG', 'Konzert in Zug mit bahn-brechend neuer Musik'), true);
 });
+
+test('review 09:56Z: un comune con omonimo estero («Bösingen») non e\' un secondo segnale di Friburgo', () => {
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg in Bösingen: Gemeinderat tagt'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Düdingen: Gemeinderat tagt'), true);
+  // Con la sigla del cantone «Bösingen FR» resta un comune di Friburgo.
+  assert.equal(hasCantonNewsAnchor('FR', 'Neue Schule in Bösingen FR eröffnet'), true);
+});
