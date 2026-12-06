@@ -19,6 +19,13 @@ import {
   MAX_PENDING_TRANSLATION_DRAFTS_PER_SECTION,
 } from '../../generator/scripts/lib/pending-article-translations.mjs';
 import { SECTIONS, sectionWriteSurfaces } from '../lib/article-surfaces.mjs';
+import {
+  listPartialResumeRecords,
+  normalizePartialResumeRecord,
+  partialResumeDirFor,
+  partialResumeFilePath,
+  updatePartialResumeRecord,
+} from '../../generator/scripts/lib/partial-translation-publish.mjs';
 
 const CHECKPOINT_SCHEMA = 2;
 
@@ -49,7 +56,18 @@ function sectionDirectory(root, section) {
   if (withinRoot === '' || withinRoot.startsWith(`..${path.sep}`) || withinRoot === '..' || path.isAbsolute(withinRoot)) {
     throw new Error(`section '${section}' has an unsafe pending translation path`);
   }
-  return { relative, absolute: directory };
+  const partialRelative = partialResumeDirFor(relative);
+  return { relative, absolute: directory, partialRelative, partialAbsolute: path.resolve(root, partialRelative) };
+}
+
+/** Il file esiste in HEAD? Solo i record GIA' pubblicati si salvano: un record nuovo di un run fallito appartiene a un articolo che il reset ha tolto. */
+function trackedAtHead(root, relative) {
+  try {
+    execFileSync('git', ['cat-file', '-e', `HEAD:${relative}`], { cwd: root, stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function warn(message) {
@@ -97,9 +115,25 @@ export function capturePendingTranslationRecovery({ root = repositoryRoot(), sec
   const sections = {};
   let total = 0;
   for (const name of resolveRecoverySections(section)) {
-    const { relative, absolute } = sectionDirectory(root, name);
-    if (!pendingDirectoryChanged(root, relative)) continue;
-    let drafts;
+    const { relative, absolute, partialRelative, partialAbsolute } = sectionDirectory(root, name);
+    // Record di ripresa della pubblicazione parziale: un tentativo consumato da
+    // un run fallito deve sopravvivere al reset, come quello di una bozza, o la
+    // ripresa non avrebbe ne' backoff ne' tetto di tentativi. Solo i record gia'
+    // in HEAD: uno nuovo e' di un articolo che il reset sta togliendo.
+    let partialResume = [];
+    if (pendingDirectoryChanged(root, partialRelative)) {
+      try {
+        partialResume = listPartialResumeRecords(partialAbsolute, name)
+          .filter((record) => trackedAtHead(root, path.relative(root, partialResumeFilePath(partialAbsolute, record.articleId))));
+      } catch (error) {
+        warn(`section '${name}': partial publish records not saved, validation failed: ${error?.message ?? error}`);
+        partialResume = [];
+      }
+    }
+    if (!pendingDirectoryChanged(root, relative) && partialResume.length === 0) continue;
+    // Con i soli record cambiati le bozze sono quelle di HEAD: si catturano lo
+    // stesso, perche' il restore riscrive la directory e non deve cancellarle.
+    let drafts = [];
     try {
       drafts = listPendingTranslationDrafts(absolute, name);
       for (const draft of drafts) assertMissingFieldsMatch(draft);
@@ -107,8 +141,8 @@ export function capturePendingTranslationRecovery({ root = repositoryRoot(), sec
       warn(`section '${name}': drafts not saved, validation failed: ${error?.message ?? error}`);
       continue;
     }
-    sections[name] = { pendingTranslationDir: relative, drafts };
-    total += drafts.length;
+    sections[name] = { pendingTranslationDir: relative, drafts, partialResumeDir: partialRelative, partialResume };
+    total += drafts.length + partialResume.length;
   }
 
   writeJsonAtomic(checkpoint, { schema: CHECKPOINT_SCHEMA, sections });
@@ -139,7 +173,7 @@ export function restorePendingTranslationRecovery({ root = repositoryRoot(), sec
   const plan = [];
   for (const name of names) {
     if (!Object.hasOwn(snapshot.sections, name)) continue;
-    const { relative, absolute } = sectionDirectory(root, name);
+    const { relative, absolute, partialRelative, partialAbsolute } = sectionDirectory(root, name);
     const entry = snapshot.sections[name];
     try {
       if (!entry || entry.pendingTranslationDir !== relative || !Array.isArray(entry.drafts)
@@ -154,13 +188,19 @@ export function restorePendingTranslationRecovery({ root = repositoryRoot(), sec
       if (new Set(drafts.map(({ articleId }) => articleId)).size !== drafts.length) {
         throw new Error('pending translation checkpoint has duplicate article identities');
       }
-      plan.push({ name, relative, absolute, drafts });
+      const records = Array.isArray(entry.partialResume)
+        ? entry.partialResume.map((record) => normalizePartialResumeRecord(record, name))
+        : [];
+      if (records.length > 0 && entry.partialResumeDir !== partialRelative) {
+        throw new Error('partial publish checkpoint has an invalid path');
+      }
+      plan.push({ name, relative, absolute, drafts, partialRelative, partialAbsolute, records });
     } catch (error) {
       warn(`section '${name}': drafts not restored, validation failed: ${error?.message ?? error}`);
     }
   }
 
-  for (const { name, relative, absolute, drafts } of plan) {
+  for (const { name, relative, absolute, drafts, partialRelative, partialAbsolute, records } of plan) {
     fs.rmSync(absolute, { recursive: true, force: true });
     for (const draft of drafts) writePendingTranslationDraft(absolute, name, draft);
     const tracked = execFileSync('git', ['ls-files', '--', relative], { cwd: root, encoding: 'utf8' }).trim();
@@ -168,11 +208,15 @@ export function restorePendingTranslationRecovery({ root = repositoryRoot(), sec
     if (tracked || fs.existsSync(absolute)) {
       execFileSync('git', ['add', '-A', '--', relative], { cwd: root, stdio: 'ignore' });
     }
+    if (records.length > 0) {
+      for (const record of records) updatePartialResumeRecord(partialAbsolute, name, record);
+      execFileSync('git', ['add', '-A', '--', partialRelative], { cwd: root, stdio: 'ignore' });
+    }
   }
   if (plan.length === 0) return 0;
   const staged = execFileSync(
     'git',
-    ['diff', '--cached', '--name-only', '--', ...plan.map(({ relative }) => relative)],
+    ['diff', '--cached', '--name-only', '--', ...plan.flatMap(({ relative, partialRelative }) => [relative, partialRelative])],
     { cwd: root, encoding: 'utf8' },
   ).split('\n').filter(Boolean);
   return staged.length;

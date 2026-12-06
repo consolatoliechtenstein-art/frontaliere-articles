@@ -13,9 +13,15 @@
  * repo knows which ids are valid.
  */
 import type { ArticleLocale } from '../engine/siteShell';
+/**
+ * Slug per lingua di un articolo. `it` e' obbligatoria; le altre mancano in un
+ * articolo pubblicato in parte (decisione 17: IT piu' le lingue verificate, la
+ * lingua mancante non ha pagina ne' hreflang finche' la ripresa non la completa).
+ */
+export type PartialArticleSlugs = { it: string } & Partial<Record<Exclude<ArticleLocale, 'it'>, string>>;
 // ── Blog article slug map (extracted from SLUG_TABLES for cleanliness) ──
 // Each article maps directly to its localized URL slug per language.
-export const BLOG_SLUGS: Record<string, Record<ArticleLocale, string>> = {
+export const BLOG_SLUGS: Record<string, PartialArticleSlugs> = {
  'stipendio-netto-2026': { it: 'stipendio-netto-frontaliere-2026', en: 'cross-border-net-salary-2026', de: 'nettolohn-grenzgaenger-2026', fr: 'salaire-net-frontalier-2026' },
  'lamal-vs-cmi': { it: 'lamal-vs-cmi-frontaliere', en: 'lamal-vs-nhs-cross-border', de: 'kvg-vs-nhs-grenzgaenger', fr: 'lamal-vs-cmu-frontalier' },
  'primo-giorno-frontaliere': { it: 'primo-giorno-lavoro-svizzera', en: 'first-day-working-switzerland', de: 'erster-arbeitstag-schweiz', fr: 'premier-jour-travail-suisse' },
@@ -4582,9 +4588,12 @@ export const BLOG_SLUG_FALLBACK_REASONS: Record<string, Partial<Record<ArticleLo
 
 export const REVERSE_BLOG: Record<ArticleLocale, Record<string, string>> = (() => {
  const result = { it: {}, en: {}, de: {}, fr: {} } as Record<ArticleLocale, Record<string, string>>;
- for (const [articleId, locSlugs] of Object.entries(BLOG_SLUGS) as [string, Record<ArticleLocale, string>][]) {
- for (const locale of ['it', 'en', 'de', 'fr'] as Locale[]) {
- result[locale][locSlugs[locale]] = articleId;
+ for (const [articleId, locSlugs] of Object.entries(BLOG_SLUGS) as [string, PartialArticleSlugs][]) {
+ for (const locale of ['it', 'en', 'de', 'fr'] as ArticleLocale[]) {
+ const slug = locSlugs[locale];
+ // Lingua non pubblicata: nessuna rotta inversa (mai la chiave «undefined»).
+ if (typeof slug !== 'string' || slug === '') continue;
+ result[locale][slug] = articleId;
  }
  }
  return result;

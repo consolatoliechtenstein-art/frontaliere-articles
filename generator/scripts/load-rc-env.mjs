@@ -497,6 +497,12 @@ export const RC_TO_ENV = {
   // (default sicuro): un vuoto e un assente vogliono dire la stessa cosa, quindi
   // la chiave NON sta in ALLOW_EMPTY_RC_KEYS.
   CANTON_ARTICLE_SECTIONS_ENABLED: ['CANTON_ARTICLE_SECTIONS_ENABLED'],
+  // Pubblicazione parziale delle traduzioni (decisione 17): al terzo tentativo
+  // fallito si pubblica l'IT con le lingue verificate e una ripresa completa
+  // la lingua mancante. Letto da generator/scripts/lib/partial-translation-publish.mjs.
+  // Assente = SPENTO (il comportamento di prima: la bozza esaurita si scarta);
+  // si accende solo con `1`/`true`/`on`/`yes`.
+  PARTIAL_TRANSLATION_PUBLISH:    ['PARTIAL_TRANSLATION_PUBLISH'],
 
   // Cadenza alta dei cantoni (piano «cadenza 20 articoli per sezione», F3.A):
   // le sezioni cantonali (id `canton-ti`, codici `TI` o `all`) che generano con
@@ -708,6 +714,7 @@ export const EXPECTED_ABSENT_RC_KEYS = new Set([
   'NEAR_DUP_COSINE',
   'ENABLE_HAIKU_ARTICLE_FALLBACK',
   'ENABLE_CODEX_ARTICLE_FALLBACK',
+  'PARTIAL_TRANSLATION_PUBLISH',
   'ARTICLE_TRANSLATE_CODEX_MAX_CALLS',
   'ARTICLE_TRANSLATE_CODEX_MAX_MS',
   'DECISION_API_ENABLED',

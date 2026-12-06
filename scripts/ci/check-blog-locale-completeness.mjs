@@ -22,6 +22,8 @@ import '../../host/cantonSectionsBootstrap.mjs';
 import { CORPUS_SECTIONS } from '../lib/corpus-sections.mjs';
 import { floorFrom } from '../lib/corpus-floors.mjs';
 import { extractBodyFields } from '../lib/article-body-api.mjs';
+import { sectionWriteSurfaces } from '../lib/article-surfaces.mjs';
+import { partialResumeDirFor, TRANSLATION_LOCALES as PARTIAL_LOCALES } from '../../generator/scripts/lib/partial-translation-publish.mjs';
 
 export { extractBodyFields };
 
@@ -76,6 +78,41 @@ function registryEntryCount(root, rel) {
     throw error;
   }
 }
+/**
+ * Articoli pubblicati IN PARTE (decisione 17: IT piu' le lingue verificate): il
+ * record di ripresa `data/sections/<sezione>/partial-publish-resume/*.json`
+ * dichiara quali lingue mancano di proposito. Per quelle (e solo quelle) un
+ * body assente NON e' una violazione `missing-file`: la lingua non ha ne' slug
+ * ne' pagina finche' la ripresa non la aggiunge. Ogni altra assenza resta rossa.
+ *
+ * @returns {Map<string, Set<string>>} `<id>.ts` -> lingue dichiarate mancanti
+ */
+export function partialLocalesByFile(root, sectionName) {
+  const result = new Map();
+  let dir;
+  try {
+    dir = partialResumeDirFor(sectionWriteSurfaces(sectionName).pendingTranslationDir);
+  } catch {
+    return result;
+  }
+  const absolute = dir ? path.join(root, dir) : null;
+  if (!absolute || !fs.existsSync(absolute)) return result;
+  for (const name of fs.readdirSync(absolute)) {
+    if (!/^[a-f0-9]{64}\.json$/u.test(name)) continue;
+    let record;
+    try {
+      record = JSON.parse(fs.readFileSync(path.join(absolute, name), 'utf8'));
+    } catch {
+      continue; // un record illeggibile non autorizza nessuna assenza
+    }
+    if (!record || typeof record.articleId !== 'string' || record.section !== sectionName
+      || !Array.isArray(record.missingLocales)) continue;
+    const locales = new Set(record.missingLocales.filter((locale) => PARTIAL_LOCALES.includes(locale)));
+    if (locales.size > 0) result.set(`${record.articleId}.ts`, locales);
+  }
+  return result;
+}
+
 export const LOCALES = Object.freeze(['it', 'en', 'de', 'fr']);
 export const TARGET_LOCALES = Object.freeze(['en', 'de', 'fr']);
 
@@ -164,6 +201,7 @@ function inspectLocale({
   violations,
   checkLanguage,
   selectedFiles = null,
+  partialByFile = new Map(),
 }) {
   const localeDir = path.join(root, bodyRoot.rel, locale);
   const localeFiles = new Set(listTsFiles(localeDir));
@@ -176,6 +214,8 @@ function inspectLocale({
     const relativePath = path.join(bodyRoot.rel, locale, file);
     const filePath = path.join(root, relativePath);
     if (!localeFiles.has(file)) {
+      // Lingua tolta di proposito da una pubblicazione parziale con record vivo.
+      if (partialByFile.get(file)?.has(locale)) continue;
       addViolation(violations, {
         code: 'missing-file',
         section: bodyRoot.name,
@@ -440,6 +480,7 @@ export function inspectBlogLocaleCompleteness({
       });
     }
 
+    const partialByFile = partialLocalesByFile(root, bodyRoot.name);
     for (const locale of TARGET_LOCALES) {
       inspectLocale({
         root,
@@ -450,6 +491,7 @@ export function inspectBlogLocaleCompleteness({
         violations,
         checkLanguage,
         selectedFiles,
+        partialByFile,
       });
     }
     sections.push({

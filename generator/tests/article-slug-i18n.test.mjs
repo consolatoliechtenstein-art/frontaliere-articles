@@ -395,7 +395,7 @@ describe('unicita degli slug localizzati', () => {
     const routerStart = SRC.indexOf('function modifyRouterTs(data) {');
     const firstRouterWrite = SRC.indexOf('modifyRouterUnion(data);', routerStart);
     assert.ok(routerStart >= 0 && firstRouterWrite > routerStart);
-    assert.ok(SRC.slice(routerStart, firstRouterWrite).includes('checkTranslatedSlugCollisions(data);'));
+    assert.ok(SRC.slice(routerStart, firstRouterWrite).includes('checkTranslatedSlugCollisions(data, { locales: articleLocales(data) });'));
     assert.match(SRC, /assertLocalizedSlugCandidateUnique\(/);
 
     const repairGate = REPAIR_LOCALIZED_TOPONYMS.indexOf('assertLocalizedSlugMapUnique(slugMap');
