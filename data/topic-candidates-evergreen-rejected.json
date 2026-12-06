@@ -7594,10 +7594,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 3,
-      "firstStrikeAt": "2026-10-31T21:54:51.776Z",
-      "lastStrikeAt": "2026-11-03T10:18:49.748Z",
-      "expiresAt": "2026-12-03T10:18:49.748Z"
+      "count": 1,
+      "firstStrikeAt": "2026-12-06T16:13:55.722Z",
+      "lastStrikeAt": "2026-12-06T16:13:55.722Z",
+      "expiresAt": "2027-01-05T16:13:55.722Z"
     },
     {
       "keyword": "vivere a Argegno e lavorare in Ticino da frontaliere",
@@ -7606,10 +7606,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 3,
-      "firstStrikeAt": "2026-10-31T21:58:56.609Z",
-      "lastStrikeAt": "2026-11-03T10:22:24.432Z",
-      "expiresAt": "2026-12-03T10:22:24.432Z"
+      "count": 1,
+      "firstStrikeAt": "2026-12-06T16:19:01.124Z",
+      "lastStrikeAt": "2026-12-06T16:19:01.124Z",
+      "expiresAt": "2027-01-05T16:19:01.124Z"
     },
     {
       "keyword": "vivere a Lipomo e lavorare in Ticino da frontaliere",
@@ -7618,10 +7618,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 3,
-      "firstStrikeAt": "2026-10-31T22:01:30.515Z",
-      "lastStrikeAt": "2026-11-03T10:26:10.405Z",
-      "expiresAt": "2026-12-03T10:26:10.405Z"
+      "count": 1,
+      "firstStrikeAt": "2026-12-06T16:24:48.843Z",
+      "lastStrikeAt": "2026-12-06T16:24:48.843Z",
+      "expiresAt": "2027-01-05T16:24:48.843Z"
     },
     {
       "keyword": "vivere a Luisago e lavorare in Ticino da frontaliere",
