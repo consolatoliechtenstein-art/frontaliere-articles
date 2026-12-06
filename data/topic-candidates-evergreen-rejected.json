@@ -8098,10 +8098,10 @@
       "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 1,
+      "count": 2,
       "firstStrikeAt": "2026-11-28T11:05:02.225Z",
-      "lastStrikeAt": "2026-11-28T11:05:02.225Z",
-      "expiresAt": "2026-12-28T11:05:02.225Z"
+      "lastStrikeAt": "2026-12-06T14:04:49.660Z",
+      "expiresAt": "2027-01-05T14:04:49.660Z"
     }
   ],
   "legacy": [
@@ -17269,10 +17269,6 @@
       "section": "frontaliere",
       "ts": 1796553612798
     },
-    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmidefvx3lxtfa0cnrwn2fka05bae1nc0g5m2jptvlsqxp2bvpiturfrulkamlcbnfwse42rxg2bg5vcdfqyzmysfzfuvnmew1qqtjfntjxc3y3ewjprnq2aee2tvfhu1m2y1b1a2mynkrwrzbnegpxyzf4ui1u?oc=5#4b901184": {
-      "section": "svizzera",
-      "ts": 1796554757148
-    },
     "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmimwfbvv95cuxochdlwxdsy1u5zllrafp1t0tfbu5pwmzsx202svdtejvzdgxzx0fju3nws3gzb1jumw80aunsrtncrxnpdnrtrw1pdgxlnxvfy3hqznnhde5ztfhwagfgohfovknnuu1tmvrxahnmbxjez0pvn2jjau1hmlg4cmlhmg45qldln2rsm3bpdxdzzkh0ynrqrxdvclk4yw?oc=5#fb040d21": {
       "section": "svizzera",
       "ts": 1796554757148
@@ -17284,6 +17280,22 @@
     "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmitwfbvv95cuxnufrfm3r1mxnxtnb6wmlrvmxtv21fwu01dnm5c0dqvnvhujctvjlhslktdnnpnhnrtui2zzbasxhsngfirzrjuwj4z1hiul9hrvc1qnv4qlnoeuzkbvjjqjdure9urwxzze51b0ngohltqkfnue1fdexwrgtgtndzwdnmvl9ubs1dyw1xwfp5rhjtbdbuvtvwres3qje2v1vbowdpwmk0nzror1jtmhr2uhjmtdezem8?oc=5#d6ea41a6": {
       "section": "svizzera",
       "ts": 1796554757148
+    },
+    "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmi1gfbvv95cuxqow1frddoavpicgo1t25novl2t3dyzwnpyndpzujkcfbjm1b1sxlcaehicenjdlc5qnazczniq0g5vmfkbzrvtfpvn211tmzvc1m3ukp6nglfwjlrbnjhsur6mxhqz0djdy1ztdlsb3n1wdrkbjhdrkrisutnu1n2oxe0out1nghaa2jiogruv0tbouozr2xxb1e3r2hvrfpjofa0m3lcr0vwthbhqmktzwnxehy5mmtqvu9hmlbir28wdnu1egp2mjjrnupmy29jmefgww13?oc=5#e65f5316": {
+      "section": "svizzera",
+      "ts": 1796565076008
+    },
+    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmidefvx3lxtfa0cnrwn2fka05bae1nc0g5m2jptvlsqxp2bvpiturfrulkamlcbnfwse42rxg2bg5vcdfqyzmysfzfuvnmew1qqtjfntjxc3y3ewjprnq2aee2tvfhu1m2y1b1a2mynkrwrzbnegpxyzf4ui1u?oc=5#4b901184": {
+      "section": "svizzera",
+      "ts": 1796565076008
+    },
+    "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmirgfbvv95cuxpdhvobkk3oglnd1fisxdosjnmugvnswjonvjmmktnx3vfdudpz2kym2viawplwkswwu00rw84ohrvoutwzva1wnh3swvpyxixrlhitlnix09ua05gamxxytfzejviexvgmwmxlwrna0tcrglunxnstdbwxzm1mxrknlblovfbzg1mnjrozzkwb1i1utfoq25jcfrzvkp5s2r5wxfczvktrgjacfjoque?oc=5#1e0b8f17": {
+      "section": "svizzera",
+      "ts": 1796565076008
+    },
+    "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmibkfvx3lxte5cy05dvgrpvjlfzfjldfjiwnr4skxlb0v6zmhebhjjx1denkytbe1iuenxneryrerin1dxogttm3vyotvvowxxy3o4m2u5vvfpxzdzmfneylvju2jwbdhsaju2t1h2yxj0wm5tlxnb?oc=5#1d2f4f89": {
+      "section": "svizzera",
+      "ts": 1796565076008
     }
   }
 }

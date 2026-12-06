@@ -124,6 +124,16 @@
       "failureCount": 0,
       "requestedAt": "2026-12-06T07:36:17.653Z",
       "lastFailureAt": "2026-12-06T07:36:17.653Z"
+    },
+    {
+      "articleId": "visibilita-stipendi-fisco-2027",
+      "title": "Stipendi dei frontalieri visibili al Fisco dal 2027",
+      "fallbackImage": "/images/blog/article-aumenti-stipendi-frontalieri-2027.webp",
+      "reason": "All image providers failed for article-visibilita-stipendi-fisco-2027: openai-codex (vision gate rejected image: Generic synthetic-style rail commute scene relevant to cross-border",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-12-06T13:42:57.364Z",
+      "lastFailureAt": "2026-12-06T13:42:57.364Z"
     }
   ]
 }

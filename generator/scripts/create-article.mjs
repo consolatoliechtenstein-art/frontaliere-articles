@@ -590,7 +590,8 @@ import { projectTopicCandidateAttribution } from './lib/topic-candidate-attribut
 import { decodeGoogleNewsUrl } from './lib/discovery/googleNewsUrlResolver.mjs';
 import { isNearDuplicate as _isNearDuplicateHeadline } from './lib/scheduler/slugSimilarity.mjs';
 import { fetchWordpressSearchHeadlines } from './lib/topic-sources/wordpressSearch.mjs';
-import { extractArticleText } from './lib/extract-article-text.mjs';
+import { extractArticleTextRecovering, MIN_USEFUL_SOURCE_CHARS } from './lib/source-text-recovery.mjs';
+import { qualityRejectCountsAsStrike, recordEditorialVote, recordHeadlineQualityReject, recordQualityReject } from './lib/quality-reject-telemetry.mjs';
 import { truncateSlugAtWordBoundary } from './lib/slug-truncate.mjs';
 import { hasDomainAnchor } from './lib/discovery/domainAnchor.mjs';
 import { matchesFrontaliereAnchor, matchesFrontaliereUnambiguousAnchor } from './lib/discovery/frontaliereAnchor.mjs';
@@ -2636,6 +2637,22 @@ const RUN_REPORT = {
     stage: null, // 'preflight' | 'retry' — dove si e' esaurito
   },
   duplicateReasonBreakdown: {},
+  // Rigetti di qualita' per gate e voti del gate di originalita' per provider:
+  // solo nomi e conteggi (lib/quality-reject-telemetry.mjs), cosi' la misura non
+  // dipende dai log redatti delle run signal-driven. I valori di
+  // `qualityRejectsByGate` sono EVENTI di rigetto, non headline distinte; le
+  // categorie non sono mutuamente esclusive (un rigetto `headline:other` conta
+  // anche in `qualityRejectOtherKinds`, un voto scartato anche in `editorialVotes`).
+  // `editorialVotes[provider]['discarded:already-voted']` conta le risposte scartate
+  // perche' lo STESSO provider (dopo il fallback) aveva gia' votato in quel giro:
+  // eventi, non voti distinti, e non entrano nel conteggio dei modelli indipendenti.
+  qualityRejectsByGate: {},
+  editorialVotes: {},
+  // Sigle (prefissi `nome-fisso:`, mai testo) dei rigetti che `qualityRejectGateOf` non classifica.
+  // Oltre 20 sigle distinte il conteggio va in `__overflow__` e i nomi dei primi
+  // 10 prefissi aggregati restano in `qualityRejectOverflowKinds`.
+  qualityRejectOtherKinds: {},
+  qualityRejectOverflowKinds: [],
   // Pre-generation pool-exhaustion diagnostics (2026-07-21): the Fase 1 news
   // pool routinely empties before any headline reaches generation, silently
   // falling back to Fase 2 evergreen. These counts + samples make WHY a
@@ -6352,9 +6369,12 @@ function assertGeneratedArticleQuality(data, { cantonBody = null } = {}) {
     const result = stripVacuousFacts(localeContent.body1);
     if (result.rejected) {
       const sections = result.rejectedSections.join(', ');
+      const reason = result.rejectedLabelless.length > 0
+        ? `contiene ${result.rejectedLabelless.length} fatti senza etichetta`
+        : 'sotto la soglia di 3 fatti dopo la rimozione dei non-valori';
       throw qualityRejectError(
         `[key-facts-specificity] ${logArticleId} `
-        + `${locale}: sezione ${safeSignalDiagnosticTextForLog(sections || 'Fatti chiave', RUN_REPORT)} sotto la soglia di 3 fatti dopo la rimozione dei non-valori`,
+        + `${locale}: sezione ${safeSignalDiagnosticTextForLog(sections || 'Fatti chiave', RUN_REPORT)} ${reason}`,
       );
     }
     if (result.changed) {
@@ -7938,12 +7958,17 @@ ${proofResponseFormat}`
         if (earlier) {
           fcHadNonOutageResult = true;
           droppedDuplicate = true;
+          // Il provider che ha DAVVERO risposto (dopo il fallback), non quello richiesto:
+          // `earlier.servedBy` e' lo stesso di questo voto, per costruzione di addIndependentVote.
+          recordEditorialVote(RUN_REPORT, earlier.servedBy, 'discarded:already-voted');
           console.error(`  ⚠️  LLM fact-check (${modelsToQuery[i]}): servito da ${earlier.servedBy}, che ha già votato per ${earlier.requested} — voto scartato, non è un secondo parere`);
         }
       } else {
         const error = s.status === 'rejected' ? s.reason : null;
         if (error) fcProviderErrors.push(error);
         else fcHadNonOutageResult = true;
+        // Il provider non ha risposto (chiamata fallita): distinto dalla risposta malformata.
+        if (error) recordEditorialVote(RUN_REPORT, modelsToQuery[i], 'no-response');
         const reason = error?.message || 'no result';
         fcLastRejectMsgs.push(reason || '');
         console.error(`  ⚠️  LLM fact-check (${modelsToQuery[i]}): fallito — ${safeSignalDiagnosticTextForLog(reason)}`);
@@ -8126,6 +8151,9 @@ ${proofResponseFormat}`
     for (const { result, assessment } of originalityFailures) {
       const key = `${assessment.classification}\u0000${assessment.reason}`;
       if (!uniqueFailures.has(key)) uniqueFailures.set(key, { result, assessment });
+    }
+    for (const { assessment } of originalityFailures) {
+      recordQualityReject(RUN_REPORT, `editorial_originality:${assessment.classification}`);
     }
     const originalityIssues = [...uniqueFailures.values()].map(({ result, assessment }) => {
       console.error(
@@ -8393,6 +8421,8 @@ async function _runSingleFactCheck(model, prompt, opts = {}) {
       'no-verdict': 'JSON senza verdetto PASS/FAIL',
       ambiguous: 'più verdetti nella stessa risposta, nessuno scelto',
     }[error] || 'JSON non valido';
+    // Risposta arrivata ma non parsabile: un esito a se', distinto da «nessuna risposta».
+    recordEditorialVote(RUN_REPORT, servedBy || model, `discarded:malformed:${['no-json', 'no-verdict', 'ambiguous'].includes(error) ? error : 'invalid-json'}`);
     console.error(`  ⚠️  LLM fact-check (${model}${via}): ${label} — ${safeSignalDiagnosticTextForLog(factCheckRawSnippet(raw))}`);
     // Recover in this lane while the other verifier may still be waiting.
     if (opts.retryInvalidVerdict && servedBy && opts.deadlineMs - Date.now() >= 10_000) {
@@ -8414,6 +8444,13 @@ async function _runSingleFactCheck(model, prompt, opts = {}) {
   const confidence = Number(result.confidence) || 0;
   const issues = normalizeFactCheckIssues(result.issues, opts);
   const editorialAssessment = validateEditorialAssessment(result.editorialAssessment, opts.editorialContext);
+  recordEditorialVote(
+    RUN_REPORT,
+    servedBy || model,
+    editorialAssessment.verifiable
+      ? (editorialAssessment.passed ? 'pass' : editorialAssessment.classification)
+      : `discarded:${editorialAssessment.classification}`,
+  );
   if (!editorialAssessment.verifiable) {
     opts.editorialProofFailures?.add(editorialAssessment.reason);
     if (servedBy) opts.invalidVerdictModels?.add(servedBy);
@@ -10451,6 +10488,17 @@ let lastSourcePublishedAt = '';
 // estratto e' il corpo, senza l'h1, e la verifica degli URL riusati
 // (checkItemOnPage) ha bisogno di entrambi. Stessa vita di lastSourcePublishedAt.
 let lastSourcePageTitle = '';
+// Caratteri utili dell'ultima pagina scaricata quando NEMMENO le estrazioni
+// alternative superano MIN_USEFUL_SOURCE_CHARS; -1 = nessun difetto di
+// estrazione. Serve a scartare la headline prima della bozza (vedi
+// generateAndValidateArticle) invece di far giudicare «fuori tema» al
+// topic-gate un menu o un feed letto male.
+let lastSourceUnusableChars = -1;
+// Perche' la fonte e' inutilizzabile quando NON e' un'estrazione corta: HTML non
+// attendibile o pagina non scaricata. Ogni ritorno vuoto di fetchPageContent per
+// un URL vero lo valorizza, cosi' nessun candidato arriva al prompt «page content
+// unavailable» senza fonte verificabile.
+let lastSourceUnusableCause = '';
 // I CMS pubblici di SH restituiscono, insieme alla lista JSON, il corpo
 // editoriale della riga; il permalink e' invece una shell comune che il server
 // puo' reindirizzare alla lista. Il contenuto viene passato alla fetch tramite
@@ -10479,6 +10527,8 @@ async function fetchPageContent(url, sourceContext = null) {
   // Clear per-call state before every synthetic or fetched-source early return.
   lastSourcePublishedAt = '';
   lastSourcePageTitle = '';
+  lastSourceUnusableChars = -1;
+  lastSourceUnusableCause = '';
   const suppliedCantonSourceContent = pendingCantonSourceContent;
   const suppliedCantonSourcePublishedAt = pendingCantonSourcePublishedAt;
   const suppliedCantonSourceTitle = pendingCantonSourceTitle;
@@ -10605,11 +10655,18 @@ async function fetchPageContent(url, sourceContext = null) {
         console.error(`   📄 Uso il corpo CMS già verificato dallo scanner JSON: ${suppliedCantonSourceContent.length} chars`);
         return suppliedCantonSourceContent;
       }
+      lastSourceUnusableChars = 0;
+      lastSourceUnusableCause = 'struttura HTML non attendibile, nessun testo estratto';
       return '';
     }
-    const { text, method, paragraphCount, publishedAt } = extractArticleText(isolation.html, {
+    const { text, method, paragraphCount, publishedAt, recovered, usable } = extractArticleTextRecovering(isolation.html, {
       maxChars: 8000,
       scriptingDisabled: isolation.isolated,
+      // Identita' della notizia: le estrazioni alternative scelgono solo la voce/il nodo/l'articolo di questo URL.
+      sourceUrl: absoluteUrl,
+      // Il redirect e' identita' solo se non porta alla radice o a un percorso genitore.
+      finalUrl: res.url,
+      headline: sourceContext?.headline,
     });
     // Use structured extractor (JSON-LD → article → main → og + paragraphs → naive)
     // to feed the generator and fact-checker the actual article body instead of
@@ -10632,6 +10689,13 @@ async function fetchPageContent(url, sourceContext = null) {
       : 'nessuna radice editoriale riconosciuta — pagina intera';
     console.error(`   🎯 Isolamento: ${isolationNote}`);
     console.error(`   📄 Estratto via ${method}: ${text.length} chars, ${paragraphCount} blocchi${ageNote}`);
+    if (recovered) {
+      console.error(`   ♻️  Estrazione principale sotto ${MIN_USEFUL_SOURCE_CHARS} caratteri: recuperato il testo con un'altra estrazione`);
+    }
+    if (!usable) {
+      lastSourceUnusableChars = text.length;
+      if (method === 'identity-rejected') lastSourceUnusableCause = 'identita\' della pagina non verificata (redirect o URL diverso)';
+    }
     return text;
   } catch (e) {
     console.error(`⚠️  Impossibile scaricare la pagina: ${safeSignalDiagnosticTextForLog(e.message, sourceContext)}`);
@@ -10641,7 +10705,11 @@ async function fetchPageContent(url, sourceContext = null) {
       console.error(`   📄 Uso il corpo CMS già verificato dallo scanner JSON: ${suppliedCantonSourceContent.length} chars`);
       return suppliedCantonSourceContent;
     }
-    console.error('   L\'articolo verrà generato senza contesto dalla pagina web.');
+    // Mai una bozza «generate based on URL topic»: senza testo della fonte il
+    // candidato non e' verificabile; lo scarto avviene prima della bozza.
+    lastSourceUnusableChars = 0;
+    lastSourceUnusableCause = 'pagina della fonte non scaricata';
+    console.error('   Fonte non disponibile: la headline sara\' scartata prima della bozza.');
     return '';
   }
 }
@@ -13114,9 +13182,18 @@ La fonte è cronaca locale (cronaca nera, incidente, sport, cultura o evento) in
 - Non collegare a fiscalità, lavoro, previdenza, costo della vita o strumenti del sito se non sono pertinenti al fatto. Non ampliare una notizia con metriche sul lavoro o sui frontalieri per riempire spazio.
 - Se non esiste un nesso concreto, rispetta il GATE DI RILEVANZA TOPICA; non inventare consigli o reportage per crearne uno.`;
 
+  // Il contratto del gate di originalita' editoriale (prompt del revisore) detto
+  // anche a chi SCRIVE: senza, la bozza parafrasa la fonte, passa il fact-check
+  // e viene respinta come `source_restatement`. Il revisore chiede un contributo
+  // concreto e documentato che la fonte non contiene, e periodi, unita' e basi
+  // coerenti solo nei confronti e calcoli numerici: un confronto qualitativo fra
+  // due fatti documentati (sport, cultura, incidenti) e' ammesso. Una fonte con
+  // un solo fatto produce un abort dichiarato, non una bozza destinata al
+  // rigetto. Il gate non cambia.
+  const originalityContractTail = `DEVE mettere in relazione DUE fatti documentati dalla fonte, in parole tue: calcolo numerico con unità, periodo e base coerenti, oppure confronto qualitativo (sport, cultura, incidenti). Fonte con un solo fatto: non parafrasare, rispondi con abort_topical_relevance=true e reason="fonte senza materiale analitico".`;
   const body2AntiRepLine = localNewsSource
-    ? `- body2 = CONTESTO O CONFRONTO: spiega un elemento locale documentato dalla fonte o da un riferimento verificato; niente ricadute ipotetiche.`
-    : `- body2 = SPIEGAZIONE O CONFRONTO: aggiungi una relazione utile e verificabile a partire da fatti citati, senza dedurre cause o effetti non documentati.`;
+    ? `- body2 = CONTESTO O CONFRONTO: spiega un elemento locale documentato dalla fonte o da un riferimento verificato; niente ricadute ipotetiche. ${originalityContractTail}`
+    : `- body2 = CONFRONTO O CALCOLO: ${originalityContractTail} Niente cause o effetti non documentati.`;
   const body3AntiRepLine = localNewsSource
     ? `- body3 = ALTRI FATTI O LIMITI: aggiungi soltanto sviluppi e ricadute documentati; se la fonte non indica un seguito, non inventarlo.`
     : `- body3 = ULTERIORI PROVE O LIMITI: aggiungi fatti pertinenti della fonte/riferimenti verificati e chiarisci cosa non è documentato; niente azioni o consigli arbitrari.`;
@@ -25099,6 +25176,8 @@ async function main() {
             }
             const isQualityReject = isQualityRejectError(e);
             if (isQualityReject) {
+              // Il gate che ha chiuso la headline, solo come nome (nessun testo).
+              recordHeadlineQualityReject(RUN_REPORT, e);
               const reason = safeSignalDiagnosticTextForLog(e.message, RUN_REPORT);
               console.error(`  🚫 Motivo del rigetto: ${reason}`);
             }
@@ -25378,6 +25457,7 @@ async function main() {
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
           if (!isDuplicate && !isQualityReject) throw e; // Infrastructure error → propagate
+          if (isQualityReject) recordHeadlineQualityReject(RUN_REPORT, e);
           const now = Date.now();
           if (isDuplicate || isTopicGateAbort) {
             nonNewsTracker = _persistEvergreenRejectedTracker(
@@ -25387,7 +25467,7 @@ async function main() {
                 reason: isTopicGateAbort ? 'topic-gate' : 'duplicate',
               }),
             );
-          } else if (e.imageQualityFailure !== true) {
+          } else if (qualityRejectCountsAsStrike(e)) {
             nonNewsTracker = _persistEvergreenRejectedTracker(
               (tracker) => _strikeEvergreenKeyword(tracker, topic.keyword, { context: nonNewsLedgerContext, now }),
             );
@@ -25605,6 +25685,7 @@ async function main() {
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
           if (!isDuplicate && !isQualityReject) throw e; // Infrastructure error → propagate
+          if (isQualityReject) recordHeadlineQualityReject(RUN_REPORT, e);
           if (!pendingDraftConflict && (isDuplicate || isTopicGateAbort) && selectedTopic) {
             // Cross-run memory (#3138, #3242): persist immediately so a mid-loop
             // wallBudgetExceeded() break can't lose already-confirmed rejections.
@@ -25618,7 +25699,7 @@ async function main() {
               selectedTopic.keyword,
               isTopicGateAbort ? 'topic-gate' : 'duplicate',
             );
-          } else if (isQualityReject && e.imageQualityFailure !== true && selectedTopic) {
+          } else if (isQualityReject && qualityRejectCountsAsStrike(e) && selectedTopic) {
             // A STRIKE, not a ban — the reasoning above is right that one bad
             // draft is variance, but "never record it" was the wrong conclusion:
             // it left no way to tell variance from a keyword that fails every
@@ -25800,6 +25881,28 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     ? sourceContext._cantonSourcePaywall
     : '';
   const pageContent = await fetchPageContent(url, sourceContext);
+  // Estrazione rotta (menu al posto del testo, feed senza voce corrispondente) anche dopo le
+  // estrazioni alternative: non e' una fonte irrilevante, quindi NIENTE bozza
+  // e NIENTE aggancio al tracker 48 h dei rifiuti del topic-gate (che si
+  // alimenta solo da `topicGateAbort`): un'estrazione riparata in seguito non
+  // deve trovare l'URL bloccato. Esito dichiarato nel run report.
+  if (lastSourceUnusableChars >= 0) {
+    const chars = lastSourceUnusableChars;
+    const cause = lastSourceUnusableCause;
+    lastSourceUnusableChars = -1;
+    lastSourceUnusableCause = '';
+    console.error(
+      `\n⏭️  Fonte inutilizzabile (${cause || `${chars} caratteri utili < ${MIN_USEFUL_SOURCE_CHARS}`}) `
+      + `(URL: ${safeSignalSourceUrlForLog(url, sourceContext)}). Headline scartata prima della bozza, URL non ricordato.`,
+    );
+    RUN_REPORT.notes.push(`Source skipped pre-LLM: ${cause ? 'source unavailable' : 'extraction unusable'}, ${chars} useful chars (url=${url})`);
+    RUN_REPORT.sourceUnusableDiscards = (RUN_REPORT.sourceUnusableDiscards || 0) + 1;
+    const error = qualityRejectError(cause
+      ? `source-unusable: ${cause}`
+      : `source-unusable: estrazione della fonte sotto ${MIN_USEFUL_SOURCE_CHARS} caratteri utili (${chars})`);
+    error.sourceUnusable = true;
+    throw error;
+  }
   const priorSource = loadSourceUrls()[normalizeNewsUrl(sourceUrl)];
   if (hasSameLedgerSourceContent(priorSource, pageContent)) {
     const err = new Error('DUPLICATO: testo della fonte già usato sullo stesso URL');
@@ -29330,6 +29433,10 @@ if (invokedDirectly) {
     await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
   }
   if (isQualityRejectError(e)) {
+    // Percorso manuale diretto (`node create-article.mjs <url>`) e ripresa della
+    // bozza: arrivano qui senza passare dai catch dei cicli che registrano il
+    // rifiuto. L'errore gia' contato da un ciclo non si conta due volte.
+    recordHeadlineQualityReject(RUN_REPORT, e);
     finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes, `Deferred (content quality rejected, slop not published): ${safeErrorMessage}`] });
     console.error(`\n⚠️  Differito: nessun articolo conforme prodotto in questa run (rigetto qualità — slop non pubblicato). Riprovo al prossimo run. ${safeErrorMessage}`);
     // Ragione legittima #5 di dieci — vedi EXIT_NO_ARTICLE_DECLARED.

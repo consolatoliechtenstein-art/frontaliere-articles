@@ -15,6 +15,8 @@ import {
   findReferenceVacuousFacts,
   findVacuousFacts,
   factValueOf,
+  findLabellessKeyFacts,
+  isLabellessFact,
   findOrphanedKeyFactsList,
   restoreDraftKeyFactsHeading,
   matchesVacuousValue,
@@ -357,6 +359,100 @@ test('ripristina solo il titolo mancante di una lista nel formato della bozza', 
   ]) {
     assert.equal(restoreDraftKeyFactsHeading(ambiguous), ambiguous);
   }
+});
+
+test('ripara anche un TL;DR con un solo elemento e fatti etichetta: valore senza grassetto', () => {
+  const body = '## In breve\n- Un solo riepilogo\n\n\n'
+    + '- Importo: CHF 12\n- **Comune:** Lugano\n- Anno: 2026\n- **Ente**: Cantone\n- Esito: approvato\n\n## Dettagli\nProsa.';
+  const restored = restoreDraftKeyFactsHeading(body);
+  assert.ok(restored.includes('\n## Fatti chiave\n- Importo: CHF 12'));
+  assert.equal(findOrphanedKeyFactsList(restored), null);
+  assert.equal(restoreDraftKeyFactsHeading(restored), restored);
+});
+
+test('la riparazione ri-applica il gate: valori segnaposto o TL;DR assente lasciano il body invariato', () => {
+  const lead = '## In breve\n- Riepilogo\n\n\n';
+  const placeholder = lead + '- **Importo**: non specificato\n- **Comune**: Lugano\n- **Anno**: 2026';
+  assert.equal(restoreDraftKeyFactsHeading(placeholder), placeholder);
+  const noTldr = '- **Importo**: CHF 12\n- **Comune**: Lugano\n- **Anno**: 2026\n\nProsa.';
+  assert.equal(restoreDraftKeyFactsHeading(noTldr), noTldr);
+});
+
+test('un fatto con etichetta vuota o di soli spazi non e\' riparabile ne\' passa il gate finale', () => {
+  const lead = '## In breve\n- Riepilogo\n\n\n';
+  for (const bad of ['- : valore', '-   : valore', '- **  **: valore', '- **:** valore']) {
+    const body = `${lead}${bad}\n- Comune: Lugano\n- Anno: 2026`;
+    assert.equal(restoreDraftKeyFactsHeading(body), body, bad);
+  }
+  const good = `${lead}- Importo: CHF 12\n- Comune: Lugano\n- Anno: 2026`;
+  assert.notEqual(restoreDraftKeyFactsHeading(good), good);
+  // Il gate sulla lista rifiuta la stessa forma anche su un corpo con il titolo gia' presente.
+  const withHeading = '## Fatti chiave\n- : valore\n- Comune: Lugano\n- Anno: 2026\n';
+  assert.equal(findLabellessKeyFacts(withHeading).length, 1);
+  assert.equal(findLabellessKeyFacts('## Fatti chiave\n- Comune: Lugano\n- **Anno**: 2026\n- Ente \u2192 Cantone\n').length, 0);
+});
+
+test('stripVacuousFacts rifiuta una voce senza etichetta con l\'intestazione gia\' presente, come il ripristino', () => {
+  const forms = ['- : valore', '-   : valore', '- **  **: valore', '- **:** valore', '- ...: valore', '- \u2192 valore', '- -- : valore'];
+  for (const bad of forms) {
+    // Intestazione gia' presente, anche con quattro voci valide accanto.
+    const body = `## Fatti chiave\n${bad}\n- Comune: Lugano\n- Anno: 2026\n- Ente: Cantone\n\nProsa.`;
+    const result = stripVacuousFacts(body);
+    assert.equal(result.rejected, true, bad);
+    assert.equal(result.changed, false, bad);
+    assert.equal(result.value, body, bad);
+    assert.deepEqual(result.rejectedSections, ['## Fatti chiave'], bad);
+    assert.equal(result.rejectedLabelless.length, 1, bad);
+    // Stessa misura di findLabellessKeyFacts: una sola definizione.
+    assert.equal(findLabellessKeyFacts(body).length, 1, bad);
+    // Stesso esito nel percorso del ripristino: l'intestazione non viene riparata.
+    const lead = '## In breve\n- Riepilogo\n\n\n';
+    const orphan = `${lead}${bad}\n- Comune: Lugano\n- Anno: 2026`;
+    assert.equal(restoreDraftKeyFactsHeading(orphan), orphan, bad);
+  }
+});
+
+test('stripVacuousFacts: sezione ripristinata e voci valide restano invariate', () => {
+  const lead = '## In breve\n- Riepilogo\n\n\n';
+  const good = `${lead}- Importo: CHF 12\n- Comune: Lugano\n- Anno: 2026`;
+  const restored = restoreDraftKeyFactsHeading(good);
+  assert.notEqual(restored, good);
+  const result = stripVacuousFacts(restored);
+  assert.equal(result.rejected, false);
+  assert.equal(result.changed, false);
+  assert.deepEqual(result.rejectedLabelless, []);
+  const valid = '## Fatti chiave\n- **Comune**: Lugano\n- Anno: 2026\n- Ente \u2192 Cantone\n- 2026: anno di riferimento\n- 10:30 apertura\n';
+  const validResult = stripVacuousFacts(valid);
+  assert.equal(validResult.rejected, false);
+  assert.equal(validResult.changed, false);
+  assert.equal(findLabellessKeyFacts(valid).length, 0);
+  assert.equal(isLabellessFact('- 2026: anno'), false);
+  assert.equal(isLabellessFact('- Comune: Lugano'), false);
+  assert.equal(isLabellessFact('- Solo testo senza separatore'), false);
+  assert.equal(isLabellessFact('- : valore'), true);
+});
+
+test('stripVacuousFacts copre le altre lingue: etichetta vuota sotto qualunque intestazione', () => {
+  for (const locale of ['it', 'en', 'de', 'fr']) {
+    const heading = getKeyFactsHeading(locale);
+    const body = `${heading}\n- : valore\n- A: uno\n- B: due\n- C: tre\n`;
+    const result = stripVacuousFacts(body);
+    assert.equal(result.rejected, true, locale);
+    assert.deepEqual(result.rejectedSections, [heading], locale);
+  }
+});
+
+test('ogni percorso di scrittura passa da stripVacuousFacts e riporta il motivo senza etichetta', () => {
+  const create = fs.readFileSync(CREATE_ARTICLE_PATH, 'utf8');
+  // Gate comune (header presente, header ripristinato, traduzioni: stesso ciclo su tutte le lingue).
+  assert.match(create, /for \(const \[locale, localeContent\] of Object\.entries\(content\)\)[\s\S]{0,1600}stripVacuousFacts\(localeContent\.body1\)/);
+  assert.match(create, /rejectedLabelless\.length > 0/);
+  const retranslate = fs.readFileSync(path.join(ROOT, 'generator/scripts/retranslate-blocking-bodies.mjs'), 'utf8');
+  assert.match(retranslate, /const result = stripVacuousFacts\(body1\);[\s\S]{0,200}result\.rejected/);
+  // Nessun controllo parallelo: findLabellessKeyFacts non e' chiamato dal ripristino.
+  const lib = fs.readFileSync(path.join(ROOT, 'generator/scripts/lib/key-facts-specificity.mjs'), 'utf8');
+  const restoreBody = lib.slice(lib.indexOf('export function restoreDraftKeyFactsHeading'));
+  assert.ok(!/findLabellessKeyFacts\(restored\)/.test(restoreBody));
 });
 
 test('create-article applica il gate dopo validate e marca il rifiuto come qualita\'', () => {

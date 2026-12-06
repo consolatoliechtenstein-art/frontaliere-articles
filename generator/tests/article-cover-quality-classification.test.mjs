@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { qualityRejectCountsAsStrike } from '../scripts/lib/quality-reject-telemetry.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(path.join(HERE, '..', 'scripts', 'create-article.mjs'), 'utf8');
@@ -149,9 +150,11 @@ test('candidate-specific retryable cover failures retain their section-local exi
 });
 
 test('a cover-only rejection skips an evergreen candidate without striking its topic keyword', () => {
-  const strikeCondition = 'isQualityReject && e.imageQualityFailure !== true && selectedTopic';
+  // L'esclusione dei rifiuti solo immagine vive nel predicato comune dei due siti di strike.
+  const strikeCondition = 'isQualityReject && qualityRejectCountsAsStrike(e) && selectedTopic';
   assert.ok(SRC.includes(`} else if (${strikeCondition}) {`), 'il ramo strike evergreen deve escludere esplicitamente i rifiuti solo immagine');
-  const mayStrikeKeyword = new Function('isQualityReject', 'e', 'selectedTopic', `return ${strikeCondition};`);
+  const mayStrikeKeyword = new Function('qualityRejectCountsAsStrike', 'isQualityReject', 'e', 'selectedTopic', `return ${strikeCondition};`)
+    .bind(null, qualityRejectCountsAsStrike);
 
   assert.equal(mayStrikeKeyword(true, { imageQualityFailure: true }, true), false);
   assert.equal(mayStrikeKeyword(true, { qualityReject: true }, true), true);

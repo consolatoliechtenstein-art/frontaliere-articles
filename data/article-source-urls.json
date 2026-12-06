@@ -1,9 +1,4 @@
 {
-  "https://www.tio.ch/rubriche/ospite/1952770/bellinzona-plr-citta-investimento-fortezza-futuro-dice": {
-    "articleId": "plr-bellinzona-investimento-fortezza",
-    "ts": "2026-09-25T22:29:51.649Z",
-    "keyForm": 2
-  },
   "https://comozero.it/attualita/como-latitante-da-15-anni-e-condannato-a-oltre-19-anni-preso-il-55enne-responsabile-anche-della-rapina-al-casino-di-campione": {
     "articleId": "cattura-latitante-provincia-como",
     "ts": "2026-09-26T01:02:44.898Z",
@@ -2507,6 +2502,11 @@
   "https://www.ilgiorno.it/como/cronaca/frontalieri-stangata-canton-ticino-rfcopvsu": {
     "articleId": "ticino-deduzioni-figli-gennaio",
     "ts": "2026-12-06T08:40:59.376Z",
+    "keyForm": 2
+  },
+  "https://www.ilgiorno.it/como/cronaca/sorpresa--capodanno--frontalieri--2027-visibili-al-fisco-ycbsjfe6": {
+    "articleId": "visibilita-stipendi-fisco-2027",
+    "ts": "2026-12-06T13:42:57.366Z",
     "keyForm": 2
   }
 }

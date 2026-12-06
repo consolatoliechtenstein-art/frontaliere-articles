@@ -1003,7 +1003,9 @@ export function guardTranslatedKeyFacts(sections, {
   if (result.rejected) {
     return {
       sections,
-      issue: `[key-facts-specificity] body1 sotto la soglia di ${MIN_FACTS_PER_SECTION} fatti dopo la ri-traduzione`,
+      issue: result.rejectedLabelless?.length > 0
+        ? '[key-facts-specificity] body1 contiene fatti chiave senza etichetta dopo la ri-traduzione'
+        : `[key-facts-specificity] body1 sotto la soglia di ${MIN_FACTS_PER_SECTION} fatti dopo la ri-traduzione`,
       changed: false,
       result,
     };
