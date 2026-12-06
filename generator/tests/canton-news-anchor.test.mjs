@@ -93,7 +93,7 @@ test('demonimi tedeschi e francesi dell\'elenco del compito', () => {
   };
   for (const [code, demonyms] of Object.entries(cases)) {
     for (const d of demonyms) {
-      const found = findCantonNewsAnchor(code, `Der ${d} Verein in der Schweiz entscheidet`);
+      const found = findCantonNewsAnchor(code, `Der ${d} Verein in Bulle entscheidet`);
       assert.equal(found?.kind, 'demonym', `${code}: ${d}`);
     }
   }
@@ -321,7 +321,7 @@ test('«Freiburg»: la guardia guarda la frase della menzione, non il lead inter
     )),
     true,
   );
-  assert.equal(hasCantonNewsAnchor('FR', withLead('Stadt Freiburg in der Schweiz baut ein neues Schulhaus für 300 Kinder im Quartier Schönberg', 'Auch die Bundesliga ist ein Thema in Deutschland.')), true);
+  assert.equal(hasCantonNewsAnchor('FR', withLead('Stadt Freiburg in Murten baut ein neues Schulhaus für 300 Kinder im Quartier Schönberg', 'Auch die Bundesliga ist ein Thema in Deutschland.')), true);
   // Nel contesto della menzione la guardia scatta ancora.
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'SC Freiburg gewinnt in der Bundesliga'), false);
@@ -354,7 +354,7 @@ test('«Freiburg» debole: serve un segnale POSITIVO svizzero o cantonale nel co
     'Freiburger Gemeinden im Sensebezirk fusionieren',
     'Freiburger Staatsrat beschliesst das Budget',
     'Freiburger Bauern in Murten klagen über die Preise',
-    'Stadt Freiburg in der Schweiz erhöht die Parkgebühren',
+    'Stadt Freiburg im Sensebezirk erhöht die Parkgebühren',
   ]) {
     assert.equal(hasCantonNewsAnchor('FR', text), true, text);
   }
@@ -540,4 +540,21 @@ test('review RV-3 (2): strip su tutti i gap, Zuger Zug ferroviario, St. Gallen-K
   assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Regierung senkt die Steuern'), true);
   assert.equal(hasCantonNewsAnchor('SG', 'St. Gallen-Kirch feiert Dorffest'), false);
   assert.equal(hasCantonNewsAnchor('SG', 'St. Gallen erhöht die Steuern'), true);
+});
+
+test('review RV-3 (3): trattato di Basilea, «Zug» direzionale, Friburgo con legame locale', () => {
+  for (const t of ['Convention de Bâle sur les déchets', 'Les conventions de Bâle et de Stockholm', 'Basler Übereinkommen über Abfälle', 'Basel Convention on waste', 'Convenzione di Basilea sui rifiuti']) {
+    assert.equal(hasCantonNewsAnchor('BASILEA', t), false, t);
+  }
+  assert.equal(hasCantonNewsAnchor('BASILEA', 'Bâle-Ville adopte le budget'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug in Richtung Basel fährt ab'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug aus Zürich kommt verspätet an'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug aus Basel fährt ein'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf Platz eins im Steuervergleich'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Staatsrat beschliesst das Budget'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Nachrichten melden Rekord'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Die Freiburger Altstadt lockt Touristen, auch aus der Schweiz'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Altstadt in der Schweiz beliebt'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Gemeinden fusionieren, Bern schaut zu'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Vereine in Bulle feiern'), true);
 });

@@ -99,14 +99,15 @@ const withSep = (source) => source.replace(/\\s[+*]/gu, SEP);
 /**
  * Segnale POSITIVO svizzero o cantonale, richiesto ai match deboli di Friburgo
  * («Freiburger», «Stadt Freiburg»): assenza di indizi tedeschi non basta, un
- * feed generalista porta anche Freiburg im Breisgau.
+ * feed generalista porta anche Freiburg im Breisgau. Segnali SOLO cantonali e nella
+ * stessa proposizione: «Schweiz», «Bundesrat», «CHF» valgono per tutto il paese
+ * e non provano Friburgo.
  */
 const FRIBOURG_SWISS_SIGNAL_RE = new RegExp(
   `${BEFORE}(?:fribourg\\p{L}*|kanton\\p{L}*|canton\\p{L}*|staatsrat|conseil\\s+d['’]?[eé]tat|grossrat|grosser\\s+rat|`
   + 'grand\\s+conseil|sense(?:bezirk)?|saane(?:bezirk)?|seebezirk|greyerz(?:bezirk)?|gruy[eè]re|broye|gl[aâ]ne|veveyse|'
   + 'bulle|murten|morat|d[uü]dingen|romont|estavayer|t[aä]fers|kerzers|plaffeien|schmitten|'
-  + 'schweiz\\p{L}*|suisse|swiss|svizzera|eidgen[oö]ss\\p{L}*|romandie|westschweiz|welschland|'
-  + `bundesrat|conseil\\s+f[eé]d[eé]ral|hfr|hocheyfrib)${AFTER}`,
+  + `hfr|hocheyfrib)${AFTER}`,
   'iu',
 );
 
@@ -145,6 +146,8 @@ const DEFS = Object.freeze({
       'bâle\\s+(?:iii|iv|ii)',
       'basler\\s+(?:ausschuss|komitee|abkommen|konvention|[uü]bereinkommen)',
       'basel\\s+(?:committee|convention)',
+      'conventions?\\s+de\\s+bâle',
+      'convenzione\\s+di\\s+basilea',
       'comit[ée]\\s+de\\s+bâle',
       'art\\s+basel\\s+(?:miami|hong\\s+kong|paris|qatar)',
     ],
@@ -160,7 +163,7 @@ const DEFS = Object.freeze({
   },
   FR: {
     names: ['fribourg'],
-    explicit: ['kantons?\\s+freiburg', 'freiburger\\s+(?:kanton\\w*|staatsrat|grossrat|grosser\\s+rat)'],
+    explicit: ['kantons?\\s+freiburg', 'freiburger\\s+(?:kanton\\w*|staatsrat|grossrat|grosser\\s+rat|nachrichten)'],
     formal: ['freiburg', 'friburgo'],
     demonyms: [`fribourgeois${FR_END}`],
     weakDemonyms: [`freiburger${DE_END}`],
@@ -344,15 +347,17 @@ export const LOCAL_WORDS = 6;
 /** Finestra piu' larga per un segnale POSITIVO (`weakRequire`): titolo e lead incollati. */
 export const POSITIVE_WORDS = 10;
 const SENTENCE_BREAK_RE = /[.!?…]\s+|\n/u;
+/** Confine di proposizione: come la frase, piu' virgola, due punti e punto e virgola. */
+const CLAUSE_BREAK_RE = /[.!?…,;:]\s+|\n/u;
 
 /**
  * Il contesto locale di una menzione in `text[start, end)`: la sua frase,
  * limitata a `LOCAL_WORDS` parole per lato. Una parola come «Bundesliga» o
  * «SBB» lontana dalla menzione, o in un'altra frase, non la riguarda.
  */
-function localContext(text, start, end, words = LOCAL_WORDS) {
-  const left = text.slice(0, start).split(SENTENCE_BREAK_RE).pop().split(/\s+/u).filter(Boolean).slice(-words);
-  const right = text.slice(end).split(SENTENCE_BREAK_RE)[0].split(/\s+/u).filter(Boolean).slice(0, words);
+function localContext(text, start, end, words = LOCAL_WORDS, breakRe = SENTENCE_BREAK_RE) {
+  const left = text.slice(0, start).split(breakRe).pop().split(/\s+/u).filter(Boolean).slice(-words);
+  const right = text.slice(end).split(breakRe)[0].split(/\s+/u).filter(Boolean).slice(0, words);
   return `${left.join(' ')} ${text.slice(start, end)} ${right.join(' ')}`;
 }
 
@@ -361,6 +366,8 @@ const WORD_BEFORE_RE = /([\p{L}\p{N}]+)[\s,;:–—-]*$/u;
 // primo articolo una parola immediatamente successiva a «Zug».
 const WORD_AFTER_RE = /^[\s,;]*([\p{L}\p{N}]+)/u;
 const ZUG_UM_ZUG_RE = /^[\s,;]*um\s+Zug(?![\p{L}\p{N}-])/iu;
+/** Forme direzionali del treno dopo «Zug»: «in Richtung X», «aus X fährt/kommt…». Le altre preposizioni («auf Platz eins») non bloccano. */
+const ZUG_DIRECTIONAL_RE = /^[\s,;]*(?:in\s+richtung\s|aus\s+(?:\p{L}+\s+){1,2}(?:f[aä]hrt|fuhr|kommt|kam|rollt|trifft|traf|erreicht|erreichte|verl[aä]sst|verliess|verlie[sß])(?![\p{L}\p{N}]))/iu;
 const RUND_UM_ZUG_RE = /(?:^|[^\p{L}\p{N}])rund\s+um[\s,;–—-]*$/iu;
 
 /**
@@ -378,6 +385,7 @@ function bareZug(text) {
     if (prev && ZUG_BLOCK_BEFORE.has(prev)
       && !(prev === 'um' && RUND_UM_ZUG_RE.test(text.slice(0, m.index)))) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
+    if (ZUG_DIRECTIONAL_RE.test(text.slice(m.index + m[0].length))) continue;
     // Unica preposizione ancora bloccata: la locuzione «Zug um Zug».
     if (ZUG_UM_ZUG_RE.test(text.slice(m.index + m[0].length))) continue;
     const ctx = localContext(text, m.index, m.index + m[0].length);
@@ -460,7 +468,7 @@ export function findCantonNewsAnchor(code, text) {
       const wide = localContext(hay, m.index, end, POSITIVE_WORDS);
       if (def.weakGuard.test(wide)) continue;
       // Segnale positivo: l'assenza di indizi tedeschi non prova il cantone.
-      if (def.weakRequire && !def.weakRequire.test(wide)) continue;
+      if (def.weakRequire && !def.weakRequire.test(localContext(hay, m.index, end, POSITIVE_WORDS, CLAUSE_BREAK_RE))) continue;
       return { term: m[0], kind: term.kind };
     }
   }
