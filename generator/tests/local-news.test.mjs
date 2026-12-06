@@ -264,8 +264,8 @@ test('Ticino only: kind and place still have to belong to the same event', () =>
   assert.equal(isTicinoLocalNews('Concerto a Zurigo, migliaia di visitatori'), false);
   assert.equal(isTicinoLocalNews('Calcio: il Basilea batte lo Young Boys a Lugano'), false);
   assert.equal(isTicinoLocalNews('Sport a Lugano: il Lugano batte il Basilea'), true);
-  // Una menzione senza partecipazione alla gara non basta.
-  assert.equal(isTicinoLocalNews('Sport a Lugano: il Lugano chiude la stagione'), false);
+  // Il club soggetto della frase conta anche senza un verbo di gara; una menzione senza partecipazione no.
+  assert.equal(isTicinoLocalNews('Sport a Lugano: il Lugano chiude la stagione'), true, 'il club e\' il soggetto grammaticale');
   assert.equal(isTicinoLocalNews('Nuovo sportello a Chiasso'), false);
 });
 
@@ -492,7 +492,21 @@ test('Ticino sport: il club conta solo se partecipa alla gara (verbo, punteggio 
     ['Tennis: il ticinese Rossi affronta Federer a Parigi', true],
     ['Tennis: i tifosi della ticinese Lara Rossi esultano a Lugano', false],
     ['Tennis: il pubblico del ticinese Rossi applaude a Tenero', false],
-    ['Tennis: Lara Rossi, ticinese, ha un nuovo sponsor', false],
+    ['Tennis: Lara Rossi, ticinese, ha un nuovo sponsor', true], // l'atleta e' il soggetto (d)
+    ['Tennis: il nuovo sponsor della ticinese Lara Rossi arriva da Zurigo', false],
+    // (d) il club e' il soggetto grammaticale della frase.
+    ['Il Lugano chiude la stagione al terzo posto', true],
+    ["L'HC Ambrì-Piotta annuncia il nuovo allenatore", true],
+    ['Hockey: il Lugano ha già chiuso la stagione', true],
+    ["Hockey: l'HC Lugano ufficialmente annuncia l'ingaggio di un portiere", true],
+    ["Hockey: il pubblico dell'HC Lugano celebra la vittoria del Novara", false],
+    ['Hockey: tifosi del Lugano chiudono la stagione', false],
+    ["Hockey: la pista dell'HC Lugano chiude la stagione", false],
+    ['Hockey: lo Zurigo vince alla Cornèr Arena di Lugano', false],
+    ['Il Lugano di Croci-Torti, a Basilea', false],
+    // «il Locarno» o «il Chiasso» senza una frase di squadra sono la città o il festival, non il club.
+    ['Il Locarno presenta il programma', false],
+    ['Il Chiasso chiude il bilancio', false],
   ];
   for (const [text, ticino] of cases) assert.equal(isTicinoLocalNews(text), ticino, text);
 });

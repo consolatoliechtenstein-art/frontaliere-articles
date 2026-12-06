@@ -526,7 +526,8 @@ const BORDER_AMBIGUOUS_TOKENS = BORDER_AMBIGUOUS.map((name) => name.split(' '));
 /**
  * «Ticino» inside an Italian toponym or the river, for the text of canton-ti:
  * - the closed list `ITALIAN_TICINO_COMUNI` (Lombardy and Piedmont comuni whose
- *   own name holds the word; kept from the existing list, not re-verified here);
+ *   own name holds the word): only an ACCELERATOR, the pattern below covers by
+ *   construction the comuni that are not listed too;
  * - the pattern «<Parola maiuscola> [sopra|sul|al|sotto] Ticino» (Marano Ticino,
  *   Carbonara al Ticino…), unless the capitalised word is itself a place of the
  *   canton or a word that qualifies the canton («Canton Ticino», «Radio Ticino»);
@@ -738,6 +739,71 @@ const DASH_GAP_RE = /^\s*[–—-]\s*$/u;
 
 const CLUB_PREFIXES = new Set(['hc', 'fc', 'ac', 'sc', 'sav', 'sam', 'bc']);
 
+/**
+ * (d) The mention is the GRAMMATICAL SUBJECT of its clause: at the start of the
+ * sentence or of the clause (after a comma or a semicolon), after at most a
+ * discipline or dateline prefix («Hockey:», «Sport a Lugano:») and an article,
+ * and followed right away (one adverb at most in between) by a finite verb.
+ * «Il Lugano chiude la stagione al terzo posto» is Ticino sport without a match
+ * verb. A genitive after the crowd or the place never gets here (checked first)
+ * and a place complement («a Lugano», «alla Cornèr Arena») is not at the start of
+ * a clause. The finite verb is read by form (closed auxiliaries, or the endings
+ * of the present, imperfect, future and remote past), not by a dictionary.
+ */
+const FINITE_AUXILIARIES = new Set([
+  'ha', 'hanno', 'e', 'sono', 'era', 'erano', 'sara', 'saranno', 'avra', 'avranno', 'puo', 'possono',
+  'deve', 'devono', 'vuole', 'vogliono', 'sta', 'stanno', 'fa', 'fanno', 'va', 'vanno', 'viene', 'vengono',
+  'resta', 'restano', 'torna', 'tornano', 'ritorna', 'ritornano',
+]);
+const NOT_A_FINITE_VERB = new Set([
+  'di', 'del', 'dello', 'della', 'dell', 'dei', 'degli', 'delle', 'da', 'dal', 'dallo', 'dalla', 'dai',
+  'a', 'ad', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'in', 'nel', 'nello', 'nella', 'nei', 'nelle',
+  'su', 'sul', 'sullo', 'sulla', 'per', 'con', 'tra', 'fra', 'contro', 'come', 'che', 'ma', 'ed', 'o', 'se',
+  'questa', 'questo', 'quella', 'quello', 'stessa', 'stesso', 'ogni', 'tutta', 'tutto', 'altra', 'altro',
+  'femminile', 'maschile', 'giovanile', 'ticinese', 'svizzera', 'svizzero',
+]);
+const FINITE_VERB_ENDING_RE = /^[a-z]{3,}(?:a|e|ano|ono|isce|iscono)$/u;
+const ADVERB_WORDS = new Set(['gia', 'ora', 'anche', 'non', 'ancora', 'poi', 'subito', 'cosi', 'sempre', 'ufficialmente', 'finalmente']);
+/** Words that make a sentence about a team even without a sport stem. */
+const SPORT_CONTEXT_WORDS = new Set([
+  'stagione', 'classifica', 'playoff', 'playout', 'squadra', 'giocatore', 'giocatori', 'portiere', 'attaccante',
+  'difensore', 'trasferta', 'rigori', 'punti', 'allenatore', 'presidente', 'societa', 'ingaggia', 'ingaggio',
+]);
+
+function isFiniteVerbToken(token) {
+  if (!token || token.upper) return false;
+  const word = token.norm;
+  if (FINITE_AUXILIARIES.has(word)) return true;
+  if (word.length < 4 || NOT_A_FINITE_VERB.has(word) || ARTICLE_WORDS.has(word)) return false;
+  // Participles, infinitives and common adjective endings are not finite. Endings in -o/-i (nouns,
+  // and the remote past once the accent is folded) are left out on purpose: a false negative.
+  if (/(?:are|ere|ire|ale|ile|ese|ante|ente|mente)$/u.test(word)) return false;
+  return FINITE_VERB_ENDING_RE.test(word);
+}
+
+function isClauseSubject(start, end, tokens, sentence, { bare }) {
+  const first = ARTICLE_WORDS.has(tokens[start - 1]?.norm) ? start - 1 : start;
+  const i = first - 1;
+  let atClauseStart = i < 0;
+  if (!atClauseStart) {
+    const gap = sentence.slice(tokens[i].end, tokens[first].start);
+    if (/[,;]/u.test(gap)) atClauseStart = true;
+    // «Hockey:», «Serie A:», «Sport a Lugano:»: a short prefix up to a colon at the start.
+    else if (/:/u.test(gap) && i <= 2) atClauseStart = true;
+  }
+  if (!atClauseStart) return false;
+  let j = end + 1;
+  if (tokens[j] && (ADVERB_WORDS.has(tokens[j].norm) || /mente$/u.test(tokens[j].norm))) j += 1;
+  if (!isFiniteVerbToken(tokens[j])) return false;
+  // A bare town with an article («il Lugano») is also the city, the festival or the council:
+  // it is the club only in a sentence that talks about a team.
+  if (bare) {
+    const sportContext = stemHits(tokens).length > 0 || tokens.some((t) => SPORT_CONTEXT_WORDS.has(t.norm));
+    if (!sportContext) return false;
+  }
+  return true;
+}
+
 function participates(span, tokens, sentence) {
   // A club named with its prefix is one mention: «i sostenitori dell'HC Ambrì-Piotta».
   const start = CLUB_PREFIXES.has(tokens[span.start - 1]?.norm) ? span.start - 1 : span.start;
@@ -765,7 +831,8 @@ function participates(span, tokens, sentence) {
   const after = tokens[end + 1];
   if (after?.upper && DASH_GAP_RE.test(sentence.slice(tokens[end].end, after.start))) return true;
   if (before?.upper && DASH_GAP_RE.test(sentence.slice(before.end, tokens[start].start))) return true;
-  return false;
+  // (d) the grammatical subject of its clause.
+  return isClauseSubject(start, end, tokens, sentence, { bare: Boolean(span.bare) });
 }
 
 function ticinoSportSubject(tokens, area, sentence = '') {
@@ -784,13 +851,13 @@ function ticinoSportSubject(tokens, area, sentence = '') {
     if (TICINO_CLUB_TOWNS.has(norm[i]) && tokens[i].upper) {
       const articled = CLUB_ARTICLES.has(norm[i - 1]) && !NOT_A_CLUB_AFTER.has(norm[i + 1]);
       const span = { start: i, end: norm[i] === 'ambri' && norm[i + 1] === 'piotta' ? i + 1 : i };
-      if (articled && participates(span, tokens, sentence)) subject.bareClub = true;
+      if (articled && participates({ ...span, bare: true }, tokens, sentence)) subject.bareClub = true;
       // «Lugano-Ambrì»: two club towns joined by a dash, or a town and a name with a score.
       const otherTown = (j) => tokens[j]?.upper && TICINO_CLUB_TOWNS.has(norm[j]);
       if (dashJoinedUpper(i) && (score || otherTown(i + 1) || otherTown(i - 1))) subject.bareClub = true;
     }
     if (norm[i] === 'ambri' && tokens[i].upper && !EVENT_PREPOSITIONS.has(norm[i - 1])
-      && participates({ start: i, end: norm[i + 1] === 'piotta' ? i + 1 : i }, tokens, sentence)) subject.bareClub = true;
+      && participates({ start: i, end: norm[i + 1] === 'piotta' ? i + 1 : i, bare: true }, tokens, sentence)) subject.bareClub = true;
     if (!area.adjectives.test(norm[i]) && !(norm[i] === 'ticino' && norm[i - 1] === 'del')) continue;
     // «Lara Rossi ticinese», «Lara Rossi del Ticino»: a full name right before.
     const nameEnd = norm[i] === 'ticino' ? i - 1 : i;

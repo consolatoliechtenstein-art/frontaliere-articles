@@ -778,6 +778,9 @@ test('canton-ti: un club solo nominato (pubblico, tifosi) non e\' sport del Tici
     ["Calcio: tifosi dell'FC Lugano in trasferta a Basilea", false],
     ["Calcio: vittoria dell'FC Lugano contro lo Zurigo", true],
     ["Calcio: l'Ambrì affronta il Davos", true],
+    // Il club e' il soggetto grammaticale della frase (d), anche senza un verbo di gara.
+    ['Calcio: il Lugano chiude la stagione al terzo posto', true],
+    ["Calcio: l'FC Lugano annuncia il nuovo allenatore", true],
   ];
   for (const [headline, ticino] of rows) {
     assert.equal(TI.hasAdmissionSignal(headline), ticino, `ammissione: ${headline}`);
