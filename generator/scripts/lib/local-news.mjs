@@ -542,7 +542,51 @@ const NOT_A_TOPONYM_HEAD = new Set([
   'rockets', 'hc', 'fc', 'ac', 'sav', 'sam', 'fiume', 'nord', 'sud', 'est', 'ovest', 'basso', 'alto',
 ]);
 const ITALIAN_TICINO_TOPONYM_LIST_RE = new RegExp(`(?<![\\p{L}])(?:${ITALIAN_TICINO_COMUNI.map((name) => name.replace(/ /g, '[\\s-]+')).join('|')})(?![\\p{L}])`, 'giu');
-const ITALIAN_TICINO_TOPONYM_PATTERN_RE = /(?<![\p{L}])(\p{Lu}[\p{L}'’]+(?:\s+(?:sopra|sul|al|sotto))?)\s+(Ticino)(?![\p{L}])/gu;
+const ITALIAN_TICINO_TOPONYM_PATTERN_RE = /(?<![\p{L}])(\p{Lu}[\p{L}'’]+(?:\s+(?:[Ss]opra|[Ss]ul|[Aa]l|[Ss]otto))?)\s+(Ticino)(?![\p{L}])/gu;
+
+/**
+ * THE case rule of the restriction: a segment written ALL IN CAPITALS (or nearly:
+ * 80% of its letters) is read in its Title Case form, in the SAME place where the
+ * masks are decided, so every rule that holds for «Cassinetta sul Ticino» holds
+ * for «CASSINETTA SUL TICINO» too. The articles, prepositions and conjunctions
+ * stay lower case, the other words get a capital. Offsets are kept (a word whose
+ * lower case has another length is left as it is). Segments that are not shouted
+ * are returned untouched.
+ */
+const LOWERCASE_FUNCTION_WORDS = new Set([
+  'a', 'ad', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'il', 'lo', 'la', 'le', 'i', 'gli', 'l', 'un', 'una', 'uno',
+  'di', 'del', 'dello', 'della', 'dei', 'degli', 'delle', 'd', 'da', 'dal', 'dallo', 'dalla', 'dai', 'dagli', 'dalle',
+  'in', 'nel', 'nello', 'nella', 'nei', 'nelle', 'su', 'sul', 'sullo', 'sulla', 'sui', 'sugli', 'sulle', 'per', 'con',
+  'tra', 'fra', 'e', 'ed', 'o', 'ma', 'se', 'che', 'sopra', 'sotto', 'dopo', 'prima', 'contro', 'vs', 'presso', 'verso',
+]);
+const SHOUTED_SHARE = 0.8;
+const SHOUTED_MIN_LETTERS = 6;
+function isShouted(segment) {
+  const letters = segment.match(/\p{L}/gu) ?? [];
+  if (letters.length < SHOUTED_MIN_LETTERS) return false;
+  return letters.filter((c) => /\p{Lu}/u.test(c)).length / letters.length >= SHOUTED_SHARE;
+}
+function titleCaseWords(segment) {
+  return segment.replace(/\p{L}+/gu, (word) => {
+    const lower = word.toLowerCase();
+    if (lower.length !== word.length) return word;
+    if (LOWERCASE_FUNCTION_WORDS.has(normalizeText(lower))) return lower;
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  });
+}
+/** @param {string} plain text with the URLs already blanked */
+function caseNormalized(plain) {
+  let out = '';
+  let from = 0;
+  const push = (segment) => { out += isShouted(segment) ? titleCaseWords(segment) : segment; };
+  for (const sep of plain.matchAll(/(?<=[.!?;])\s+|\n+/g)) {
+    push(plain.slice(from, sep.index));
+    out += sep[0];
+    from = sep.index + sep[0].length;
+  }
+  push(plain.slice(from));
+  return out;
+}
 /**
  * «Ticino» the RIVER, decided on the CONTEXT of its clause, never on a list of
  * forms. It is the river when
@@ -675,7 +719,7 @@ function unqualifiedBorderNameMasks(plain) {
  */
 function restrictTicinoWord(text) {
   if (!text || typeof text !== 'string') return text;
-  const plain = text.replace(URL_RE, (url) => ' '.repeat(url.length));
+  const plain = caseNormalized(text.replace(URL_RE, (url) => ' '.repeat(url.length)));
   return blankMasks(text, italianTicinoToponymMasks(plain));
 }
 
@@ -699,7 +743,7 @@ function blankMasks(text, masks) {
  */
 export function restrictTextToTicino(text) {
   if (!text || typeof text !== 'string') return text;
-  const plain = text.replace(URL_RE, (url) => ' '.repeat(url.length));
+  const plain = caseNormalized(text.replace(URL_RE, (url) => ' '.repeat(url.length)));
   const masks = [...italianTicinoToponymMasks(plain), ...unqualifiedBorderNameMasks(plain)];
   return masks.length === 0 ? text : blankMasks(text, masks);
 }
@@ -893,7 +937,7 @@ function hasScore(sentence) {
   }
   return false;
 }
-const DASH_GAP_RE = /^\s*[–—-]\s*$/u;
+const DASH_GAP_RE = /^\s*[–—|-]\s*$/u;
 
 const CLUB_PREFIXES = new Set(['hc', 'fc', 'ac', 'sc', 'sav', 'sam', 'bc']);
 
@@ -962,6 +1006,22 @@ function isClauseSubject(start, end, tokens, sentence, { bare }) {
   return true;
 }
 
+/**
+ * A mention that sits right next to a score (nothing but spaces, or one article or
+ * preposition, between them) is one of its two sides: «FC Lugano 2-1 sul Basilea».
+ */
+function nextToScore(sentence, from, to) {
+  for (const m of sentence.matchAll(SCORE_RE)) {
+    if (m[2] === ':' && (m[1].length > 1 || m[3].length > 1)) continue;
+    const end = m.index + m[0].length;
+    const gapAfter = sentence.slice(to, m.index);
+    const gapBefore = sentence.slice(end, from);
+    if (to <= m.index && /^\s*$/u.test(gapAfter)) return true;
+    if (from >= end && /^\s*(?:(?:il|lo|la|l'|l’|al|allo|sul|sullo|con|contro|vs)\s+)?$/iu.test(gapBefore)) return true;
+  }
+  return false;
+}
+
 function participates(span, tokens, sentence) {
   // A club named with its prefix is one mention: «i sostenitori dell'HC Ambrì-Piotta».
   const start = CLUB_PREFIXES.has(tokens[span.start - 1]?.norm) ? span.start - 1 : span.start;
@@ -989,6 +1049,8 @@ function participates(span, tokens, sentence) {
   const after = tokens[end + 1];
   if (after?.upper && DASH_GAP_RE.test(sentence.slice(tokens[end].end, after.start))) return true;
   if (before?.upper && DASH_GAP_RE.test(sentence.slice(before.end, tokens[start].start))) return true;
+  // (b') a side of a score: «FC Lugano 2-1 sul Basilea», «Ambrì 3-1».
+  if (nextToScore(sentence, tokens[start].start, tokens[end].end)) return true;
   // (d) the grammatical subject of its clause.
   return isClauseSubject(start, end, tokens, sentence, { bare: Boolean(span.bare) });
 }
@@ -1183,11 +1245,59 @@ export function newsSentences(title, lead = '') {
   const out = [];
   for (const text of sentencesOf(String(title ?? ''))) out.push({ text, from: 'title' });
   for (const part of sentencesOf(String(lead ?? ''))) {
-    for (const text of part.split(/(?<!\d)\s+[–—-]\s+|\s+[–—-]\s+(?!\d)/u)) {
+    for (const text of splitOnSeparators(part)) {
       if (text.trim()) out.push({ text, from: 'lead' });
     }
   }
   return out;
+}
+
+const SEPARATOR_RE = /\s+[–—|-]\s+/gu;
+/** The capitalised word right before and right after a separator: the two names of a matchup. */
+const LAST_WORD_RE = /([\p{L}\p{N}]+)[^\p{L}\p{N}]*$/u;
+const FIRST_WORD_RE = /^[^\p{L}\p{N}]*([\p{L}\p{N}]+)/u;
+
+/**
+ * Cuts a sentence of the lead on the separators « – », « — », « - » and « | ». A
+ * separator does NOT cut where it joins the two sides of a match: «Lugano – Ambrì
+ * 3-1», «FC Lugano – Como 1-1», «Novara | Monza» with a sport context. That means
+ * both words next to it are names (a capital) AND the sentence is a match: it has
+ * a score, a club of the canton or of the known leagues on a side, or any sport
+ * reading of its own. A score «3 - 1» between digits is never a separator, and a
+ * clause after the dash («Incidente a Lugano – la polizia cerca testimoni») cuts as before.
+ *
+ * @param {string} part one sentence of the lead
+ * @returns {string[]}
+ */
+function splitOnSeparators(part) {
+  const cuts = [];
+  for (const m of part.matchAll(SEPARATOR_RE)) {
+    const before = part.slice(0, m.index);
+    const after = part.slice(m.index + m[0].length);
+    // A score «3 - 1»: digits on both sides.
+    if (/\d$/u.test(before) && /^\d/u.test(after)) continue;
+    const left = LAST_WORD_RE.exec(before)?.[1];
+    const right = FIRST_WORD_RE.exec(after)?.[1];
+    if (left && right && /^\p{Lu}/u.test(left) && /^\p{Lu}/u.test(right) && isMatchup(part, normalizeText(left), normalizeText(right))) continue;
+    cuts.push([m.index, m.index + m[0].length]);
+  }
+  if (cuts.length === 0) return [part];
+  const pieces = [];
+  let from = 0;
+  for (const [a, b] of cuts) {
+    pieces.push(part.slice(from, a));
+    from = b;
+  }
+  pieces.push(part.slice(from));
+  return pieces;
+}
+
+/** Are the two names around a dash the sides of a match, in a sentence that reads as sport? */
+function isMatchup(sentence, left, right) {
+  if (hasScore(sentence)) return true;
+  const isClub = (word) => TICINO_CLUB_TOWNS.has(word) || KNOWN_CLUB_NAMES.has(word) || CLUB_PREFIXES.has(word);
+  if (isClub(left) || isClub(right)) return true;
+  return sportEventTerm(sentence) !== null;
 }
 
 /** @param {string} text @returns {boolean} */
@@ -1208,57 +1318,116 @@ export function subjectParticipates(subject) {
   return Boolean(subject && (subject.club || subject.bareClub || subject.athlete));
 }
 
+/**
+ * The sentence of a SHOUTED segment (all in capitals) read the way it would be written: lower
+ * case, with a capital only on the NAMES the matcher knows (places of the canton and of the
+ * basin, clubs, the canton). It is the sentence-case twin of `titleCaseWords`, for the readers
+ * that tell a name from a verb by its capital (`isFiniteVerbToken`, the clause subject, the
+ * ambiguous names of Ticino). The reading of a shouted sentence is the better of the two forms.
+ */
+let _knownNameWords = null;
+function knownNameWords() {
+  if (_knownNameWords !== null) return _knownNameWords;
+  const { plain, ambiguous } = ticinoIndex();
+  const words = new Set();
+  const add = (phrase) => {
+    for (const word of normalizeText(phrase).split(' ')) {
+      if (word.length > 1 && !LOWERCASE_FUNCTION_WORDS.has(word)) words.add(word);
+    }
+  };
+  for (const name of plain) add(name);
+  for (const name of ambiguous.keys()) add(name);
+  for (const club of TICINO_CLUBS) add(club.join(' '));
+  for (const name of [...TICINO_CLUB_TOWNS, ...KNOWN_CLUB_NAMES, ...TICINO_REGION_NAMES, ...BORDER_AMBIGUOUS, ...ITALIAN_BASIN_PLACES]) add(name);
+  words.add('ticino');
+  _knownNameWords = words;
+  return words;
+}
+function sentenceCaseView(sentence) {
+  const names = knownNameWords();
+  let first = true;
+  return sentence.replace(/\p{L}+/gu, (word) => {
+    const lower = word.toLowerCase();
+    const isFirst = first;
+    first = false;
+    if (lower.length !== word.length) return word;
+    if (names.has(normalizeText(lower)) || (isFirst && !LOWERCASE_FUNCTION_WORDS.has(normalizeText(lower)))) {
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    }
+    return lower;
+  });
+}
+
 /** Stem occurrences whose event is placed in the area. */
 function localStemHits(text, area = AREAS.local) {
   if (!text || typeof text !== 'string') return 0;
   let count = 0;
   for (const sentence of sentencesOf(text)) {
-    const tokens = tokensOf(sentence);
-    const hits = stemHits(tokens);
-    // canton-ti sport: the subject of the match decides, never the venue.
-    const subject = area.strictSport ? ticinoSportSubject(tokens, area, sentence) : null;
-    if (hits.length === 0) {
-      // A club of the closed list that PARTICIPATES is itself a sport word («L'AC Bellinzona
-      // batte il Chiasso», «L'Ambrì affronta il Davos»).
+    count += isShouted(sentence)
+      ? Math.max(sentenceStemHits(sentence, area), sentenceStemHits(sentenceCaseView(sentence), area))
+      : sentenceStemHits(sentence, area);
+  }
+  return count;
+}
+
+/** Stem occurrences of ONE sentence whose event is placed in the area. */
+function sentenceStemHits(sentence, area) {
+  let count = 0;
+  const tokens = tokensOf(sentence);
+  const hits = stemHits(tokens);
+  // canton-ti sport: the subject of the match decides, never the venue.
+  const subject = area.strictSport ? ticinoSportSubject(tokens, area, sentence) : null;
+  // THE proof of participation of the sentence: a club or an athlete of Ticino that takes part in
+  // the event. It is read ONCE, whatever else the sentence holds (an accident, a place, a
+  // culture word), and it is void when the only sport in the sentence is a STRUCTURAL schema next
+  // to a political signal («Il Lugano batte lo Zurigo ai voti sul preventivo»).
+  const participation = subjectParticipates(subject)
+    && (!hasPoliticalSignal(sentence) || sportEventTerm(sentence) !== null);
+  if (hits.length === 0) {
+    // A club of the closed list that PARTICIPATES is itself a sport word («L'AC Bellinzona
+    // batte il Chiasso», «L'Ambrì affronta il Davos»).
+    if (participation) count += 1;
+    return count;
+  }
+  const countedBefore = count;
+  const places = placesOf(sentence, tokens, area);
+  // The club's place, not the venue's: a place named as where the match is
+  // played («a Lugano», a dateline) is blanked out before looking, so
+  // «il Basilea batte lo Young Boys a Lugano» is not Ticino sport while
+  // «il Lugano pareggia a Basilea» is.
+  let venueless = sentence;
+  for (const place of places) {
+    if (place.event) venueless = venueless.slice(0, place.start) + ' '.repeat(place.end - place.start) + venueless.slice(place.end);
+  }
+  const clubPlace = mentionsAreaPlace(venueless, area);
+  for (const hit of hits) {
+    if (hit.team) {
+      if (!subject || subjectParticipates(subject)) count += 1;
+      continue;
+    }
+    if (subject && hit.sport) {
       if (subjectParticipates(subject)) count += 1;
       continue;
     }
-    const places = placesOf(sentence, tokens, area);
-    // The club's place, not the venue's: a place named as where the match is
-    // played («a Lugano», a dateline) is blanked out before looking, so
-    // «il Basilea batte lo Young Boys a Lugano» is not Ticino sport while
-    // «il Lugano pareggia a Basilea» is.
-    let venueless = sentence;
-    for (const place of places) {
-      if (place.event) venueless = venueless.slice(0, place.start) + ' '.repeat(place.end - place.start) + venueless.slice(place.end);
+    if (hit.sport) {
+      // The venue alone is not enough: the club is in the area («il Lugano pareggia a Basilea»).
+      if (clubPlace) count += 1;
+      continue;
     }
-    const clubPlace = mentionsAreaPlace(venueless, area);
-    for (const hit of hits) {
-      if (hit.team) {
-        if (!subject || subjectParticipates(subject)) count += 1;
-        continue;
-      }
-      if (subject && hit.sport) {
-        if (subjectParticipates(subject)) count += 1;
-        continue;
-      }
-      if (hit.sport) {
-        // The venue alone is not enough: the club is in the area («il Lugano pareggia a Basilea»).
-        if (clubPlace) count += 1;
-        continue;
-      }
-      if (places.length === 0) continue;
-      // The place of the event decides; a genitive place only when the
-      // sentence names no place of the event.
-      const eventPlaces = places.filter((place) => place.event);
-      const candidates = eventPlaces.length > 0 ? eventPlaces : places;
-      let nearest = candidates[0];
-      for (const place of candidates) {
-        if (Math.abs(place.index - hit.index) < Math.abs(nearest.index - hit.index)) nearest = place;
-      }
-      if (nearest.inArea) count += 1;
+    if (places.length === 0) continue;
+    // The place of the event decides; a genitive place only when the
+    // sentence names no place of the event.
+    const eventPlaces = places.filter((place) => place.event);
+    const candidates = eventPlaces.length > 0 ? eventPlaces : places;
+    let nearest = candidates[0];
+    for (const place of candidates) {
+      if (Math.abs(place.index - hit.index) < Math.abs(nearest.index - hit.index)) nearest = place;
     }
+    if (nearest.inArea) count += 1;
   }
+  // A hit of another kind in the sentence («…dopo un incidente») never hides the participation
+  // of a club or an athlete of Ticino: it counts once if nothing else counted for the sentence.
+  if (participation && count === countedBefore) count += 1;
   return count;
 }
 
