@@ -23,6 +23,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { writeJsonAtomic } from './atomic-write-json.mjs';
+import { hasUsableTranslatedText } from './body2-payload-verdict.mjs';
+import { isSourcePassthrough } from './article-free-mt.mjs';
 
 export const PARTIAL_TRANSLATION_PUBLISH_ENV = 'PARTIAL_TRANSLATION_PUBLISH';
 export const PARTIAL_RESUME_DIRNAME = 'partial-publish-resume';
@@ -95,11 +97,26 @@ export function planPartialPublish(data, missingFields) {
  */
 export function stripLocalesFromArticle(data, locales) {
   const strip = TRANSLATION_LOCALES.filter((locale) => (locales ?? []).includes(locale));
+  // L'alt della lingua tolta non e' un campo che la ripresa traduce (arriva dalla
+  // risposta primaria, non dalla traduzione): si mette da parte in `_partialImageAlt`
+  // (non enumerabile) e il record di ripresa lo porta, cosi' la lingua puo' tornare
+  // visibile con TUTTI i campi dell'articolo completo (`restoreImageAltForLocales`).
+  const stashedAlt = {};
   for (const locale of strip) {
     if (data.content) delete data.content[locale];
     if (data.slugs) delete data.slugs[locale];
-    if (data.imageAlt && typeof data.imageAlt === 'object') delete data.imageAlt[locale];
+    if (data.imageAlt && typeof data.imageAlt === 'object') {
+      if (typeof data.imageAlt[locale] === 'string') stashedAlt[locale] = data.imageAlt[locale];
+      delete data.imageAlt[locale];
+    }
   }
+  const previousAlt = data._partialImageAlt && typeof data._partialImageAlt === 'object' ? data._partialImageAlt : {};
+  Object.defineProperty(data, '_partialImageAlt', {
+    value: { ...previousAlt, ...stashedAlt },
+    configurable: true,
+    writable: true,
+    enumerable: false,
+  });
   // I marker «body in attesa» delle lingue tolte non sono piu' un debito.
   const pendingBodies = data._pendingBodyTranslations;
   if (Array.isArray(pendingBodies)) {
@@ -123,6 +140,84 @@ export function contentByPublishedLocale(data, locales = TRANSLATION_LOCALES) {
     if (articleLocales(data).includes(locale) && data?.content?.[locale]) out[locale] = data.content[locale];
   }
   return out;
+}
+
+// ── Campi della lingua: «tolto» implica «ricreato o la lingua non esce» ─────
+
+/** Gli alt tolti con le lingue (vedi `stripLocalesFromArticle`), per il record. */
+export function strippedImageAltOf(data) {
+  const stash = data?._partialImageAlt;
+  if (!stash || typeof stash !== 'object') return {};
+  const out = {};
+  for (const locale of TRANSLATION_LOCALES) {
+    if (typeof stash[locale] === 'string' && stash[locale].trim()) out[locale] = stash[locale];
+  }
+  return out;
+}
+
+const IMAGE_ALT_FALLBACK_PREFIX = Object.freeze({
+  it: 'Immagine editoriale relativa a: ',
+  en: 'Editorial image related to: ',
+  de: 'Redaktionelles Bild zu: ',
+  fr: 'Image éditoriale relative à: ',
+});
+
+/** Alt deterministico di una lingua, dal suo titolo: l'unica definizione del ripiego. */
+export function fallbackImageAlt(locale, title) {
+  const prefix = IMAGE_ALT_FALLBACK_PREFIX[locale];
+  const text = typeof title === 'string' ? title.trim() : '';
+  return prefix && text ? `${prefix}${text}` : '';
+}
+
+/**
+ * Rimette `imageAlt[locale]` alle lingue che la ripresa sta per pubblicare.
+ * Si usa l'alt della risposta primaria (nel record) se e' un testo usabile nella
+ * lingua e non e' l'alt italiano ricopiato; altrimenti il ripiego deterministico
+ * dal titolo gia' tradotto. Un articolo la cui fonte italiana non ha alt non ne
+ * pretende uno. Restituisce le lingue per cui non e' stato possibile.
+ */
+export function restoreImageAltForLocales(data, locales, stash = {}) {
+  const sourceAlt = typeof data?.imageAlt?.it === 'string' ? data.imageAlt.it.trim() : '';
+  if (!sourceAlt) return [];
+  const unresolved = [];
+  for (const locale of locales) {
+    if (!data.imageAlt || typeof data.imageAlt !== 'object') data.imageAlt = {};
+    const current = data.imageAlt[locale];
+    const candidates = [current, stash?.[locale]];
+    let chosen = candidates.find((value) => typeof value === 'string' && value.trim()
+      && hasUsableTranslatedText(value, locale) && !isSourcePassthrough(value, sourceAlt));
+    if (!chosen) chosen = fallbackImageAlt(locale, data?.content?.[locale]?.title);
+    if (chosen) data.imageAlt[locale] = chosen;
+    else unresolved.push(locale);
+  }
+  return unresolved;
+}
+
+/**
+ * I campi che una lingua deve avere PER ESSERE VISIBILE (slug + body + meta), uguali
+ * a quelli dell'articolo completo: titolo, estratto e alt (meta), body e FAQ del
+ * sorgente italiano. Validazione prima di rendere visibile la lingua; vuota = ok.
+ */
+export function missingPublicationFields(data, locales) {
+  const italian = data?.content?.it ?? {};
+  const missing = [];
+  const present = (value) => typeof value === 'string' && value.trim() !== '';
+  for (const locale of locales) {
+    const content = data?.content?.[locale];
+    for (const field of ['title', 'excerpt']) {
+      if (present(italian[field]) && !present(content?.[field])) missing.push(`${locale}.${field}`);
+    }
+    for (const field of Object.keys(italian).filter((key) => /^body\d+$/u.test(key) && present(italian[key]))) {
+      if (!present(content?.[field])) missing.push(`${locale}.${field}`);
+    }
+    if (Array.isArray(italian.faq) && italian.faq.length > 0
+      && (!Array.isArray(content?.faq) || content.faq.length < italian.faq.length)) {
+      missing.push(`${locale}.faq`);
+    }
+    if (present(data?.imageAlt?.it) && !present(data?.imageAlt?.[locale])) missing.push(`${locale}.imageAlt`);
+    if (!present(data?.slugs?.[locale])) missing.push(`${locale}.slug`);
+  }
+  return missing;
 }
 
 // ── Calendario dei tentativi ────────────────────────────────────────────────
@@ -218,7 +313,16 @@ export function normalizePartialResumeRecord(raw, expectedSection) {
 export function writePartialResumeRecord(directory, section, rawRecord) {
   const record = normalizePartialResumeRecord(rawRecord, section);
   const target = recordFilePath(directory, record.articleId);
-  if (fs.existsSync(target)) return { written: false, record: readPartialResumeFile(target, section) };
+  if (fs.existsSync(target)) {
+    // Un record valido per lo stesso id non si tocca (idempotente); uno illeggibile
+    // non porta alcuna informazione e non deve fermare il publish gia' registrato:
+    // lo si sostituisce con quello nuovo, con un avviso.
+    try {
+      return { written: false, record: readPartialResumeFile(target, section) };
+    } catch (error) {
+      warnInvalidPartialResumeRecord(path.basename(target), error);
+    }
+  }
   writeJsonAtomic(target, record);
   return { written: true, record };
 }
@@ -244,24 +348,52 @@ function readPartialResumeFile(file, section) {
   return record;
 }
 
+/** Un record illeggibile non ferma la sezione: avviso su stderr, record scartato. */
+export function warnInvalidPartialResumeRecord(name, error) {
+  console.warn(`PARTIAL_RESUME_RECORD_INVALID file=${name} discarded: ${error?.message ?? error}`);
+}
+
+/**
+ * I record di ripresa di una sezione. Un record illeggibile o invalido NON lancia
+ * mai: si scarta quel solo record (`onInvalid`, di default un avviso su stderr) e
+ * gli altri restano leggibili. E' la regola per OGNI chiamante: nessuno deve
+ * ricordarsi di passare un gestore perche' un file rovinato non fermi la sezione.
+ */
 export function listPartialResumeRecords(directory, section, { onInvalid } = {}) {
   if (!directory || !fs.existsSync(directory)) return [];
+  const report = typeof onInvalid === 'function' ? onInvalid : warnInvalidPartialResumeRecord;
   const records = [];
   for (const name of fs.readdirSync(directory).filter((candidate) => /^[a-f0-9]{64}\.json$/u.test(candidate))) {
-    // Senza `onInvalid` un record rovinato lancia, come sempre; con `onInvalid`
-    // si scarta SOLO quel record e gli altri restano leggibili.
-    if (typeof onInvalid !== 'function') {
-      records.push(readPartialResumeFile(path.join(directory, name), section));
-      continue;
-    }
     try {
       records.push(readPartialResumeFile(path.join(directory, name), section));
     } catch (error) {
-      onInvalid(name, error);
+      report(name, error);
     }
   }
   return records
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.articleId.localeCompare(b.articleId));
+}
+
+/**
+ * I file temporanei che `writeJsonAtomic` lascia accanto ai record se un processo
+ * muore fra la scrittura e il rename (`<sha256>.json.<pid>.<n>.tmp`). Non sono
+ * record (la scansione li ignora), ma `git add -A` della cartella li metterebbe
+ * nel commit: si tolgono PRIMA di ogni staging. Un solo scrittore per sezione per
+ * volta, quindi nessun temporaneo vivo da rispettare. Restituisce i nomi tolti.
+ */
+export function removeStrayPartialResumeTempFiles(directory) {
+  if (!directory || !fs.existsSync(directory)) return [];
+  const removed = [];
+  for (const name of fs.readdirSync(directory)) {
+    if (!/^[a-f0-9]{64}\.json\.\d+\.\d+\.tmp$/u.test(name)) continue;
+    try {
+      fs.unlinkSync(path.join(directory, name));
+      removed.push(name);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  return removed;
 }
 
 export function removePartialResumeRecord(directory, articleId) {

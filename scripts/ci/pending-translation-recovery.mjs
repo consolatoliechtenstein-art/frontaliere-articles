@@ -21,6 +21,7 @@ import {
 import { SECTIONS, sectionWriteSurfaces } from '../lib/article-surfaces.mjs';
 import {
   listPartialResumeRecords,
+  removeStrayPartialResumeTempFiles,
   normalizePartialResumeRecord,
   partialResumeDirFor,
   partialResumeFilePath,
@@ -220,6 +221,9 @@ export function restorePendingTranslationRecovery({ root = repositoryRoot(), sec
     if (tracked || fs.existsSync(absolute)) {
       execFileSync('git', ['add', '-A', '--', relative], { cwd: root, stdio: 'ignore' });
     }
+    // Un `.tmp` lasciato da un processo ucciso non e' un record ma `git add -A`
+    // lo metterebbe nel commit di recovery: via, anche senza record da ripristinare.
+    removeStrayPartialResumeTempFiles(partialAbsolute);
     if (records.length > 0) {
       for (const record of records) updatePartialResumeRecord(partialAbsolute, name, record);
       execFileSync('git', ['add', '-A', '--', partialRelative], { cwd: root, stdio: 'ignore' });

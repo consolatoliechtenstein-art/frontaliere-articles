@@ -428,8 +428,13 @@ import {
   updatePartialResumeRecord,
   removePartialResumeRecord,
   writePartialResumeRecord,
+  removeStrayPartialResumeTempFiles,
   addLocaleToSlugRow,
   readSlugRow,
+  strippedImageAltOf,
+  restoreImageAltForLocales,
+  missingPublicationFields,
+  fallbackImageAlt,
 } from './lib/partial-translation-publish.mjs';
 import {
   listPendingTranslationDrafts,
@@ -792,6 +797,7 @@ import {
   REGISTER_LOCK_KIND_ARTICLE_REFRESH,
   resolveRegisterLock as resolveRegisterLockImpl,
   registerLockFile,
+  normalizeRegisterLockLocales,
   assertSectionConfigKeys,
   RegisterLockError,
   isRegisterLockError,
@@ -3953,7 +3959,7 @@ function ensureCantonSectionFiles() {
   }
 }
 
-function beginRegisterLock(id) {
+function beginRegisterLock(id, locales) {
   // SECTION_NAME travels INTO the lock file: `generate-article.yml` runs the
   // two sections in the same checkout (the retry chain alternates them), so
   // the process that later resolves the lock is routinely running as the
@@ -3961,7 +3967,7 @@ function beginRegisterLock(id) {
   // for a svizzera id in the frontaliere files, find it nowhere, and clear
   // the marker as "nothing written" over a split corpus.
   ensureCantonSectionFiles();
-  return beginRegisterLockImpl(PROJECT_ROOT, id, SECTION_NAME);
+  return beginRegisterLockImpl(PROJECT_ROOT, id, SECTION_NAME, { locales });
 }
 
 function endRegisterLock() {
@@ -4026,7 +4032,7 @@ export function endExistingArticleRefreshLock() {
 // them, so a genuinely split corpus would be classified `nothing-written` and
 // the marker cleared. An unknown recorded section is a hard error: silently
 // falling back to the current one is exactly the mis-comparison above.
-function registerLockTargets(id, sectionName = SECTION_NAME) {
+function registerLockTargets(id, sectionName = SECTION_NAME, locales) {
   const section = ARTICLE_SECTION_CONFIGS[sectionName];
   if (!section) {
     // `RegisterLockError` e non `Error`: questo throw esce da dentro
@@ -4075,7 +4081,9 @@ function registerLockTargets(id, sectionName = SECTION_NAME) {
     { label: corpusPath(section.registryFile), absPath: resolve(section.registryFile), needle: `id: '${id}'` },
     { label: corpusPath(section.seoFile), absPath: resolve(section.seoFile), needle: `'blog-${id}':` },
   ];
-  for (const locale of ['it', 'en', 'de', 'fr']) {
+  // Solo le lingue effettivamente pubblicate (registrate nel lock): una lingua
+  // parziale non ha meta ne' body, e aspettarli darebbe uno SPLIT inesistente.
+  for (const locale of normalizeRegisterLockLocales(locales)) {
     const metaFile = `services/locales/${section.metaPrefix}-${locale}.ts`;
     const bodyFile = `services/locales/${section.bodyDir}/${locale}/${id}.ts`;
     targets.push({ label: corpusPath(metaFile), absPath: resolve(metaFile), needle: `blog.article.${id}.` });
@@ -19975,12 +19983,9 @@ function validate(data, opts = {}) {
   }
   if (!data.imageAlt || typeof data.imageAlt !== 'object') {
     const itTitle = (data.content.it || data.content).title || data.id;
-    data.imageAlt = {
-      it: `Immagine editoriale relativa a: ${itTitle}`,
-      en: `Editorial image related to: ${itTitle}`,
-      de: `Redaktionelles Bild zu: ${itTitle}`,
-      fr: `Image éditoriale relative à: ${itTitle}`,
-    };
+    data.imageAlt = Object.fromEntries(
+      ['it', 'en', 'de', 'fr'].map((locale) => [locale, fallbackImageAlt(locale, itTitle)]),
+    );
   }
   // Guard against a shouting imageAlt slipping through when the LLM returns
   // it directly (imageAlt is a required schema field, so the fallback above
@@ -22885,7 +22890,21 @@ async function main() {
   // backoff 1 h / 6 h / 24 h / giornaliero; a 7 giorni il record si chiude e
   // l'articolo resta con le lingue pubblicate. Un record scaduto si toglie qui.
   if (!DRY_RUN_SCAN && PARTIAL_RESUME_DIR && !url && partialTranslationPublishEnabled()) {
-    const { expired, due } = resolvePartialResumeCandidate(listPartialResumeRecords(PARTIAL_RESUME_DIR, SECTION_NAME));
+    // Un record illeggibile non ferma la sezione: si scarta quel solo record (avviso
+    // su stderr, e un conteggio nelle note del report) e si continua con gli altri.
+    // Un'interruzione puo' lasciare un `.tmp` nella cartella dei record: va tolto
+    // prima di qualunque staging, o `git add -A` lo porterebbe nel commit.
+    removeStrayPartialResumeTempFiles(PARTIAL_RESUME_DIR);
+    const discardedPartialRecords = [];
+    const { expired, due } = resolvePartialResumeCandidate(listPartialResumeRecords(PARTIAL_RESUME_DIR, SECTION_NAME, {
+      onInvalid: (name, error) => {
+        discardedPartialRecords.push(name);
+        console.warn(`PARTIAL_RESUME_RECORD_INVALID section=${SECTION_NAME} file=${name} discarded: ${error?.message ?? error}`);
+      },
+    }));
+    if (discardedPartialRecords.length > 0) {
+      RUN_REPORT.notes.push(`Partial publish resume: ${discardedPartialRecords.length} unreadable record(s) discarded (${discardedPartialRecords.join(', ')})`);
+    }
     for (const record of expired) {
       removePartialResumeRecord(PARTIAL_RESUME_DIR, record.articleId);
       RUN_REPORT.notes.push(`Partial publish resume closed (expired after ${record.attempts} attempts): ${record.articleId} stays without ${record.missingLocales.join(', ')}`);
@@ -22927,7 +22946,11 @@ async function main() {
             ...claimedRecord,
             missingLocales: outcome.remaining,
             missingFields: remainingFields,
-            draft: { ...claimedRecord.draft, data: outcome.draftData ?? claimedRecord.draft.data },
+            draft: {
+              ...claimedRecord.draft,
+              data: outcome.draftData ?? claimedRecord.draft.data,
+              partialImageAlt: outcome.partialImageAlt ?? claimedRecord.draft.partialImageAlt ?? {},
+            },
           });
         }
         const staged = [
@@ -26342,7 +26365,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
   preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  beginRegisterLock(data.id);
+  beginRegisterLock(data.id, articleLocales(data));
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
   modifyI18nTs(data);
@@ -26396,6 +26419,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // e porta l'articolo cosi' com'e' stato pubblicato, senza le lingue mancanti.
   // Idempotente: un record gia' presente per lo stesso id non si duplica.
   if (data._partialPlan && PARTIAL_RESUME_DIR) {
+    removeStrayPartialResumeTempFiles(PARTIAL_RESUME_DIR);
     const now = new Date().toISOString();
     const publishedDraft = {
       schema: 1,
@@ -26407,6 +26431,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       sourceDate: lastSourcePublishedAt || '',
       sourceTitle: lastSourcePageTitle || '',
       data: structuredClone(data),
+      // Gli alt delle lingue tolte (non sono campi tradotti dalla ripresa).
+      partialImageAlt: strippedImageAltOf(data),
       attempts: 1,
       missingFields: data._partialPlan.missingFields,
       createdAt: pendingTranslationState?.createdAt || now,
@@ -26580,7 +26606,13 @@ async function resumePartialPublishRecord(claimedRecord, { consumeAttempt }) {
   const remaining = targets.filter((locale) => stillMissing.includes(locale));
   if (added.length === 0) return { added: [], remaining, reason: 'translation-incomplete' };
   // Le lingue ancora incomplete non entrano nei gate ne' nei file.
+  const partialImageAlt = { ...(draft.partialImageAlt || {}) };
   stripLocalesFromArticle(data, remaining);
+  // Una lingua diventa visibile solo con tutti i campi dell'articolo completo:
+  // l'alt tolto con la lingua si rimette PRIMA dei gate di metadati (toponimi,
+  // comuni) e la validazione sotto lo richiede.
+  const noAlt = restoreImageAltForLocales(data, added, partialImageAlt);
+  if (noAlt.length > 0) return { added: [], remaining: targets, reason: `image-alt-missing:${noAlt[0]}` };
 
   const slugI18n = relocalizeSlugsAfterTranslation(data, {
     isTaken: sectionLocaleSlugTaken,
@@ -26642,6 +26674,12 @@ async function resumePartialPublishRecord(claimedRecord, { consumeAttempt }) {
   assertFactualityGatesWithScratch(data, { url, pageContent, sourceDate: draft.sourceDate || undefined });
   const missingAtWrite = missingPendingTranslationFields(data, { excludeLocales: remaining });
   if (missingAtWrite.length > 0) return { added: [], remaining: targets, reason: 'missing-before-write' };
+  // Validazione prima di rendere visibile la lingua (slug + body + meta): titolo,
+  // estratto, body, FAQ e alt come nell'articolo completo.
+  const missingVisibility = missingPublicationFields(data, added);
+  if (missingVisibility.length > 0) {
+    return { added: [], remaining: targets, reason: `missing-visibility-field:${missingVisibility[0]}` };
+  }
 
   // «Aggiungi lingua»: scrittura (idempotente) di body+meta e riga slug.
   const slugFile = SECTION.slugDataFile;
@@ -26658,7 +26696,8 @@ async function resumePartialPublishRecord(claimedRecord, { consumeAttempt }) {
   // tolte, come nella bozza del primo publish). Chi tiene un record con altre lingue
   // in attesa la salva, cosi' il run dopo non ricrea vuota una lingua gia' pubblicata
   // e il gate `missingAtWrite` non scarta la nuova lingua per quella vuota.
-  return { added, remaining, reason: 'added', draftData: data };
+  const remainingImageAlt = Object.fromEntries(remaining.filter((locale) => partialImageAlt[locale]).map((locale) => [locale, partialImageAlt[locale]]));
+  return { added, remaining, reason: 'added', draftData: data, partialImageAlt: remainingImageAlt };
 }
 
 /** Strip a string down to a URL-safe slug segment: lowercase, diacritics
@@ -27748,7 +27787,7 @@ export async function registerArticleFiles(data, opts = {}) {
   // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
   preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  beginRegisterLock(data.id);
+  beginRegisterLock(data.id, articleLocales(data));
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
   modifyI18nTs(data);

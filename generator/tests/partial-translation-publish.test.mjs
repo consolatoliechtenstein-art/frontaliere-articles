@@ -654,7 +654,7 @@ test('create-article: i writer scrivono solo le lingue pubblicate e il record se
   // Sitemap hreflang: mai verso una lingua senza pagina.
   assert.match(CREATE_ARTICLE, /\.\.\.\['en', 'de', 'fr'\]\s+\.filter\(\(locale\) => articleLocales\(data\)\.includes\(locale\)\)/u);
   // Il record si scrive dopo recordSourceUrl (il tema e' nel ledger) e prima dello staging.
-  const ledger = CREATE_ARTICLE.indexOf('recordSourceUrl(sourceUrl, data.id, pageContent);', CREATE_ARTICLE.indexOf('beginRegisterLock(data.id);'));
+  const ledger = CREATE_ARTICLE.indexOf('recordSourceUrl(sourceUrl, data.id, pageContent);', CREATE_ARTICLE.indexOf('beginRegisterLock(data.id, articleLocales(data));'));
   const record = CREATE_ARTICLE.indexOf('writePartialResumeRecord(PARTIAL_RESUME_DIR', ledger);
   const staging = CREATE_ARTICLE.indexOf('gitAddAll(data);', record);
   const draftRemoval = CREATE_ARTICLE.indexOf('removePendingTranslationDraft(PENDING_TRANSLATION_DIR, data.id);', staging);
@@ -698,8 +698,8 @@ test('create-article: la ripresa consuma il tentativo su disco quando parte la c
   assert.match(fn, /for \(const locale of added\) \{\s+const bodyFile = /u);
   // Con lingue ancora in attesa il record conserva la bozza AGGIORNATA: il run dopo non
   // ricrea vuota la lingua appena aggiunta (il gate missingAtWrite scarterebbe la nuova).
-  assert.match(fn, /return \{ added, remaining, reason: 'added', draftData: data \};/u);
-  assert.match(block, /missingFields: remainingFields,\s+draft: \{ \.\.\.claimedRecord\.draft, data: outcome\.draftData \?\? claimedRecord\.draft\.data \},/u);
+  assert.match(fn, /return \{ added, remaining, reason: 'added', draftData: data, partialImageAlt: remainingImageAlt \};/u);
+  assert.match(block, /missingFields: remainingFields,\s+draft: \{\s+\.\.\.claimedRecord\.draft,\s+data: outcome\.draftData \?\? claimedRecord\.draft\.data,/u);
 });
 
 test('create-article: il gate fattuale della ripresa usa i campi scratch e li cancella anche se rigetta', () => {
