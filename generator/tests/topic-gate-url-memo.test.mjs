@@ -49,13 +49,13 @@ test('i timestamp futuri vengono rimossi prima del cap e non espellono memo vali
   const topicGateUrls = Object.fromEntries(
     Array.from({ length: TOPIC_GATE_URL_MAX - 1 }, (_, i) => [
       `frontaliere::valid-${i}`,
-      { section: 'frontaliere', ts: NOW - 100 + i },
+      { section: 'frontaliere', ts: NOW - TOPIC_GATE_URL_MAX + i },
     ]),
   );
   topicGateUrls['frontaliere::future'] = { section: 'frontaliere', ts: NOW + 1 };
 
   const t = recordTopicGateAbortedUrl(
-    { topicGateUrls },
+    { keywords: [], strikes: {}, topicGateUrls },
     'nuovo',
     'frontaliere',
     NOW,
