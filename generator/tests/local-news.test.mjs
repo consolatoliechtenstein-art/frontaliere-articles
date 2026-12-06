@@ -827,3 +827,33 @@ test('giro 11b / classe sigla: «(TI)» vale in ogni capitalizzazione, anche dop
   assert.equal(isTicinoLocalNews('INCIDENTE A PONTE TRESA (TI), DUE FERITI'), true);
   assert.equal(isTicinoLocalNews('Incidente a Ponte Tresa (TI), due feriti'), true);
 });
+
+// ── FR106: review PR #106 (head b200c15), Important: il «governo» generico non protegge un «Ticino» fiume ──────
+
+test('FR106: governo / Consiglio di Stato generici lontani dal «Ticino» non lo proteggono dalla lettura fiume', () => {
+  const kept = (text) => /ticino/i.test(restrictTextToTicino(text));
+  // Negativi: l'istituzione e' generica (italiana, lombarda, comunale) e la piena e' a Pavia.
+  for (const text of [
+    'Piena del Ticino a Pavia: il governo italiano stanzia fondi',
+    'Il governo lombardo promette aiuti dopo la piena del Ticino a Pavia',
+    'Il Consiglio di Stato respinge il ricorso su una diga sul Ticino a Pavia',
+    'Il governo stanzia fondi. Piena del Ticino a Pavia, argini sorvegliati',
+    'IL GOVERNO ITALIANO STANZIA FONDI PER LA PIENA DEL TICINO A PAVIA',
+  ]) {
+    assert.equal(kept(text), false, text);
+    assert.equal(isTicinoLocalNews(text), false, text);
+    assert.equal(countTicinoLocalNewsHits(text), 0, text);
+  }
+  // Positivi: l'istituzione e' attaccata a QUESTO «Ticino».
+  for (const text of [
+    'Il governo del Ticino presenta un piano per la piena',
+    'Il Governo Ticino finanzia gli argini del fiume',
+    'Il Consiglio di Stato del Ticino approva il piano contro la piena del fiume',
+    'Il governo del cantone Ticino finanzia la diga',
+    'Il Gran Consiglio vota il credito per la diga sul Ticino a Pavia',
+    'Il cantone finanzia gli argini del Ticino a Pavia',
+    'Il Ticino a Pavia per la fiera del turismo, governo in visita',
+  ]) assert.equal(kept(text), true, text);
+  // Un luogo del cantone nella stessa proposizione resta l'ancora, come prima.
+  assert.equal(kept('Il governo italiano segue la piena del Ticino a Bellinzona'), true);
+});

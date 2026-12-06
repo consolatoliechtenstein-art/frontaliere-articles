@@ -630,7 +630,23 @@ const TICINO_CANTON_PLACES_RE = namesRegExp([
  * A DEMONYM (ticinese, ticinesi) is NOT an institution: it proves nothing about which «Ticino»
  * the clause names («Piena del Ticino a Pavia, allerta per i ticinesi» is the river).
  */
-const CANTON_INSTITUTION_RE = /\b(?:cantone|canton|cantonale|cantonali|governo|consiglio di stato|gran consiglio|frontalier\w*)\b/;
+/**
+ * «governo» and «Consiglio di Stato» are generic words (the Italian government, the Italian Consiglio di Stato):
+ * anywhere in the clause they prove nothing about WHICH «Ticino» a water reading names. For the river reading
+ * (article + water noun) they protect only the occurrence they are attached to: «governo del Ticino»,
+ * «Governo Ticino», «Consiglio di Stato del Ticino». The other words of the list stay clause-wide: they are
+ * cantonal by themselves (cantone, Gran Consiglio, frontalieri).
+ */
+const GENERIC_INSTITUTION_RE = /\b(?:governo|consiglio di stato)\b/;
+const INSTITUTION_LINK_WORDS = new Set(['del', 'dello', 'della', 'di', 'il', 'lo', 'la', 'dei', 'canton', 'cantone']);
+function institutionAttachedTo(tokens, i) {
+  let j = i - 1;
+  for (let skipped = 0; j >= 0 && skipped < 2 && INSTITUTION_LINK_WORDS.has(tokens[j].norm); skipped += 1) j -= 1;
+  if (j < 0) return false;
+  if (tokens[j].norm === 'governo') return true;
+  return tokens[j].norm === 'stato' && tokens[j - 1]?.norm === 'di' && tokens[j - 2]?.norm === 'consiglio';
+}
+const STRONG_INSTITUTION_RE = /\b(?:cantone|canton|cantonale|cantonali|gran consiglio|frontalier\w*)\b/;
 
 function riverTicinoMasks(plain) {
   const masks = [];
@@ -650,7 +666,11 @@ function riverTicinoMasks(plain) {
     // The institutional protection is read ONCE, before any masking, and holds for EVERY
     // branch: a clause that speaks of the canton as an institution never loses «Ticino»
     // («Il governo del Ticino presenta un piano per la piena»).
-    if (CANTON_INSTITUTION_RE.test(norm)) continue;
+    // Cantonal words (cantone, Gran Consiglio, frontalieri) protect the whole clause; the generic
+    // «governo» / «Consiglio di Stato» protect it only where they are not contradicted by a water reading
+    // (see `institutionAttachedTo`).
+    if (STRONG_INSTITUTION_RE.test(norm)) continue;
+    const genericInstitution = GENERIC_INSTITUTION_RE.test(norm);
     const withoutTicino = tokens.map((t) => (t.norm === 'ticino' ? ' '.repeat(t.raw.length) : t.raw)).join(' ');
     const hasCantonPlace = TICINO_CANTON_PLACES_RE.test(normalizeText(withoutTicino))
       || mentionsAreaPlace(withoutTicino, AREAS.ticino);
@@ -667,7 +687,12 @@ function riverTicinoMasks(plain) {
         water = true;
         break;
       }
-      if ((articled && water) || basin) masks.push([start + tokens[i].start, start + tokens[i].end]);
+      // River reading: protected only by an institution attached to THIS «Ticino». Basin reading (no water
+      // noun): a generic institution anywhere in the clause still protects, as before.
+      const riverReading = articled && water;
+      if (riverReading ? !institutionAttachedTo(tokens, i) : (basin && !genericInstitution)) {
+        masks.push([start + tokens[i].start, start + tokens[i].end]);
+      }
     }
   }
   return masks;
