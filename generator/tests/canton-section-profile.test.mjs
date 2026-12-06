@@ -423,8 +423,8 @@ test('prompt cantonali: stesso formato di risposta delle storiche, cantone e con
   assert.match(prompt, /relevant=<yes\|no>; reason=<una frase di massimo 15 parole>/);
   assert.ok(prompt.includes(PROFILES.cantons.find((c) => c.code === 'TI').frontalieriContext.slice(0, 60)));
   const lines = cantonPromptLines(p);
-  assert.match(lines.topicalRelevanceGate, /"abort_topical_relevance": true/);
-  assert.match(lines.topicalRelevanceGate, /Il solo dominio locale.*non sono prove/);
+  assert.match(lines.topicalRelevanceGate(false), /"abort_topical_relevance": true/);
+  assert.match(lines.topicalRelevanceGate(false), /Il solo dominio locale.*non sono prove/);
   assert.match(lines.factCheckRelevance(false), /rilevanza_topica/);
   assert.match(lines.factCheckRelevance(false), /Il solo dominio locale.*non sono prove/);
   assert.match(lines.factCheckRelevance(true), /Il solo dominio locale.*non sono prove/);
@@ -509,7 +509,7 @@ test('create-article: i rami cantonali leggono il profilo, e le storiche restano
   for (const site of [
     /(?:const prompt =|return) IS_CANTON\n\s+\? cantonClassifierPrompt\(SECTION_PROFILE,/,
     /if \(IS_CANTON\) \{\n\s+return cantonHeadlineSelectionPrompt\(SECTION_PROFILE,/,
-    /const topicalRelevanceGate = IS_CANTON\n\s+\? CANTON_LINES\.topicalRelevanceGate/,
+    /const topicalRelevanceGate = IS_CANTON\n\s+\? CANTON_LINES\.topicalRelevanceGate\(localNewsSource\)/,
     /const systemRoleLine = IS_CANTON\n\s+\? CANTON_LINES\.systemRoleLine/,
     /const relevanceInstructions\s*=\s*IS_CANTON\s*\?\s*CANTON_LINES\.factCheckRelevance\(isEvergreenArticle\)\s*:\s*IS_FRONTALIERE\s*\?/,
     /const prompt = `\$\{evidencePrefix\}\\n\\n\$\{verificationInstructions\}\\n\\n\$\{relevanceInstructions\}\\n\\n\$\{proofSuffix\}\\n\\n\$\{proofResponseFormat\}`/,
@@ -574,7 +574,7 @@ const TI_PROFILE = buildCantonProfile('canton-ti', PROMPT_DEPS);
 const judgesOf = (profile) => ({
   classifier: cantonClassifierPrompt(profile, { headline: 'Lugano, rapina in gioielleria', sourceHint: 'www.laregione.ch', summary: '' }),
   selection: cantonHeadlineSelectionPrompt(profile, { headlineList: 'H1 » (www.tio.ch) Lugano, rapina in gioielleria', recentArticles: '', jsonQuoteSafetyRule: 'Regola JSON' }),
-  regola0: cantonPromptLines(profile).topicalRelevanceGate,
+  regola0: cantonPromptLines(profile).topicalRelevanceGate(profile.localNews),
   factCheck: cantonPromptLines(profile).factCheckRelevance(false),
 });
 

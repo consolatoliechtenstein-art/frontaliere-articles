@@ -503,6 +503,11 @@ test('il ramo NEWS cantonale porta i fatti annuali selezionati dalla cache', () 
   assert.match(pieno.prompt, /Fisco TI, dataset 2026/);
   assert.match(pieno.prompt, /Previdenza federale, dataset 2026/);
   const news = newsPrompt({}, 'canton-ti', deps);
+  assert.doesNotMatch(
+    news.prompt,
+    /Cronaca locale NEL Canton Ticino: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico/,
+    'il gate esteso per la cronaca va aggiunto solo quando la fonte e\' cronaca locale',
+  );
   assert.ok(
     news.estTokens <= PROMPT_TOKEN_CEILING,
     `prompt news canton-ti con fatti annuali stimato in ${news.estTokens}, sopra ${PROMPT_TOKEN_CEILING}`,

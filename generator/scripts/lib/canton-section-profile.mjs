@@ -1081,6 +1081,34 @@ Rispondi con un JSON object (no markdown, no code fences). Usa la CHIAVE della h
 export function cantonPromptLines(p) {
   const name = p.cantonName;
   const local = cantonLocalNewsText(p);
+  const topicalRelevanceGate = (localNewsSource = false) => {
+    const allowLocalNews = p.localNews === true && localNewsSource === true;
+    const localLine = allowLocalNews
+      ? `Cronaca locale NEL Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico (decisione del proprietario del 2026-12-05); per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`
+      : 'Cronaca locale NEL cantone con un impatto pratico documentato (strada chiusa, servizio interrotto, evacuazione)';
+    const nonRealLine = allowLocalNews
+      ? `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino, fatti di altri cantoni o paesi senza ricadute sul cantone.`
+      : 'cronaca nera, sport, cultura ed eventi senza impatto pratico, fatti di altri cantoni o paesi senza ricadute sul cantone.';
+    return `═══ REGOLA #0 — GATE DI RILEVANZA TOPICA (BLOCCANTE — PRIMA DI TUTTO) ═══
+
+Prima di scrivere, valuta se la fonte ha un nesso REALE e VERIFICABILE con chi vive o lavora nel Canton ${name}, frontalieri compresi. Esempi di nesso reale:
+- Lavoro nel cantone: assunzioni, licenziamenti, chiusure, salari, contratti collettivi
+- Fisco cantonale, imposta alla fonte, AVS/LPP, premi cassa malati e sussidi, permessi B/G
+- Governo e parlamento cantonale: leggi, preventivo, servizi pubblici
+- Casa e affitti, costo della vita nel cantone
+- Mobilità: strade, cantieri, chiusure, deviazioni, treni e bus, valichi di confine
+- ${localLine}
+${contextLine(p)}
+${cantonSourceGroundingRule(name)}
+NON sono nesso reale: ${nonRealLine}
+
+Se il nesso NON c'è, RIFIUTATI e restituisci SOLTANTO:
+{
+  "abort_topical_relevance": true,
+  "reason": "<1-2 frasi: perché la fonte non ha un nesso reale con chi vive o lavora nel Canton ${name}>"
+}
+NON inventare un angolo "implicazioni per i frontalieri" né consigli generici al posto del nesso.`;
+  };
   return Object.freeze({
     scanLabel: `🔍 Scansione fonti del Canton ${name} (${p.section})...\n`,
     phase1Label: `🤖 Fase 1: Ricerca articolo da fonti del Canton ${name}...\n`,
@@ -1098,29 +1126,7 @@ export function cantonPromptLines(p) {
    ${isEvergreen ? '' : "Se l'articolo è un commento generico attaccato a una notizia SENZA nesso concreto con chi vive o lavora nel cantone, il verdetto è FAIL."}`,
     systemRoleLine: `You write for "Frontaliere Ticino" (frontaliereticino.ch), Canton ${name} section — news that matters to people who live or work in the canton (including cross-border commuters): jobs and wages, cantonal tax and withholding tax, social insurance, permits, cantonal government decisions, housing, mobility and public services. The source may be in German or French: write the article in Italian. Based on the following source, write a blog article.`,
     reachLine: `- Spiega soltanto relazioni o confronti documentati che riguardano chi vive o lavora nel Canton ${name}; non inventare cambiamenti, conseguenze o consigli quando la fonte non li documenta`,
-    topicalRelevanceGate: `═══ REGOLA #0 — GATE DI RILEVANZA TOPICA (BLOCCANTE — PRIMA DI TUTTO) ═══
-
-Prima di scrivere, valuta se la fonte ha un nesso REALE e VERIFICABILE con chi vive o lavora nel Canton ${name}, frontalieri compresi. Esempi di nesso reale:
-- Lavoro nel cantone: assunzioni, licenziamenti, chiusure, salari, contratti collettivi
-- Fisco cantonale, imposta alla fonte, AVS/LPP, premi cassa malati e sussidi, permessi B/G
-- Governo e parlamento cantonale: leggi, preventivo, servizi pubblici
-- Casa e affitti, costo della vita nel cantone
-- Mobilità: strade, cantieri, chiusure, deviazioni, treni e bus, valichi di confine
-- ${p.localNews === true
-      ? `Cronaca locale NEL Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico (decisione del proprietario del 2026-12-05); per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`
-      : 'Cronaca locale NEL cantone con un impatto pratico documentato (strada chiusa, servizio interrotto, evacuazione)'}
-${contextLine(p)}
-${cantonSourceGroundingRule(name)}
-NON sono nesso reale: ${p.localNews === true
-      ? `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino, fatti di altri cantoni o paesi senza ricadute sul cantone.`
-      : 'cronaca nera, sport, cultura ed eventi senza impatto pratico, fatti di altri cantoni o paesi senza ricadute sul cantone.'}
-
-Se il nesso NON c'è, RIFIUTATI e restituisci SOLTANTO:
-{
-  "abort_topical_relevance": true,
-  "reason": "<1-2 frasi: perché la fonte non ha un nesso reale con chi vive o lavora nel Canton ${name}>"
-}
-NON inventare un angolo "implicazioni per i frontalieri" né consigli generici al posto del nesso.`,
+    topicalRelevanceGate,
     styleColorLine: `Colore locale: comuni, enti e istituzioni del Canton ${name} (governo e parlamento cantonale, uffici cantonali) citati dalla fonte; cifre in CHF.`,
     systemRoleQualifier: `di affari del Canton ${name}`,
     expandPersona: `Sei un giornalista esperto di affari del Canton ${name} (lavoro, fisco, servizi, mobilità).`,

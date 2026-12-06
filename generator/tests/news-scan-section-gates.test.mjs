@@ -690,7 +690,7 @@ test('canton-ti: ammissione, filtro «fuori tema» di scan e gate finale danno l
   const judges = {
     classifier: cantonClassifierPrompt(TI.cantonProfile, { headline: 'x', sourceHint: '', summary: '' }),
     selection: cantonHeadlineSelectionPrompt(TI.cantonProfile, { headlineList: 'H1 » x', recentArticles: '', jsonQuoteSafetyRule: '' }),
-    regola0: lines.topicalRelevanceGate,
+    regola0: lines.topicalRelevanceGate(true),
     factCheck: lines.factCheckRelevance(false),
   };
   for (const [name, text] of Object.entries(judges)) {

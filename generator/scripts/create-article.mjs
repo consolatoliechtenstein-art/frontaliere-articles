@@ -13130,7 +13130,7 @@ AVS/AHV, LPP/BVG, LAMal/KVG, imposta federale diretta, IVA, SECO, UST/BFS, BNS/S
     : `- Collega agli strumenti del sito solo se direttamente pertinenti al fatto e senza presentarli come consiglio fiscale o finanziario`;
 
   const topicalRelevanceGate = IS_CANTON
-    ? CANTON_LINES.topicalRelevanceGate
+    ? CANTON_LINES.topicalRelevanceGate(localNewsSource)
     : IS_FRONTALIERE
     ? `═══ REGOLA #0 — GATE DI RILEVANZA TOPICA (BLOCCANTE — PRIMA DI TUTTO) ═══
 
