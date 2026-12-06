@@ -4,13 +4,41 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-zh::https://www.tagesanzeiger.ch/eu-vertraege-stadtpraesident-golta-warnt-vor-staendemehr-681386517669": {
+    "canton-zh::prespend-relevance:a670ce8c:https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261205j_ktzuerich_fahrfaehigkeit.html#d1529e65": {
       "section": "canton-zh",
-      "ts": 1795864929261
+      "ts": 1796492319573
     },
-    "canton-zh::https://www.tagesanzeiger.ch/zumikon-steuerfuss-sinkt-auf-historische-70-prozent-525268667554": {
+    "canton-zh::prespend-relevance:a670ce8c:https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261204x_flughafen_marihuana.html#ffdf6837": {
       "section": "canton-zh",
-      "ts": 1795888030185
+      "ts": 1796492319573
+    },
+    "canton-zh::prespend-relevance:a670ce8c:https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261203b_hettlingen_vukoezeugen.html#07895313": {
+      "section": "canton-zh",
+      "ts": 1796492319573
+    },
+    "canton-zh::prespend-relevance:a670ce8c:https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261203k_wallisellen_brand.html#0bdcfffc": {
+      "section": "canton-zh",
+      "ts": 1796492319573
+    },
+    "canton-zh::prespend-relevance:a670ce8c:https://www.tagesanzeiger.ch/marihuana-zoll-findet-1000-kilo-am-flughafen-zuerich-564358308490#8c774d92": {
+      "section": "canton-zh",
+      "ts": 1796492319573
+    },
+    "canton-zh::prespend-relevance:a670ce8c:https://www.tagesanzeiger.ch/zuerich-linke-wollen-schriftdeutsch-im-gemeinderat-419722931084#d5d27af7": {
+      "section": "canton-zh",
+      "ts": 1796492319573
+    },
+    "canton-zh::prespend-relevance:a670ce8c:https://www.tagesanzeiger.ch/zuerich-sommerbaeder-sollen-ab-7-uhr-oeffnen-455411174672#e57b8c67": {
+      "section": "canton-zh",
+      "ts": 1796492319573
+    },
+    "canton-zh::prespend-relevance:a670ce8c:https://www.tagesanzeiger.ch/winterthur-wechsel-im-stadtparlament-923889806986#2415093a": {
+      "section": "canton-zh",
+      "ts": 1796492319573
+    },
+    "canton-zh::prespend-relevance:a670ce8c:https://www.tagesanzeiger.ch/winterthur-stadtpolizei-zeigt-5-autofahrende-wegen-eis-an-905176521709#6a53a4e0": {
+      "section": "canton-zh",
+      "ts": 1796537177806
     }
   }
 }

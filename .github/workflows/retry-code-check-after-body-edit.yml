@@ -127,12 +127,9 @@ jobs:
             const withRuntimeReadToken = options => runtimeReadToken
               ? {
                 ...options,
-                request: {
-                  ...(options.request || {}),
-                  headers: {
-                    ...(options.request?.headers || {}),
-                    authorization: `token ${runtimeReadToken}`,
-                  },
+                headers: {
+                  ...(options.headers || {}),
+                  authorization: `token ${runtimeReadToken}`,
                 },
               }
               : options;

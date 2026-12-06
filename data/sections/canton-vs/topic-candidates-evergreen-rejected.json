@@ -4,25 +4,29 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-vs::https://www.pomona.ch/story/834943/fahrplanwechsel-am-13-dezember-was-sich-f%c3%bcr-das-wallis-%c3%a4ndert": {
+    "canton-vs::prespend-relevance:f77de7b4:https://www.ossolanews.it/2026/12/05/leggi-notizia/argomenti/politica-27/articolo/frontalieri-meno-risorse-ai-comuni-del-vco-il-movimento-5-stelle-chiede-chiarezza.html#aaf43a19": {
       "section": "canton-vs",
-      "ts": 1796363073612
+      "ts": 1796515583012
+    },
+    "canton-vs::https://www.pomona.ch/story/835283/bundespl%c3%a4ne-gef%c3%a4hrden-industrielles-entwicklungspotenzial-in-chippis": {
+      "section": "canton-vs",
+      "ts": 1796515627403
     },
     "canton-vs::https://www.pomona.ch/story/834990/kanton-wallis-plant-neue-objektsteuer-f%c3%bcr-zweitwohnungen": {
       "section": "canton-vs",
-      "ts": 1796363083114
+      "ts": 1796540712400
     },
-    "canton-vs::https://www.pomona.ch/story/830997/einen-monat-vor-der-hochzeit-so-regelt-die-neue-stadt-visp-steuern-geb%c3%bchren-und-rechte": {
+    "canton-vs::https://canal9.ch/de/medizinische-grundversorgung-eroffnung-des-gesundheitszentrums-im-goms": {
       "section": "canton-vs",
-      "ts": 1796363096140
-    },
-    "canton-vs::https://www.pomona.ch/story/831005/neue-fernw%c3%a4rmezentrale-versorgt-den-norden-von-sitten-mit-erneuerbarer-energie": {
-      "section": "canton-vs",
-      "ts": 1796363103858
+      "ts": 1796540836449
     },
     "canton-vs::https://www.pomona.ch/story/834976/stadt-sitten-budgetiert-f%c3%bcr-2027-ein-defizit-von-342-millionen-franken": {
       "section": "canton-vs",
-      "ts": 1796363109895
+      "ts": 1796540877487
+    },
+    "canton-vs::https://www.pomona.ch/story/827113/das-neue-gesundheitszentrum-im-goms-ist-er%c3%b6ffnet": {
+      "section": "canton-vs",
+      "ts": 1796540888127
     }
   }
 }

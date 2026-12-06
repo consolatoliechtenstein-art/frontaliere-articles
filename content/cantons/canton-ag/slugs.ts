@@ -38,6 +38,8 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'muelimaert-lenzburg-gas-evacuazione': { it: 'muelimaert-lenzburg-gas-evacuazione', en: 'muelimaert-lenzburg-gas-evacuation', de: 'muelimaert-lenzburg-gas-evakuierung', fr: 'muelimaert-lenzburg-evacuation-gaz' },
  'baden-energiestadt-gold-sei-volte': { it: 'baden-energiestadt-gold-sei-volte', en: 'baden-energiestadt-gold-six-times', de: 'baden-energiestadt-gold-sechs-mal', fr: 'baden-energiestadt-gold-six-fois' },
  'qps-engineering-eiken-trasferimento': { it: 'qps-engineering-eiken-trasferimento', en: 'qps-engineering-eiken-transfer', de: 'qps-engineering-eiken-umzug', fr: 'qps-engineering-eiken-transfert' },
+ 'argovia-uso-gomma-polizia': { it: 'argovia-uso-gomma-polizia', en: 'aargau-rubber-shot-police-records', de: 'aargau-gummischrot-polizeieinsaetze', fr: 'argovie-tirs-caoutchouc-police' },
+ 'argovia-servizi-premi-2027': { it: 'argovia-servizi-premi-2027', en: 'aargau-services-premium-subsidy-2027', de: 'aargau-dienste-praemienverbilligung-2027', fr: 'argovie-services-reduction-primes-2027' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

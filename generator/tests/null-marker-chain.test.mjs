@@ -719,6 +719,9 @@ describe('slug: un titolo `Null` non produce /de/blog/null', () => {
         },
       },
       { 'blog.article.articolo-null-legittimo.title': 'Titolo' },
+      new Set(),
+      {},
+      () => true,
     );
     assert.equal(count, 1);
     assert.match(xml, /\/articoli-frontaliere\/articolo-valido\//);

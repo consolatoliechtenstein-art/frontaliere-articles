@@ -4,8 +4,8 @@
   "section": "canton-appenzello",
   "canton": "APPENZELLO",
   "topic": "servizi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "d868ab4c115a6a74a06a949d1693e945c3b2b036bde5837bc40a4c40a29dda16",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "4e68cdfe5882d5585f114d92b3cb1d290e11be37df391ecf28cd3f281e97920a",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,17 +14,17 @@
     },
     {
       "id": "aste-targhe",
-      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "updatedAt": "2026-12-05T20:28:48.727Z",
       "keyFacts": 1
     },
     {
       "id": "meteo",
-      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "updatedAt": "2026-12-06T01:52:01.762Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -74,6 +74,13 @@
           "description": "Aste ufficiali di targhe in corso nel cantone, con le offerte più alte al momento della rilevazione.",
           "items": [
             {
+              "label": "AR5650",
+              "value": "800 CHF",
+              "detail": "offerta attuale",
+              "date": "2026-12-13T17:00:00.000Z",
+              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
+            },
+            {
               "label": "AR8676",
               "value": "800 CHF",
               "detail": "offerta attuale",
@@ -86,18 +93,11 @@
               "detail": "offerta attuale",
               "date": "2026-12-13T17:00:00.000Z",
               "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1809"
-            },
-            {
-              "label": "AR5650",
-              "value": "750 CHF",
-              "detail": "offerta attuale",
-              "date": "2026-12-13T17:00:00.000Z",
-              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
             }
           ],
           "sourceName": "Ufficio cantonale della circolazione",
           "sourceUrl": "https://ai.ch/themen/mobilitaet-und-verkehr/strassenverkehr/kontrollschilder#liste-freie-kontrollschilder",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -106,17 +106,17 @@
           "items": [
             {
               "label": "Appenzell",
-              "value": "-3 °C",
-              "detail": "oggi da -5 a 3 °C"
+              "value": "-4 °C",
+              "detail": "oggi da -5 a 1 °C"
             },
             {
               "label": "Herisau",
-              "value": "-2 °C",
-              "detail": "oggi da -3 a 0 °C"
+              "value": "-4 °C",
+              "detail": "oggi da -4 a -1 °C"
             }
           ],
           "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -149,7 +149,7 @@
               "url": "https://ar.ch/verwaltung/departement-gesundheit-und-soziales/news-aus-dem-departement/detail/news/bruno-streule-wird-neuer-leiter-des-amts-fuer-gesundheit/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -237,7 +237,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "APPENZELLO",
@@ -284,6 +284,13 @@
           "description": "Official number plate auctions running in the canton, with the highest bids at the time of the snapshot.",
           "items": [
             {
+              "label": "AR5650",
+              "value": "800 CHF",
+              "detail": "current bid",
+              "date": "2026-12-13T17:00:00.000Z",
+              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
+            },
+            {
               "label": "AR8676",
               "value": "800 CHF",
               "detail": "current bid",
@@ -296,18 +303,11 @@
               "detail": "current bid",
               "date": "2026-12-13T17:00:00.000Z",
               "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1809"
-            },
-            {
-              "label": "AR5650",
-              "value": "750 CHF",
-              "detail": "current bid",
-              "date": "2026-12-13T17:00:00.000Z",
-              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
             }
           ],
           "sourceName": "Cantonal road traffic office",
           "sourceUrl": "https://ai.ch/themen/mobilitaet-und-verkehr/strassenverkehr/kontrollschilder#liste-freie-kontrollschilder",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -316,17 +316,17 @@
           "items": [
             {
               "label": "Appenzell",
-              "value": "-3 °C",
-              "detail": "today from -5 to 3 °C"
+              "value": "-4 °C",
+              "detail": "today from -5 to 1 °C"
             },
             {
               "label": "Herisau",
-              "value": "-2 °C",
-              "detail": "today from -3 to 0 °C"
+              "value": "-4 °C",
+              "detail": "today from -4 to -1 °C"
             }
           ],
           "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -359,7 +359,7 @@
               "url": "https://ar.ch/verwaltung/departement-gesundheit-und-soziales/news-aus-dem-departement/detail/news/bruno-streule-wird-neuer-leiter-des-amts-fuer-gesundheit/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -439,7 +439,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "APPENZELLO",
@@ -486,6 +486,13 @@
           "description": "Laufende offizielle Kontrollschild-Auktionen im Kanton mit den höchsten Geboten zum Zeitpunkt der Erhebung.",
           "items": [
             {
+              "label": "AR5650",
+              "value": "800 CHF",
+              "detail": "aktuelles Gebot",
+              "date": "2026-12-13T17:00:00.000Z",
+              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
+            },
+            {
               "label": "AR8676",
               "value": "800 CHF",
               "detail": "aktuelles Gebot",
@@ -498,18 +505,11 @@
               "detail": "aktuelles Gebot",
               "date": "2026-12-13T17:00:00.000Z",
               "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1809"
-            },
-            {
-              "label": "AR5650",
-              "value": "750 CHF",
-              "detail": "aktuelles Gebot",
-              "date": "2026-12-13T17:00:00.000Z",
-              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
             }
           ],
           "sourceName": "Kantonales Strassenverkehrsamt",
           "sourceUrl": "https://ai.ch/themen/mobilitaet-und-verkehr/strassenverkehr/kontrollschilder#liste-freie-kontrollschilder",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -518,17 +518,17 @@
           "items": [
             {
               "label": "Appenzell",
-              "value": "-3 °C",
-              "detail": "heute -5 bis 3 °C"
+              "value": "-4 °C",
+              "detail": "heute -5 bis 1 °C"
             },
             {
               "label": "Herisau",
-              "value": "-2 °C",
-              "detail": "heute -3 bis 0 °C"
+              "value": "-4 °C",
+              "detail": "heute -4 bis -1 °C"
             }
           ],
           "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -561,7 +561,7 @@
               "url": "https://ar.ch/verwaltung/departement-gesundheit-und-soziales/news-aus-dem-departement/detail/news/bruno-streule-wird-neuer-leiter-des-amts-fuer-gesundheit/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -641,7 +641,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "APPENZELLO",
@@ -688,6 +688,13 @@
           "description": "Enchères officielles de plaques d’immatriculation en cours dans le canton, avec les offres les plus élevées au moment du relevé.",
           "items": [
             {
+              "label": "AR5650",
+              "value": "800 CHF",
+              "detail": "offre actuelle",
+              "date": "2026-12-13T17:00:00.000Z",
+              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
+            },
+            {
               "label": "AR8676",
               "value": "800 CHF",
               "detail": "offre actuelle",
@@ -700,18 +707,11 @@
               "detail": "offre actuelle",
               "date": "2026-12-13T17:00:00.000Z",
               "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1809"
-            },
-            {
-              "label": "AR5650",
-              "value": "750 CHF",
-              "detail": "offre actuelle",
-              "date": "2026-12-13T17:00:00.000Z",
-              "url": "https://eauktion.ar.ch/ecari-auction/ui/app/details/app?id=1810"
             }
           ],
           "sourceName": "Office cantonal de la circulation",
           "sourceUrl": "https://ai.ch/themen/mobilitaet-und-verkehr/strassenverkehr/kontrollschilder#liste-freie-kontrollschilder",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -720,17 +720,17 @@
           "items": [
             {
               "label": "Appenzell",
-              "value": "-3 °C",
-              "detail": "aujourd’hui de -5 à 3 °C"
+              "value": "-4 °C",
+              "detail": "aujourd’hui de -5 à 1 °C"
             },
             {
               "label": "Herisau",
-              "value": "-2 °C",
-              "detail": "aujourd’hui de -3 à 0 °C"
+              "value": "-4 °C",
+              "detail": "aujourd’hui de -4 à -1 °C"
             }
           ],
           "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -763,7 +763,7 @@
               "url": "https://ar.ch/verwaltung/departement-gesundheit-und-soziales/news-aus-dem-departement/detail/news/bruno-streule-wird-neuer-leiter-des-amts-fuer-gesundheit/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -835,7 +835,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

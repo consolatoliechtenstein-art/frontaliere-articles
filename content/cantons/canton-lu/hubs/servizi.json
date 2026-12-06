@@ -4,8 +4,8 @@
   "section": "canton-lu",
   "canton": "LU",
   "topic": "servizi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "6df6a4917db33f983d32a2b50d6be6ee7d10b019ffa5d18a0b147308e497f51a",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "0c21265f395fed30b4cdf7190acc59ffa03c7d94f097731fc02fbc6343a7fc9d",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,12 +14,12 @@
     },
     {
       "id": "meteo",
-      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "updatedAt": "2026-12-06T01:52:01.762Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -71,11 +71,11 @@
             {
               "label": "Luzern",
               "value": "0 °C",
-              "detail": "oggi da 0 a 2 °C"
+              "detail": "oggi da -1 a 1 °C"
             }
           ],
           "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -108,7 +108,7 @@
               "url": "https://www.lups.ch/2026/08/26/luzerner-psychiatrie-ag-feiert-20-jahr-jubilaeum-und-stellt-weichen-fuer-die-zukunft/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -188,7 +188,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "LU",
@@ -237,11 +237,11 @@
             {
               "label": "Luzern",
               "value": "0 °C",
-              "detail": "today from 0 to 2 °C"
+              "detail": "today from -1 to 1 °C"
             }
           ],
           "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -274,7 +274,7 @@
               "url": "https://www.lups.ch/2026/08/26/luzerner-psychiatrie-ag-feiert-20-jahr-jubilaeum-und-stellt-weichen-fuer-die-zukunft/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -349,7 +349,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "LU",
@@ -398,11 +398,11 @@
             {
               "label": "Luzern",
               "value": "0 °C",
-              "detail": "heute 0 bis 2 °C"
+              "detail": "heute -1 bis 1 °C"
             }
           ],
           "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -435,7 +435,7 @@
               "url": "https://www.lups.ch/2026/08/26/luzerner-psychiatrie-ag-feiert-20-jahr-jubilaeum-und-stellt-weichen-fuer-die-zukunft/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -510,7 +510,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "LU",
@@ -559,11 +559,11 @@
             {
               "label": "Luzern",
               "value": "0 °C",
-              "detail": "aujourd’hui de 0 à 2 °C"
+              "detail": "aujourd’hui de -1 à 1 °C"
             }
           ],
           "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -596,7 +596,7 @@
               "url": "https://www.lups.ch/2026/08/26/luzerner-psychiatrie-ag-feiert-20-jahr-jubilaeum-und-stellt-weichen-fuer-die-zukunft/"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -668,7 +668,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

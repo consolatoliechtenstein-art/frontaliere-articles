@@ -385,6 +385,8 @@ import {
   withCodexTranslationLane,
   codexCallDeadlineMs,
   initialTranslationDeadlineMs,
+  withCodexTranslateScopedDeadline,
+  CODEX_PROCESS_DEADLINE_STOP_REASON,
   CODEX_TRANSLATE_TRANSPORT_RETRIES,
   CODEX_TRANSLATE_MIN_CALL_MS,
   getCascadeStats,
@@ -406,10 +408,34 @@ import {
   resetBodyTranslationPending,
   markBodyTranslationPending,
   isBodyTranslationPending,
+  pendingBodyTranslations,
   retryPendingBodyTranslations,
   pendingBodyCorrection,
   assertNoPendingBodyTranslations,
 } from './lib/free-mt-recovery.mjs';
+import {
+  partialTranslationPublishEnabled,
+  partialResumeDirFor,
+  planPartialPublish,
+  stripLocalesFromArticle,
+  articleLocales,
+  missingLocalesOf,
+  contentByPublishedLocale,
+  buildPartialResumeRecord,
+  listPartialResumeRecords,
+  resolvePartialResumeCandidate,
+  claimPartialResumeAttempt,
+  updatePartialResumeRecord,
+  removePartialResumeRecord,
+  writePartialResumeRecord,
+  removeStrayPartialResumeTempFiles,
+  addLocaleToSlugRow,
+  readSlugRow,
+  strippedImageAltOf,
+  restoreImageAltForLocales,
+  missingPublicationFields,
+  fallbackImageAlt,
+} from './lib/partial-translation-publish.mjs';
 import {
   listPendingTranslationDrafts,
   missingPendingTranslationFields,
@@ -418,8 +444,20 @@ import {
   writePendingTranslationDraft,
   removePendingTranslationDraft,
   MAX_PENDING_TRANSLATION_ATTEMPTS,
+  parsePendingTranslationResumeMs,
+  resolvePendingTranslationResumeBudget,
+  shouldScanAfterResume,
+  findPendingDraftConflict,
+  headlineSimilarity as sharedHeadlineSimilarity,
+  knownSourceValuesFor,
+  createProviderExhaustionTracker,
+  classifyPendingResumeEnd,
+  captureResumeResidueSnapshot,
+  restoreResumeResidue,
+  recordResumeResidueOverwrite,
 } from './lib/pending-article-translations.mjs';
 import { escapeRegExpLiteral } from './lib/escape-regexp.mjs';
+import { applyArticleTranslateCodexBudget } from './lib/article-translate-budget-env.mjs';
 import {
   isReservedPublishedSlug,
   findArticleIdentityServiceMarkers,
@@ -451,6 +489,8 @@ import {
   assertPlainExcerpt,
   assertPlainDescriptionFields,
   repairGeneratedArticleDescriptions,
+  selectCompleteExcerptSource,
+  minimumDescriptionLength,
 } from './lib/article-excerpt.mjs';
 import { DOMAIN_DUP_STOPLIST, filterDistinctive } from './lib/dup-stoplist.mjs';
 import { JSON_QUOTE_SAFETY_RULE_IT, describeJsonParseError, describeRawForDiagnostics, repairLlmJson } from './lib/llm-json-repair.mjs';
@@ -643,6 +683,8 @@ import { corpusPath, resolveGitAddPaths } from './lib/corpus-paths.mjs';
 import {
   ARTICLE_SLUG_LOCALES,
   assertLocalizedSlugCandidateUnique,
+  findLocalizedSlugOwner,
+  parseLocalizedArticleSlugMap,
 } from '../../scripts/lib/article-slug-uniqueness.mjs';
 import { activeCorpusCoreMap } from '../../scripts/lib/corpus-sections.mjs';
 import { familySourceTransitionState } from '../../scripts/lib/section-registry.mjs';
@@ -741,7 +783,7 @@ import {
 // va data da un posto solo (AGENTS.md #6).
 import { SECTIONS as ARTICLE_SURFACES } from '../../scripts/lib/article-surfaces.mjs';
 import { reportStrippedControlChars } from './lib/control-char-write-report.mjs';
-import { createRunDeadline, parseWallMs, DEFAULT_SOFT_WALL_MS } from './lib/run-deadline.mjs';
+import { createRunDeadline, parseWallMs, priorJobElapsedMs, DEFAULT_SOFT_WALL_MS } from './lib/run-deadline.mjs';
 import {
   IRPEF_ANNO_CORRENTE,
   IRPEF_ANNO_PRECEDENTE,
@@ -755,6 +797,7 @@ import {
   REGISTER_LOCK_KIND_ARTICLE_REFRESH,
   resolveRegisterLock as resolveRegisterLockImpl,
   registerLockFile,
+  normalizeRegisterLockLocales,
   assertSectionConfigKeys,
   RegisterLockError,
   isRegisterLockError,
@@ -785,12 +828,14 @@ import {
   CANTON_NONNEWS_POOL_ID,
   COVERAGE_WINDOW_DAYS as NONNEWS_COVERAGE_WINDOW_DAYS,
   buildNonNewsSourceContent,
+  GENERATION_RATE_LIMIT_RETRY as NONNEWS_RATE_LIMIT_RETRY,
   fetchSourcePage as fetchNonNewsSourcePage,
   isNonNewsSection,
   loadTopicPool as loadNonNewsTopicPool,
   pickNonNewsTopic,
   sourceCoveredWithin,
   validateTopicPool as validateNonNewsTopicPool,
+  withRateLimitRetry as withNonNewsRateLimitRetry,
 } from './lib/canton-nonnews.mjs';
 // Selezione per domanda di ricerca nelle sezioni cantonali (F6.2): locale, senza LLM.
 import {
@@ -2459,8 +2504,9 @@ export function computeMaxGenerationAttempts(
 const RUN_REPORT = {
   startedAt: new Date().toISOString(),
   endedAt: null,
-  // F3.A.5: scadenze del run. `draftPassedGates` = una bozza IT ha superato i gate
-  // deterministici (la scadenza morbida non vale piu'); `deadlineApplied` = soft|hard|sigterm|null.
+  // F3.A.5: scadenze del run. `draftPassedGates` = una bozza IT e' stata verificata
+  // (gate deterministici e fact-check LLM: la scadenza morbida non vale piu' finche'
+  // la bozza resta viva); `deadlineApplied` = soft|hard|sigterm|null.
   draftPassedGates: false,
   deadlineApplied: null,
   softWallMs: null,
@@ -3931,7 +3977,7 @@ function ensureCantonSectionFiles() {
   }
 }
 
-function beginRegisterLock(id) {
+function beginRegisterLock(id, locales) {
   // SECTION_NAME travels INTO the lock file: `generate-article.yml` runs the
   // two sections in the same checkout (the retry chain alternates them), so
   // the process that later resolves the lock is routinely running as the
@@ -3939,7 +3985,7 @@ function beginRegisterLock(id) {
   // for a svizzera id in the frontaliere files, find it nowhere, and clear
   // the marker as "nothing written" over a split corpus.
   ensureCantonSectionFiles();
-  return beginRegisterLockImpl(PROJECT_ROOT, id, SECTION_NAME);
+  return beginRegisterLockImpl(PROJECT_ROOT, id, SECTION_NAME, { locales });
 }
 
 function endRegisterLock() {
@@ -4004,7 +4050,7 @@ export function endExistingArticleRefreshLock() {
 // them, so a genuinely split corpus would be classified `nothing-written` and
 // the marker cleared. An unknown recorded section is a hard error: silently
 // falling back to the current one is exactly the mis-comparison above.
-function registerLockTargets(id, sectionName = SECTION_NAME) {
+function registerLockTargets(id, sectionName = SECTION_NAME, locales) {
   const section = ARTICLE_SECTION_CONFIGS[sectionName];
   if (!section) {
     // `RegisterLockError` e non `Error`: questo throw esce da dentro
@@ -4053,7 +4099,9 @@ function registerLockTargets(id, sectionName = SECTION_NAME) {
     { label: corpusPath(section.registryFile), absPath: resolve(section.registryFile), needle: `id: '${id}'` },
     { label: corpusPath(section.seoFile), absPath: resolve(section.seoFile), needle: `'blog-${id}':` },
   ];
-  for (const locale of ['it', 'en', 'de', 'fr']) {
+  // Solo le lingue effettivamente pubblicate (registrate nel lock): una lingua
+  // parziale non ha meta ne' body, e aspettarli darebbe uno SPLIT inesistente.
+  for (const locale of normalizeRegisterLockLocales(locales)) {
     const metaFile = `services/locales/${section.metaPrefix}-${locale}.ts`;
     const bodyFile = `services/locales/${section.bodyDir}/${locale}/${id}.ts`;
     targets.push({ label: corpusPath(metaFile), absPath: resolve(metaFile), needle: `blog.article.${id}.` });
@@ -4382,6 +4430,9 @@ const SOURCE_URLS_FILE = SECTION.sourceUrlsFile;
 // i path di sempre. Gli wrapper tengono i nomi dei call site storici.
 const SECTION_STATE_PATHS = SECTION.statePaths || null;
 const PENDING_TRANSLATION_DIR = SECTION.pendingTranslationDir;
+// Record di ripresa della pubblicazione parziale (decisione 17): accanto alle
+// bozze pending, fuori da `dist/api`. `null` se la sezione non ha bozze.
+const PARTIAL_RESUME_DIR = partialResumeDirFor(PENDING_TRANSLATION_DIR);
 function sectionStateOpts(key) {
   return SECTION_STATE_PATHS ? { path: SECTION_STATE_PATHS[key] } : {};
 }
@@ -4703,18 +4754,37 @@ function isGoogleNewsRssUrl(rawUrl) {
   }
 }
 
-function stripNewsSourceSuffix(title) {
-  return String(title || '')
-    .replace(/\s+-\s+[^-]{2,80}$/u, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+// Una sola implementazione (lib/pending-article-translations.mjs), con la
+// containment limitata ai titoli con almeno 3 token distintivi: serve a
+// `resolveGoogleNewsHeadline` per scegliere QUALE pagina diventa la fonte, e un
+// titolo breve contenuto in uno lungo non e' la stessa notizia.
+function headlineSimilarity(a, b, options) {
+  return sharedHeadlineSimilarity(a, b, options);
 }
 
-function headlineSimilarity(a, b) {
-  const aTokens = filterDistinctive(tokenizeIt(stripNewsSourceSuffix(a)));
-  const bTokens = filterDistinctive(tokenizeIt(stripNewsSourceSuffix(b)));
-  if (aTokens.length === 0 || bTokens.length === 0) return 0;
-  return Math.max(jaccardSim(aTokens, bTokens), containmentSim(aTokens, bTokens), containmentSim(bTokens, aTokens));
+// Le testate configurate della sezione (URL delle fonti): per togliere da un
+// titolo il suffisso «- Fonte» solo quando e' davvero una testata nota.
+function configuredNewsSourceNames() {
+  try {
+    return (SECTION.newsSources || [])
+      .map((entry) => (typeof entry === 'string' ? entry : entry?.url))
+      .filter((value) => typeof value === 'string' && value);
+  } catch {
+    return [];
+  }
+}
+
+// I segnali Trends sono brevi per natura (spesso 0-2 token distintivi dopo la
+// stoplist di dominio): per loro la containment resta incondizionata, e' il
+// comportamento su cui si regge l'aggancio dell'evidenza.
+function trendSignalSimilarity(signal, evidence, options = {}) {
+  return sharedHeadlineSimilarity(signal, evidence, {
+    minContainmentTokens: 0,
+    sources: [
+      ...(Array.isArray(options?.sources) ? options.sources : []),
+      ...configuredNewsSourceNames(),
+    ],
+  });
 }
 
 function isTrendBackedDiscoveryCandidate(candidate) {
@@ -4794,7 +4864,15 @@ function resolveGoogleNewsHeadline(candidate, provenHeadlines) {
   let bestScore = 0;
   for (const h of provenHeadlines || []) {
     if (!h?.url || isGoogleNewsRssUrl(h.url)) continue;
-    const score = headlineSimilarity(candidate.headline, h.headline);
+    // Il suffisso di un titolo si toglie solo se e' la testata nota di uno dei
+    // due (feed, host o fonti configurate): un sottotitolo resta nel titolo.
+    const score = headlineSimilarity(candidate.headline, h.headline, {
+      sources: [
+        ...knownSourceValuesFor(candidate),
+        ...knownSourceValuesFor(h),
+        ...configuredNewsSourceNames(),
+      ],
+    });
     if (score > bestScore) {
       best = h;
       bestScore = score;
@@ -16648,6 +16726,46 @@ function removeFaqPairsWithRejectedControls(content, locale) {
 // qui e non in un secondo parametro per non cambiare la firma della funzione.
 const RESUME_ONLY_MISSING_TRANSLATIONS = new WeakSet();
 
+// Pubblicazione parziale (decisione 17): gli articoli per cui, al terzo
+// tentativo, una lingua incompleta si toglie invece di scartare la bozza. La
+// marca e' una proprieta' NON enumerabile di `data` (non entra in JSON ne' nei
+// file) e si imposta solo con `PARTIAL_TRANSLATION_PUBLISH` acceso e a budget
+// esaurito. Non e' un binding del modulo: il blocco della seconda corsia dei
+// body si esegue isolato nei test e deve restare autosufficiente a flag spento.
+const PARTIAL_PUBLISH_ALLOWED_KEY = '_partialPublishAllowed';
+
+/**
+ * Toglie dall'articolo le lingue con campi mancanti e ne ricorda il motivo
+ * (`_partialPlan`, non enumerabile) per il record di ripresa. Falso se non si
+ * puo' pubblicare senza di esse (manca l'italiano o non manca niente).
+ */
+function applyPartialPublish(data, missingFields) {
+  const plan = planPartialPublish(data, missingFields);
+  if (!plan.ok) return false;
+  stripLocalesFromArticle(data, plan.missingLocales);
+  const previous = data._partialPlan || { missingLocales: [], missingFields: [] };
+  Object.defineProperty(data, '_partialPlan', {
+    value: {
+      missingLocales: [...new Set([...previous.missingLocales, ...plan.missingLocales])],
+      missingFields: [...new Set([...previous.missingFields, ...missingFields])],
+    },
+    configurable: true,
+    writable: true,
+    enumerable: false,
+  });
+  console.error(
+    `PARTIAL_PUBLISH section=${SECTION_NAME} article=${safeSignalTextForLog(data.id, null, '[signal article id redacted]')} `
+    + `missing=${plan.missingLocales.join(',')} published=${articleLocales(data).join(',')}`,
+  );
+  return true;
+}
+
+// Il recupero per campo di translateArticle assorbe gli errori dei provider
+// (un campo resta in attesa e il run continua): qui si raccoglie il segnale di
+// esaurimento perche' la fine della ripresa possa distinguerlo da un rifiuto
+// del contratto del body. Vedi `classifyPendingResumeEnd`.
+const _translationProviderExhaustion = createProviderExhaustionTracker({ isQuotaExhausted: isQuotaExhaustedError });
+
 async function translateArticle(data) {
   const resumeOnlyMissing = RESUME_ONLY_MISSING_TRANSLATIONS.has(data);
   // Il report di recovery è una quota PER ARTICOLO. RUN_REPORT vive più a
@@ -16657,6 +16775,7 @@ async function translateArticle(data) {
   const faqCount = Array.isArray(data?.content?.it?.faq) ? data.content.it.faq.length : 0;
   const bodyFieldCount = Object.keys(collectBodySections(data?.content?.it)).length;
   RUN_REPORT.translation = createFreeMtRecoveryReport({ faqCount, bodyFieldCount });
+  _translationProviderExhaustion.reset();
   resetBodyTranslationPending(data);
   const cascadeStatsBeforeTranslation = getCascadeStats();
   let translationRecoveryCodexCalls = 0;
@@ -16755,7 +16874,18 @@ async function translateArticle(data) {
     };
     let tokens = maxTokens;
     for (let retry = 0; ; retry += 1) {
-      const raw = await call(tokens, retry === 2 ? 0.3 : 0.5);
+      let raw;
+      try {
+        raw = await call(tokens, retry === 2 ? 0.3 : 0.5);
+      } catch (callError) {
+        // Ogni chiamata di traduzione dei provider passa da qui: i catch del
+        // recupero per campo assorbono l'errore (il campo resta in attesa), quindi
+        // l'esaurimento si registra PRIMA, in un punto unico. Il blocco del loop
+        // di troncamento e quelli missing-field sono ritagliati dai test con un
+        // elenco fisso di identificatori iniettati: non vi si aggiungono variabili.
+        _translationProviderExhaustion.note(callError, 'callWithRetry');
+        throw callError;
+      }
       const repaired = repairLlmJson(raw);
       let result;
       try {
@@ -17488,7 +17618,9 @@ async function translateArticle(data) {
       }
       return masked + value.slice(cursor);
     };
-    const numericContract = (text, codeSpans = [], { sourceDateOrdinals = null } = {}) => {
+    const numericContract = (text, codeSpans = [], {
+      sourceDateOrdinals = null, sourceFigures = null, sourceOccurrences = null, locale = null,
+    } = {}) => {
       // URLs and code spans are source-owned atoms, not numeric facts. Mask
       // them before matching numbers so `/123` in a link target or ``123`` in
       // code cannot create an association that a normal label translation
@@ -17498,12 +17630,132 @@ async function translateArticle(data) {
       // `1° gennaio 2026` can become `January 1, 2026`, `1. Januar 2026`
       // or `1er janvier 2026`. Keep localized ordinal suffixes in the token
       // so the date-aware normalization below can compare the same day.
-      const localizedOrdinalSuffixPattern = String.raw`(?:ᵉʳ|ᵉ|st|nd|rd|th|er|ère|re|e)`;
-      const localizedOrdinalSuffixAtEnd = new RegExp(`${localizedOrdinalSuffixPattern}$`, 'iu');
+      const localizedOrdinalSuffixPattern = String.raw`(?:ᵉʳ|ᵉ|st|nd|rd|th|er|ère|ème|eme|re|e)`;
+      const localizedOrdinalSuffixAtEnd = new RegExp(`(?:${localizedOrdinalSuffixPattern}|s)$`, 'iu');
+      // Format-only variants of the same figure that locales write
+      // differently. None of them may change the digits or the percent unit:
+      // - a percentage spelled out (`38 Prozent`, `38 pour cent`, `38 per
+      //   cento`, `38 percent`) is the same unit as `38%`;
+      // - a clock time can use a colon (`16:30`), an `h` (`15h45`, `17 h 00`,
+      //   `21h`) or a 12-hour marker (`9 p.m.`) and still read `1630`/`1545`;
+      // - the Italian feminine ordinal marker `ª` (`13ª rendita`) and the
+      //   French `ème` suffix are ordinals, not figures of their own;
+      // - a decade (`1970er`, `2030s`) is the same four digits as `1970`.
+      const percentWordPattern = String.raw`(?:per[\s\u00a0\u202f-]+cento|percento|per[\s\u00a0\u202f-]+cent|percent|pourcent|pour[\s\u00a0\u202f-]+cent|Prozent)`;
+      const percentWordAtEnd = new RegExp(String.raw`[\s\u00a0\u202f-]*${percentWordPattern}$`, 'iu');
+      // An undotted `am` is the German word (`28 am Mittwoch`), not a
+      // meridiem: the forms are `a.m.`, `p.m.` and `pm` (no undotted `am`).
+      const meridiemPattern = String.raw`[\u00a0\u202f ]?(?:[ap]\.m\.?|pm)`;
+      const meridiemAtEnd = new RegExp(String.raw`${meridiemPattern}$`, 'iu');
+      const clockHourPattern = String.raw`(?:h\d{2}|[\u00a0\u202f ]h[\u00a0\u202f ]\d{2}|h)`;
+      const decadeSuffixPattern = String.raw`(?<=(?<![\p{L}\p{N}_])(?:19|20)\d0)s`;
       const numberPattern = new RegExp(
-        String.raw`(?<![\p{L}\p{N}_])[+\-−]?\d+(?:[.,'’\u00a0\u202f ]\d+)*(?:(?:\s*[%°º])|(?:${localizedOrdinalSuffixPattern}(?![\p{L}\p{N}_])))?(?![\p{L}\p{N}_])`,
+        String.raw`(?<![\p{L}\p{N}_])[+\-−]?\d+(?:[.,'’\u00a0\u202f ]\d+|:\d{2}(?!\d))*${clockHourPattern}?(?:(?:\s*[%°ºª])|(?:[\s\u00a0\u202f-]*${percentWordPattern}(?![\p{L}\p{N}_]))|(?:${meridiemPattern}(?![\p{L}\p{N}_]))|(?:(?:${localizedOrdinalSuffixPattern}|${decadeSuffixPattern})(?![\p{L}\p{N}_])))?(?![\p{L}\p{N}_])`,
         'giu',
       );
+      // Separators that belong to one figure: grouping/decimal marks and the
+      // colon/`h` of a clock time. Digits only remain after removing them.
+      const numberSeparators = /[.,'’\u00a0\u202f :hH]/gu;
+      // The VALUE of a figure, not its digits: `33,3` (it/de/fr) = `33.3` (en),
+      // but `33,3` is neither `3,33` nor `333`. Each text is read with the
+      // separators of its own language: it/de/fr write the decimal with `,`
+      // and group thousands with `.`, `'`, `’` or a (thin) space; en writes the
+      // decimal with `.` and groups with `,` (or `'`, a space). A mark whose
+      // group size is not a thousands group (`22.50` in an Italian text,
+      // `33,3` in an English one) is a decimal in either language. A lone `.`
+      // or `,` followed by exactly three digits after at most three (`1.000`,
+      // `1,000`, `35,308`) is read with the language of its own text: `,` is
+      // a decimal in it/de/fr and thousands in en, `.` the opposite, so `it
+      // 1,234` is 1.234 and `en 1,234` is 1234. Both texts are never forced
+      // onto the same digits: when the two readings differ the figure is
+      // ambiguous and the pair is rejected (TRANSLATION_NUMBER_SEPARATOR). A
+      // text without a known language keeps the digits-only value.
+      // Trailing zeros after the decimal mark carry no value (`12,50` =
+      // `12.5`); clock times (`15.45`, `15:45`, `15h45`) read as hour.minutes
+      // so they still match.
+      const canonicalFigure = (rawToken, hour = null) => {
+        const legacy = rawToken.replace(numberSeparators, '');
+        const canon = (integerPart, fraction) => {
+          const whole = integerPart.replace(/^0+(?=\d)/u, '');
+          const decimals = fraction.replace(/0+$/u, '');
+          return decimals ? `${whole}.${decimals}` : whole;
+        };
+        if (hour) return canon(hour.hour, hour.minutes ?? '');
+        // A clock time needs hours 0-23 and minutes 0-59: `25:99` or `17h75`
+        // is no time, so it stays its own text and equals neither `25,99` nor
+        // `1775`.
+        const clock = rawToken.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u);
+        if (clock) {
+          return Number(clock[1]) <= 23 && Number(clock[2]) <= 59 ? canon(clock[1], clock[2]) : `${rawToken}!`;
+        }
+        if (/[:hH]/u.test(rawToken) && !/^\d+[hH]$/u.test(rawToken)) return `${rawToken}!`;
+        if (/^\d+[hH]$/u.test(rawToken)) return legacy;
+        if (!locale) return legacy;
+        const marks = rawToken.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
+        if (marks.length === 0 || /[^\d.,'’\u00a0\u202f ]/u.test(rawToken)) return legacy;
+        const groups = rawToken.split(/[.,'’\u00a0\u202f ]/u);
+        const decimalMark = locale === 'en' ? '.' : ',';
+        const isGroupMark = (mark) => mark === ',' || mark === '.' || /['’\u00a0\u202f ]/u.test(mark);
+        const head = groups.slice(0, -1);
+        const lastMark = marks.at(-1);
+        const lastGroup = groups.at(-1);
+        const headIsThousands = head.length === 1
+          || (head[0].length <= 3 && head.slice(1).every((group) => group.length === 3));
+        let decimal = false;
+        if (lastGroup.length !== 3) {
+          // Not a thousands group: the last mark is the decimal in either
+          // language, even beside a group mark of the other convention
+          // (`1'050.00` in an Italian text, `20'000,00` or `1,000,00`).
+          decimal = headIsThousands && marks.slice(0, -1).every(isGroupMark);
+        } else if (marks.length === 1 && head[0].length > 3 && /[.,]/u.test(lastMark)) {
+          // A thousands mark cannot follow four or more digits: `1234,567`
+          // (it) and `1234.567` are decimals in either language, so the
+          // ambiguity below does not apply and `1,234,567` stays different.
+          decimal = true;
+        } else if (marks.length > 1) {
+          // Three digits after the last mark: a decimal only when it is the
+          // language's decimal mark and the earlier marks are group marks of
+          // another kind (`1.234,567`); `1,234,567` is a thousands run.
+          decimal = lastMark === decimalMark && headIsThousands
+            && marks.slice(0, -1).every((mark) => mark !== lastMark && isGroupMark(mark));
+        } else if (/[.,]/u.test(lastMark) && (head[0] === '0' || lastMark === decimalMark)) {
+          // One mark, three digits after and at most three before. The mark
+          // is read with the language of its own text: `,` is the decimal of
+          // it/de/fr (`1,234` = 1.234) and the thousands mark of en (`1,234`
+          // = 1234); `.` the opposite; `'`, a thin space and a space only
+          // group thousands. `0,123` is a decimal in every language. The
+          // other-convention reading (`1.234` in an Italian text meaning 1.234)
+          // stays ambiguous: it is never guessed, the pair is rejected with
+          // TRANSLATION_NUMBER_SEPARATOR when the readings of the two texts
+          // differ and the digits do not.
+          decimal = true;
+        }
+        return decimal ? canon(head.join(''), lastGroup) : legacy;
+      };
+      // Articles, prepositions, conjunctions and plain determiners/pronouns of
+      // the four languages are capitalised only because they open a sentence
+      // (`La`, `Il`, `Le`, `In`, `Die`, `The`), and the same word often opens a
+      // sentence in the translation too. Such a word names nothing the source
+      // owns, so it is never an anchor; the content words around it (a proper
+      // name, `CHF`, a term kept in the target) still are.
+      const functionWordAnchors = new Set([
+        'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una', 'di', 'da', 'in', 'con', 'su', 'per', 'tra', 'fra',
+        'a', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'del', 'dello', 'della', 'dei', 'degli', 'delle', 'dal',
+        'dallo', 'dalla', 'dai', 'dagli', 'dalle', 'nel', 'nello', 'nella', 'nei', 'negli', 'nelle', 'sul', 'sullo',
+        'sulla', 'sui', 'sugli', 'sulle', 'e', 'ed', 'o', 'ma', 'che', 'se', 'non', 'come', 'anche', 'questo',
+        'questa', 'questi', 'queste', 'ogni', 'tutti', 'tutte', 'entro', 'fino', 'dopo', 'prima', 'durante', 'secondo',
+        'the', 'an', 'on', 'at', 'for', 'from', 'by', 'with', 'of', 'to', 'as', 'and', 'or', 'but', 'this', 'that',
+        'these', 'those', 'it', 'its', 'he', 'she', 'they', 'we', 'there', 'here', 'all', 'each', 'every', 'since',
+        'until', 'between', 'after', 'before', 'during', 'about', 'into', 'over', 'under', 'within',
+        'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'im', 'am', 'zu', 'zum',
+        'zur', 'vom', 'von', 'bei', 'mit', 'nach', 'vor', 'für', 'fur', 'auf', 'aus', 'um', 'bis', 'seit', 'und',
+        'oder', 'aber', 'dass', 'wie', 'wenn', 'als', 'auch', 'nicht', 'es', 'er', 'sie', 'wir', 'ab', 'an', 'durch',
+        'gegen', 'zwischen', 'während', 'alle', 'dieser', 'diese', 'dieses',
+        'les', 'une', 'des', 'du', 'de', 'au', 'aux', 'en', 'dans', 'sur', 'pour', 'par', 'avec', 'sans', 'et', 'ou',
+        'mais', 'ce', 'cet', 'cette', 'ces', 'il', 'elle', 'ils', 'elles', 'on', 'nous', 'tous', 'tout', 'toute',
+        'toutes', 'selon', 'dès', 'depuis', 'entre', 'vers', 'après', 'avant', 'jusqu', 'comme', 'aussi', 'ne', 'pas',
+      ]);
+      const elidedFunctionPrefix = /^(?:l|d|dell|all|nell|sull|dall|un|qu|n|s|j|c)['’](.+)$/iu;
       const spanBoundary = (char) => char === '\n' || ',;!?|'.includes(char);
       // Keep the inline-date lexicon aligned with the headline date forms:
       // source and target may use full names, dotted abbreviations, or
@@ -17523,7 +17775,7 @@ async function translateArticle(data) {
         ['september', 8], ['sep', 8], ['sept', 8], ['october', 9], ['oct', 9],
         ['november', 10], ['december', 11], ['dec', 11],
         ['januar', 0], ['februar', 1], ['märz', 2], ['marz', 2], ['maerz', 2], ['mär', 2], ['mrz', 2],
-        ['mai', 4], ['juni', 5], ['oktober', 9], ['okt', 9], ['dezember', 11], ['dez', 11],
+        ['mai', 4], ['juni', 5], ['juli', 6], ['oktober', 9], ['okt', 9], ['dezember', 11], ['dez', 11],
         ['janvier', 0], ['janv', 0], ['février', 1], ['févr', 1], ['fevrier', 1], ['fevr', 1],
         ['mars', 2], ['avril', 3], ['avr', 3], ['juin', 5], ['juillet', 6], ['juil', 6],
         ['août', 7], ['aout', 7], ['aou', 7], ['septembre', 8], ['octobre', 9], ['novembre', 10],
@@ -17533,6 +17785,11 @@ async function translateArticle(data) {
         normalizeDateMatchText(name).toLowerCase(),
         month,
       ]));
+      const weekdayNames = [
+        'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica', 'monday', 'tuesday',
+        'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'montag', 'dienstag', 'mittwoch', 'donnerstag',
+        'freitag', 'samstag', 'sonntag', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche',
+      ];
       const dateMonthLexicon = [...dateMonthNames.keys()]
         .sort((left, right) => right.length - left.length)
         .join('|');
@@ -17564,7 +17821,19 @@ async function translateArticle(data) {
         monthToDayGap: /^(?:[\s.,:;/])*$/u,
         // `\b` is ASCII-biased under Unicode, so give the non-ASCII `à`
         // connector an explicit Unicode-aware boundary.
-        rangeGap: /^(?:[\s.,]*(?:[-‐‑‒–—−]|(?:to|through|and|e|bis|au|al|und|et)\b|(?<![\p{L}\p{N}_])à(?![\p{L}\p{N}_]))[\s.,]*)$/iu,
+        // The two ends of a range may repeat an article or name their weekday
+        // (`tra il 2 e il 6 novembre`, `da lunedì 26 a venerdì 30 ottobre`,
+        // `zwischen dem 2. und 6. November`, `vom 24. auf den 25.`): only those
+        // function words and weekday names are skipped after the connector.
+        rangeGap: new RegExp(
+          String.raw`^(?:[\s.,]*(?:[-‐‑‒–—−]|(?:to|through|and|e|bis|au|al|und|et|auf)\b|(?<![\p{L}\p{N}_])à(?![\p{L}\p{N}_]))`
+          + String.raw`(?:[\s.,]*(?:il|lo|la|le|les|the|dem|den|der|zum|zur|a|à|au|aux|al|fino|bis|until|`
+          + String.raw`lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica|`
+          + String.raw`monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|`
+          + String.raw`lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?![\p{L}\p{N}_]))*`
+          + String.raw`(?:[\s.,]+l['’])?[\s.,]*)$`,
+          'iu',
+        ),
       };
       const dateMonths = [...normalizedDateValue.matchAll(dateGrammar.monthPattern)].map((match) => {
         const start = dateMatchStarts[match.index] ?? value.length;
@@ -17589,20 +17858,32 @@ async function translateArticle(data) {
         || monthStart >= end && gapMatches(dateGrammar.dayToMonthGap, end, monthStart)
       ));
       const numberCandidateFromToken = (match, token, start) => {
-        const unit = token.match(/[%°º]$/u)?.[0] || '';
-        const ordinalSuffix = token.match(localizedOrdinalSuffixAtEnd)?.[0] || '';
-        const number = unit
-          ? token.slice(0, -unit.length)
-          : ordinalSuffix
-            ? token.slice(0, -ordinalSuffix.length)
-            : token;
+        const percentWord = token.match(percentWordAtEnd)?.[0] || '';
+        const meridiem = percentWord ? '' : token.match(meridiemAtEnd)?.[0] || '';
+        const unitMark = percentWord || meridiem ? '' : token.match(/[%°ºª]$/u)?.[0] || '';
+        const unit = percentWord ? '%' : unitMark;
+        let ordinalSuffix = percentWord || meridiem || unitMark
+          ? ''
+          : token.match(localizedOrdinalSuffixAtEnd)?.[0] || '';
+        const suffix = percentWord || meridiem || unitMark || ordinalSuffix;
+        const number = suffix ? token.slice(0, token.length - suffix.length).trimEnd() : token;
         const sign = number.match(/^[+\-−]/u)?.[0] || '';
         const unsigned = sign ? number.slice(sign.length) : number;
+        // `1970er`/`1970s` name a decade. They equal the figure `1970` only
+        // when the source itself expresses a decade (`anni 1970`, `1970er`):
+        // `nel 1970` → `in the 1970s` widens the period and stays a different
+        // value. Without the source's proof the suffix is kept as a unit.
+        const decadeSuffix = /^(?:er|s)$/iu.test(ordinalSuffix) && /^(?:19|20)\d0$/u.test(unsigned)
+          ? ordinalSuffix
+          : '';
+        if (decadeSuffix) ordinalSuffix = '';
         return {
           match,
           token,
           unit,
           ordinalSuffix,
+          decadeSuffix,
+          meridiem: meridiem.replace(/[^apAP]/gu, '').toLowerCase(),
           number,
           sign,
           unsigned,
@@ -17613,6 +17894,10 @@ async function translateArticle(data) {
       const isCalendarYearDigits = (digits) => /^(?:20\d{2}|2100)$/u.test(digits);
       const numberCandidates = [...value.matchAll(numberPattern)].flatMap((match) => {
         const [token] = match;
+        // `1970s` only restates a `1970` that the source owns: a decade the
+        // source never wrote as digits (`anni Sessanta` → `1960s`) is prose,
+        // not a figure, exactly as before `s` was a recognised suffix.
+        if (sourceFigures && /^(?:19|20)\d0s$/iu.test(token) && !sourceFigures.has(token.slice(0, -1))) return [];
         // A four-digit year separated by a space is not a grouped number when
         // it is directly adjacent to a month: `August 12 2026` must expose
         // both the day and the year to the calendar proof. Keep ordinary
@@ -17665,12 +17950,19 @@ async function translateArticle(data) {
       const hasMonthBefore = (candidate) => monthsBefore(candidate).length > 0;
       const hasMonthAfter = (candidate) => monthsAfter(candidate).length > 0;
       const isCalendarYearCandidate = (candidate) => {
-        const digits = candidate.unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
+        const digits = candidate.unsigned.replace(numberSeparators, '');
         return isCalendarYearDigits(digits);
       };
       const hasDateMonthEvidence = (candidate) => hasMonthBefore(candidate) || hasMonthAfter(candidate);
+      // `da lunedì 19 a domenica 25 ottobre`: the Italian `a` is a range only
+      // between two weekday-named days; `alle 21 a Lugano` is not.
+      const weekdayAlt = [...weekdayNames, ...weekdayNames.map(normalizeDateMatchText)].join('|');
+      const weekdayBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${weekdayAlt})[\s,]+(?:il[\s]+)?$`, 'iu');
+      const weekdayRangeGap = new RegExp(String.raw`^[\s]+(?:a|fino[\s]+a(?:l)?)[\s]+(?:${weekdayAlt})[\s,]+(?:il[\s]+)?$`, 'iu');
       const isDateRange = (left, right) => right && !isCalendarYearCandidate(left) && !isCalendarYearCandidate(right) && (
         gapMatches(dateGrammar.rangeGap, left.end, right.start)
+        || (weekdayBefore.test(value.slice(Math.max(0, left.start - 24), left.start))
+          && weekdayRangeGap.test(value.slice(left.end, right.start)))
         // A hyphen immediately before the next number is consumed as that
         // number's sign by `numberPattern` when the left endpoint ends in an
         // ordinal marker (`1°-3`). Treat it as the range separator before
@@ -17831,7 +18123,7 @@ async function translateArticle(data) {
         const dateRangeEndpoint = hasDateRangeBefore(candidateIndex) || hasDateRangeAfter(candidateIndex);
         if ((candidate.sign === '-' || candidate.sign === '−') && !dateRangeEndpoint) return false;
         if (candidate.sign === '+') return false;
-        const dayDigits = unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '');
+        const dayDigits = unsigned.replace(numberSeparators, '');
         if (!/^\d{1,2}$/u.test(dayDigits)) return false;
         const day = Number(dayDigits);
         if (!Number.isInteger(day) || day < 1 || day > 31) return false;
@@ -17864,7 +18156,12 @@ async function translateArticle(data) {
           if (!matchingSourceDate) {
             // An explicit date-looking target with no matching source fact is
             // not an ordinary number that can be silently reclassified.
-            candidate.unmatchedDateForm = true;
+            // A bare ordinal with no month anywhere near it (`la 7ème année`,
+            // `the 25th anniversary`) is not a date claim at all: it stays an
+            // ordinary number, still compared against the source digits.
+            const hasAnyMonthEvidence = monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter
+              || dateMonth !== null;
+            if (hasAnyMonthEvidence || unit === '°' || unit === 'º') candidate.unmatchedDateForm = true;
             return false;
           }
         }
@@ -17879,30 +18176,208 @@ async function translateArticle(data) {
         // so `1°-3 gennaio` and `January 1-3` normalize identically.
         return dateMonth !== null && (monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter);
       };
+      // Cues for what a number marks (a time, hours, a day, a decade), read from
+      // the text around it: used to prove a source-owned type in the target and
+      // to record it for the paired occurrence.
+      const timeCue = /(?:\b(?:alle|dalle|delle|nelle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|per\s+le|le|ore|ora|h|um|ab|bis|à|vers|von|at|from|until|by)\s+(?:le\s+)?|\bl['’]|\b(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)[\s,]+)$/iu;
+      const hourWordAfter = /^\s*(?:ore|ora|h|heures?|hours?|stunden|uhr)(?![\p{L}\p{N}_])/iu;
+      // The PROOF of a time of day in the source. `timeCue` above is a loose
+      // reading (`le`, `delle`, `per le` are ordinary words) and only says that
+      // a figure MAY be an hour; a target that adds a time to a figure is
+      // rejected unless the source proves one beyond doubt, and an ambiguous
+      // cue proves nothing. One function decides it, for every consumer:
+      // - a clock form with a colon or an `h` (`9:30`, `15h45`, `17 h 00`);
+      // - an hour mark (`9h`, `17h`) and a meridiem (`9 a.m.`);
+      // - `alle`, `dalle`, `fino alle`, `verso le`, `entro le`, `dopo le`,
+      //   `prima delle`, `ore` before a whole hour that is not followed by a
+      //   counting noun (`alle 3 famiglie` is a quantity);
+      // - `per le` before a whole hour only when the figure ends the phrase,
+      //   is followed by a comma, an hour unit or a connective of time
+      //   (`per le 17 persone` is a quantity);
+      // - the dotted form (`9.30`, also a decimal) only with one of the cues
+      //   above, an hour unit after it, or as an end of a range of two clock
+      //   forms (`6.00-20.00`);
+      // - a range of two whole hours after a weekday (`lunedì-venerdì, 9-17`);
+      // - the second end of a range whose first end was proved.
+      const timeCueUnambiguous = /(?<![\p{L}\p{N}_])(?:alle|dalle|fino\s+alle|sino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|tra\s+le|fra\s+le|circa\s+le|orario\s+delle|ore)[\s\u00a0]+$/iu;
+      // The articles alone (`le`, `delle`, `nelle`, `per le`) are ambiguous.
+      const timeCuePerLe = /(?<![\p{L}\p{N}_])(?:per\s+le|delle|nelle|le)[\s\u00a0]+$/iu;
+      const timeAfterPerLe = /^(?:[\s\u00a0]*(?:[.,;:)\]|!?\n]|$)|[\s\u00a0]*(?:ore|ora|h)(?![\p{L}\p{N}_])|[\s\u00a0]+(?:(?:fino|sino|alle|e\s+le|e\s+alle|di\s+(?:sera|mattina|mattino|pomeriggio|notte)|del\s+(?:mattino|pomeriggio|giorno|\d+)|dell['’]\d+|come\s+orario)(?![\p{L}\p{N}_])|(?:sera|mattina|mattino|pomeriggio|notte)(?![\p{L}\p{N}_])))/iu;
+      const timeAfterRange = /^[\s\u00a0]*[-–—][\s\u00a0]*\d/u;
+      // The nouns that count things: after `alle 3` any of them makes it a
+      // quantity, never a time.
+      const countingNounAfter = new RegExp(String.raw`^[\s\u00a0]+(?:person[ae]|famigli[ae]|lavorator[ie]|lavoratric[ie]|frontalier[ie]|comun[ie]|cas[io]|anni|mesi|settimane|giorni|minuti|secondi|euro|franchi|chilometri|km|metri|posti|aziende|imprese|ditte|student[ei]|studentesse|scuole|classi|auto|veicoli|mezzi|camion|treni|vagoni|dipendent[ei]|resident[ei]|abitant[ei]|cittadin[ie]|uomini|donne|bambin[ei]|ragazz[ie]|giovani|anzian[ie]|candidat[ei]|partecipant[ei]|visitator[ei]|turist[ei]|passegger[ie]|pazient[ei]|medici|infermier[ei]|agenti|soldati|voti|seggi|deputat[ei]|consiglier[ei]|partiti|liste|progetti|edifici|case|alloggi|appartamenti|camere|letti|sedi|uffici|sportelli|valichi|dogane|valli|cantoni|paesi|nazioni|regioni|province|strade|ponti|gallerie|volte|punti|unità|stazioni|fermate|linee|corse|voli|navi|porti|parcheggi|autobus|tram|ambulanze|pompieri|poliziotti|controlli|multe|reati|furti|incidenti|feriti|morti|vittime|arresti|denunce|ricorsi|sentenze|cause|ordini|decisioni|domande|richieste|offerte|posizioni|assunzioni|licenziamenti|contratti|permessi|licenze|titoli|diplomi|corsi|lezioni|esami|prove|squadre|giocatori|partite|medaglie|premi|concerti|spettacoli|libri|pagine|articoli|notizie|video|foto|immagini|dati|numeri|cifre|banche|filiali|tasse|imposte|spese|costi|prezzi|redditi|salari|stipendi|pensioni)(?![\p{L}\p{N}_])`, 'iu');
+      const timeCueWeekday = /(?<![\p{L}])(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)[\s\u00a0]*[,;:]?[\s\u00a0]+$/iu;
+      const classifyTimeCue = (candidate, { validClock, hourMarkTime, rangeFromProof }) => {
+        const figure = candidate.unsigned;
+        const before = value.slice(Math.max(0, candidate.start - 18), candidate.start);
+        const after = value.slice(candidate.end, candidate.end + 24);
+        const wholeHour = /^\d{1,2}$/u.test(figure) && Number(figure) <= 24;
+        const strongCue = timeCueUnambiguous.test(before);
+        const perLeCue = timeCuePerLe.test(before);
+        if (candidate.meridiem) return 'meridiem';
+        if (validClock && !figure.includes('.')) return 'clock-form';
+        if (hourMarkTime) return 'hour-mark';
+        if (validClock) {
+          if (strongCue || perLeCue || hourWordAfter.test(after)) return 'clock-dot-cued';
+          const rangePartner = /^[\s\u00a0]*[-–—][\s\u00a0]*(\d{1,2})[.:](\d{2})(?![\d])/u.exec(after)
+            ?? /(\d{1,2})[.:](\d{2})[\s\u00a0]*[-–—][\s\u00a0]*$/u.exec(value.slice(Math.max(0, candidate.start - 12), candidate.start));
+          if (rangePartner && Number(rangePartner[1]) <= 23 && Number(rangePartner[2]) <= 59) return 'clock-dot-range';
+          return rangeFromProof ? 'range' : null;
+        }
+        if (wholeHour && strongCue && !countingNounAfter.test(after)) return 'cue';
+        if (wholeHour && perLeCue && (timeAfterPerLe.test(after) || timeAfterRange.test(after))) return 'cue-per-le';
+        if (wholeHour && timeCueWeekday.test(before)) {
+          const partner = /^[\s\u00a0]*[-–—][\s\u00a0]*(\d{1,2})(?!\d)(?![.:]\d)/u.exec(after);
+          if (partner && Number(partner[1]) > Number(figure) && Number(partner[1]) <= 24) return 'weekday-range';
+        }
+        return rangeFromProof ? 'range' : null;
+      };
+      const dayCue = /(?:\b(?:il|al|dal|del|nel|entro\s+il|fino\s+al|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\s+|\b(?:l|all|dall|dell)['’])$/iu;
+      const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
+      const hourWordBefore = /(?:(?<![\p{L}\p{N}_])(?:heures?|hours?|std\.?|ore)|\p{L}*stunden)[\s\u00a0]*[:：]?[\s\u00a0]*$/iu;
+      const targetTimeRangeGap = /^\s*(?:-|–|—|e|a|à|au|bis|to|und|et|and|fino\s+alle|alle|jusqu['’]à|until|till)\s*(?:le\s+)?$/iu;
+      // Words a translation puts before a time where the source had `alle`,
+      // `dalle`, `verso le`, `fino alle`: `à partir de 14`, `de 20 à 5`,
+      // `until around 16`, `around 4`, `from 8`. They only count for a figure
+      // the source proved to be a time of day.
+      const targetTimeCue = /(?<![\p{L}\p{N}_])(?:dès|des|de|du|d['’]|partir\s+de|as\s+of|starting(?:\s+at)?|beginning(?:\s+at)?|jusqu['’]à|jusqu['’]au|from|since|until|till|before|after|around|about|approximately|approx\.?|circa|ca\.|environ|vers|avant|après|apres|entre|between|zwischen|vom|seit|ab\s+dem|etwa|rund|gegen|nach|vor|ab|bis|um|à|at|by)[\s\u00a0]+(?:(?:around|about|approximately|circa|environ|etwa|rund|gegen|ca\.)[\s\u00a0]+)?$/iu;
+      // `5 in the morning`, `5 du matin`, `5 Uhr`, `5 o'clock`: a part of the day
+      // right after the figure is as good a time cue as a word before it.
+      const targetTimeWordAfter = /^[\s\u00a0]*(?:(?:in\s+the\s+|at\s+|this\s+|de\s+la\s+|du\s+|de\s+l['’]\s*|am\s+|in\s+der\s+|di\s+|del\s+|della\s+)?(?:morning|evening|afternoon|night|matin|soir|nuit|apr[eè]s-midi|morgen|morgens|abend|abends|nachmittag|nachts|mattin[ao]|sera|notte|pomeriggio)|o['’]clock)(?![\p{L}\p{N}_])/iu;
+      let previousTargetTimeEnd = null;
       const numberEntries = numberCandidates.map((candidate, candidateIndex) => {
-        const { match, token, unit, ordinalSuffix, sign, unsigned } = candidate;
+        const { match, token, unit, meridiem, sign, unsigned } = candidate;
+        // The proof of a type comes from the source occurrence this one is
+        // paired with by position (the contract pairs numbers by index), never
+        // from the same figure elsewhere in the source: `alle 7` does not
+        // authorise `CHF 7 a.m.`.
+        const occurrence = sourceOccurrences ? sourceOccurrences[candidateIndex] ?? null : null;
+        const keepsDecadeSuffix = Boolean(candidate.decadeSuffix) && sourceOccurrences !== null && !occurrence?.decade;
         const lineLeadingOrdinal = isLineLeadingOrdinal(match, token);
         const dateOrdinal = isDateOrdinal(candidate, candidateIndex);
         const dateMonth = dateOrdinal ? dateMonthForCandidate(candidateIndex) : null;
         const dateRangeEndpoint = hasDateRangeBefore(candidateIndex) || hasDateRangeAfter(candidateIndex);
         const normalizedSign = dateOrdinal && dateRangeEndpoint && (sign === '-' || sign === '−') ? '' : sign;
-        const normalizedUnit = dateOrdinal
+        // A type mark (ordinal, clock time, decade, currency) in one text only
+        // equals the plain figure when the OTHER text has the same type: `7`
+        // is not `7th`/`7ème`, `9` is not `9 a.m.`, `25h` is not `25`, `nel
+        // 1970` is not `1970s`. The ordinal marks `°`, `º`, `ª` and the
+        // localized suffixes (`7ème`, `34th`) are one type; the German
+        // ordinal dot (`13. Rente`) cannot be told from a full stop, so it is
+        // read as ordinal only where the source wrote `ª`. `12°` → `12.`
+        // keeps being rejected (a degree is no ordinal), and a percentage keeps
+        // its unit.
+        // German `50er`/`30er-Zonen` is an adjective suffix, not an ordinal.
+        const suffixIsOrdinal = Boolean(candidate.ordinalSuffix)
+          && !(locale === 'de' && /^er$/iu.test(candidate.ordinalSuffix));
+        const ordinalMarked = unit === '°' || unit === 'º' || unit === 'ª' || suffixIsOrdinal;
+        let normalizedUnit = dateOrdinal
           ? 'date-ordinal:' + dateMonth
-          : lineLeadingOrdinal ? '.' : unit || ordinalSuffix;
+          : lineLeadingOrdinal ? '.' : unit === '%' ? '%' : ordinalMarked ? 'ord'
+            : keepsDecadeSuffix ? 'decade' : '';
+        // A 12-hour clock time names the same figure as the 24-hour one:
+        // `9 p.m.`/`9:30 p.m.` is `21`/`2130`. Only the exact shift is
+        // accepted, so `8 p.m.` still differs from `21`.
+        let figureDigits = canonicalFigure(unsigned);
+        if (meridiem) {
+          // `a.m.`/`p.m.` only follow hours 1-12 and minutes 0-59; `13 p.m.`
+          // is not a time and equals no 24-hour reading.
+          const clock = unsigned.match(/^(\d{1,2})(?:[:.h\u00a0\u202f ]+(\d{2}))?$/u);
+          if (clock && Number(clock[1]) >= 1 && Number(clock[1]) <= 12 && Number(clock[2] ?? 0) <= 59) {
+            let hour = Number(clock[1]);
+            if (meridiem === 'p' && hour < 12) hour += 12;
+            if (meridiem === 'a' && hour === 12) hour = 0;
+            figureDigits = canonicalFigure(unsigned, { hour: String(hour), minutes: clock[2] ?? null });
+          } else {
+            figureDigits = `${unsigned}!${meridiem}m`;
+          }
+        }
+        // The time marks (`9 a.m.`, `15h45`, `16:30`, `21h`) only equal the
+        // plain figure when the source expresses a time for that figure: a
+        // time cue (`alle 9`, `ore 9:00`), a clock form, or hours (`25 ore`).
+        // Hours past 23 are a duration and need the source's `ore`.
+        if (sourceOccurrences && !figureDigits.includes('!') && (meridiem || /[:hH]/u.test(unsigned))) {
+          const hourOnly = /^\d+[hH]$/u.test(unsigned);
+          const provenTime = hourOnly && Number(figureDigits) > 23
+            ? Boolean(occurrence?.hours)
+            : Boolean(occurrence?.timeProof) || (hourOnly && Boolean(occurrence?.hours));
+          if (!provenTime) figureDigits = `${figureDigits}~time`;
+        }
+        // The converse of the proofs above: a type the SOURCE marks on this
+        // occurrence (`25 ore`, `48h`, `anni 1970`, `9 a.m.`) must still be
+        // marked by the target. `25 ore` → `25`, `anni 1970` → `1970` and
+        // `9 a.m.` → `9` drop the unit or the type and read as a bare figure.
+        // `25 heures`, `25 Stunden`, `années 1970`, `1970er Jahre`, `9 h`,
+        // `9 Uhr` and `9 a.m.` keep it. Paired by position, like the proofs.
+        // The unit word may precede (`Stunden: 25`), follow (`25 Stunden`), come
+        // later in the same clause after the description (`422.000 täglich in
+        // Staus verlorenen Stunden`) or be fused in a German compound
+        // (`422.000 Staustunden`).
+        const before = value.slice(Math.max(0, candidate.start - 32), candidate.start);
+        const clauseAfter = value.slice(candidate.end, candidate.end + 48).split(/[;!?\n]|\.(?=\s)/u)[0];
+        const hoursMarked = /^\d+[hH]$/u.test(unsigned)
+          || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10))
+          || hourWordBefore.test(before)
+          || /(?<![\p{L}\p{N}_])(?:ore|ora|heures?|hours?|hrs?|stunden|std\.?|uhr)(?![\p{L}\p{N}_])|\p{L}stunden(?![\p{L}])/iu.test(clauseAfter);
+        // A time of day: a meridiem, an hour mark, a clock form, a time cue
+        // before it (`à 9`, `um 9`, `at 9`) or the second end of a range whose
+        // first end was one.
+        const timeMarked = Boolean(meridiem) || hoursMarked || /[:hH]/u.test(unsigned)
+          || /^\d{1,2}\.\d{2}$/u.test(unsigned)
+          || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start))
+          || targetTimeCue.test(value.slice(Math.max(0, candidate.start - 24), candidate.start))
+          || targetTimeWordAfter.test(value.slice(candidate.end, candidate.end + 30))
+          || (previousTargetTimeEnd !== null && targetTimeRangeGap.test(value.slice(previousTargetTimeEnd, candidate.start)));
+        previousTargetTimeEnd = timeMarked ? candidate.end : null;
+        // The converse of the proofs above: a type the SOURCE marks on this
+        // occurrence (`25 ore`, `48h`, `anni 1970`, `9 a.m.`, `alle 9`) must
+        // still be marked by the target. `25 ore` → `25`, `anni 1970` → `1970`,
+        // `9 a.m.` → `9` and `alle 9` → `9` drop the unit or the type and read
+        // as a bare figure. `25 heures`, `25 Stunden`, `années 1970`,
+        // `1970er Jahre`, `9 h`, `9 Uhr`, `at 9` and `9:00` keep it. Paired by
+        // position, like the proofs.
+        if (occurrence && !dateOrdinal && !figureDigits.includes('!')) {
+          if (occurrence.hours && !hoursMarked) figureDigits = `${figureDigits}~nohours`;
+          const decadeMarked = Boolean(candidate.decadeSuffix) || decadeContext.test(before);
+          if (occurrence.decade && !decadeMarked) figureDigits = `${figureDigits}~nodecade`;
+          if ((occurrence.meridiem || occurrence.timeOfDay) && !timeMarked) figureDigits = `${figureDigits}~notime`;
+        }
+        if (!normalizedUnit && locale === 'de' && occurrence?.feminine && !unit
+          && /^\.[\s\u00a0]+[\p{L}(«"]/u.test(value.slice(candidate.end))) {
+          normalizedUnit = 'ord';
+        }
+        // A day of the month the source wrote as a plain number (`il 27`,
+        // `martedì 27`, `fino al 20`) may carry the ordinal in the target
+        // (`27th`, `20th`, `1er`).
+        if (normalizedUnit === 'ord' && suffixIsOrdinal && !unit && occurrence?.day) {
+          normalizedUnit = '';
+        }
         const tokenEnd = candidate.end
           + ((lineLeadingOrdinal || dateOrdinal) && value[match.index + token.length] === '.' ? 1 : 0);
         const dateFact = dateOrdinal
           ? {
-            day: Number(unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '')),
+            day: Number(unsigned.replace(numberSeparators, '')),
             month: dateMonth,
           }
           : null;
+        // The same figure read without the language of its text (digits only):
+        // two plain figures whose strict readings differ while the digits do
+        // not differ only by how their separator was read.
+        const plainFigure = /^[\d.,'’\u00a0\u202f ]+$/u.test(unsigned) && !meridiem;
+        const looseFigure = plainFigure ? unsigned.replace(numberSeparators, '').replace(/^0+(?=\d)/u, '') : null;
         return {
-          value: `${normalizedSign}${unsigned.replace(/[.,'’\u00a0\u202f ]/gu, '')}:${normalizedUnit}`,
+          value: `${normalizedSign}${figureDigits}:${normalizedUnit}`,
+          separatorReading: plainFigure
+            ? { strict: `${normalizedSign}${canonicalFigure(unsigned)}:${normalizedUnit}`, loose: `${normalizedSign}${looseFigure}:${normalizedUnit}`, raw: unsigned }
+            : null,
           index: match.index,
           end: tokenEnd,
           dateOrdinal,
           dateFact,
+          // The dot of `1. Januar` belongs to the date, not to the sentence;
+          // the dot of `June 30.` ends one, so only a month after it counts.
+          ordinalDot: dateOrdinal && tokenEnd > candidate.end && hasMonthAfter({ end: tokenEnd }) ? tokenEnd - 1 : -1,
         };
       });
       if (numberCandidates.some(({ unmatchedDateForm }) => unmatchedDateForm)) return null;
@@ -18091,10 +18566,110 @@ async function translateArticle(data) {
           attachedPrefixPunctuation.add(candidate.end + suffix[0].lastIndexOf(','));
         }
       }
-      const isAssociationBoundary = (index) => startsAssociation(index)
-        && !numericCommas.has(index)
-        && !attachedPrefixPunctuation.has(index);
-      const associations = numberEntries.map(({
+      // Which anchors survive in both texts (and therefore must agree in every
+      // span) is decided with the boundaries as they were before the
+      // punctuation below was attached, so letting a target's span reach its
+      // anchors cannot turn a coincidental word into new evidence elsewhere.
+      const legacyAttachedPunctuation = new Set(attachedPrefixPunctuation);
+      // A sentence that opens with a purely temporal phrase (`Dal 1° gennaio
+      // 2027`, `Nel 2025`, `Per il 2027`, `Samedi 7 novembre 2026`) gets a
+      // comma after it in many target locales (`À partir du 1er janvier
+      // 2027,`, `In 2025,`, `Ab dem 1. Januar 2027,`) that the Italian source
+      // does not have. The comma is punctuation, not a new fact: without this
+      // the date would be cut off from the rest of its sentence and its
+      // anchors. Only a phrase made exclusively of temporal prepositions,
+      // articles, months, weekdays and numbers qualifies, so any other comma
+      // still separates facts.
+      const introTemporalTriggers = new Set([
+        'a', 'al', 'alla', 'alle', 'allo', 'ai', 'agli', 'nel', 'nella', 'nelle', 'nei', 'negli', 'nello',
+        'in', 'da', 'dal', 'dalla', 'dalle', 'dai', 'dallo', 'dagli', 'per', 'entro', 'fino', 'tra', 'fra',
+        'verso', 'dopo', 'prima', 'durante', 'sul', 'sulla', 'su', 'circa', 'on', 'at', 'from', 'by', 'until',
+        'till', 'since', 'during', 'for', 'between', 'through', 'starting', 'beginning', 'before', 'after',
+        'around', 'within', 'throughout', 'im', 'am', 'an', 'ab', 'bis', 'seit', 'vom', 'von', 'zum', 'zur',
+        'fur', 'fuer', 'um', 'gegen', 'nach', 'vor', 'wahrend', 'waehrend', 'zwischen', 'innerhalb', 'en',
+        'au', 'aux', 'dans', 'depuis', 'des', 'partir', 'jusqu', 'jusqua', 'jusquau', 'pour', 'entre', 'apres',
+        'avant',
+      ]);
+      const introTemporalFillers = new Set([
+        'il', 'lo', 'la', 'le', 'les', 'l', 'i', 'gli', 'the', 'of', 'del', 'della', 'dello', 'dei', 'delle',
+        'dell', 'di', 'de', 'd', 'du', 'all', 'dall', 'nell', 'sull', 'dem', 'den', 'der', 'die', 'das', 'des', 'e', 'et', 'and', 'und', 'to',
+        'ici', 'jahr', 'jahres', 'anno', 'annee', 'year', 'trimestre', 'semestre', 'quartal', 'quarter', 'mese',
+        'mois', 'month', 'settimana', 'semaine', 'woche', 'week', 'fine', 'inizio', 'meta', 'ende', 'anfang',
+        'mitte', 'fin', 'debut', 'milieu', 'end', 'start', 'middle', 'half', 'halbjahr',
+      ]);
+      const introWeekdays = new Set(weekdayNames.map((name) => normalizeDateMatchText(name).toLowerCase()));
+      const introNumberToken = new RegExp(
+        String.raw`^\d[\d.:/-]*(?:[°ºª]|${localizedOrdinalSuffixPattern})?\.?$`,
+        'iu',
+      );
+      const isTemporalIntroHead = (head) => {
+        const tokens = normalizeDateMatchText(head).toLowerCase().split(/[\s'’,]+/u).filter(Boolean);
+        if (tokens.length === 0 || tokens.length > 10 || !/\d/u.test(head)) return false;
+        let hasTrigger = false;
+        for (const token of tokens) {
+          if (introNumberToken.test(token)) continue;
+          if (introTemporalTriggers.has(token) || dateMonthNames.has(token) || introWeekdays.has(token)) {
+            hasTrigger = true;
+            continue;
+          }
+          if (!introTemporalFillers.has(token)) return false;
+        }
+        return hasTrigger;
+      };
+      // The phrase may hold its own commas (`On Wednesday, October 28,`):
+      // the shortest comma-terminated head made only of temporal words and
+      // holding a number wins, and every comma up to its end is punctuation
+      // inside that phrase. Later commas keep separating facts.
+      const temporalIntroSentence = new RegExp(
+        String.raw`(?:^|(?<=\n)|(?<=[.!?])(?=\s))[^\S\n]*(?:>[^\S\n]*)*(?:(?:[-+*]|\d+[.)])[^\S\n]+)?(?<rest>[^\n]{2,120})`,
+        'dgu',
+      );
+      for (const match of value.matchAll(temporalIntroSentence)) {
+        const [restStart] = match.indices.groups.rest;
+        const rest = match.groups.rest;
+        const commas = [];
+        for (let comma = rest.indexOf(','); comma !== -1; comma = rest.indexOf(',', comma + 1)) commas.push(comma);
+        let qualified = -1;
+        for (let position = 0; position < commas.length && qualified === -1; position += 1) {
+          if (isTemporalIntroHead(rest.slice(0, commas[position]))) qualified = position;
+        }
+        // `October 29, 2026,`: a year that follows the comma stays in the phrase.
+        while (qualified !== -1 && qualified + 1 < commas.length
+          && /^[\s]*(?:19|20)\d{2}[\s]*$/u.test(rest.slice(commas[qualified] + 1, commas[qualified + 1]))) {
+          qualified += 1;
+        }
+        for (let position = 0; position <= qualified; position += 1) {
+          attachedPrefixPunctuation.add(restStart + commas[position]);
+        }
+      }
+      // Commas inside one date expression are punctuation too, anywhere in
+      // the sentence: after the weekday (`on Sunday, October 25`, `Sonntag,
+      // 25. Oktober`) and between day and year (`October 25, 2026`).
+      const weekdayBeforeDate = new RegExp(
+        String.raw`(?<![\p{L}\p{N}_])(?<weekday>${[...introWeekdays].join('|')}),[\p{Zs}\t]+(?=\d|(?:${dateMonthLexicon})(?![\p{L}\p{N}_]))`,
+        'giu',
+      );
+      for (const match of normalizedDateValue.matchAll(weekdayBeforeDate)) {
+        const commaIndex = match.index + match.groups.weekday.length;
+        const original = dateMatchStarts[commaIndex];
+        if (original !== undefined && value[original] === ',') attachedPrefixPunctuation.add(original);
+      }
+      for (const { end, dateOrdinal } of numberEntries) {
+        if (dateOrdinal && /^,[\p{Zs}\t]+(?:19|20)\d{2}(?![\p{L}\p{N}_])/u.test(value.slice(end))) {
+          attachedPrefixPunctuation.add(end);
+        }
+      }
+      for (const { ordinalDot } of numberEntries) {
+        if (ordinalDot >= 0) attachedPrefixPunctuation.add(ordinalDot);
+      }
+      // The last dot of `a.m.`/`p.m.` belongs to the abbreviation when the
+      // sentence goes on in lower case (`At 7 a.m. the train leaves`).
+      for (const candidate of numberCandidates) {
+        if (candidate.meridiem && candidate.token.endsWith('.') && /^\s+[\p{Ll}\d]/u.test(value.slice(candidate.end))) {
+          attachedPrefixPunctuation.add(candidate.end - 1);
+        }
+      }
+      const buildAssociations = (isAssociationBoundary) => numberEntries.map(({
         value: number,
         index,
         end: numberEnd,
@@ -18118,9 +18693,33 @@ async function translateArticle(data) {
         }, span)
           .replace(/\s+/gu, ' ')
           .trim();
-        const anchorText = withoutNumbers.replace(/(?<![\p{L}\p{N}_])(?:all|nell|sull)[’']/giu, '');
+        const anchorBaseText = withoutNumbers.replace(/(?<![\p{L}\p{N}_])(?:all|nell|sull)[’']/giu, '');
+        // A currency is a unit, spelled differently per locale (`CHF 5`,
+        // `Fr. 5`, `5 francs`, `5 franchi`, `5 Franken`). The code or symbol
+        // forms stay anchors, with one canonical spelling, so `CHF` → `EUR`
+        // or a dropped `CHF` is still rejected. The spelled-out words are
+        // recorded separately: a target may write `francs` for the source's
+        // `CHF` (or the other way round) without that being a new fact.
+        const currencyTokens = [];
+        const anchorText = anchorBaseText.replace(
+          /(?<![\p{L}\p{N}_])(?:CHF|SFr\.?|Fr\.|EUR)(?![\p{L}\p{N}_])/gu,
+          (currency) => {
+            currencyTokens.push(currency === 'EUR' ? 'eur' : 'chf');
+            return ' ';
+          },
+        );
+        const weakCurrencies = [...anchorBaseText.matchAll(
+          /(?<![\p{L}\p{N}_])(?:franchi|francs?|Franken|euros?)(?![\p{L}\p{N}_-])/giu,
+        )].map(([word]) => (/^euro/iu.test(word) ? 'eur' : 'chf'));
         const anchorTokens = [...anchorText.matchAll(/(?<![\p{L}\p{N}_])[\p{Lu}](?:[\p{L}\p{N}]|[_’'-](?=[\p{L}\p{N}]))*/gu)]
-          .map(([anchor]) => anchor.toLowerCase())
+          .flatMap(([anchor]) => {
+            // `L'Aia` keeps `aia`; `L'avviso` (a capital only because it opens
+            // the sentence) names nothing.
+            const elided = anchor.match(elidedFunctionPrefix);
+            if (elided) return /^\p{Lu}/u.test(elided[1]) ? [elided[1].toLowerCase()] : [];
+            return functionWordAnchors.has(anchor.toLowerCase()) ? [] : [anchor.toLowerCase()];
+          })
+          .concat(currencyTokens);
         let currencyAnchor = null;
         if (numberRanges.length === 1) {
           const before = value.slice(start, index).match(/(?<![\p{L}\p{N}_])(CHF|EUR)\s*$/u)?.[1];
@@ -18136,20 +18735,457 @@ async function translateArticle(data) {
           calendarFact,
           exactSpan: withoutNumbers.toLowerCase(),
           anchorSpan: anchorTokens.join('|'),
+          weakCurrencies,
           currencyAnchor,
         };
       });
+      // What each occurrence in this text marks, so the paired occurrence of
+      // the other text can be proved: a feminine ordinal (`13ª`), a day of the
+      // month (`il 27`), a time (`alle 9`, `ore 9:00`, `9:00`, `17 h 00`,
+      // `25 ore`) and a decade (`anni 1970`, `1970er`). One record per number,
+      // by position: the same figure elsewhere proves nothing.
+      let previousHadTime = false;
+      const occurrences = numberCandidates.map((candidate, index) => {
+        const figure = numberEntries[index].value.split(':')[0];
+        const clockForm = candidate.unsigned.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u)
+          ?? candidate.unsigned.match(/^(\d{1,2})\.(\d{2})$/u);
+        const validClock = clockForm && Number(clockForm[1]) <= 23 && Number(clockForm[2]) <= 59;
+        // `dalle 8 alle 16-17`, `le 7-9`: the second end of a range of times.
+        const rangeAfterTime = previousHadTime && index > 0
+          && /^\s*(?:-|–|—|e|a|fino\s+alle|alle)\s*$/iu.test(value.slice(numberCandidates[index - 1].end, candidate.start));
+        // `Detenzione 48h`, `9h-17h`: the source itself writes the hour mark.
+        const hourMark = /^\d+[hH]$/u.test(candidate.unsigned);
+        // `Durata in ore 25`, `ore: 25`, `ore 48`: the unit comes first, so the
+        // figure is a duration and not a time of day (`ore 9`, `ore 9:00`).
+        const beforeText = value.slice(Math.max(0, candidate.start - 24), candidate.start);
+        const hoursBefore = !validClock && (
+          /(?<![\p{L}\p{N}_])(?:in|di|numero\s+di|totale\s+di|totale)\s+ore[\s\u00a0]*[:：]?[\s\u00a0]*$/iu.test(beforeText)
+          || /(?<![\p{L}\p{N}_])ore[\s\u00a0]*[:：][\s\u00a0]*$/iu.test(beforeText)
+          || (/(?<![\p{L}\p{N}_])ore[\s\u00a0]+$/iu.test(beforeText) && Number(candidate.unsigned) > 23)
+        );
+        const clock = !hoursBefore && (Boolean(validClock) || rangeAfterTime || (hourMark && Number(candidate.unsigned.slice(0, -1)) <= 23)
+          || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start)));
+        previousHadTime = clock;
+        return {
+          clock,
+          hours: hourMark || hoursBefore || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10)),
+          day: !candidate.unit && !candidate.ordinalSuffix && /^\d{1,2}$/u.test(figure)
+            && Number(figure) >= 1 && Number(figure) <= 31
+            && dayCue.test(value.slice(Math.max(0, candidate.start - 14), candidate.start)),
+          feminine: candidate.unit === 'ª',
+          meridiem: Boolean(candidate.meridiem),
+          decade: /^(?:19|20)\d0$/u.test(candidate.unsigned)
+            && Boolean(candidate.decadeSuffix
+              || decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))),
+        };
+      });
+      // The currency written right beside each amount (`CHF 5`, `5 euros`,
+      // `5 milioni di franchi`), canonical per unit, for the explicit
+      // comparison of the two texts.
+      // Every active ISO 4217 code, uppercase, beside a figure (`AUD 5`, `5 SEK`)
+      // is a currency, besides the symbols and names below. Three capital
+      // letters that are not on this list (`SBB`, `AVS`, `IVA`, `UDC`, `PLR`,
+      // `SVP`, `FDP`, `BAG`, `SEM`, `USI`) are never one. Measured on the
+      // published corpus: next to a figure only `CHF` and one `SSP` occur. The lowercase form of
+      // a code is a word (`all`, `top`, `try`, `can`), so a code only counts as
+      // written, in capitals.
+      const isoCurrencyCodes = new Set((
+        'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF '
+        + 'CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD '
+        + 'HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD '
+        + 'MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN '
+        + 'PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY '
+        + 'TTD TWD TZS UAH UGX USD UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG '
+        // Funds and precious metals of the same standard.
+        + 'BOV CHE CHW CLF COU MXV USN UYI UYW XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XUA'
+      ).split(' '));
+      const isoCurrencyAlternation = [...isoCurrencyCodes].join('|');
+      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$|GBP|£|pounds?|sterlin[ae]|Pfund|livres?\s+sterling|JPY|¥|yen|CNY|RMB|yuan|renminbi|${isoCurrencyAlternation})`;
+      // Between a figure and its currency there may be spaces and up to three
+      // marks of punctuation around it (`USD (0,8328) CHF`, `CHF: 5`,
+      // `«5» euro`): `( ) [ ] « » " ' , :`. They are skipped on both sides, for
+      // a single currency and for a pair.
+      const currencyGap = String.raw`[\s\u00a0\u202f]*(?:[()\[\]«»"'’“”,:][\s\u00a0\u202f]*){0,3}`;
+      const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}$`, 'iu');
+      const currencyAfter = new RegExp(
+        String.raw`^${currencyGap}(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
+        'iu',
+      );
+      const canonicalCurrency = (word) => {
+        if (/^(?:eur|euros?|€)$/iu.test(word)) return 'eur';
+        if (/^(?:usd|dollar[oie]?|dollars?|\$)$/iu.test(word)) return 'usd';
+        if (/^(?:gbp|£|pounds?|sterlin[ae]|pfund|livres?\s+sterling)$/iu.test(word)) return 'gbp';
+        if (/^(?:jpy|¥|yen)$/iu.test(word)) return 'jpy';
+        if (/^(?:cny|rmb|yuan|renminbi)$/iu.test(word)) return 'cny';
+        if (/^(?:chf|sfr\.?|fr\.|franchi|francs?|franken)$/iu.test(word)) return 'chf';
+        // Any other ISO code counts as written, in capitals only: the matcher
+        // is case-insensitive for the names above, so `all 5` or `try 3` land
+        // here too and are dropped.
+        return isoCurrencyCodes.has(word) ? word.toLowerCase() : null;
+      };
+      // A rate names two currencies around (`dollaro 0,8328 franchi`,
+      // `USD 0,8328 CHF`) or before/after (`USD/CHF 0,83`, `0,83 USD/CHF`) one
+      // figure: its signature is the ORDERED pair, not a single currency.
+      const currencyPairBefore = new RegExp(
+        String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}${currencyGap}$`,
+        'iu',
+      );
+      const currencyPairAfter = new RegExp(
+        String.raw`^${currencyGap}${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}(?![\p{L}\p{N}_-])`,
+        'iu',
+      );
+      for (const entry of numberEntries) {
+        // A percentage is not an amount, and a rate names two currencies
+        // around one figure, which says nothing about either alone: it carries
+        // no single currency, only the pair.
+        const isPercent = entry.value.endsWith(':%');
+        const beforeText = value.slice(Math.max(0, entry.index - 24), entry.index);
+        const afterText = value.slice(entry.end, entry.end + 40);
+        const pairMatch = isPercent
+          ? null
+          : beforeText.match(currencyPairBefore) ?? afterText.match(currencyPairAfter);
+        const before = isPercent ? undefined : beforeText.match(currencyBefore)?.[1];
+        const after = isPercent ? undefined : afterText.match(currencyAfter)?.[1];
+        const sides = [before, after].filter(Boolean).map(canonicalCurrency).filter(Boolean);
+        entry.currencyPair = null;
+        if (pairMatch) {
+          const pair = [pairMatch[1], pairMatch[2]].map(canonicalCurrency);
+          if (pair[0] && pair[1] && pair[0] !== pair[1]) entry.currencyPair = pair.join('>');
+        } else if (sides.length === 2 && sides[0] !== sides[1]) {
+          entry.currencyPair = sides.join('>');
+        }
+        entry.currency = entry.currencyPair || sides.length === 0 || (sides.length === 2 && sides[0] !== sides[1])
+          ? null
+          : sides[0];
+      }
+      const noNounAfterTime = /^(?:[\s\u00a0]*(?:[.,;:)\]!?\n]|$)|[\s\u00a0]+(?:circa|di|del|e|a|alle|fino|in|nel|nella|per|con|da|dalle|dal|al|sino|sera|mattina|mattino|pomeriggio|notte)(?![\p{L}\p{N}_]))/iu;
+      const sourceProofRangeGap = /^\s*(?:-|–|—|e|a|fino\s+alle|alle)(?:\s+le)?\s*$/iu;
+      // A time of day the source states beyond doubt. ONE classification
+      // (`classifyTimeCue`) decides it, for the proof a target time needs
+      // (`timeProof`) and for the converse proof (`timeOfDay`: `alle 9.` must
+      // not become a bare `9`): the permissive `clock` above also counts cues
+      // that are ordinary words (`le`, `delle`, `per le`) and a dotted form
+      // that is a decimal (`22.50 per cento`), and neither is a time. A dotted
+      // form without an unambiguous cue is no time, in either direction.
+      // An amount of money is never a time.
+      for (const [index, candidate] of numberCandidates.entries()) {
+        const record = occurrences[index];
+        const entry = numberEntries[index];
+        const clockForm = candidate.unsigned.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u)
+          ?? candidate.unsigned.match(/^(\d{1,2})\.(\d{2})$/u);
+        const validClock = clockForm && Number(clockForm[1]) <= 23 && Number(clockForm[2]) <= 59;
+        const hourMarkTime = /^\d+[hH]$/u.test(candidate.unsigned) && Number(candidate.unsigned.slice(0, -1)) <= 23;
+        const rangeFromProof = index > 0 && Boolean(occurrences[index - 1].timeProof)
+          && sourceProofRangeGap.test(value.slice(numberCandidates[index - 1].end, candidate.start));
+        const timeKind = (record.clock || Boolean(candidate.meridiem)) && !entry.currency && !candidate.unit
+          && !entry.dateOrdinal && !entry.calendarYear
+          ? classifyTimeCue(candidate, { validClock: Boolean(validClock), hourMarkTime, rangeFromProof })
+          : null;
+        record.timeProof = timeKind !== null;
+        // The converse proof (`alle 9` must not become a bare `9`) is stricter
+        // than the proof of an addition: the closed list of counting nouns of
+        // `classifyTimeCue` cannot name every noun (`alle 3 tavole rotonde`),
+        // so a cue before a whole hour counts only when what follows is the
+        // end of the phrase or a connective, never an open noun; `per le` and
+        // `le` are articles, ambiguous in this direction as well.
+        record.timeOfDay = timeKind !== null
+          && timeKind !== 'cue-per-le'
+          && (timeKind !== 'cue' || noNounAfterTime.test(value.slice(candidate.end, candidate.end + 24)));
+      }
+      // A unit of hours later in the same proposition belongs to the NEAREST
+      // number before it, never to an earlier one: `25 persone in 3 ore` gives
+      // the hours to `3`, `422.000 täglich in Staus verlorene ore` to
+      // `422.000`. Dates, years, ordinals, percentages and amounts of money
+      // carry no hours, a unit that starts a time cue (`ore 9`) or a rate
+      // (`all'ora`, `ogni ora`, `per ora`) is not a duration.
+      for (const [index, candidate] of numberCandidates.entries()) {
+        const record = occurrences[index];
+        const entry = numberEntries[index];
+        if (record.hours || record.clock || entry.dateOrdinal || entry.currency
+          || candidate.unit || candidate.ordinalSuffix || candidate.meridiem || candidate.decadeSuffix
+          || /^(?:19|20)\d{2}$/u.test(candidate.unsigned) || candidate.unsigned.includes(':')) continue;
+        const rest = value.slice(candidate.end, candidate.end + 28);
+        const proposition = rest.split(/[;!?\n]|[.,:](?=\s)|\d/u)[0];
+        const unitWord = /(?<![\p{L}\p{N}_-])(?:ore|ora|heures?|hours?|stunden)(?![\p{L}\p{N}_])/iu.exec(proposition);
+        if (!unitWord) continue;
+        if (/^\s*\d/u.test(rest.slice(unitWord.index + unitWord[0].length))) continue;
+        if (/(?:(?<![\p{L}\p{N}_])(?:all|dall|nell|l|d|un|ogni|per|pro|par|al|le|delle|alle|nelle|dalle|each|every|the)['’\s]+)$/iu.test(proposition.slice(0, unitWord.index))) continue;
+        record.hours = true;
+      }
+      // The SIGNATURE of a figure is its value plus the types the text gives it:
+      // a unit of time (hours, minutes, days, weeks, months, years), a time of
+      // day, a decade, a percentage, an ordinal, a date, a currency or a pair
+      // of currencies. The two texts must agree on it in BOTH directions: a
+      // type the target adds (`17` → `17 hours`, `at 17`) weighs as much as one
+      // it loses (`25 ore` → `25`). Dates, percentages, ordinals and currencies
+      // are already part of the value or of the currency comparison; here are
+      // the units of time and the time of day, read for each occurrence with
+      // the same pairing by position.
+      // The kinds of unit that must agree are the ones a translation never
+      // drops or turns into another idiom: minutes, days, weeks, months and
+      // hours. Years are left out on purpose: an age is written with or without
+      // the unit in every language (`under 25`, `moins de 25 ans`, `25-49 anni`
+      // → `25-49-Jährigen`) and the replay showed only idiom there.
+      // `tag`/`tags` is an English and a French word too (`10 tags`): the
+      // German day word is read only in an Italian or German text (the source
+      // is Italian and may quote a German title: `20 Minuten`).
+      const germanDayWord = locale === 'it' || locale === 'de' ? String.raw`|tag(?:e|en|s)?|t[aä]gig\p{L}*` : '';
+      const timeUnitWords = {
+        min: String.raw`minut[oie]|minutes?|minuten|mins?\.?`,
+        day: String.raw`giorn[oi]|gg\.?|days?|jours?|journ[ée]es?${germanDayWord}`,
+        week: String.raw`settiman[ae]|weeks?|wochen?|semaines?`,
+        month: String.raw`mes[ei]|months?|monat(?:e|en|s)?|monatig\p{L}*|mois`,
+        hour: String.raw`ore|ora|hours?|heures?|stunden?|std\.?|hrs?`,
+      };
+      const timeUnitKinds = Object.entries(timeUnitWords)
+        .filter(([kind]) => kind !== 'hour')
+        .map(([kind, words]) => [kind, new RegExp(String.raw`^[\s  -]*(?:${words})(?![\p{L}\p{N}_])`, 'iu')]);
+      // German fuses the unit into a compound (`Streiktage`, `Kalendertage`,
+      // `Reisetage`). The rule is an OPEN suffix with CLOSED exceptions: any
+      // word that ends in the unit (-tag/-tage/-tagen/-tags, -woche(n),
+      // -monat(e/en/s), -minute(n), -stunde(n)) is the unit, unless it is one
+      // of the loan words and fixed names below whose ending is only spelling.
+      // A list of known prefixes was the opposite bet: every compound it did
+      // not know was silently read as no unit, and a figure the source gives a
+      // unit, written with it, was rejected. The exceptions are the false
+      // friends a review or a replay found, each a word that is not a span of
+      // time; to add one, read it in a published text first.
+      // The years (`-jahr`) are not a kind here: an age or a year is written
+      // with or without the unit in every language (see above).
+      // Three closed lists, by how the word ends and inflects:
+      // - the endings of the assemblies, weekdays and anniversaries (-tag,
+      //   -tage, -tagen, -tags);
+      // - the loans in -age (-age, -agen, -ages), as a suffix of a compound
+      //   (`Demontage`, `Reportage`);
+      // - whole words only, which as a suffix would swallow the real compounds
+      //   that join with an `s` or an `e` (`Arbeitstage` ends in `stage`,
+      //   `Reisetage` in `etage`).
+      const germanFalseFriends = {
+        day: ['Landtag', 'Bundestag', 'Reichstag', 'Kreistag', 'Parteitag', 'Kirchentag', 'Katholikentag', 'Städtetag',
+          'Gemeindetag', 'Ärztetag', 'Juristentag', 'Bauerntag', 'Hashtag', 'Vertag', 'Zutage',
+          'Montag', 'Dienstag', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Mittag', 'Vormittag', 'Nachmittag',
+          'Geburtstag', 'Jahrestag', 'Todestag', 'Namenstag', 'Hochzeitstag', 'Stichtag'],
+        week: [],
+        month: [],
+        min: [],
+        hour: ['Wattstunde', 'Amperestunde', 'Sternstunde', 'Geisterstunde'],
+      };
+      const germanLoanSuffixes = {
+        day: ['Montage', 'Reportage', 'Sabotage', 'Courtage', 'Stellage', 'Plantage'],
+        week: [],
+        month: [],
+        min: [],
+        hour: [],
+      };
+      const germanFalseFriendWords = {
+        day: ['Etage', 'Stage', 'Backstage', 'Vintage', 'Cottage', 'Heritage'],
+        week: [],
+        month: [],
+        min: [],
+        hour: [],
+      };
+      const germanCompoundUnits = {
+        day: String.raw`tag(?:e|en|es|s)?`,
+        week: String.raw`woche[n]?`,
+        month: String.raw`monat(?:e|en|s)?`,
+        min: String.raw`minuten?`,
+        hour: String.raw`stunden?`,
+      };
+      const timeUnitCompounds = Object.fromEntries(Object.entries(germanCompoundUnits)
+        .map(([kind, unit]) => {
+          const endings = germanFalseFriends[kind];
+          const loans = germanLoanSuffixes[kind];
+          const words = germanFalseFriendWords[kind];
+          const guard = (alternatives, prefix, inflection) => (alternatives.length === 0 ? ''
+            : String.raw`(?!${prefix}(?:${alternatives.join('|')})${inflection}(?![\p{L}\p{N}_]))`);
+          const exception = guard(endings, String.raw`\p{L}*`, '(?:e|en|es|n|s)?')
+            + guard(loans, String.raw`\p{L}*`, '[ns]?')
+            + guard(words, '', '[ns]?');
+          return [kind, String.raw`${exception}\p{L}+${unit}`];
+        }));
+      const timeUnitAnywhere = Object.entries(timeUnitWords)
+        .map(([kind, words]) => [kind, new RegExp(
+          String.raw`(?<![\p{L}\p{N}_])(?:${words})(?![\p{L}\p{N}_])`
+          + (locale === 'de' ? String.raw`|(?<![\p{L}\p{N}_])${timeUnitCompounds[kind]}(?![\p{L}\p{N}_])` : ''),
+          'giu',
+        )]);
+      // Each unit word belongs to ONE figure: the nearest one, never across
+      // another figure and never across the end of the proposition, whether the
+      // unit is written after the figure (`12 giorni`, `13 strike days`) or
+      // before it (`Stunden: 25`). On a tie the figure before the word wins. It
+      // is the pairing by proximity the anchors use, so `12 giorni e 5 comuni`
+      // gives the days to `12` and `12 ... 5 days` gives them to `5`.
+      const unitKindsByFigure = numberCandidates.map(() => new Set());
+      for (const [kind, pattern] of timeUnitAnywhere) {
+        for (const unit of value.matchAll(pattern)) {
+          const unitStart = unit.index;
+          const unitEnd = unit.index + unit[0].length;
+          let previous = -1;
+          for (let index = 0; index < numberCandidates.length; index += 1) {
+            if (numberCandidates[index].end <= unitStart) previous = index;
+            else break;
+          }
+          const next = previous + 1 < numberCandidates.length && numberCandidates[previous + 1].start >= unitEnd
+            ? previous + 1
+            : -1;
+          // The unit names the figure only when it sits right against it:
+          // after it with at most one word between (`13 giorni`, `13 strike
+          // days`), or before it with nothing but a colon or a space
+          // (`Stunden: 25`, `ore 25`). A unit further away (`15 in meno sul
+          // mese`, `0,1 punti ... days`) names a period, not the figure.
+          const afterGapText = previous >= 0 ? value.slice(numberCandidates[previous].end, unitStart) : null;
+          const beforeGapText = next >= 0 ? value.slice(unitEnd, numberCandidates[next].start) : null;
+          // At most one content word between the figure and its unit, a plain
+          // space or hyphen on each side; an article, a preposition or an
+          // elided form (`del`, `sul`, `in`, `dell'`) opens a new phrase.
+          const interveningWord = afterGapText?.match(/^(?:[   ]|-)?(?:(\p{L}{1,14})(?:[   ]|-))?$/u);
+          const unitGapStop = (word) => functionWordAnchors.has(word) || /^(?:pro|je|each|every|a)$/u.test(word);
+          // A unit inside a period reference (`mese precedente`, `previous
+          // month`, `ordre du jour`) names the period, not the figure after it.
+          const periodReference = new RegExp(
+            String.raw`(?<![\p{L}])(?:previous|prior|last|next|current|precedente|scors[oa]|prossim[oa]|ultim[oi]|corrente|`
+            + String.raw`vorig\p{L}*|vorherig\p{L}*|letzt\p{L}*|nächst\p{L}*|précédent\p{L}*|dernier|prochain\p{L}*|`
+            + String.raw`du|des|del|dello|della|dei|degli|delle|di|de|of|dell['’]|d['’]|l['’])[\s  ]*$`,
+            'iu',
+          ).test(value.slice(Math.max(0, unitStart - 14), unitStart))
+            || /^[\s  ]*(?:precedente|precedenti|scors[oa]|prossim[oa]|corrente|previous|prior|last|next|current|vorig\p{L}*|vorherig\p{L}*|dernier|précédent\p{L}*|prochain\p{L}*)(?![\p{L}])/iu
+              .test(value.slice(unitEnd, unitEnd + 16));
+          const beforeGap = interveningWord
+            && (!interveningWord[1] || !unitGapStop(interveningWord[1].toLowerCase()))
+            ? afterGapText.length : Infinity;
+          const afterGap = !periodReference && beforeGapText !== null && /^[\s  :：]{0,3}$/u.test(beforeGapText)
+            ? beforeGapText.length : Infinity;
+          if (beforeGap === Infinity && afterGap === Infinity) continue;
+          const owner = beforeGap <= afterGap ? previous : next;
+          // A percentage, a year, an ordinal or a date names no quantity of
+          // time: the unit beside it belongs to nobody.
+          const holder = numberCandidates[owner];
+          if (holder.unit || holder.ordinalSuffix || holder.meridiem || /^(?:19|20)\d{2}$/u.test(holder.unsigned)) continue;
+          unitKindsByFigure[owner].add(kind);
+        }
+      }
+      // A time of day written only by a cue in the target: `at 17`, `um 17`,
+      // `à 17`, `vers 17`, with no noun after the figure (`at 3 families`, `à
+      // 17 ans` are quantities) and an hour a day can have. The cue is not a
+      // range or a score between two numbers (`60 à 0`, `de 3 à 17`) and not
+      // `jusqu'à`; `um` (also `by`: `Rückgang um 21`) needs a continuation.
+      const strongTimeCueBefore = /(?<![\p{L}\p{N}_])(?<![\d%][\s ]*)(?<!jusqu['’])(?:at|à|vers|um)[\s ]+$/iu;
+      const strongTimeAfter = /^(?:[\s ]*(?:[.,;:)\]!?\n]|$)|[\s ]+(?:and|to|until|till|or|et|und|oder|bis|à|au|sharp|pile|punkt|uhr|h|o['’]clock)(?![\p{L}\p{N}_]))/iu;
+      const strongTimeAfterNoPunctuation = /^[\s ]+(?:and|to|until|till|or|et|und|oder|bis|à|au|sharp|pile|punkt|uhr|h|o['’]clock)(?![\p{L}\p{N}_])/iu;
+      // The explicit cues a text states a time of day with, a CLOSED list per
+      // language and the same classification for the source and the target
+      // (the source's own cues are in `classifyTimeCue`): `9 Uhr`, `9 morgens`,
+      // `9 o'clock`, `9 in the evening`, `9 heures`, `9 h`, `9 du soir`,
+      // `9 ore`, `alle 9`. A time the target states with one of them where the
+      // source proves none is an addition.
+      const explicitTimeCues = {
+        de: { after: /^[\s\u00a0]*(?:uhr|morgens|abends)(?![\p{L}\p{N}_])/iu, before: null },
+        en: { after: /^[\s\u00a0]*(?:o['’]clock|in\s+the\s+(?:morning|evening))(?![\p{L}\p{N}_])/iu, before: null },
+        fr: { after: /^[\s\u00a0]*(?:heures?|h|du\s+(?:matin|soir))(?![\p{L}\p{N}_])/iu, before: null },
+        it: { after: /^[\s\u00a0]*(?:ore|ora)(?![\p{L}\p{N}_])/iu, before: /(?<![\p{L}\p{N}_])(?:alle|dalle)[\s\u00a0]+$/iu },
+      };
+      const explicitTimeCue = explicitTimeCues[locale] ?? null;
+      let strongTimeEnd = null;
+      for (const [index, candidate] of numberCandidates.entries()) {
+        const record = occurrences[index];
+        const entry = numberEntries[index];
+        record.unitKind = null;
+        record.nearKinds = [...unitKindsByFigure[index]];
+        record.timeStrong = false;
+        record.hourDuration = false;
+        record.timeExplicit = false;
+        if (entry.dateOrdinal || entry.calendarYear || candidate.unit || candidate.ordinalSuffix
+          || candidate.decadeSuffix || candidate.meridiem || candidate.sign || entry.currency || entry.currencyPair) {
+          strongTimeEnd = null;
+          continue;
+        }
+        const afterFigure = value.slice(candidate.end, candidate.end + 24);
+        record.unitKind = timeUnitKinds.find(([, pattern]) => pattern.test(afterFigure))?.[0] ?? null;
+        // Hours as a duration, not the `Uhr`/`h` of a time of day.
+        record.hourDuration = record.hours && !/^[\s ]*(?:uhr|h)(?![\p{L}\p{N}_])/iu.test(afterFigure);
+        const integerHour = /^\d{1,2}$/u.test(candidate.unsigned) && Number(candidate.unsigned) <= 24;
+        const cueBefore = value.slice(Math.max(0, candidate.start - 14), candidate.start);
+        const cued = integerHour && !record.unitKind && strongTimeCueBefore.test(cueBefore)
+          && (/(?:^|[^\p{L}])um[\s ]+$/iu.test(cueBefore)
+            ? strongTimeAfterNoPunctuation.test(afterFigure)
+            : strongTimeAfter.test(afterFigure));
+        const continuesRange = integerHour && strongTimeEnd !== null
+          && /^\s*(?:-|–|—|to|bis|à|au|until|und|and)\s*$/iu.test(value.slice(strongTimeEnd, candidate.start));
+        record.timeStrong = cued || continuesRange;
+        record.timeExplicit = integerHour && !record.unitKind && explicitTimeCue !== null
+          && (explicitTimeCue.after.test(afterFigure)
+            || Boolean(explicitTimeCue.before?.test(value.slice(Math.max(0, candidate.start - 14), candidate.start))));
+        strongTimeEnd = record.timeStrong || record.timeExplicit ? candidate.end : null;
+      }
+      if (sourceOccurrences) {
+        let changed = false;
+        for (const [index, candidate] of numberCandidates.entries()) {
+          const entry = numberEntries[index];
+          const record = occurrences[index];
+          const proof = sourceOccurrences[index];
+          if (!proof || entry.dateOrdinal || entry.calendarYear || entry.value.includes('!')) continue;
+          const tags = [];
+          // The type of the source on this occurrence: any hint of a time of
+          // day or of hours counts here (a loose reading), so only a target
+          // that adds a time to a figure with no sign of one is rejected.
+          const sourceHasTime = Boolean(proof.timeProof || proof.hours || proof.meridiem);
+          // A unit of time (minutes, days, weeks, months, years) must be the
+          // same kind on both sides, in both directions; hours and times of
+          // day form one family (`17 ore`, `alle 17`, `17 Uhr`, `5 pm`).
+          // The units each figure carries (see unitKindsByFigure) must be the
+          // same on both sides: one the target adds or moves to another figure
+          // is `~unit`, one the source had and the target no longer attaches to
+          // it is `~nounit`. Hours are judged with the time of day below.
+          const targetKinds = (record.nearKinds ?? []).filter((kind) => kind !== 'hour');
+          const sourceKinds = (proof.nearKinds ?? []).filter((kind) => kind !== 'hour');
+          if (targetKinds.some((kind) => !sourceKinds.includes(kind))) tags.push('~unit');
+          if (sourceKinds.some((kind) => !targetKinds.includes(kind))) tags.push('~nounit');
+          if ((record.timeStrong || record.timeExplicit || record.hourDuration) && !sourceHasTime) tags.push('~addtime');
+          if (!proof.decade && !candidate.decadeSuffix && /^(?:19|20)\d0$/u.test(candidate.unsigned)
+            && decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))) tags.push('~adddecade');
+          if (tags.length === 0) continue;
+          const colon = entry.value.lastIndexOf(':');
+          entry.value = `${entry.value.slice(0, colon)}${[...new Set(tags)].join('')}${entry.value.slice(colon)}`;
+          changed = true;
+        }
+        if (changed) {
+          // The fact sequence was built before the signatures were complete.
+          factSequence.length = 0;
+          const emitted = new Set();
+          for (const entry of numberEntries) {
+            if (entry.calendarGroup !== null) {
+              if (emitted.has(entry.calendarGroup)) continue;
+              emitted.add(entry.calendarGroup);
+              factSequence.push({ type: 'calendar', ...entry.calendarFact });
+            } else {
+              factSequence.push({ type: 'number', value: entry.value });
+            }
+          }
+        }
+      }
+      const associations = buildAssociations((index) => startsAssociation(index)
+        && !numericCommas.has(index)
+        && !attachedPrefixPunctuation.has(index));
+      const legacyAssociations = buildAssociations((index) => startsAssociation(index)
+        && !numericCommas.has(index)
+        && !legacyAttachedPunctuation.has(index));
       return {
         values: numberEntries.map(({ value }) => value),
         dateOrdinals: numberEntries.map(({ dateFact }) => dateFact),
         entries: numberEntries,
         factSequence,
         associations,
+        legacyAssociations,
+        occurrences,
       };
     };
-    const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans);
+    // The source is Italian: figures are read with each text's own separators.
+    const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans, { locale: 'it' });
     const joinedNumericContract = numericContract(joined, joinedLinkContract.codeSpans, {
       sourceDateOrdinals: sourceNumericContract.dateOrdinals,
+      sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
+      sourceOccurrences: sourceNumericContract.occurrences,
+      locale: targetLang,
     });
     if (!joinedNumericContract) return reject('localized-calendar');
     const numericFactSequence = (contract) => contract.factSequence || contract.values.map((value, index) => (
@@ -18168,12 +19204,186 @@ async function translateArticle(data) {
         === JSON.stringify(numericFactSequence(joinedContract));
       return exactNumericMatch || calendarReorderedNumericMatch;
     };
+    // The causes of a numeric rejection are all reported, never only the first
+    // one: a figure whose separator is read differently AND a currency that
+    // changes in the same text are two findings, and the log must show both.
+    // The logs only diagnose: they never change the outcome. Numbers are
+    // short; a longer text is cut in the MIDDLE, so the end where two values
+    // diverge stays visible.
+    const clipMiddle = (text, max = 120) => {
+      const value = String(text);
+      if (value.length <= max) return value;
+      const tail = Math.floor(max / 2);
+      return `${value.slice(0, max - tail - 1)}…${value.slice(-tail)}`;
+    };
+    // A rate (`USD 0,8328 CHF`, `USD/CHF 0,83`) has the ORDERED pair of
+    // currencies as its signature: the source's pair is mandatory in the
+    // translation, in the same order. A translation that writes a pair where
+    // the source has a single amount needs that currency to be one of the
+    // two; a single amount may lose its currency (see below).
+    const signatureOf = (entry) => entry.currencyPair ?? entry.currency;
+    // The positions where the same figure carries another currency. They need
+    // the same count of figures on both sides to be paired by position; with a
+    // different count there is no pairing to trust and the multisets of the
+    // currencies are compared instead (`currencyMultisetDiff`).
+    const currencyConflictsOf = () => {
+      if (sourceNumericContract.entries.length !== joinedNumericContract.entries.length) return [];
+      const positions = [];
+      for (const [index, entry] of sourceNumericContract.entries.entries()) {
+        const other = joinedNumericContract.entries[index];
+        if (entry.value !== other.value) continue;
+        let conflict;
+        if (entry.currencyPair || other.currencyPair) {
+          const left = signatureOf(entry);
+          const right = signatureOf(other);
+          // A RATE (the source names two currencies around the figure) keeps
+          // its ordered pair in the translation: omitting the currencies, or
+          // naming only one, is a different fact. Only a single amount may
+          // lose its currency.
+          if (entry.currencyPair && !other.currencyPair) conflict = true;
+          else if (!left || !right) conflict = false;
+          else if (entry.currencyPair && other.currencyPair) conflict = left !== right;
+          else {
+            const pair = (entry.currencyPair || other.currencyPair).split('>');
+            conflict = !pair.includes(entry.currencyPair ? right : left);
+          }
+        } else {
+          conflict = Boolean(entry.currency && other.currency && entry.currency !== other.currency);
+        }
+        if (conflict) positions.push(index);
+      }
+      return positions;
+    };
+    // A multiset difference: what `left` has more of than `right`, with the
+    // counts (`['a', 'a', 'b']` minus `['a']` is `a x1, b x1`).
+    const multisetMinus = (left, right) => {
+      const remaining = new Map();
+      for (const item of right) remaining.set(item, (remaining.get(item) ?? 0) + 1);
+      const extra = new Map();
+      for (const item of left) {
+        const available = remaining.get(item) ?? 0;
+        if (available > 0) remaining.set(item, available - 1);
+        else extra.set(item, (extra.get(item) ?? 0) + 1);
+      }
+      return [...extra].map(([item, count]) => `${clipMiddle(item, 40)} x${count}`);
+    };
+    // The same for the currencies when the counts of figures differ: the
+    // currencies of the source minus those of the translation, and the other
+    // way round. It only diagnoses; the verdict never depends on it.
+    const currencyMultisetDiff = () => {
+      const signatures = (contract) => contract.entries.map(signatureOf).filter(Boolean);
+      const onlySource = multisetMinus(signatures(sourceNumericContract), signatures(joinedNumericContract));
+      const onlyTarget = multisetMinus(signatures(joinedNumericContract), signatures(sourceNumericContract));
+      return { onlySource, onlyTarget };
+    };
+    const MAX_LOGGED_POSITIONS = 8;
+    const logCurrencyConflicts = (positions, alongsideValues) => {
+      for (const position of positions.slice(0, MAX_LOGGED_POSITIONS)) {
+        console.error(
+          `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} position=${position + 1}`
+          + ` expected=${clipMiddle(signatureOf(sourceNumericContract.entries[position]))}`
+          + ` observed=${clipMiddle(signatureOf(joinedNumericContract.entries[position]))}`
+          + (alongsideValues ? ' alongside=values' : ''),
+        );
+      }
+      if (positions.length > MAX_LOGGED_POSITIONS) {
+        console.error(
+          `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey}`
+          + ` omitted=${positions.length - MAX_LOGGED_POSITIONS} shown=${MAX_LOGGED_POSITIONS} total=${positions.length}`,
+        );
+      }
+    };
     if (!numericContractsMatch(sourceNumericContract, joinedNumericContract)) {
       const expected = numericFactSequence(sourceNumericContract);
       const observed = numericFactSequence(joinedNumericContract);
       let index = 0;
       while (index < expected.length && index < observed.length
         && JSON.stringify(expected[index]) === JSON.stringify(observed[index])) index += 1;
+      // A figure whose strict value differs while its digits do not differs
+      // only by the reading of its separator (`1,234` is 1.234 in an Italian
+      // text and 1234 in an English one): the ambiguity is never guessed away,
+      // it is rejected with a reason of its own. With the same count of
+      // figures the pairs are those by position; with a different count there
+      // is no pairing to trust, so the figures only one side has are paired by
+      // their digits (see below) and the two lists are printed. The subtype
+      // tells the lone mark followed by three digits (`1,234`, `1.234`) from
+      // the other groupings.
+      const countsDiffer = sourceNumericContract.entries.length !== joinedNumericContract.entries.length;
+      const separatorMarks = (raw) => raw.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
+      const separatorSubtype = (left, right) => ([left.raw, right.raw].some((raw) => separatorMarks(raw).length === 1
+        && /^\d{1,3}[.,]\d{3}$/u.test(raw)) ? 'lone-mark-three-digits' : 'grouped-marks');
+      let separatorLines = 0;
+      if (!countsDiffer) {
+        for (let entryIndex = 0; entryIndex < sourceNumericContract.entries.length && separatorLines < MAX_LOGGED_POSITIONS;
+          entryIndex += 1) {
+          const entry = sourceNumericContract.entries[entryIndex];
+          const other = joinedNumericContract.entries[entryIndex];
+          const left = entry.separatorReading;
+          const right = other.separatorReading;
+          if (!(left && right) || left.strict === right.strict || left.loose !== right.loose) continue;
+          separatorLines += 1;
+          console.error(
+            `TRANSLATION_NUMBER_SEPARATOR locale=${targetLang} field=${fieldKey} position=${entryIndex + 1}`
+            + ` subtype=${separatorSubtype(left, right)}`
+            + ` expected=${clipMiddle(entry.value)} observed=${clipMiddle(other.value)}`,
+          );
+        }
+      } else {
+        // Different counts: no pairing by position. The figures each side has
+        // and the other has not (a multiset difference of the strict values)
+        // are listed, and the cause of a separator is still found: a figure
+        // only the source has and a figure only the translation has with the
+        // same digits and another strict reading.
+        const leftover = (own, others) => {
+          const remaining = new Map();
+          for (const entry of others) remaining.set(entry.value, (remaining.get(entry.value) ?? 0) + 1);
+          return own.filter((entry) => {
+            const available = remaining.get(entry.value) ?? 0;
+            if (available > 0) { remaining.set(entry.value, available - 1); return false; }
+            return true;
+          });
+        };
+        const onlySourceEntries = leftover(sourceNumericContract.entries, joinedNumericContract.entries);
+        const onlyTargetEntries = leftover(joinedNumericContract.entries, sourceNumericContract.entries);
+        const usedTargets = new Set();
+        for (const entry of onlySourceEntries) {
+          if (separatorLines >= MAX_LOGGED_POSITIONS) break;
+          const left = entry.separatorReading;
+          const matchIndex = left ? onlyTargetEntries.findIndex((other, otherIndex) => !usedTargets.has(otherIndex)
+            && other.separatorReading
+            && other.separatorReading.strict !== left.strict && other.separatorReading.loose === left.loose) : -1;
+          if (matchIndex < 0) continue;
+          usedTargets.add(matchIndex);
+          const other = onlyTargetEntries[matchIndex];
+          separatorLines += 1;
+          console.error(
+            `TRANSLATION_NUMBER_SEPARATOR locale=${targetLang} field=${fieldKey} pairing=multiset-counts-differ`
+            + ` subtype=${separatorSubtype(left, other.separatorReading)}`
+            + ` expected=${clipMiddle(entry.value)} observed=${clipMiddle(other.value)}`,
+          );
+        }
+        const listed = (values) => {
+          const shown = values.slice(0, 40).map((item) => clipMiddle(item, 40));
+          return JSON.stringify(values.length > 40 ? [...shown, `+${values.length - 40} more`] : shown);
+        };
+        console.error(
+          `TRANSLATION_NUMBER_COUNTS locale=${targetLang} field=${fieldKey}`
+          + ` expectedCount=${sourceNumericContract.entries.length} observedCount=${joinedNumericContract.entries.length}`
+          + ` expectedValues=${listed(sourceNumericContract.entries.map((entry) => entry.value))}`
+          + ` observedValues=${listed(joinedNumericContract.entries.map((entry) => entry.value))}`
+          + ` onlyExpected=${listed(onlySourceEntries.map((entry) => entry.value))}`
+          + ` onlyObserved=${listed(onlyTargetEntries.map((entry) => entry.value))}`,
+        );
+        const currencyDiff = currencyMultisetDiff();
+        if (currencyDiff.onlySource.length > 0 || currencyDiff.onlyTarget.length > 0) {
+          console.error(
+            `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} pairing=multiset-counts-differ`
+            + ` onlyExpected=${JSON.stringify(currencyDiff.onlySource)} onlyObserved=${JSON.stringify(currencyDiff.onlyTarget)}`,
+          );
+        }
+      }
+      // A currency that changes next to a value that also changes.
+      logCurrencyConflicts(currencyConflictsOf(), true);
       // Report only the first differing normalized fact, never provider prose
       // or a complete copy of all the article's values.
       console.error(
@@ -18182,11 +19392,25 @@ async function translateArticle(data) {
           position: index + 1,
           expectedCount: expected.length,
           observedCount: observed.length,
-          expected: JSON.stringify(expected[index] ?? null).slice(0, 160),
-          observed: JSON.stringify(observed[index] ?? null).slice(0, 160),
+          expected: clipMiddle(JSON.stringify(expected[index] ?? null), 160),
+          observed: clipMiddle(JSON.stringify(observed[index] ?? null), 160),
         }),
       );
       return reject('numeric-values');
+    }
+    // The currency beside each amount is compared explicitly: the anchors only
+    // see a currency that survives in both texts, so `CHF 5` → `EUR 5` would
+    // otherwise pass. `CHF` = `Fr.` = `francs` = `franchi` = `Franken`. A
+    // different currency on both sides is a conflict. An amount whose currency
+    // only one side writes is not: translations name the unit for clarity
+    // (`5 milioni` → `CHF 5 million`), measured on 68 published fields that a
+    // stricter rule would reject.
+    {
+      const currencyConflicts = currencyConflictsOf();
+      if (currencyConflicts.length > 0) {
+        logCurrencyConflicts(currencyConflicts, false);
+        return reject('numeric-association');
+      }
     }
     // A capitalized token is only a candidate anchor. It becomes evidence of
     // source ownership when the same normalized token survives in both full
@@ -18195,7 +19419,8 @@ async function translateArticle(data) {
     // labels/proper names, and fall back to the already-verified number order
     // when translation has left no source-owned anchor to compare.
     const anchorTokens = (contract) => new Set(
-      contract.associations.flatMap(({ anchorSpan }) => anchorSpan ? anchorSpan.split('|') : []),
+      (contract.legacyAssociations ?? contract.associations)
+        .flatMap(({ anchorSpan }) => anchorSpan ? anchorSpan.split('|') : []),
     );
     const sourceAnchorTokens = anchorTokens(sourceNumericContract);
     const joinedAnchorTokens = anchorTokens(joinedNumericContract);
@@ -18206,6 +19431,16 @@ async function translateArticle(data) {
       ...contract,
       associations: contract.associations.map((association, index) => {
         const anchors = association.anchorSpan.split('|').filter((anchor) => invariantAnchorTokens.has(anchor));
+        // The other side wrote the currency as a code (`CHF`) and this one
+        // spelled it out (`francs`, `Franken`), or the reverse: same unit.
+        const referenceAnchors = reference.associations[index]?.anchorSpan.split('|') ?? [];
+        for (const currency of new Set(association.weakCurrencies ?? [])) {
+          if (!invariantAnchorTokens.has(currency)) continue;
+          const own = association.anchorSpan.split('|').filter((anchor) => anchor === currency).length;
+          const wanted = referenceAnchors.filter((anchor) => anchor === currency).length;
+          const spelledOut = association.weakCurrencies.filter((word) => word === currency).length;
+          for (let missing = Math.min(wanted - own, spelledOut); missing > 0; missing -= 1) anchors.push(currency);
+        }
         const { currencyAnchor } = association;
         // An attached currency may move with its single amount. Keep the
         // order of the other anchors, including the parties of a comparison.
@@ -18317,12 +19552,17 @@ async function translateArticle(data) {
     // provider kept the facts in their original columns. A header row directly
     // followed by a separator may exceed that cap only after the opaque
     // per-column markers above have round-tripped in their original cells.
-    const tableCellProof = (cell, sourceDateOrdinals = null) => {
-      const contract = numericContract(cell, [], { sourceDateOrdinals });
+    const tableCellProof = (cell, sourceDateOrdinals = null, locale = null, sourceProof = null) => {
+      const contract = numericContract(cell, [], {
+        sourceDateOrdinals,
+        sourceOccurrences: sourceProof?.occurrences ?? null,
+        locale,
+      });
       return {
         opaque: opaqueSpanSignature(cell),
         numeric: contract?.values || null,
         dateOrdinals: contract?.dateOrdinals || null,
+        occurrences: contract?.occurrences || null,
         factSequence: contract?.factSequence || null,
       };
     };
@@ -18358,12 +19598,12 @@ async function translateArticle(data) {
         return {
           sourceCell,
           joinedCell,
-          sourceProof: tableCellProof(sourceCell),
+          sourceProof: tableCellProof(sourceCell, null, 'it'),
           joinedProof: null,
         };
       });
       for (const entry of cellEntries) {
-        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals);
+        entry.joinedProof = tableCellProof(entry.joinedCell, entry.sourceProof.dateOrdinals, targetLang, entry.sourceProof);
       }
       const changedProofCounts = new Map();
       for (const { sourceCell, joinedCell, sourceProof } of cellEntries) {
@@ -19331,7 +20571,11 @@ ${localizedToponymInstruction(targetLang)}`;
           onCodexCall: () => { translationRecoveryCodexCalls += 1; },
         })
         : translatePendingBodyWithHistoricalChain(itValue, locale, field, options);
-      return Promise.resolve(attempt).then((text) => ({
+      return Promise.resolve(attempt).catch((laneError) => {
+        // La corsia dei body in attesa: lo assorbe `retryPendingBodyTranslations`.
+        _translationProviderExhaustion.note(laneError, 'pending-body-lane');
+        throw laneError;
+      }).then((text) => ({
         text,
         rejections: outcome.rejections.filter((reason) => !['error', 'unusable-text', 'non-string'].includes(reason)),
       }));
@@ -19350,6 +20594,13 @@ ${localizedToponymInstruction(targetLang)}`;
     log: (message) => console.error(message),
   });
 
+  // Terzo tentativo con la pubblicazione parziale accesa: una lingua con body
+  // in attesa si toglie invece di rigettare l'articolo. Qui e' il punto giusto
+  // (e non nel chiamante) perche' i passi che seguono — tetto dei titoli,
+  // toponimi, microcopy — devono comunque girare sulle lingue che restano.
+  if (data._partialPublishAllowed === true && pendingBodyTranslations(data).length > 0) {
+    applyPartialPublish(data, missingPendingTranslationFields(data));
+  }
   assertNoPendingBodyTranslations(data);
 
   // ── Title length cap on translated locales (Semrush ≤ 60 chars gate) ──
@@ -19869,12 +21120,9 @@ function validate(data, opts = {}) {
   }
   if (!data.imageAlt || typeof data.imageAlt !== 'object') {
     const itTitle = (data.content.it || data.content).title || data.id;
-    data.imageAlt = {
-      it: `Immagine editoriale relativa a: ${itTitle}`,
-      en: `Editorial image related to: ${itTitle}`,
-      de: `Redaktionelles Bild zu: ${itTitle}`,
-      fr: `Image éditoriale relative à: ${itTitle}`,
-    };
+    data.imageAlt = Object.fromEntries(
+      ['it', 'en', 'de', 'fr'].map((locale) => [locale, fallbackImageAlt(locale, itTitle)]),
+    );
   }
   // Guard against a shouting imageAlt slipping through when the LLM returns
   // it directly (imageAlt is a required schema field, so the fallback above
@@ -20050,6 +21298,33 @@ function validate(data, opts = {}) {
 
   return data;
 }
+/**
+ * Pulizia dei body tradotti: URL interni trapelati, tag <a> grezzi, link nav:
+ * non validi. Una funzione sola per la pipeline di generazione e per la ripresa
+ * della lingua mancante, cosi' le due non divergono.
+ */
+function sanitizeTranslatedBodies(data, locales = ['en', 'de', 'fr']) {
+  for (const locale of locales) {
+    for (const field of ['body1', 'body2', 'body3']) {
+      if (data.content[locale]?.[field]) {
+        let text = data.content[locale][field];
+        // Strip leaked evergreen:// URLs
+        text = text.replace(/\n*📅[^\n]*evergreen:\/\/[^\n]*/g, '');
+        // Remove raw <a> tags
+        text = text.replace(/<a\s+href="[^"]*"[^>]*>(.*?)<\/a>/gi, '$1');
+        text = sanitizeArticleMarkdownLinks(text, locale);
+        // Validate nav: links
+        text = text.replace(/\[([^\]]+)\]\(nav:([a-z-]+)\)/g, (_m, linkText, action) => {
+          if (VALID_NAV_ACTIONS.has(action)) return _m;
+          console.error(`  ⚠️  Link invalido [${linkText}](nav:${action}) in ${locale}.${field} — rimosso`);
+          return linkText;
+        });
+        if (text !== data.content[locale][field]) data.content[locale][field] = text;
+      }
+    }
+  }
+}
+
 // Programmatic enforcement: strip excess **bold** from body content.
 // Rules: max 3 bold spans per body field; each span max 5 words;
 // never bold numbers with currency (e.g. **350 CHF**), case/scenario labels,
@@ -20822,6 +22097,9 @@ function checkForDuplicates(data, {
  * passed this preflight against the same older snapshot.
  */
 function checkTranslatedSlugCollisions(data, { locales = ARTICLE_SLUG_LOCALES } = {}) {
+  // Una lingua tolta dalla pubblicazione parziale non ha slug da controllare.
+  const publishedLocales = articleLocales(data);
+  locales = locales.filter((locale) => publishedLocales.includes(locale));
   const sourceState = cantonSectionSourceState();
   const slugFile = resolve(corpusPath(SECTION_SLUG_DATA_FILE));
   const sectionSlugSrc = existsSync(slugFile) ? readSectionSlugData() : null;
@@ -20896,6 +22174,10 @@ function articleImageArea() {
   return IS_CANTON ? CANTON_LINES.title : IS_FRONTALIERE ? 'Ticino e pendolarismo transfrontaliero' : 'Svizzera';
 }
 
+// Fotografia dei residui della ripresa in corso (null fuori dalla ripresa): la
+// copertina che riusa un path gia' presente ne registra i byte prima del rename.
+let _resumeResidueSnapshot = null;
+
 function materializeGovernedArticleImage(result) {
   const record = result?.record;
   const imageUrl = String(record?.imageUrl || '');
@@ -20908,6 +22190,7 @@ function materializeGovernedArticleImage(result) {
   }
   const destination = resolve(`public${imageUrl}`);
   mkdirSync(path.dirname(destination), { recursive: true });
+  recordResumeResidueOverwrite(_resumeResidueSnapshot, destination);
   renameSync(result.filePath, destination);
   return { destination, stagingDir: path.dirname(result.filePath) };
 }
@@ -21107,7 +22390,9 @@ function modifyRouterTs(data) {
   // Indentation: frontaliere historically appended new SLUGS entries with TWO
   // leading spaces (kept byte-identical); svizzera uses ONE to match its file.
   const slugIndent = SECTION.updateRouterUnion ? '  ' : ' ';
-  const newSlugEntry = `${slugIndent}'${data.id}': { it: '${data.slugs.it}', en: '${data.slugs.en}', de: '${data.slugs.de}', fr: '${data.slugs.fr}' },`;
+  // Solo le lingue pubblicate: una pubblicazione parziale non ha slug per la
+  // lingua mancante (ne' pagina, ne' hreflang) finche' la ripresa non la aggiunge.
+  const newSlugEntry = `${slugIndent}'${data.id}': { ${articleLocales(data).map((locale) => `${locale}: '${data.slugs[locale]}'`).join(', ')} },`;
 
   if (existingIds.length === 0) {
     // Empty map — insert the first entry right after the map's opening brace.
@@ -21156,7 +22441,8 @@ function modifyRouterTs(data) {
     }
     const fallbackByLocale = new Map(
       fallbackRecords
-        .filter((record) => record && ['en', 'de', 'fr'].includes(record.locale))
+        .filter((record) => record && ['en', 'de', 'fr'].includes(record.locale)
+          && articleLocales(data).includes(record.locale))
         .map((record) => [record.locale, record]),
     );
     const fallbackFields = ['en', 'de', 'fr']
@@ -21494,6 +22780,9 @@ function modifySeoService(data) {
   // Validate the stored fields against the final editorial title, after
   // generation, rewriting and entity normalization have finished.
   repairSeoTitleFields(data.seo, data.content.it.title);
+  // Gia' garantito da preflightSeoEntryBudgets() prima del lock: su dati gia'
+  // normalizzati e' un no-op (idempotente) e non puo' lanciare.
+  enforceSeoEntryBudgets(data);
   assertPlainDescriptionFields(data.seo, {
     fieldPrefix: 'seo.',
     id: data.id,
@@ -21843,9 +23132,10 @@ function buildSectionSitemapUrls(data) {
   const itLoc = `${BASE_URL}/${hub.it}/${data.slugs.it}/`;
   const alternates = [
     `    <xhtml:link rel="alternate" hreflang="it" href="${BASE_URL}/${hub.it}/${data.slugs.it}/" />`,
-    `    <xhtml:link rel="alternate" hreflang="en" href="${BASE_URL}/en/${hub.en}/${data.slugs.en}/" />`,
-    `    <xhtml:link rel="alternate" hreflang="de" href="${BASE_URL}/de/${hub.de}/${data.slugs.de}/" />`,
-    `    <xhtml:link rel="alternate" hreflang="fr" href="${BASE_URL}/fr/${hub.fr}/${data.slugs.fr}/" />`,
+    // Mai un hreflang verso una lingua senza pagina (pubblicazione parziale).
+    ...['en', 'de', 'fr']
+      .filter((locale) => articleLocales(data).includes(locale))
+      .map((locale) => `    <xhtml:link rel="alternate" hreflang="${locale}" href="${BASE_URL}/${locale}/${hub[locale]}/${data.slugs[locale]}/" />`),
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/${hub.it}/${data.slugs.it}/" />`,
   ].join('\n');
   return { itLoc, alternates };
@@ -21905,14 +23195,10 @@ function gitAddAll(data) {
     ...(SECTION.updateRouterUnion ? ['packages/articles/content/blogArticleIds.ts'] : []),
     SECTION.slugDataFile,
     SECTION.registryFile,
-    `services/locales/${SECTION.metaPrefix}-it.ts`,
-    `services/locales/${SECTION.metaPrefix}-en.ts`,
-    `services/locales/${SECTION.metaPrefix}-de.ts`,
-    `services/locales/${SECTION.metaPrefix}-fr.ts`,
-    `services/locales/${SECTION.bodyDir}/it/${data.id}.ts`,
-    `services/locales/${SECTION.bodyDir}/en/${data.id}.ts`,
-    `services/locales/${SECTION.bodyDir}/de/${data.id}.ts`,
-    `services/locales/${SECTION.bodyDir}/fr/${data.id}.ts`,
+    ...articleLocales(data).flatMap((locale) => [
+      `services/locales/${SECTION.metaPrefix}-${locale}.ts`,
+      `services/locales/${SECTION.bodyDir}/${locale}/${data.id}.ts`,
+    ]),
     SECTION.seoFile,
     // services/seoService.ts is NOT staged any more (issue #4974 item 3): this
     // script no longer writes it — the per-article breadcrumb entries it used
@@ -21974,6 +23260,7 @@ function gitAddAll(data) {
     .filter((entry) => entry.startsWith(pendingQueuePrefix) && entry.endsWith('.pending'))) {
     files.push(path.join('data', name));
   }
+  if (PARTIAL_RESUME_DIR && existsSync(resolve(PARTIAL_RESUME_DIR))) files.push(PARTIAL_RESUME_DIR);
   execSync(`git add ${resolveGitAddPaths(PROJECT_ROOT, files).join(' ')}`, { cwd: PROJECT_ROOT, stdio: 'inherit' });
   console.error('  ✅ Tutti i file modificati aggiunti a git');
 }
@@ -22014,9 +23301,21 @@ const RUN_WALL_BUDGET_MS = Number.isNaN(CREATE_ARTICLE_MAX_WALL_MS_PARSED)
   : CREATE_ARTICLE_MAX_WALL_MS_PARSED;
 const RUN_START_MS = Date.now();
 // F3.A.5: due scadenze. RUN_WALL_BUDGET_MS e' la DURA (invariata); la MORBIDA
-// chiude solo l'apertura di nuovi tentativi finche' nessuna bozza IT ha superato
-// i gate deterministici (vedi generator/scripts/lib/run-deadline.mjs).
-const RUN_SOFT_WALL_MS = parseWallMs(process.env.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS);
+// chiude solo l'apertura di nuovi tentativi (altro topic, rigenerazione anche
+// dopo un fact-check bocciato) finche' nessuna bozza IT e' stata verificata
+// (vedi generator/scripts/lib/run-deadline.mjs).
+// La morbida e' di JOB: quello che i tentativi precedenti (altra sezione dello
+// stesso step) hanno gia' speso si toglie, altrimenti ogni sezione ripartirebbe
+// da zero. La dura resta per processo, come il cap che il workflow le assegna.
+const RUN_SOFT_WALL_MS = Math.max(1, parseWallMs(process.env.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS) - priorJobElapsedMs({
+  reportFile: process.env.CREATE_ARTICLE_REPORT_FILE,
+  attempt: process.env.CREATE_ARTICLE_GENERATION_ATTEMPT,
+  nowMs: RUN_START_MS,
+  readDir: (dir) => readdirSync(dir),
+  readText: (file) => readFileSync(file, 'utf8'),
+  join: (dir, name) => path.join(dir, name),
+  dirname: (file) => path.dirname(file),
+}));
 
 /**
  * Margine fra la scadenza del tier di traduzione Codex e il budget wall-clock.
@@ -22167,6 +23466,17 @@ function newAttemptWallExceeded() {
   const blocked = RUN_DEADLINE.newAttemptBlocked();
   if (blocked) syncDeadlineReport();
   return blocked;
+}
+
+/**
+ * Come `newAttemptWallExceeded()`, ma per aprire un NUOVO topic. Se arriviamo
+ * qui la bozza del topic precedente e' stata scartata (altrimenti il run
+ * sarebbe uscito dal ramo di successo): la sua convergenza non protegge il
+ * topic nuovo, che e' di nuovo lavoro non verificato sotto la morbida.
+ */
+function newTopicWallExceeded() {
+  RUN_DEADLINE.clearConverging();
+  return newAttemptWallExceeded();
 }
 
 function syncDeadlineReport() {
@@ -22435,6 +23745,125 @@ async function exitAfterFlush(code) {
   await exitAfterDrain(code);
 }
 
+/**
+ * Bozze in attesa di traduzione che la scansione di QUESTO run non deve
+ * rigenerare: caricate in main() dopo la ripresa, vuote per ogni altro
+ * produttore che importa il modulo.
+ */
+let _pendingDraftsReservedForScan = [];
+
+/**
+ * Riprende una bozza in attesa di traduzione con un tetto di tempo proprio.
+ *
+ * Il tetto restringe le due scadenze di traduzione (il tier Codex e la seconda
+ * corsia dei body) e non sposta la deadline cooperativa del run, che resta il
+ * limite assoluto. Ritorna `{ published: true }` se l'articolo e' uscito (il run
+ * e' gia' finalizzato `generated`: un run pubblica un solo articolo), oppure
+ * `{ published: false, reason, elapsedMs }` quando la ripresa e' finita per un
+ * esito che riguarda LA BOZZA e non il pool dei provider: traduzione ancora
+ * incompleta, rigetto di qualita', duplicato, tetto di tempo. Ogni altro errore
+ * (quota, roster, fact-check, copertina, lock di registrazione, SIGTERM) risale
+ * invariato al catch di livello run, che lo classifica e sceglie l'uscita:
+ * continuare la scansione contro un pool condiviso a terra ripeterebbe solo lo
+ * stesso guasto.
+ */
+async function resumePendingTranslationDraft(claimedDraft, retryContext) {
+  const startedMs = Date.now();
+  const budget = resolvePendingTranslationResumeBudget({
+    nowMs: startedMs,
+    runStartMs: RUN_START_MS,
+    hardWallMs: RUN_WALL_BUDGET_MS,
+    requestedMs: parsePendingTranslationResumeMs(process.env.PENDING_TRANSLATION_RESUME_MAX_MS),
+  });
+  console.error(
+    `TRANSLATION_RESUME_BUDGET section=${SECTION_NAME} article=${claimedDraft.articleId} `
+    + `budgetS=${Math.round(budget.budgetMs / 1000)} requestedS=${Math.round(budget.requestedMs / 1000)} `
+    + `capS=${Math.round(budget.shareCapMs / 1000)} runRemainingS=${Math.round(budget.remainingMs / 1000)}`,
+  );
+  // Prima di questo istante le chiamate di traduzione iniziali (batch, catena
+  // storica) smettono di partire: fino a `budget.deadlineMs` resta solo la
+  // riserva di recupero dei body. Un errore di cascata dopo di esso e' il
+  // tetto di questa ripresa, non un guasto dei provider.
+  const initialStopMs = initialTranslationDeadlineMs(budget.deadlineMs) ?? budget.deadlineMs;
+  const previousBodyDeadlineMs = _pendingBodyCodexDeadlineMs;
+  const appliedBodyDeadlineMs = previousBodyDeadlineMs === null
+    ? null
+    : Math.min(previousBodyDeadlineMs, budget.deadlineMs);
+  if (appliedBodyDeadlineMs !== null) _pendingBodyCodexDeadlineMs = appliedBodyDeadlineMs;
+  const elapsed = () => Date.now() - startedMs;
+  // La copertina e i suoi registri si scrivono PRIMA del lock di registrazione:
+  // una ripresa che fallisce dopo di essa lascerebbe immagine e record nel
+  // working tree, e un articolo pubblicato poi dalla scansione li porterebbe
+  // nel commit. Si fotografano qui e si riportano allo stato di prima solo se
+  // la ripresa finisce senza articolo e il run prosegue.
+  const residueSnapshot = captureResumeResidueSnapshot({
+    files: [
+      resolve('data/generated-image-registry.json'),
+      resolve('data/editorial-image-registry.json'),
+      resolve('data/image-regeneration-queue.json'),
+      resolve('data/image-regeneration-queue-pending.jsonl'),
+    ],
+    directories: [
+      resolve('public/images/blog'),
+      resolve('public/images/generated'),
+    ],
+    // I crediti delle copertine sono record piccoli che la ripresa puo'
+    // sovrascrivere o cancellare: se ne conservano esistenza e byte, non i soli nomi.
+    contentDirectories: [
+      resolve('content/image-credits/blog'),
+    ],
+  });
+  _resumeResidueSnapshot = residueSnapshot;
+  try {
+    await withCodexTranslateScopedDeadline(
+      budget.deadlineMs,
+      () => generateAndValidateArticle(claimedDraft.sourceUrl, retryContext),
+    );
+    return { published: true };
+  } catch (error) {
+    // Letto DOPO la fase: la scadenza di fase che ha fermato il tier e' gia'
+    // stata riaperta, quindi uno stop residuo e' del processo (budget, quota,
+    // fallimenti consecutivi).
+    const codexStopReason = getCascadeStats().codexTranslation?.stopReason || '';
+    const ending = classifyPendingResumeEnd(error, {
+      isQuotaExhausted: isQuotaExhaustedError,
+      codexStopReason,
+      phaseDeadlineStopReason: CODEX_PROCESS_DEADLINE_STOP_REASON,
+      pastInitialStop: Date.now() >= initialStopMs,
+      wallExceeded: wallBudgetExceeded(),
+      isQualityReject: isQualityRejectError(error),
+      isDuplicate: isDuplicateError(error),
+    });
+    if (!ending.resume) {
+      // Guasto dei provider o errore che non riguarda la bozza: lo classifica il
+      // catch di livello run e lo slot si differisce come prima.
+      if (ending.reason !== 'not-a-draft-outcome') {
+        console.error(
+          `TRANSLATION_RESUME_RETHROWN section=${SECTION_NAME} article=${claimedDraft.articleId} `
+          + `reason=${ending.reason} codexStop=${codexStopReason ? 1 : 0}`,
+        );
+      }
+      throw error;
+    }
+    const cleaned = restoreResumeResidue(residueSnapshot);
+    if (cleaned.removed.length > 0 || cleaned.restored.length > 0) {
+      console.error(
+        `TRANSLATION_RESUME_RESIDUE_CLEANED section=${SECTION_NAME} article=${claimedDraft.articleId} `
+        + `removed=${cleaned.removed.length} restored=${cleaned.restored.length}`,
+      );
+    }
+    console.error(
+      `TRANSLATION_RESUME_ENDED section=${SECTION_NAME} article=${claimedDraft.articleId} reason=${ending.reason} `
+      + `error=${safeSignalDiagnosticTextForLog(String(error?.message || '').split('\n')[0].slice(0, 200), retryContext)}`,
+    );
+    return { published: false, reason: ending.reason, elapsedMs: elapsed() };
+  } finally {
+    _resumeResidueSnapshot = null;
+    // Il SIGTERM cooperativo imposta la propria scadenza: non si disfa.
+    if (_pendingBodyCodexDeadlineMs === appliedBodyDeadlineMs) _pendingBodyCodexDeadlineMs = previousBodyDeadlineMs;
+  }
+}
+
 async function main() {
   // Sezione cantonale spenta (D16): `enabled` nel profilo attiva la superficie
   // del corpus, ma la generazione richiede anche CANTON_ARTICLE_SECTIONS_ENABLED
@@ -22591,28 +24020,151 @@ async function main() {
     await prepareSectionDedupStore(SECTION);
   }
 
+  // ── Ripresa della lingua mancante di un articolo pubblicato in parte ──
+  // (decisione 17). Con l'interruttore SPENTO non si fa nulla: i record gia'
+  // scritti restano fermi dov'erano. Il tentativo si consuma su disco PRIMA della
+  // chiamata (un run ucciso lo perde, come per le bozze) e si calendarizza col
+  // backoff 1 h / 6 h / 24 h / giornaliero; a 7 giorni il record si chiude e
+  // l'articolo resta con le lingue pubblicate. Un record scaduto si toglie qui.
+  if (!DRY_RUN_SCAN && PARTIAL_RESUME_DIR && !url && partialTranslationPublishEnabled()) {
+    // Un record illeggibile non ferma la sezione: si scarta quel solo record (avviso
+    // su stderr, e un conteggio nelle note del report) e si continua con gli altri.
+    // Un'interruzione puo' lasciare un `.tmp` nella cartella dei record: va tolto
+    // prima di qualunque staging, o `git add -A` lo porterebbe nel commit.
+    removeStrayPartialResumeTempFiles(PARTIAL_RESUME_DIR);
+    const discardedPartialRecords = [];
+    const { expired, due } = resolvePartialResumeCandidate(listPartialResumeRecords(PARTIAL_RESUME_DIR, SECTION_NAME, {
+      onInvalid: (name, error) => {
+        discardedPartialRecords.push(name);
+        console.warn(`PARTIAL_RESUME_RECORD_INVALID section=${SECTION_NAME} file=${name} discarded: ${error?.message ?? error}`);
+      },
+    }));
+    if (discardedPartialRecords.length > 0) {
+      RUN_REPORT.notes.push(`Partial publish resume: ${discardedPartialRecords.length} unreadable record(s) discarded (${discardedPartialRecords.join(', ')})`);
+    }
+    for (const record of expired) {
+      removePartialResumeRecord(PARTIAL_RESUME_DIR, record.articleId);
+      RUN_REPORT.notes.push(`Partial publish resume closed (expired after ${record.attempts} attempts): ${record.articleId} stays without ${record.missingLocales.join(', ')}`);
+      console.error(`PARTIAL_RESUME_EXPIRED section=${SECTION_NAME} article=${record.articleId} attempts=${record.attempts} missing=${record.missingLocales.join(',')}`);
+    }
+    // Un articolo ritirato (o la cui riga slug non c'e' piu') non ha una lingua
+    // da aggiungere: il record si chiude qui, senza pagare il provider.
+    let resumable = due;
+    if (due && !readSlugRow(read(SECTION.slugDataFile), due.articleId).it) {
+      removePartialResumeRecord(PARTIAL_RESUME_DIR, due.articleId);
+      RUN_REPORT.notes.push(`Partial publish resume closed (no slug row, article retired?): ${due.articleId}`);
+      console.error(`PARTIAL_RESUME_CLOSED section=${SECTION_NAME} article=${due.articleId} reason=no-slug-row`);
+      resumable = null;
+    }
+    const claimedRecord = resumable ? claimPartialResumeAttempt(resumable) : null;
+    if (claimedRecord) {
+      // Il tentativo si scrive su disco SOLO quando parte la chiamata al provider
+      // (`consumeAttempt`, dentro resumePartialPublishRecord): un run ucciso prima
+      // non lo perde, uno ucciso durante la chiamata si' (stessa regola delle bozze).
+      console.error(
+        `PARTIAL_RESUME section=${SECTION_NAME} article=${claimedRecord.articleId} attempt=${claimedRecord.attempts} `
+        + `missing=${claimedRecord.missingLocales.join(',')} nextAttemptAt=${claimedRecord.nextAttemptAt}`,
+      );
+      let outcome = { added: [], remaining: claimedRecord.missingLocales, reason: 'rejected' };
+      try {
+        outcome = await resumePartialPublishRecord(claimedRecord, {
+          consumeAttempt: () => updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, claimedRecord),
+        });
+      } catch (error) {
+        if (!(isQualityRejectError(error) || isDuplicateError(error) || error?.pendingBodyTranslations)) throw error;
+        outcome.reason = `rejected:${error?.name || 'Error'}`;
+      }
+      if (outcome.added.length > 0) {
+        const remainingFields = claimedRecord.missingFields.filter((field) => outcome.remaining.includes(field.split('.')[0]));
+        if (outcome.remaining.length === 0) {
+          removePartialResumeRecord(PARTIAL_RESUME_DIR, claimedRecord.articleId);
+        } else {
+          updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, {
+            ...claimedRecord,
+            missingLocales: outcome.remaining,
+            missingFields: remainingFields,
+            draft: {
+              ...claimedRecord.draft,
+              data: outcome.draftData ?? claimedRecord.draft.data,
+              partialImageAlt: outcome.partialImageAlt ?? claimedRecord.draft.partialImageAlt ?? {},
+            },
+          });
+        }
+        const staged = [
+          SECTION.slugDataFile,
+          ...outcome.added.flatMap((locale) => [
+            `services/locales/${SECTION.metaPrefix}-${locale}.ts`,
+            `services/locales/${SECTION.bodyDir}/${locale}/${claimedRecord.articleId}.ts`,
+          ]),
+          PARTIAL_RESUME_DIR,
+        ];
+        execSync(`git add -A -- ${resolveGitAddPaths(PROJECT_ROOT, staged).join(' ')}`, { cwd: PROJECT_ROOT, stdio: 'inherit' });
+        console.error(`PARTIAL_RESUME_ADDED section=${SECTION_NAME} article=${claimedRecord.articleId} added=${outcome.added.join(',')} remaining=${outcome.remaining.join(',') || '-'}`);
+        const resumedArticle = claimedRecord.draft.data;
+        RUN_REPORT.article.id = resumedArticle.id;
+        RUN_REPORT.article.url = `${BASE_URL}/${SECTION.hubSlug.it}/${resumedArticle.id}/`;
+        RUN_REPORT.article.title = resumedArticle.content?.it?.title || null;
+        // L'articolo esiste gia': questa e' una lingua aggiunta, non un articolo
+        // prodotto: chi a valle annuncia o conta articoli nuovi deve leggere
+        // `kind` (oggi nessun passo del corpus annuncia da questi output).
+        RUN_REPORT.article.kind = 'language-added';
+        RUN_REPORT.notes.push(`Partial publish resume: added ${outcome.added.join(', ')} to ${resumedArticle.id}`);
+        const ghOutput = process.env.GITHUB_OUTPUT;
+        if (ghOutput) {
+          const { appendFileSync } = await import('fs');
+          appendFileSync(ghOutput, `kind=language-added\n`);
+          appendFileSync(ghOutput, `article_id=${resumedArticle.id}\n`);
+          appendFileSync(ghOutput, `article_url=${RUN_REPORT.article.url}\n`);
+          appendFileSync(ghOutput, `section=${SECTION_NAME}\n`);
+          appendFileSync(ghOutput, `source_url=${claimedRecord.draft.sourceUrl}\n`);
+          if (RUN_REPORT.article.title) appendFileSync(ghOutput, `article_title=${String(RUN_REPORT.article.title).replace(/\r?\n/g, ' ')}\n`);
+          appendFileSync(ghOutput, `create_article_report=${CREATE_ARTICLE_REPORT_FILE}\n`);
+        }
+        finalizeRunReport('generated');
+        return;
+      }
+      RUN_REPORT.notes.push(
+        `Partial publish resume ended without adding a language for ${claimedRecord.articleId} `
+        + `(${outcome.reason}, attempt ${claimedRecord.attempts}); next attempt not before ${claimedRecord.nextAttemptAt}`,
+      );
+      console.error(`PARTIAL_RESUME_OUTCOME section=${SECTION_NAME} article=${claimedRecord.articleId} reason=${outcome.reason} added=0`);
+    }
+  }
+
   // A verified Italian draft has priority over a new candidate. Claim the next
   // bounded attempt on disk BEFORE any provider call, so a hard-killed run
   // consumes its slot instead of creating an unbounded retry loop.
   // Con un URL esplicito (dispatch manuale) vince l'URL: la bozza resta intatta
   // sul disco e riprende al primo run senza URL della stessa sezione.
+  //
+  // La ripresa NON consuma piu' lo slot: ha un tetto di tempo proprio
+  // (`resumePendingTranslationDraft`) e, finita senza pubblicare, il run
+  // prosegue con la scansione se resta tempo. Prima ogni ripresa chiudeva il
+  // run (`return` o uscita dichiarata): 25 slot su 72 misurati il 2026-12-04/05
+  // sono stati spesi cosi', ognuno un quarto della giornata di un cantone.
+  // Invariati: la claim su disco prima della chiamata, il tetto di tentativi,
+  // il re-gate completo e l'idempotenza (la bozza si toglie solo dopo lo staging).
   if (!DRY_RUN_SCAN && PENDING_TRANSLATION_DIR && !url) {
     const drafts = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME);
     const exhaustedDrafts = drafts.filter((draft) => draft.attempts >= MAX_PENDING_TRANSLATION_ATTEMPTS);
+    // Una bozza tolta a budget esaurito resta riservata per la scansione di
+    // QUESTO run: se no la scansione rigenererebbe subito la stessa notizia.
+    const removedDrafts = exhaustedDrafts.slice();
     if (exhaustedDrafts.length > 0) {
       for (const draft of exhaustedDrafts) {
         removePendingTranslationDraft(PENDING_TRANSLATION_DIR, draft.articleId);
       }
       const exhaustedIds = exhaustedDrafts.map((draft) => draft.articleId).join(', ');
-      const note =
-        `Deferred (pending translation recovery exhausted after ${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} attempts; article not published): ${exhaustedIds}`;
-      finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes, note] });
+      // Togliere una bozza a budget esaurito non e' un esito del run: lo slot
+      // non e' suo, la scansione segue.
+      RUN_REPORT.notes.push(
+        `Translation draft removed (pending translation recovery exhausted after ${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} attempts; article not published): ${exhaustedIds}`,
+      );
       console.error(`TRANSLATION_EXHAUSTED section=${SECTION_NAME} attempts=${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} articles=${exhaustedIds}`);
-      await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
-      return;
     }
     const nextDraft = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME)
       .find((draft) => draft.attempts < MAX_PENDING_TRANSLATION_ATTEMPTS);
+    let resumedDraft = null;
     if (nextDraft) {
       const claimedDraft = claimPendingTranslationDraft(nextDraft);
       if (!claimedDraft) throw new Error(`could not claim pending translation draft ${nextDraft.articleId}`);
@@ -22630,9 +24182,44 @@ async function main() {
         + `attempt=${claimedDraft.attempts}/${MAX_PENDING_TRANSLATION_ATTEMPTS} `
         + `missing=${claimedDraft.missingFields.length}`,
       );
-      await generateAndValidateArticle(claimedDraft.sourceUrl, retryContext);
-      return;
+      const resume = await resumePendingTranslationDraft(claimedDraft, retryContext);
+      if (resume.published) return;
+      resumedDraft = claimedDraft;
+      // Ripresa finita senza articolo: l'esito e' registrato e lo slot prosegue.
+      const afterResume = shouldScanAfterResume({
+        nowMs: Date.now(),
+        runStartMs: RUN_START_MS,
+        hardWallMs: RUN_WALL_BUDGET_MS,
+        minWindowMs: MIN_VIABLE_ATTEMPT_MS,
+        softBlocked: newAttemptWallExceeded(),
+      });
+      const resumeNote =
+        `Translation resume ended without publishing ${claimedDraft.articleId} (${resume.reason}, `
+        + `attempt ${claimedDraft.attempts}/${MAX_PENDING_TRANSLATION_ATTEMPTS}, ${Math.round(resume.elapsedMs / 1000)}s): `
+        + `${afterResume.scan ? 'scan continues in the same slot' : `no scan (${afterResume.reason})`}`;
+      RUN_REPORT.notes.push(resumeNote);
+      console.error(
+        `TRANSLATION_RESUME_OUTCOME section=${SECTION_NAME} article=${claimedDraft.articleId} `
+        + `reason=${resume.reason} elapsedS=${Math.round(resume.elapsedMs / 1000)} `
+        + `scan=${afterResume.scan ? 1 : 0}${afterResume.scan ? '' : ` scanSkipped=${afterResume.reason}`}`,
+      );
+      if (!afterResume.scan) {
+        finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes] });
+        await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+        return;
+      }
     }
+    // La scansione non deve generare la stessa notizia che una bozza rimasta in
+    // attesa pubblichera' alla prossima ripresa (vedi il controllo in
+    // generateAndValidateArticle).
+    // Anche la bozza che la ripresa di QUESTO run ha portato a 3/3: la toglie
+    // `rejectIncompleteTranslation` e non sta ne' sul disco ne' in
+    // `removedDrafts`, ma la sua notizia e' la stessa.
+    const stillPending = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME);
+    if (resumedDraft && !stillPending.some((draft) => draft.articleId === resumedDraft.articleId)) {
+      removedDrafts.push(resumedDraft);
+    }
+    _pendingDraftsReservedForScan = [...stillPending, ...removedDrafts];
   }
 
   // ── Auto-scan mode: no URL provided → scan news sources first, then evergreen fallback ──
@@ -22757,7 +24344,7 @@ async function main() {
       // only Suggest rows have no source. Normalize only the former against
       // BASE_URL, then require a secure URL before article generation; a
       // synthetic discovery:// URL would yield an empty source body.
-      const candidatesWithEvidence = attachTrendEvidenceToCandidates(candidates, headlineSimilarity)
+      const candidatesWithEvidence = attachTrendEvidenceToCandidates(candidates, trendSignalSimilarity)
         .map((candidate) => {
           const url = normalizeDiscoveryPublisherUrl(candidate, candidate?.url);
           return url === candidate?.url ? candidate : { ...candidate, url };
@@ -23070,7 +24657,7 @@ async function main() {
         for (let attempt = 1; attempt <= MAX_DUPLICATE_RETRIES; attempt++) {
           // Wall-clock budget guard: stop starting NEW topic attempts once the
           // global budget is spent (an already-started generation finished above).
-          if (newAttemptWallExceeded()) {
+          if (newTopicWallExceeded()) {
             console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi ${pool.name}; l'articolo è deferito al prossimo run.`);
             break;
           }
@@ -23484,8 +25071,13 @@ async function main() {
             const isDuplicate = isDuplicateError(e);
             if (e?.pendingTranslationIncomplete) throw e;
             if (isDuplicate && e.duplicateSourceContent) {
-              RUN_REPORT.preFilterDrops.urlAlreadyUsed += 1;
-              console.error('   🔗 Testo fonte già usato — provo un’altra headline (non conta come tentativo)');
+              if (e.pendingDraftConflict) {
+                RUN_REPORT.preFilterDrops.pendingDraftConflict = (RUN_REPORT.preFilterDrops.pendingDraftConflict || 0) + 1;
+                console.error('   📝 Fonte già coperta da una bozza in attesa di traduzione — provo un’altra headline (non conta come tentativo)');
+              } else {
+                RUN_REPORT.preFilterDrops.urlAlreadyUsed += 1;
+                console.error('   🔗 Testo fonte già usato — provo un’altra headline (non conta come tentativo)');
+              }
               url = null;
               attempt--;
               continue;
@@ -23699,8 +25291,22 @@ async function main() {
       RUN_REPORT.evergreenPool.ran = true;
       RUN_REPORT.evergreenPool.size = nonNewsPool.topics.length;
       const nonNewsTried = new Set();
+      // Stesso wrapper della verifica (429: retry limitato + pausa per host), con
+      // budget ridotto: il run ha una scadenza. Uno per run, cosi' la pausa per
+      // host vale fra un tentativo e l'altro.
+      const nonNewsPagedFetch = withNonNewsRateLimitRetry(
+        (pageUrl, fetchOpts) => fetchNonNewsSourcePage(pageUrl, fetchOpts),
+        {
+          ...NONNEWS_RATE_LIMIT_RETRY,
+          // Nessuna attesa, tentativo o timeout oltre il tempo residuo meno la riserva.
+          deadlineMs: () => _sigtermStopRequested
+            ? Date.now()
+            : RUN_START_MS + RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS,
+          log: (m) => console.error(m),
+        },
+      );
       for (let attempt = 1; attempt <= NONNEWS_MAX_ATTEMPTS; attempt++) {
-        if (newAttemptWallExceeded()) {
+        if (newTopicWallExceeded()) {
           console.error('⏱️  Budget wall-clock superato — interrompo i tentativi non-news; deferito al prossimo run.');
           break;
         }
@@ -23723,8 +25329,19 @@ async function main() {
           ),
           otherCantonArticles: otherCantonRecentArticles,
           isPreflightDuplicate: (topic) => preFlightEvergreenCheck({ keyword: topic.keyword }).duplicate === true,
-          fetchPage: (pageUrl) => fetchNonNewsSourcePage(pageUrl),
+          fetchPage: nonNewsPagedFetch,
+          hasTimeLeft: () => !_sigtermStopRequested
+            && RUN_WALL_BUDGET_MS - (Date.now() - RUN_START_MS) >= MIN_VIABLE_ATTEMPT_MS,
         });
+        if (_sigtermStopRequested) {
+          RUN_REPORT.notes.push('Canton non-news loop stopped after SIGTERM');
+          break;
+        }
+        if (pick?.timeExhausted) {
+          // Stesso esito dichiarato della riserva controllata a inizio tentativo.
+          RUN_REPORT.notes.push(`Canton non-news loop stopped early: minimum-viable-attempt reserve (attempt=${attempt})`);
+          break;
+        }
         if (!pick) {
           // Riga propria e non `reportEvergreenPoolSaturation`: quella e' il
           // contratto del pool evergreen nazionale (watchdog e denominatore).
@@ -23766,8 +25383,17 @@ async function main() {
           } catch { /* ignore */ }
           return; // Success — exit main
         } catch (e) {
-          const isDuplicate = isDuplicateError(e);
           if (e?.pendingTranslationIncomplete) throw e;
+          // La bozza in attesa copre gia' questo argomento: non e' un duplicato
+          // del pubblicato ne' un rigetto del candidato, quindi NIENTE ban e
+          // NIENTE strike (il ledger vale fra un run e l'altro) e il tentativo
+          // non si conta. Prima di `isDuplicate`, che altrimenti lo bandirebbe.
+          if (e?.pendingDraftConflict) {
+            console.error(`\n📝 Argomento non-news ${topic.id} gia' coperto da una bozza in attesa di traduzione — cerco il prossimo (nessun ban, nessuno strike)...\n`);
+            attempt--;
+            continue;
+          }
+          const isDuplicate = isDuplicateError(e);
           if (isDuplicate) captureDuplicateReasons(e.message);
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
@@ -23928,7 +25554,7 @@ async function main() {
         // single cron run blowing well past its intended wall-clock budget
         // (each attempt is ~60-90s plus up to 3×30s fact-check backoff)
         // instead of falling through gracefully to "prosegue senza nuovo articolo".
-        if (newAttemptWallExceeded()) {
+        if (newTopicWallExceeded()) {
           console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi evergreen; l'articolo è deferito al prossimo run.`);
           break;
         }
@@ -23984,16 +25610,22 @@ async function main() {
           } catch { /* ignore */ }
           return; // Success — exit main
         } catch (e) {
-          const isDuplicate = isDuplicateError(e);
           if (e?.pendingTranslationIncomplete) throw e;
-          if (isDuplicate) captureDuplicateReasons(e.message);
+          // Come nel ciclo non-news: la bozza in attesa copre questa keyword,
+          // che resta valida per i run futuri. Nessun ban (`rememberConfirmed
+          // EvergreenDuplicate` scrive nel ledger fra un run e l'altro), nessuno
+          // strike, tentativo non contato; si passa alla keyword successiva.
+          const pendingDraftConflict = Boolean(e?.pendingDraftConflict);
+          const isDuplicate = isDuplicateError(e);
+          if (isDuplicate && !pendingDraftConflict) captureDuplicateReasons(e.message);
+          if (pendingDraftConflict) attempt--;
           // Fact-check / quality failures → try next keyword instead of crashing.
           // Includes REGOLA #0 topic-gate aborts — same rationale as the proven-pool
           // branch above (~line 5946).
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
           if (!isDuplicate && !isQualityReject) throw e; // Infrastructure error → propagate
-          if ((isDuplicate || isTopicGateAbort) && selectedTopic) {
+          if (!pendingDraftConflict && (isDuplicate || isTopicGateAbort) && selectedTopic) {
             // Cross-run memory (#3138, #3242): persist immediately so a mid-loop
             // wallBudgetExceeded() break can't lose already-confirmed rejections.
             // isTopicGateAbort: REGOLA #0 structural failure — if the LLM cannot
@@ -24032,7 +25664,9 @@ async function main() {
             console.error(`   ⚠️  "${selectedTopic.keyword}": strike ${n}/${_EVERGREEN_STRIKE_LIMIT} (quality reject)`);
           }
 
-          if (isTopicGateAbort) {
+          if (pendingDraftConflict) {
+            console.error('\n📝 Keyword evergreen gia\' coperta da una bozza in attesa di traduzione — cerco prossima keyword (nessun ban, nessuno strike)...\n');
+          } else if (isTopicGateAbort) {
             console.error(`\n⚠️  Keyword evergreen rigettata da topic-gate (REGOLA #0) — cerco prossima keyword...\n`);
           } else if (isQualityReject) {
             console.error(`\n⚠️  Articolo evergreen rigettato per qualità — cerco prossima keyword...\n`);
@@ -24133,10 +25767,42 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // to fix.
   _localFallbackUsedThisHeadline = false;
   _codexWroteThisHeadline = false;
+  // F3.A.5: ogni headline riparte da lavoro non verificato.
+  RUN_DEADLINE.clearConverging();
   if (isGoogleNewsRssUrl(url)) {
     const err = new Error(`topic-gate abort: Google News RSS wrapper senza fonte diretta (${url})`);
     err.topicGateAbort = true;
     throw err;
+  }
+
+  // Una bozza rimasta in attesa di traduzione non va rigenerata dalla scansione
+  // dello stesso slot: la ripresa la pubblichera' (o la lascera' scadere) al
+  // suo turno. Non e' il gate dei duplicati, che confronta col pubblicato e
+  // resta dopo la generazione: qui si evita solo di spendere una generazione su
+  // una fonte o un titolo che la bozza gia' copre. Un candidato scartato cosi'
+  // non conta come tentativo (stessa via di `duplicateSourceContent`).
+  if (!pendingTranslationDraft && _pendingDraftsReservedForScan.length > 0) {
+    const conflict = findPendingDraftConflict(
+      _pendingDraftsReservedForScan,
+      {
+        sourceUrl,
+        headline: sourceContext?.headline || sourceContext?.keyword,
+        sources: [...knownSourceValuesFor(sourceContext), ...configuredNewsSourceNames(), sourceUrl],
+      },
+      { normalizeUrl: normalizeNewsUrl },
+    );
+    if (conflict) {
+      console.error(
+        `TRANSLATION_DRAFT_TOPIC_RESERVED section=${SECTION_NAME} draft=${conflict.articleId} `
+        + `reason=${conflict.reason} score=${conflict.score.toFixed(2)}`,
+      );
+      const err = new Error(
+        `DUPLICATO: la fonte o il titolo coincidono con la bozza in attesa di traduzione ${conflict.articleId} (${conflict.reason})`,
+      );
+      err.duplicateSourceContent = true;
+      err.pendingDraftConflict = conflict;
+      throw err;
+    }
   }
 
   // Step 1: Fetch page content
@@ -24328,6 +25994,27 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   let preTranslationExcerptRepairs = [];
 
   for (let attempt = 1; !pendingTranslationDraft && attempt <= maxAttempts; attempt++) {
+    // F3.A.5, PUNTO COMUNE: ogni tentativo successivo al primo si apre da qui,
+    // qualunque `continue` lo abbia causato (contenuto corto, ripetizione, gate,
+    // fact-check, coerenza, YMYL...). Il primo tentativo del topic e' gia'
+    // coperto da `newTopicWallExceeded()` all'apertura del topic. La bozza
+    // nuova e' di nuovo non verificata, quindi la convergenza si azzera PRIMA
+    // del controllo (la morbida torna a valere); il tentativo bloccato non e'
+    // aperto e non entra nel conto di `factuality.attempts`. Stesso esito dei
+    // controlli puntuali sotto: rifiuto di qualita' dichiarato, nessuna
+    // rigenerazione fino a `maxAttempts` o al tetto duro.
+    if (attempt > 1) {
+      RUN_DEADLINE.clearConverging();
+      if (newAttemptWallExceeded()) {
+        console.error(
+          `  ⏱️  Scadenza morbida (${Math.round(RUN_DEADLINE.softMs / 60000)}min) superata prima del tentativo ${attempt}/${maxAttempts} `
+          + '— niente nuova rigenerazione.',
+        );
+        throw qualityRejectError(
+          `Scadenza morbida superata prima del tentativo ${attempt}/${maxAttempts}: nessuna nuova rigenerazione`,
+        );
+      }
+    }
     // Cost accounting for the rejection ledger. Counted here — at the top of
     // the loop, before any early `continue` — because an attempt abandoned on
     // the wall-clock guard below still consumed the run's budget, and a cost
@@ -24335,6 +26022,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     // pipeline getting cheaper precisely as it started running out of time.
     // Accumulates across headlines: this function runs once per candidate.
     RUN_REPORT.factuality.attempts += 1;
+    // F3.A.5: una rigenerazione produce una bozza nuova, di nuovo non verificata
+    // (la verifica della precedente non la copre).
+    RUN_DEADLINE.clearConverging();
 
     // Wall-clock guard for the local-only cascade (2026-07-06, incident run
     // 28802314827): once local/fallback has generated at least one attempt
@@ -24973,8 +26663,6 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // Gates passed — clear any earlier fact-check rejection carried from a
       // previous attempt; see the headline reset above for why.
       lastFactCheckErrors = null;
-      // F3.A.5: da qui il run e' in convergenza; vale solo la scadenza dura.
-      markRunConverging();
     }
 
     // Step 3a.0b-ter: conteggio parole IT — DETERMINISTICO, GRATIS, E PRIMA
@@ -25045,6 +26733,20 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
             throw err;
           }
         }
+        // F3.A.5: ogni rigenerazione dopo un fact-check bocciato costa 6-9 minuti e
+        // non aveva alcun controllo di orologio: tre bocciature consecutive hanno
+        // portato run senza articolo a 36-47 minuti. Sotto la morbida la
+        // rigenerazione resta permessa; oltre, il rifiuto e' di qualita' (esito
+        // dichiarato, stesso percorso del topic scartato) e il run si ferma
+        // all'apertura del topic successivo.
+        if (attempt < maxAttempts && newAttemptWallExceeded()) {
+          console.error(
+            `  ⏱️  Scadenza morbida (${Math.round(RUN_DEADLINE.softMs / 60000)}min) superata dopo ${attempt}/${maxAttempts} `
+            + 'tentativi bocciati dal fact-check — niente nuova rigenerazione.',
+          );
+          err.qualityReject = true;
+          throw err;
+        }
         if (attempt < maxAttempts) {
           // Feed the flagged claims into the next attempt's prompt so the model
           // fixes exactly what it invented instead of regenerating blind.
@@ -25077,12 +26779,17 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // gates already do this above; repeated here since this is a distinct
       // failure source that can set the same field independently).
       lastFactCheckErrors = null;
+      // F3.A.5: la bozza e' VERIFICATA (gate deterministici e fact-check LLM).
+      // Da qui, finche' resta viva, vale solo la scadenza dura: un articolo
+      // verificato non lo ferma la morbida. Prima di questo punto ogni nuovo
+      // tentativo (rigenerazione compresa) risponde alla morbida.
+      markRunConverging();
     } catch (fcErr) {
       // Content rejections retry; an unavailable verifier defers the whole
       // run so every headline does not repeat the same failed cascade.
       if (fcErr.qualityReject === true) throw fcErr;
       if (isFactCheckUnavailableError(fcErr)) throw fcErr;
-      if (attempt < maxAttempts) {
+      if (attempt < maxAttempts && !newAttemptWallExceeded()) {
         console.error(`  🔄 Rigenero per fact-check: ${safeSignalDiagnosticTextForLog(fcErr.message).slice(0, 120)} (${attempt}/${maxAttempts})...`);
         continue;
       }
@@ -25399,8 +27106,24 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     pendingTranslationState = state;
     return state;
   };
-  const rejectIncompleteTranslation = (missingFields, cause = null) => {
+  // Pubblicazione parziale (decisione 17): al terzo tentativo, con l'interruttore
+  // acceso, l'articolo esce con l'italiano e le lingue verificate invece di
+  // essere scartato. Spento = comportamento di sempre (la bozza esaurita cade).
+  // Mai in ripresa di un articolo gia' pubblicato: li' il fallimento resta un
+  // tentativo consumato, non una seconda pubblicazione.
+  const partialPublishAllowed = pendingTranslationAttempt >= MAX_PENDING_TRANSLATION_ATTEMPTS
+    && !sourceContext?._partialResumeRecord
+    && partialTranslationPublishEnabled();
+  const missingNow = () => missingPendingTranslationFields(data, {
+    excludeLocales: Array.isArray(data._partialLocales) ? data._partialLocales : [],
+  });
+  // Ritorna true SOLO se ha tolto le lingue incomplete (`allowPartial`);
+  // altrimenti lancia come sempre.
+  const rejectIncompleteTranslation = (missingFields, cause = null, { allowPartial = false } = {}) => {
     const exhausted = pendingTranslationAttempt >= MAX_PENDING_TRANSLATION_ATTEMPTS;
+    if (exhausted && allowPartial && partialPublishAllowed && applyPartialPublish(data, missingFields)) {
+      return true;
+    }
     if (exhausted) {
       removePendingTranslationDraft(PENDING_TRANSLATION_DIR, data.id);
     } else {
@@ -25416,6 +27139,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     error.pendingTranslationAttempts = pendingTranslationAttempt;
     error.pendingTranslationArticleId = data.id;
     error.pendingTranslationFields = missingFields;
+    // Esaurimenti dei provider assorbiti dal recupero per campo di questa traduzione.
+    error.providerExhaustion = _translationProviderExhaustion.snapshot();
     throw error;
   };
 
@@ -25443,6 +27168,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   }
 
   // Step 3b: Translate to EN/DE/FR (only runs if not a duplicate)
+  if (partialPublishAllowed) {
+    Object.defineProperty(data, PARTIAL_PUBLISH_ALLOWED_KEY, { value: true, configurable: true, enumerable: false });
+  }
   if (pendingTranslationDraft) RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
   try {
     await translateArticle(data);
@@ -25453,8 +27181,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     }
     throw translationError;
   }
-  const missingTranslations = missingPendingTranslationFields(data);
-  if (missingTranslations.length > 0) rejectIncompleteTranslation(missingTranslations);
+  const missingTranslations = missingNow();
+  if (missingTranslations.length > 0) rejectIncompleteTranslation(missingTranslations, null, { allowPartial: true });
   // Keep the full translated candidate with the verified IT source while the
   // remaining quality gates run. The state is removed only after the
   // publication writer completes successfully.
@@ -25491,32 +27219,14 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // translateArticle() call existed — an acronym that survives translation
   // unchanged (it did, byte-identical, for apprendistato-urie-2024-2025)
   // was never re-checked on the en/de/fr output.
-  assertNoFabricatedNormAcronyms({ en: data.content.en, de: data.content.de, fr: data.content.fr });
+  assertNoFabricatedNormAcronyms(contentByPublishedLocale(data));
   // La traduzione puo' reintrodurre un'affermazione che l'italiano non ha.
-  assertNoFiscalErrorsInLocales({ en: data.content.en, de: data.content.de, fr: data.content.fr });
+  assertNoFiscalErrorsInLocales(contentByPublishedLocale(data));
 
   // Step 3c: Sanitize bold + URLs + nav links on translated content
   console.error('✂️  Sanitizzazione grassetto (traduzioni):');
   sanitizeBoldFormatting(data);
-  for (const locale of ['en', 'de', 'fr']) {
-    for (const field of ['body1', 'body2', 'body3']) {
-      if (data.content[locale]?.[field]) {
-        let text = data.content[locale][field];
-        // Strip leaked evergreen:// URLs
-        text = text.replace(/\n*📅[^\n]*evergreen:\/\/[^\n]*/g, '');
-        // Remove raw <a> tags
-        text = text.replace(/<a\s+href="[^"]*"[^>]*>(.*?)<\/a>/gi, '$1');
-        text = sanitizeArticleMarkdownLinks(text, locale);
-        // Validate nav: links
-        text = text.replace(/\[([^\]]+)\]\(nav:([a-z-]+)\)/g, (_m, linkText, action) => {
-          if (VALID_NAV_ACTIONS.has(action)) return _m;
-          console.error(`  ⚠️  Link invalido [${linkText}](nav:${action}) in ${locale}.${field} — rimosso`);
-          return linkText;
-        });
-        if (text !== data.content[locale][field]) data.content[locale][field] = text;
-      }
-    }
-  }
+  sanitizeTranslatedBodies(data);
 
   // Step 3a.1: Reject/repair prompt-schema placeholders leaked into any
   // published field (title/excerpt/body1-3/imageAlt/seo.*), same guard
@@ -25616,12 +27326,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   });
   assertNoFabricatedReferences(data.content.it);
   assertNoFabricatedLaborOfficeCrossLocale(data);
-  assertNoFabricatedNormAcronyms({
-    it: data.content.it,
-    en: data.content.en,
-    de: data.content.de,
-    fr: data.content.fr,
-  });
+  assertNoFabricatedNormAcronyms({ it: data.content.it, ...contentByPublishedLocale(data) });
 
   Object.defineProperty(data, '_localNewsSource', {
     value: (IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent))
@@ -25706,12 +27411,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // Entity decoding is the last content normalization before the write path.
   // Re-run the fiscal guard on every locale here: the earlier check ran before
   // the final source-copy repair and deterministic postconditions.
-  assertNoFiscalErrorsInLocales({
-    it: data.content.it,
-    en: data.content.en,
-    de: data.content.de,
-    fr: data.content.fr,
-  });
+  assertNoFiscalErrorsInLocales({ it: data.content.it, ...contentByPublishedLocale(data) });
   // YMYL also inspects SEO fields and must run after every final metadata/body
   // mutation, immediately before the primary write path.
   assertYmylPublishable(data, { sourceUrl: url });
@@ -25792,22 +27492,27 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // nessun file deve essere gia' stato scritto. Sovrascrive di proposito un
   // eventuale `articleType` arrivato dal payload del modello.
   data.articleType = registryArticleTypeForRun(RUN_REPORT.selectedArticleType, url);
-  const missingBeforePublish = missingPendingTranslationFields(data);
-  if (missingBeforePublish.length > 0) rejectIncompleteTranslation(missingBeforePublish);
+  const missingBeforePublish = missingNow();
+  if (missingBeforePublish.length > 0) rejectIncompleteTranslation(missingBeforePublish, null, { allowPartial: true });
   persistPendingTranslationState([]);
   data.canton = registryCantonsOrNone(data, url);
   assertSeoEntryNotRegistered(data.id);
   // The primary path writes directly and does not pass through
   // registerArticleFiles(); this is the last identity check after every slug
   // derivation and immediately before the first corpus write.
+  // Il rigetto per budget SEO deve avvenire PRIMA del controllo d'identita' e
+  // del lock, senza scritture: dentro modifySeoService() lascerebbe una
+  // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
+  preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  beginRegisterLock(data.id);
+  beginRegisterLock(data.id, articleLocales(data));
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
   modifyI18nTs(data);
-  modifyLocaleFile(data, 'en');
-  modifyLocaleFile(data, 'de');
-  modifyLocaleFile(data, 'fr');
+  // Solo le lingue pubblicate: niente meta ne' body per una lingua parziale.
+  for (const locale of ['en', 'de', 'fr']) {
+    if (articleLocales(data).includes(locale)) modifyLocaleFile(data, locale);
+  }
   modifySeoService(data);
   modifySitemap(data);
   modifySitemapNews(data);
@@ -25848,6 +27553,50 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
 
   // Track source URL for future duplicate prevention
   recordSourceUrl(sourceUrl, data.id, pageContent);
+
+  // Pubblicazione parziale: il record di ripresa si scrive DOPO la
+  // registrazione (il tema e' gia' nel ledger delle fonti: non verra' ripescato)
+  // e porta l'articolo cosi' com'e' stato pubblicato, senza le lingue mancanti.
+  // Idempotente: un record gia' presente per lo stesso id non si duplica.
+  if (data._partialPlan && PARTIAL_RESUME_DIR) {
+    removeStrayPartialResumeTempFiles(PARTIAL_RESUME_DIR);
+    const now = new Date().toISOString();
+    const publishedDraft = {
+      schema: 1,
+      section: SECTION_NAME,
+      articleId: data.id,
+      sourceUrl,
+      sourceContext: sourceContextForDraft,
+      pageContent,
+      sourceDate: lastSourcePublishedAt || '',
+      sourceTitle: lastSourcePageTitle || '',
+      data: structuredClone(data),
+      // Gli alt delle lingue tolte (non sono campi tradotti dalla ripresa).
+      partialImageAlt: strippedImageAltOf(data),
+      attempts: 1,
+      missingFields: data._partialPlan.missingFields,
+      createdAt: pendingTranslationState?.createdAt || now,
+      updatedAt: now,
+      verifiedAt: pendingTranslationState?.verifiedAt || now,
+    };
+    const written = writePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, buildPartialResumeRecord({
+      section: SECTION_NAME,
+      articleId: data.id,
+      missingLocales: data._partialPlan.missingLocales,
+      missingFields: data._partialPlan.missingFields,
+      attemptsSpent: pendingTranslationAttempt,
+      draft: publishedDraft,
+    }));
+    console.error(
+      `PARTIAL_PUBLISH_RECORD section=${SECTION_NAME} article=${safeSignalTextForLog(data.id, sourceContext, '[signal article id redacted]')} `
+      + `written=${written.written ? 1 : 0} missing=${written.record.missingLocales.join(',')} `
+      + `nextAttemptAt=${written.record.nextAttemptAt} expiresAt=${written.record.expiresAt}`,
+    );
+    RUN_REPORT.notes.push(
+      `Partial publish (decision 17): ${data.id} published without ${data._partialPlan.missingLocales.join(', ')}; `
+      + `resume scheduled from ${written.record.nextAttemptAt}`,
+    );
+  }
 
   // Step 5: Git add
   console.error('\n📦 Staging file:');
@@ -25925,6 +27674,170 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // `finalizeRunReport()`, non da qui: questo ramo e' il solo che pubblica un
   // articolo, e un riepilogo emesso solo da lui non e' un denominatore.
   finalizeRunReport('generated');
+}
+
+/**
+ * Stesso gate fattuale del percorso principale (campi scratch `_source*` letti
+ * dal gate e cancellati anche se rigetta), per la ripresa di una pubblicazione
+ * parziale. Il blocco del percorso principale resta inline: lo pinna
+ * evergreen-final-gate-source.test.mjs.
+ */
+function assertFactualityGatesWithScratch(article, { url, pageContent, sourceDate }) {
+  Object.defineProperties(article, {
+    _sourceUrl: { value: url, configurable: true },
+    _sourceText: { value: factualityGateSourceText(url, pageContent), configurable: true },
+    _sourceDate: { value: sourceDate, configurable: true, enumerable: false },
+  });
+  try {
+    assertArticlePassesFactualityGates(article);
+  } finally {
+    delete article._sourceUrl;
+    delete article._sourceText;
+    delete article._sourceDate;
+  }
+}
+
+/**
+ * Ripresa della lingua mancante di un articolo gia' pubblicato in parte
+ * (decisione 17, C2). NON rientra nella pipeline di generazione: l'articolo
+ * esiste gia' (id, slug, registro, SEO, copertina, ledger), quindi i gate di
+ * duplicato, d'identita' e di registrazione sono per costruzione non
+ * applicabili. Si ritraducono SOLO i campi mancanti, si fanno girare sulle
+ * lingue appena tradotte gli stessi gate di contenuto della pipeline, e
+ * «aggiungi lingua» scrive meta e body della lingua e AGGIORNA la riga slug
+ * esistente. Le lingue gia' pubblicate non si riscrivono mai.
+ *
+ * @returns {Promise<{ added: string[], remaining: string[], reason: string }>}
+ */
+async function resumePartialPublishRecord(claimedRecord, { consumeAttempt }) {
+  const draft = claimedRecord.draft;
+  const data = structuredClone(draft.data);
+  const url = draft.sourceUrl;
+  const pageContent = draft.pageContent;
+  const targets = [...claimedRecord.missingLocales];
+  // Il tentativo conta quando la chiamata al provider PARTE, non al claim: un run
+  // ucciso prima non lo spreca. Se la preparazione locale lancia, lo si consuma
+  // comunque prima di rilanciare, cosi' un record rovinato non gira all'infinito.
+  let attemptConsumed = false;
+  const consume = () => {
+    if (attemptConsumed) return;
+    attemptConsumed = true;
+    consumeAttempt();
+  };
+  try {
+    // Le URL gia' pubblicate sono la verita': lo slug di una lingua viva non si cambia.
+    const publishedRow = readSlugRow(read(SECTION.slugDataFile), data.id);
+    data.slugs = { ...(data.slugs || {}), ...publishedRow };
+    for (const locale of targets) delete data.slugs[locale];
+    clearPendingTranslationFields(data, claimedRecord.missingFields);
+    RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
+  } catch (error) {
+    consume();
+    throw error;
+  }
+  consume();
+  try {
+    await translateArticle(data);
+  } catch (error) {
+    if (!(error?.pendingBodyTranslations || error?.qualityReject)) throw error;
+  }
+  const stillMissing = missingLocalesOf(missingPendingTranslationFields(data));
+  const added = targets.filter((locale) => !stillMissing.includes(locale));
+  const remaining = targets.filter((locale) => stillMissing.includes(locale));
+  if (added.length === 0) return { added: [], remaining, reason: 'translation-incomplete' };
+  // Le lingue ancora incomplete non entrano nei gate ne' nei file.
+  const partialImageAlt = { ...(draft.partialImageAlt || {}) };
+  stripLocalesFromArticle(data, remaining);
+  // Una lingua diventa visibile solo con tutti i campi dell'articolo completo:
+  // l'alt tolto con la lingua si rimette PRIMA dei gate di metadati (toponimi,
+  // comuni) e la validazione sotto lo richiede.
+  const noAlt = restoreImageAltForLocales(data, added, partialImageAlt);
+  if (noAlt.length > 0) return { added: [], remaining: targets, reason: `image-alt-missing:${noAlt[0]}` };
+
+  const slugI18n = relocalizeSlugsAfterTranslation(data, {
+    isTaken: sectionLocaleSlugTaken,
+    onEvent: reportSlugI18nEvent,
+  });
+  for (const locale of added) {
+    // Uno slug che ripiega sull'italiano non si pubblica: build-sitemap lo
+    // scarta come «fallback» e la URL non e' quella che la pagina dichiara.
+    if (slugI18n.stillItalian.some((record) => record.locale === locale) || !data.slugs[locale]) {
+      return { added: [], remaining: targets, reason: `slug-not-localizable:${locale}` };
+    }
+    const owner = findLocalizedSlugOwner(
+      parseLocalizedArticleSlugMap(readSectionSlugData(), SECTION.slugsConstName, { sourceLabel: corpusPath(SECTION.slugDataFile) }),
+      locale,
+      data.slugs[locale],
+      data.id,
+    );
+    if (owner) {
+      const error = new Error(`Slug ${locale} gia' occupato da un altro articolo (${owner})`);
+      error.qualityReject = true;
+      throw error;
+    }
+  }
+
+  assertNoFabricatedLaborOfficeCrossLocale(data);
+  assertNoFabricatedNormAcronyms(contentByPublishedLocale(data));
+  assertNoFiscalErrorsInLocales(contentByPublishedLocale(data));
+  sanitizeBoldFormatting(data);
+  sanitizeTranslatedBodies(data, added);
+  sanitizePromptPlaceholders(data);
+  assertGeneratedArticleQuality(data);
+  validateAndEnforceCTA(data);
+  enforceStrongInternalLinks(data);
+  appendSourceCitation(data, url);
+  const sourceCopyMode = getSourceCopyMode();
+  const sourceCopySource = sourceCopyInputText(pageContent);
+  for (const locale of added) {
+    const result = await repairGeneratedArticleSourceCopy(
+      data.content[locale], sourceCopySource, { articleId: data.id, locale, mode: sourceCopyMode },
+    );
+    data.content[locale] = result.article;
+    if (result.rejected) {
+      throw new SourceCopyError(
+        `Anti-copia strutturale in ripresa (${locale}): overlap massimo ${result.verdict.maxWords} parole consecutive`,
+        result.verdict,
+        { retries: result.passes },
+      );
+    }
+  }
+  sanitizePromptPlaceholders(data);
+  sanitizeBoldFormatting(data);
+  assertGeneratedArticleQuality(data, { cantonBody: bodyTextForCantonPostcondition(data) });
+  decodeArticleEntities(data);
+  repairGeneratedArticleDescriptions(data);
+  preserveMunicipalityNamesInMetadata(data);
+  assertArticleDescriptionsArePlain(data);
+  assertNoFiscalErrorsInLocales({ it: data.content.it, ...contentByPublishedLocale(data) });
+  assertYmylPublishable(data, { sourceUrl: url });
+  assertFactualityGatesWithScratch(data, { url, pageContent, sourceDate: draft.sourceDate || undefined });
+  const missingAtWrite = missingPendingTranslationFields(data, { excludeLocales: remaining });
+  if (missingAtWrite.length > 0) return { added: [], remaining: targets, reason: 'missing-before-write' };
+  // Validazione prima di rendere visibile la lingua (slug + body + meta): titolo,
+  // estratto, body, FAQ e alt come nell'articolo completo.
+  const missingVisibility = missingPublicationFields(data, added);
+  if (missingVisibility.length > 0) {
+    return { added: [], remaining: targets, reason: `missing-visibility-field:${missingVisibility[0]}` };
+  }
+
+  // «Aggiungi lingua»: scrittura (idempotente) di body+meta e riga slug.
+  const slugFile = SECTION.slugDataFile;
+  let slugSrc = read(slugFile);
+  for (const locale of added) {
+    const bodyFile = `services/locales/${SECTION.bodyDir}/${locale}/${data.id}.ts`;
+    const alreadyWritten = existsSync(resolve(bodyFile));
+    if (!alreadyWritten) modifyLocaleFile(data, locale);
+    slugSrc = addLocaleToSlugRow(slugSrc, data.id, locale, data.slugs[locale]);
+  }
+  write(slugFile, slugSrc);
+  console.error(`  ✅ ${corpusPath(slugFile)}`);
+  // `draftData`: la bozza con le lingue appena aggiunte (le ancora mancanti restano
+  // tolte, come nella bozza del primo publish). Chi tiene un record con altre lingue
+  // in attesa la salva, cosi' il run dopo non ricrea vuota una lingua gia' pubblicata
+  // e il gate `missingAtWrite` non scarta la nuova lingua per quella vuota.
+  const remainingImageAlt = Object.fromEntries(remaining.filter((locale) => partialImageAlt[locale]).map((locale) => [locale, partialImageAlt[locale]]));
+  return { added, remaining, reason: 'added', draftData: data, partialImageAlt: remainingImageAlt };
 }
 
 /** Strip a string down to a URL-safe slug segment: lowercase, diacritics
@@ -26298,6 +28211,9 @@ export function relocalizeSlugsAfterTranslation(data, opts = {}) {
   const previousFallbacks = Array.isArray(data._slugI18nFallbacks) ? data._slugI18nFallbacks : [];
 
   for (const locale of ['en', 'de', 'fr']) {
+    // Lingua esclusa dalla pubblicazione parziale: nessuno slug da derivare,
+    // e MAI il ripiego sullo slug italiano (sarebbe una pagina inesistente).
+    if (Array.isArray(data._partialLocales) && data._partialLocales.includes(locale)) continue;
     const current = String(data.slugs[locale] || '');
     const needsWork = provisional.includes(locale) || !current || current === itSlug;
     if (!needsWork) continue;
@@ -26787,6 +28703,58 @@ function clampSeoDescriptions(data) {
 }
 
 /**
+ * Last gate on the `content/seo/**` entry, at the one function every producer
+ * reaches before the file is written (`modifySeoService`): the primary AI flow
+ * and `registerArticleFiles()` both end there.
+ *
+ * The caps above live UPSTREAM of the writer (`optimizeSeoMetadata`,
+ * `clampSeoDescriptions`), so an entry that reaches the writer without having
+ * crossed them was written verbatim: `blog-sondaggio-preoccupazioni-impiego`
+ * shipped a 306-character `ogDescription` (budget 250) on 2026-11-28 and turned
+ * `seo-description-cap` red on main. The writer used to validate plainness and
+ * never length.
+ *
+ * An over-budget value is replaced by its own longest complete sentence that
+ * fits the budget (`selectCompleteExcerptSource`: text already in the field,
+ * nothing invented). When no complete sentence fits, the article is rejected
+ * instead of writing a value that is mid-sentence or over the budget.
+ */
+function enforceSeoEntryBudgets(data) {
+  const seo = data?.seo;
+  if (!seo || typeof seo !== 'object') return;
+  for (const [field, max] of Object.entries(SEO_DESCRIPTION_BUDGETS)) {
+    const value = seo[field];
+    if (typeof value !== 'string' || value.length <= max) continue;
+    const bounded = selectCompleteExcerptSource(value, {
+      locale: 'it',
+      maxLength: max,
+      minLength: minimumDescriptionLength(field),
+    });
+    if (bounded === null) {
+      const error = new Error(
+        `[seo-budget] ${data?.id ?? 'unknown'}/seo.${field} has ${value.length} chars (max ${max}) `
+          + 'and no complete sentence within the budget',
+      );
+      error.qualityReject = true;
+      throw error;
+    }
+    seo[field] = bounded;
+  }
+}
+
+/**
+ * Preflight del budget SEO, da eseguire PRIMA di `beginRegisterLock()` in
+ * entrambi gli ingressi di scrittura (flusso AI primario e
+ * `registerArticleFiles()`). Normalizza le entita' come fa `modifySeoService`
+ * e applica `enforceSeoEntryBudgets`: un `qualityReject` esce quindi prima del
+ * lock e di qualunque scrittura, senza registrazione parziale.
+ */
+function preflightSeoEntryBudgets(data) {
+  decodeSeoEntities(data);
+  enforceSeoEntryBudgets(data);
+}
+
+/**
  * All descriptive values must be plain before any shared writer touches the
  * corpus. Primary generation normalizes them in `optimizeSeoMetadata`, but
  * deterministic producers call `registerArticleFiles()` directly and must
@@ -26954,14 +28922,19 @@ export async function registerArticleFiles(data, opts = {}) {
   assertSeoEntryNotRegistered(data.id);
   // Secondary producers may have derived localized slugs above. Keep the
   // publish-boundary check immediately adjacent to their write lock too.
+  // Il rigetto per budget SEO deve avvenire PRIMA del controllo d'identita' e
+  // del lock, senza scritture: dentro modifySeoService() lascerebbe una
+  // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
+  preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  beginRegisterLock(data.id);
+  beginRegisterLock(data.id, articleLocales(data));
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
   modifyI18nTs(data);
-  modifyLocaleFile(data, 'en');
-  modifyLocaleFile(data, 'de');
-  modifyLocaleFile(data, 'fr');
+  // Solo le lingue pubblicate: niente meta ne' body per una lingua parziale.
+  for (const locale of ['en', 'de', 'fr']) {
+    if (articleLocales(data).includes(locale)) modifyLocaleFile(data, locale);
+  }
   modifySeoService(data);
   modifySitemap(data);
   if (!opts.skipNews) modifySitemapNews(data);
@@ -27057,6 +29030,11 @@ if (invokedDirectly) {
   // Stesso confine dei due handler qui sopra: il tetto di durata e' del
   // processo CLI (CREATE_ARTICLE_MAX_WALL_MS), non di chi importa il modulo.
   installCodexTranslateProcessDeadline();
+  // Budget Codex di traduzione dichiarato da Remote Config per i soli articoli
+  // (ARTICLE_TRANSLATE_CODEX_MAX_CALLS/_MAX_MS): copiato sulle chiavi condivise
+  // solo se il workflow non le ha gia' impostate. Il tier le legge a ogni
+  // chiamata, quindi basta farlo prima di main().
+  applyArticleTranslateCodexBudget();
 
   // When LOCAL_LLM_ENABLED and the model fills the runner disk, even
   // process.stdout/stderr writes fail with ENOSPC — Node.js crashes with an

@@ -33,10 +33,16 @@ test('post-merge-followup dichiara gli autori di questo repo', () => {
     authors.length > 0,
     'post-merge-followup.yml non imposta FOLLOWUP_ELIGIBLE_AUTHORS: il filtro resterebbe quello del sito e il batch sarebbe sempre vuoto.',
   );
-  // Il proprietario del repo deve esserci: le PR umane passano da lì.
+  // Il proprietario del repo deve esserci: le PR umane passano da lì. È letto
+  // da `github.repository_owner`, non scritto a mano: un login che non
+  // controlliamo più (l'account sospeso del 2026-11-29) non dev'essere fidato.
   assert.ok(
-    authors.includes('nanakokyobashi-rgb'),
+    authors.includes('${{ github.repository_owner }}'),
     `L'owner del repo non è fra gli autori eleggibili (${authors.join(', ')}): le sue PR non riceverebbero mai triage post-merge.`,
+  );
+  assert.ok(
+    !authors.includes('nanakokyobashi-rgb'),
+    `L'account sospeso è ancora fra gli autori eleggibili (${authors.join(', ')}).`,
   );
   // E le due automazioni che aprono PR qui: il fixer e il mirror dell'engine.
   for (const bot of ['claude', 'github-actions']) {

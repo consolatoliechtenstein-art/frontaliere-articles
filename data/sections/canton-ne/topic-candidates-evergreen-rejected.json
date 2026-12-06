@@ -210,17 +210,21 @@
   ],
   "legacy": [],
   "topicGateUrls": {
-    "canton-ne::https://www.rts.ch/play/tv/emission/couleurs-locales?id=470618": {
+    "canton-ne::prespend-relevance:6ab37aa8:https://www.rts.ch/play/tv/emission/couleurs-locales?id=470618#131f3f57": {
       "section": "canton-ne",
-      "ts": 1795748858854
+      "ts": 1796526352827
     },
-    "canton-ne::https://www.ne.ch/communiques-de-presse/pour-sa-30eme-edition-le-prix-interculturel-salut-letranger-recompense-le-centre-portugais-de-neuchatel-et-madame-carmen-diaz-pumarejo": {
+    "canton-ne::prespend-relevance:6ab37aa8:https://www.ne.ch/communiques-de-presse/le-canton-de-neuchatel-sensibilise-le-public-laccessibilite-numerique#be7dc007": {
       "section": "canton-ne",
-      "ts": 1795769736919
+      "ts": 1796526352827
     },
-    "canton-ne::https://www.canalalpha.ch/play/le-journal/topic/44102/chiffres-rouges-pour-val-de-ruz-mais-des-chantiers-en-vert": {
+    "canton-ne::prespend-relevance:6ab37aa8:https://www.ne.ch/communiques-de-presse/pour-sa-30eme-edition-le-prix-interculturel-salut-letranger-recompense-le-centre-portugais-de-neuchatel-et-madame-carmen-diaz-pumarejo#f754a549": {
       "section": "canton-ne",
-      "ts": 1795901284510
+      "ts": 1796526352827
+    },
+    "canton-ne::prespend-relevance:6ab37aa8:https://www.macommune.info/frontaliers-franco-suisses-le-formulaire-2041-as-a-transmettre-avant-le-1er-janvier-2027#2b4d2773": {
+      "section": "canton-ne",
+      "ts": 1796548277934
     }
   }
 }

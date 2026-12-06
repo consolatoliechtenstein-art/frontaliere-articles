@@ -428,11 +428,17 @@ else
     matrix="$(node scripts/ci/fast-publish-section.mjs r2-plan-range "$before" "${after:-HEAD}")"
     if [ "$EVENT_NAME" = 'push' ]; then
       api_data_changed="$(range_has_api_data "$before" "${after:-HEAD}")"
-      matrix="$(printf '%s\n' "$matrix" | full_section_matrix)"
       if [ "$api_data_changed" = 'true' ]; then
+        # Con input API lo stage rende la sezione intera prima del flip.
+        matrix="$(printf '%s\n' "$matrix" | full_section_matrix)"
         replay_api_after_publish=true
         allow_deferred_live_release=true
       else
+        # Decisione del proprietario 2026-12-05: un push senza input API
+        # ripubblica SOLO le pagine toccate (ids del piano per range; il piano
+        # stesso dichiara bootstrap per render condiviso o registry). Il
+        # finalize ricade sul full-section se non esclude un finalize
+        # sostituito o se il manifest pubblicato resta incompleto.
         replay_api_after_publish=false
         allow_deferred_live_release=false
       fi

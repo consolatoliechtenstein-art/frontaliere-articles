@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "sz.ch"
+  ],
+  "section": "canton-sz",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Svitto (sz.ch).",
+  "topics": [
+    {
+      "id": "sz-ue-efta-cambio-di-cantone",
+      "format": "guida",
+      "keyword": "Cambiare cantone con permesso UE/AELE: nessun nuovo permesso, basta mostrare il documento all'annuncio",
+      "angle": "Cosa devono fare i cittadini UE/AELE e le famiglie che trasferiscono il centro di vita a Svitto o altrove.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-migration/auslaenderwesen/euefta-staatsangehoerige.html/8756-8758-8802-10373-10961-10965-10969",
+        "publisher": "Amt für Migration Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi è UE/AELE non ha bisogno di un nuovo permesso se trasferisce il centro di vita in un altro cantone.",
+          "evidence": "Staatsangehörige der EU/EFTA und ihre Familienangehörigen benötigen keine neue Bewilligung, wenn sie ihren Lebensmittelpunkt in einen anderen Kanton verlegen"
+        },
+        {
+          "claim": "Basta presentare il permesso per stranieri al momento dell'annuncio nel nuovo domicilio.",
+          "evidence": "Sie müssen nur bei der Anmeldung am neuen Wohnort den Ausländerausweis vorlegen"
+        },
+        {
+          "claim": "Per l'alto carico di lavoro i tempi di elaborazione sono di tre-cinque mesi.",
+          "evidence": "ist mit Bearbeitungszeiten von drei bis fünf Monaten zu rechnen"
+        }
+      ]
+    },
+    {
+      "id": "sz-ricongiungimento-stati-terzi",
+      "format": "guida",
+      "keyword": "Ricongiungimento familiare per cittadini di Stati terzi a Svitto: alloggio, aiuto sociale e lingua",
+      "angle": "Quali condizioni devono essere soddisfatte per far venire coniuge e figli sotto i 18 anni.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-migration/auslaenderwesen/drittstaatsangehoerige.html/8756-8758-8802-10373-10961-10965-10970",
+        "publisher": "Amt für Migration Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Possono far venire coniuge e figli celibi o nubili sotto i 18 anni, a determinate condizioni.",
+          "evidence": "können ihre Ehegatten und ledigen Kinder unter 18 Jahren nachziehen, sofern"
+        },
+        {
+          "claim": "Chi chiede il ricongiungimento non deve dipendere dall'aiuto sociale.",
+          "evidence": "sie nicht auf Sozialhilfe angewiesen sind"
+        },
+        {
+          "claim": "I familiari devono potersi capire nella lingua nazionale parlata al domicilio.",
+          "evidence": "sie sich in der am Wohnort gesprochenen Landessprache verständigen können"
+        }
+      ]
+    },
+    {
+      "id": "sz-tipi-di-permesso-e-permesso-g",
+      "format": "guida",
+      "keyword": "Permesso G per frontalieri di Stati terzi: perché a Svitto non viene rilasciato, e permesso C dopo 5 o 10 anni",
+      "angle": "Quando si può avere un permesso per frontalieri e quando si ottiene il permesso di domicilio C.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-migration/auslaenderwesen/bewilligungsarten.html/8756-8758-8802-10373-10961-10965-11071",
+        "publisher": "Amt für Migration Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Svitto non è zona di frontiera, quindi non rilascia permessi per frontalieri a cittadini di Stati terzi.",
+          "evidence": "Da der Kanton Schwyz keine Grenzzone darstellt, stellt das Amt für Migration keine Grenzgängerbewilligungen an Drittstaatsangehörige aus"
+        },
+        {
+          "claim": "Il permesso di domicilio può essere concesso dopo cinque o dieci anni di soggiorno ininterrotto.",
+          "evidence": "nach einem ununterbrochenen Aufenthalt von fünf oder zehn Jahren die Niederlassungsbewilligung erteilt werden"
+        },
+        {
+          "claim": "Per i titolari del permesso C il diritto di soggiorno è illimitato.",
+          "evidence": "Für Niedergelassene ist das Aufenthaltsrecht unbeschränkt"
+        }
+      ]
+    },
+    {
+      "id": "sz-visto-di-ritorno",
+      "format": "guida",
+      "keyword": "Visto di ritorno in Svizzera: a chi viene rilasciato e quando serve (Svitto)",
+      "angle": "Chi può richiedere un visto di ritorno e perché i cittadini UE/AELE di solito non ne hanno bisogno.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-migration/auslaenderwesen/besuchsaufenthalte-und-visa.html/8756-8758-8802-10373-10961-10965-10971",
+        "publisher": "Amt für Migration Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I visti di ritorno sono di regola rilasciati solo a cittadini di Stati terzi.",
+          "evidence": "Rückreisevisa werden grundsätzlich nur an Drittstaatsangehörige erteilt"
+        },
+        {
+          "claim": "Il visto di ritorno è in linea di principio valido in tutto lo spazio Schengen.",
+          "evidence": "Das Rückreisevisum ist grundsätzlich im gesamten Schengen-Raum gültig"
+        },
+        {
+          "claim": "Non esiste un diritto al visto di ritorno.",
+          "evidence": "Es besteht kein Anspruch auf die Erteilung eines Rückreisevisums"
+        }
+      ]
+    },
+    {
+      "id": "sz-lavoratori-stranieri-e-annuncio",
+      "format": "guida",
+      "keyword": "Assumere lavoratori stranieri a Svitto: annuncio con EasyGov, obbligo di annunciare i posti e permesso per richiedenti asilo",
+      "angle": "Cosa devono fare i datori di lavoro per lavoratori stranieri e per persone con permesso N.",
+      "source": {
+        "url": "https://www.sz.ch/behoerden/verwaltung/volkswirtschaftsdepartement/amt-fuer-arbeit/auslaendische-erwerbstaetige.html/8756-8758-8802-10373-10896-12849",
+        "publisher": "Amt für Arbeit Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone consiglia di fare l'annuncio tramite lo sportello online EasyGov.",
+          "evidence": "Wir empfehlen, die Meldung im EasyGov Online-Schalter vorzunehmen"
+        },
+        {
+          "claim": "A seconda della professione, l'assunzione è soggetta all'obbligo di annuncio dei posti vacanti.",
+          "evidence": "Je nach Berufsart unterliegt die Besetzung der Stelle der Stellenmeldepflicht"
+        },
+        {
+          "claim": "L'attività dei richiedenti asilo con permesso N è soggetta ad autorizzazione.",
+          "evidence": "ist bewilligungspflichtig"
+        }
+      ]
+    },
+    {
+      "id": "sz-cassa-di-disoccupazione",
+      "format": "guida",
+      "keyword": "Cassa di disoccupazione di Svitto: libera scelta, indennità e quota di mercato",
+      "angle": "Che cosa fa la cassa cantonale e perché si può scegliere un'altra cassa.",
+      "source": {
+        "url": "https://www.sz.ch/behoerden/verwaltung/volkswirtschaftsdepartement/amt-fuer-arbeit/arbeitslosenkasse.html/8756-8758-8802-10373-10896-12803",
+        "publisher": "Arbeitslosenkasse Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "In caso di disoccupazione si può scegliere liberamente la cassa.",
+          "evidence": "Im Falle einer Arbeitslosigkeit können Sie Ihre Arbeitslosenkasse frei wählen"
+        },
+        {
+          "claim": "La cassa cantonale ha la quota di mercato più alta nel cantone.",
+          "evidence": "Im Kanton Schwyz hat die Kantonale Arbeitslosenkasse den höchsten Marktanteil"
+        },
+        {
+          "claim": "La cassa paga indennità per perdite di lavoro causate da congiuntura o meteo.",
+          "evidence": "Wir zahlen beispielsweise Entschädigungen bei durch die Wirtschaftslage oder das Wetter verursachten Arbeitsausfällen"
+        }
+      ]
+    },
+    {
+      "id": "sz-guadagno-intermedio",
+      "format": "guida",
+      "keyword": "Guadagno intermedio durante la disoccupazione: salario usuale, termine di disdetta di due mesi e priorità all'assunzione fissa",
+      "angle": "Come funziona un lavoro temporaneo accettato durante la disoccupazione e quali regole lo limitano.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-arbeit/arbeitslosenkasse/zwischenverdienst.html/8756-8758-8802-10373-10896-12803-12857",
+        "publisher": "Arbeitslosenkasse Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il salario del guadagno intermedio deve essere usuale per luogo e settore.",
+          "evidence": "Der Zwischenverdienstlohn muss orts- und branchenüblich sein"
+        },
+        {
+          "claim": "Le assunzioni a termine devono poter essere disdette entro al massimo 2 mesi.",
+          "evidence": "innert nützlicher Frist (längstens 2 Monate) kündbar sein"
+        },
+        {
+          "claim": "Un'assunzione fissa ha sempre la precedenza sul guadagno intermedio.",
+          "evidence": "Eine Festanstellung hat gegenüber einer Zwischenverdienst-Lösung immer Vorrang"
+        }
+      ]
+    },
+    {
+      "id": "sz-lavoro-ridotto",
+      "format": "guida",
+      "keyword": "Indennità per lavoro ridotto a Svitto: autorizzazione, scelta della cassa e pagamento mensile",
+      "angle": "Come funziona l'iter dopo l'autorizzazione del lavoro ridotto per le aziende.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-arbeit/arbeitslosenkasse/kurzarbeitsentschaedigung.html/8756-8758-8802-10373-10896-12803-12854",
+        "publisher": "Amt für Arbeit Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dopo l'autorizzazione i dati dell'azienda sono inviati automaticamente alla cassa scelta.",
+          "evidence": "werden die Daten Ihres Unternehmens automatisch an die von Ihnen gewählte Arbeitslosenkasse gesendet"
+        },
+        {
+          "claim": "L'indennità mensile viene di regola pagata il mese seguente.",
+          "evidence": "wird Ihrem Unternehmen in der Regel jeweils im darauf folgenden Monat ausbezahlt"
+        },
+        {
+          "claim": "Il conteggio si presenta online nel Job-Room.",
+          "evidence": "reichen Sie die Abrechnung von Kurzarbeit online ein"
+        }
+      ]
+    },
+    {
+      "id": "sz-indennita-per-intemperie",
+      "format": "guida",
+      "keyword": "Indennità per intemperie a Svitto: pagamento al datore di lavoro e controlli successivi",
+      "angle": "Come viene pagata l'indennità e perché conviene conservare i documenti.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-arbeit/arbeitslosenkasse/schlechtwetterentschaedigung.html/8756-8758-8802-10373-10896-12803-12855",
+        "publisher": "Amt für Arbeit Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'indennità è versata direttamente al datore di lavoro, che la inoltra ai dipendenti.",
+          "evidence": "wird die Entschädigung direkt an den Arbeitgeber ausbezahlt, der diese dann an die betroffenen Arbeitnehmer weiterleitet"
+        },
+        {
+          "claim": "La cassa può effettuare controlli successivi.",
+          "evidence": "Die Arbeitslosenkasse kann nachträglich Kontrollen durchführen"
+        },
+        {
+          "claim": "Occorre conservare con cura tutti i documenti.",
+          "evidence": "Bewahren Sie daher alle relevanten Dokumente und Nachweise sorgfältig auf"
+        }
+      ]
+    },
+    {
+      "id": "sz-imposta-alla-fonte",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a Svitto: moduli, attestati per frontalieri tedeschi e conteggio semplificato",
+      "angle": "Quali moduli esistono per i lavoratori soggetti all'imposta alla fonte e per chi impiega personale con poche ore.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/finanzdepartement/steuerverwaltung/privatpersonen/quellensteuer.html/8756-8758-8802-10332-10354-13197-13432",
+        "publisher": "Kantonales Steueramt Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Esistono attestati dedicati ai frontalieri tedeschi.",
+          "evidence": "Bescheinigungsformulare für deutsche Grenzgänger"
+        },
+        {
+          "claim": "I cittadini UE/AELE hanno un accesso facilitato al mercato del lavoro, i cittadini di Stati terzi generalmente un permesso.",
+          "evidence": "Personen aus EU- oder EFTA-Staaten profitieren von einem erleichterten Zugang zum schweizerischen Arbeitsmarkt, während Arbeitskräfte aus Drittstaaten generell eine Bewilligung benötigen"
+        },
+        {
+          "claim": "Con il conteggio semplificato si pagano a forfait contributi sociali e imposta alla fonte.",
+          "evidence": "Mit dem vereinfachten Abrechnungsverfahren können Sie Beiträge an Sozialversicherungen und die Quellensteuer pauschal abrechnen"
+        }
+      ]
+    },
+    {
+      "id": "sz-fattura-delle-imposte",
+      "format": "guida",
+      "keyword": "Fattura delle imposte a Svitto: chi riscuote imposta cantonale, comunale e federale",
+      "angle": "Quale ufficio riscuote le diverse imposte e a chi chiedere un accordo di pagamento.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/finanzdepartement/steuerverwaltung/privatpersonen/steuerrechnung.html/8756-8758-8802-10332-10354-13197-13430",
+        "publisher": "Kantonales Steueramt Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'imposta «Staat» comprende imposte cantonale, distrettuale, comunale e di culto.",
+          "evidence": "Steuerart «Staat» (Kantons-, Bezirks-, Gemeinde- und Kirchgemeindesteuer)"
+        },
+        {
+          "claim": "L'imposta ordinaria cantonale è riscossa dall'ufficio imposte del comune di domicilio.",
+          "evidence": "Ordentliche Staatssteuer, Nachsteuern, Bussen bei Steuerhinterziehung Gemeindesteueramt Ihres Wohnorts"
+        },
+        {
+          "claim": "Le imposte speciali su prestazioni di previdenza in capitale sono riscosse dall'Ufficio finanze.",
+          "evidence": "Sondersteuern auf Vorsorgebezügen (Kapitalabfindungen, Kapitalleistungen) oder Liquidationsgewinnen Amt für Finanzen"
+        }
+      ]
+    },
+    {
+      "id": "sz-passaporto-e-carta-d-identita",
+      "format": "guida",
+      "keyword": "Documenti d'identità svizzeri a Svitto: ordinare il passaporto, consegna postale in 10 giorni lavorativi e durata di validità",
+      "angle": "Come funziona il rilascio dei documenti d'identità presso l'ufficio passaporti di Svitto.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-migration/passbuero/pass-und-identitaetskarte.html/8756-8758-8802-10373-10961-10996-10999",
+        "publisher": "Passbüro Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dopo la visita personale i documenti arrivano per posta raccomandata entro 10 giorni lavorativi.",
+          "evidence": "innert 10 Arbeitstagen per Post eingeschrieben zugestellt"
+        },
+        {
+          "claim": "Le tasse si pagano direttamente allo sportello durante la visita.",
+          "evidence": "Die Gebühren müssen bei der persönlichen Vorsprache direkt beim Passbüro bezahlt werden"
+        },
+        {
+          "claim": "Per gli adulti passaporto e carta d'identità valgono 10 anni.",
+          "evidence": "Pass 10 10 Jahre 5 Jahre Identitätskarte 10 Jahre 5 Jahre"
+        }
+      ]
+    },
+    {
+      "id": "sz-scambio-patente-estera",
+      "format": "guida",
+      "keyword": "Scambio della patente straniera a Svitto: guida di controllo, esame teorico e costi",
+      "angle": "Costi e passi per scambiare una patente estera e cosa succede al documento originale.",
+      "source": {
+        "url": "https://www.sz.ch/verkehrsamt/strassenverkehr/fahrzeuglenker/fuehrerausweis/auslaendischer-fuehrerausweis.html/8756-8758-8802-9276-9293-12520-12381-12527-12539",
+        "publisher": "Strassenverkehrsamt Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La guida di controllo costa 120 franchi.",
+          "evidence": "Kontrollfahrt: CHF 120"
+        },
+        {
+          "claim": "L'esame teorico supplementare costa 30 franchi.",
+          "evidence": "Theoretische Zusatzprüfung: CHF 30"
+        },
+        {
+          "claim": "Le patenti UE/AELE sono rispedite all'autorità che le ha rilasciate.",
+          "evidence": "Ausländische Führerausweise aus EU- oder EFTA-Staaten werden an die jeweilige Ausstellungsbehörde zurückgesandt"
+        }
+      ]
+    },
+    {
+      "id": "sz-dispense-scolastiche",
+      "format": "guida",
+      "keyword": "Dispensa dalla scuola a Svitto: vacanze prolungate, feste di famiglia e allenamenti",
+      "angle": "Quando si può chiedere una dispensa e a chi si presenta la domanda.",
+      "source": {
+        "url": "https://www.sz.ch/behoerden/verwaltung/bildungsdepartement/amt-fuer-volksschulen-und-sport/sekundarstufe-1.html/8756-8758-8802-9466-9467-12829",
+        "publisher": "Amt für Volksschulen und Sport Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le dispense per prolungare vacanze o viaggi non possono essere concesse.",
+          "evidence": "Ferien- und Reisedispensen können nicht erteilt werden"
+        },
+        {
+          "claim": "Per feste di famiglia o parenti malati all'estero decide il consiglio scolastico.",
+          "evidence": "Dispensgesuche für den Besuch von Familienfesten oder kranken nahestehenden Personen im Ausland kann der Schulrat bewilligen"
+        },
+        {
+          "claim": "Le domande vanno al consiglio scolastico del comune di domicilio.",
+          "evidence": "Anträge sind beim Schulrat der Wohnsitzgemeinde einzureichen"
+        }
+      ]
+    },
+    {
+      "id": "sz-servizio-di-medicina-scolastica",
+      "format": "approfondimento",
+      "keyword": "Servizio di medicina scolastica a Svitto: controlli periodici e salute psichica dei ragazzi",
+      "angle": "Cosa fa il servizio di medicina scolastica durante la scuola dell'obbligo.",
+      "source": {
+        "url": "https://www.sz.ch/behoerden/verwaltung/bildungsdepartement/amt-fuer-volksschulen-und-sport/primarschule.html/8756-8758-8802-9466-9467-12828",
+        "publisher": "Amt für Volksschulen und Sport Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il servizio controlla lo stato di salute degli scolari con visite periodiche.",
+          "evidence": "überwacht den Gesundheitszustand der Schulkinder während der obligatorischen Schulpflicht durch periodische Untersuchungen"
+        },
+        {
+          "claim": "Le malattie psichiche possono disturbare lo sviluppo di bambini e ragazzi.",
+          "evidence": "Psychische Krankheiten bei Kindern und Jugendlichen können ihre gesunde Entwicklung stören"
+        },
+        {
+          "claim": "Occorre cercare per tempo un aiuto professionale.",
+          "evidence": "rechtzeitig professionelle Hilfe holen"
+        }
+      ]
+    },
+    {
+      "id": "sz-naturalizzazione-agevolata",
+      "format": "guida",
+      "keyword": "Naturalizzazione agevolata a Svitto: doppia cittadinanza, terza generazione e perdita della cittadinanza d'origine",
+      "angle": "Chi può beneficiare della naturalizzazione agevolata e perché conviene informarsi sul Paese d'origine.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/departement-des-innern/departementssekretariat/buergerrecht/erleichterte-einbuergerungen.html/8756-8758-8802-9316-9472-9477-9488",
+        "publisher": "Amt für Bürgerrecht Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La Svizzera consente la doppia cittadinanza.",
+          "evidence": "Die Schweiz erlaubt das Doppelbürgerrecht / die Mehrstaatlichkeit"
+        },
+        {
+          "claim": "Alcuni Stati fanno perdere la loro cittadinanza a chi acquisisce quella svizzera.",
+          "evidence": "deren Bürgerinnen und Bürger mit dem Erwerb des Schweizer Bürgerrechts ihre Staatsangehörigkeit verlieren"
+        },
+        {
+          "claim": "Le persone della terza generazione sono naturalizzate al luogo di domicilio.",
+          "evidence": "Personen der dritten Ausländergeneration sowie Staatenlose Kinder werden an ihrem Wohnort eingebürgert"
+        }
+      ]
+    },
+    {
+      "id": "sz-informazioni-sul-trasporto-pubblico",
+      "format": "approfondimento",
+      "keyword": "Informazioni sul trasporto pubblico in Svizzera: orari, tabelloni e standard comuni (Svitto)",
+      "angle": "Chi coordina l'informazione ai passeggeri e dove trovare i dati su orari e collegamenti.",
+      "source": {
+        "url": "https://www.sz.ch/behoerden/verwaltung/baudepartement/amt-fuer-oeffentlichen-verkehr/oev-angebote.html/8756-8758-8802-9276-9292-9325",
+        "publisher": "Amt für öffentlichen Verkehr Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La Commissione nazionale per l'informazione ai clienti fornisce basi e dati.",
+          "evidence": "Die Nationale Kommission Kundeninformation (KKI)"
+        },
+        {
+          "claim": "Le informazioni su orari e collegamenti seguono standard uniformi a livello svizzero.",
+          "evidence": "Die Informationen zu Fahrplänen und Verbindungen basieren auf den schweizweit einheitlichen Standards"
+        },
+        {
+          "claim": "Il sito di riferimento è oev-info.ch.",
+          "evidence": "www.oev-info.ch"
+        }
+      ]
+    },
+    {
+      "id": "sz-registro-di-commercio-statistica",
+      "format": "dati",
+      "keyword": "Registro di commercio di Svitto: statistiche su imprese iscritte e forme giuridiche",
+      "angle": "Quali serie statistiche pubblica il registro di commercio cantonale.",
+      "source": {
+        "url": "https://www.sz.ch/verwaltung/volkswirtschaftsdepartement/amt-fuer-wirtschaft/handelsregister/statistik.html/8756-8758-8802-10373-10943-10947-10951",
+        "publisher": "Handelsregisteramt Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone pubblica il numero di iscrizioni a registro.",
+          "evidence": "Anzahl Handelsregistereintragungen (Kanton Schwyz)"
+        },
+        {
+          "claim": "Pubblica il numero di imprese iscritte nel cantone.",
+          "evidence": "Anzahl eingetragener Unternehmen (Kanton Schwyz)"
+        },
+        {
+          "claim": "Compara le imprese per forma giuridica con il dato svizzero.",
+          "evidence": "Eingetragene Unternehmen pro Rechtsform (Schweiz)"
+        }
+      ]
+    },
+    {
+      "id": "sz-miete-e-conciliazione",
+      "format": "guida",
+      "keyword": "Affitto a Svitto: associazioni degli inquilini e dei proprietari e basi giuridiche del diritto di locazione",
+      "angle": "Dove trovare aiuto e quali norme regolano locazione e affitto nel cantone.",
+      "source": {
+        "url": "https://www.sz.ch/behoerden/verwaltung/volkswirtschaftsdepartement/departementssekretariat/miete-und-pacht.html/8756-8758-8802-10373-10393-13775",
+        "publisher": "Departementssekretariat Volkswirtschaftsdepartement Schwyz",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'associazione degli inquilini del cantone di Svitto assiste in tutte le questioni sull'abitare.",
+          "evidence": "Der Mieterinnen- und Mieterverband ist bei allen Fragen rund um das Wohnen für Sie da"
+        },
+        {
+          "claim": "L'associazione dei proprietari rappresenta proprietari e locatori.",
+          "evidence": "Der Hauseigentümerverband des Kantons Schwyz ist ein politischer Interessenverband für Grundeigentümer und Vermieter"
+        },
+        {
+          "claim": "La locazione è regolata dal Codice delle obbligazioni.",
+          "evidence": "Die Miete: Art. 253 ff"
+        }
+      ]
+    }
+  ]
+}

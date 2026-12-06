@@ -4,14 +4,14 @@
   "section": "canton-gr",
   "canton": "GR",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "234f2e462a7f7d9e2ee449a4d91d1ab84804d82d49d1fea2fd7595ec8acd81ed",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "413777a80769370e0e9a8709b731888fbc080f6876ba4665a051abed7c93fb1e",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-10T06:52:11.000Z"
+      "carryUntilAt": "2026-12-11T06:58:41.000Z"
     }
   ],
   "locales": {
@@ -54,31 +54,31 @@
             },
             {
               "label": "Benzina 95 — Italia",
-              "value": "1,830 EUR/l",
+              "value": "1,831 EUR/l",
               "detail": "media regionale: minimo 1,533 EUR/l, 64 stazioni rilevate",
-              "date": "2026-12-03T06:52:11.000Z"
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Diesel — Italia",
-              "value": "2,171 EUR/l",
-              "detail": "media regionale: minimo 2,064 EUR/l, 48 stazioni rilevate",
-              "date": "2026-12-03T06:52:11.000Z"
+              "value": "2,172 EUR/l",
+              "detail": "media regionale: minimo 2,064 EUR/l, 47 stazioni rilevate",
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Benzina 95 — Austria",
-              "value": "1,657 EUR/l",
-              "detail": "media regionale: minimo 1,589 EUR/l, 20 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,637 EUR/l",
+              "detail": "media regionale: minimo 1,589 EUR/l, 28 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "1,995 EUR/l",
-              "detail": "media regionale: minimo 1,944 EUR/l, 21 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,953 EUR/l",
+              "detail": "media regionale: minimo 1,937 EUR/l, 23 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -116,7 +116,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "GR",
@@ -157,31 +157,31 @@
             },
             {
               "label": "Petrol 95 — Italy",
-              "value": "1.830 EUR/l",
+              "value": "1.831 EUR/l",
               "detail": "regional average: lowest 1.533 EUR/l, 64 stations surveyed",
-              "date": "2026-12-03T06:52:11.000Z"
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Diesel — Italy",
-              "value": "2.171 EUR/l",
-              "detail": "regional average: lowest 2.064 EUR/l, 48 stations surveyed",
-              "date": "2026-12-03T06:52:11.000Z"
+              "value": "2.172 EUR/l",
+              "detail": "regional average: lowest 2.064 EUR/l, 47 stations surveyed",
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Petrol 95 — Austria",
-              "value": "1.657 EUR/l",
-              "detail": "regional average: lowest 1.589 EUR/l, 20 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.637 EUR/l",
+              "detail": "regional average: lowest 1.589 EUR/l, 28 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "1.995 EUR/l",
-              "detail": "regional average: lowest 1.944 EUR/l, 21 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.953 EUR/l",
+              "detail": "regional average: lowest 1.937 EUR/l, 23 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -219,7 +219,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "GR",
@@ -260,31 +260,31 @@
             },
             {
               "label": "Benzin 95 — Italien",
-              "value": "1.830 EUR/l",
+              "value": "1.831 EUR/l",
               "detail": "regionaler Durchschnitt: tiefster Preis 1.533 EUR/l, 64 erfasste Tankstellen",
-              "date": "2026-12-03T06:52:11.000Z"
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Diesel — Italien",
-              "value": "2.171 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.064 EUR/l, 48 erfasste Tankstellen",
-              "date": "2026-12-03T06:52:11.000Z"
+              "value": "2.172 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 2.064 EUR/l, 47 erfasste Tankstellen",
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Benzin 95 — Österreich",
-              "value": "1.657 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.589 EUR/l, 20 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.637 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.589 EUR/l, 28 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Österreich",
-              "value": "1.995 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.944 EUR/l, 21 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.953 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.937 EUR/l, 23 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -318,7 +318,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "GR",
@@ -359,31 +359,31 @@
             },
             {
               "label": "Essence 95 — Italie",
-              "value": "1,830 EUR/l",
+              "value": "1,831 EUR/l",
               "detail": "moyenne régionale : prix le plus bas 1,533 EUR/l, 64 stations relevées",
-              "date": "2026-12-03T06:52:11.000Z"
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Diesel — Italie",
-              "value": "2,171 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,064 EUR/l, 48 stations relevées",
-              "date": "2026-12-03T06:52:11.000Z"
+              "value": "2,172 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 2,064 EUR/l, 47 stations relevées",
+              "date": "2026-12-04T06:58:41.000Z"
             },
             {
               "label": "Essence 95 — Autriche",
-              "value": "1,657 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,589 EUR/l, 20 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,637 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,589 EUR/l, 28 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Autriche",
-              "value": "1,995 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,944 EUR/l, 21 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,953 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,937 EUR/l, 23 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); MIMIT Osservaprezzi carburanti (open data); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -421,7 +421,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

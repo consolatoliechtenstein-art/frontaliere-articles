@@ -99,6 +99,12 @@ const blogMetaCantonBeFr: Record<string, string> = {
     'blog.article.gran-consiglio-divieti-balneari.title': 'Le Grand Conseil transmet une motion sur les interdictions de baignade',
     'blog.article.gran-consiglio-divieti-balneari.excerpt': 'Le Grand Conseil a transmis la motion sur les interdictions temporaires de baignade ; la réclamation relative à la qualité concernant le Spital Thun reste en suspens.',
     'blog.article.gran-consiglio-divieti-balneari.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.berna-linea-10-zweisimmen.title': 'Berne : ligne 10 divisée, davantage de trains directs pour Zweisimmen',
+    'blog.article.berna-linea-10-zweisimmen.excerpt': 'BLS ajoute des trains directs entre Berne et Zweisimmen et élargit S5, S52 et S31 ; le titre annonce la division de la ligne de bus 10.',
+    'blog.article.berna-linea-10-zweisimmen.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.hess-ortopedia-ospedali-fmi.title': 'Rolf Hess opérera à Frutigen et Interlaken',
+    'blog.article.hess-ortopedia-ospedali-fmi.excerpt': 'Le médecin collabore avec le Centre d’orthopédie de l’Oberland bernois : il opérera dans les hôpitaux de Frutigen et Interlaken et consultera à Thoune.',
+    'blog.article.hess-ortopedia-ospedali-fmi.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonBeFr;

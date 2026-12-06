@@ -4,17 +4,17 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "ac05f600696fc2ef9456189f0b532c93df863b7dbe4955de690e1d4e28db40bf",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "7fb790a9e0e7c704f8c23b3c50d461ae74ea07eeed7b24dbe6cbf2fc41153615",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -28,12 +28,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "8",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "55",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -90,7 +90,7 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -128,10 +128,16 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Berna: linea 10 divisa, più treni diretti per Zweisimmen",
+          "url": "/articoli-berna/berna-linea-10-zweisimmen/",
+          "excerpt": "BLS aggiunge treni diretti tra Berna e Zweisimmen e amplia S5, S52 e S31; il titolo annuncia la divisione della linea bus 10.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Priorità al traffico economico su cinque nuovi tratti a Berna",
           "url": "/articoli-berna/priorita-traffico-cinque-tratti/",
@@ -186,7 +192,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "BE",
@@ -197,12 +203,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "8",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "55",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -259,7 +265,7 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -297,10 +303,16 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Bern: line 10 split, more direct trains to Zweisimmen",
+          "url": "/en/bern-articles/bern-bus-line-10-zweisimmen/",
+          "excerpt": "BLS adds direct trains between Bern and Zweisimmen and expands S5, S52 and S31; the headline announces the split of bus line 10.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Priority for commercial traffic on five new sections in Bern",
           "url": "/en/bern-articles/traffic-priority-five-routes/",
@@ -355,7 +367,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "BE",
@@ -366,12 +378,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "8",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "55",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -428,7 +440,7 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -466,10 +478,16 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Bern: Buslinie 10 geteilt, mehr Direktzüge nach Zweisimmen",
+          "url": "/de/bern-artikel/bern-buslinie-10-zweisimmen/",
+          "excerpt": "BLS fügt zusätzliche Direktzüge zwischen Bern und Zweisimmen hinzu und erweitert das Angebot auf S5, S52 und S31; die Überschrift kündigt die Aufteilung der Buslinie 10 an.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Priorität für den Wirtschaftsverkehr auf fünf neuen Strecken in Bern",
           "url": "/de/bern-artikel/prioritaet-verkehr-fuenf-strecken/",
@@ -524,7 +542,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "BE",
@@ -535,12 +553,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "8",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "55",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -597,7 +615,7 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -635,10 +653,16 @@
               "url": "https://www.bern.ch/mediencenter/medienmitteilungen/aktuell_ptk/kontakt-und-anlaufstelle-hodlerstrasse-baukredit-fuer-sanierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Berne : ligne 10 divisée, davantage de trains directs pour Zweisimmen",
+          "url": "/fr/articles-berne/berne-ligne-bus-10-zweisimmen/",
+          "excerpt": "BLS ajoute des trains directs entre Berne et Zweisimmen et élargit S5, S52 et S31 ; le titre annonce la division de la ligne de bus 10.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Priorité au trafic économique sur cinq nouveaux tronçons à Berne",
           "url": "/fr/articles-berne/priorite-trafic-cinq-troncons/",
@@ -693,7 +717,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

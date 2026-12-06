@@ -4,9 +4,13 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-appenzello::https://appenzell24.ch/news/73-von-74-anwesenden-genehmigen-den-voranschlag-2027": {
+    "canton-appenzello::prespend-relevance:ed4d9e86:https://appenzell24.ch/news/engel-optik-fuer-schweizer-zukunftspreis-2027-nominiert#8cc42aba": {
       "section": "canton-appenzello",
-      "ts": 1795309140060
+      "ts": 1796496822568
+    },
+    "canton-appenzello::https://appenzell24.ch/news/engel-optik-fuer-schweizer-zukunftspreis-2027-nominiert": {
+      "section": "canton-appenzello",
+      "ts": 1796542031721
     }
   }
 }

@@ -108,6 +108,12 @@ const blogMetaCantonAgEn: Record<string, string> = {
     'blog.article.qps-engineering-eiken-trasferimento.title': 'QPS Engineering moves from Stein to Eiken with investments',
     'blog.article.qps-engineering-eiken-trasferimento.excerpt': 'The company plans an investment of up to CHF 4 million in Eiken and aims to nearly double the number of employees.',
     'blog.article.qps-engineering-eiken-trasferimento.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.argovia-uso-gomma-polizia.title': 'Aargau: no to systematic recording of rubber bullets',
+    'blog.article.argovia-uso-gomma-polizia.excerpt': 'Between 2023 and 2025, Aargau police used rubber bullets five times, always in connection with matches involving FC Aarau or FC Baden.',
+    'blog.article.argovia-uso-gomma-polizia.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.argovia-servizi-premi-2027.title': 'Aargau: free rides home and premium application by 2026',
+    'blog.article.argovia-servizi-premi-2027.excerpt': 'The portal offers online services from the Canton and Aargau municipalities.',
+    'blog.article.argovia-servizi-premi-2027.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonAgEn;

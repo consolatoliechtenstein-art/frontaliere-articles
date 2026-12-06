@@ -128,6 +128,11 @@ export const TITLE = 'gate content su main: offender nel corpus generato dai bot
  * lascerebbe scoperta la meta' del difetto che non si e' ancora manifestata.
  */
 export const CONTENT_GATES = [
+  // L'elenco chiuso degli articoli legacy senza corpo (engine/shared/
+  // legacy-fallback-body-articles.json) e' verificato sul corpus reale: se un
+  // corpo viene ripristinato o un id sparisce, l'elenco va ridotto e il gate
+  // deve aprire l'alert di main come gli altri lettori di content/.
+  'generator/tests/article-locale-pages.test.mjs',
   'generator/tests/brogeda-editorial-correction.test.mjs',
   // Seconda correzione editoriale fissata da un test: il toponimo dell'incidente
   // di Porlezza in tre articoli e nelle loro quattro lingue.
@@ -331,6 +336,17 @@ export const CONTENT_GATES = [
  * silenzio.
  */
 export const NON_SONO_CONTENT_GATES = Object.freeze({
+  'generator/tests/partial-row-downstream-readers.test.mjs':
+    'verifica i lettori a valle della riga slug parziale su fixture inventate in '
+    + 'directory temporanee (content/ scritto li\', non nel checkout); del repository '
+    + 'legge solo sorgenti (workflow, script, engine) come codice sotto test: un '
+    + 'articolo pubblicato non puo\' renderla rossa.',
+  'generator/tests/partial-translation-publish.test.mjs':
+    'verifica la pubblicazione parziale delle traduzioni su fixture inventate in '
+    + 'directory temporanee; di content/ legge solo il SORGENTE dei router '
+    + '(codice sotto test), ci inietta una riga sintetica e asserisce soltanto su '
+    + 'quella, non sul contenuto degli articoli: un articolo pubblicato non '
+    + 'puo\' renderla rossa.',
   'generator/tests/canton-article-workflows.test.mjs':
     'verifica la generazione dei workflow cantonali con YAML e corpi sintetici '
     + 'in directory temporanee; non apre il content/ reale del checkout, quindi '

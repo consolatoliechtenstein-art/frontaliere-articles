@@ -492,7 +492,7 @@ export const ${cfg.registryArrayName}: Article[] = [
  * Slug per locale degli articoli della sezione ${section} (${name}).
  * Scritto da generator/scripts/create-article.mjs --section=${section}.
  */
-export const ${cfg.slugsConstName}: Record<string, { it: string; en: string; de: string; fr: string }> = {
+export const ${cfg.slugsConstName}: Record<string, { it: string; en?: string; de?: string; fr?: string }> = {
 };
 
 export const ${cfg.fallbackReasonsConstName}: Record<string, Record<string, string>> = {

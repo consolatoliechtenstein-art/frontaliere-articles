@@ -424,6 +424,10 @@ export function findPostRebaseViolations(
         const againstSlugs = against?.[section]?.localizedSlugs ?? {};
         for (const locale of ARTICLE_SLUG_LOCALES) {
           const slug = candidateSlugs[locale];
+          // Lingua non pubblicata (articolo parziale, decisione 17): nessun
+          // slug, quindi nessuna rotta da contendere. Senza questo `undefined`
+          // coinciderebbe con ogni altra riga priva della stessa lingua.
+          if (typeof slug !== 'string' || slug.trim() === '') continue;
           const owner = Object.entries(againstSlugs).find(([otherId, localized]) =>
             otherId !== id && localized?.[locale] === slug,
           );

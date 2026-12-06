@@ -77,6 +77,25 @@ export const REGISTER_LOCK_KIND_COVER_REGENERATION = 'cover-regeneration';
 
 let lockTempSequence = 0;
 
+/** Le lingue di un articolo completo: it obbligatoria, poi en, de, fr. */
+export const REGISTER_LOCK_LOCALES = Object.freeze(['it', 'en', 'de', 'fr']);
+
+/**
+ * Le lingue di cui una registrazione scrive meta e body: l'UNICA fonte per chi
+ * costruisce i bersagli del lock (percorso primario e percorsi secondari). Un
+ * articolo pubblicato in parte (decisione 17) non scrive le lingue incomplete, e
+ * un lock che le aspettasse darebbe al run dopo bersagli presenti e assenti: una
+ * sezione bloccata per uno SPLIT che non c'e'. `it` c'e' sempre; l'assenza o un
+ * valore malformato (un marker scritto prima di questo campo) significa tutte e
+ * quattro, come prima.
+ */
+export function normalizeRegisterLockLocales(locales) {
+  if (!Array.isArray(locales)) return [...REGISTER_LOCK_LOCALES];
+  const wanted = new Set(locales.filter((locale) => REGISTER_LOCK_LOCALES.includes(locale)));
+  wanted.add('it');
+  return REGISTER_LOCK_LOCALES.filter((locale) => wanted.has(locale));
+}
+
 /**
  * Reserve the marker with a complete JSON file, then use the shared atomic
  * writer for its canonical commit path. `linkSync` is the exclusive claim:
@@ -278,7 +297,7 @@ export function describeLockOrigin(lock) {
  * of them, and clear the lock as "nothing written" over a genuinely split
  * corpus.
  */
-export function beginRegisterLock(projectRoot, id, section, { kind = REGISTER_LOCK_KIND_ARTICLE } = {}) {
+export function beginRegisterLock(projectRoot, id, section, { kind = REGISTER_LOCK_KIND_ARTICLE, locales } = {}) {
   assertSection(section, 'beginRegisterLock');
   if (typeof kind !== 'string' || kind === '') {
     throw new RegisterLockError(`beginRegisterLock() requires a non-empty lock kind (got ${JSON.stringify(kind)})`);
@@ -289,6 +308,8 @@ export function beginRegisterLock(projectRoot, id, section, { kind = REGISTER_LO
       kind,
       id,
       section,
+      // Le lingue EFFETTIVAMENTE pubblicate: il resolver confronta solo i loro file.
+      locales: normalizeRegisterLockLocales(locales),
       pid: process.pid,
       // L'identita' che SOPRAVVIVE al processo e al checkout, a differenza del
       // pid: e' l'unico modo di risalire dal marker ai log del run che lo ha
@@ -337,6 +358,7 @@ function normaliseLock(parsed) {
     kind: typeof parsed?.kind === 'string' && parsed.kind !== '' ? parsed.kind : null,
     id: typeof parsed?.id === 'string' ? parsed.id : null,
     section: typeof parsed?.section === 'string' && parsed.section !== '' ? parsed.section : null,
+    locales: normalizeRegisterLockLocales(parsed?.locales),
     pid: Number.isSafeInteger(Number(parsed?.pid)) && Number(parsed.pid) > 0 ? Number(parsed.pid) : null,
     runId: typeof parsed?.runId === 'string' && parsed.runId !== '' ? parsed.runId : null,
     runAttempt: typeof parsed?.runAttempt === 'string' && parsed.runAttempt !== '' ? parsed.runAttempt : null,
@@ -521,7 +543,7 @@ export function resolveRegisterLock(projectRoot, buildTargets, section, knownSec
       );
     }
     assertLockOwnerIsNotActive(lock, relPath);
-    const { present, absent } = registrationTargetStatus(buildTargets(lock.id, lock.section));
+    const { present, absent } = registrationTargetStatus(buildTargets(lock.id, lock.section, lock.locales));
     if (present.length > 0 && absent.length > 0) {
       throw new RegisterLockError(
         `registration of "${lock.id}" (section "${lock.section}", ${describeLockOrigin(lock)}) was ` +

@@ -53,6 +53,7 @@ test('live expectations come from the publisher sitemap and honor withdrawn/fall
     pageSize: 20,
     shadowed: new Set(['gone-it']),
     fallbackReasons: { fallback: { de: 'provisional locale fallback' } },
+    hasLocalePage: () => true,
   });
   const artifact = publisherArtifact(section, 'live', sitemapFile, built.xml);
   const staged = resolveStagedCantonSitemap({
@@ -103,6 +104,7 @@ test('a live publisher sitemap missing publicly stays fail-closed until timeout'
     slugMap: { 'new-public-article': { it: 'nuovo-it', en: 'new-en', de: 'neu-de', fr: 'nouveau-fr' } },
     meta: {},
     pageSize: 20,
+    hasLocalePage: () => true,
   });
   const staged = resolveStagedCantonSitemap({
     section,

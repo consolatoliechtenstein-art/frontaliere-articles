@@ -113,22 +113,22 @@ export const REVIEW_QUOTA_SOURCE_EVENTS_BY_ROLE = Object.freeze({
 });
 // Autonomo per costruzione: questo file e' scaricato da main senza il resto
 // dell'albero (bootstrap dei gate), quindi non importa `scripts/lib/corpus-repository.mjs`.
-// Stessa regola di quel modulo: owner corrente da GITHUB_REPOSITORY, owner storico accanto, mai al suo posto.
-const HISTORICAL_CORPUS_OWNERS = ['nanakokyobashi-rgb'];
+// Stessa regola di quel modulo: owner corrente da GITHUB_REPOSITORY; l'account storico non e' fidato.
 const CURRENT_CORPUS_OWNER = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/u.test(String(process.env.GITHUB_REPOSITORY || '').split('/')[0])
   ? String(process.env.GITHUB_REPOSITORY).split('/')[0]
   : '';
-function trustedActorRegExp(owners = [CURRENT_CORPUS_OWNER, ...HISTORICAL_CORPUS_OWNERS]) {
-  const alt = owners.filter(Boolean).map((o) => o.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|');
-  return new RegExp(`^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${alt}|valerielinc-ops)$`, 'i');
+function trustedActorRegExp(owners = [CURRENT_CORPUS_OWNER]) {
+  // `valerielinc-ops` chiude l'elenco: mai un'alternativa vuota, che accetterebbe il login ''.
+  const alt = [...owners.filter(Boolean), 'valerielinc-ops'].map((o) => o.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|');
+  return new RegExp(`^(?:github-actions\\[bot\\]|frontaliere-automation(?:\\[bot\\])?|claude(?:\\[bot\\])?|${alt})$`, 'i');
 }
 export const REVIEW_QUOTA_TRUSTED_ACTOR_RE = trustedActorRegExp();
 const QUOTA_LEASE_STATES = new Set(['reserved', 'active', 'consumed', 'released']);
 const QUOTA_LEASE_LIVE_STATES = new Set(['reserved', 'active', 'consumed']);
 const QUOTA_LEASE_TARGET_TYPES = new Set(['issue', 'pr']);
 // Il lease dell'owner corrente passa SOLO con login (da GITHUB_REPOSITORY) + ID account
-// (sotto): per nome restano ammessi i bot e gli owner storici.
-const QUOTA_LEASE_TRUSTED_ACTOR_RE = trustedActorRegExp(HISTORICAL_CORPUS_OWNERS);
+// (sotto): per nome restano ammessi solo i bot e `valerielinc-ops`.
+const QUOTA_LEASE_TRUSTED_ACTOR_RE = trustedActorRegExp([]);
 const RESTORED_CORPUS_LEASE_ACTOR_ID = '363408394';
 const QUOTA_LEASE_RE = /<!-- CLAUDE_QUOTA_LEASE:\s*(\{[\s\S]*?\})\s*-->/;
 const REVIEW_QUOTA_DEFERRED_RE = /<!-- REVIEW_QUOTA_DEFERRED:\s*(\{[\s\S]*?\})\s*-->/;
