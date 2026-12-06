@@ -83,7 +83,8 @@
             "q": "Are there any changes to night lines or other lines?",
             "a": "Yes, the N4 night bus will serve the Rhytech stop only in the direction of Herbstäcker. The N77 night bus will travel from the Galgenbucktunnel toward Guntmadingen, removing the Neuhausen and Beringen stops. On line 3, in the evenings and on weekend mornings, buses on the Breite will once again run via Riet. Other lines, such as 5, 6, 8, 9, 10 and regional lines 22, 23, 25, 27 and 28, will not change."
           }
-        ]
+        ],
+        "body2": "### Ostwind fares and tickets\n\nAlongside the timetable change, from 13 December 2026 the Ostwind fare consortium will increase prices by an average of 2.5%. The source pairs this figure with the national public transport fare adjustment, which amounts to 3.6%. The arithmetic comparison between the two percentages gives a difference of 1.1 percentage points: the average announced by Ostwind is lower than the national average. These are average values, and the source does not present them as identical increases for each ticket or route.\n\nThe distinction between fare products is relevant. Tickets for a single zone, including single tickets and day passes, will retain their current prices. For multi-journey tickets and multi-day tickets, however, the 8% discount will be removed, regardless of the number of zones. In future, the price of a multi-journey ticket will correspond to six single tickets; the price of a multi-day ticket will correspond to six day passes.\n\n### Where the adjustment is concentrated\n\nOstwind indicates that regional bus journeys crossing multiple zones will be the most affected. The source does not provide prices in francs for individual tickets, nor separate amounts for routes or zones: it is therefore not possible to determine the final cost of a specific journey from this information. However, it reports that Saver tickets will remain available as a reduced-price offer.\n\nThe average figure of 2.5% and the comparison with the national 3.6% describe the general extent of the reported adjustments, not the price of every ticket. As for the removal of the 8% discount, the text specifies the new pricing criterion for the cards, but does not indicate how much they will cost after the change. The updated fares come into effect on the same date as the new timetable, Sunday 13 December 2026."
       },
       "de": {
         "title": "Schaffhausen: neuer Fahrplan der vbsh und Ostwind-Preiserhöhungen ab dem 13. Dezember 2026",
@@ -142,13 +143,12 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body2",
     "fr.body2"
   ],
   "createdAt": "2026-12-06T10:26:27.912Z",
-  "updatedAt": "2026-12-06T10:32:40.973Z",
+  "updatedAt": "2026-12-06T16:12:10.515Z",
   "verifiedAt": "2026-12-06T10:26:27.912Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -156,6 +156,7 @@
     "en.title",
     "en.excerpt",
     "en.body1",
+    "en.body2",
     "en.body3",
     "en.faq[0].q",
     "en.faq[0].a",
