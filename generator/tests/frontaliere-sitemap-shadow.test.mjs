@@ -98,7 +98,7 @@ const entries = [
 
 test('buildSitemap drops canonical-shadowed frontaliere slugs from sitemap-blog.xml, keeps the winner and unrelated pages', () => {
   const shadowed = new Set(SHADOWED_SLUGS);
-  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, shadowed);
+  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, shadowed, {}, () => true);
 
   for (const slug of SHADOWED_SLUGS) {
     assert.ok(
@@ -118,7 +118,7 @@ test('buildSitemap drops canonical-shadowed frontaliere slugs from sitemap-blog.
 });
 
 test('buildSitemap with an empty shadow set (pre-fix behaviour) lists all four — proves the fixture actually exercises the filter', () => {
-  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, new Set());
+  const { xml, count } = buildSitemap(entries, 'frontaliere', slugMap, meta, new Set(), {}, () => true);
   for (const slug of SHADOWED_SLUGS) {
     assert.ok(xml.includes(`<loc>https://frontaliereticino.ch/articoli-frontaliere/${slug}/</loc>`));
   }
@@ -164,7 +164,7 @@ test('build-api.mjs reads the frontaliere override file and feeds it into the fr
   assert.ok(callMatch, 'could not find the per-section buildSitemap(...) call to inspect');
   assert.match(
     callMatch[0],
-    /SECTION_SITEMAP_SHADOW\[section\.section\],\s*SECTION_SLUG_MODULES\[section\.section\]\.fallbackReasons\s*\?\?\s*\{\},\s*\)/,
+    /SECTION_SITEMAP_SHADOW\[section\.section\],\s*SECTION_SLUG_MODULES\[section\.section\]\.fallbackReasons\s*\?\?\s*\{\},\s*(?:localePageEmitted\(section\.section\),\s*)?\)/,
     'the canton sitemap must pass fallback provenance after its shadow set',
   );
 });
@@ -185,7 +185,7 @@ test('build-api.mjs feeds the shadow sets into both collect(...) calls that buil
   assert.ok(collectCall, 'could not find the per-section collect(...) loop to inspect');
   assert.match(
     collectCall[1],
-    /SECTION_REGISTRIES\[section\.section\],[\s\S]*,\s*SECTION_SITEMAP_SHADOW\[section\.section\],\s*SECTION_SLUG_MODULES\[section\.section\]\.fallbackReasons\s*\?\?\s*\{\},\s*$/,
+    /SECTION_REGISTRIES\[section\.section\],[\s\S]*,\s*SECTION_SITEMAP_SHADOW\[section\.section\],\s*SECTION_SLUG_MODULES\[section\.section\]\.fallbackReasons\s*\?\?\s*\{\},\s*(?:localePageEmitted\(section\.section\),\s*)?$/,
     'the collect(...) call must pass both the section shadow set and fallback provenance — ' +
       'canonical-shadowed or provisional localized pages could leak back into sitemap-news-candidates.xml',
   );
