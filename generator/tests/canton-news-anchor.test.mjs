@@ -1459,3 +1459,15 @@ test('review 10:26Z (3): le virgolette e le parentesi di chiusura non impediscon
   // Nella stessa frase il marcatore estero continua ad annullare.
   assert.equal(hasCantonNewsAnchor('ZG', 'Neue Wohnungen in Zug und Bayern'), false);
 });
+
+test('«Gemeinderat»/«Stadtrat» davanti a «Freiburg»/«Neuenburg» non sono un legame cantonale; per Zugo si', () => {
+  for (const title of [
+    'Gemeinderat Freiburg beschliesst das Budget 2027',
+    'Stadtrat Freiburg plant neue Wohnungen',
+  ]) assert.equal(hasCantonNewsAnchor('FR', title), false, title);
+  assert.equal(hasCantonNewsAnchor('NE', 'Gemeinderat Neuenburg beschliesst das Budget 2027'), false);
+  // Organi cantonali e disambiguatori espliciti restano un legame.
+  assert.equal(hasCantonNewsAnchor('FR', 'Staatsrat Freiburg beschliesst das Budget 2027'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Gemeinderat Kanton Freiburg beschliesst das Budget 2027'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Stadtrat Zug beschliesst das Budget 2027'), true);
+});

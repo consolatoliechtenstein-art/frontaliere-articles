@@ -683,7 +683,12 @@ const CANTON_BEFORE_RE = new RegExp(`(?:^|[^\\p{L}\\p{N}-])(?:kantons?|canton(?:
 /** «Stadt/ville de X» da sola non scioglie l'omonimia: vale solo con un secondo segnale dello stesso cantone nella stessa proposizione. */
 const CITY_BEFORE_RE = new RegExp(`(?:^|[^\\p{L}\\p{N}-])(?:stadt|gemeinde|ville|commune|citt[àa]|city)\\s+${ATTACHED_PREP}$`, 'iu');
 /** Istituzione o club ATTACCATI davanti al nome: «Kantonspolizei Zug», «EV Zug», «Staatsrat Freiburg». */
-const ATTACHED_INSTITUTION_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:kantonspolizei|staatsanwaltschaft|kantonalbank|kantonsgericht|obergericht|strafgericht|verwaltungsgericht|kantonsspital|regierungsrat|kantonsrat|staatsrat|grossrat|stadtrat|gemeinderat)\s+$/iu;
+const ATTACHED_INSTITUTION_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:kantonspolizei|staatsanwaltschaft|kantonalbank|kantonsgericht|obergericht|strafgericht|verwaltungsgericht|kantonsspital|regierungsrat|kantonsrat|staatsrat|grossrat)\s+$/iu;
+/**
+ * «Stadtrat»/«Gemeinderat» attaccati valgono solo per Zugo («Stadtrat Zug»): per Friburgo/Neuenburg sono organi comunali
+ * che esistono identici nell'omonimo tedesco («Gemeinderat Freiburg» e' anche Friburgo in Brisgovia), quindi non provano nulla.
+ */
+const ATTACHED_MUNICIPAL_BODY_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:stadtrat|gemeinderat)\s+$/iu;
 const ATTACHED_CLUB_ZUG_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:ev|fc)\s+$/iu;
 const SIGLA_FR_AFTER_RE = /^\s*(?:\(\s*FR\s*\)|FR(?![\p{L}\p{N}]))/u;
 const SIGLA_NE_AFTER_RE = /^\s*(?:\(\s*NE\s*\)|NE(?![\p{L}\p{N}]))/u;
@@ -763,7 +768,7 @@ function zugLink(text, index, term) {
   const before = text.slice(0, index);
   const after = text.slice(index + length);
   if (zugGrammarIsTrain(text, index, length)) return null;
-  if (CANTON_BEFORE_RE.test(before) || SIGLA_ZG_AFTER_RE.test(after) || ATTACHED_INSTITUTION_BEFORE_RE.test(before)
+  if (CANTON_BEFORE_RE.test(before) || SIGLA_ZG_AFTER_RE.test(after) || ATTACHED_INSTITUTION_BEFORE_RE.test(before) || ATTACHED_MUNICIPAL_BODY_BEFORE_RE.test(before)
     || ATTACHED_CLUB_ZUG_BEFORE_RE.test(before)) return 'attached';
   const clause = localContext(text, index, index + length, POSITIVE_WORDS, ZUG_CLAUSE_BREAK_RE);
   if (CITY_BEFORE_RE.test(before)) return zugSecondSignal(clause) ? 'city+signal' : null;
