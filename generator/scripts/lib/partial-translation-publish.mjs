@@ -25,6 +25,7 @@ import { createHash } from 'node:crypto';
 import { writeJsonAtomic } from './atomic-write-json.mjs';
 import { hasUsableTranslatedText } from './body2-payload-verdict.mjs';
 import { isSourcePassthrough } from './article-free-mt.mjs';
+import { pendingTranslationFieldDescriptors } from './pending-article-translations.mjs';
 
 export const PARTIAL_TRANSLATION_PUBLISH_ENV = 'PARTIAL_TRANSLATION_PUBLISH';
 export const PARTIAL_RESUME_DIRNAME = 'partial-publish-resume';
@@ -39,6 +40,8 @@ export const PARTIAL_RESUME_DAILY_MS = 24 * HOUR_MS;
 export const PARTIAL_RESUME_TTL_MS = 7 * 24 * HOUR_MS;
 /** Tetto duro ai tentativi: 1 h + 6 h + 24 h + uno al giorno nei 7 giorni. */
 export const PARTIAL_RESUME_MAX_ATTEMPTS = 8;
+/** Tolleranza sulla coerenza delle date di un record (orologi dei runner). */
+export const PARTIAL_RESUME_CLOCK_TOLERANCE_MS = 60_000;
 
 /** Vero solo con un valore esplicitamente acceso: l'assenza e' «spento». */
 export function partialTranslationPublishEnabled(env = process.env) {
@@ -292,6 +295,24 @@ export function normalizePartialResumeRecord(raw, expectedSection) {
   if (!raw.draft || typeof raw.draft !== 'object' || raw.draft.articleId !== articleId
     || !raw.draft.data?.content?.it) {
     throw new Error(`partial publish resume record is missing its verified draft for ${articleId}`);
+  }
+  // Un campo che nessun descrittore dell'articolo conosce farebbe lanciare la
+  // ripresa DOPO aver consumato il tentativo, a ogni run fino alla scadenza: il
+  // record si respinge qui, alla lettura, e si scarta come gli altri invalidi.
+  const knownFields = new Set(pendingTranslationFieldDescriptors(raw.draft.data).map((field) => field.key));
+  const unknownField = raw.missingFields.map(String).find((field) => !knownFields.has(field));
+  if (unknownField !== undefined) {
+    throw new Error(`partial publish resume record references unknown field '${unknownField}' for ${articleId}`);
+  }
+  // Calendario coerente con backoff e TTL: scadenza entro createdAt + 7 giorni e
+  // primo tentativo mai prima della pubblicazione. Tolleranza: un minuto.
+  const createdMs = Date.parse(raw.createdAt);
+  if (Date.parse(raw.expiresAt) > createdMs + PARTIAL_RESUME_TTL_MS + PARTIAL_RESUME_CLOCK_TOLERANCE_MS
+    || Date.parse(raw.expiresAt) <= createdMs) {
+    throw new Error(`partial publish resume record has an expiresAt outside the 7-day window for ${articleId}`);
+  }
+  if (Date.parse(raw.nextAttemptAt) < createdMs - PARTIAL_RESUME_CLOCK_TOLERANCE_MS) {
+    throw new Error(`partial publish resume record has a nextAttemptAt before its creation for ${articleId}`);
   }
   return {
     schema: PARTIAL_RESUME_SCHEMA,

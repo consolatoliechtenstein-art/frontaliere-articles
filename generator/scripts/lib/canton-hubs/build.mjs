@@ -31,7 +31,7 @@ import { shapePharmacyDutiesBlock, shapePlateAuctionsBlock, shapePremiumsBlock, 
 import { shapeTaxBurdenBlock, shapeWithholdingBlock } from './blocks-tax.mjs';
 import { shapeCapitalTaxBlock, shapePensionFederalBlock, shapePensionFundsBlock } from './blocks-pensions.mjs';
 import { buildHubIntro, foreignToponymsInCopy } from './copy.mjs';
-import { curatedEntry } from './articles.mjs';
+import { articleHasHubLocale, curatedEntry } from './articles.mjs';
 import { buildHubLinks } from './links.mjs';
 import { HUB_LOCALES, httpsUrlOrNull } from './format.mjs';
 import { eventSourceUrl } from '../events-utils.mjs';
@@ -446,8 +446,9 @@ export function buildHubFile({ section, topic, profile, datasets, curated, lates
       intro,
       keyFacts,
       dataBlocks,
-      curatedArticles: (curated ?? []).map((a) => curatedEntry(a, locale)),
-      latestCantonArticles: (latestCantonArticles ?? []).map((a) => curatedEntry(a, locale)),
+      // Un articolo pubblicato in parte compare nelle sole lingue che ha.
+      curatedArticles: (curated ?? []).filter((a) => articleHasHubLocale(a, locale)).map((a) => curatedEntry(a, locale)),
+      latestCantonArticles: (latestCantonArticles ?? []).filter((a) => articleHasHubLocale(a, locale)).map((a) => curatedEntry(a, locale)),
       links: buildHubLinks({ canton, topic, locale, catalogue, cantonUrlSlugs, evergreenArticles }),
       updatedAt: '',
     };
