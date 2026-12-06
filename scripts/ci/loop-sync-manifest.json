@@ -1080,7 +1080,7 @@
       "reason": "Fa girare su `main` il sottoinsieme MISURATO dei gate che leggono `content/**`, e su offender apre UNA issue deduplicata sul titolo invece di rendere rossa una run. Non ha gemello sul sito e non puo' averlo: il difetto che chiude e' la scrittura diretta su `main` dei produttori di QUESTO repo (`generate-article.yml` e i suoi fratelli fanno `git push HEAD:main` — 88 articoli nelle ultime 24h), mentre sul sito il contenuto non e' versionato e nessun bot scrive su `main`. Anche la lista `CONTENT_GATES` e' topologia locale: sono file sotto `generator/tests/`, cartella che sul sito non esiste. La guardia ESM/main confronta il realpath per mantenere attiva la CLI anche via symlink; `generator/tests/content-gates-main-entrypoint.test.mjs` ne verifica offline l'import inerte e l'avvio. Non e' `corpus-only-pending` — non c'e' niente da portare di la'.",
       "baseline": {
         "site": null,
-        "corpus": "e2504568ebd7a0e4",
+        "corpus": "aa1047aacf20bb12",
         "alignedAt": "2026-12-06"
       }
     },
@@ -2786,7 +2786,7 @@
       "reason": "Le sezioni articolo viste dal pubblicatore: superfici sorgente derivate da ARTICLE_SECTION_CORE (+ corpusPath), nomi della superficie pubblicata in dist/api per tipo, politica dei pavimenti per tipo. Corpus-only perche' build-api, i pavimenti e la superficie dist/api esistono solo in questo repo; il sito consuma i JSON via HTTP.",
       "baseline": {
         "site": null,
-        "corpus": "ac1416d0f42fcbe1",
+        "corpus": "fbba409c9405e7cc",
         "alignedAt": "2026-12-06"
       }
     },
