@@ -4,25 +4,13 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-sh::https://www.radiomunot.ch/p/regionalnachrichten-vom-25-november-2026-1630-uhr-69ddvgv1xjpnouuttenpop": {
+    "canton-sh::prespend-relevance:1fffdb1d:https://www.shn.ch/region/kanton/2026-12-03/jestetten-auto-kollidiert-mit-baum-fahrer-im-spital#a7fc9d1b": {
       "section": "canton-sh",
-      "ts": 1795691506049
+      "ts": 1796552563038
     },
-    "canton-sh::https://www.schaffhausen24.ch/articles/421106-praesentieren-und-kontakte-knuepfen": {
+    "canton-sh::prespend-relevance:1fffdb1d:https://www.shn.ch/region/regionale-wirtschaft/2026-11-19/gf-schlaegt-jean-christophe-deslarzes-als-neues-mitglied-des#a3dfc64a": {
       "section": "canton-sh",
-      "ts": 1795691848036
-    },
-    "canton-sh::https://www.shn.ch/region/stadt/2026-11-27/vermummte-brechen-mit-rammbock-in-schaffhauser-schmuckgeschaeft-ein-das": {
-      "section": "canton-sh",
-      "ts": 1795860886107
-    },
-    "canton-sh::https://www.shn.ch/region/regionale-wirtschaft/2026-11-19/gf-schlaegt-jean-christophe-deslarzes-als-neues-mitglied-des": {
-      "section": "canton-sh",
-      "ts": 1795861371034
-    },
-    "canton-sh::https://www.shn.ch/region/regionale-wirtschaft/2026-10-19/transport-fever-3-im-test-erfahren-sie-ob-dieses": {
-      "section": "canton-sh",
-      "ts": 1795861384254
+      "ts": 1796552563038
     }
   }
 }
