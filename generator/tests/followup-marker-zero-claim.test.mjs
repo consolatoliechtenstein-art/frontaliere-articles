@@ -416,6 +416,13 @@ test('un item negato come residuo aperto resta uno zero anche con intestazioni d
   ].join('\n'));
   assert.equal(liveItem.explicitZero, false, 'un residuo affermato resta un claim positivo');
   assert.equal(liveItem.requiresBucket, true);
+
+  const remainingItem = triageMarkerPersistenceExpectation([
+    '## Post-merge follow-up triage: zero outstanding items.',
+    '- Rimane un item aperto da lavorare.',
+  ].join('\n'));
+  assert.equal(remainingItem.explicitZero, false, 'anche la variante `rimane` deve restare positiva');
+  assert.equal(remainingItem.requiresBucket, true);
 });
 
 test('un claim item positivo nella stessa riga resta fail-closed anche con una negazione (#2299)', () => {

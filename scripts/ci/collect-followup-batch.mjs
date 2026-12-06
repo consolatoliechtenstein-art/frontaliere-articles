@@ -540,7 +540,7 @@ const TRACKED_RESIDUALS_RE = /(?:\bresidu[io]\b[^\r\n]*(?:già\s+tracciat\w*|non
 // Keep verbs that state an item remains (`non resta un item aperto`) in this
 // shared vocabulary so the negative matcher can cancel the adjective-based
 // positive match seen in production on PR #115 (run 47595315944).
-const ITEM_ACTION_RE_SOURCE = String.raw`(?:aggiunt\w*|creat\w*|apert\w*|rest\w*|rimang\w*|remain\w*|bleib\w*|updated?|added|created|opened)`;
+const ITEM_ACTION_RE_SOURCE = String.raw`(?:aggiunt\w*|creat\w*|apert\w*|resta\w*|riman\w*|remain\w*|updated?|added|created|opened)`;
 const POSITIVE_ITEM_CLAIM_RE = new RegExp(
   String.raw`(?:\b${ITEM_ACTION_RE_SOURCE}\b[^.!?;\r\n]*\bitems?(?!-level)\b|\bitems?(?!-level)\b[^.!?;\r\n]*\b${ITEM_ACTION_RE_SOURCE}\b)`,
   'i',
