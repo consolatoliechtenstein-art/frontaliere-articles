@@ -136,7 +136,13 @@ export function isCiWafBlock(errors, env = process.env) {
   return errors.every((e) => /HTTP 403/.test(String(e)));
 }
 
-/** Retries 5xx/429/network. 4xx other than 429 fail immediately. */
+/**
+ * Retries 5xx/429/network. 4xx other than 429 fail immediately.
+ *
+ * `signal` (optional) lets the caller cancel the whole call, retries included: on abort the in-flight
+ * request is cancelled, no further attempt starts and the call rejects with `code: 'REWIRE_FETCH_ABORTED'`.
+ * A caller that stops waiting (a shared budget) must pass one, or the request outlives its answer.
+ */
 export async function getRewireUrl(
   url,
   {
@@ -144,10 +150,18 @@ export async function getRewireUrl(
     headers = REWIRE_FETCH_HEADERS,
     fetchImpl = globalThis.fetch,
     timeoutMs,
+    signal: callerSignal,
   } = {},
 ) {
   let lastErr;
+  const abortedError = () => {
+    const error = new Error(`GET ${url} aborted by the caller`);
+    error.name = 'AbortError';
+    error.code = 'REWIRE_FETCH_ABORTED';
+    return error;
+  };
   for (let i = 1; i <= retries; i++) {
+    if (callerSignal?.aborted) throw abortedError();
     try {
       const effectiveTimeoutMs = resolveRewireFetchTimeout(
         timeoutMs === undefined ? process.env.REWIRE_FETCH_TIMEOUT_MS : timeoutMs,
@@ -157,6 +171,7 @@ export async function getRewireUrl(
       let cancelResponse = false;
       let activeReader = null;
       let timer;
+      let onCallerAbort = null;
       const timeoutError = () => {
         const error = new Error(`GET ${url} timed out after ${effectiveTimeoutMs}ms`);
         error.name = 'TimeoutError';
@@ -169,6 +184,13 @@ export async function getRewireUrl(
           controller.abort();
           reject(timeoutError());
         }, effectiveTimeoutMs);
+        if (callerSignal) {
+          onCallerAbort = () => {
+            controller.abort();
+            reject(abortedError());
+          };
+          callerSignal.addEventListener('abort', onCallerAbort, { once: true });
+        }
       });
       let res;
       let body;
@@ -193,10 +215,12 @@ export async function getRewireUrl(
         }
       } catch (error) {
         cancelResponse = true;
+        if (callerSignal?.aborted) throw abortedError();
         if (timedOut) throw timeoutError();
         throw error;
       } finally {
         clearTimeout(timer);
+        if (onCallerAbort) callerSignal.removeEventListener('abort', onCallerAbort);
         controller.abort();
         if (cancelResponse || timedOut) {
           await cancelRewireResponseBody(res, activeReader);
@@ -213,10 +237,17 @@ export async function getRewireUrl(
         lastErr = err;
       }
     } catch (err) {
+      if (err?.code === 'REWIRE_FETCH_ABORTED') throw err;
       if (/HTTP 4\d\d/.test(err.message) && !/HTTP 429/.test(err.message)) throw err;
       lastErr = err;
     }
-    if (i < retries) await new Promise((r) => setTimeout(r, 1000 * 2 ** (i - 1)));
+    if (i < retries) {
+      // Il backoff finisce subito se il chiamante annulla: nessun timer residuo, e il giro dopo lancia l'abort in testa.
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 1000 * 2 ** (i - 1));
+        callerSignal?.addEventListener('abort', () => { clearTimeout(timer); resolve(); }, { once: true });
+      });
+    }
   }
   throw lastErr;
 }

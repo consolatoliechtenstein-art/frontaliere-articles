@@ -177,3 +177,67 @@ test('getRewireUrl conserva il retry su un errore HTTP ritentabile', async () =>
   assert.equal(calls, 2);
   assert.equal(result, '{"ok":true}');
 });
+
+test('getRewireUrl: il signal del chiamante annulla la richiesta in volo e ferma i tentativi successivi', async () => {
+  let calls = 0;
+  let innerSignal;
+  const pendingFetch = (_url, options) => {
+    calls += 1;
+    innerSignal = options.signal;
+    return new Promise(() => {});
+  };
+  const caller = new AbortController();
+  const pending = getRewireUrl('https://example.invalid/data.json', { retries: 4, fetchImpl: pendingFetch, timeoutMs: 30_000, signal: caller.signal });
+  setTimeout(() => caller.abort(), 10);
+  await assert.rejects(pending, (error) => error.code === 'REWIRE_FETCH_ABORTED' && error.name === 'AbortError');
+  assert.equal(innerSignal.aborted, true, 'la richiesta in volo e\' annullata');
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(calls, 1, 'nessun nuovo tentativo dopo l\'abort');
+});
+
+test('getRewireUrl: un signal gia\' annullato non avvia nessuna richiesta', async () => {
+  let calls = 0;
+  const caller = new AbortController();
+  caller.abort();
+  await assert.rejects(
+    getRewireUrl('https://example.invalid/data.json', { retries: 2, fetchImpl: () => { calls += 1; return new Promise(() => {}); }, signal: caller.signal }),
+    (error) => error.code === 'REWIRE_FETCH_ABORTED',
+  );
+  assert.equal(calls, 0);
+});
+
+test('getRewireUrl: senza signal il comportamento e\' invariato (risposta 200)', async () => {
+  const body = await getRewireUrl('https://example.invalid/ok.json', { retries: 1, fetchImpl: async () => new Response('{"ok":true}') });
+  assert.equal(body, '{"ok":true}');
+});
+
+test('getRewireUrl: un abort durante il backoff chiude subito la chiamata, senza attendere la pausa ne\' ritentare', async () => {
+  let calls = 0;
+  const failing = () => { calls += 1; return Promise.resolve(new Response('no', { status: 503 })); };
+  const caller = new AbortController();
+  const started = Date.now();
+  const pending = getRewireUrl('https://example.invalid/data.json', { retries: 3, fetchImpl: failing, timeoutMs: 1000, signal: caller.signal });
+  setTimeout(() => caller.abort(), 100); // il primo tentativo ha gia' risposto 503: siamo nella pausa di 1 s
+  await assert.rejects(pending, (error) => error.code === 'REWIRE_FETCH_ABORTED');
+  assert.ok(Date.now() - started < 600, 'la pausa di backoff non trattiene la chiamata');
+  assert.equal(calls, 1);
+});
+
+test('getRewireUrl: un abort del chiamante durante la lettura dello stream cancella il reader e ne rilascia il lock, senza dipendere dalla risposta', async () => {
+  let cancelled = 0;
+  let pullCalls = 0;
+  const stream = new ReadableStream({
+    pull() { pullCalls += 1; return new Promise(() => {}); }, // un upstream che non chiude mai
+    cancel() { cancelled += 1; },
+  });
+  const response = new Response(stream, { status: 200 });
+  const caller = new AbortController();
+  const pending = getRewireUrl('https://example.invalid/stream.json', { retries: 2, fetchImpl: async () => response, timeoutMs: 30_000, signal: caller.signal });
+  await new Promise((resolve) => setTimeout(resolve, 30)); // le intestazioni sono arrivate e il reader sta leggendo
+  assert.ok(pullCalls >= 1);
+  caller.abort();
+  await assert.rejects(pending, (error) => error.code === 'REWIRE_FETCH_ABORTED');
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(cancelled, 1, 'reader.cancel() chiamato una volta');
+  assert.equal(response.body.locked, false, 'il lock del reader e\' rilasciato');
+});

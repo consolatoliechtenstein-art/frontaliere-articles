@@ -203,7 +203,7 @@ const SRC = readFileSync(new URL('../scripts/create-article.mjs', import.meta.ur
 
 test('create-article: tentativi nuovi sulla morbida, convergenza dopo il fact-check, report con le due scadenze', () => {
   assert.match(SRC, /RUN_SOFT_WALL_MS = Math\.max\(1, parseWallMs\(process\.env\.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS\) - priorJobElapsedMs\(\{/);
-  assert.equal((SRC.match(/if \(newTopicWallExceeded\(\)\) \{/g) || []).length, 3, 'topic news + non-news cantonale (F4.2) + evergreen');
+  assert.equal((SRC.match(/if \(newTopicWallExceeded\(\)\) \{/g) || []).length, 4, 'topic news + non-news cantonale (F4.2) + evergreen + formato lavori (PD-1)');
   assert.equal((SRC.match(/if \(attempt < maxAttempts && newAttemptWallExceeded\(\)\) \{/g) || []).length, 2, 'rigenerazione dopo gate deterministici + dopo fact-check bocciato');
   assert.match(SRC, /if \(attempt < maxAttempts && !newAttemptWallExceeded\(\)\) \{\n\s+console\.error\(`  🔄 Rigenero per fact-check:/);
   // la convergenza si segna UNA volta, dopo il fact-check LLM, e si azzera a ogni bozza/topic nuovo
@@ -361,4 +361,23 @@ test('F3.A.5: primo tentativo, report assenti o illeggibili e date non valide va
     dirname: () => '/non/esiste',
   }), 0, 'cartella assente');
   assert.equal(priorJobElapsedMs({ attempt: 2, readDir: () => [], readText: () => '', join: () => '', dirname: () => '' }), 0, 'senza CREATE_ARTICLE_REPORT_FILE');
+});
+
+test('remainingNewAttemptMs: la minore fra morbida e dura, solo la dura in convergenza, zero dopo il blocco o un SIGTERM', () => {
+  const run = make();
+  assert.equal(run.deadline.remainingNewAttemptMs(), SOFT_MS);
+  run.c.advance(SOFT_MS - 90_000);
+  assert.equal(run.deadline.remainingNewAttemptMs(), 90_000);
+  // Una bozza verificata: la morbida non vale piu', resta la dura.
+  run.deadline.markConverging();
+  assert.equal(run.deadline.remainingNewAttemptMs(), HARD_MS - (SOFT_MS - 90_000));
+  run.deadline.clearConverging();
+  run.c.advance(5 * MIN);
+  assert.equal(run.deadline.newAttemptBlocked(), true);
+  assert.equal(run.deadline.remainingNewAttemptMs(), 0, 'blocco e residuo dicono la stessa cosa');
+  let stop = false;
+  const stopping = make({ stopRequested: () => stop });
+  assert.equal(stopping.deadline.remainingNewAttemptMs(), SOFT_MS);
+  stop = true;
+  assert.equal(stopping.deadline.remainingNewAttemptMs(), 0);
 });

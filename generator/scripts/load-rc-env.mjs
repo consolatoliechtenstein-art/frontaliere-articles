@@ -522,6 +522,15 @@ export const RC_TO_ENV = {
   // perche' vuoto e assente vogliono dire la stessa cosa.
   CANTON_NONNEWS_SECTIONS: ['CANTON_NONNEWS_SECTIONS'],
 
+  // Formato «Nuovi annunci di lavoro nel cantone» (pilota formati ricorrenti
+  // sui dati, 05/12/2026): lista delle sezioni cantonali (stessa sintassi di
+  // CANTON_NONNEWS_SECTIONS) che, senza una notizia utilizzabile, pubblicano
+  // l'elenco dei lavori comparsi nel cantone, solo con almeno 12 annunci nuovi
+  // non di agenzia. Assente o vuota = spento (default locale sicuro); letto da
+  // generator/scripts/lib/canton-jobs-format.mjs. Non sta in ALLOW_EMPTY_RC_KEYS
+  // perche' vuoto e assente vogliono dire la stessa cosa.
+  CANTON_JOBS_FORMAT_SECTIONS: ['CANTON_JOBS_FORMAT_SECTIONS'],
+
   // Tetto globale di cantoni che generano insieme (ammissione cantonale,
   // scripts/ci/canton-generation-admit.mjs). Scritto dal controllore automatico
   // della cadenza insieme a CANTON_NONNEWS_SECTIONS e CANTON_HIGH_CADENCE_SECTIONS.
@@ -723,6 +732,7 @@ export const EXPECTED_ABSENT_RC_KEYS = new Set([
   'CANTON_ARTICLE_SECTIONS_KILL',
   'CANTON_HIGH_CADENCE_SECTIONS',
   'CANTON_NONNEWS_SECTIONS',
+  'CANTON_JOBS_FORMAT_SECTIONS',
   'CANTON_GENERATION_MAX_PARALLEL',
   'CANTON_EVERGREEN_SECTIONS',
   'ASSISTED_APPLICATION_PAYMENT_PROVIDER',
