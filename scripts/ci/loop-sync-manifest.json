@@ -1705,7 +1705,7 @@
       "reason": "Collector F0 delle metriche di cadenza, admission, fanout, esaurimento retry, chiamate LLM e dedup per il generatore del corpus; il sito consuma l'API e non possiede le run o i registry sorgente misurati.",
       "baseline": {
         "site": null,
-        "corpus": "fa04079b40d2dbe2",
+        "corpus": "d9d3691c7ef77752",
         "alignedAt": "2026-12-06"
       }
     },
@@ -3595,7 +3595,7 @@
       "reason": "Gate deterministico del nesso editoriale degli articoli generati: vive col generatore, che esiste solo qui.",
       "baseline": {
         "site": null,
-        "corpus": "59dfd99302c475ef",
+        "corpus": "4760a4c946e2c789",
         "alignedAt": "2026-12-06"
       }
     },
