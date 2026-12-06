@@ -50,7 +50,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { hasDomainAnchor } from '../scripts/lib/discovery/domainAnchor.mjs';
-import { countLocalNewsHits, isLocalNews } from '../scripts/lib/local-news.mjs';
+import { countLocalNewsHits, isLocalNews, joinNewsParts } from '../scripts/lib/local-news.mjs';
 import { classifyArticleRelevance, isOffTopicHeadline } from '../scripts/lib/article-relevance-gate.mjs';
 import {
   buildCantonProfile,
@@ -123,6 +123,7 @@ function loadGates(section, cantonProfile = null) {
     'isLocalNews',
     'countLocalNewsHits',
     'isOffTopicHeadline',
+    'joinNewsParts',
     'safeTopicSelectionLogLabel',
     `${LEXICON_SRC}\n${FILTER_SRC}\n${PRIORITIZE_SRC}\nreturn {
        TOPICAL_KEYWORDS, SVIZZERA_TOPICAL_KEYWORDS, FRONTALIERI_KEYWORDS,
@@ -143,6 +144,7 @@ function loadGates(section, cantonProfile = null) {
     isLocalNews,
     countLocalNewsHits,
     isOffTopicHeadline,
+    joinNewsParts,
     ARTICLE_SIGNAL_LOG_HELPERS.safeTopicSelectionLogLabel,
   );
   return { ...api, logs, runReport, cantonProfile };
@@ -658,7 +660,7 @@ test('canton-ti: lo sport del Ticino non e\' «fuori tema» nemmeno senza un\'an
   const zhSport = { headline: 'Calcio, il Wil batte il Winterthur nel derby', url: 'https://www.zh.ch/de/news' };
   assert.deepEqual(ZH.filterByAnchor([zhSport]), []);
   assert.match(SRC, /const offTopicOptions = IS_CANTON && SECTION_PROFILE\.localNews/);
-  assert.match(SRC, /isOffTopicHeadline\(h\.headline \|\| '', offTopicOptions\)/);
+  assert.match(SRC, /isOffTopicHeadline\(h\.headline \|\| '', offTopicOptions && \{ \.\.\.offTopicOptions, lead: h\.lead \|\| '' \}\)/);
 });
 
 // Revisione della PR #106 del corpus: ammissione, filtro di scan e gate finale
@@ -696,4 +698,48 @@ test('canton-ti: ammissione, filtro «fuori tema» di scan e gate finale danno l
   }
   // Gli altri 23 cantoni: nessun cambiamento di verdetto sul gate finale.
   assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'sport', title: 'Tennis: Novara batte Monza a Tenero', isInCantonArea }).relevant, false);
+});
+
+// Revisione PR #106 (02:45Z): il soggetto ticinese si valuta su titolo + lead, lo stesso
+// testo dell'ammissione, in ammissione, filtro «fuori tema» di scan e gate finale.
+test('canton-ti: titolo senza club + lead con il club ticinese passa in ammissione, scan e gate finale', () => {
+  const isInCantonArea = (_code, text) => TI.cantonProfile.isLocalArea(text);
+  const url = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  const rows = [
+    // [titolo, lead, sport del Ticino?]
+    ['Hockey: derby deciso ai rigori', "L'HC Lugano batte lo Zurigo", true],
+    ['Hockey: derby deciso ai rigori', 'Una serata di festa per il pubblico di casa', false],
+    ['Tennis: finale a Tenero', 'Novara batte Monza a Lugano', false],
+    ['Hockey: derby deciso ai rigori', 'Novara batte Monza a Lugano', false],
+  ];
+  for (const [headline, lead, ticino] of rows) {
+    const item = { headline, lead, url };
+    // 1. ammissione e anchor-gate di scan (ammissione + «fuori tema» con il lead).
+    assert.equal(TI.hasAdmissionSignal(joinNewsParts(headline, url, lead)), ticino, `ammissione: ${headline} / ${lead}`);
+    assert.equal(TI.filterByAnchor([item]).length === 1, ticino, `filterByAnchor: ${headline} / ${lead}`);
+    // 2. filtro «fuori tema» con il lead.
+    assert.equal(isOffTopicHeadline(headline, { section: 'canton-ti', isInCantonArea, lead }), !ticino, `isOffTopicHeadline: ${headline} / ${lead}`);
+    // 3. gate finale: titolo + excerpt (il lead) dell'articolo generato.
+    const final = classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title: headline, excerpt: lead, isInCantonArea });
+    assert.equal(final.relevant, ticino, `gate finale: ${headline} / ${lead}`);
+    assert.equal(final.rule, ticino ? undefined : 'fuori-tema', `regola: ${headline} / ${lead}`);
+  }
+  // Senza lead, il verdetto sul solo titolo e' quello di prima.
+  assert.equal(isOffTopicHeadline('Hockey: derby deciso ai rigori', { section: 'canton-ti', isInCantonArea }), true);
+  // Il lead non cambia nulla fuori da canton-ti.
+  assert.equal(isOffTopicHeadline('Hockey: derby deciso ai rigori', { section: 'canton-zh', isInCantonArea, lead: "L'HC Lugano batte lo Zurigo" }), true);
+});
+
+// Revisione PR #106 (02:45Z): la via «impatto pratico» applica la stessa qualificazione
+// degli omonimi di confine della cronaca locale.
+test('canton-ti: un omonimo di confine senza segno chiuso non entra per impatto pratico', () => {
+  const inpatto = 'Incidente a Ponte Tresa, disagi al valico';
+  assert.equal(TI.cantonProfile.localAdmits(inpatto), false, 'senza segno non e\' Ticino');
+  assert.equal(TI.cantonProfile.localAdmits('Incidente a Ponte Tresa (TI), disagi al valico'), true);
+  assert.equal(TI.cantonProfile.localAdmits('Incidente a Ponte Tresa svizzera, disagi al valico'), true);
+  assert.equal(TI.cantonProfile.localAdmits('Chiusura del valico di Gaggiolo, disagi per i frontalieri'), false);
+  // Un altro luogo del Ticino nella stessa frase non qualifica l'omonimo, ma resta un luogo del Ticino.
+  assert.equal(TI.cantonProfile.localAdmits('Disagi a Lugano per la chiusura del valico di Gaggiolo'), true);
+  // Per gli altri cantoni nulla cambia.
+  assert.equal(ZH.cantonProfile.localAdmits('Zürich: Strasse nach Unfall gesperrt'), true);
 });

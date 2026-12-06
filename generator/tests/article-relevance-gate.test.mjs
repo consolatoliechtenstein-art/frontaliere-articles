@@ -258,3 +258,16 @@ test('canton-ti: l\'ancora forte non salta il vincolo sport (Novara batte Monza 
   assert.equal(classifyArticleRelevance({ section: 'svizzera', id: 'sport', title: 'Novara batte Monza a Lugano', isInCantonArea }).relevant, true);
   assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'sport', title: 'Novara batte Monza a Lugano', isInCantonArea }).relevant, true);
 });
+
+// Revisione PR #106 (02:45Z): il gate finale riceve titolo + excerpt (il lead) dell'articolo
+// generato e legge il soggetto ticinese sullo stesso testo dell'ammissione.
+test('canton-ti: gate finale su titolo + excerpt: il club nel lead basta, il solo luogo no', () => {
+  const article = (title, excerpt) => ({ id: 'sport', content: { it: { title, excerpt, body1: 'Testo.' } } });
+  const run = (title, excerpt) => () => assertArticleRelevance(article(title, excerpt), 'canton-ti', { isInCantonArea });
+  assert.doesNotThrow(run('Hockey: derby deciso ai rigori', "L'HC Lugano batte lo Zurigo"));
+  assert.throws(run('Hockey: derby deciso ai rigori', 'Una serata di festa per il pubblico'), /fuori-tema/);
+  assert.throws(run('Hockey: derby deciso ai rigori', 'Novara batte Monza a Lugano'), /fuori-tema/);
+  assert.throws(run('Tennis: finale a Tenero', 'Novara batte Monza a Lugano'), /fuori-tema/);
+  // Altre sezioni: il lead non salva lo sport.
+  assert.throws(() => assertArticleRelevance(article('Hockey: derby deciso ai rigori', "L'HC Lugano batte lo Zurigo"), 'canton-zh', { isInCantonArea }), /fuori-tema/);
+});

@@ -56,7 +56,7 @@
  * `scripts/audit-article-relevance.mjs` per il ledger degli articoli esistenti.
  */
 import { normalizeText } from './profession-taxonomy.mjs';
-import { isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection } from './local-news.mjs';
+import { isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, joinNewsParts } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
 const wordStartRe = (stems) => new RegExp(`(?:^| )(?:${stems.join('|')})`);
@@ -179,7 +179,9 @@ export function classifyArticleRelevance({ section = 'frontaliere', id = '', tit
   // «Novara batte Monza a Lugano» ha un'ancora forte (Lugano) ma il soggetto della
   // gara non e' ticinese: resta fuori tema. Per il resto delle sezioni nulla cambia.
   const ticinoSport = offTopic?.family === 'sport' && isTicinoLocalNewsSection(section);
-  const ticinoLocalSport = ticinoSport && isTicinoLocalNews(title);
+  // Il soggetto ticinese si valuta su titolo + lead: lo stesso testo con cui l'ammissione
+  // ha lasciato passare la notizia (joinNewsParts), non sul solo titolo.
+  const ticinoLocalSport = ticinoSport && isTicinoLocalNews(joinNewsParts(title, excerpt));
   if (ticinoSport && !ticinoLocalSport) {
     return { relevant: false, rule: 'fuori-tema', ...offTopic };
   }
@@ -227,12 +229,17 @@ export function classifyArticleRelevance({ section = 'frontaliere', id = '', tit
  * argomenti, il filtro e' quello della sezione svizzera, come prima.
  *
  * @param {string} headline
- * @param {{section?: string, isInCantonArea?: (canton: string, text: string) => boolean}} [options]
+ * @param {{section?: string, lead?: string, isInCantonArea?: (canton: string, text: string) => boolean}} [options]
+ *   `lead`: il testo breve della fonte, letto con il titolo per il soggetto dello sport del Ticino
  * @returns {boolean}
  */
-export function isOffTopicHeadline(headline, { section, isInCantonArea } = {}) {
-  const sectionForGate = isTicinoLocalNewsSection(section) ? section : 'svizzera';
-  return classifyArticleRelevance({ section: sectionForGate, title: headline, isInCantonArea }).rule === 'fuori-tema';
+export function isOffTopicHeadline(headline, { section, isInCantonArea, lead = '' } = {}) {
+  const ticino = isTicinoLocalNewsSection(section);
+  const sectionForGate = ticino ? section : 'svizzera';
+  // `lead` (testo breve della fonte) conta solo per il soggetto ticinese dello sport.
+  return classifyArticleRelevance({
+    section: sectionForGate, title: headline, excerpt: ticino ? lead : '', isInCantonArea,
+  }).rule === 'fuori-tema';
 }
 
 /** Il corpo testuale di un articolo: la concatenazione dei suoi `bodyN`. */

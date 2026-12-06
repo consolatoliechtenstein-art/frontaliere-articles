@@ -442,7 +442,7 @@ import {
   repairGeneratedArticleToponyms,
 } from './lib/localized-toponyms.mjs';
 import { tokenizeIt, jaccardSim, containmentSim, normalizeItWord } from './lib/it-text-similarity.mjs';
-import { countLocalNewsHits, isLocalNews, isTicinoLocalNews } from './lib/local-news.mjs';
+import { countLocalNewsHits, isLocalNews, isTicinoLocalNews, joinNewsParts } from './lib/local-news.mjs';
 import { fixMicrocopy } from './lib/it-microcopy-guard.mjs';
 import {
   firstCompleteBodyExcerpt,
@@ -12129,9 +12129,9 @@ async function scanNewsSources() {
       // ente del solo cantone, o un segnale frontalieri per le fonti del lato
       // estero), non il lessico Ticino/confine di hasDomainAnchor. Il lead, dove
       // la fonte lo da', e' parte del testo giudicato.
-      const gateText = IS_CANTON && h.lead ? `${text} ${h.lead}` : text;
+      const gateText = IS_CANTON ? joinNewsParts(h.headline, h.url, h.lead) : text;
       const anchored = IS_CANTON
-        ? SECTION_PROFILE.anchors(`${h.headline || ''} ${h.lead || ''}`, h.url, h._cantonSourceUrl, h._cantonFilterBy)
+        ? SECTION_PROFILE.anchors(joinNewsParts(h.headline, h.lead), h.url, h._cantonSourceUrl, h._cantonFilterBy)
         : hasDomainAnchor(text) || localNewsCandidate;
       if (dropAnchorless && !anchored) {
         droppedAnchor += 1;
@@ -12143,7 +12143,7 @@ async function scanNewsSources() {
       const offTopicOptions = IS_CANTON && SECTION_PROFILE.localNews
         ? { section: SECTION_NAME }
         : undefined;
-      if (dropNonTopical && (!hasAdmissionSignal(gateText) || isOffTopicHeadline(h.headline || '', offTopicOptions))) {
+      if (dropNonTopical && (!hasAdmissionSignal(gateText) || isOffTopicHeadline(h.headline || '', offTopicOptions && { ...offTopicOptions, lead: h.lead || '' }))) {
         droppedTopic += 1;
         continue;
       }

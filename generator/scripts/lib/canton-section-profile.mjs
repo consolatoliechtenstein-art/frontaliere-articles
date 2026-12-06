@@ -57,7 +57,7 @@ import {
 } from '../../../engine/shared/articleSectionCore.mjs';
 import { corpusPath } from './corpus-paths.mjs';
 import { buildSourceDomainMap, isInCantonArea, registrableHost } from './canton-classifier.mjs';
-import { isTicinoLocalNews, isTicinoLocalNewsSection } from './local-news.mjs';
+import { isTicinoLocalNews, isTicinoLocalNewsSection, maskUnqualifiedBorderNames } from './local-news.mjs';
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
 
@@ -821,7 +821,11 @@ export function buildCantonProfile(section, deps) {
   // italiane (a differenza della sezione frontaliere). Gli altri cantoni no.
   const localNews = isTicinoLocalNewsSection(section);
   /** Cronaca locale ammessa: NEL cantone e con impatto pratico (o, in canton-ti, cronaca locale del Ticino). */
-  const localAdmits = (text) => (isLocalArea(text) && hasPracticalImpact(text))
+  // canton-ti: il luogo della via «impatto pratico» e' letto con la stessa regola degli
+  // omonimi di confine della cronaca locale (Gaggiolo, Ponte Tresa...): senza segno
+  // chiuso adiacente non sono Ticino, e un fatto del lato italiano non entra per impatto.
+  const isLocalAreaQualified = (text) => isLocalArea(localNews ? maskUnqualifiedBorderNames(String(text || '')) : text);
+  const localAdmits = (text) => (isLocalAreaQualified(text) && hasPracticalImpact(text))
     || (localNews && isTicinoLocalNews(text));
   const countTopical = (text) => nationalHits(text, nationalTopical) + termHits(text, topicalTerms);
   const countAdmission = (text) => nationalHits(text, nationalAdmission) + termHits(text, topicalTerms);

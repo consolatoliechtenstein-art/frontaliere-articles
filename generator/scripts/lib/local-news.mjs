@@ -508,6 +508,65 @@ function borderNameQualified(sentence, nameStart, nameEnd) {
 }
 
 /**
+ * The text one canton-ti decision reads: the parts (headline, URL, lead) one per
+ * line, so each sits in its own sentence for `isTicinoLocalNews`. Admission, the
+ * pre-spend off-topic filter and the final gate all build their input with this
+ * function and so judge the same text: a headline without the club plus a lead
+ * that names it is read the same way at all three points.
+ *
+ * @param {...(string|undefined|null)} parts
+ * @returns {string}
+ */
+export function joinNewsParts(...parts) {
+  return parts.filter((part) => typeof part === 'string' && part.trim()).join('\n');
+}
+
+const BORDER_AMBIGUOUS_TOKENS = BORDER_AMBIGUOUS.map((name) => name.split(' '));
+
+/**
+ * The text with every border name shared with Italy (Gaggiolo, Ponte Tresa…)
+ * that carries no CLOSED sign blanked out (same `borderNameQualified` rule that
+ * places a sport or crime event). For canton-ti, which reads the place of a fact
+ * with the canton matcher: an unqualified «Ponte Tresa» must not make a story of
+ * the Italian side Ticino news through the practical-impact path. Offsets are
+ * kept (URLs and other text are left as they are).
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function maskUnqualifiedBorderNames(text) {
+  if (!text || typeof text !== 'string') return text;
+  // Same boundaries as sentencesOf, with the offsets kept: URLs are blanked to the same length.
+  const plain = text.replace(URL_RE, (url) => ' '.repeat(url.length));
+  const masks = [];
+  let from = 0;
+  const bounds = [];
+  for (const sep of plain.matchAll(/(?<=[.!?;])\s+|\n+/g)) {
+    bounds.push([from, sep.index]);
+    from = sep.index + sep[0].length;
+  }
+  bounds.push([from, plain.length]);
+  for (const [start, end] of bounds) {
+    const sentence = plain.slice(start, end);
+    if (!sentence.trim()) continue;
+    const tokens = tokensOf(sentence);
+    for (let i = 0; i < tokens.length; i += 1) {
+      for (const name of BORDER_AMBIGUOUS_TOKENS) {
+        if (!name.every((word, k) => tokens[i + k]?.norm === word)) continue;
+        const last = tokens[i + name.length - 1];
+        if (!borderNameQualified(sentence, tokens[i].start, last.end)) {
+          masks.push([start + tokens[i].start, start + last.end]);
+        }
+      }
+    }
+  }
+  if (masks.length === 0) return text;
+  let out = text;
+  for (const [a, b] of masks) out = out.slice(0, a) + ' '.repeat(b - a) + out.slice(b);
+  return out;
+}
+
+/**
  * Places a sentence introduces: after a preposition, or as a dateline at its
  * start. Each is { index, inArea, event, start, end } — inArea false for a
  * place outside the area, event false for a genitive place (organiser, owner,

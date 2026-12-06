@@ -3595,7 +3595,7 @@
       "reason": "Gate deterministico del nesso editoriale degli articoli generati: vive col generatore, che esiste solo qui.",
       "baseline": {
         "site": null,
-        "corpus": "6977e35052656f30",
+        "corpus": "81a64c8b9c9875ae",
         "alignedAt": "2026-12-06"
       }
     },
@@ -3665,8 +3665,8 @@
       "reason": "La sezione cantonale vista da create-article.mjs (P6b del piano sezioni cantonali): voci di ARTICLE_SECTION_CONFIGS per le 24 sezioni `kind: canton` del core (path di registro, slug, meta e corpi da ARTICLE_SECTION_CORE_ALL, profilo da generator/data/canton-sections.json), gate D16 (`enabled` nel profilo o CANTON_ARTICLE_SECTIONS_ENABLED da Remote Config), stato per sezione D18 sotto data/sections/<id>/ e i suoi argomenti per rebase-onto-remote.sh, scheletri dei file al primo articolo, lessico di ammissione DE/FR e testi di prompt del cantone. Corpus-only: la generazione e il profilo editoriale vivono solo qui; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "3f4521949d4aeccc",
-        "alignedAt": "2026-12-05"
+        "corpus": "8381573c8eb020c9",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6551,7 +6551,7 @@
       "reason": "Cronaca locale che la sezione frontaliere pubblica anche senza angolo frontaliere (cronaca nera, incidenti stradali, sport, cultura ed eventi), decisione del proprietario del 2026-09-25: il genere (radici a inizio parola sul testo normalizzato) E il luogo (Ticino dall'elenco BFS di generator/data/ticino-municipalities.json, i nomi comuni solo dopo una preposizione di luogo; comuni di confine delle sole province VA, CO e VB dall'indice di topic-coverage-guard.mjs), legati frase per frase: il luogo piu' vicino al genere, introdotto da una preposizione di luogo dell'evento o come dateline, decide dove e' avvenuto il fatto (un luogo al genitivo, organizzatore o proprietario, decide solo se la frase non ne nomina uno dell'evento); un demonimo («un ticinese») o un fiume («sul Ticino») non lo collocano, e lo sport si colloca con il luogo della squadra, non con quello della partita. Sulla sezione frontaliere una headline che isLocalNews ancora anche il gate geografico della scansione (filterByAnchor). In create-article.mjs aggiunge un segnale all'ammissione (hasAdmissionSignal / countAdmissionHits) e decide il ramo cronaca del prompt, dell'espansione, di CTA e link interni e del controllo di densita'. Corpus-only per la stessa ragione di fact-check-response.mjs: la generazione gira solo in questo repo.",
       "baseline": {
         "site": null,
-        "corpus": "a6d7d1b167941ce8",
+        "corpus": "54b10531b6a9fac3",
         "alignedAt": "2026-12-06"
       }
     },

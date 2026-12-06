@@ -22,6 +22,8 @@ import {
   isLocalNews,
   isTicinoLocalNews,
   isTicinoLocalNewsSection,
+  joinNewsParts,
+  maskUnqualifiedBorderNames,
 } from '../scripts/lib/local-news.mjs';
 
 test('local news in Ticino and in the provinces of Varese, Como and VCO', () => {
@@ -432,4 +434,19 @@ test('Ticino only: sport is a club of the closed list or a named Ticino athlete,
   // La sezione frontaliere non guadagna la regola: la sua lettura e' quella di prima.
   assert.equal(isLocalNews('Tennis: la ticinese Lara Rossi vince a Sankt Moritz'), false);
   assert.equal(isLocalNews('Il Lugano pareggia a Basilea nel campionato di calcio'), true);
+});
+
+// Revisione PR #106 (02:45Z): gli omonimi di confine senza segno chiuso si oscurano per il
+// matcher cantonale (via «impatto pratico» di canton-ti); con il segno restano.
+test('maskUnqualifiedBorderNames: oscura Gaggiolo/Ponte Tresa senza segno chiuso, conserva quelli qualificati', () => {
+  const masked = (text) => maskUnqualifiedBorderNames(text);
+  assert.equal(masked('Incidente a Ponte Tresa, disagi al valico').includes('Tresa'), false);
+  assert.equal(masked('Incidente a Ponte Tresa (TI), disagi al valico'), 'Incidente a Ponte Tresa (TI), disagi al valico');
+  assert.equal(masked('Ponte Tresa svizzera, code in dogana'), 'Ponte Tresa svizzera, code in dogana');
+  assert.equal(masked('Disagi a Gaggiolo, nel Mendrisiotto').includes('Gaggiolo'), true);
+  assert.equal(masked('Incidente a Gaggiolo e rissa a Lugano').includes('Gaggiolo'), false);
+  assert.equal(masked('Incidente a Lavena Ponte Tresa').includes('Tresa'), false);
+  assert.equal(masked('Rissa a Lugano'), 'Rissa a Lugano');
+  assert.equal(masked(''), '');
+  assert.equal(joinNewsParts('Titolo', undefined, ' ', 'Lead'), 'Titolo\nLead');
 });

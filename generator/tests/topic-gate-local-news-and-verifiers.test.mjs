@@ -316,7 +316,7 @@ test('verifier retries skip the actual fallback that returned an unusable vote',
 test('canton-ti: il ramo di generazione della cronaca locale e\' lo stesso predicato, solo per il Ticino e solo su canton-ti', () => {
   assert.match(SRC, /function isCantonLocalNewsWithoutFrontaliereAngle\(text\) \{\n\s+return IS_CANTON && SECTION_PROFILE\.localNews === true\n\s+&& isTicinoLocalNews\(text\) && checkFrontaliereDensity\(text\)\.hits === 0;/);
   assert.match(SRC, /const localNewsSource = \(IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\)\)\n\s+\|\| isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\);/);
-  assert.match(SRC, /import \{ countLocalNewsHits, isLocalNews, isTicinoLocalNews \} from '\.\/lib\/local-news\.mjs';/);
+  assert.match(SRC, /import \{ countLocalNewsHits, isLocalNews, isTicinoLocalNews, joinNewsParts \} from '\.\/lib\/local-news\.mjs';/);
   // Ogni punto che chiede la cronaca locale (prompt, espansione, flag di CTA e link) usa lo stesso predicato.
   const calls = SRC.match(/isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\)/g) || [];
   assert.equal(calls.length, 4, 'prompt, espansione e i due flag di CTA/link');
