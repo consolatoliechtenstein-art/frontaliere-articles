@@ -222,3 +222,15 @@ test('4. senza indizio un `25.403` resta un numero con il suo separatore', async
   await rejects('Servono 25.403 franchi.', 'It takes 25.403 francs.', 'en', 'en 25.403 e\' un decimale');
   await accepts('Costa oggetto 25.000 franchi.', 'It costs object 25,000 francs.', 'en', 'un importo tondo (.000) non e\' un identificativo: resta un numero');
 });
+
+test('review 09:29Z: il riordino per classe non copre lo scambio di etichette identiche (exact false resta un rifiuto)', async () => {
+  // Anno e percentuale scambiano posto E le etichette identiche nei due testi si scambiano i valori: inversione semantica.
+  await rejects(
+    'Alpha 2024; Beta 30%.',
+    'Alpha 30%; Beta 2024.',
+    'en',
+    'Alpha/Beta scambiano anno e percentuale',
+  );
+  // Lo stesso riordino fra classi, senza etichette identiche scambiate, resta lecito.
+  await accepts('Nel 2024 il 30% dei posti è occupato.', '30% of the places are occupied in 2024.', 'en', 'riordino lecito fra classi');
+});

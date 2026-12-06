@@ -19641,9 +19641,9 @@ async function translateArticle(data) {
     // → `Beta 10; Alpha 12`). Measured on 394 association rejections of the
     // published translations it never happened (0), so keeping it costs no
     // false rejection and leaves the one swap the texts can prove.
-    const sameFiguresSameTypes = classReordered
-      || (JSON.stringify(sourceNumericContract.values) === JSON.stringify(joinedNumericContract.values)
-        && exactAssociation !== false);
+    const sameFiguresSameTypes = (classReordered
+      || JSON.stringify(sourceNumericContract.values) === JSON.stringify(joinedNumericContract.values))
+      && exactAssociation !== false;
     if (sourceNumericContract.values.length > 0 && numericAssociationMismatch && sameFiguresSameTypes) {
       console.error(
         `TRANSLATION_NUMBER_ASSOCIATION_SIGNAL reason=numeric-association-signal locale=${targetLang} field=${fieldKey}`
