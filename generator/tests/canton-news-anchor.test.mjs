@@ -24,6 +24,7 @@ import {
   ambiguousToponymAnchor,
   findCantonNewsAnchor,
   hasCantonNewsAnchor,
+  joinHeadlineAndLead,
   maskForeignToponymMentions,
   validateAnchorConfig,
 } from '../scripts/lib/canton-news-anchor.mjs';
@@ -160,13 +161,14 @@ test('forme formali: Kanton X, Stadt X, canton de X, ville de X', () => {
   }
   assert.equal(findCantonNewsAnchor('BE', 'Kanton Bern senkt die Steuern')?.kind, 'formal');
   assert.equal(findCantonNewsAnchor('ZG', 'Kanton Zug erhöht den Steuerfuss')?.kind, 'ambiguous-attached');
-  // «Stadt Zug» / «Stadt Freiburg» da soli: nessun legame positivo; «Kanton Zug» con un treno o un Land estero: annullato dal marcatore.
+  // «Stadt Zug» / «Stadt Freiburg» da soli: nessun legame positivo; «Kanton Zug» con un Land estero nella STESSA frase: annullato dal marcatore.
   for (const [code, text] of [
     ['ZG', 'Stadt Zug baut ein neues Schulhaus'],
     ['FR', 'Stadt Freiburg plant ein neues Quartier'],
-    ['ZG', 'Der Zug entgleist im Kanton Zug'],
     ['ZG', 'Kanton Zug erhöht die Steuern, Bayern lacht'],
   ]) assert.equal(hasCantonNewsAnchor(code, text), false, `${code}: ${text}`);
+  // «Kanton Zug» e' sempre il cantone: il lessico ferroviario nella frase (o intorno) non lo annulla; il treno senza «Kanton» si'.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Der Zug entgleist im Kanton Zug'), true);
 });
 
 test('«Zug» treno: non e\' il cantone', () => {
@@ -197,16 +199,54 @@ test('il lessico ferroviario non scambia «bahnbrechend» o «weiche» per termi
     'Kanton Zug beschliesst bahnbrechende Reformen',
     'Kanton Zug beschliesst bahn-brechende Reformen',
     'Kanton Zug: weiche Kriterien gelten künftig',
-  ]) {
-    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
-  }
-  for (const text of [
+    'Kanton Zug: bahnbrechende Studie',
+    // «Kanton Zug» e' sempre il cantone, qualunque lessico ferroviario ci sia intorno.
     'Kanton Zug baut die Bahn aus',
     'Kanton Zug plant neue Bahnübergänge',
     'Kanton Zug: Bahnhof gesperrt',
+    'Kanton Zug verteilt 150 Millionen. Der Fernverkehr der SBB wird ausgebaut.',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // Il treno senza «Kanton»: grammatica o lessico ferroviario della STESSA frase.
+  for (const text of [
+    'Der Zug nach Bern fällt aus',
+    'Zug fährt nicht, SBB meldet Störung',
+    'Zug: Bahnhof gesperrt',
+    'Unfall in Zug: SBB meldet Verspätung',
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
   }
+});
+
+test('principio di classe: parola intera, non ambigua, vicina all\'occorrenza (lessico ferroviario)', () => {
+  // (a) parola intera: la radice «bahn» o «gleis» non prende parole piu' lunghe fuori da un elenco chiuso di composti.
+  for (const text of [
+    'Unfall in Zug: Gleisdorf feiert',
+    'Konzert in Zug: bahnbrechende Show',
+    'Konzert in Zug: Sbbaby kommt',
+  ]) assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  // (b) non ambigua: parole di uso comune («Schiene», «Passagiere», «Ankunft», «Weiche», «train», «ice») da sole non provano il treno.
+  for (const text of [
+    'Konzert in Zug: Reformen auf die Schiene gebracht',
+    'Konzert in Zug: Passagiere und Reisende gesucht',
+    'Konzert in Zug: Ankunft der Künstler am Abend',
+    'Konzert in Zug: weiche Kissen für alle',
+    'Spielplatz in Zug: Kinder sind en train de jouer',
+    'Eishockey in Zug: Ice Hockey League',
+    'Fest in Zug: Programm fällt nicht aus',
+  ]) assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  // (c) vicina: un marcatore in un'ALTRA frase non giudica l'occorrenza.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Konzert in Zug am Samstag. Der SBB-Fahrplan gilt ab Montag.'), true);
+  // Le voci intere dell'elenco chiuso valgono nella stessa frase.
+  for (const text of [
+    'Konzert in Zug: SBB meldet Störung',
+    'Konzert in Zug: Bahnhof gesperrt',
+    'Konzert in Zug: S-Bahn-Linie unterbrochen',
+    'Konzert in Zug: Zugverbindung nach Zürich HB',
+    'Konzert in Zug: Gleis 3 gesperrt',
+    'Konzert in Zug: neuer Fahrplan',
+  ]) assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
 });
 
 test('confine del titolo e locuzione locativa «rund um Zug»', () => {
@@ -224,19 +264,24 @@ test('confine del titolo e locuzione locativa «rund um Zug»', () => {
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug um Zug zum Erfolg'), false);
 });
 
-test('l’apposizione alla fine del titolo sopravvive al lead concatenato', () => {
-  const headline = 'Neue Regeln gelten auch für den Bezirk, Zug';
-  const text = `${headline} Die Stadt sucht nun Freiwillige`;
-  assert.equal(hasCantonNewsAnchor('ZG', text), false);
-  assert.equal(hasCantonNewsAnchor('ZG', text, { headline }), true);
-  assert.equal(profileOf('ZG').anchors(text, '', '', '', { headline }), true);
+test('l’apposizione alla fine del titolo sopravvive al lead: titolo e lead uniti con un separatore di frase', () => {
+  const headline = 'Neuer Spielplatz eröffnet, Zug';
+  const text = joinHeadlineAndLead(headline, 'Die Gemeinde sucht nun Freiwillige');
+  assert.equal(text, 'Neuer Spielplatz eröffnet, Zug. Die Gemeinde sucht nun Freiwillige');
+  assert.equal(hasCantonNewsAnchor('ZG', text), true);
+  assert.equal(profileOf('ZG').anchors(text, '', ''), true);
+  // La giunzione vecchia (solo uno spazio) cancella il confine: e' il bug che la funzione unica chiude.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Neuer Spielplatz eröffnet, Zug Die Gemeinde sucht nun Freiwillige'), false);
+  // Il titolo e' una frase a se': punteggiatura finale gia' presente, lead o titolo vuoti.
+  assert.equal(joinHeadlineAndLead('Schon eröffnet!', 'Mehr dazu'), 'Schon eröffnet! Mehr dazu');
+  assert.equal(joinHeadlineAndLead('  Titolo  ', ''), 'Titolo');
+  assert.equal(joinHeadlineAndLead('', ' Lead '), 'Lead');
+  assert.equal(joinHeadlineAndLead(undefined, null), '');
 
-  // La chiamata di produzione conserva il titolo come metadato separato per il matcher.
+  // L'UNICO chiamante del matcher in produzione unisce titolo e lead con la funzione unica, non con un template.
   const createArticle = fs.readFileSync(new URL('../scripts/create-article.mjs', import.meta.url), 'utf8');
-  assert.match(
-    createArticle,
-    /SECTION_PROFILE\.anchors\([\s\S]*?h\._cantonFilterBy,\s*\{ headline: h\.headline \|\| '' \},\s*\)/u,
-  );
+  assert.match(createArticle, /SECTION_PROFILE\.anchors\(\s*(?:\/\/[^\n]*\n\s*)*joinHeadlineAndLead\(h\.headline, h\.lead\),/u);
+  assert.equal([...createArticle.matchAll(/SECTION_PROFILE\.anchors\(/gu)].length, 1);
 });
 
 test('«Zug» nudo: Fahrplan generico, orari e ritardi sono contesto ferroviario', () => {
@@ -312,8 +357,9 @@ test('«Zug» nudo: contesti ferroviari come «im Fernverkehr» non ancorano, «
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
   }
-  // Il lessico ferroviario e' un marcatore sul testo INTERO (giro 8): anche in un'altra frase annulla l'ancora.
-  assert.equal(hasCantonNewsAnchor('ZG', 'Kanton Zug verteilt 150 Millionen. Der Fernverkehr der SBB wird ausgebaut.'), false);
+  // Il lessico ferroviario e' un marcatore della FRASE: in un'altra frase non conta.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Kanton Zug verteilt 150 Millionen. Der Fernverkehr der SBB wird ausgebaut.'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Konzert in Zug. Der Fernverkehr der SBB wird ausgebaut.'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Kanton Zug verteilt 150 Millionen. Der Kantonsrat hat entschieden.'), true);
 });
 
@@ -385,26 +431,45 @@ test('«Freiburg» tedesco e Friburgo in Brisgovia non sono il cantone', () => {
   }
 });
 
-/** Come la run: titolo e sommario incollati con uno spazio. */
-const withLead = (headline, lead) => `${headline} ${lead}`;
+/** Come la run: titolo e sommario uniti dalla funzione unica, che tiene il titolo come frase a se'. */
+const withLead = (headline, lead) => joinHeadlineAndLead(headline, lead);
 
-test('«Freiburg»: i marcatori esteri valgono sul TESTO INTERO (titolo e lead), non sulla frase della menzione', () => {
-  // Giro 8: un marcatore estero in qualunque punto del testo annulla l'ancora, anche se sta in un'altra frase del lead.
+test('«Freiburg»: i marcatori esteri valgono nella FRASE della menzione, non nel lead', () => {
+  // Principio di classe (c): un marcatore estero nel lead non annulla un'occorrenza del titolo.
   assert.equal(
     hasCantonNewsAnchor('FR', withLead(
       'Freiburger Staatsrat erhöht die Prämienverbilligung für Familien',
       'Der Staatsrat hat das Budget verabschiedet. Im Sport gewinnt der Verein in der Bundesliga gegen Bayern München.',
     )),
-    false,
+    true,
   );
   assert.equal(
     hasCantonNewsAnchor('FR', withLead(
       'Freiburger Regierungsrat erhöht die Prämienverbilligung für Familien in Bulle und Murten, die Vorlage kommt im Frühling vors Parlament',
       'Beim Fussball spielt Deutschland eine Rolle, die Bundesliga ist weit weg.',
     )),
+    true,
+  );
+  assert.equal(hasCantonNewsAnchor('FR', withLead('Stadt Freiburg und Murten bauen ein neues Schulhaus für 300 Kinder im Quartier Schönberg', 'Auch die Bundesliga ist ein Thema in Deutschland.')), true);
+  // Lo stesso marcatore NELLA frase della menzione annulla l'ancora (titolo e lead sono frasi distinte): qui la menzione e' nel lead.
+  assert.equal(
+    hasCantonNewsAnchor('FR', withLead(
+      'Neues Quartier geplant',
+      'Der Freiburger Staatsrat reist mit Deutschland und der Bundesliga zum Match.',
+    )),
     false,
   );
-  assert.equal(hasCantonNewsAnchor('FR', withLead('Stadt Freiburg und Murten bauen ein neues Schulhaus für 300 Kinder im Quartier Schönberg', 'Auch die Bundesliga ist ein Thema in Deutschland.')), false);
+  assert.equal(
+    hasCantonNewsAnchor('FR', withLead(
+      'Freiburger Staatsrat erhöht die Prämienverbilligung',
+      'Der Freiburger Staatsrat reist mit Deutschland und der Bundesliga zum Match.',
+    )),
+    true,
+  );
+  assert.equal(
+    hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten bauen ein neues Schulhaus, Deutschland schaut zu'),
+    false,
+  );
   // Senza marcatori, lo stesso titolo ancora.
   assert.equal(
     hasCantonNewsAnchor('FR', withLead('Freiburger Staatsrat erhöht die Prämienverbilligung für Familien', 'Der Staatsrat hat das Budget verabschiedet.')),
@@ -421,6 +486,8 @@ test('«Freiburg»: i marcatori esteri valgono sul TESTO INTERO (titolo e lead),
   ]) {
     assert.equal(hasCantonNewsAnchor('FR', text), false, text);
   }
+  // «deutsch» e' anche la lingua («Kurse in Deutsch»): non e' un marcatore; «Deutschland» si'.
+  assert.equal(hasCantonNewsAnchor('FR', 'Kanton Freiburg: Kurse in Deutsch und Französisch'), true);
 });
 
 test('«Freiburg»: serve un LEGAME positivo non ambiguo; la co-presenza di un comune non basta', () => {
@@ -511,33 +578,35 @@ test('«Freiburg»: nemmeno un riferimento cantonale esplicito scavalca un marca
   assert.equal(findCantonNewsAnchor('FR', 'Kanton Freiburg setzt auf die Schweiz')?.kind, 'ambiguous-attached');
 });
 
-test('«Zug» nudo: il lessico ferroviario e i Laender esteri sono marcatori sul TESTO INTERO', () => {
-  // Giro 8: lessico da treno in un'altra frase o lontano dalla menzione annulla comunque l'ancora.
+test('«Zug» nudo: il lessico ferroviario e i Laender esteri sono marcatori della FRASE della menzione', () => {
+  // Principio di classe (c): il lessico da treno in un'altra frase (o nel lead) non giudica l'occorrenza del titolo.
   assert.equal(
     hasCantonNewsAnchor('ZG', withLead(
       'Kanton Zug verteilt 150 Millionen Franken an Unternehmen',
       'Die Regierung hat den Beschluss gefasst. Die SBB bauen den Bahnhof und die Gleise um.',
     )),
-    false,
+    true,
   );
   assert.equal(
-    hasCantonNewsAnchor('ZG', withLead(
-      'Kanton Zug verteilt 150 Millionen Franken an Unternehmen und Gemeinden im ganzen Kanton, die Nachfrage ist gross',
-      'Gleichzeitig meldet die SBB Verspätungen auf der Strecke.',
-    )),
-    false,
+    hasCantonNewsAnchor('ZG', withLead('Konzert in Zug am Samstag', 'Gleichzeitig meldet die SBB Verspätungen auf der Strecke.')),
+    true,
   );
   assert.equal(
     hasCantonNewsAnchor('ZG', withLead('Kanton Zug verteilt 150 Millionen Franken an Unternehmen', 'Die Regierung hat den Beschluss gefasst.')),
     true,
   );
+  // Nella STESSA frase della menzione il marcatore annulla l'ancora debole.
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Konzert in Zug', 'Gleichzeitig meldet die SBB Verspätungen.')), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Konzert in Zug, gleichzeitig meldet die SBB Verspätungen'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung auf der Strecke'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Neuer SBB-Fahrplan: Das ändert sich in Luzern, Baar und Zug'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'SBB-Fahrplan: Das ändert sich in Zug'), false);
   assert.equal(hasCantonNewsAnchor('ZG', withLead('Zug entgleist', 'Die Lok kippt auf die Seite.')), false);
   assert.equal(hasCantonNewsAnchor('ZG', withLead('Der Zug nach Basel', 'Die SBB melden eine Verspätung.')), false);
-  // Un solo marcatore estero annulla l'ancora, anche con un disambiguatore attaccato.
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung. In Zug und Baar verteilt der Kanton Geld an Firmen'), false);
+  // Geografia estera nella stessa frase annulla anche un disambiguatore attaccato.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung, in Zug und Baar verteilt der Kanton Geld an Firmen'), false);
+  // In un'ALTRA frase il giudizio e' della sua occorrenza: «In Zug und Baar» e' locativo e non ha marcatori.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung. In Zug und Baar verteilt der Kanton Geld an Firmen'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Kantonspolizei Zug: Unfall in Bayern'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Kantonspolizei Zug: Unfall in Cham'), true);
   // «deutsch» non e' un marcatore di Zugo (e' solo di Friburgo): «Deutsche Bank» a Zugo e' una notizia di Zugo.
@@ -651,8 +720,9 @@ test('«Fribourg-en-Brisgau»: i trattini Unicode (U+2010-U+2015, U+2212) valgon
     const text = `Fribourg${dash}en${dash}Brisgau: nouveau stade`;
     assert.equal(hasCantonNewsAnchor('FR', text), false, JSON.stringify(text));
   }
-  // Il marcatore Brisgau vale sul testo intero: nemmeno «Le canton de Fribourg» nello stesso testo ancora (giro 8).
-  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade. Le canton de Fribourg réagit'), false);
+  // Il marcatore Brisgau vale nella sua frase: «Le canton de Fribourg» in un'altra frase e' il cantone.
+  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade. Le canton de Fribourg réagit'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade, le canton de Fribourg réagit'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Nouveau stade. Le canton de Fribourg réagit'), true);
 });
 
@@ -818,7 +888,6 @@ test('«Zug» a inizio frase + verbo istituzionale di un elenco chiuso', () => {
     'Zug plant ein neues Quartier',
     'Zug lehnt die Vorlage ab',
     'Zug schreibt die Stelle aus',
-    'Zug führt eine Abgabe ein',
     'Zug gewinnt den Standortwettbewerb',
     'Zug zahlt mehr an den Finanzausgleich',
     'Zug verzichtet auf eine Steuererhöhung',
@@ -843,11 +912,14 @@ test('«Zug» a inizio frase + verbo istituzionale di un elenco chiuso', () => {
     'Zug entgleist',
     'Zug bleibt stehen',
     'Zug kollidiert mit Auto',
+    // «führt», «setzt», «startet» sono verbi che il treno condivide («Zug führt Zugbegleiter ein», «Zug setzt Ersatzbus ein»): non sono in elenco (regola (b)).
+    'Zug führt eine Abgabe ein',
+    'Zug startet eine Offensive',
     // Lessico ferroviario e blocchi di moto prioritari anche con un verbo istituzionale.
     'Zug verteilt Passagiere auf Ersatzbusse',
     'Zug setzt Ersatzbus ein',
     'Zug plant neuen Fahrplan',
-    'Zug sucht Fahrgäste',
+    'Zug sucht Zugbegleiter',
     'Zug führt Zugbegleiter ein',
     // Non a inizio frase, con articolo o aggettivo, oppure verbo non in elenco.
     'Der Zug verteilt Werbung',
@@ -922,7 +994,7 @@ test('review 02:43Z (2): un marcatore estero annulla l\'ancora, qualunque sia il
     'Zug und das Crypto Valley in Österreich',
     'Kanton Zug und Zugersee in Bayern',
     'Zug ZG: Delegation in Deutschland',
-    'Stadt Zug und Cham verteilen Geld; in Bayern ist es anders',
+    'Stadt Zug und Cham verteilen Geld, in Bayern ist es anders',
     'Unfall in Baar ZG in Bayern',
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
@@ -969,9 +1041,9 @@ test('review 02:43Z (3): avverbi e determinativi in -e/-er/-en non sono aggettiv
 });
 
 test('review 02:43Z (4): «Stadt Freiburg» chiede un secondo segnale NELLA STESSA proposizione e nessun marcatore estero nel testo', () => {
-  // Giro 8: i marcatori esteri valgono sul testo intero, quindi anche in un'altra proposizione annullano l'ancora.
+  // I marcatori esteri valgono nella frase (fino a «;» o «.»): la virgola non la chiude, il punto e virgola si'.
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern, in der Bundesliga siegt der SC'), false);
-  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern; im Schwarzwald schneit es'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern; im Schwarzwald schneit es'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern, in der Stadt scheint die Sonne'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern in Baden-Württemberg'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern die Bundesliga'), false);
@@ -1083,7 +1155,8 @@ test('review 04:01Z (1)-(2): «Zug:»/«Zug –» non e\' una scorciatoia, «Fre
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Bahnhof gesperrt nach Unfall'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug – Kantonsrat genehmigt Budget'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug – Unfall in Bayern'), false);
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug ZG: Bahnhof gesperrt'), false);
+  // «Zug ZG» (sigla) e' il cantone per esteso come «Kanton Zug»: il lessico ferroviario non lo annulla.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug ZG: Bahnhof gesperrt'), true);
   // Rilievo 2: una finestra di 10 parole con un segnale qualunque non basta (ne' per Friburgo ne' per Zugo).
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburg im Breisgau: neue Tram; in Bulle Markt'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburg: Grosser Rat beschliesst das Budget'), true);
@@ -1114,8 +1187,10 @@ test('ambiguousToponymAnchor: UNA funzione per Zug, Freiburg/Fribourg e Neuenbur
   assert.equal(ambiguousToponymAnchor('Zug: Kantonsrat genehmigt Budget', 'zug')?.kind, 'title-prefix');
   assert.equal(ambiguousToponymAnchor('Freiburg: Grosser Rat beschliesst das Budget', 'freiburg')?.kind, 'title-prefix');
   assert.equal(ambiguousToponymAnchor('Neuenburg: Grosser Rat genehmigt das Budget', 'neuenburg')?.kind, 'title-prefix');
-  // Un solo marcatore estero annulla l'ancora, anche con il legame piu' forte e a qualunque distanza.
-  assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern. Der SBB-Fahrplan gilt ab Montag.', 'zug'), null);
+  // Un marcatore estero della STESSA frase annulla l'ancora; in un'altra frase no. «Kanton Zug» non e' mai annullato dal lessico ferroviario.
+  assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern. Der SBB-Fahrplan gilt ab Montag.', 'zug')?.kind, 'attached');
+  assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern, der SBB-Fahrplan gilt ab Montag', 'zug')?.kind, 'attached');
+  assert.equal(ambiguousToponymAnchor('Konzert in Zug, der SBB-Fahrplan gilt ab Montag', 'zug'), null);
   assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern, Bayern auch', 'zug'), null);
   assert.equal(ambiguousToponymAnchor('Kanton Freiburg senkt die Steuern, Deutschland auch', 'freiburg'), null);
   assert.equal(ambiguousToponymAnchor('Kanton Neuenburg senkt die Steuern, Deutschland auch', 'neuenburg'), null);
@@ -1258,4 +1333,41 @@ test('codice di gruppo: i profili dei 24 cantoni passano solo codici noti a find
     assert.doesNotThrow(() => profile.anchors('Titolo qualunque senza luoghi', 'https://example.invalid/a'), id);
     assert.doesNotThrow(() => profile.anchors('', 'https://example.invalid/a'), id);
   }
+});
+
+test('principio di classe (F4-C): locativi veri per i toponimi-parola comune, giudizio per occorrenza, titolo e lead', () => {
+  // «Bulle» e gli altri: l'articolo da solo (la/le/les) non e' un locativo; preposizione vera o contesto amministrativo si'.
+  for (const [text, expected] of [
+    ['Ville de Fribourg: La bulle immobilière menace', false],
+    ['Ville de Fribourg: Les Bulle immobiliers menacent', false],
+    ['Ville de Fribourg: le Bulle de la semaine', false],
+    ['Ville de Fribourg: À Bulle, le marché reste calme', true],
+    ['Ville de Fribourg: près de Bulle, un incendie', true],
+    ['Ville de Fribourg: au Gruyères, un concert', true],
+    ['Ville de Fribourg: le Gruyère se vend bien', false],
+    ['Ville de Fribourg: La commune de Bulle adopte son budget', true],
+    ['Ville de Fribourg: fromage de Gruyère récompensé', false],
+    ['Ville de Fribourg: gratin au Gruyère à la une', false],
+    ['Ville de Fribourg: concert en Gruyère samedi', true],
+  ]) assert.equal(hasCantonNewsAnchor('FR', text), expected, text);
+  // Un marcatore nel lead non annulla l'occorrenza del titolo; nel titolo stesso si'.
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Kanton Zug erhöht die Steuern', 'Die SBB und Bayern schauen zu.')), true);
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Konzert in Zug', 'Die SBB melden Verspätungen. Auch in Bayern.')), true);
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Konzert in Zug mit SBB-Extrazug', 'Die Gemeinde freut sich.')), false);
+  // Le due occorrenze si giudicano ciascuna per conto suo: la prima e' ferroviaria, la seconda e' un locativo senza marcatori.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Der Zug nach Bern fällt aus. Konzert in Zug am Samstag'), true);
+  // La maschera del percorso legacy e' per occorrenza: il «Neuenburg» tedesco si toglie, il «Kanton Neuenburg» di un'altra frase resta.
+  assert.equal(
+    maskForeignToponymMentions('NE', 'Neuenburg am Rhein eröffnet. Kanton Neuenburg senkt die Steuern'),
+    ' eröffnet. Kanton Neuenburg senkt die Steuern'.replace(/^/u, ' '),
+  );
+  assert.match(maskForeignToponymMentions('FR', 'Freiburg: Deutschland-Reise. Freiburger Staatsrat tagt'), /Freiburger Staatsrat/u);
+  assert.doesNotMatch(maskForeignToponymMentions('FR', 'Freiburg: Deutschland-Reise. Freiburger Staatsrat tagt'), /^Freiburg:/u);
+  // Parola intera: i marcatori esteri non prendono parole piu' lunghe.
+  assert.equal(hasCantonNewsAnchor('FR', 'Kanton Freiburg: Deutschlandfunk berichtet'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Kanton Zug: Tirolerhof eröffnet'), true);
+  // Un'istituzione generica (Polizei, Gericht, Budget) non prova da sola Friburgo svizzera dopo «Freiburg:», mentre per «Zug:» basta.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburg: Polizei sucht Zeugen'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburg: Kantonspolizei sucht Zeugen'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Polizei sucht Zeugen'), true);
 });

@@ -879,9 +879,9 @@ export function buildCantonProfile(section, deps) {
      * (`canton-news-anchor.mjs`): nome, demonimo e forme «Kanton X»/«canton de
      * X» in tedesco e francese, che `isInCantonArea` (italiano) non vede.
      */
-    anchors(text, _url, sourceUrl, cantonFilterBy, anchorOptions) {
+    anchors(text, _url, sourceUrl, cantonFilterBy) {
       return hasSourceGroundedLocalEvidence(text, sourceUrl, cantonFilterBy)
-        || hasCantonNewsAnchor(code, text, anchorOptions);
+        || hasCantonNewsAnchor(code, text);
     },
   });
 }

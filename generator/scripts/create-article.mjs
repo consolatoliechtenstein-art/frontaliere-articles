@@ -630,6 +630,7 @@ import {
   resolveCantonSectionGate,
 } from './lib/canton-section-profile.mjs';
 import { loadCantonFactsBrief } from './lib/canton-facts-brief.mjs';
+import { joinHeadlineAndLead } from './lib/canton-news-anchor.mjs';
 import { cantonEvergreenCodes, isCantonEvergreenSection } from './lib/canton-evergreen.mjs';
 import { cantonEvergreenDossierBrief, cantonEvergreenDossierTopics } from './lib/canton-evergreen-dossier.mjs';
 import {
@@ -12160,11 +12161,11 @@ async function scanNewsSources() {
       const gateText = IS_CANTON && h.lead ? `${text} ${h.lead}` : text;
       const anchored = IS_CANTON
         ? SECTION_PROFILE.anchors(
-          `${h.headline || ''} ${h.lead || ''}`,
+          // Una sola funzione di unione: il titolo resta una frase a se' (principio di classe PR #96).
+          joinHeadlineAndLead(h.headline, h.lead),
           h.url,
           h._cantonSourceUrl,
           h._cantonFilterBy,
-          { headline: h.headline || '' },
         )
         : hasDomainAnchor(text) || localNewsCandidate;
       if (dropAnchorless && !anchored) {
