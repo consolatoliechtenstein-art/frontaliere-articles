@@ -567,7 +567,7 @@ test('create-article: la pubblicazione parziale parte solo al terzo tentativo, c
 });
 
 test('create-article: translateArticle toglie la lingua con body in attesa PRIMA del tetto dei titoli', () => {
-  const hook = CREATE_ARTICLE.indexOf('PARTIAL_PUBLISH_ALLOWED.has(data) && pendingBodyTranslations(data).length > 0');
+  const hook = CREATE_ARTICLE.indexOf('data._partialPublishAllowed === true && pendingBodyTranslations(data).length > 0');
   const assertPending = CREATE_ARTICLE.indexOf('assertNoPendingBodyTranslations(data);', hook);
   const titleCap = CREATE_ARTICLE.indexOf('Title length cap on translated locales', hook);
   assert.ok(hook > 0 && assertPending > hook && titleCap > assertPending, 'ordine: strip, assert, poi i passi che girano sulle lingue che restano');
@@ -603,17 +603,26 @@ test('create-article: la ripresa consuma il tentativo su disco PRIMA della chiam
   assert.match(block, /removePartialResumeRecord\(PARTIAL_RESUME_DIR, record\.articleId\)/u);
 
   const fnStart = CREATE_ARTICLE.indexOf('async function resumePartialPublishRecord(');
-  const fnEnd = CREATE_ARTICLE.indexOf('async function resumePendingTranslationDraft(', fnStart);
+  const fnEnd = CREATE_ARTICLE.indexOf('/** Strip a string down to a URL-safe slug segment', fnStart);
+  assert.ok(fnStart > 0 && fnEnd > fnStart);
   const fn = CREATE_ARTICLE.slice(fnStart, fnEnd);
   // Niente gate d'identita' o di duplicato (l'articolo esiste gia'), niente nuova registrazione.
   for (const forbidden of ['checkForDuplicates(', 'checkSemanticNearDuplicate(', 'assertTopicNotRecentlyCovered(', 'modifyRouterTs(', 'modifyBlogArticlesTsx(', 'modifySeoService(', 'recordSourceUrl(', 'generateArticleImage(']) {
     assert.equal(fn.includes(forbidden), false, `${forbidden} non va chiamata in ripresa`);
   }
   // Ma i gate di contenuto sulla lingua nuova ci sono tutti.
-  for (const required of ['assertNoFabricatedLaborOfficeCrossLocale(data)', 'assertNoFiscalErrorsInLocales(', 'assertGeneratedArticleQuality(data', 'repairGeneratedArticleSourceCopy(', 'assertYmylPublishable(data', 'assertArticlePassesFactualityGates(data)', 'findLocalizedSlugOwner(']) {
+  for (const required of ['assertNoFabricatedLaborOfficeCrossLocale(data)', 'assertNoFiscalErrorsInLocales(', 'assertGeneratedArticleQuality(data', 'repairGeneratedArticleSourceCopy(', 'assertYmylPublishable(data', 'assertFactualityGatesWithScratch(data', 'findLocalizedSlugOwner(']) {
     assert.ok(fn.includes(required), `${required} deve girare sulla lingua ripresa`);
   }
   assert.match(fn, /addLocaleToSlugRow\(slugSrc, data\.id, locale, data\.slugs\[locale\]\)/u);
   // Una lingua ripresa non riscrive mai le lingue gia' pubblicate.
   assert.match(fn, /for \(const locale of added\) \{\s+const bodyFile = /u);
+});
+
+test('create-article: il gate fattuale della ripresa usa i campi scratch e li cancella anche se rigetta', () => {
+  const at = CREATE_ARTICLE.indexOf('function assertFactualityGatesWithScratch(');
+  const helper = CREATE_ARTICLE.slice(at, CREATE_ARTICLE.indexOf('\n}\n', at));
+  assert.ok(at > 0);
+  assert.match(helper, /_sourceDate: \{ value: sourceDate, configurable: true, enumerable: false \}/u);
+  assert.match(helper, /try \{\s+assertArticlePassesFactualityGates\(article\);\s+\} finally \{\s+delete article\._sourceUrl;\s+delete article\._sourceText;\s+delete article\._sourceDate;/u);
 });

@@ -16692,9 +16692,12 @@ function removeFaqPairsWithRejectedControls(content, locale) {
 const RESUME_ONLY_MISSING_TRANSLATIONS = new WeakSet();
 
 // Pubblicazione parziale (decisione 17): gli articoli per cui, al terzo
-// tentativo, una lingua incompleta si toglie invece di scartare la bozza. Si
-// popola solo con `PARTIAL_TRANSLATION_PUBLISH` acceso e a budget esaurito.
-const PARTIAL_PUBLISH_ALLOWED = new WeakSet();
+// tentativo, una lingua incompleta si toglie invece di scartare la bozza. La
+// marca e' una proprieta' NON enumerabile di `data` (non entra in JSON ne' nei
+// file) e si imposta solo con `PARTIAL_TRANSLATION_PUBLISH` acceso e a budget
+// esaurito. Non e' un binding del modulo: il blocco della seconda corsia dei
+// body si esegue isolato nei test e deve restare autosufficiente a flag spento.
+const PARTIAL_PUBLISH_ALLOWED_KEY = '_partialPublishAllowed';
 
 /**
  * Toglie dall'articolo le lingue con campi mancanti e ne ricorda il motivo
@@ -19450,7 +19453,7 @@ ${localizedToponymInstruction(targetLang)}`;
   // in attesa si toglie invece di rigettare l'articolo. Qui e' il punto giusto
   // (e non nel chiamante) perche' i passi che seguono — tetto dei titoli,
   // toponimi, microcopy — devono comunque girare sulle lingue che restano.
-  if (PARTIAL_PUBLISH_ALLOWED.has(data) && pendingBodyTranslations(data).length > 0) {
+  if (data._partialPublishAllowed === true && pendingBodyTranslations(data).length > 0) {
     applyPartialPublish(data, missingPendingTranslationFields(data));
   }
   assertNoPendingBodyTranslations(data);
@@ -20952,6 +20955,9 @@ function checkForDuplicates(data, {
  * passed this preflight against the same older snapshot.
  */
 function checkTranslatedSlugCollisions(data, { locales = ARTICLE_SLUG_LOCALES } = {}) {
+  // Una lingua tolta dalla pubblicazione parziale non ha slug da controllare.
+  const publishedLocales = articleLocales(data);
+  locales = locales.filter((locale) => publishedLocales.includes(locale));
   const sourceState = cantonSectionSourceState();
   const slugFile = resolve(corpusPath(SECTION_SLUG_DATA_FILE));
   const sectionSlugSrc = existsSync(slugFile) ? readSectionSlugData() : null;
@@ -21225,7 +21231,7 @@ function modifyRouterTs(data) {
   // corpus file is written. Recheck the complete existing map plus the final
   // candidate so a stale caller cannot append into a registry that already
   // contains a localized route collision.
-  checkTranslatedSlugCollisions(data, { locales: articleLocales(data) });
+  checkTranslatedSlugCollisions(data);
   // The svizzera section does NOT maintain the BlogArticleId union in
   // router.ts (ids are loose strings, validated at runtime via REVERSE_SWISS).
   // Only the frontaliere section touches router.ts.
@@ -22619,128 +22625,6 @@ let _pendingDraftsReservedForScan = [];
  * continuare la scansione contro un pool condiviso a terra ripeterebbe solo lo
  * stesso guasto.
  */
-/**
- * Ripresa della lingua mancante di un articolo gia' pubblicato in parte
- * (decisione 17, C2). NON rientra nella pipeline di generazione: l'articolo
- * esiste gia' (id, slug, registro, SEO, copertina, ledger), quindi i gate di
- * duplicato, d'identita' e di registrazione sono per costruzione non
- * applicabili. Si ritraducono SOLO i campi mancanti, si fanno girare sulle
- * lingue appena tradotte gli stessi gate di contenuto della pipeline, e
- * «aggiungi lingua» scrive meta e body della lingua e AGGIORNA la riga slug
- * esistente. Le lingue gia' pubblicate non si riscrivono mai.
- *
- * @returns {Promise<{ added: string[], remaining: string[], reason: string }>}
- */
-async function resumePartialPublishRecord(claimedRecord) {
-  const draft = claimedRecord.draft;
-  const data = structuredClone(draft.data);
-  const url = draft.sourceUrl;
-  const pageContent = draft.pageContent;
-  const targets = [...claimedRecord.missingLocales];
-  // Le URL gia' pubblicate sono la verita': lo slug di una lingua viva non si cambia.
-  const publishedRow = readSlugRow(read(SECTION.slugDataFile), data.id);
-  data.slugs = { ...(data.slugs || {}), ...publishedRow };
-  for (const locale of targets) delete data.slugs[locale];
-  clearPendingTranslationFields(data, claimedRecord.missingFields);
-  RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
-  try {
-    await translateArticle(data);
-  } catch (error) {
-    if (!(error?.pendingBodyTranslations || error?.qualityReject)) throw error;
-  }
-  const stillMissing = missingLocalesOf(missingPendingTranslationFields(data));
-  const added = targets.filter((locale) => !stillMissing.includes(locale));
-  const remaining = targets.filter((locale) => stillMissing.includes(locale));
-  if (added.length === 0) return { added: [], remaining, reason: 'translation-incomplete' };
-  // Le lingue ancora incomplete non entrano nei gate ne' nei file.
-  stripLocalesFromArticle(data, remaining);
-
-  const slugI18n = relocalizeSlugsAfterTranslation(data, {
-    isTaken: sectionLocaleSlugTaken,
-    onEvent: reportSlugI18nEvent,
-  });
-  for (const locale of added) {
-    // Uno slug che ripiega sull'italiano non si pubblica: build-sitemap lo
-    // scarta come «fallback» e la URL non e' quella che la pagina dichiara.
-    if (slugI18n.stillItalian.some((record) => record.locale === locale) || !data.slugs[locale]) {
-      return { added: [], remaining: targets, reason: `slug-not-localizable:${locale}` };
-    }
-    const owner = findLocalizedSlugOwner(
-      parseLocalizedArticleSlugMap(readSectionSlugData(), SECTION.slugsConstName, { sourceLabel: corpusPath(SECTION.slugDataFile) }),
-      locale,
-      data.slugs[locale],
-      data.id,
-    );
-    if (owner) {
-      const error = new Error(`Slug ${locale} gia' occupato da un altro articolo (${owner})`);
-      error.qualityReject = true;
-      throw error;
-    }
-  }
-
-  assertNoFabricatedLaborOfficeCrossLocale(data);
-  assertNoFabricatedNormAcronyms(contentByPublishedLocale(data));
-  assertNoFiscalErrorsInLocales(contentByPublishedLocale(data));
-  sanitizeBoldFormatting(data);
-  sanitizeTranslatedBodies(data, added);
-  sanitizePromptPlaceholders(data);
-  assertGeneratedArticleQuality(data);
-  validateAndEnforceCTA(data);
-  enforceStrongInternalLinks(data);
-  appendSourceCitation(data, url);
-  const sourceCopyMode = getSourceCopyMode();
-  const sourceCopySource = sourceCopyInputText(pageContent);
-  for (const locale of added) {
-    const result = await repairGeneratedArticleSourceCopy(
-      data.content[locale], sourceCopySource, { articleId: data.id, locale, mode: sourceCopyMode },
-    );
-    data.content[locale] = result.article;
-    if (result.rejected) {
-      throw new SourceCopyError(
-        `Anti-copia strutturale in ripresa (${locale}): overlap massimo ${result.verdict.maxWords} parole consecutive`,
-        result.verdict,
-        { retries: result.passes },
-      );
-    }
-  }
-  sanitizePromptPlaceholders(data);
-  sanitizeBoldFormatting(data);
-  assertGeneratedArticleQuality(data, { cantonBody: bodyTextForCantonPostcondition(data) });
-  decodeArticleEntities(data);
-  repairGeneratedArticleDescriptions(data);
-  preserveMunicipalityNamesInMetadata(data);
-  assertArticleDescriptionsArePlain(data);
-  assertNoFiscalErrorsInLocales({ it: data.content.it, ...contentByPublishedLocale(data) });
-  assertYmylPublishable(data, { sourceUrl: url });
-  Object.defineProperties(data, {
-    _sourceUrl: { value: url, configurable: true },
-    _sourceText: { value: factualityGateSourceText(url, pageContent), configurable: true },
-    _sourceDate: { value: draft.sourceDate || undefined, configurable: true, enumerable: false },
-  });
-  try {
-    assertArticlePassesFactualityGates(data);
-  } finally {
-    delete data._sourceUrl;
-    delete data._sourceText;
-    delete data._sourceDate;
-  }
-  const missingAtWrite = missingPendingTranslationFields(data, { excludeLocales: remaining });
-  if (missingAtWrite.length > 0) return { added: [], remaining: targets, reason: 'missing-before-write' };
-
-  // «Aggiungi lingua»: scrittura (idempotente) di body+meta e riga slug.
-  const slugFile = SECTION.slugDataFile;
-  let slugSrc = read(slugFile);
-  for (const locale of added) {
-    const bodyFile = `services/locales/${SECTION.bodyDir}/${locale}/${data.id}.ts`;
-    const alreadyWritten = existsSync(resolve(bodyFile));
-    if (!alreadyWritten) modifyLocaleFile(data, locale);
-    slugSrc = addLocaleToSlugRow(slugSrc, data.id, locale, data.slugs[locale]);
-  }
-  write(slugFile, slugSrc);
-  console.error(`  ✅ ${corpusPath(slugFile)}`);
-  return { added, remaining, reason: 'added' };
-}
-
 async function resumePendingTranslationDraft(claimedDraft, retryContext) {
   const startedMs = Date.now();
   const budget = resolvePendingTranslationResumeBudget({
@@ -26102,7 +25986,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   }
 
   // Step 3b: Translate to EN/DE/FR (only runs if not a duplicate)
-  if (partialPublishAllowed) PARTIAL_PUBLISH_ALLOWED.add(data);
+  if (partialPublishAllowed) {
+    Object.defineProperty(data, PARTIAL_PUBLISH_ALLOWED_KEY, { value: true, configurable: true, enumerable: false });
+  }
   if (pendingTranslationDraft) RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
   try {
     await translateArticle(data);
@@ -26138,7 +26024,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // the final translated/fallback values before the primary writer touches
   // any file, otherwise a fallback branch could reintroduce a same-locale
   // collision after the earlier check (#1092 item 4).
-  checkTranslatedSlugCollisions(data, { locales: articleLocales(data) });
+  checkTranslatedSlugCollisions(data);
 
   // Step 3b.1: Fabricated-institution check on the EN/DE/FR translations —
   // BLOCKING. assertNoFabricatedReferences() (Step 3a.0b, above) only ever
@@ -26601,6 +26487,138 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // `finalizeRunReport()`, non da qui: questo ramo e' il solo che pubblica un
   // articolo, e un riepilogo emesso solo da lui non e' un denominatore.
   finalizeRunReport('generated');
+}
+
+/**
+ * Stesso gate fattuale del percorso principale (campi scratch `_source*` letti
+ * dal gate e cancellati anche se rigetta), per la ripresa di una pubblicazione
+ * parziale. Il blocco del percorso principale resta inline: lo pinna
+ * evergreen-final-gate-source.test.mjs.
+ */
+function assertFactualityGatesWithScratch(article, { url, pageContent, sourceDate }) {
+  Object.defineProperties(article, {
+    _sourceUrl: { value: url, configurable: true },
+    _sourceText: { value: factualityGateSourceText(url, pageContent), configurable: true },
+    _sourceDate: { value: sourceDate, configurable: true, enumerable: false },
+  });
+  try {
+    assertArticlePassesFactualityGates(article);
+  } finally {
+    delete article._sourceUrl;
+    delete article._sourceText;
+    delete article._sourceDate;
+  }
+}
+
+/**
+ * Ripresa della lingua mancante di un articolo gia' pubblicato in parte
+ * (decisione 17, C2). NON rientra nella pipeline di generazione: l'articolo
+ * esiste gia' (id, slug, registro, SEO, copertina, ledger), quindi i gate di
+ * duplicato, d'identita' e di registrazione sono per costruzione non
+ * applicabili. Si ritraducono SOLO i campi mancanti, si fanno girare sulle
+ * lingue appena tradotte gli stessi gate di contenuto della pipeline, e
+ * «aggiungi lingua» scrive meta e body della lingua e AGGIORNA la riga slug
+ * esistente. Le lingue gia' pubblicate non si riscrivono mai.
+ *
+ * @returns {Promise<{ added: string[], remaining: string[], reason: string }>}
+ */
+async function resumePartialPublishRecord(claimedRecord) {
+  const draft = claimedRecord.draft;
+  const data = structuredClone(draft.data);
+  const url = draft.sourceUrl;
+  const pageContent = draft.pageContent;
+  const targets = [...claimedRecord.missingLocales];
+  // Le URL gia' pubblicate sono la verita': lo slug di una lingua viva non si cambia.
+  const publishedRow = readSlugRow(read(SECTION.slugDataFile), data.id);
+  data.slugs = { ...(data.slugs || {}), ...publishedRow };
+  for (const locale of targets) delete data.slugs[locale];
+  clearPendingTranslationFields(data, claimedRecord.missingFields);
+  RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
+  try {
+    await translateArticle(data);
+  } catch (error) {
+    if (!(error?.pendingBodyTranslations || error?.qualityReject)) throw error;
+  }
+  const stillMissing = missingLocalesOf(missingPendingTranslationFields(data));
+  const added = targets.filter((locale) => !stillMissing.includes(locale));
+  const remaining = targets.filter((locale) => stillMissing.includes(locale));
+  if (added.length === 0) return { added: [], remaining, reason: 'translation-incomplete' };
+  // Le lingue ancora incomplete non entrano nei gate ne' nei file.
+  stripLocalesFromArticle(data, remaining);
+
+  const slugI18n = relocalizeSlugsAfterTranslation(data, {
+    isTaken: sectionLocaleSlugTaken,
+    onEvent: reportSlugI18nEvent,
+  });
+  for (const locale of added) {
+    // Uno slug che ripiega sull'italiano non si pubblica: build-sitemap lo
+    // scarta come «fallback» e la URL non e' quella che la pagina dichiara.
+    if (slugI18n.stillItalian.some((record) => record.locale === locale) || !data.slugs[locale]) {
+      return { added: [], remaining: targets, reason: `slug-not-localizable:${locale}` };
+    }
+    const owner = findLocalizedSlugOwner(
+      parseLocalizedArticleSlugMap(readSectionSlugData(), SECTION.slugsConstName, { sourceLabel: corpusPath(SECTION.slugDataFile) }),
+      locale,
+      data.slugs[locale],
+      data.id,
+    );
+    if (owner) {
+      const error = new Error(`Slug ${locale} gia' occupato da un altro articolo (${owner})`);
+      error.qualityReject = true;
+      throw error;
+    }
+  }
+
+  assertNoFabricatedLaborOfficeCrossLocale(data);
+  assertNoFabricatedNormAcronyms(contentByPublishedLocale(data));
+  assertNoFiscalErrorsInLocales(contentByPublishedLocale(data));
+  sanitizeBoldFormatting(data);
+  sanitizeTranslatedBodies(data, added);
+  sanitizePromptPlaceholders(data);
+  assertGeneratedArticleQuality(data);
+  validateAndEnforceCTA(data);
+  enforceStrongInternalLinks(data);
+  appendSourceCitation(data, url);
+  const sourceCopyMode = getSourceCopyMode();
+  const sourceCopySource = sourceCopyInputText(pageContent);
+  for (const locale of added) {
+    const result = await repairGeneratedArticleSourceCopy(
+      data.content[locale], sourceCopySource, { articleId: data.id, locale, mode: sourceCopyMode },
+    );
+    data.content[locale] = result.article;
+    if (result.rejected) {
+      throw new SourceCopyError(
+        `Anti-copia strutturale in ripresa (${locale}): overlap massimo ${result.verdict.maxWords} parole consecutive`,
+        result.verdict,
+        { retries: result.passes },
+      );
+    }
+  }
+  sanitizePromptPlaceholders(data);
+  sanitizeBoldFormatting(data);
+  assertGeneratedArticleQuality(data, { cantonBody: bodyTextForCantonPostcondition(data) });
+  decodeArticleEntities(data);
+  repairGeneratedArticleDescriptions(data);
+  preserveMunicipalityNamesInMetadata(data);
+  assertArticleDescriptionsArePlain(data);
+  assertNoFiscalErrorsInLocales({ it: data.content.it, ...contentByPublishedLocale(data) });
+  assertYmylPublishable(data, { sourceUrl: url });
+  assertFactualityGatesWithScratch(data, { url, pageContent, sourceDate: draft.sourceDate || undefined });
+  const missingAtWrite = missingPendingTranslationFields(data, { excludeLocales: remaining });
+  if (missingAtWrite.length > 0) return { added: [], remaining: targets, reason: 'missing-before-write' };
+
+  // «Aggiungi lingua»: scrittura (idempotente) di body+meta e riga slug.
+  const slugFile = SECTION.slugDataFile;
+  let slugSrc = read(slugFile);
+  for (const locale of added) {
+    const bodyFile = `services/locales/${SECTION.bodyDir}/${locale}/${data.id}.ts`;
+    const alreadyWritten = existsSync(resolve(bodyFile));
+    if (!alreadyWritten) modifyLocaleFile(data, locale);
+    slugSrc = addLocaleToSlugRow(slugSrc, data.id, locale, data.slugs[locale]);
+  }
+  write(slugFile, slugSrc);
+  console.error(`  ✅ ${corpusPath(slugFile)}`);
+  return { added, remaining, reason: 'added' };
 }
 
 /** Strip a string down to a URL-safe slug segment: lowercase, diacritics

@@ -1320,6 +1320,10 @@ function sliceBetween(startMarker, endMarker) {
 const STEP_3C_SRC = sliceBetween('  // Step 3c: Sanitize bold + URLs + nav links on translated content', '\n  // Step 3a.1: Reject/repair prompt-schema');
 const STEP_3E_SRC = 'appendSourceCitation(data, url);';
 const BOLD_SRC = extractFunctionSource('function sanitizeBoldFormatting(data) {');
+// Il loop di pulizia dei body tradotti vive in una funzione condivisa con la
+// ripresa della lingua mancante (C2): lo Step 3c la chiama, quindi la catena
+// reale la include verbatim come gli altri blocchi.
+const SANITIZE_BODIES_SRC = extractFunctionSource('function sanitizeTranslatedBodies(data, locales = ');
 const DECODE_ENTITIES_SRC = extractFunctionSource('function decodeLocaleContentEntities(data, locale) {');
 const BUILD_BODY_FILE_SRC = extractFunctionSource('function buildBodyFile(data, locale) {');
 const MAX_BODY_KEYS = (() => {
@@ -1335,8 +1339,8 @@ async function runPostTranslationToBodyFiles(data, url) {
     'enrichArticleInternalLinks', 'bodyTextForQuality', 'pickDefaultCTA', 'CTA_KEYWORDS_IT', 'CTA_KEYWORDS_EN', 'CTA_KEYWORDS_DE', 'CTA_KEYWORDS_FR',
     'decodeHtmlEntities', 'normalizeLocalizedToponymText', 'META_SEO_FIELDS', 'escapeForSingleQuoteTS', 'MAX_BODY_KEYS',
     'evaluateSourceCopy', 'logSourceCopyVerdict', 'SOURCE_COPY_OVERLAP_THRESHOLD', 'SourceCopyError', 'sourceCopyRetries', 'sourceCopyMode', 'repairGeneratedArticleSourceCopy', 'appendSourceCitation',
-    'sanitizeArticleMarkdownLinks',
-    `${COLLECT_BODY_SECTIONS_SRC}\n${BOLD_SRC}\n${LINKS_SRC}\n${CTA_SRC}\n${DECODE_ENTITIES_SRC}\n${BUILD_BODY_FILE_SRC}\n${SOURCE_COPY_INPUT_SRC}\n`
+    'sanitizeArticleMarkdownLinks', 'VALID_NAV_ACTIONS',
+    `${COLLECT_BODY_SECTIONS_SRC}\n${BOLD_SRC}\n${SANITIZE_BODIES_SRC}\n${LINKS_SRC}\n${CTA_SRC}\n${DECODE_ENTITIES_SRC}\n${BUILD_BODY_FILE_SRC}\n${SOURCE_COPY_INPUT_SRC}\n`
     + `${STEP_3C_SRC}\nvalidateAndEnforceCTA(data);\nenforceStrongInternalLinks(data);\n${STEP_3E_SRC}\n`
     + "const out = {};\nfor (const locale of ['it', 'en', 'de', 'fr']) { decodeLocaleContentEntities(data, locale); out[locale] = buildBodyFile(data, locale); }\nreturn out;",
   );
@@ -1354,6 +1358,7 @@ async function runPostTranslationToBodyFiles(data, url) {
     }),
     () => {},
     sanitizeArticleMarkdownLinks,
+    VALID_NAV_ACTIONS,
   );
 }
 
