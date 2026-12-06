@@ -269,6 +269,18 @@ test('l\'eccezione vale per il solo cantone TI e per quei soli URL', () => {
   assert.deepEqual(Object.keys(TI_SHARED_NEWS_FEEDS), ['TI']);
 });
 
+// Revisione PR #106 (10:43Z, giro 4): la normalizzazione di `normalizeFeedUrl` non unisce nulla di reale.
+test('nessun feed configurato usa utm_*, e le sole coppie che differiscono per la barra finale sono lo stesso feed', () => {
+  const urls = new Set([...CTX.globalNewsUrls]);
+  for (const c of PROFILE.cantons) for (const key of ['newsSources', 'ownerDecisionPending', 'rejectedSources']) for (const s of c[key] || []) urls.add(s.url);
+  assert.deepEqual([...urls].filter((u) => /[?&]utm_/iu.test(u)), []);
+  const byNormalized = new Map();
+  for (const u of urls) byNormalized.set(normalizeFeedUrl(u), [...(byNormalized.get(normalizeFeedUrl(u)) || []), u]);
+  const merged = [...byNormalized.values()].filter((list) => list.length > 1).map((list) => list.map((u) => new URL(u).host).sort().join(' '));
+  // Misurato il 2026-12-06: `/feed` e `/feed/` rispondono con un redirect all'altra forma e lo stesso numero di item.
+  assert.deepEqual(merged.sort(), ['grenzgaengerzentrum.de grenzgaengerzentrum.de', 'www.lavoroediritti.com www.lavoroediritti.com']);
+});
+
 // Revisione PR #106 (08:57Z, giro 11): il codice viene dal file del profilo, non da una chiave nota.
 test('un code ereditato dal prototipo (__proto__, constructor) non lancia: e un errore di schema raccolto', () => {
   const url = [...CTX.globalNewsUrls][0];

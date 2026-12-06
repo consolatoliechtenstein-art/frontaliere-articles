@@ -57,7 +57,7 @@
  */
 import { normalizeText } from './profession-taxonomy.mjs';
 import {
-  hasPoliticalSignal, isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm, ticinoSentenceLocalProof,
+  hasPoliticalSignal, isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, describesMatch, sportEventTerm, ticinoSentenceLocalProof,
 } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
@@ -219,8 +219,15 @@ function ticinoSportReading(title, excerpt) {
   // the event of a clause needs a club or an athlete of Ticino; a local event in the SAME clause is
   // no proof, one in ANOTHER clause is Ticino news of its own and the foreign match is context.
   const proves = (item) => ticinoSentenceLocalProof(item.text);
-  const local = sport.some(proves)
-    || (!titleHasSport && sentences.some((item) => item.from === 'title' && isTicinoLocalNews(item.text)));
+  // ONE rule for title and lead. A title that DESCRIBES a match (names the sides) is judged on that
+  // match alone: a Ticino match told only in the lead («Novara batte Monza» + «HC Lugano batte
+  // Zurigo») is another match and proves nothing. A title that only hints at sport («Derby a
+  // Lugano», «Vittoria al fotofinish») is completed by the lead, if the lead's match is Ticino's.
+  const titleSentences = sentences.filter((item) => item.from === 'title');
+  const titleDescribesMatch = titleSentences.some((item) => describesMatch(item.text));
+  const local = titleDescribesMatch
+    ? titleSentences.filter((item) => item.term || describesMatch(item.text)).some(proves)
+    : sport.some(proves) || (!titleHasSport && sentences.some((item) => item.from === 'title' && isTicinoLocalNews(item.text)));
   return { sport: true, local, term: sport[0].term };
 }
 

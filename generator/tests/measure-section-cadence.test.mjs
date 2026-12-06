@@ -1116,3 +1116,13 @@ test('pilotSections: gli anni 0000-0099 non diventano 1900-1999 e un anno prima 
   assert.equal(pilot(pilotProfile({ AA: [{ items7d: 5, verifiedAt: '2000-02-29' }] }), '2000-03-01', 'aa').stale, false, 'bisestile reale');
   assert.equal(pilot(pilotProfile({ AA: [{ items7d: 5, verifiedAt: '2026-02-29' }] }), '2026-03-01', 'aa').stale, true, '2026 non e bisestile');
 });
+
+// Revisione PR #106 (10:43Z, giro 4)
+test('pilotSections: verifiedAt che non e una stringa e una misura nulla e scaduta, non un errore', () => {
+  for (const verifiedAt of [['2026-12-07'], 20261207, null, { toString: () => '2026-12-07' }, true]) {
+    const profile = pilotProfile({ AA: [{ items7d: 5, verifiedAt }] });
+    let p;
+    assert.doesNotThrow(() => { p = pilot(profile, '2026-12-08', 'aa'); }, JSON.stringify(verifiedAt));
+    assert.deepEqual([p.measuredAt, p.ageDays, p.stale], [null, null, true], JSON.stringify(verifiedAt));
+  }
+});

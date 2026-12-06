@@ -408,3 +408,27 @@ test('canton-ti: il lead con una partita ticinese non riqualifica un titolo che 
   // Le altre sezioni non cambiano.
   assert.equal(isOffTopicHeadline('Attacco in Ucraina', { section: 'canton-zh', lead: 'HC Lugano batte Zurigo', isInCantonArea }), true);
 });
+
+// Revisione PR #106 (10:43Z, giro 4): la regola unificata fra titolo e lead per lo sport.
+test('canton-ti: un titolo che descrive una partita decide da solo, uno ambiguo e completato dal lead se questo e ticinese', () => {
+  const read = (title, lead) => ({
+    filter: isOffTopicHeadline(title, { section: 'canton-ti', lead, isInCantonArea }),
+    final: classifyArticleRelevance({ section: 'canton-ti', title, excerpt: lead, isInCantonArea }).relevant,
+  });
+  // Il titolo nomina le squadre (estranee): la partita del lead e un'altra partita e non prova nulla.
+  for (const [title, lead] of [
+    ['Novara batte Monza', 'HC Lugano batte Zurigo'], ['Novara contro Monza', 'HC Lugano batte Zurigo'],
+    ['Novara-Monza 3-1', 'Il Lugano pareggia a Basilea'], ['Novara batte Monza', "L'Ambri batte il Davos"],
+  ]) {
+    assert.deepEqual([read(title, lead).filter, read(title, lead).final], [true, false], `${title} + ${lead}`);
+  }
+  // Il titolo con la partita ticinese passa con qualunque lead.
+  for (const lead of ['', 'Novara batte Monza', 'Attacco in Ucraina']) {
+    assert.deepEqual([read('HC Lugano batte Zurigo', lead).filter, read('HC Lugano batte Zurigo', lead).final], [false, true], lead);
+  }
+  // Il titolo ambiguo (nessuna squadra) lo decide il lead: ticinese si, straniero no.
+  for (const title of ['Derby al fotofinish', 'Vittoria al fotofinish', 'Derby a Lugano']) {
+    assert.equal(read(title, 'HC Lugano batte Zurigo').final, true, title);
+    assert.equal(read(title, 'Novara batte Monza').final, false, title);
+  }
+});

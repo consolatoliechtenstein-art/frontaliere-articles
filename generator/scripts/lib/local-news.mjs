@@ -1490,6 +1490,32 @@ export function tellsMatch(text) {
 }
 
 /**
+ * Does a text DESCRIBE a match — name the sides — rather than only hint at sport («Derby a Lugano»,
+ * «Vittoria al fotofinish»)? It does when a sentence tells it with a «Nome verbo-di-esito Nome»
+ * schema, carries a score that `sportEventTerm` reads as sport («Novara-Monza 3-1»), or sets two
+ * names against each other («Novara contro Monza», «Novara vs Monza»). A title that describes a
+ * match is judged on THAT match; only one that does not may be completed by the lead.
+ *
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function describesMatch(text) {
+  if (!text || typeof text !== 'string') return false;
+  for (const sentence of sentencesOf(text)) {
+    if (tellsMatch(sentence) || sportEventTerm(sentence) === 'punteggio') return true;
+    const tokens = tokensOf(sentence);
+    for (let i = 1; i < tokens.length - 1; i += 1) {
+      if (!CHALLENGE_WORDS.has(tokens[i].norm)) continue;
+      // «Novara contro Monza», «Novara vs il Monza»: a name before and a name after, an article apart at most.
+      let r = i + 1;
+      while (r < tokens.length - 1 && ARTICLE_WORDS.has(tokens[r].norm)) r += 1;
+      if (tokens[i - 1].upper && tokens[r].upper) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * The ONE proof of locality of a MATCH sentence of canton-ti: a club or an athlete of Ticino
  * takes part in it (`participates`). A local event of another kind in the same sentence — «Novara
  * batte Monza a Lugano dopo un incidente a Lugano» — is never the proof: the incident is Ticino's,

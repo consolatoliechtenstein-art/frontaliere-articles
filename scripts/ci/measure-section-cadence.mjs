@@ -2262,7 +2262,8 @@ const ITEMS7D_MIN_YEAR = 2000;
  * costruisce la data con `setUTCFullYear`, che non lo fa).
  */
 function isCalendarDate(text) {
-  if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(text ?? ''))) return false;
+  // Solo una STRINGA: un array con un valore o un numero non e' una data, e `split` lancerebbe.
+  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(text)) return false;
   const [year, month, day] = text.split('-').map(Number);
   if (year < ITEMS7D_MIN_YEAR) return false;
   const parsed = new Date(0);

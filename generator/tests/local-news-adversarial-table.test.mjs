@@ -155,6 +155,14 @@ const ROWS = [
   ['sport-estraneo', 'HC Lugano batte Zurigo', 'Attacco in Ucraina', T, T, F],
   ['sport-estraneo', 'Derby a Lugano', 'HC Lugano batte Zurigo', T, T, F],
   ['sport-estraneo', 'Derby a Lugano', 'Novara batte Monza', F, T, T],
+  // giro 4 (l'ammissione legge titolo e lead uniti e li lascia passare: li ferma il filtro prima della spesa e il gate finale):
+  // un titolo che descrive una partita decide da solo; uno ambiguo e' completato dal lead se la partita del lead e' ticinese
+  ['sport-estraneo', 'Novara batte Monza', 'HC Lugano batte Zurigo', T, T, T],
+  ['sport-estraneo', 'Novara contro Monza', 'HC Lugano batte Zurigo', T, N, T],
+  ['sport-estraneo', 'Novara-Monza 3-1', 'Il Lugano pareggia a Basilea', T, T, T],
+  ['sport-estraneo', 'HC Lugano batte Zurigo', 'Novara batte Monza', T, T, F],
+  ['sport-estraneo', 'Derby al fotofinish', 'HC Lugano batte Zurigo', T, T, F],
+  ['sport-estraneo', 'Vittoria al fotofinish', 'HC Lugano batte Zurigo', T, N, F],
   // ── politica e voti: nessuno schema strutturale basta da solo a dire sport ─────────────────────────────
   ['politica', 'Lugano batte Zurigo ai voti sul preventivo', '', F, F, F],
   ['politica', 'Il Lugano batte lo Zurigo ai voti sul preventivo', '', F, F, F],
