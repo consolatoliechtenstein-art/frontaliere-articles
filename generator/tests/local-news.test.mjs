@@ -356,6 +356,11 @@ test('Ticino only: sport is the club or the athlete of Ticino, never the venue a
   }
   // L'atleta ticinese conta con la sede nel cantone, come prima non conta da solo o altrove.
   assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince a Parigi'), false);
+  // Il luogo e' quello piu' vicino alla parola sportiva, non uno qualsiasi della frase.
+  assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Parigi, poi si allena a Tenero'), false);
+  assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Lugano davanti al pubblico di casa'), true);
+  assert.equal(isTicinoLocalNews('La squadra ticinese gioca a Zurigo; la squadra rientra ad Ambrì'), false);
+  assert.equal(isTicinoLocalNews('Gioca a Zurigo; la squadra rientra ad Ambrì'), false);
   assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince'), false);
   // E la lettura della sezione frontaliere non guadagna la regola dell'atleta.
   assert.equal(isLocalNews('Tennis: il ticinese Rossi vince a Tenero'), false);

@@ -509,9 +509,17 @@ function localStemHits(text, area = AREAS.local) {
         // The venue alone is not enough («Novara batte Monza a Tenero»): the club
         // is in the area, or — canton-ti only — the athlete or club is Ticino's
         // («il tennista ticinese vince a Tenero») and the venue is too.
-        const ticinoAthleteAtHome = area.adjectives !== undefined
-          && area.adjectives.test(normalizeText(sentence))
-          && places.some((place) => place.event && place.inArea);
+        // The venue is the event place nearest to the sport word, so «vince a
+        // Parigi, poi si allena a Tenero» is Paris's, not Tenero's.
+        let ticinoAthleteAtHome = false;
+        if (area.adjectives !== undefined && area.adjectives.test(normalizeText(sentence))) {
+          let venue = null;
+          for (const place of places) {
+            if (!place.event) continue;
+            if (venue === null || Math.abs(place.index - hit.index) < Math.abs(venue.index - hit.index)) venue = place;
+          }
+          ticinoAthleteAtHome = venue !== null && venue.inArea;
+        }
         if (clubPlace || ticinoAthleteAtHome) count += 1;
         continue;
       }
