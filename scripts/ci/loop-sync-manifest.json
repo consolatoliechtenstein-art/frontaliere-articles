@@ -4950,9 +4950,9 @@
       "mode": "identical",
       "reason": "Trasporto dal main del sito delle due regole contestuali aggiunte dopo la baseline: attesa alla dogana di Chiasso e concorsi pubblici nel Ticino. Il gemello resta identical e viene verificato byte-per-byte; il digest del SiteShellContract viene riallineato nello stesso cambiamento.",
       "baseline": {
-        "site": "db57b2b00b178d67",
-        "corpus": "db57b2b00b178d67",
-        "alignedAt": "2026-10-25"
+        "site": "935cbf4ce4f89a53",
+        "corpus": "935cbf4ce4f89a53",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -5198,9 +5198,10 @@
       "mode": "adapted",
       "reason": "Impronta SHA-256 dei 23 campi scalari di SiteShellContract, prodotta e verificata da host/tests/shell-contract-fingerprint.test.mjs. Il gemello del sito e' tests/articles-shell-contract-fingerprint.json, ma i digest differiscono intenzionalmente: il sito registra gli URL globali stabili e la shell host include i nomi content-addressed degli asset. La dichiarazione scalarFingerprint su host/constants.ts confronta separatamente entrambi i valori.",
       "baseline": {
-        "site": "07dff33436897cea",
-        "corpus": "3315ded6873f0829",
-        "alignedAt": "2026-12-01"
+        "site": "b404c146b86eb562",
+        "corpus": "d73e28ab7b940156",
+        "alignedAt": "2026-12-06",
+        "forcedAt": "2026-12-06T01:52:11.422Z"
       }
     },
     {
