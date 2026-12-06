@@ -7366,10 +7366,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 3,
-      "firstStrikeAt": "2026-10-29T22:54:26.560Z",
-      "lastStrikeAt": "2026-11-01T00:10:29.960Z",
-      "expiresAt": "2026-12-01T00:10:29.960Z"
+      "count": 1,
+      "firstStrikeAt": "2026-12-06T14:20:09.922Z",
+      "lastStrikeAt": "2026-12-06T14:20:09.922Z",
+      "expiresAt": "2027-01-05T14:20:09.922Z"
     },
     {
       "keyword": "vivere a Olgiate Comasco e lavorare in Ticino da frontaliere",
@@ -7378,10 +7378,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 3,
-      "firstStrikeAt": "2026-10-31T21:46:44.864Z",
-      "lastStrikeAt": "2026-11-02T12:40:43.665Z",
-      "expiresAt": "2026-12-02T12:40:43.665Z"
+      "count": 1,
+      "firstStrikeAt": "2026-12-06T14:25:03.180Z",
+      "lastStrikeAt": "2026-12-06T14:25:03.180Z",
+      "expiresAt": "2027-01-05T14:25:03.180Z"
     },
     {
       "keyword": "vivere a Curiglia con Monteviasco e lavorare in Ticino da frontaliere",
@@ -7390,10 +7390,10 @@
       "poolEpoch": "frontaliere:evergreen:61783a2287bb7f84",
       "status": "active",
       "validityRule": "quality-strike-ttl",
-      "count": 3,
-      "firstStrikeAt": "2026-10-31T21:48:45.541Z",
-      "lastStrikeAt": "2026-11-02T12:41:32.455Z",
-      "expiresAt": "2026-12-02T12:41:32.455Z"
+      "count": 1,
+      "firstStrikeAt": "2026-12-06T14:29:17.000Z",
+      "lastStrikeAt": "2026-12-06T14:29:17.000Z",
+      "expiresAt": "2027-01-05T14:29:17.000Z"
     },
     {
       "keyword": "vivere a Trarego Viggiona e lavorare in Ticino da frontaliere",
