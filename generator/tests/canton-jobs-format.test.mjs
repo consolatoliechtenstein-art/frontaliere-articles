@@ -22,6 +22,7 @@ import {
   buildJobsDigest,
   buildJobsFormatSourceContent,
   chooseHeadline,
+  compareText,
   fetchCantonJobsShard,
   headlineVariants,
   isAgencyEmployer,
@@ -155,6 +156,50 @@ test('guard finale: una riparazione che reintroduce un importo o una cifra non s
   assert.equal(verdict.ok, false);
   assert.ok(verdict.violations.some((v) => v.code === 'currency-amount'));
   assert.ok(verdict.violations.some((v) => v.code === 'number-not-in-source'));
+});
+
+test('guard finale: importo non supportato in seo.description, seo.ogTitle o imageAlt (4 lingue) e\' rifiutato', async () => {
+  const r = await pick(freshJobs(14));
+  const clean = () => {
+    const a = articleFrom(r.sourceContent, { extraBody: `Sono ${r.digest.newCount} annunci.` });
+    a.seo = { title: 'Nuovi annunci', description: 'Un riepilogo.', keywords: 'lavoro', ogTitle: 'Nuovi annunci', ogDescription: 'Offerte.', headline: 'Nuovi', breadcrumbName: 'Annunci' };
+    a.imageAlt = { it: 'Ufficio', en: 'Office', de: 'Buero', fr: 'Bureau' };
+    return a;
+  };
+  assert.equal(verifyJobsFormatArticle(clean(), r.sourceContent, { final: true }).ok, true);
+  const bad = (mutate) => verifyJobsFormatArticle(mutate(clean()), r.sourceContent, { final: true });
+  const seoDesc = bad((a) => { a.seo.description = 'Stipendi da CHF 95000.'; return a; });
+  assert.ok(seoDesc.violations.some((v) => v.code === 'currency-amount' && v.detail === 'it.seo.description'), JSON.stringify(seoDesc));
+  const alt = bad((a) => { a.imageAlt.de = 'Buero, Lohn 120000 CHF'; return a; });
+  assert.ok(alt.violations.some((v) => v.code === 'currency-amount' && v.detail === 'de.imageAlt'), JSON.stringify(alt));
+  assert.ok(bad((a) => { a.seo.ogDescription = 'Ben 4321 posti.'; return a; }).violations.some((v) => v.code === 'number-not-in-source'));
+  assert.ok(bad((a) => { a.seo = { en: { description: 'Pay EUR 5000' } }; return a; }).violations.some((v) => v.detail.startsWith('en.seo.description')));
+  assert.ok(bad((a) => { a.content.fr = { title: 'Emplois', seoDescription: 'Salaire 77777' }; return a; }).violations.some((v) => v.detail.startsWith('fr.seoDescription')));
+});
+
+test('ordinamenti deterministici: stesso output con i record in qualsiasi ordine', () => {
+  const names = ['Biel/Bienne', 'Bienne/Biel', 'Biel/Bienne', 'Bienne/Biel', 'Thun'];
+  const canon = (list) => buildComuneCanonicalizer(list)('Biel');
+  assert.equal(canon(names), 'Biel/Bienne', 'a parita\' di frequenza vince il confronto piu\' basso');
+  assert.equal(canon([...names].reverse()), canon(names));
+  assert.equal(canon([...names].sort(() => 0.5 - Math.random())), canon(names));
+  const jobs = [
+    ...freshJobs(13),
+    ...['Alfa', 'alfa', 'Beta', 'Zeta', 'Àlfa'].map((c, i) => job({ title: `Tecnico ${c}`, company: `Ditta ${c}`, comune: 'Thun', hoursAgo: 3 })),
+  ];
+  const strip = (d) => JSON.stringify({ l: d.listed.map((j) => j.id), c: d.topComuni, p: d.leaderProfession, e: d.newEmployers, g: d.growingProfessions, top: d.topEmployer });
+  const base = strip(digestOf(jobs));
+  for (const order of [[...jobs].reverse(), [...jobs].sort((a, b) => (a.id < b.id ? 1 : -1)), [...jobs.slice(5), ...jobs.slice(0, 5)]]) {
+    assert.equal(strip(digestOf(order)), base);
+  }
+  assert.ok(compareText('a', 'B') < 0 && compareText('B', 'a') > 0 && compareText('a', 'a') === 0 && compareText('a', 'A') !== 0);
+});
+
+test('template-clone: il salto lascia un motivo leggibile nel run report e il run prosegue nella catena', async () => {
+  const block = CREATE_ARTICLE.slice(CREATE_ARTICLE.indexOf('const jobsGate = shouldRunJobsFormat({'), CREATE_ARTICLE.indexOf('// ── Phase 2: Evergreen fallback'));
+  assert.match(block, /CANTON_JOBS_FORMAT_SKIPPED section=\$\{SECTION_NAME\} reason=\$\{jobsPick\.reason\}\$\{detail\}/);
+  assert.match(block, /RUN_REPORT\.notes\.push\(`Canton jobs format skipped for \$\{SECTION_NAME\}: \$\{jobsPick\.reason\}`\)/);
+  assert.doesNotMatch(block, /exitAfterFlush/);
 });
 
 test('guard finale: accetta i link a destinazioni verificate aggiunti dal linker, rifiuta ogni altro bersaglio', async () => {

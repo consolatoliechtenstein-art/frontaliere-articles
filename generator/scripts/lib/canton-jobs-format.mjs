@@ -283,7 +283,8 @@ export function buildComuneCanonicalizer(names) {
     for (const part of compound.split('/')) {
       const key = foldText(part);
       const current = byPart.get(key);
-      if (!key || (current && current.count >= count)) continue;
+      // A parita' di frequenza vince la forma con il confronto piu' basso: non dipende dall'ordine dei record.
+      if (!key || (current && (current.count > count || (current.count === count && compareText(current.compound, compound) <= 0)))) continue;
       byPart.set(key, { compound, count });
     }
   }
@@ -328,6 +329,13 @@ export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, ba
 
 // ── Selezione ────────────────────────────────────────────────────────────────
 
+const TEXT_COLLATOR = new Intl.Collator('it', { sensitivity: 'base' });
+/** Confronto stabile: collator con locale fissa (mai quella del processo), poi confronto binario a parita'. */
+export const compareText = (a, b) => {
+  const x = String(a ?? ''); const y = String(b ?? '');
+  return TEXT_COLLATOR.compare(x, y) || (x < y ? -1 : x > y ? 1 : 0);
+};
+
 const parseTime = (value) => {
   const ms = typeof value === 'string' ? Date.parse(value) : NaN;
   return Number.isFinite(ms) ? ms : null;
@@ -368,7 +376,7 @@ function countBy(items, keyOf) {
   return counts;
 }
 
-const byCountThenName = (a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]));
+const byCountThenName = (a, b) => b[1] - a[1] || compareText(a[0], b[0]);
 
 /**
  * Sceglie fino a `size` annunci variati: prima rispettando i tetti per datore e
@@ -437,7 +445,7 @@ export function buildJobsDigest({
   const fresh = directRows
     .map((raw) => normalizeJob(raw, { now, canonicalize }))
     .filter((job) => job && isNew(job.firstSeenMs))
-    .sort((a, b) => b.firstSeenMs - a.firstSeenMs || a.id.localeCompare(b.id))
+    .sort((a, b) => b.firstSeenMs - a.firstSeenMs || compareText(a.id, b.id))
     .filter((job) => {
       const key = dedupeKey(job);
       if (seen.has(key)) return false;
@@ -483,7 +491,7 @@ export function buildJobsDigest({
   const growingProfessions = [...currentWeek]
     .map(([id, current]) => ({ id, label: professionLabel(id), current, previous: previousWeek.get(id) || 0, landing: professionLanding(id) }))
     .filter((p) => p.current >= JOBS_FORMAT_TREND_MIN_JOBS && p.current > p.previous)
-    .sort((a, b) => (b.current - b.previous) - (a.current - a.previous) || b.current - a.current || a.id.localeCompare(b.id))
+    .sort((a, b) => (b.current - b.previous) - (a.current - a.previous) || b.current - a.current || compareText(a.id, b.id))
     .slice(0, 3);
 
   // Datori nuovi: tutti i loro annunci attivi nel cantone sono comparsi nella finestra (e nessuno
@@ -495,6 +503,8 @@ export function buildJobsDigest({
     const key = foldText(name);
     const entry = byEmployer.get(key) || { name, total: 0, fresh: 0, unknown: false };
     entry.total += 1;
+    // Grafie diverse dello stesso datore: vince la forma piu' bassa, non la prima incontrata.
+    if (name < entry.name) entry.name = name;
     const ms = parseTime(raw?.firstSeenAt);
     if (ms === null) entry.unknown = true;
     else if (isNew(ms)) entry.fresh += 1;
@@ -502,7 +512,7 @@ export function buildJobsDigest({
   }
   const newEmployers = [...byEmployer.values()]
     .filter((e) => !e.unknown && e.fresh > 0 && e.fresh === e.total)
-    .sort((a, b) => b.fresh - a.fresh || a.name.localeCompare(b.name))
+    .sort((a, b) => b.fresh - a.fresh || compareText(a.name, b.name))
     .slice(0, 5)
     .map((e) => ({ name: e.name, count: e.fresh }));
 
@@ -747,6 +757,41 @@ function articleTexts(content) {
   return out;
 }
 
+/** Campi di `content.<locale>` che sono identificatori, non testo pubblicato. */
+const NON_TEXT_FIELD_RX = /^(?:id|slug|slugs|image|url|href|canonical|path)$/i;
+
+/**
+ * TUTTI i testi che l'articolo pubblica, per cifre e valute: contenuto (ogni
+ * campo stringa per lingua, FAQ comprese), `seo.*` (anche per lingua),
+ * `imageAlt` (stringa o per lingua) e meta locali. Le chiavi sono percorsi
+ * leggibili per il rapporto delle violazioni.
+ */
+function publishedTexts(data) {
+  const out = [...articleTexts(data?.content)];
+  const seen = new Set(out.map((t) => `${t.locale}|${t.field}`));
+  const push = (locale, field, text) => {
+    if (typeof text !== 'string' || !text.trim() || seen.has(`${locale}|${field}`)) return;
+    seen.add(`${locale}|${field}`);
+    out.push({ locale, field, text });
+  };
+  for (const [locale, fields] of Object.entries(data?.content && typeof data.content === 'object' ? data.content : {})) {
+    if (!fields || typeof fields !== 'object') continue;
+    for (const [name, value] of Object.entries(fields)) if (!NON_TEXT_FIELD_RX.test(name)) push(locale, name, value);
+  }
+  const walk = (value, locale, field, depth = 0) => {
+    if (typeof value === 'string') return push(locale, field, value);
+    if (!value || typeof value !== 'object' || depth > 3) return;
+    for (const [k, v] of Object.entries(value)) {
+      if (NON_TEXT_FIELD_RX.test(k)) continue;
+      const isLocale = /^(?:it|en|de|fr)$/.test(k);
+      walk(v, isLocale ? k : locale, isLocale ? `${field}` : `${field}.${k}`, depth + 1);
+    }
+  };
+  walk(data?.seo, 'it', 'seo');
+  walk(data?.imageAlt, 'it', 'imageAlt');
+  return out;
+}
+
 /** Il testo senza i bersagli dei link, gli URL e i numeri d'ordine delle liste. */
 function proseWithoutTargets(text) {
   return String(text)
@@ -800,7 +845,7 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
   const allowedNumbers = new Set(numberTokens(source));
   const violations = [];
 
-  for (const { locale, field, text } of articleTexts(data?.content)) {
+  for (const { locale, field, text } of publishedTexts(data)) {
     const stray = [...new Set(numberTokens(proseWithoutTargets(text)).filter((n) => !allowedNumbers.has(n)))];
     if (stray.length) violations.push({ code: 'number-not-in-source', detail: `${locale}.${field}: ${stray.slice(0, 6).join(', ')}` });
     if (CURRENCY_RX.test(text)) violations.push({ code: 'currency-amount', detail: `${locale}.${field}` });
