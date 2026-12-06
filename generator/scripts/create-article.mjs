@@ -801,6 +801,7 @@ import {
 // dati, CANTON_JOBS_FORMAT_SECTIONS): dal dataset degli annunci, solo sopra soglia.
 import {
   CANTON_JOBS_FORMAT_ID,
+  JOBS_FORMAT_POST_REPAIR_REASON,
   JOBS_FORMAT_MAX_ATTEMPTS,
   describeJobsFormatViolations,
   pickJobsFormat,
@@ -23692,7 +23693,7 @@ async function main() {
               if (isDuplicate) captureDuplicateReasons(e.message);
               if (!isDuplicate && !isQualityRejectError(e) && e.topicGateAbort !== true) throw e; // errore d'infrastruttura
               console.error(`\n⚠️  Formato annunci rigettato (${isDuplicate ? 'duplicato' : e.topicGateAbort === true ? 'topic-gate' : 'qualita'}) al tentativo ${attempt}.\n`);
-              RUN_REPORT.notes.push(`Canton jobs format rejected (attempt ${attempt}): ${isDuplicate ? 'duplicate' : e.topicGateAbort === true ? 'topic-gate' : 'quality'}`);
+              RUN_REPORT.notes.push(`Canton jobs format rejected (attempt ${attempt}): ${isDuplicate ? 'duplicate' : e.topicGateAbort === true ? 'topic-gate' : (e.jobsFormatRejectReason || 'quality')}`);
               if (isDuplicate) break; // lo stesso dato dara' lo stesso duplicato
             }
           }
@@ -25908,6 +25909,18 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       error.qualityReject = true;
       throw error;
     }
+  }
+
+  // Formato annunci di lavoro: il guard di prima gira PRIMA della riparazione
+  // della copia dalla fonte, dei metadati e dei link; una riparazione LLM puo'
+  // reintrodurre cifre o importi non supportati. Stesso guard sull'articolo
+  // FINALE, ultimo gate di testo, dopo ogni mutazione (riparazioni, metadati, link) e
+  // prima dell'immagine e di ogni scrittura: se fallisce, nessun file.
+  const jobsFormatFinal = verifyJobsFormatArticle(data, pageContent, { final: true });
+  if (jobsFormatFinal.applies && !jobsFormatFinal.ok) {
+    const error = qualityRejectError(`[jobs-format-post-repair] ${describeJobsFormatViolations(jobsFormatFinal)}`);
+    error.jobsFormatRejectReason = JOBS_FORMAT_POST_REPAIR_REASON;
+    throw error;
   }
 
   // Step 3b: Generate article image through the governed engine.

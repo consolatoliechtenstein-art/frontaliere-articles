@@ -52,7 +52,7 @@
 import '../../../host/cantonSectionsBootstrap.mjs';
 
 import { CANTON_DISPLAY_NAMES as CANTON_DISPLAY_NAMES_I18N } from '../../../engine/shared/cantonDisplayNames.mjs';
-import { cantonCodeOfSection, loadBodyLinkDestinations } from './body-link-destinations.mjs';
+import { cantonCodeOfSection, destinationPaths, loadBodyLinkDestinations } from './body-link-destinations.mjs';
 import { findTemplateClone } from './canton-nonnews.mjs';
 import { CANTON_DISPLAY_NAMES, parseEnabledCantonSections } from './canton-section-profile.mjs';
 import { matchProfessionTitle, taxonomyEntry } from './profession-taxonomy.mjs';
@@ -69,6 +69,9 @@ export const JOBS_FORMAT_MIN_NEW = 12;
 
 /** Finestra di «nuovo» sul `firstSeenAt`: ultime 48 ore (PILOTA.md: 24-48). */
 export const JOBS_FORMAT_WINDOW_HOURS = 48;
+
+/** Motivo nel run report del rifiuto dal guard sull'articolo finale. */
+export const JOBS_FORMAT_POST_REPAIR_REASON = 'jobs-format-post-repair';
 
 export const JOBS_FORMAT_LIST_MIN = 8;
 export const JOBS_FORMAT_LIST_MAX = 15;
@@ -330,6 +333,9 @@ const parseTime = (value) => {
   return Number.isFinite(ms) ? ms : null;
 };
 
+/** Un istante dopo `now` non e' mai valido: nessuna tolleranza sul futuro, in nessun punto. */
+const isAfterNow = (ms, now) => ms > now;
+
 /**
  * L'annuncio nella forma usata dal formato, o `null` se manca un campo che
  * l'elenco richiede (id, slug, titolo, datore, comune, `firstSeenAt` valido e
@@ -344,7 +350,7 @@ function normalizeJob(raw, { now, canonicalize }) {
   const firstSeenMs = parseTime(raw?.firstSeenAt);
   if (!id || !/^[a-z0-9][a-z0-9-]*$/i.test(slug) || !title || !company || !comuneRaw || firstSeenMs === null) return null;
   if (title.length > MAX_TITLE_CHARS || company.length > MAX_COMPANY_CHARS) return null;
-  if (firstSeenMs > now + HOUR_MS) return null;
+  if (isAfterNow(firstSeenMs, now)) return null;
   return { id, slug, title, company, comune: canonicalize(comuneRaw), firstSeenMs };
 }
 
@@ -419,7 +425,7 @@ export function buildJobsDigest({
   const rows = Array.isArray(jobs) ? jobs : [];
   const canonicalize = buildComuneCanonicalizer(rows.map((j) => resolveComune(j)));
   const windowStart = Math.max(now - windowHours * HOUR_MS, Number.isFinite(sinceMs) ? sinceMs : -Infinity);
-  const isNew = (ms) => ms !== null && ms > windowStart && ms <= now + HOUR_MS;
+  const isNew = (ms) => ms !== null && ms > windowStart && !isAfterNow(ms, now);
 
   const agencyRows = [];
   const directRows = [];
@@ -471,7 +477,7 @@ export function buildJobsDigest({
   const trendDays = JOBS_FORMAT_TREND_DAYS * DAY_MS;
   const trendRows = directRows
     .map((raw) => ({ title: cleanText(raw?.title), ms: parseTime(raw?.firstSeenAt) }))
-    .filter((j) => j.title && j.ms !== null && j.ms <= now + HOUR_MS);
+    .filter((j) => j.title && j.ms !== null && !isAfterNow(j.ms, now));
   const currentWeek = countBy(trendRows.filter((j) => j.ms > now - trendDays), (j) => professionOf(j.title));
   const previousWeek = countBy(trendRows.filter((j) => j.ms > now - 2 * trendDays && j.ms <= now - trendDays), (j) => professionOf(j.title));
   const growingProfessions = [...currentWeek]
@@ -660,7 +666,8 @@ export function recentOtherCantonArticles(ledgersBySection, section, { now = Dat
       const entry = readLedgerEntry(value);
       if (!entry?.articleId) continue;
       const ts = parseTime(entry.ts);
-      if (ts !== null && now - ts > windowDays * DAY_MS) continue;
+      // Senza `ts` non si sa quanto sia vecchia: fuori dal confronto recente.
+      if (ts === null || now - ts > windowDays * DAY_MS) continue;
       out.push({ id: entry.articleId, section: name });
     }
   }
@@ -774,15 +781,22 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *
  * @param {{ content?: Record<string, Record<string, unknown>> }} data
  * @param {string} pageContent
+ * @param {{ final?: boolean }} [options] `final`: controllo sull'articolo FINALE, dopo
+ *   riparazioni e arricchimento. Oltre ai percorsi della fonte accetta i link a
+ *   destinazioni di `body-link-destinations.json` (li aggiunge il linker
+ *   deterministico, da un elenco verificato); ogni altro bersaglio resta `foreign-link`.
  * @returns {{ applies: boolean, ok: boolean, violations: Array<{ code: string, detail: string }> }}
  */
-export function verifyJobsFormatArticle(data, pageContent) {
+export function verifyJobsFormatArticle(data, pageContent, { final = false, destinations = loadBodyLinkDestinations() } = {}) {
   const source = typeof pageContent === 'string' ? pageContent : '';
   if (!source.startsWith(JOBS_FORMAT_MARKER)) return { applies: false, ok: true, violations: [] };
 
   const jobPaths = [...source.matchAll(/\| Link: (\/\S+)\s*$/gm)].map((m) => m[1]);
   const pagePaths = [...source.matchAll(/^- Pagina: (\/\S+)/gm)].map((m) => m[1]);
   const allowedPaths = new Set([...jobPaths, ...pagePaths]);
+  if (final) {
+    for (const target of Object.values(destinationPaths('it', destinations))) if (typeof target === 'string') allowedPaths.add(target);
+  }
   const allowedNumbers = new Set(numberTokens(source));
   const violations = [];
 

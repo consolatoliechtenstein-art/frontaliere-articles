@@ -34,10 +34,11 @@ import {
   resolveComune,
   shouldRunJobsFormat,
   verifyJobsFormatArticle,
+  JOBS_FORMAT_POST_REPAIR_REASON,
 } from '../scripts/lib/canton-jobs-format.mjs';
 import { findTemplateClone, jaccard, topicSkeleton } from '../scripts/lib/canton-nonnews.mjs';
 import { buildCantonProfile } from '../scripts/lib/canton-section-profile.mjs';
-import { loadBodyLinkDestinations } from '../scripts/lib/body-link-destinations.mjs';
+import { destinationPaths, loadBodyLinkDestinations } from '../scripts/lib/body-link-destinations.mjs';
 import { EXPECTED_ABSENT_RC_KEYS, RC_TO_ENV } from '../scripts/load-rc-env.mjs';
 import { makeLedgerEntry, newsUrlKey } from '../scripts/lib/source-url-ledger.mjs';
 
@@ -129,6 +130,58 @@ test('create-article: il formato e\' un `if` prima della Fase 2, gated da should
   const iQuality = CREATE_ARTICLE.indexOf('assertGeneratedArticleQuality(data);\n\n  // Step 3d');
   assert.ok(iVerify > 0 && iQuality > iVerify);
   assert.match(CREATE_ARTICLE, /throw qualityRejectError\(`\[jobs-format\] \$\{describeJobsFormatViolations\(jobsFormatVerdict\)\}`\)/);
+});
+
+test('guard finale: gira sull\'articolo FINALE, dopo riparazioni e link e prima di immagine e scritture, con motivo dedicato', () => {
+  const iRepair = CREATE_ARTICLE.lastIndexOf('await repairGeneratedArticleSourceCopy(');
+  const iFinal = CREATE_ARTICLE.indexOf('verifyJobsFormatArticle(data, pageContent, { final: true })');
+  const iImage = CREATE_ARTICLE.indexOf('const imagePath = await generateArticleImage(data');
+  const iLock = CREATE_ARTICLE.indexOf('beginRegisterLock(data.id);', iFinal);
+  assert.ok(iRepair > 0 && iFinal > iRepair && iImage > iFinal && iLock > iImage, 'ordine: riparazione, guard finale, immagine, scrittura');
+  assert.ok(CREATE_ARTICLE.indexOf('verifyJobsFormatArticle(data, pageContent)') < iRepair, 'il guard iniziale resta prima della riparazione');
+  assert.match(CREATE_ARTICLE, /throw error;\n  \}\n\n  \/\/ Step 3b/);
+  assert.match(CREATE_ARTICLE, /\[jobs-format-post-repair\]/);
+  assert.equal(JOBS_FORMAT_POST_REPAIR_REASON, 'jobs-format-post-repair');
+  assert.match(CREATE_ARTICLE, /e\.jobsFormatRejectReason \|\| 'quality'/);
+});
+
+test('guard finale: una riparazione che reintroduce un importo o una cifra non supportata e\' rifiutata', async () => {
+  const r = await pick(freshJobs(14));
+  const repaired = articleFrom(r.sourceContent, { extraBody: `Sono ${r.digest.newCount} annunci nuovi.` });
+  assert.equal(verifyJobsFormatArticle(repaired, r.sourceContent, { final: true }).ok, true);
+  // La riparazione LLM riscrive un paragrafo e vi mette un importo e un numero estranei al dato.
+  repaired.content.it.body2 = 'Il ruolo paga CHF 95000 e ci sono 4321 candidati.';
+  const verdict = verifyJobsFormatArticle(repaired, r.sourceContent, { final: true });
+  assert.equal(verdict.ok, false);
+  assert.ok(verdict.violations.some((v) => v.code === 'currency-amount'));
+  assert.ok(verdict.violations.some((v) => v.code === 'number-not-in-source'));
+});
+
+test('guard finale: accetta i link a destinazioni verificate aggiunti dal linker, rifiuta ogni altro bersaglio', async () => {
+  const r = await pick(freshJobs(14));
+  const destination = Object.values(destinationPaths('it', DEST)).find((t) => typeof t === 'string' && t.startsWith('/'));
+  assert.ok(destination);
+  const withDestination = articleFrom(r.sourceContent, { extraBody: `Vedi [la guida](${destination}).` });
+  assert.equal(verifyJobsFormatArticle(withDestination, r.sourceContent, { final: true }).ok, true);
+  const foreign = articleFrom(r.sourceContent, { extraBody: 'Vedi [qui](/pagina-inventata/).' });
+  assert.ok(verifyJobsFormatArticle(foreign, r.sourceContent, { final: true }).violations.some((v) => v.code === 'foreign-link'));
+});
+
+test('futuro: un firstSeenAt dopo `now` (anche di un minuto) e\' escluso da annunci nuovi, elenco, datori e trend', () => {
+  const future = (minutes, extra = {}) => job({ title: 'Cuoco di sala', company: 'Ristorante Futuro', comune: 'Bern', hoursAgo: -minutes / 60, ...extra });
+  const base = freshJobs(13);
+  const plain = digestOf(base);
+  const withFuture = digestOf([...base, future(1), future(59)]);
+  assert.equal(withFuture.newCount, plain.newCount, 'newCount (isNew)');
+  assert.equal(withFuture.listed.length, plain.listed.length);
+  assert.ok(!withFuture.listed.some((j) => j.company === 'Ristorante Futuro'), 'normalizeJob');
+  assert.deepEqual(withFuture.growingProfessions, plain.growingProfessions);
+  assert.deepEqual(withFuture.newEmployers, plain.newEmployers);
+  // Il trend: tre annunci di una professione nuova a +1 minuto non la fanno comparire in crescita.
+  const trendFuture = Array.from({ length: 6 }, (_, i) => job({ title: 'Cuoco di sala', company: `Trattoria ${i}`, hoursAgo: -1 / 60 }));
+  assert.deepEqual(digestOf([...base, ...trendFuture]).growingProfessions, plain.growingProfessions, 'conteggio trend');
+  // Un annuncio esattamente a `now` e' valido.
+  assert.equal(digestOf([...base, job({ hoursAgo: 0 })]).newCount, plain.newCount + 1);
 });
 
 // ── Agenzie ──────────────────────────────────────────────────────────────────
@@ -501,7 +554,9 @@ test('articoli degli altri cantoni: dai ledger di tutte le sezioni, entro 90 gio
     'canton-gr': { b: makeLedgerEntry('grigioni-oggi', NOW - HOUR), c: old, d: 'storico-senza-data' },
     frontaliere: { e: makeLedgerEntry('frontaliere-oggi', NOW) },
   };
-  assert.deepEqual(recentOtherCantonArticles(ledgers, 'canton-be', { now: NOW }).map((a) => a.id).sort(), ['grigioni-oggi', 'storico-senza-data']);
+  // Senza `ts` (stringa storica o voce senza data) l'eta' e' ignota: fuori dal confronto recente.
+  ledgers['canton-gr'].f = { articleId: 'voce-senza-ts' };
+  assert.deepEqual(recentOtherCantonArticles(ledgers, 'canton-be', { now: NOW }).map((a) => a.id), ['grigioni-oggi']);
 });
 
 test('URL fonte: landing del cantone con il giorno come parametro, chiave del ledger distinta per giorno', async () => {
