@@ -134,6 +134,7 @@ const ROWS = [
   ['sport-estraneo', 'HC Lugano protesta: Novara batte Monza', '', F, T, T],
   ['sport-estraneo', 'HC Lugano protesta, Novara batte Monza', '', F, T, T],
   ['sport-estraneo', 'Novara batte Monza 3-1 a Lugano dopo un incidente a Lugano', '', T, T, T],
+  ['sport-estraneo', 'Incidente a Lugano durante Novara-Monza 3-1', '', T, T, T],
   // il punto e virgola e' una frase nuova: «HC Lugano protesta» e' cronaca di un club ticinese, la partita estranea e' un'altra frase
   ['sport-estraneo', 'HC Lugano protesta; Novara batte Monza 3-1', '', T, T, F],
   ['sport-estraneo', 'Hockey: HC Lugano protesta, il Davos batte il Kloten', '', F, T, T],

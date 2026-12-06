@@ -1494,8 +1494,8 @@ function sentenceParticipation(subject, sentence) {
 
 /**
  * Does a sentence TELL a match as its own event — a «Nome verbo-di-esito Nome» schema that
- * `sportEventTerm` accepts as sport («Novara batte Monza», also with a score) — rather than name a
- * sport word as the occasion of another event («Incidente a Lugano dopo la partita Novara-Monza»)?
+ * `sportEventTerm` accepts as sport («Novara batte Monza») or a validated score («Novara-Monza 3-1») —
+ * rather than name a sport word as the occasion of another event («Incidente a Lugano dopo la partita Novara-Monza»)?
  * The reading is the same as the one of `sportEventTerm`: no schema next to a political signal.
  *
  * @param {string} text
@@ -1504,6 +1504,7 @@ function sentenceParticipation(subject, sentence) {
 export function tellsMatch(text) {
   if (!text || typeof text !== 'string') return false;
   for (const sentence of sentencesOf(text)) {
+    // A validated score describes a match on its own, even without an outcome verb.
     if (sportEventTerm(sentence) === 'punteggio') return true;
     const tokens = tokensOf(sentence);
     const { schema, sides } = outcomeSchema(tokens);
