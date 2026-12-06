@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "section": "canton-fr",
+  "articleId": "cruscotto-energia-friburgo-comuni",
+  "sourceUrl": "https://latele.ch/articles/nouveau-tableau-de-bord-de-l-energie-dans-le-canton-de-fribourg",
+  "sourceContext": {
+    "url": "https://latele.ch/articles/nouveau-tableau-de-bord-de-l-energie-dans-le-canton-de-fribourg",
+    "headline": "Fribourg : un tableau de bord de l’énergie pour chaque commune",
+    "date": "2026-12-06T09:41:00.000Z",
+    "_cantonSourceUrl": "https://latele.ch/feed",
+    "source": "latele.ch",
+    "relatedHeadlines": []
+  },
+  "pageContent": "Un nouveau tableau de bord de l’énergie permet l'accès aux données du canton de Fribourg et de chaque commune en quelques clics. Il rend visible la production solaire en hausse, les chauffages fossiles remplacés ou les émissions de CO2 liées au chauffage en baisse.Destiné à un large public, aux professionnels et en particulier aux personnes en charge de l’énergie dans les communes, le nouvel outil livre des valeurs actuelles pour le canton de Fribourg et les communes, a indiqué récemment la Direction de l’économie, de l’emploi et de la formation professionnelle (DEEF).L'instrument est le fruit d’une collaboration entre le Service de la statistique et de la donnée et le Service de l’énergie. Il présente les chiffres clés de la production d’électricité, du chauffage des bâtiments et des subventions, précise le communiqué publié par la direction du conseiller d'Etat Olivier Curty.Evolution à suivreLe tableau de bord permet de suivre les tendances pour tout le canton et, en sélectionnant une commune, d’accéder aux indicateurs qui la concernent. Les données montrent ainsi que le solaire connaît une croissance soutenue depuis 2010, même si l’hydraulique constitue un socle stable de la production d’électricité.La puissance photovoltaïque installée atteint 1218 watts par habitant à Fribourg, contre 824 en moyenne suisse. Les chauffages renouvelables deviennent eux la norme, les chauffages à énergies fossiles reculant \"massivement\". En 2025, 98% des autorisations de renouvellement concernaient des installations renouvelables.Les émissions de CO2 liées au chauffage des bâtiments reculent depuis 1990. Cette baisse intervient, malgré une augmentation sensible du nombre de bâtiments. Les subventions accompagnent en outre la transition. Entre 2017 et 2025, 186 millions de francs d'aides publiques ont été promis, relève la DEEF.Au fil du tempsLes montants évoluent au fil des ans et selon les catégories de mesures de soutien, rappelle le communiqué. Le tableau de bord propose donc trois thématiques, chacune au niveau du canton et de chaque commune: la production d’électricité, le chauffage des bâtiments et les subventions.Le chauffage des bâtiments se décline de son côté en trois volets: les émissions de CO2, le parc immobilier selon l’énergie de chauffage principale et le renouvellement des installations. Les données proviennent de sources fédérales et cantonales et sont actualisées régulièrement.Enfin, un lien sous chaque graphique renvoie à la source de données. L’outil est appelé à s’enrichir et complète les pages web déjà en ligne sur la consommation et l’approvisionnement en énergie.",
+  "sourceDate": "2026-12-06T08:41:00.000Z",
+  "sourceTitle": "Fribourg : un tableau de bord de l’énergie pour chaque commune\nFribourg : un tableau de bord de l’énergie pour chaque commune - La Télé",
+  "data": {
+    "id": "cruscotto-energia-friburgo-comuni",
+    "category": "novita",
+    "image": "bellinzona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "Photorealistic editorial DSLR image of an energy dashboard being viewed on a computer in a municipal office in Fribourg, with rooftops and discreet solar panels visible outside. Natural daylight, candid documentary composition, realistic Swiss setting, no readable text or logos.",
+    "imageAlt": {
+      "it": "Cruscotto energetico illustrativo consultato in un ufficio, con tetti e pannelli solari sullo sfondo.",
+      "en": "Illustrative energy dashboard viewed in an office, with rooftops and solar panels in the background.",
+      "de": "Illustratives Energie-Dashboard in einem Büro, mit Dächern und Solarpanels im Hintergrund.",
+      "fr": "Tableau de bord énergétique illustratif consulté dans un bureau, avec des toits et des panneaux solaires en arrière-plan."
+    },
+    "slugs": {
+      "it": "cruscotto-energia-friburgo-comuni",
+      "en": "fribourg-energy-dashboard-communes",
+      "de": "energie-dashboard-freiburg-gemeinden",
+      "fr": "tableau-bord-energie-fribourg-communes"
+    },
+    "content": {
+      "it": {
+        "title": "Friburgo: nuovo cruscotto per i dati sull'energia",
+        "excerpt": "A Friburgo il fotovoltaico installato è di 1.218 W per abitante, contro 824 W in Svizzera; nel 2025, il 98% dei rinnovi autorizzati era rinnovabile.",
+        "body1": "## In breve\n- Il cruscotto mostra dati energetici cantonali e comunali.\n- Il fotovoltaico installato raggiunge 1.218 W per abitante a Friburgo.\n- Nel 2025, il 98% dei rinnovi autorizzati riguardava impianti rinnovabili.\n\n## Fatti chiave\n- Territorio: Cantone di Friburgo e ogni comune\n- Temi: produzione elettrica, riscaldamento degli edifici e sussidi\n- Fotovoltaico: 1.218 W per abitante a Friburgo; media svizzera 824 W\n- Rinnovi autorizzati nel 2025: 98% per impianti rinnovabili\n- Aiuti pubblici: CHF 186 milioni promessi tra il 2017 e il 2025\n- Dati: fonti federali e cantonali, aggiornati regolarmente\n\n### Un cruscotto cantonale, con accesso ai dati comunali\nIl Cantone di Friburgo dispone di un nuovo cruscotto dell'energia che consente di accedere in pochi clic ai dati cantonali e a quelli di ogni comune. La Télé riferisce che lo strumento è destinato a un pubblico ampio e ai professionisti, con un'attenzione particolare alle persone incaricate dell'energia nelle amministrazioni comunali. La disponibilità è stata indicata recentemente dalla direzione del consigliere di Stato Olivier Curty, nel comunicato citato dalla testata.\n\nL'interfaccia è frutto della collaborazione tra il Servizio della statistica e dei dati e il Servizio dell'energia. La sua funzione è rendere consultabili valori attuali su tre ambiti: produzione di elettricità, riscaldamento degli edifici e sussidi. La consultazione può restare sul quadro complessivo del cantone oppure passare agli indicatori relativi a un comune, selezionandolo nel cruscotto.\n\nLa comunicazione presenta lo strumento anche come un modo per seguire le tendenze energetiche locali. Tra gli sviluppi che rende visibili figurano la crescita della produzione solare, la sostituzione dei riscaldamenti a combustibili fossili e la diminuzione delle emissioni di CO2 legate al riscaldamento. Il servizio non è descritto soltanto per gli specialisti: comprende anche le persone che seguono l'energia a livello comunale e offre dati riferiti al territorio di cui si occupano. La distinzione tra livello cantonale e comunale è quindi parte centrale dell'accesso annunciato, insieme alla possibilità di consultare le diverse aree tematiche in un unico strumento.",
+        "body2": "### Cosa mostrano i valori e come leggerli\nIl dato sul fotovoltaico permette un confronto diretto: a Friburgo la potenza installata è pari a 1.218 watt per abitante, contro una media svizzera di 824 watt. La differenza aritmetica è di 394 watt per abitante, calcolata sottraendo 824 da 1.218. È un confronto tra i due valori riportati, non una misura della produzione effettiva di elettricità in un determinato periodo: la fonte parla di potenza fotovoltaica installata.\n\nIl cruscotto segnala inoltre una crescita sostenuta del solare dal 2010, mentre l'energia idraulica resta una base stabile della produzione elettrica. La fonte affianca quindi una tendenza in crescita a una componente descritta come stabile, senza indicare in questo testo i valori annuali delle due fonti o la loro quota nella produzione complessiva. Non è possibile ricavare da queste sole indicazioni un ritmo annuo di crescita.\n\nPer il riscaldamento, il 98% delle autorizzazioni di rinnovo nel 2025 riguardava impianti rinnovabili. La percentuale si riferisce alle autorizzazioni, non al numero di impianti installati o alla composizione complessiva degli edifici. La comunicazione dice anche che i riscaldamenti rinnovabili stanno diventando la norma e che quelli a energie fossili arretrano nettamente, ma non fornisce in questo passaggio un conteggio assoluto delle autorizzazioni.\n\nSul fronte degli aiuti, tra il 2017 e il 2025 sono stati promessi CHF 186 milioni di fondi pubblici. Si tratta di un importo riferito all'intero intervallo: il testo non ne presenta una ripartizione annuale. La fonte precisa che i montanti variano nel tempo e secondo le categorie di sostegno, perciò il totale non va letto come un importo identico assegnato ogni anno o a ciascun tipo di misura.",
+        "body3": "### Dati, categorie e limiti della descrizione\nIl cruscotto organizza i contenuti in tre temi, consultabili sia per il cantone sia per ogni comune: produzione di elettricità, riscaldamento degli edifici e sussidi. Nel tema del riscaldamento, la fonte distingue tre aspetti: le emissioni di CO2, il parco immobiliare classificato secondo l'energia principale usata per riscaldare e il rinnovo degli impianti. Questa articolazione consente di separare le informazioni sulle emissioni da quelle sulla composizione degli edifici e sulle autorizzazioni di sostituzione.\n\nI dati provengono da fonti federali e cantonali e, secondo il comunicato, vengono aggiornati regolarmente. Non è indicata una cadenza precisa degli aggiornamenti. Sotto ciascun grafico è inoltre presente un collegamento alla fonte del dato, così che il riferimento possa essere consultato partendo dalla singola rappresentazione. La descrizione non specifica quali fonti siano associate a ogni indicatore, ma chiarisce che la provenienza è federale o cantonale.\n\nLa notizia descrive la disponibilità di indicatori per ciascun comune, ma non riporta i relativi valori comunali: per passare dal dato generale a quello locale occorre selezionare il comune nello strumento. Non fornisce nemmeno una serie numerica completa per ogni anno o una ripartizione dei CHF 186 milioni per categoria di sussidio. Questi limiti riguardano le informazioni riportate nell'annuncio, non la disponibilità dei dati nel cruscotto.\n\nIl servizio è presentato come uno strumento destinato ad arricchirsi nel tempo e a completare le pagine web già disponibili sulla consumazione e sull'approvvigionamento energetico. La fonte non anticipa quali indicatori saranno aggiunti né quando. Per ora, la descrizione consente di conoscere le tre aree consultabili, i livelli territoriale e comunale, la provenienza generale dei dati e il collegamento alle fonti sotto i grafici.",
+        "faq": [
+          {
+            "q": "Quali dati offre il cruscotto energetico di Friburgo?",
+            "a": "Il cruscotto dà accesso ai dati energetici del Cantone di Friburgo e di ogni comune. I temi consultabili sono la produzione di elettricità, il riscaldamento degli edifici e i sussidi. Lo strumento, frutto della collaborazione tra il Servizio della statistica e dei dati e il Servizio dell'energia, si rivolge a un pubblico ampio, inclusi professionisti e persone incaricate dell'energia nelle amministrazioni comunali."
+          },
+          {
+            "q": "Quali dati riporta su fotovoltaico e rinnovi degli impianti?",
+            "a": "A Friburgo la potenza fotovoltaica installata è di 1.218 watt per abitante, contro una media svizzera di 824 watt. Nel 2025, il 98% delle autorizzazioni di rinnovo riguardava impianti rinnovabili; la percentuale riguarda le autorizzazioni, non gli impianti effettivamente installati o l'intero parco immobiliare. Il cruscotto segnala anche una crescita sostenuta del solare dal 2010 e una base idraulica stabile."
+          },
+          {
+            "q": "Quanto ammontano gli aiuti pubblici e da dove arrivano i dati?",
+            "a": "Tra il 2017 e il 2025 sono stati promessi CHF 186 milioni di fondi pubblici. La cifra copre l'intero intervallo e non è ripartita anno per anno né per categoria: gli importi variano nel tempo e secondo le categorie di sostegno. Il cruscotto utilizza fonti federali e cantonali, aggiornate regolarmente, ma la descrizione non specifica la cadenza degli aggiornamenti né le fonti associate a ogni singolo indicatore."
+          }
+        ]
+      },
+      "en": {
+        "title": "Fribourg: new dashboard for energy data",
+        "excerpt": "In Fribourg, installed photovoltaic capacity is 1,218 W per inhabitant, compared with 824 W in Switzerland; in 2025, 98% of authorized renewals were renewable.",
+        "body3": "### Data, categories and limits of the description\nThe dashboard organizes content into three themes, available both for the canton and for each municipality: electricity production, building heating and subsidies. In the heating theme, the source distinguishes three aspects: CO2 emissions, the building stock classified according to the main energy source used for heating, and the renewal of heating systems. This structure makes it possible to separate information on emissions from information on the composition of buildings and on replacement permits.\n\nThe data come from federal and cantonal sources and, according to the press release, are updated regularly. No precise update schedule is indicated. A link to the data source is also provided below each chart, so the reference can be consulted starting from the individual visualization. The description does not specify which sources are associated with each indicator, but makes clear that the data come from federal or cantonal sources.\n\nThe news item describes the availability of indicators for each municipality, but does not report the corresponding municipal values: to move from the general data to local data, users need to select the municipality in the tool. It also does not provide a complete numerical series for each year or a breakdown of the CHF 186 million by subsidy category. These limits concern the information reported in the announcement, not the availability of data in the dashboard.\n\nThe service is presented as a tool that will be expanded over time and complement the existing web pages on energy consumption and supply. The source does not indicate which indicators will be added or when. For now, the description provides information on the three areas available, the territorial and municipal levels, the general provenance of the data, and the links to sources below the charts.",
+        "faq": [
+          {
+            "q": "What data does Fribourg's energy dashboard offer?",
+            "a": "The dashboard provides access to energy data for the Canton of Fribourg and every municipality. The topics available for consultation are electricity production, building heating and subsidies. The tool, the result of collaboration between the Statistical and Data Service and the Energy Service, is aimed at a broad audience, including professionals and people responsible for energy in municipal administrations."
+          },
+          {
+            "q": "What data does it report on photovoltaics and plant renewals?",
+            "a": "At Fribourg, installed photovoltaic capacity is 1.218 watts per inhabitant, compared with a Swiss average of 824 watts. In 2025, 98% of renewal permits concerned renewable systems; the percentage refers to permits, not systems actually installed or the entire building stock. The dashboard also indicates sustained growth in solar since 2010 and a stable hydropower base."
+          },
+          {
+            "q": "How much do public subsidies amount to, and where does the data come from?",
+            "a": "Between 2017 and 2025, CHF 186 million in public funds was pledged. The figure covers the entire period and is not broken down year by year or by category: the amounts vary over time and by support category. The dashboard uses federal and cantonal sources, updated regularly, but the description does not specify the frequency of updates or the sources associated with each individual indicator."
+          }
+        ]
+      },
+      "de": {
+        "title": "Freiburg: neues Dashboard für Energiedaten",
+        "excerpt": "In Freiburg beträgt die installierte Photovoltaikleistung 1.218 W pro Einwohner, gegenüber 824 W in der Schweiz; 2025 waren 98% der genehmigten Erneuerungen erneuerbar.",
+        "body1": "## Auf einen Blick\n- Das Dashboard zeigt Energiekennzahlen des Kantons und der Gemeinden.\n- Die installierte Photovoltaikleistung erreicht in Freiburg 1.218 W pro Einwohner.\n- 2025 betrafen 98% der genehmigten Erneuerungen erneuerbare Anlagen.\n\n## Wichtige Fakten\n- Gebiet: Kanton Freiburg und jede Gemeinde\n- Themen: Stromerzeugung, Gebäudeheizung und Fördermittel\n- Photovoltaik: 1.218 W pro Einwohner in Freiburg; Schweizer Durchschnitt 824 W\n- 2025 genehmigte Erneuerungen: 98% für erneuerbare Anlagen\n- Öffentliche Fördermittel: CHF 186 Millionen zwischen 2017 und 2025 zugesagt\n- Daten: eidgenössische und kantonale Quellen, regelmäßig aktualisiert\n\n### Ein kantonales Dashboard mit Zugang zu Gemeindedaten\nDer Kanton Freiburg verfügt über ein neues Energiedashboard, das mit wenigen Klicks den Zugriff auf kantonale Daten und Daten jeder Gemeinde ermöglicht. La Télé berichtet, dass sich das Instrument an ein breites Publikum und an Fachleute richtet, mit besonderem Augenmerk auf die für Energie zuständigen Personen in den Gemeindeverwaltungen. Die Verfügbarkeit wurde kürzlich von der Direktion von Staatsrat Olivier Curty in der von dem Medium zitierten Mitteilung bekannt gegeben.\n\nDie Benutzeroberfläche ist das Ergebnis der Zusammenarbeit zwischen dem Amt für Statistik und Daten und dem Amt für Energie. Ihre Funktion besteht darin, aktuelle Werte zu drei Bereichen abrufbar zu machen: Stromerzeugung, Gebäudeheizung und Fördermittel. Die Abfrage kann sich auf die Gesamtübersicht des Kantons beschränken oder zu den Indikatoren einer Gemeinde wechseln, indem diese im Dashboard ausgewählt wird.\n\nIn der Mitteilung wird das Instrument auch als Möglichkeit dargestellt, lokale Energietrends zu verfolgen. Zu den Entwicklungen, die es sichtbar macht, gehören der Anstieg der Solarproduktion, der Ersatz von Heizungen mit fossilen Brennstoffen und der Rückgang der CO2-Emissionen im Zusammenhang mit dem Heizen. Der Dienst wird nicht nur für Fachleute beschrieben: Er umfasst auch Personen, die sich auf Gemeindeebene mit Energie befassen, und bietet Daten zu dem Gebiet, für das sie zuständig sind. Die Unterscheidung zwischen kantonaler und kommunaler Ebene ist daher ein zentraler Bestandteil des angekündigten Zugangs, zusammen mit der Möglichkeit, die verschiedenen Themenbereiche in einem einzigen Instrument abzurufen.",
+        "body3": "### Daten, Kategorien und Grenzen der Beschreibung\nDas Dashboard gliedert die Inhalte in drei Themen, die sowohl für den Kanton als auch für jede Gemeinde abgerufen werden können: Stromerzeugung, Beheizung von Gebäuden und Subventionen. Beim Thema Heizung unterscheidet die Quelle drei Aspekte: die CO2-Emissionen, den Gebäudebestand, klassifiziert nach der hauptsächlich zum Heizen verwendeten Energie, und die Erneuerung der Anlagen. Diese Gliederung ermöglicht es, Informationen zu den Emissionen von jenen zur Zusammensetzung der Gebäude und zu den Bewilligungen für den Ersatz zu trennen.\n\nDie Daten stammen aus Bundes- und Kantonsquellen und werden laut Mitteilung regelmäßig aktualisiert. Eine genaue Aktualisierungshäufigkeit wird nicht angegeben. Unter jedem Diagramm befindet sich außerdem ein Link zur Datenquelle, sodass die Referenz ausgehend von der einzelnen Darstellung aufgerufen werden kann. Die Beschreibung gibt nicht an, welche Quellen den einzelnen Indikatoren zugeordnet sind, stellt jedoch klar, dass die Daten aus Bundes- oder Kantonsquellen stammen.\n\nDer Beitrag beschreibt, dass Indikatoren für jede Gemeinde verfügbar sind, nennt jedoch nicht die entsprechenden Gemeindewerte: Um von den allgemeinen zu den lokalen Daten zu wechseln, muss im Tool die Gemeinde ausgewählt werden. Er enthält auch keine vollständige Zahlenreihe für jedes Jahr und keine Aufschlüsselung der CHF 186 Millionen nach Subventionskategorie. Diese Einschränkungen betreffen die in der Ankündigung wiedergegebenen Informationen, nicht die Verfügbarkeit der Daten im Dashboard.\n\nDer Dienst wird als ein Instrument vorgestellt, das im Laufe der Zeit erweitert werden und die bereits verfügbaren Webseiten zum Energieverbrauch und zur Energieversorgung ergänzen soll. Die Quelle greift nicht vor, welche Indikatoren hinzugefügt werden oder wann. Vorerst ermöglicht die Beschreibung, die drei abrufbaren Bereiche, die territoriale und kommunale Ebene, die allgemeine Herkunft der Daten sowie den Link zu den Quellen unter den Diagrammen kennenzulernen.",
+        "faq": [
+          {
+            "q": "Welche Daten bietet das Energie-Dashboard von Freiburg?",
+            "a": "Das Dashboard bietet Zugang zu den Energiedaten des Kantons Freiburg und jeder Gemeinde. Die Themen, zu denen Daten abgerufen werden können, sind die Stromproduktion, die Beheizung von Gebäuden und die Subventionen. Das Instrument, das aus der Zusammenarbeit zwischen dem Amt für Statistik und Daten und dem Amt für Energie hervorgegangen ist, richtet sich an ein breites Publikum, darunter Fachleute und die für Energie zuständigen Personen in den Gemeindeverwaltungen."
+          },
+          {
+            "q": "Welche Daten weist es zu Photovoltaik und zur Erneuerung der Anlagen aus?",
+            "a": "In Freiburg beträgt die installierte Photovoltaikleistung 1.218 Watt pro Einwohner, gegenüber einem Schweizer Durchschnitt von 824 Watt. Im Jahr 2025 betrafen 98 % der Erneuerungsgenehmigungen erneuerbare Anlagen; der Prozentsatz bezieht sich auf die Genehmigungen, nicht auf die tatsächlich installierten Anlagen oder den gesamten Gebäudebestand. Das Dashboard weist auch auf ein nachhaltiges Wachstum der Solarenergie seit 2010 und eine stabile Wasserkraftbasis hin."
+          },
+          {
+            "q": "Wie hoch sind die öffentlichen Fördermittel und woher stammen die Daten?",
+            "a": "Zwischen 2017 und 2025 wurden CHF 186 Millionen an öffentlichen Mitteln zugesagt. Der Betrag deckt den gesamten Zeitraum ab und ist weder nach Jahren noch nach Kategorien aufgeschlüsselt: Die Beträge variieren im Laufe der Zeit und je nach Förderkategorie. Das Dashboard verwendet regelmäßig aktualisierte Bundes- und Kantonsquellen, aber die Beschreibung gibt weder die Häufigkeit der Aktualisierungen noch die den einzelnen Indikatoren zugeordneten Quellen an."
+          }
+        ],
+        "body2": "### Was die Werte zeigen und wie man sie liest\nDer Photovoltaikwert ermöglicht einen direkten Vergleich: In Friburgo beträgt die installierte Leistung 1.218 Watt pro Einwohner, gegenüber einem Schweizer Durchschnitt von 824 Watt. Die arithmetische Differenz beträgt 394 Watt pro Einwohner, berechnet durch Abziehen von 824 von 1.218. Es ist ein Vergleich der beiden angegebenen Werte, keine Messung der tatsächlichen Stromerzeugung in einem bestimmten Zeitraum: Die Quelle spricht von installierter Photovoltaikleistung.\n\nDas Dashboard weist außerdem auf ein anhaltendes Wachstum der Solarenergie seit 2010 hin, während die Wasserkraft eine stabile Grundlage der Stromproduktion bleibt. Die Quelle stellt somit einen wachsenden Trend einer als stabil beschriebenen Komponente gegenüber, ohne in diesem Text die Jahreswerte der beiden Energiequellen oder ihren Anteil an der Gesamtproduktion anzugeben. Aus diesen Angaben allein lässt sich keine jährliche Wachstumsrate ableiten.\n\nBei der Heizung betrafen 98% der Erneuerungsgenehmigungen im Jahr 2025 erneuerbare Anlagen. Der Prozentsatz bezieht sich auf die Genehmigungen, nicht auf die Zahl der installierten Anlagen oder die Gesamtzusammensetzung der Gebäude. Die Mitteilung sagt auch, dass erneuerbare Heizungen zur Norm werden und dass Heizungen mit fossilen Energieträgern deutlich zurückgehen, liefert in diesem Abschnitt jedoch keine absolute Zahl der Genehmigungen.\n\nBei den Fördermitteln wurden zwischen 2017 und 2025 CHF 186 Millionen an öffentlichen Geldern zugesagt. Es handelt sich um einen Betrag für den gesamten Zeitraum: Der Text enthält keine jährliche Aufschlüsselung. Die Quelle präzisiert, dass die Beträge im Laufe der Zeit und je nach Förderkategorie variieren; daher ist die Gesamtsumme nicht als ein Betrag zu verstehen, der jedes Jahr oder jeder Maßnahmenart in gleicher Höhe zugewiesen wurde."
+      },
+      "fr": {
+        "title": "Fribourg : nouveau tableau de bord pour les données sur l’énergie",
+        "excerpt": "À Fribourg, le photovoltaïque installé atteint 1.218 W par habitant, contre 824 W en Suisse ; en 2025, 98% des renouvellements autorisés étaient renouvelables.",
+        "body1": "## En bref\n- Le tableau de bord présente des données énergétiques cantonales et communales.\n- La puissance photovoltaïque installée atteint 1.218 W par habitant à Fribourg.\n- En 2025, 98 % des renouvellements autorisés concernaient des installations renouvelables.\n\n## Faits clés\n- Territoire : canton de Fribourg et chaque commune\n- Thèmes : production d’électricité, chauffage des bâtiments et subventions\n- Photovoltaïque : 1.218 W par habitant à Fribourg ; moyenne suisse 824 W\n- Renouvellements autorisés en 2025 : 98 % pour les installations renouvelables\n- Aides publiques : CHF 186 millions promis entre 2017 et 2025\n- Données : sources fédérales et cantonales, mises à jour régulièrement\n\n### Un tableau de bord cantonal, avec accès aux données communales\nLe canton de Fribourg dispose d’un nouveau tableau de bord de l’énergie qui permet d’accéder en quelques clics aux données cantonales et à celles de chaque commune. La Télé rapporte que l’outil s’adresse à un large public et aux professionnels, avec une attention particulière aux personnes chargées de l’énergie dans les administrations communales. La disponibilité a été annoncée récemment par la direction du conseiller d’État Olivier Curty, dans le communiqué cité par le média.\n\nL’interface est le fruit de la collaboration entre le Service de la statistique et des données et le Service de l’énergie. Sa fonction est de rendre consultables des valeurs actuelles dans trois domaines : la production d’électricité, le chauffage des bâtiments et les subventions. La consultation peut rester au niveau de la vue d’ensemble du canton ou passer aux indicateurs relatifs à une commune, en la sélectionnant dans le tableau de bord.\n\nLa communication présente également l’outil comme un moyen de suivre les tendances énergétiques locales. Parmi les évolutions qu’il rend visibles figurent la croissance de la production solaire, le remplacement des systèmes de chauffage à combustibles fossiles et la diminution des émissions de CO2 liées au chauffage. Le service n’est pas présenté uniquement comme destiné aux spécialistes : il concerne aussi les personnes qui suivent les questions énergétiques au niveau communal et propose des données relatives au territoire dont elles s’occupent. La distinction entre les niveaux cantonal et communal est donc au cœur de l’accès annoncé, de même que la possibilité de consulter les différents domaines thématiques dans un seul outil.",
+        "body3": "### Données, catégories et limites de la description\nLe tableau de bord organise les contenus en trois thèmes, consultables aussi bien pour le canton que pour chaque commune : production d’électricité, chauffage des bâtiments et subventions. Dans le thème du chauffage, la source distingue trois aspects : les émissions de CO2, le parc immobilier classé selon l’énergie principale utilisée pour le chauffage et le renouvellement des installations. Cette articulation permet de séparer les informations sur les émissions de celles sur la composition des bâtiments et sur les autorisations de remplacement.\n\nLes données proviennent de sources fédérales et cantonales et, selon le communiqué, sont régulièrement mises à jour. Aucune périodicité précise des mises à jour n’est indiquée. Sous chaque graphique se trouve également un lien vers la source de la donnée, afin que la référence puisse être consultée à partir de la représentation correspondante. La description ne précise pas quelles sources sont associées à chaque indicateur, mais indique clairement que leur provenance est fédérale ou cantonale.\n\nL’article décrit la disponibilité d’indicateurs pour chaque commune, mais ne rapporte pas les valeurs communales correspondantes : pour passer de la donnée générale à la donnée locale, il faut sélectionner la commune dans l’outil. Il ne fournit pas non plus de série numérique complète pour chaque année ni de répartition des CHF 186 millions par catégorie de subvention. Ces limites concernent les informations rapportées dans l’annonce, et non la disponibilité des données dans le tableau de bord.\n\nLe service est présenté comme un outil destiné à s’enrichir au fil du temps et à compléter les pages web déjà disponibles sur la consommation et l’approvisionnement énergétique. La source ne précise pas quels indicateurs seront ajoutés ni quand. Pour l’instant, la description permet de connaître les trois domaines consultables, les niveaux cantonal et communal, la provenance générale des données ainsi que le lien vers les sources sous les graphiques.",
+        "faq": [
+          {
+            "q": "Quelles données le tableau de bord énergétique de Fribourg fournit-il ?",
+            "a": "Le tableau de bord donne accès aux données énergétiques du canton de Fribourg et de chaque commune. Les thèmes consultables sont la production d’électricité, le chauffage des bâtiments et les subventions. Cet outil, fruit de la collaboration entre le Service de la statistique et des données et le Service de l’énergie, s’adresse à un large public, y compris aux professionnels et aux personnes chargées de l’énergie dans les administrations communales."
+          },
+          {
+            "q": "Quelles données présente-t-il sur le photovoltaïque et le renouvellement des installations ?",
+            "a": "À Fribourg, la puissance photovoltaïque installée est de 1.218 watts par habitant, contre une moyenne suisse de 824 watts. En 2025, 98% des autorisations de rénovation concernaient des installations renouvelables ; ce pourcentage concerne les autorisations, et non les installations effectivement mises en service ni l’ensemble du parc immobilier. Le tableau de bord signale également une forte croissance du solaire depuis 2010 et une base hydraulique stable."
+          },
+          {
+            "q": "À combien s’élèvent les aides publiques et d’où proviennent les données ?",
+            "a": "Entre 2017 et 2025, CHF 186 millions de fonds publics ont été promis. Ce montant couvre l’ensemble de la période et n’est ventilé ni par année ni par catégorie : les montants varient dans le temps et selon les catégories de soutien. Le tableau de bord utilise des sources fédérales et cantonales, régulièrement mises à jour, mais la description ne précise ni la fréquence des mises à jour ni les sources associées à chaque indicateur."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Friburgo: nuovo cruscotto per i dati sull'energia",
+      "description": "Il nuovo cruscotto del Cantone di Friburgo rende consultabili i dati su elettricità, riscaldamento e sussidi, a livello cantonale e comunale.",
+      "keywords": "frontalieri, ticino, svizzera, italia, friburgo, nuovo, cruscotto, dati",
+      "ogTitle": "Friburgo, il cruscotto dell'energia arriva ai comuni",
+      "ogDescription": "Il cruscotto raccoglie dati energetici del Cantone di Friburgo e dei comuni.",
+      "headline": "Friburgo: nuovo cruscotto per i dati sull'energia",
+      "breadcrumbName": "Energia a Friburgo"
+    },
+    "author": {
+      "slug": "redazione",
+      "name": "Redazione Frontaliere Ticino",
+      "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [
+    "en.body1",
+    "en.body2",
+    "fr.body2"
+  ],
+  "createdAt": "2026-12-06T13:54:14.650Z",
+  "updatedAt": "2026-12-06T14:01:33.059Z",
+  "verifiedAt": "2026-12-06T13:54:14.650Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body3",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "de.title",
+    "de.excerpt",
+    "de.body1",
+    "de.body2",
+    "de.body3",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body1",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a"
+  ]
+}
