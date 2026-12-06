@@ -296,12 +296,11 @@ test('review a71c447 #1: «per» non prova un anno, quindi «per 2024 famiglie»
 });
 
 test('review a71c447 #2: la normalizzazione ordinale non rompe le associazioni (stesso span)', async () => {
-  await accepts(
-    'Il 3° trimestre chiude in positivo.',
-    'Il trimestre 3 chiude in positivo.',
-    'it',
-    '«3° trimestre» -> «trimestre 3»',
-  );
+  const lines = [];
+  const source = 'Alfa 3° trimestre chiude in positivo.';
+  const translated = 'Alfa trimestre 3 chiude in positivo.';
+  assert.equal(await validated(source, translated, 'it', lines), translated);
+  assert.ok(!lines.some((line) => line.startsWith(SIGNAL)), 'l’ordinale normalizzato non deve produrre un segnale di associazione');
   await rejects(
     'Il 3° trimestre chiude in positivo.',
     'Il trimestre 4 chiude in positivo.',
