@@ -72,10 +72,12 @@
  *         senza articolo («à/de/par Fribourg») e «Fribourg:» a inizio titolo. Per i toponimi che
  *         sono anche parole comuni («Bulle», «Gruyère», «Rotkreuz») servono preposizioni locative
  *         vere (à, de, en, au, in, bei…) o la sigla: l'articolo da solo non basta.
- *   - MARCATORI ESTERI, elenco chiuso di parole intere, nella STESSA FRASE della menzione:
+ *   - FORMA CANTONALE ESPLICITA («Kanton/canton/cantone + nome»: «Kanton Zug», «Kanton Freiburg», «canton de
+ *     Fribourg», «Kanton Neuenburg»): non e' ambigua, e' SEMPRE l'ancora del suo cantone, e nessun marcatore
+ *     (estero o ferroviario, in qualunque frase) la annulla. «Zug ZG» (sigla) resiste solo al lessico ferroviario.
+ *   - MARCATORI ESTERI, elenco chiuso di parole intere, delle occorrenze NUDE, nella STESSA FRASE della menzione:
  *       · Zug: il lessico ferroviario (SBB, Bahn, Bahnhof, Gleis, Fahrplan, S-Bahn…) e gli Stati
- *         e Laender esteri (Bayern, Bavière, Österreich, Italien, Deutschland…). «Kanton Zug» e
- *         «Zug ZG» sono sempre il cantone: il lessico ferroviario non li annulla;
+ *         e Laender esteri (Bayern, Bavière, Österreich, Italien, Deutschland…);
  *       · Freiburg/Fribourg e Neuenburg: Breisgau, Baden-Württemberg, SC Freiburg, Deutschland,
  *         Germany, Allemagne, BW, Südbaden, Schwarzwald, Bundesliga e gli Stati esteri; per
  *         Neuenburg anche «Neuenburg am Rhein».
@@ -105,7 +107,8 @@
  *     legame positivo («Kanton Freiburg», «canton de Fribourg», «Freiburger» +
  *     sostantivo istituzionale, «Freiburg:» + forma istituzionale) e nessun
  *     marcatore estero (Breisgau, Baden-Württemberg, Schwarzwald, Bundesliga…) nella
- *     stessa frase: nemmeno un riferimento esplicito al cantone lo scavalca li';
+ *     stessa frase; una forma cantonale ESPLICITA («Kanton Freiburg», «canton de Fribourg») non e'
+ *     ambigua e nessun marcatore la annulla;
  *   - «Basel» e' la citta' e il cantone, e «Basel-Stadt»/«Basel-Landschaft»
  *     stanno nello stesso gruppo URL (BASILEA); «Basel III», il «Basler
  *     Ausschuss», «Art Basel Miami» e «Neuenburg am Rhein» sono cancellati;
@@ -665,6 +668,7 @@ const NEUENBURG_AM_RHEIN_RE = new RegExp(`${BEFORE}neuenburg${SEP}am${SEP}rhein$
 const neuenburgForeignMarker = (sentence) => freiburgForeignMarker(sentence) || NEUENBURG_AM_RHEIN_RE.test(sentence);
 /** Zug: geografia estera nella frase, e il lessico ferroviario salvo che la menzione sia «Kanton Zug» (il cantone, qualunque contesto ci sia intorno). */
 const zugForeignMarker = (sentence, { explicit = false } = {}) => FOREIGN_GEOGRAPHY_RE.test(sentence) || (!explicit && zugTrainContext(sentence));
+// «Zug ZG» (sigla) e' il cantone nominato con la sigla: il lessico ferroviario non lo annulla (la geografia estera si').
 
 /** Prefissi che SCIOLGONO l'omonimia: «Kanton Zug», «im Kanton Zug», «canton de Fribourg», «Kantons Zug». */
 const ATTACHED_PREP = '(?:(?:de\\s+la|de|du|di|of|von|des)\\s+|d\'\\s*|l\'\\s*)?';
@@ -796,8 +800,9 @@ function namedToponymLink(text, index, term, { siglaAfter, secondSignal, french 
 /**
  * I toponimi AMBIGUI, una voce per nome (chiave minuscola):
  *   - `mention`: il nome come appare nel testo (iniziale maiuscola obbligatoria);
- *   - `foreign`: i marcatori esteri della frase della menzione (`explicit`: se la menzione e' «Kanton X», il lessico ferroviario non conta);
- *   - `explicit`: (opzionale) la menzione e' il cantone nominato per esteso;
+ *   - `foreign`: i marcatori esteri della frase della menzione (`explicit`: se la menzione ha la sigla, il lessico ferroviario non conta);
+ *   - `explicit`: (opzionale) la menzione e' nominata con la sigla del cantone («Zug ZG»). La forma «Kanton/canton/cantone + nome»
+ *     e' invece una forma cantonale ESPLICITA per ogni toponimo ambiguo: `mentionIsForeign` non la giudica mai estera;
  *   - `link`: il legame positivo di UNA menzione.
  */
 const AMBIGUOUS_TOPONYMS = Object.freeze({
@@ -806,8 +811,8 @@ const AMBIGUOUS_TOPONYMS = Object.freeze({
     // Le forme da MASCHERARE (`maskForeignToponymMentions`) non escludono il trattino: «Fribourg-en-Brisgau» e' una menzione.
     maskForm: /(?<![\p{L}\p{N}])Zug(?![\p{L}\p{N}])/giu,
     foreign: zugForeignMarker,
-    // «Kanton Zug», «canton de Zug», «Zug ZG»: il cantone nominato per esteso, qualunque contesto ferroviario ci sia intorno.
-    explicit: (text, index, length) => CANTON_BEFORE_RE.test(text.slice(0, index)) || SIGLA_ZG_AFTER_RE.test(text.slice(index + length)),
+    // «Zug ZG»: la sigla del cantone, qualunque contesto ferroviario ci sia intorno («Kanton Zug» e' esente da ogni marcatore: `mentionIsForeign`).
+    explicit: (text, index, length) => SIGLA_ZG_AFTER_RE.test(text.slice(index + length)),
     link: zugLink,
   },
   freiburg: {
@@ -907,6 +912,9 @@ export function ambiguousToponymAnchor(text, toponym) {
 const ambiguousSpec = (toponym) => AMBIGUOUS_TOPONYMS[String(toponym || '').toLowerCase()];
 /** `true` se la menzione in `[index, index+length)` di `text` e' giudicata ESTERA dalla sua frase. */
 function mentionIsForeign(spec, text, index, length) {
+  // Una forma cantonale ESPLICITA («Kanton Zug», «canton de Fribourg», «Kanton Neuenburg», «cantone di X») non e' ambigua:
+  // e' sempre l'ancora del suo cantone e nessun marcatore, estero o ferroviario, la annulla.
+  if (CANTON_BEFORE_RE.test(text.slice(0, index))) return false;
   const explicit = Boolean(spec.explicit?.(text, index, length));
   return spec.foreign(sentenceAround(text, index, index + length), { explicit });
 }

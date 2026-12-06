@@ -161,14 +161,22 @@ test('forme formali: Kanton X, Stadt X, canton de X, ville de X', () => {
   }
   assert.equal(findCantonNewsAnchor('BE', 'Kanton Bern senkt die Steuern')?.kind, 'formal');
   assert.equal(findCantonNewsAnchor('ZG', 'Kanton Zug erhöht den Steuerfuss')?.kind, 'ambiguous-attached');
-  // «Stadt Zug» / «Stadt Freiburg» da soli: nessun legame positivo; «Kanton Zug» con un Land estero nella STESSA frase: annullato dal marcatore.
+  // «Stadt Zug» / «Stadt Freiburg» da soli: nessun legame positivo.
   for (const [code, text] of [
     ['ZG', 'Stadt Zug baut ein neues Schulhaus'],
     ['FR', 'Stadt Freiburg plant ein neues Quartier'],
-    ['ZG', 'Kanton Zug erhöht die Steuern, Bayern lacht'],
+    ['FR', 'Freiburg im Breisgau: Stadt Freiburg investiert'],
   ]) assert.equal(hasCantonNewsAnchor(code, text), false, `${code}: ${text}`);
-  // «Kanton Zug» e' sempre il cantone: il lessico ferroviario nella frase (o intorno) non lo annulla; il treno senza «Kanton» si'.
-  assert.equal(hasCantonNewsAnchor('ZG', 'Der Zug entgleist im Kanton Zug'), true);
+  // Una forma cantonale ESPLICITA («Kanton X», «canton de X») non e' ambigua: e' SEMPRE l'ancora del suo cantone, in qualunque contesto
+  // (marcatori esteri e ferroviari della stessa frase compresi); il treno o l'occorrenza nuda senza «Kanton» no.
+  for (const [code, text] of [
+    ['ZG', 'Kanton Zug erhöht die Steuern, Bayern lacht'],
+    ['ZG', 'Der Zug entgleist im Kanton Zug'],
+    ['FR', 'Le canton de Fribourg et la France signent'],
+    ['FR', 'Kanton Freiburg setzt auf Deutschland'],
+    ['NE', 'Kanton Neuenburg senkt die Steuern, Deutschland auch'],
+    ['NE', 'Le canton de Neuchâtel signe avec l\'Allemagne'],
+  ]) assert.equal(hasCantonNewsAnchor(code, text), true, `${code}: ${text}`);
 });
 
 test('«Zug» treno: non e\' il cantone', () => {
@@ -561,15 +569,22 @@ test('«Freiburg» debole con fonte a scope FR: l\'ancora vecchia del profilo re
   assert.equal(fr.anchors('Freiburger Regierung erhöht die Gebühren', 'https://example.invalid/a', 'https://example.invalid/feed', 'FR'), true);
 });
 
-test('«Freiburg»: nemmeno un riferimento cantonale esplicito scavalca un marcatore estero (giro 8)', () => {
+test('«Freiburg»: una forma cantonale ESPLICITA vale sempre, le occorrenze nude cedono al marcatore estero', () => {
+  // «Kanton/canton de + nome» non e' ambigua: nessun marcatore estero la annulla.
   for (const text of [
     'Kanton Freiburg setzt auf Deutschland und die Bundesliga',
-    'Freiburger Kantonsrat besucht ein Bundesliga-Spiel in Deutschland',
-    'Freiburger Staatsrat reist nach Baden-Württemberg',
     'Le canton de Fribourg accueille un match de Bundesliga',
-    'Fribourg: Deutschland und Baden-Württemberg investieren in den Kanton',
     'Kanton Freiburg setzt auf Germany und BW',
     'Kanton Freiburg: Allemagne, Südbaden und Schwarzwald im Fokus',
+    'Le canton de Fribourg et la France signent',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('FR', text), true, text);
+  }
+  // Le occorrenze nude, con un'istituzione o un titolo prefisso, cedono al marcatore estero della frase.
+  for (const text of [
+    'Freiburger Kantonsrat besucht ein Bundesliga-Spiel in Deutschland',
+    'Freiburger Staatsrat reist nach Baden-Württemberg',
+    'Fribourg: Deutschland und Baden-Württemberg investieren in den Kanton',
   ]) {
     assert.equal(hasCantonNewsAnchor('FR', text), false, text);
   }
@@ -722,7 +737,9 @@ test('«Fribourg-en-Brisgau»: i trattini Unicode (U+2010-U+2015, U+2212) valgon
   }
   // Il marcatore Brisgau vale nella sua frase: «Le canton de Fribourg» in un'altra frase e' il cantone.
   assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade. Le canton de Fribourg réagit'), true);
-  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade, le canton de Fribourg réagit'), false);
+  // «canton de Fribourg» e' una forma esplicita: vale anche nella stessa frase di «Fribourg-en-Brisgau».
+  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade, le canton de Fribourg réagit'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade, Fribourg réagit'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Nouveau stade. Le canton de Fribourg réagit'), true);
 });
 
@@ -992,7 +1009,6 @@ test('review 02:43Z (2): un marcatore estero annulla l\'ancora, qualunque sia il
     'Zug, Kantonspolizei Zug und Bayern',
     'Zug: EV Zug gewinnt gegen Deutschland',
     'Zug und das Crypto Valley in Österreich',
-    'Kanton Zug und Zugersee in Bayern',
     'Zug ZG: Delegation in Deutschland',
     'Stadt Zug und Cham verteilen Geld, in Bayern ist es anders',
     'Unfall in Baar ZG in Bayern',
@@ -1191,10 +1207,15 @@ test('ambiguousToponymAnchor: UNA funzione per Zug, Freiburg/Fribourg e Neuenbur
   assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern. Der SBB-Fahrplan gilt ab Montag.', 'zug')?.kind, 'attached');
   assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern, der SBB-Fahrplan gilt ab Montag', 'zug')?.kind, 'attached');
   assert.equal(ambiguousToponymAnchor('Konzert in Zug, der SBB-Fahrplan gilt ab Montag', 'zug'), null);
-  assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern, Bayern auch', 'zug'), null);
-  assert.equal(ambiguousToponymAnchor('Kanton Freiburg senkt die Steuern, Deutschland auch', 'freiburg'), null);
-  assert.equal(ambiguousToponymAnchor('Kanton Neuenburg senkt die Steuern, Deutschland auch', 'neuenburg'), null);
-  assert.equal(ambiguousToponymAnchor('Neuenburg am Rhein: Kanton Neuenburg', 'neuenburg'), null);
+  // «Kanton/canton + nome» e' una forma esplicita: nessun marcatore estero la annulla, nemmeno nella stessa frase.
+  assert.equal(ambiguousToponymAnchor('Kanton Zug senkt die Steuern, Bayern auch', 'zug')?.kind, 'attached');
+  assert.equal(ambiguousToponymAnchor('Kanton Freiburg senkt die Steuern, Deutschland auch', 'freiburg')?.kind, 'attached');
+  assert.equal(ambiguousToponymAnchor('Kanton Neuenburg senkt die Steuern, Deutschland auch', 'neuenburg')?.kind, 'attached');
+  assert.equal(ambiguousToponymAnchor('Neuenburg am Rhein: Kanton Neuenburg', 'neuenburg')?.kind, 'attached');
+  // Le occorrenze nude e le altre forme attaccate (sigla, istituzione) cedono al marcatore della frase.
+  assert.equal(ambiguousToponymAnchor('Zug ZG: Delegation in Deutschland', 'zug'), null);
+  assert.equal(ambiguousToponymAnchor('Kantonspolizei Zug: Unfall in Bayern', 'zug'), null);
+  assert.equal(ambiguousToponymAnchor('Freiburg: Grosser Rat beschliesst das Budget für Baden-Württemberg', 'freiburg'), null);
   // Il lessico ferroviario non e' un marcatore di Friburgo, «deutsch» non e' un marcatore di Zugo.
   assert.equal(ambiguousToponymAnchor('Kanton Freiburg: Bahnhof gesperrt', 'freiburg')?.kind, 'attached');
   assert.equal(ambiguousToponymAnchor('Kanton Zug: Deutsche Bank eröffnet', 'zug')?.kind, 'attached');
@@ -1363,6 +1384,10 @@ test('principio di classe (F4-C): locativi veri per i toponimi-parola comune, gi
   );
   assert.match(maskForeignToponymMentions('FR', 'Freiburg: Deutschland-Reise. Freiburger Staatsrat tagt'), /Freiburger Staatsrat/u);
   assert.doesNotMatch(maskForeignToponymMentions('FR', 'Freiburg: Deutschland-Reise. Freiburger Staatsrat tagt'), /^Freiburg:/u);
+  // La forma cantonale esplicita non si maschera mai: nessun marcatore la rende estera.
+  assert.equal(maskForeignToponymMentions('ZG', 'Kanton Zug erhöht die Steuern, Bayern lacht'), 'Kanton Zug erhöht die Steuern, Bayern lacht');
+  assert.equal(maskForeignToponymMentions('FR', 'Le canton de Fribourg et la France signent'), 'Le canton de Fribourg et la France signent');
+  assert.equal(hasCantonNewsAnchor('FR', 'Il cantone di Friburgo e la Germania firmano'), true, 'forma italiana «cantone + nome»');
   // Parola intera: i marcatori esteri non prendono parole piu' lunghe.
   assert.equal(hasCantonNewsAnchor('FR', 'Kanton Freiburg: Deutschlandfunk berichtet'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Kanton Zug: Tirolerhof eröffnet'), true);
