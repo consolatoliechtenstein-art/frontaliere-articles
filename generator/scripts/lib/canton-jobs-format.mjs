@@ -1019,7 +1019,7 @@ export async function pickJobsFormat({
 
 const BODY_FIELD_RX = /^(?:title|excerpt|body\d+)$/;
 const CURRENCY_SYMBOL_CLASS = '[$€£¥₣]';
-const NUM = "\\d[\\d.,'’\\u00a0\\u202f ]*(?![\\p{L}\\d])";
+const NUM_CORE = "\\d[\\d.,'’\\u00a0\\u202f ]*";
 /**
  * Codici ISO 4217 (lista statica), TUTTI, comprese le sigle che sono anche parole o
  * acronimi (CAD, TRY, ALL, TOP, MAD, PHP, COP...): attaccato a un numero e' sempre una
@@ -1049,7 +1049,23 @@ const CURRENCY_WORDS = [
   'dollari', 'dollaro', 'dollars?', 'dollar', 'sterline', 'sterlina', 'pounds?', 'pfund', 'livres?', 'yen', 'rappen',
   'centesimi', 'cents?', 'centimes?',
 ].join('|');
-const MAGNITUDE = '(?:(?:mila|mille|milioni|milione|mln|mio\\.?|tausend|million(?:en|s)?|thousand|millions?|k)\\s+(?:di\\s+)?)?';
+/**
+ * La SCALA di un importo («100k», «1,5 Mio.», «2 Mrd.», «2 million», «3 milliers», «5 mila»): UNA sola definizione,
+ * valida in ENTRAMBE le posizioni della valuta («CHF 100k», «100k CHF», «\u20ac 1,5 Mio.», «100 Mio. CHF»), con o
+ * senza spazio. Le lettere sono classi maiuscolo/minuscolo perche' i codici ISO si cercano senza il flag `i`. Un
+ * importo con valuta non e' mai un conteggio, con o senza scala.
+ */
+const SCALE_WORDS = [
+  'miliardi', 'miliardo', 'milioni', 'milione', 'mila', 'mille', 'mln', 'mio', 'mrd', 'mn', 'bn', 'tausend', 'millionen',
+  'millions', 'million', 'milliards', 'milliard', 'milliers', 'millier', 'billions', 'billion', 'thousand', 'k', 'm',
+].sort((a, b) => b.length - a.length);
+const anyCase = (word) => word.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+const SCALE_ALT = SCALE_WORDS.map(anyCase).join('|');
+const SCALE = `(?:(?:${SCALE_ALT})(?![\\p{L}])\\.?\\s*(?:di\\s+)?)?`;
+/** La scala PRIMA della valuta: puo' essere attaccata alla sigla («100kCHF»), la valuta che segue chiude la parola. */
+const SCALE_BEFORE_CURRENCY = `(?:(?:${SCALE_ALT})\\.?\\s*(?:di\\s+)?)?`;
+/** Il numero di un importo, con la scala se c'e' (`100`, `100k`, `100 k`, `2 million`, `1,5 Mio.`). */
+const NUM = `${NUM_CORE}${SCALE}(?![\\p{L}\\d])`;
 const ISO_ALT = ISO_4217_CODES.join('|');
 /**
  * I codici ISO si cercano in maiuscolo (flag senza `i`: «all», «top», «try» sono parole): attaccati a un
@@ -1057,7 +1073,7 @@ const ISO_ALT = ISO_4217_CODES.join('|');
  */
 const CURRENCY_ISO_RX = new RegExp([
   `(?<![\\p{L}\\d])(?:${ISO_ALT})\\s*${NUM}`,
-  `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*(?:${ISO_ALT})(?![\\p{L}\\d])`,
+  `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*${SCALE_BEFORE_CURRENCY}(?:${ISO_ALT})(?![\\p{L}\\d])`,
 ].join('|'), 'u');
 /**
  * Simboli e parole, senza distinguere le maiuscole, in entrambi gli ordini (`12 Fr`, `Fr 12`, `Fr. 12.50`)
@@ -1066,9 +1082,9 @@ const CURRENCY_ISO_RX = new RegExp([
  */
 const CURRENCY_OTHER_RX = new RegExp([
   `${CURRENCY_SYMBOL_CLASS}\\s*\\d`,
-  `\\d\\s*${CURRENCY_SYMBOL_CLASS}`,
+  `\\d[\\d.,'’]*\\s*${SCALE_BEFORE_CURRENCY}${CURRENCY_SYMBOL_CLASS}`,
   `(?<![\\p{L}])(?:${CURRENCY_WORDS})\\s*${NUM}`,
-  `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*${MAGNITUDE}(?:${CURRENCY_WORDS})(?![\\p{L}])`,
+  `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*${SCALE_BEFORE_CURRENCY}(?:${CURRENCY_WORDS})(?![\\p{L}])`,
   `(?<![\\p{L}\\d])\\d[\\d']*\\.\\s?[–—-](?![\\p{L}\\d])`,
 ].join('|'), 'iu');
 
@@ -1268,6 +1284,178 @@ function scanNumbers(text, locale = 'it') {
   return out;
 }
 
+// ── Numerali in lettere ──────────────────────────────────────────────────────
+
+/*
+ * Un numerale scritto in lettere che indica una quantita' e' un conteggio come uno in cifre: «twelve new jobs» e
+ * «12 new jobs» sono lo stesso fatto e hanno lo stesso controllo. `spellNumerals` li riconosce nelle quattro lingue e li
+ * RISCRIVE in cifre (` 12 `) PRIMA di date e numeri: da li' in poi la misura, l'unita' («due settimane») e le date
+ * («dodici dicembre») seguono le regole di sempre.
+ *   - riconosciuti: zero e 2-100 (it due..cento, en two..hundred, de zwei..hundert, fr deux..cent), mille/thousand/
+ *     tausend, e le composizioni semplici: it `ventuno`, `duecento`, `tremila`, `duemilacinquecento`; en `twenty-one`,
+ *     `two hundred and five`, `two thousand`; de `einundzwanzig`, `zweihundert`, `zweitausend`; fr `vingt et un`,
+ *     `quatre-vingt-dix`, `deux cents`, `deux mille`;
+ *   - mai «uno / un / una / one / ein / eine / une» da soli: sono articoli indeterminativi (un valore 1 non e'
+ *     riportato); solo i numerali da 2 in su e «zero»;
+ *   - «sei» (it) e «neuf» (fr) sono anche parole comuni («tu sei», «neuf» = nuovo): contano solo se seguiti da un nome di
+ *     annuncio o da un'unita' di durata; «per cento», «pour cent», «per cent» non sono il numero 100;
+ *   - i testi della fonte (titoli, datori, comuni, professioni) restano com'e': non sono prosa dell'articolo.
+ */
+const foldWord = (word) => foldText(word).replace(/ß/g, 'ss');
+const NUMERAL_LEX = new Map();
+const lexAdd = (words, value, mag = 0) => { for (const w of words.split(' ')) NUMERAL_LEX.set(w, { value, mag }); };
+const lexSeries = (text, from = 2) => text.split(' ').forEach((w, i) => lexAdd(w, i + from));
+const lexTens = (text) => text.split(' ').forEach((w, i) => lexAdd(w, 20 + i * 10));
+lexSeries('two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen');
+lexTens('twenty thirty forty fifty sixty seventy eighty ninety');
+lexAdd('hundred', 100, 100); lexAdd('thousand', 1000, 1000); lexAdd('zero', 0); lexAdd('one', 1);
+lexSeries('deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize');
+lexAdd('vingt vingts', 20); lexAdd('trente', 30); lexAdd('quarante', 40); lexAdd('cinquante', 50); lexAdd('soixante', 60);
+lexAdd('cent cents', 100, 100); lexAdd('une', 1);
+// it e de: le parole intere sono anche i PEZZI delle parole composte (`ventitre`, `einundzwanzig`).
+const COMPOUND_PIECES = new Map();
+const pieceAdd = (map, words, value, mag = 0) => { for (const w of words.split(' ')) { map.set(w, { value, mag }); NUMERAL_LEX.set(w, { value, mag }); } };
+const pieceSeries = (map, text, from = 2) => text.split(' ').forEach((w, i) => pieceAdd(map, w, i + from));
+const pieceTens = (map, text) => text.split(' ').forEach((w, i) => pieceAdd(map, w, 20 + i * 10));
+pieceSeries(COMPOUND_PIECES, 'due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove');
+pieceTens(COMPOUND_PIECES, 'venti trenta quaranta cinquanta sessanta settanta ottanta novanta');
+pieceAdd(COMPOUND_PIECES, 'cento', 100, 100); pieceAdd(COMPOUND_PIECES, 'mille mila', 1000, 1000); pieceAdd(COMPOUND_PIECES, 'uno un una', 1);
+pieceSeries(COMPOUND_PIECES, 'zwei drei vier funf sechs sieben acht neun zehn elf zwolf dreizehn vierzehn funfzehn sechzehn siebzehn achtzehn neunzehn');
+pieceTens(COMPOUND_PIECES, 'zwanzig dreissig vierzig funfzig sechzig siebzig achtzig neunzig');
+pieceAdd(COMPOUND_PIECES, 'hundert', 100, 100); pieceAdd(COMPOUND_PIECES, 'tausend', 1000, 1000); pieceAdd(COMPOUND_PIECES, 'ein eins eine', 1); pieceAdd(COMPOUND_PIECES, 'null', 0);
+// Forme elise dell'italiano davanti a «uno» e «otto»: vent-uno, trent-otto.
+for (const [word, value] of [['vent', 20], ['trent', 30], ['quarant', 40], ['cinquant', 50], ['sessant', 60], ['settant', 70], ['ottant', 80], ['novant', 90]]) COMPOUND_PIECES.set(word, { value, mag: 0 });
+COMPOUND_PIECES.set('und', { value: 0, mag: 0, und: true });
+const COMPOUND_PIECE_LIST = [...COMPOUND_PIECES.keys()].sort((a, b) => b.length - a.length);
+// Parole di numerale che sono anche parole comuni: contano solo davanti a un nome di annuncio o a un'unita' di durata.
+const NUMERAL_AMBIGUOUS = new Set(['sei', 'neuf']);
+
+/** Scompone una parola in pezzi di numerale (it, de), con la scomposizione piu' lunga per prima; `null` se non lo e'. */
+function decomposeNumeral(word) {
+  const memo = new Map();
+  const walk = (from) => {
+    if (from === word.length) return [];
+    if (memo.has(from)) return memo.get(from);
+    let found = null;
+    for (const piece of COMPOUND_PIECE_LIST) {
+      if (!word.startsWith(piece, from)) continue;
+      const rest = walk(from + piece.length);
+      if (rest) { found = [piece, ...rest]; break; }
+    }
+    memo.set(from, found);
+    return found;
+  };
+  return walk(0);
+}
+
+/** Valore di una successione di token `{ value, mag }` (somma, moltiplicatori di centinaia e migliaia). */
+function evalNumeralTokens(tokens) {
+  let total = 0;
+  let chunk = 0;
+  for (const t of tokens) {
+    if (t.mag === 100) chunk = (chunk || 1) * 100;
+    else if (t.mag === 1000) { total += (chunk || 1) * 1000; chunk = 0; } else chunk += t.value;
+  }
+  return total + chunk;
+}
+
+/** Il numerale di una parola (gia' normalizzata): `{ value, mag, compound }` o `null`. */
+function numeralOfWord(word) {
+  const direct = NUMERAL_LEX.get(word);
+  if (direct) return { ...direct, compound: false };
+  if (word.length < 6) return null;
+  const pieces = decomposeNumeral(word);
+  if (!pieces || pieces.length < 2) return null;
+  // Tedesco: «einundzwanzig» = ein + und + zwanzig, cioe' zwanzig + ein. Un «und» che non lega unita' e decina non e' un numerale.
+  const ordered = [];
+  for (let i = 0; i < pieces.length; i += 1) {
+    if (pieces[i] === 'und') return null;
+    const joined = pieces[i + 1] === 'und' && pieces[i + 2] && COMPOUND_PIECES.get(pieces[i + 2]).value >= 20 && COMPOUND_PIECES.get(pieces[i]).value < 10;
+    if (joined) { ordered.push(pieces[i + 2], pieces[i]); i += 2; } else ordered.push(pieces[i]);
+  }
+  return { value: evalNumeralTokens(ordered.map((p) => COMPOUND_PIECES.get(p))), mag: 0, compound: true };
+}
+
+/** Il numerale `next` continua quello gia' letto? («twenty one», «two hundred», «due mila», «soixante dix», «hundred five») */
+function numeralContinues(run, next) {
+  const last = run[run.length - 1];
+  const sum = evalNumeralTokens(run);
+  if (next.mag === 100) return !last.mag && sum >= 1 && sum < 100;
+  if (next.mag === 1000) return sum >= 1 && sum < 1000 && last.mag !== 1000;
+  if (last.mag === 100) return next.value < 100;
+  if (last.mag === 1000) return next.value < 1000;
+  if (last.compound || next.compound) return false;
+  if (last.value >= 20 && last.value < 100 && last.value % 10 === 0) {
+    return (next.value >= 1 && next.value <= 9) || ((last.value === 60 || last.value === 80) && next.value >= 10 && next.value <= 19);
+  }
+  return last.value === 10 && next.value >= 7 && next.value <= 9;
+}
+
+/**
+ * Riscrive in cifre i numerali in lettere (>= 2, e zero) del testo, nelle quattro lingue; vedi sopra. Le parti di
+ * `protectedPhrases` (testi della fonte) non si toccano.
+ *
+ * @param {unknown} text
+ * @param {string[]} [protectedPhrases]
+ * @returns {string}
+ */
+export function spellNumerals(text, protectedPhrases = []) {
+  const value = String(text ?? '');
+  const spans = [];
+  for (const phrase of protectedPhrases) {
+    if (!phrase) continue;
+    for (let at = value.indexOf(phrase); at !== -1; at = value.indexOf(phrase, at + phrase.length)) spans.push([at, at + phrase.length]);
+  }
+  const isProtected = (w) => spans.some(([a, b]) => w.start < b && w.end > a);
+  const words = [...value.matchAll(/[\p{L}]+/gu)].map((m) => ({ start: m.index, end: m.index + m[0].length, word: foldWord(m[0]) }));
+  const quantityAhead = (index) => words.slice(index + 1, index + 4)
+    .some((w) => COUNT_NOUN_RX.test(w.word) || HOUR_UNIT_RX.test(w.word) || DAY_UNIT_RX.test(w.word) || WEEK_UNIT_RX.test(w.word));
+  const gapOf = (a, b) => value.slice(words[a].end, words[b].start);
+  const replacements = [];
+  for (let i = 0; i < words.length; i += 1) {
+    const first = isProtected(words[i]) ? null : numeralOfWord(words[i].word);
+    if (!first) continue;
+    const run = [first];
+    let last = i;
+    for (;;) {
+      const at = last + 1;
+      if (at >= words.length || isProtected(words[at])) break;
+      // «one hundred and five», «vingt et un»: il «and»/«et» non e' un numerale, il numerale e' la parola dopo.
+      const joiner = (words[at].word === 'and' || words[at].word === 'et') && at + 1 < words.length && /^[\s-]+$/.test(gapOf(last, at)) ? words[at].word : null;
+      const nextAt = joiner ? at + 1 : at;
+      if (!/^[\s-]+$/.test(gapOf(joiner ? at : last, nextAt))) break;
+      const next = isProtected(words[nextAt]) ? null : numeralOfWord(words[nextAt].word);
+      if (!next) break;
+      const prev = run[run.length - 1];
+      let joins;
+      if (joiner === 'and') joins = prev.mag > 0 && next.value < 100 && !next.mag;
+      else if (joiner === 'et') joins = prev.value >= 20 && prev.value <= 60 && (next.value === 1 || next.value === 11);
+      else if (run.length === 1 && words[i].word === 'quatre' && /^vingts?$/.test(words[nextAt].word)) { run[0] = { value: 80, mag: 0, compound: false }; last = nextAt; continue; } else joins = numeralContinues(run, next);
+      if (!joins) break;
+      run.push(next);
+      last = nextAt;
+    }
+    const sole = run.length === 1;
+    const word = words[i].word;
+    const number = evalNumeralTokens(run);
+    const skip = (sole && (word === 'mila' || word === 'cents'))
+      || (sole && first.mag === 100 && /^(?:per|pour)$/.test(words[i - 1]?.word ?? ''))
+      || (first.mag === 100 && /^(?:per|pour)$/.test(words[last + 1]?.word ?? '') && /^cent[o]?$/.test(words[last + 2]?.word ?? ''))
+      || (sole && NUMERAL_AMBIGUOUS.has(word) && !quantityAhead(i))
+      || number === 1
+      || (number === 0 && !(sole && (word === 'zero' || word === 'null')));
+    if (!skip) replacements.push([words[i].start, words[last].end, ` ${number} `]);
+    i = last;
+  }
+  let out = '';
+  let cursor = 0;
+  for (const [start, end, digits] of replacements) {
+    out += value.slice(cursor, start) + digits;
+    cursor = end;
+  }
+  return out + value.slice(cursor);
+}
+
 // ── I fatti numerici del SOURCE CONTENT ──────────────────────────────────────
 
 const intOf = (digits) => stripLeadingZeros(String(digits));
@@ -1288,7 +1476,9 @@ const intOf = (digits) => stripLeadingZeros(String(digits));
  *     = 1 settimana, «14 giorni» = 2 settimane). Altre durate non sono fatti;
  *   - `years`: gli anni delle date del dato (la data della run e quelle degli annunci);
  *   - `dates` (`YYYY-MM-DD`) e `times` (`HH:MM`): le sole date e ore indicate dal dato;
- *   - `names`: i nomi (titoli, datori, comuni, professioni) che contengono una cifra.
+ *   - `names`: i nomi (titoli, datori, comuni, professioni) che contengono una cifra;
+ *   - `phrases`: TUTTI i testi della fonte (anche senza cifre): i numerali in lettere dentro un titolo («Fachmann, zwei Jahre»)
+ *     sono del dato, non prosa dell'articolo, e `spellNumerals` non li tocca.
  * Le cifre del TESTO della fonte che non sono fatti (indici dell'elenco, componenti di date, parti di nomi)
  * non ne fanno parte: una cifra dell'articolo e' ammessa solo se e' un fatto del suo tipo, o se sta dentro una
  * data o un nome della fonte scritti per intero.
@@ -1305,6 +1495,7 @@ export function jobsFormatFacts(source) {
   const dates = new Set();
   const times = new Set();
   const names = new Set();
+  const phrases = new Set();
   const typed = { direct: new Set(), agency: new Set(), shown: new Set(), byName: new Map() };
   const addCount = (n, measure = null) => {
     if (n === undefined) return;
@@ -1319,7 +1510,12 @@ export function jobsFormatFacts(source) {
     for (const v of values) { counts.add(intOf(v)); entry.values.add(intOf(v)); }
     typed.byName.set(key, entry);
   };
-  const addName = (name) => { if (typeof name === 'string' && /\d/.test(name)) names.add(name); };
+  // `names`: i nomi con una cifra (da togliere dal testo per intero); `phrases`: ogni testo della fonte (titoli, datori, comuni, professioni).
+  const addName = (name) => {
+    if (typeof name !== 'string' || !name) return;
+    phrases.add(name);
+    if (/\d/.test(name)) names.add(name);
+  };
   const addTime = (hh, mm) => times.add(`${String(hh).padStart(2, '0')}:${mm}`);
   const first = (rx) => rx.exec(text);
 
@@ -1368,7 +1564,7 @@ export function jobsFormatFacts(source) {
     if (d % 7 === 0) weeks.add(String(d / 7));
   }
   const years = new Set([...dates].map((iso) => String(Number(iso.slice(0, 4)))));
-  return { counts, typed, hours, days, weeks, years, dates, times, names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) };
+  return { counts, typed, phrases: [...phrases].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)), hours, days, weeks, years, dates, times, names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) };
 }
 
 // Nomi interi e abbreviati dei mesi in it, en, de, fr, con e senza accento (la chiave di confronto e' `foldText`).
@@ -1515,8 +1711,16 @@ const YEAR_CONTEXT_RX = /(?:^|[\s(])(?:nel|nell|del|dell|dal|dall|al|all|il|l|in
  * valori con segno non sono mai fatti del formato. Le date (anche quelle non nel dato) sono tolte PRIMA da `scanDates`:
  * le loro cifre non sono mai conteggi (una data non ammessa e' rifiutata da `datesNotInFacts`).
  */
+/**
+ * Il testo che i controlli leggono: senza bersagli dei link, senza i nomi della fonte con cifre, con i numerali in lettere
+ * riscritti in cifre (`spellNumerals`: «twelve» e' 12 come «12»). UNA sola preparazione per numeri e date.
+ */
+function preparedProse(text, facts) {
+  return spellNumerals(withoutSourceNames(proseWithoutTargets(text), facts), facts.phrases);
+}
+
 export function numbersNotInFacts(text, locale, facts) {
-  const cleaned = splitDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale).rest;
+  const cleaned = splitDates(preparedProse(text, facts), facts, locale).rest;
   const stray = [];
   for (const { value, after, before } of scanNumbers(cleaned, locale)) {
     let ok;
@@ -1538,7 +1742,7 @@ export function numbersNotInFacts(text, locale, facts) {
  * @returns {string[]} le date trovate, come scritte nel testo
  */
 export function datesNotInFacts(text, locale, facts) {
-  return splitDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale).unknown;
+  return splitDates(preparedProse(text, facts), facts, locale).unknown;
 }
 
 // ── La MISURA di una cifra-conteggio ─────────────────────────────────────────

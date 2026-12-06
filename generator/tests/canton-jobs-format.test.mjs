@@ -25,6 +25,7 @@ import {
   chooseHeadline,
   hasCurrencyAmount,
   moneyAmount,
+  spellNumerals,
   numericExpressions,
   JOBS_FORMAT_GET_RETRIES,
   JOBS_FORMAT_GET_TIMEOUT_MS,
@@ -1416,4 +1417,78 @@ test('conteggi tipizzati: senza misura, due totali uguali (nuovi e in elenco) co
   assert.deepEqual([[...facts.typed.direct], [...facts.typed.shown]], [['3'], ['3']]);
   assert.equal(okCount(source, 'Compaiono 3 nuovi annunci.'), true);
   assert.equal(okCount(source, 'Ne mostriamo 3 in elenco.'), true);
+});
+
+// ── PD-1h: la scala di un importo in entrambe le posizioni, i numerali in lettere ──
+
+/** 100 nuovi annunci: 100 e' tra i conteggi della fonte, quindi un importo «100k» non puo' passare per un conteggio. */
+const hundredSource = () => buildJobsFormatSourceContent(digestOf(Array.from({ length: 100 }, (_, i) => job({
+  title: `Ruolo ${i} gruppo ${i * 7 + 1}`, company: `Societa ${i}`, comune: ['Bern', 'Thun', 'Biel/Bienne', 'Köniz'][i % 4], hoursAgo: 2 + i * 0.1,
+}))));
+
+test('importi: la scala (k, Mio., Mrd., million...) vale prima e dopo la valuta, con o senza spazio, con 100 tra i conteggi', () => {
+  const source = hundredSource();
+  assert.ok(jobsFormatFacts(source).counts.has('100'));
+  for (const amount of ['CHF 100k', 'CHF 100 k', 'CHF100k', '€ 1,5 Mio.', 'USD 2 million', '100k CHF', '100kCHF', '100 k CHF', '100 Mio. CHF', '100 Mio CHF',
+    'EUR 100K', 'CHF 2 Mrd.', 'CHF 1.5M', '2 M€', '5 mila franchi', '2 milioni di franchi', 'Fr. 100k', 'USD 3 billion', 'CHF 3 milliers', '100 tausend Franken',
+    '100k €', 'SEK 100 k']) {
+    assert.notEqual(moneyAmount(amount), null, amount);
+    const full = verifyJobsFormatArticle({ content: { it: { body1: `Stipendio ${amount}.\n\n${jobListOf(source)}` } } }, source);
+    assert.ok(full.violations.some((v) => v.code === 'currency-amount'), amount);
+  }
+  assert.equal(okCount(source, '100 nuovi annunci.'), true);
+  for (const text of ['Ci sono 100 k', 'Disegnatore CAD', 'ALL 100 annunci'.replace('ALL ', ''), '100 m di strada']) assert.equal(moneyAmount(text), null, text);
+});
+
+const SPELLED = {
+  it: ['dodici nuovi annunci', 'ventuno nuovi annunci', 'cinque nuovi annunci'],
+  en: ['twelve new jobs', 'twenty-one new jobs', 'five new jobs'],
+  de: ['zwölf neue Stellen', 'einundzwanzig neue Stellen', 'fünf neue Stellen'],
+  fr: ['douze nouvelles offres', 'vingt et un nouvelles offres', 'cinq nouvelles offres'],
+};
+
+test('numerali in lettere: «twelve new jobs» e un conteggio come «12 new jobs», nelle quattro lingue', () => {
+  const source = measuredSource(); // 12 nuovi, 8 in elenco, 5 di agenzia
+  for (const locale of ['it', 'en', 'de', 'fr']) {
+    const [twelve, twentyOne, five] = SPELLED[locale];
+    assert.deepEqual(numberViolations(source, `${twelve}.`, locale), [], `${locale}: ${twelve} con 12 nuovi e' ok`);
+    assert.ok(numberViolations(source, `${twentyOne}.`, locale).length > 0, `${locale}: ${twentyOne} non e' nel dato`);
+    // 5 e' il totale di agenzia: «cinque nuovi» e' una misura sbagliata, come «5 nuovi».
+    assert.ok(numberViolations(source, `${five}.`, locale).length > 0, `${locale}: ${five}`);
+  }
+  // Con 8 nuovi nel dato, «twelve» non e' piu' vero.
+  const eight = buildJobsFormatSourceContent(digestOf(Array.from({ length: 8 }, (_, i) => job({ title: `Posizione ${'abcdefgh'[i]} reparto ${'mnopqrst'[i]}`, company: `Misura ${i}`, comune: i % 2 ? 'Thun' : 'Bern', hoursAgo: 2 + i * 0.5 }))));
+  for (const locale of ['it', 'en', 'de', 'fr']) {
+    assert.ok(numberViolations(eight, `${SPELLED[locale][0]}.`, locale).length > 0, `${locale}: dodici con 8 nuovi e' rifiutato`);
+  }
+  // La misura vale anche in lettere: 8 sono in elenco, non nuovi.
+  assert.equal(okCount(source, 'Otto annunci in elenco.'), true);
+  assert.equal(okCount(source, 'Otto nuovi annunci.'), false);
+  assert.equal(okCount(source, 'Zero nuovi annunci.'), false);
+});
+
+test('numerali in lettere: composti, centinaia, migliaia e le parole che non sono numeri', () => {
+  const cases = [
+    ['two hundred and five jobs', ' 205 '], ['duecento annunci', ' 200 '], ['duemilacinquecento annunci', ' 2500 '], ['tremila annunci', ' 3000 '],
+    ['dreihundertfünfundzwanzig Stellen', ' 325 '], ['zweitausend Stellen', ' 2000 '], ['quatre-vingt-dix offres', ' 90 '], ['soixante et onze offres', ' 71 '],
+    ['deux cents offres', ' 200 '], ['deux mille offres', ' 2000 '], ['zero jobs', ' 0 '],
+  ];
+  for (const [text, digits] of cases) assert.ok(spellNumerals(text).includes(digits), `${text} -> ${spellNumerals(text)}`);
+  // Articoli indeterminativi e parole comuni: invariati.
+  for (const text of ['one new job', 'un annuncio', 'una offerta', 'ein Job', 'une offre', 'tu sei qui', 'il 12 per cento', 'cent pour cent', 'centro treno Achtung', 'mila']) {
+    assert.equal(spellNumerals(text), text, text);
+  }
+  assert.ok(spellNumerals('sei nuovi annunci').includes(' 6 '));
+  assert.ok(spellNumerals('neuf offres').includes(' 9 '));
+  // Il testo della fonte non si riscrive: un titolo con un numerale in lettere non e' prosa dell'articolo.
+  assert.equal(spellNumerals('Fachmann zwei Jahre Erfahrung', ['Fachmann zwei Jahre Erfahrung']), 'Fachmann zwei Jahre Erfahrung');
+  const source = buildJobsFormatSourceContent(digestOf([job({ title: 'Cuoco dodici stelle', company: 'Cinque Torri SA', comune: 'Bern', hoursAgo: 2 })]));
+  assert.equal(okCount(source, 'Cuoco dodici stelle presso Cinque Torri SA.'), true);
+});
+
+test('numerali in lettere: anche le durate e le date usano le regole di sempre', () => {
+  const source = measuredSource();
+  assert.deepEqual(numberViolations(source, 'Pubblicati nelle ultime due settimane.'), numberViolations(source, 'Pubblicati nelle ultime 2 settimane.'));
+  assert.equal(dateViolations(source, 'Il dodici dicembre.').length, dateViolations(source, 'Il 12 dicembre.').length);
+  assert.equal(dateViolations(source, 'Il dodici dicembre.').length, 1, 'una data che non e\' nel dato resta rifiutata anche in lettere');
 });

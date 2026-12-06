@@ -222,3 +222,22 @@ test('getRewireUrl: un abort durante il backoff chiude subito la chiamata, senza
   assert.ok(Date.now() - started < 600, 'la pausa di backoff non trattiene la chiamata');
   assert.equal(calls, 1);
 });
+
+test('getRewireUrl: un abort del chiamante durante la lettura dello stream cancella il reader e ne rilascia il lock, senza dipendere dalla risposta', async () => {
+  let cancelled = 0;
+  let pullCalls = 0;
+  const stream = new ReadableStream({
+    pull() { pullCalls += 1; return new Promise(() => {}); }, // un upstream che non chiude mai
+    cancel() { cancelled += 1; },
+  });
+  const response = new Response(stream, { status: 200 });
+  const caller = new AbortController();
+  const pending = getRewireUrl('https://example.invalid/stream.json', { retries: 2, fetchImpl: async () => response, timeoutMs: 30_000, signal: caller.signal });
+  await new Promise((resolve) => setTimeout(resolve, 30)); // le intestazioni sono arrivate e il reader sta leggendo
+  assert.ok(pullCalls >= 1);
+  caller.abort();
+  await assert.rejects(pending, (error) => error.code === 'REWIRE_FETCH_ABORTED');
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(cancelled, 1, 'reader.cancel() chiamato una volta');
+  assert.equal(response.body.locked, false, 'il lock del reader e\' rilasciato');
+});

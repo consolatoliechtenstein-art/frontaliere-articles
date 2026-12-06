@@ -4014,7 +4014,7 @@
       "reason": "La manopola Remote Config CANTON_JOBS_FORMAT_SECTIONS (pilota formati ricorrenti sui dati, 05/12/2026): lista delle sezioni cantonali che, senza una notizia utilizzabile nel run, pubblicano «Nuovi annunci di lavoro nel cantone» dal dataset degli annunci del sito (shard per cantone letto via HTTP con lo UA descrittivo di rewire-fetch, mai import dal sito), solo con almeno 12 annunci nuovi (firstSeenAt nelle ultime 48 ore) non di agenzie di collocamento. Contiene la soglia, l'elenco delle agenzie ricavato dai datori dei dati, i segnali variabili (comune dominante, professioni in crescita, datori nuovi), il titolo anti-template e la verifica dell'articolo contro il dataset (cifre, importi, link). Lo importa create-article.mjs. Corpus-only: il sito non ha sezioni cantonali ne' questo formato; usa profession-taxonomy.mjs, gemello identico del sito.",
       "baseline": {
         "site": null,
-        "corpus": "843be1dcfe53c725",
+        "corpus": "3bfc2d40e35b004b",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4024,7 +4024,7 @@
       "reason": "Test della manopola CANTON_JOBS_FORMAT_SECTIONS e del formato annunci di lavoro (pilota 05/12/2026): spento di default, aggancio solo con RC e pool notizie vuoto, soglia di 12 annunci, esclusione delle agenzie, segnali variabili, nessuna cifra o stipendio inventato, anti-template fra due cantoni. Corpus-only come il codice che copre.",
       "baseline": {
         "site": null,
-        "corpus": "940dadee6abbca5f",
+        "corpus": "0444eedafdf0ce7d",
         "alignedAt": "2026-12-06"
       }
     },
