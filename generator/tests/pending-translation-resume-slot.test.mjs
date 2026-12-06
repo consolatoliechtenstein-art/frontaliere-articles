@@ -571,6 +571,31 @@ test('la pulizia riporta registri e directory immagini allo stato di prima della
   assert.deepEqual(pending.restoreResumeResidue(snapshot), { removed: [], restored: [] });
 });
 
+test('una copertina che sovrascrive un path esistente torna ai byte A dopo il rollback, in modo idempotente', () => {
+  const root = fs.mkdtempSync(path.join(tmp, 'residue-overwrite-'));
+  const images = path.join(root, 'images');
+  fs.mkdirSync(images);
+  const cover = path.join(images, 'esistente.webp');
+  fs.writeFileSync(cover, 'byte-A');
+  const snapshot = pending.captureResumeResidueSnapshot({ files: [], directories: [images] });
+  assert.equal(pending.recordResumeResidueOverwrite(snapshot, cover), true);
+  fs.writeFileSync(cover, 'byte-B');
+  // Un secondo materialize sullo stesso path non rifotografa i byte nuovi.
+  assert.equal(pending.recordResumeResidueOverwrite(snapshot, cover), false);
+  const cleaned = pending.restoreResumeResidue(snapshot);
+  assert.equal(fs.readFileSync(cover, 'utf8'), 'byte-A');
+  assert.deepEqual(cleaned.restored, [cover]);
+  assert.deepEqual(pending.restoreResumeResidue(snapshot), { removed: [], restored: [] });
+  // Un path che non esiste non si registra: lo toglie il confronto per nome.
+  assert.equal(pending.recordResumeResidueOverwrite(snapshot, path.join(images, 'nuova.webp')), false);
+  // Cablaggio: il rename della copertina registra prima i byte, e la fotografia vale solo durante la ripresa.
+  const source = CREATE_ARTICLE;
+  assert.ok(source.indexOf('recordResumeResidueOverwrite(_resumeResidueSnapshot, destination)')
+    < source.indexOf('renameSync(result.filePath, destination)'));
+  assert.match(source, /_resumeResidueSnapshot = residueSnapshot;/);
+  assert.match(source, /_resumeResidueSnapshot = null;/);
+});
+
 test('senza residui la pulizia non scrive nulla', () => {
   const root = fs.mkdtempSync(path.join(tmp, 'residue-clean-'));
   const registry = path.join(root, 'registry.json');

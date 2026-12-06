@@ -430,6 +430,7 @@ import {
   classifyPendingResumeEnd,
   captureResumeResidueSnapshot,
   restoreResumeResidue,
+  recordResumeResidueOverwrite,
 } from './lib/pending-article-translations.mjs';
 import { escapeRegExpLiteral } from './lib/escape-regexp.mjs';
 import {
@@ -20934,6 +20935,10 @@ function articleImageArea() {
   return IS_CANTON ? CANTON_LINES.title : IS_FRONTALIERE ? 'Ticino e pendolarismo transfrontaliero' : 'Svizzera';
 }
 
+// Fotografia dei residui della ripresa in corso (null fuori dalla ripresa): la
+// copertina che riusa un path gia' presente ne registra i byte prima del rename.
+let _resumeResidueSnapshot = null;
+
 function materializeGovernedArticleImage(result) {
   const record = result?.record;
   const imageUrl = String(record?.imageUrl || '');
@@ -20946,6 +20951,7 @@ function materializeGovernedArticleImage(result) {
   }
   const destination = resolve(`public${imageUrl}`);
   mkdirSync(path.dirname(destination), { recursive: true });
+  recordResumeResidueOverwrite(_resumeResidueSnapshot, destination);
   renameSync(result.filePath, destination);
   return { destination, stagingDir: path.dirname(result.filePath) };
 }
@@ -22540,6 +22546,7 @@ async function resumePendingTranslationDraft(claimedDraft, retryContext) {
       resolve('content/image-credits/blog'),
     ],
   });
+  _resumeResidueSnapshot = residueSnapshot;
   try {
     await withCodexTranslateScopedDeadline(
       budget.deadlineMs,
@@ -22584,6 +22591,7 @@ async function resumePendingTranslationDraft(claimedDraft, retryContext) {
     );
     return { published: false, reason: ending.reason, elapsedMs: elapsed() };
   } finally {
+    _resumeResidueSnapshot = null;
     // Il SIGTERM cooperativo imposta la propria scadenza: non si disfa.
     if (_pendingBodyCodexDeadlineMs === appliedBodyDeadlineMs) _pendingBodyCodexDeadlineMs = previousBodyDeadlineMs;
   }

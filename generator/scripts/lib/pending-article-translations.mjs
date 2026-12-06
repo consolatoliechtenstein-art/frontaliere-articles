@@ -615,6 +615,23 @@ export function captureResumeResidueSnapshot({ files = [], directories = [] } = 
 }
 
 /**
+ * Registra i BYTE di un file che la ripresa sta per sovrascrivere e che non era
+ * nella fotografia (la copertina: il suo path lo decide il motore immagini solo
+ * dopo la generazione, e un path gia' presente verrebbe sostituito dal rename).
+ * Chiamata PRIMA della scrittura. Se il file e' gia' nella fotografia non lo
+ * rifotografa (terrebbe i byte nuovi); se non esiste non registra nulla, e'
+ * il confronto per nome delle directory a toglierlo.
+ */
+export function recordResumeResidueOverwrite(snapshot, file) {
+  if (!snapshot || !Array.isArray(snapshot.files) || !file) return false;
+  if (snapshot.files.some((entry) => entry.file === file)) return false;
+  const bytes = readBytesOrNull(file);
+  if (bytes === null) return false;
+  snapshot.files.push({ file, bytes });
+  return true;
+}
+
+/**
  * Riporta file e directory allo stato fotografato: toglie i file nuovi, rimette
  * i byte dei file cambiati (o toglie quelli nati dopo). Non tocca nulla che
  * esistesse gia' e non sia cambiato.
