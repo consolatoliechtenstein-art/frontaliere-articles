@@ -3734,8 +3734,8 @@
       "reason": "La sezione cantonale vista da create-article.mjs (P6b del piano sezioni cantonali): voci di ARTICLE_SECTION_CONFIGS per le 24 sezioni `kind: canton` del core (path di registro, slug, meta e corpi da ARTICLE_SECTION_CORE_ALL, profilo da generator/data/canton-sections.json), gate D16 (`enabled` nel profilo o CANTON_ARTICLE_SECTIONS_ENABLED da Remote Config), stato per sezione D18 sotto data/sections/<id>/ e i suoi argomenti per rebase-onto-remote.sh, scheletri dei file al primo articolo, lessico di ammissione DE/FR e testi di prompt del cantone. Corpus-only: la generazione e il profilo editoriale vivono solo qui; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "3ba3bca3b1d68c07",
-        "alignedAt": "2026-11-28"
+        "corpus": "744d232ece7f593e",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6201,8 +6201,8 @@
       "reason": "Gate fail-closed della completezza dei body localizzati: confronta ogni file e campo EN/DE/FR con la sorgente italiana prima della pubblicazione. Vive solo nel corpus perché la sorgente content/blog-body/** non viene trasportata come file nel sito; il sito riceve il JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "ffdcbf4f356fa1cb",
-        "alignedAt": "2026-09-30"
+        "corpus": "d12dc6535cc271fd",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6432,8 +6432,8 @@
       "reason": "Parser statico e controllo fail-closed della mappa degli slug localizzati, riusati dal writer, dal repair degli esonimi, dal gate post-rebase, dal fast-publisher per preservare il proprietario corrente delle URL e dai test del corpus. La mappa e' mutata solo dalla pipeline del corpus; il sito consuma i JSON HTTP e non esegue questi writer. Modulo builtin-Node per mantenere i gate eseguibili senza npm ci.",
       "baseline": {
         "site": null,
-        "corpus": "9b61003d228e4f6a",
-        "alignedAt": "2026-11-04"
+        "corpus": "96621b4666ddc208",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7671,7 +7671,17 @@
       "reason": "Persistenza e recovery per sezione delle traduzioni mancanti dopo che la bozza italiana ha superato il fact-check. Il generatore e il suo stato vivono nel corpus; il sito riceve solo articoli completi attraverso l’API JSON e non esegue questo helper.",
       "baseline": {
         "site": null,
-        "corpus": "9fedff9d60b9250b",
+        "corpus": "5d6591b59257aef0",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/partial-translation-publish.mjs",
+      "mode": "corpus-only",
+      "reason": "Pubblicazione parziale delle traduzioni (decisione 17): piano, strip della lingua incompleta, record di ripresa con backoff 1h/6h/24h/giorno e scadenza a 7 giorni, «aggiungi lingua» sulla riga slug esistente. Il generatore e il suo stato vivono nel corpus; il sito riceve solo l'API JSON e legge una riga parziale come «lingua non pubblicata» (nessuna pagina, nessun hreflang).",
+      "baseline": {
+        "site": null,
+        "corpus": "560ff7284deca38c",
         "alignedAt": "2026-12-06"
       }
     },
@@ -7681,8 +7691,8 @@
       "reason": "Checkpoint temporaneo e ripristino/staging dei soli draft traduzione validati quando generate-article.yml o generate-article-core.yml scartano il checkout dopo timeout o errore. Il checkpoint vive in RUNNER_TEMP, mentre il draft validato rientra nello stato per-sezione del corpus; il sito non esegue questo recovery.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-28"
+        "corpus": "44a5f701ad23855b",
+        "alignedAt": "2026-12-06"
       }
     },
     {
