@@ -772,6 +772,12 @@ test('giro 11 / classe sport: un evento locale di un altro genere nella stessa f
   assert.equal(isTicinoLocalNews(text), true);
   assert.equal(tellsMatch(text), true);
   assert.equal(ticinoSportParticipation(text), false);
+  const scoredIncident = 'Incidente a Lugano durante Novara-Monza 3-1';
+  assert.equal(isTicinoLocalNews(scoredIncident), true);
+  assert.equal(sportEventTerm(scoredIncident), 'punteggio');
+  assert.equal(tellsMatch(scoredIncident), true);
+  assert.equal(ticinoSportParticipation(scoredIncident), false);
+  assert.equal(ticinoSentenceLocalProof(scoredIncident), false);
   // Una parola di sport che nomina solo l'occasione resta cronaca: l'incidente e la notizia.
   assert.equal(tellsMatch('Incidente a Lugano dopo la partita Novara-Monza'), false);
   assert.equal(tellsMatch('Il Municipio di Lugano batte il Municipio di Chiasso ai voti sul preventivo'), false);

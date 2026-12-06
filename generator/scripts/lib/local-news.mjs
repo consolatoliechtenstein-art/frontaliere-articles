@@ -1504,6 +1504,7 @@ function sentenceParticipation(subject, sentence) {
 export function tellsMatch(text) {
   if (!text || typeof text !== 'string') return false;
   for (const sentence of sentencesOf(text)) {
+    if (sportEventTerm(sentence) === 'punteggio') return true;
     const tokens = tokensOf(sentence);
     const { schema, sides } = outcomeSchema(tokens);
     if (!schema || hasPoliticalSignal(sentence)) continue;
