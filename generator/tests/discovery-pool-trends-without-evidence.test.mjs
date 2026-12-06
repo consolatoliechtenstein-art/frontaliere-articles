@@ -34,7 +34,7 @@ function makeDiscoveryHeadlineConverter(resolveHeadline = (headline) => headline
   const source = CREATE_ARTICLE.slice(start, end + endMarker.length);
   return new Function(
     'attachTrendEvidenceToCandidates',
-    'headlineSimilarity',
+    'trendSignalSimilarity',
     'resolveGoogleNewsHeadline',
     'isSecureHttpsUrl',
     'normalizeDiscoveryPublisherUrl',
