@@ -213,23 +213,29 @@ const AGENCY_BRANDS = [
  * positivo toglie un datore dall'elenco: l'errore sta dal lato sicuro.
  */
 const AGENCY_NAME_RX = new RegExp([
-  '\\b[a-z]*personal(?!amt)[a-z]*\\b',
+  '\\b[a-z]*personal(?!amt)[a-z]*\\b', // Personal, Personalvermittlung, Personaldienst(e), Personalleistungen, Personalberatung, iPersonal
   '\\bpersonnel\\b',
-  '\\binterim\\b',
+  '\\bstellenvermittlung\\b',
+  '\\barbeitsvermittlung\\b',
+  '\\btemporar[a-z]*', // «Temporär», «Temporärbüro» dopo foldText: temporar, temporarburo
+  '\\btemporair[a-z]*', // temporaire(s), travail temporaire
+  '\\btemporane[oai]\\b', // lavoro temporaneo
+  '\\blavoro (?:temporaneo|interinale)\\b',
+  '\\binterinal[ei]\\b',
+  '\\bsomministrazione\\b',
+  '\\binterim[a-z]*', // interim, interimaire
   '\\bplacements?\\b',
   '\\bemplois?\\b',
   '\\bressources humaines\\b',
   '\\bhuman resources\\b',
-  '\\btemporaires?\\b',
   '\\bstaffing\\b',
   '\\bzeitarbeit\\b',
-  '\\bpersonalverleih\\b',
-  '\\b(?:arbeits|stellen)vermittlung\\b',
   '\\bheadhunt',
   '\\bexecutive search\\b',
 ].join('|'));
 
-const AGENCY_BRAND_RX = new RegExp(`(?<![a-z0-9])(?:${AGENCY_BRANDS.map((b) => b.replace(/ /g, '\\s+')).join('|')})(?![a-z0-9])`);
+// Tutti i pattern di agenzia girano sullo STESSO testo normalizzato con foldText (minuscolo, senza accenti): anche i marchi.
+const AGENCY_BRAND_RX = new RegExp(`(?<![a-z0-9])(?:${AGENCY_BRANDS.map((b) => foldText(b).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')).join('|')})(?![a-z0-9])`);
 
 /** Il datore dell'annuncio e' un'agenzia di collocamento o di lavoro interinale? */
 export function isAgencyEmployer(job) {
@@ -693,7 +699,7 @@ export function recentOtherCantonArticles(ledgersBySection, section, { now = Dat
       if (!entry?.articleId) continue;
       const ts = parseTime(entry.ts);
       // Senza `ts` non si sa quanto sia vecchia: fuori dal confronto recente.
-      if (ts === null || now - ts > windowDays * DAY_MS) continue;
+      if (ts === null || isAfterNow(ts, now) || now - ts > windowDays * DAY_MS) continue;
       out.push({ id: entry.articleId, section: name });
     }
   }
@@ -761,36 +767,49 @@ export async function pickJobsFormat({
 // ── Verifica dell'articolo contro il dato ────────────────────────────────────
 
 const BODY_FIELD_RX = /^(?:title|excerpt|body\d+)$/;
-const CURRENCY_SYMBOL_CLASS = '[$\u20AC\u00A3\u00A5\u20A3]';
-const NUM = "\\d[\\d.,'\u2019\u00A0 ]*";
+const CURRENCY_SYMBOL_CLASS = '[$€£¥₣]';
+const NUM = "\\d[\\d.,'’  ]*(?![\\p{L}\\d])";
 /**
- * Codici ISO 4217 attivi (lista statica). Esclusi quelli che sono anche sigle o
- * parole d'uso comune accanto a un numero: ALL, TOP, MAD, TRY, PHP (linguaggio),
- * CAD (software di disegno), COP (COP26), BAM, LAK, PEN, SOS, CUP.
+ * Codici ISO 4217 (lista statica), TUTTI, comprese le sigle che sono anche parole o
+ * acronimi (CAD, TRY, ALL, TOP, MAD, PHP, COP...): attaccato a un numero e' sempre una
+ * valuta (`100 CAD`, `CAD 100`, `TRY 500`). La sigla isolata («disegnatore CAD») non e'
+ * un importo e non si tocca; un numero seguito da lettere («CAD 3D») non e' un numero.
  */
 const ISO_4217_CODES = [
-  'AED', 'AFN', 'AMD', 'ANG', 'AOA', 'ARS', 'AUD', 'AWG', 'AZN', 'BBD', 'BDT', 'BGN', 'BHD', 'BIF', 'BMD', 'BND',
-  'BOB', 'BRL', 'BSD', 'BTN', 'BWP', 'BYN', 'BZD', 'CDF', 'CHF', 'CLP', 'CNY', 'CRC', 'CUC', 'CVE', 'CZK',
+  'AED', 'AFN', 'ALL', 'AMD', 'ANG', 'AOA', 'ARS', 'AUD', 'AWG', 'AZN', 'BAM', 'BBD', 'BDT', 'BGN', 'BHD', 'BIF', 'BMD', 'BND',
+  'BOB', 'BRL', 'BSD', 'BTN', 'BWP', 'BYN', 'BZD', 'CAD', 'CDF', 'CHF', 'CLP', 'CNY', 'COP', 'CRC', 'CUC', 'CUP', 'CVE', 'CZK',
   'DJF', 'DKK', 'DOP', 'DZD', 'EGP', 'ERN', 'ETB', 'EUR', 'FJD', 'FKP', 'GBP', 'GEL', 'GHS', 'GIP', 'GMD', 'GNF',
   'GTQ', 'GYD', 'HKD', 'HNL', 'HRK', 'HTG', 'HUF', 'IDR', 'ILS', 'INR', 'IQD', 'IRR', 'ISK', 'JMD', 'JOD', 'JPY',
-  'KES', 'KGS', 'KHR', 'KMF', 'KPW', 'KRW', 'KWD', 'KYD', 'KZT', 'LBP', 'LKR', 'LRD', 'LSL', 'LYD', 'MDL',
+  'KES', 'KGS', 'KHR', 'KMF', 'KPW', 'KRW', 'KWD', 'KYD', 'KZT', 'LAK', 'LBP', 'LKR', 'LRD', 'LSL', 'LYD', 'MAD', 'MDL',
   'MGA', 'MKD', 'MMK', 'MNT', 'MOP', 'MRU', 'MUR', 'MVR', 'MWK', 'MXN', 'MYR', 'MZN', 'NAD', 'NGN', 'NIO', 'NOK',
-  'NPR', 'NZD', 'OMR', 'PAB', 'PGK', 'PKR', 'PLN', 'PYG', 'QAR', 'RON', 'RSD', 'RUB', 'RWF', 'SAR', 'SBD',
-  'SCR', 'SDG', 'SEK', 'SGD', 'SHP', 'SLE', 'SRD', 'SSP', 'STN', 'SVC', 'SYP', 'SZL', 'THB', 'TJS', 'TMT', 'TND',
-  'TOP_', 'TTD', 'TWD', 'TZS', 'UAH', 'UGX', 'USD', 'UYU', 'UZS', 'VES', 'VND', 'VUV', 'WST', 'XAF', 'XCD', 'XOF',
+  'NPR', 'NZD', 'OMR', 'PAB', 'PEN', 'PGK', 'PHP', 'PKR', 'PLN', 'PYG', 'QAR', 'RON', 'RSD', 'RUB', 'RWF', 'SAR', 'SBD',
+  'SCR', 'SDG', 'SEK', 'SGD', 'SHP', 'SLE', 'SOS', 'SRD', 'SSP', 'STN', 'SVC', 'SYP', 'SZL', 'THB', 'TJS', 'TMT', 'TND',
+  'TOP', 'TRY', 'TTD', 'TWD', 'TZS', 'UAH', 'UGX', 'USD', 'UYU', 'UZS', 'VES', 'VND', 'VUV', 'WST', 'XAF', 'XCD', 'XOF',
   'XPF', 'YER', 'ZAR', 'ZMW', 'ZWL',
-].filter((c) => !c.endsWith('_'));
+];
 /** Parole di valuta in it, en, de, fr (con la grafia dei dati: Franken, franchi, francs, Euro, dollars...). */
 const CURRENCY_WORDS = [
   'franken', 'fr\\.', 'sfr\\.?', 'chf', 'franchi', 'franco', 'francs?', 'franchi svizzeri', 'swiss francs?', 'schweizer franken',
   'euros?', 'dollari', 'dollaro', 'dollars?', 'dollar', 'sterline', 'sterlina', 'pounds?', 'pfund', 'livres?', 'yen', 'rappen',
   'centesimi', 'cents?', 'centimes?',
 ].join('|');
-const MAGNITUDE = '(?:(?:mila|mille|milioni|milione|mln|mio\\.?|tausend|million(?:en|s)?|thousand|mille|millions?|k)\\s+(?:di\\s+)?)?';
-const CURRENCY_ISO_RX = new RegExp(`(?:\\b(?:${ISO_4217_CODES.join('|')})\\s*${NUM}|\\d\\s*(?:${ISO_4217_CODES.join('|')})\\b)`);
-const CURRENCY_RX_CI = new RegExp(`(?:${CURRENCY_SYMBOL_CLASS}\\s*\\d|\\d\\s*${CURRENCY_SYMBOL_CLASS}|(?:^|[^\\p{L}])(?:${CURRENCY_WORDS})\\s*${NUM}|\\d[\\d.,'\u2019]*\\s*${MAGNITUDE}(?:${CURRENCY_WORDS})(?![\\p{L}]))`, 'iu');
-/** Qualunque forma di importo in valuta: simbolo, codice ISO maiuscolo o parola di valuta accanto a un numero. */
-export const hasCurrencyAmount = (text) => CURRENCY_RX_CI.test(String(text)) || CURRENCY_ISO_RX.test(String(text));
+const MAGNITUDE = '(?:(?:mila|mille|milioni|milione|mln|mio\\.?|tausend|million(?:en|s)?|thousand|millions?|k)\\s+(?:di\\s+)?)?';
+const ISO_ALT = ISO_4217_CODES.join('|');
+/**
+ * La forma di importo e' una sola (valuta accanto a un numero, in entrambi gli ordini); i
+ * codici ISO si cercano in maiuscolo (flag senza `i`), simboli e parole senza distinguere le maiuscole.
+ */
+const CURRENCY_ISO_RX = new RegExp([
+  `(?<![\\p{L}\\d])(?:${ISO_ALT})\\s*${NUM}`,
+  `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*(?:${ISO_ALT})(?![\\p{L}\\d])`,
+].join('|'), 'u');
+const CURRENCY_OTHER_RX = new RegExp([
+  `${CURRENCY_SYMBOL_CLASS}\\s*\\d`,
+  `\\d\\s*${CURRENCY_SYMBOL_CLASS}`,
+  `(?<![\\p{L}])(?:${CURRENCY_WORDS})\\s*${NUM}`,
+  `(?<![\\p{L}\\d])\\d[\\d.,'’]*\\s*${MAGNITUDE}(?:${CURRENCY_WORDS})(?![\\p{L}])`,
+].join('|'), 'iu');
+export const hasCurrencyAmount = (text) => CURRENCY_ISO_RX.test(String(text)) || CURRENCY_OTHER_RX.test(String(text));
 
 /** I testi dell'articolo da controllare, per lingua: titolo, estratto, body e FAQ. */
 function articleTexts(content) {
@@ -889,13 +908,13 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *   - `number-not-in-source`: una cifra dell'articolo (in una qualsiasi lingua)
  *     non compare nel SOURCE CONTENT;
  *   - `currency-amount`: un importo in valuta (mai stipendi);
- *   - `foreign-link` (solo it): un link a pagine del sito o a siti esterni che
+ *   - `foreign-link` (in ogni lingua, contro i percorsi ammessi della lingua): un link a pagine del sito o a siti esterni che
  *     il SOURCE CONTENT non ha indicato;
  *   - `missing-job-links` (solo it): meno link agli annunci dell'elenco del minimo.
  *
  * @param {{ content?: Record<string, Record<string, unknown>> }} data
  * @param {string} pageContent
- * @param {{ final?: boolean }} [options] `final`: controllo sull'articolo FINALE, dopo
+ * @param {{ final?: boolean, destinations?: object }} [options] `final`: controllo sull'articolo FINALE, dopo
  *   riparazioni e arricchimento. Oltre ai percorsi della fonte accetta i link a
  *   destinazioni di `body-link-destinations.json` (li aggiunge il linker
  *   deterministico, da un elenco verificato); ogni altro bersaglio resta `foreign-link`.
@@ -907,10 +926,25 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
 
   const jobPaths = [...source.matchAll(/\| Link: (\/\S+)\s*$/gm)].map((m) => m[1]);
   const pagePaths = [...source.matchAll(/^- Pagina: (\/\S+)/gm)].map((m) => m[1]);
-  const allowedPaths = new Set([...jobPaths, ...pagePaths]);
-  if (final) {
-    for (const target of Object.values(destinationPaths('it', destinations))) if (typeof target === 'string') allowedPaths.add(target);
-  }
+  // Percorsi ammessi PER LINGUA. Gli annunci hanno lo stesso percorso in ogni lingua (lo shard e' italiano):
+  // si usa quello italiano. Le pagine indicate dalla fonte dipendono dalla lingua: per en/de/fr si usa il
+  // percorso della stessa destinazione in quella lingua (da `body-link-destinations.json`), oltre a quello
+  // italiano. Nel controllo finale si aggiungono le destinazioni che il linker deterministico puo' aggiungere.
+  const itPaths = destinationPaths('it', destinations);
+  const allowedByLocale = new Map();
+  const allowedFor = (locale) => {
+    if (allowedByLocale.has(locale)) return allowedByLocale.get(locale);
+    const allowed = new Set([...jobPaths, ...pagePaths]);
+    const localized = destinationPaths(locale, destinations);
+    for (const [id, itPath] of Object.entries(itPaths)) {
+      const target = localized[id];
+      if (typeof target !== 'string') continue;
+      if (final || pagePaths.includes(itPath)) allowed.add(target);
+      if (final && typeof itPath === 'string') allowed.add(itPath);
+    }
+    allowedByLocale.set(locale, allowed);
+    return allowed;
+  };
   const allowedNumbers = new Set(numberTokens(source));
   const violations = [];
 
@@ -920,14 +954,16 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
     if (hasCurrencyAmount(text)) violations.push({ code: 'currency-amount', detail: `${locale}.${field}` });
   }
 
-  const italian = articleTexts(data?.content).filter((t) => t.locale === 'it');
+  const linkTexts = articleTexts(data?.content);
+  const italian = linkTexts.filter((t) => t.locale === 'it');
   const usedTargets = new Set();
-  for (const { field, text } of italian) {
+  for (const { locale, field, text } of linkTexts) {
+    const allowed = allowedFor(locale);
     for (const target of linkTargets(text)) {
       if (/^nav:[a-z0-9-]+$/.test(target)) continue;
       const path = isSiteTarget(target) ? sitePath(target) : null;
-      if (path !== null && allowedPaths.has(path)) { usedTargets.add(path); continue; }
-      violations.push({ code: 'foreign-link', detail: `it.${field}: ${target.slice(0, 80)}` });
+      if (path !== null && allowed.has(path)) { if (locale === 'it') usedTargets.add(path); continue; }
+      violations.push({ code: 'foreign-link', detail: `${locale}.${field}: ${target.slice(0, 80)}` });
     }
   }
   const minLinked = Math.min(JOBS_FORMAT_LIST_MIN, jobPaths.length);

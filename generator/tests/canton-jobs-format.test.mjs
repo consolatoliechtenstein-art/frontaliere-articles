@@ -207,9 +207,9 @@ test('template-clone: il salto lascia un motivo leggibile nel run report e il ru
 
 test('importi: qualunque forma e\' rifiutata (simboli, codici ISO, parole in 4 lingue), le cifre senza valuta no', () => {
   const bad = ['$48', '48 $', 'USD 48', '48 USD', 'GBP 1\'200', '£ 30', '¥5000', '₣ 12', '€ 15', '15€', 'Fr. 40', 'fr. 40', 'SFr 40', 'CHF 40', '40 CHF',
-    'EUR 40', '40 Franken', 'CHF40', '12 franchi', '12 francs', '12 Euro', '12 euro', '12 dollars', '12 Dollar', '12 dollari', '12 pounds', '12 Pfund', '5 mila franchi', '3 millions de francs'.replace('de ', ''), 'Euro 12', 'Franken 12', 'JPY 500', 'SEK 3'];
+    'EUR 40', '40 Franken', 'CHF40', '12 franchi', '12 francs', '12 Euro', '12 euro', '12 dollars', '12 Dollar', '12 dollari', '12 pounds', '12 Pfund', '5 mila franchi', '3 millions de francs'.replace('de ', ''), 'Euro 12', 'Franken 12', 'JPY 500', 'SEK 3', '100 CAD', 'CAD 100', 'TRY 500', 'ALL 20', 'TOP 10', 'PHP 8', 'COP 26'];
   for (const t of bad) assert.equal(hasCurrencyAmount(`Paga ${t} al mese`), true, t);
-  const ok = ['Sono 12 annunci a Bern', 'Fino a 3 posti', 'PHP 8 sviluppatore', 'CAD 3D progettista', 'Dal 2026 al 2027', 'ABC 12', 'COP 26', 'Il franco svizzero e\' una valuta', 'Euro e dollari sono valute'];
+  const ok = ['Sono 12 annunci a Bern', 'Fino a 3 posti', 'CAD 3D progettista', 'disegnatore CAD', 'Esperto TRY e ALL', 'Dal 2026 al 2027', 'ABC 12', 'Il franco svizzero e\' una valuta', 'Euro e dollari sono valute'];
   for (const t of ok) assert.equal(hasCurrencyAmount(t), false, t);
   const jobsText = { content: { it: { body1: 'Paga $48 l\'ora.' } } };
   assert.ok(verifyJobsFormatArticle(jobsText, `${JOBS_FORMAT_MARKER}\n48`).violations.some((v) => v.code === 'currency-amount'));
@@ -242,6 +242,31 @@ test('download: tetto dell\'attesa CDN di 2 minuti nel caso peggiore (2 GET x 2 
   assert.ok(seen.length >= 1);
   for (const o of seen) assert.deepEqual(o, { timeoutMs: JOBS_FORMAT_GET_TIMEOUT_MS, retries: JOBS_FORMAT_GET_RETRIES });
   assert.ok(2 * 2 * JOBS_FORMAT_GET_TIMEOUT_MS * JOBS_FORMAT_GET_RETRIES / 2 <= 120_000);
+});
+
+test('link in tutte le lingue: slug cambiato in una traduzione e\' rifiutato, il percorso della lingua e\' ammesso', async () => {
+  const r = await pick(freshJobs(14));
+  const a = articleFrom(r.sourceContent, { extraBody: 'Fine.' });
+  const jobPath = r.sourceContent.match(/\| Link: (\/\S+)$/m)[1];
+  a.content.en = { title: 'New jobs', body1: `See [job](${jobPath}).` };
+  assert.equal(verifyJobsFormatArticle(a, r.sourceContent).ok, true, 'stesso percorso in en');
+  a.content.de = { title: 'Neue Stellen', body1: `Siehe [Stelle](${jobPath.replace(/\/$/, '')}-geaendert/).` };
+  const v = verifyJobsFormatArticle(a, r.sourceContent);
+  assert.ok(v.violations.some((x) => x.code === 'foreign-link' && x.detail.startsWith('de.body1')), JSON.stringify(v));
+  // La pagina del cantone nella lingua della traduzione (da body-link-destinations) e' ammessa.
+  const en = destinationPaths('en', DEST)['jobs-landing:BE'];
+  const itPage = destinationPaths('it', DEST)['jobs-landing:BE'];
+  assert.ok(r.sourceContent.includes(`- Pagina: ${itPage}`));
+  const b = articleFrom(r.sourceContent);
+  b.content.en = { title: 'x', body1: `See [BE jobs](${en}).` };
+  assert.equal(verifyJobsFormatArticle(b, r.sourceContent).ok, true);
+  b.content.en.body1 = 'See [other](/en/not-allowed/).';
+  assert.equal(verifyJobsFormatArticle(b, r.sourceContent).ok, false);
+});
+
+test('ledger: una voce con ts nel futuro esce dal confronto recente', () => {
+  const ledgers = { 'canton-gr': { a: makeLedgerEntry('futuro', NOW + 60_000), b: makeLedgerEntry('adesso', NOW), c: makeLedgerEntry('ieri', NOW - 24 * HOUR) } };
+  assert.deepEqual(recentOtherCantonArticles(ledgers, 'canton-be', { now: NOW }).map((x) => x.id).sort(), ['adesso', 'ieri']);
 });
 
 test('guard finale: accetta i link a destinazioni verificate aggiunti dal linker, rifiuta ogni altro bersaglio', async () => {
@@ -282,7 +307,7 @@ test('agenzie: i datori che sono agenzie nei dati sono esclusi', () => {
     'Opus Emploi SA', 'Nouvel Emploi SA', 'Hays (Schweiz) AG', 'Adecco Ressources Humaines SA', 'Point Service Interim SA',
   ];
   // Ogni agenzia citata nel commento di AGENCY_BRANDS e' nel filtro, anche senza parole di collocamento.
-  agencies.push('Müntener & Thomas AG', 'Muntener & Thomas', 'Alfa Personal SA', 'AGAT Placements', 'Experis AG', 'Sorgeco SA', 'Uniman SA', 'Hotelis SA');
+  agencies.push('Muster Temporärbüro AG', 'Beispiel Personalvermittlung GmbH', 'Exemple Stellenvermittlung AG', 'Arbeitsvermittlung Nord', 'Beispiel Personaldienste AG', 'Personalleistungen Süd', 'Travail Intérimaire SA', 'Interimaire Services', 'Lavoro temporaneo Ticino', 'Somministrazione Sud', 'Exemple Temporaire SA', 'Müntener & Thomas AG', 'Muntener & Thomas', 'Alfa Personal SA', 'AGAT Placements', 'Experis AG', 'Sorgeco SA', 'Uniman SA', 'Hotelis SA');
   for (const company of agencies) assert.equal(isAgencyEmployer({ company }), true, company);
   assert.equal(isAgencyEmployer({ company: 'Ospedale Regionale Personalamt Berna' }), false);
   assert.equal(isAgencyEmployer({ company: 'Qualcuno SA', companyKey: 'fachkraft' }), true, 'chiave del crawler dell\'agenzia');
