@@ -33,6 +33,7 @@ import {
   sportEventTerm,
   subjectParticipates,
   tellsMatch,
+  ticinoSentenceLocalProof,
   ticinoSportParticipation,
 } from '../scripts/lib/local-news.mjs';
 
@@ -797,4 +798,32 @@ test('giro 11 / classe toponimo: «Ticino» in un toponimo italiano vale in ogni
   for (const text of ['Incidente in Ticino', 'Incidente nel Ticino: strada chiusa a Locarno', 'Cantone Ticino: incidente a Biasca', 'Governo Ticino: incidente a Biasca']) {
     assert.equal(restrictTextToTicino(text), text);
   }
+});
+
+test('giro 11b / classe sport per clausola: l\'incidente della stessa clausola non e prova, quello di un\'altra si', () => {
+  // Stessa clausola della partita estranea: nessuna prova.
+  for (const text of ['Novara batte Monza a Lugano dopo un incidente a Lugano', 'Incidente a Como, mentre Novara batte Monza a Lugano']) {
+    assert.equal(ticinoSentenceLocalProof(text), false, text);
+  }
+  // Un'altra clausola e cronaca ticinese autonoma: la partita estranea e contesto.
+  for (const text of ['Incidente a Lugano, mentre Novara batte Monza', 'Incidente a Lugano: Novara batte Monza', 'Novara batte Monza, incidente a Lugano']) {
+    assert.equal(ticinoSentenceLocalProof(text), true, text);
+  }
+  // La partecipazione basta anche con l'altra clausola estranea; senza partita vale la lettura locale di sempre.
+  assert.equal(ticinoSentenceLocalProof('Il Lugano batte il Novara, incidente a Como'), true);
+  assert.equal(ticinoSentenceLocalProof('Incidente a Lugano dopo la partita Novara-Monza'), true);
+  assert.equal(ticinoSentenceLocalProof('Incidente a Como dopo la partita Novara-Monza'), false);
+});
+
+test('giro 11b / classe sigla: «(TI)» vale in ogni capitalizzazione, anche dopo il title case delle maiuscole', () => {
+  const read = (text) => restrictTextToTicino(text);
+  const shouted = read('INCIDENTE A PONTE TRESA (TI)');
+  assert.equal(shouted, 'INCIDENTE A PONTE TRESA (TI)', 'il nome qualificato non e mascherato');
+  assert.equal(read('Incidente a Ponte Tresa (TI)'), 'Incidente a Ponte Tresa (TI)');
+  assert.equal(read('incidente a ponte tresa (ti)'), 'incidente a ponte tresa (ti)');
+  assert.equal(read('Incidente a Ponte Tresa (Ti)'), 'Incidente a Ponte Tresa (Ti)');
+  // Senza la sigla il nome resta una voce di confine non qualificata, in ogni scrittura.
+  for (const text of ['INCIDENTE A PONTE TRESA, DUE FERITI', 'Incidente a Ponte Tresa, due feriti']) assert.doesNotMatch(read(text), /ponte tresa/i, text);
+  assert.equal(isTicinoLocalNews('INCIDENTE A PONTE TRESA (TI), DUE FERITI'), true);
+  assert.equal(isTicinoLocalNews('Incidente a Ponte Tresa (TI), due feriti'), true);
 });

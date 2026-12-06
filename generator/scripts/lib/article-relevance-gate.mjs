@@ -57,7 +57,7 @@
  */
 import { normalizeText } from './profession-taxonomy.mjs';
 import {
-  hasPoliticalSignal, isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm, tellsMatch, ticinoSportParticipation,
+  hasPoliticalSignal, isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm, ticinoSentenceLocalProof,
 } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
@@ -201,7 +201,7 @@ function sportTermOfSentence(sentence) {
 
 /**
  * canton-ti: lo sport e la prova della partecipazione ticinese (un club o un
- * atleta, `ticinoSportParticipation` per una partita raccontata) stanno nella STESSA
+ * atleta, `ticinoSentenceLocalProof` per clausola) stanno nella STESSA
  * frase. Il titolo e' diviso su `. ! ? ;`, il lead anche su « – » e « - ».
  * La notizia sportiva e' del Ticino se almeno UNA frase sportiva ha la prova;
  * l'ancora geografica di un'altra frase non salva una frase sportiva estranea.
@@ -215,12 +215,10 @@ function ticinoSportReading(title, excerpt) {
   const sport = sentences.filter((item) => item.term);
   if (sport.length === 0) return { sport: false, local: false, term: null };
   const titleHasSport = sport.some((item) => item.from === 'title');
-  // A sentence that tells a MATCH as its own event («Novara batte Monza…») has ONE proof of
-  // locality: a club or an athlete of Ticino takes part in it. A local event of another kind in the
-  // same sentence («… a Lugano dopo un incidente a Lugano») never is. A sport word that only names
-  // the occasion of another event («Incidente a Lugano dopo la partita Novara-Monza») keeps the
-  // plain local reading, where the incident is the story.
-  const proves = (item) => (tellsMatch(item.text) ? ticinoSportParticipation(item.text) : isTicinoLocalNews(item.text));
+  // The proof of a sport sentence is decided PER CLAUSE (`ticinoSentenceLocalProof`): a match told as
+  // the event of a clause needs a club or an athlete of Ticino; a local event in the SAME clause is
+  // no proof, one in ANOTHER clause is Ticino news of its own and the foreign match is context.
+  const proves = (item) => ticinoSentenceLocalProof(item.text);
   const local = sport.some(proves)
     || (!titleHasSport && sentences.some((item) => item.from === 'title' && isTicinoLocalNews(item.text)));
   return { sport: true, local, term: sport[0].term };

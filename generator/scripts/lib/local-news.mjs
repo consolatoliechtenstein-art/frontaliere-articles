@@ -456,7 +456,8 @@ function isTicinoPlaceName(phrase) {
 const PLACE_WORD = '[\\p{L}\'’.-]+';
 /** After the name: «(TI)», «svizzera/ticinese», «lato svizzero». */
 const BORDER_AFTER_QUALIFIERS = [
-  /^\s*\(\s*TI\s*\)/u,
+  // The sign is read in any capitalisation: the text reaches here title-cased («Ponte Tresa (Ti)»), lower case or as written.
+  /^\s*\(\s*TI\s*\)/iu,
   /^\s+(?:svizzer[ao]|ticines[ei])(?![\p{L}])/iu,
   /^[\s,;(–-]*(?:dal\s+|sul\s+|del\s+)?lato\s+svizzero(?![\p{L}])/iu,
 ];
@@ -1084,24 +1085,54 @@ function participates(span, tokens, sentence) {
 }
 
 /**
- * Does a clause of the sentence OTHER than the one holding the offset carry a match of its own —
- * a score or a «Nome verbo-di-esito Nome» schema? The clauses are cut on `: ; , – — |` and « - ».
+ * The clauses of a sentence as [start, end) offsets, cut on `: ; , – — |` and « - ». ONE boundary
+ * for every reader that asks «same clause?» (`matchVerbAttaches`, `matchSchemaInOtherClause`,
+ * `ticinoSentenceLocalProof`).
  */
-function matchSchemaInOtherClause(sentence, offset) {
-  const cuts = [...sentence.matchAll(/[:;,–—|]|\s-\s/gu)];
-  if (cuts.length === 0) return false;
+function clauseSpans(sentence) {
   let from = 0;
-  const clauses = [];
-  for (const cut of cuts) {
-    clauses.push([from, cut.index]);
+  const spans = [];
+  for (const cut of sentence.matchAll(/[:;,–—|]|\s-\s/gu)) {
+    spans.push([from, cut.index]);
     from = cut.index + cut[0].length;
   }
-  clauses.push([from, sentence.length]);
-  return clauses.some(([a, b]) => {
+  spans.push([from, sentence.length]);
+  return spans;
+}
+
+/**
+ * Does a clause of the sentence OTHER than the one holding the offset carry a match of its own —
+ * a score or a «Nome verbo-di-esito Nome» schema?
+ */
+function matchSchemaInOtherClause(sentence, offset) {
+  const spans = clauseSpans(sentence);
+  if (spans.length === 1) return false;
+  return spans.some(([a, b]) => {
     if (offset >= a && offset <= b) return false;
     const term = sportEventTerm(sentence.slice(a, b));
     return term !== null && (term === 'punteggio' || OUTCOME_VERB_RE.test(term));
   });
+}
+
+/**
+ * THE proof of locality of ONE sentence that the gate reads as sport, decided PER CLAUSE.
+ *  - No clause tells a match («Incidente a Lugano dopo la partita Novara-Monza»): the plain local
+ *    reading, `isTicinoLocalNews`.
+ *  - Some clause tells a match: a club or an athlete of Ticino takes part in it
+ *    (`ticinoSportParticipation`), OR another clause, which tells no match and is no sport of its
+ *    own («HC Lugano protesta» is a club, not cronaca), is Ticino news on its own («Incidente a Lugano, mentre Novara batte Monza»: the match is only context).
+ * A local event in the SAME clause as the foreign match («Novara batte Monza a Lugano dopo un
+ * incidente a Lugano») is not autonomous: there the incident cannot vouch for the match.
+ *
+ * @param {string} sentence raw text of one sentence
+ * @returns {boolean}
+ */
+export function ticinoSentenceLocalProof(sentence) {
+  const clauses = clauseSpans(sentence).map(([a, b]) => sentence.slice(a, b));
+  const tells = clauses.map((clause) => tellsMatch(clause));
+  if (!tells.some(Boolean)) return isTicinoLocalNews(sentence);
+  return ticinoSportParticipation(sentence)
+    || clauses.some((clause, i) => !tells[i] && sportEventTerm(clause) === null && isTicinoLocalNews(clause));
 }
 
 function ticinoSportSubject(tokens, area, sentence = '') {

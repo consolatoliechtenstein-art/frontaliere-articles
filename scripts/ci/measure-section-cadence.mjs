@@ -2250,6 +2250,16 @@ export async function collectM6Supplement(endDate, {
 
 /** `items7d` e' una misura di una settimana: dopo questa soglia il report la segnala scaduta. */
 export const ITEMS7D_STALE_AFTER_DAYS = 7;
+/** Una data di misura nel futuro oltre questa tolleranza (fuso, orologio) non e' affidabile: e' scaduta. */
+export const ITEMS7D_FUTURE_TOLERANCE_DAYS = 1;
+
+/** Una data di CALENDARIO YYYY-MM-DD: «2026-99-99» e «2026-02-30» non lo sono. */
+function isCalendarDate(text) {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(text ?? ''))) return false;
+  const [year, month, day] = text.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+}
 
 function wholeDaysBetween(fromDate, toDate) {
   return Math.round((Date.parse(`${toDate}T00:00:00Z`) - Date.parse(`${fromDate}T00:00:00Z`)) / 86_400_000);
@@ -2258,9 +2268,12 @@ function wholeDaysBetween(fromDate, toDate) {
 /**
  * I tre piloti per `items7d`. `items7d` del profilo e' una misura STATICA presa nel giorno
  * `verifiedAt` della fonte: il report la presenta con la data di misura (`measuredAt`, la piu'
- * vecchia fra le fonti che hanno il valore) e la sua eta' rispetto a `referenceDate` (`ageDays`),
- * e dopo `ITEMS7D_STALE_AFTER_DAYS` giorni la segna `stale: true`. Senza una data di misura la
- * misura e' `stale` per costruzione: non si presenta come corrente cio' che non si sa datare.
+ * vecchia fra le fonti che hanno il valore) e la sua eta' rispetto a `referenceDate` (`ageDays`).
+ * `stale` e' vero quando la misura ha piu' di `ITEMS7D_STALE_AFTER_DAYS` giorni, quando e' nel futuro
+ * oltre `ITEMS7D_FUTURE_TOLERANCE_DAYS`, quando manca o non e' una data di calendario: non si
+ * presenta come corrente cio' che non si sa datare. `incomplete` e' vero se una fonte non ha il
+ * valore (il totale e' una somma parziale). Sul podio le sezioni con misura corrente precedono
+ * quelle `stale`, che restano elencate solo se le correnti sono meno di tre.
  *
  * @param {{cantons: object[]}} [profile] @param {string} [referenceDate] YYYY-MM-DD
  */
@@ -2270,20 +2283,21 @@ export function pilotSections(profile = readJson('generator/data/canton-sections
       const sources = Array.isArray(section.newsSources) ? section.newsSources : [];
       const measured = sources.filter((source) => Number.isFinite(source.items7d));
       const items7d = measured.reduce((sum, source) => sum + source.items7d, 0);
-      const dates = measured.map((source) => source.verifiedAt).filter((date) => /^\d{4}-\d{2}-\d{2}$/u.test(String(date ?? ''))).sort();
-      const measuredAt = dates.length === measured.length && dates.length > 0 ? dates[0] : null;
-      const ageDays = measuredAt ? wholeDaysBetween(measuredAt, referenceDate) : null;
+      const dates = measured.map((source) => source.verifiedAt);
+      const measuredAt = dates.length > 0 && dates.every(isCalendarDate) ? [...dates].sort()[0] : null;
+      const ageDays = measuredAt && isCalendarDate(referenceDate) ? wholeDaysBetween(measuredAt, referenceDate) : null;
       return {
         section: `canton-${String(section.code).toLowerCase()}`,
         items7d,
         measuredAt,
         ageDays,
-        stale: ageDays === null || ageDays > ITEMS7D_STALE_AFTER_DAYS,
+        stale: ageDays === null || ageDays > ITEMS7D_STALE_AFTER_DAYS || ageDays < -ITEMS7D_FUTURE_TOLERANCE_DAYS,
+        incomplete: measured.length < sources.length,
         sources: sources.length,
         sourcesMissingItems7d: sources.length - measured.length,
       };
     })
-    .sort((a, b) => b.items7d - a.items7d || a.section.localeCompare(b.section))
+    .sort((a, b) => Number(a.stale) - Number(b.stale) || b.items7d - a.items7d || a.section.localeCompare(b.section))
     .slice(0, 3);
 }
 

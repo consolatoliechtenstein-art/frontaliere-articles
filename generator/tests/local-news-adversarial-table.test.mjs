@@ -142,6 +142,14 @@ const ROWS = [
   ['sport-estraneo', 'Il Lugano ha battuto il Novara', '', T, N, F],
   ['sport-estraneo', 'Sconfitto dal Lugano il Novara', '', T, N, F],
   ['sport-estraneo', 'Hockey: il Lugano non batte piu il Davos', '', T, T, F],
+  // giro 11b: la prova si decide PER CLAUSOLA. Stessa clausola: l'incidente non garantisce la partita estranea.
+  // Un'altra clausola di cronaca ticinese autonoma: la partita estranea e' solo contesto.
+  ['sport-estraneo', 'Incidente a Lugano, mentre Novara batte Monza', '', T, T, F],
+  ['sport-estraneo', 'Incidente a Lugano: Novara batte Monza', '', T, T, F],
+  ['sport-estraneo', 'Novara batte Monza, incidente a Lugano', '', T, T, F],
+  ['sport-estraneo', 'Incidente a Como, mentre Novara batte Monza', '', F, T, T],
+  ['sport-estraneo', 'Incidente a Chiasso - Novara batte Monza', '', T, T, F],
+  ['sport-estraneo', 'Rapina a Como, mentre Novara batte Monza a Lugano', '', F, T, T],
   // ── politica e voti: nessuno schema strutturale basta da solo a dire sport ─────────────────────────────
   ['politica', 'Lugano batte Zurigo ai voti sul preventivo', '', F, F, F],
   ['politica', 'Il Lugano batte lo Zurigo ai voti sul preventivo', '', F, F, F],
@@ -170,6 +178,11 @@ const ROWS = [
   ['fiume', 'Incidente a Marano TICINO, due feriti', '', F, F, F],
   ['fiume', 'Rapina a Carbonara al TICINO', '', F, F, F],
   ['fiume', 'Incidente nel Ticino: strada chiusa a Locarno, allerta per i ticinesi', '', T, F, F],
+  // giro 11b: la sigla (TI) vale in ogni capitalizzazione, anche dopo la normalizzazione delle maiuscole
+  ['fiume', 'INCIDENTE A PONTE TRESA (TI), DUE FERITI', '', T, F, F],
+  ['fiume', 'Incidente a Ponte Tresa (TI), due feriti', '', T, F, F],
+  ['fiume', 'Incidente a Ponte Tresa, due feriti', '', F, F, F],
+  ['fiume', 'INCIDENTE A PONTE TRESA, DUE FERITI', '', F, F, F],
   // ── istituzioni ───────────────────────────────────────────────────────────────────────────────────────
   ['istituzioni', 'Il governo del Ticino presenta un piano per la piena', '', F, F, F],
   ['istituzioni', 'Ospedale Civico di Lugano: furto in reparto', '', T, F, F],
