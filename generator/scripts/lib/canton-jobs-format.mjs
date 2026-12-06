@@ -49,6 +49,8 @@
  * Solo builtin Node e moduli puri del corpus: niente rete a import-time, la
  * lettura arriva come argomento. Vedi generator/tests/canton-jobs-format.test.mjs.
  */
+import { createHash } from 'node:crypto';
+
 import '../../../host/cantonSectionsBootstrap.mjs';
 
 import { CANTON_DISPLAY_NAMES as CANTON_DISPLAY_NAMES_I18N } from '../../../engine/shared/cantonDisplayNames.mjs';
@@ -94,12 +96,17 @@ export const JOBS_FORMAT_SITE_BASE = 'https://frontaliereticino.ch';
 export const JOBS_FORMAT_MAX_ATTEMPTS = 2;
 
 /**
- * Tetto dell'attesa CDN: 2 GET x 2 tentativi x 30 s = 2 minuti nel caso peggiore (prima 2 x 4 x 60 s
- * = 8 minuti, un quarto della scadenza morbida di 30 minuti del run e, con un cap di sezione stretto,
- * di piu'). Un set troncato o una CDN muta fanno saltare il formato con `shard-unavailable`.
+ * Tetto dell'attesa CDN. Senza una scadenza unica il caso peggiore era 4 GET (manifest e shard, poi la
+ * rilettura) x 2 tentativi x 30 s = 4 minuti piu' 4 s di backoff (prima della #140 2 x 4 x 60 s = 8 minuti):
+ * piu' di un ottavo della scadenza morbida di 30 minuti del run e, con un cap di sezione stretto, di piu'.
+ * Ora `JOBS_FORMAT_TOTAL_BUDGET_MS` vale per lettura e rilettura INSIEME (2 minuti): ogni GET riceve
+ * `min(JOBS_FORMAT_GET_TIMEOUT_MS, tempo restante)` e la scadenza e' imposta anche sull'attesa del GET
+ * (che coi suoi tentativi interni potrebbe superarla). A budget esaurito il formato salta con
+ * `shard-unavailable` e causa `budget`; una CDN muta o un set non coerente fanno saltare con le altre cause.
  */
 export const JOBS_FORMAT_GET_TIMEOUT_MS = 30_000;
 export const JOBS_FORMAT_GET_RETRIES = 2;
+export const JOBS_FORMAT_TOTAL_BUDGET_MS = 120_000;
 
 /** Prima riga del SOURCE CONTENT: il gate post-generazione riconosce il formato da qui. */
 export const JOBS_FORMAT_MARKER = '[FORMATO ANNUNCI NUOVI CANTONALE]';
@@ -322,9 +329,38 @@ export class JobsShardIncompleteError extends Error {
 }
 
 /**
+ * Salto del formato per una causa dichiarata (`pickJobsFormat` -> `shard-unavailable` con `cause`):
+ * `hash-mismatch` (i byte dello shard non sono quelli del manifest, anche dopo la rilettura),
+ * `manifest-senza-hash` (il manifest non porta lo sha256 dello shard: fail-closed, niente ripiego sul
+ * solo conteggio) e `budget` (scadenza unica di lettura e rilettura esaurita).
+ */
+export class JobsShardUnavailableError extends Error {
+  constructor(cause, message, detail) {
+    super(message);
+    this.name = 'JobsShardUnavailableError';
+    this.cause = cause;
+    this.detail = detail;
+  }
+}
+
+/** sha256 esadecimale dei byte del testo letto (UTF-8, come li ha scritti il sito). */
+const sha256Hex = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
+
+/**
+ * Chiave dello shard nel manifest del sito: `cantonShardFileName(key, locale)` senza `.json`
+ * (`services/jobCantonShards.ts` del sito: `${cantonKey}-${locale}.json`), cioe' `BE-it`.
+ */
+const shardManifestKey = (shardKey, locale) => `${shardKey}-${locale}`;
+
+/**
  * Una lettura di manifest e shard. `bust` aggiunge un parametro alla URL per la rilettura: dopo un
  * deploy la CDN puo' servire il manifest nuovo con lo shard vecchio (o il contrario), e la stessa URL
  * darebbe la stessa risposta dalla cache.
+ *
+ * L'identita' della build si prova con il CONTENUTO: lo sha256 del testo dello shard, calcolato prima
+ * di `JSON.parse`, deve essere quello che il manifest dichiara per quel file. Hash assente nel manifest
+ * = `JobsShardUnavailableError('manifest-senza-hash')` (nessuna lettura dello shard). Hash diverso =
+ * `hashOk: false` e nessun parse: la decisione (rilettura o salto) e' di chi chiama.
  */
 async function readShardOnce(shardKey, { getUrl, dir, locale, timeoutMs, retries, bust = '' }) {
   const manifestUrl = `${dir}/manifest.json`;
@@ -334,44 +370,93 @@ async function readShardOnce(shardKey, { getUrl, dir, locale, timeoutMs, retries
   try {
     manifest = JSON.parse(await getUrl(`${manifestUrl}${suffix}`, { timeoutMs, retries }));
   } catch (e) {
+    if (e instanceof JobsShardUnavailableError) throw e;
     throw new Error(`manifest illeggibile (${manifestUrl}): ${e?.message || e}`);
   }
   const expected = manifest?.byCanton?.[shardKey];
   if (!Number.isInteger(expected) || expected < 0) throw new Error(`manifest senza conteggio per ${shardKey}`);
-  let jobs;
+  const expectedHash = manifest?.sha256?.[shardManifestKey(shardKey, locale)];
+  if (typeof expectedHash !== 'string' || !/^[0-9a-f]{64}$/i.test(expectedHash)) {
+    throw new JobsShardUnavailableError(
+      'manifest-senza-hash',
+      `manifest senza sha256 per ${shardManifestKey(shardKey, locale)}: nessun ripiego sul solo conteggio`,
+      { shard: shardKey },
+    );
+  }
+  let text;
   try {
-    jobs = JSON.parse(await getUrl(`${shardUrl}${suffix}`, { timeoutMs, retries }));
+    text = await getUrl(`${shardUrl}${suffix}`, { timeoutMs, retries });
   } catch (e) {
+    if (e instanceof JobsShardUnavailableError) throw e;
     throw new Error(`shard illeggibile (${shardUrl}): ${e?.message || e}`);
   }
-  if (!Array.isArray(jobs)) throw new Error(`shard ${shardKey} non e' un array`);
-  return { jobs, expected, manifest, url: shardUrl };
+  const actualHash = sha256Hex(String(text));
+  const hashOk = actualHash === expectedHash.toLowerCase();
+  let jobs = null;
+  if (hashOk) {
+    try {
+      jobs = JSON.parse(text);
+    } catch (e) {
+      throw new Error(`shard illeggibile (${shardUrl}): ${e?.message || e}`);
+    }
+    if (!Array.isArray(jobs)) throw new Error(`shard ${shardKey} non e' un array`);
+  }
+  return { jobs, expected, manifest, url: shardUrl, hashOk, expectedHash, actualHash };
 }
 
 /**
  * Legge lo shard del cantone e il manifest. Lancia con una causa leggibile se la
  * produzione non risponde o se il manifest non ha il conteggio del cantone.
  *
- * Il set deve essere COMPLETO: il sito emette manifest e shard dallo stesso array
- * nella stessa build (`localeJobsSplitPlugin`), quindi il conteggio dello shard e' UGUALE a quello
- * del manifest. Il manifest non ha versione ne' hash per cantone (solo `generatedAt`, `total`,
- * `locales`, `byCanton`), quindi il criterio e' il conteggio. Se non coincide si rilegge UNA volta (con un parametro di
- * cache-busting: e' lo skew CDN fra due deploy); se ancora non coincide lancia
- * `JobsShardIncompleteError` e il formato salta per quel run, senza pubblicare su un sottoinsieme.
+ * Il set deve essere della STESSA BUILD del manifest, e lo prova il contenuto, non il conteggio (la CDN
+ * puo' servire lo shard del deploy precedente con un manifest nuovo dallo stesso totale): il sito pubblica
+ * nel manifest lo sha256 dei byte di ogni shard (`sha256`, chiave `BE-it`), calcolato sugli stessi byte
+ * scritti nella stessa build, e qui si confronta lo sha256 dei byte letti, prima di `JSON.parse`. Il set e'
+ * completo solo se l'hash c'e', e' uguale E `jobs.length === expected`.
+ *   - hash diverso: UNA rilettura con parametro anti-cache (skew CDN fra due deploy); se ancora diverso,
+ *     `JobsShardUnavailableError('hash-mismatch')`;
+ *   - hash assente nel manifest: `JobsShardUnavailableError('manifest-senza-hash')`, subito, fail-closed;
+ *   - hash uguale ma conteggio diverso (manifest incoerente): una rilettura, poi `JobsShardIncompleteError`;
+ *   - scadenza unica `budgetMs` per lettura e rilettura insieme: ogni GET riceve `min(timeoutMs, resto)`,
+ *     a budget esaurito `JobsShardUnavailableError('budget')`.
  * `getUrl` e' iniettabile (test): di default `getRewireUrl`, con lo UA descrittivo e i tentativi su 5xx/429.
  *
  * @returns {Promise<{ jobs: any[], expected: number, generatedAt: string | null, url: string, rereads: number }>}
  */
-export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, base = JOBS_FORMAT_CDN_BASE, locale = 'it', timeoutMs = JOBS_FORMAT_GET_TIMEOUT_MS, retries = JOBS_FORMAT_GET_RETRIES, now = () => Date.now() } = {}) {
+export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, base = JOBS_FORMAT_CDN_BASE, locale = 'it', timeoutMs = JOBS_FORMAT_GET_TIMEOUT_MS, retries = JOBS_FORMAT_GET_RETRIES, budgetMs = JOBS_FORMAT_TOTAL_BUDGET_MS, now = () => Date.now() } = {}) {
   const dir = `${base}/jobs-by-canton`;
-  const options = { getUrl, dir, locale, timeoutMs, retries };
-  const isComplete = ({ jobs, expected }) => jobs.length === expected;
+  const deadline = now() + budgetMs;
+  const budgetError = () => new JobsShardUnavailableError('budget', `budget di ${budgetMs} ms esaurito leggendo ${shardKey}`, { shard: shardKey, budgetMs });
+  // Ogni GET: timeout = min(timeoutMs, tempo restante), e l'attesa stessa e' tagliata alla scadenza
+  // (con i suoi tentativi interni un GET potrebbe altrimenti superarla).
+  const guardedGet = async (url, opts) => {
+    const remaining = deadline - now();
+    if (remaining <= 0) throw budgetError();
+    let timer;
+    try {
+      return await Promise.race([
+        getUrl(url, { ...opts, timeoutMs: Math.min(opts.timeoutMs, remaining) }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(budgetError()), remaining); }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const options = { getUrl: guardedGet, dir, locale, timeoutMs, retries };
+  const isComplete = ({ jobs, hashOk, expected }) => hashOk && Array.isArray(jobs) && jobs.length === expected;
   let read = await readShardOnce(shardKey, options);
   let rereads = 0;
   if (!isComplete(read)) {
     rereads = 1;
     read = await readShardOnce(shardKey, { ...options, bust: String(now()) });
     if (!isComplete(read)) {
+      if (!read.hashOk) {
+        throw new JobsShardUnavailableError(
+          'hash-mismatch',
+          `shard ${shardKey}: sha256 dei byte letti diverso da quello del manifest, anche dopo la rilettura`,
+          { shard: shardKey, expected: read.expectedHash.slice(0, 12), actual: read.actualHash.slice(0, 12), rereads },
+        );
+      }
       throw new JobsShardIncompleteError(
         `shard ${shardKey} non completo: ${read.jobs.length} annunci contro ${read.expected} del manifest, anche dopo la rilettura`,
         { shard: shardKey, actual: read.jobs.length, expected: read.expected, rereads },
@@ -738,7 +823,8 @@ export function recentOtherCantonArticles(ledgersBySection, section, { now = Dat
  * Prepara l'articolo del giorno per la sezione, o dichiara perche' si salta.
  *
  * Esiti `ok: false` (`reason`): `unknown-canton`, `already-published-today`,
- * `shard-unavailable`, `shard-incomplete`, `below-threshold`, `list-too-short`, `no-landing`,
+ * `shard-unavailable` (con `cause`: `fetch`, `hash-mismatch`, `manifest-senza-hash`, `budget`),
+ * `shard-incomplete`, `below-threshold`, `list-too-short`, `no-landing`,
  * `template-clone`. Mai lancia per un errore di rete: e' un esito.
  *
  * @returns {Promise<{ ok: true, digest: object, headline: string, sourceUrl: string, sourceContent: string, clones: any[] }
@@ -765,7 +851,9 @@ export async function pickJobsFormat({
   } catch (e) {
     // Set non completo anche dopo la rilettura: deferimento dichiarato, mai un articolo su un sottoinsieme.
     if (e instanceof JobsShardIncompleteError) return { ok: false, reason: 'shard-incomplete', detail: e.detail };
-    return { ok: false, reason: 'shard-unavailable', detail: String(e?.message || e) };
+    // Causa dichiarata (hash-mismatch, manifest-senza-hash, budget): fail-closed, il run prosegue nella catena di prima.
+    if (e instanceof JobsShardUnavailableError) return { ok: false, reason: 'shard-unavailable', cause: e.cause, detail: { cause: e.cause, ...e.detail } };
+    return { ok: false, reason: 'shard-unavailable', cause: 'fetch', detail: String(e?.message || e) };
   }
 
   const digest = buildJobsDigest({

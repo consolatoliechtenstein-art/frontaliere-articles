@@ -6,6 +6,7 @@
  * Nessuna rete: il dato arriva da fixture e `fetchShard`/`getUrl` sono iniettati.
  */
 import '../../host/cantonSectionsBootstrap.mjs';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,6 +28,7 @@ import {
   numericExpressions,
   JOBS_FORMAT_GET_RETRIES,
   JOBS_FORMAT_GET_TIMEOUT_MS,
+  JOBS_FORMAT_TOTAL_BUDGET_MS,
   compareText,
   fetchCantonJobsShard,
   headlineVariants,
@@ -52,6 +54,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const CREATE_ARTICLE = readFileSync(path.join(ROOT, 'generator/scripts/create-article.mjs'), 'utf8');
 const NOW = Date.parse('2026-12-05T12:00:00Z');
 const HOUR = 3_600_000;
+const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
 const DEST = loadBodyLinkDestinations();
 
 let seq = 0;
@@ -396,7 +399,9 @@ test('il dato e\' lo shard del cantone: nessuna lettura del file da 41 MB, UA de
   const body = JSON.stringify(freshJobs(5));
   const getUrl = async (url, opts) => {
     calls.push({ url, opts });
-    return url.includes('manifest.json') ? JSON.stringify({ generatedAt: '2026-12-05T09:00:00Z', byCanton: { BE: 5, GR: 100 } }) : body;
+    return url.includes('manifest.json')
+      ? JSON.stringify({ generatedAt: '2026-12-05T09:00:00Z', byCanton: { BE: 5, GR: 100 }, sha256: { 'BE-it': sha256(body), 'GR-it': sha256(body) } })
+      : body;
   };
   const shard = await fetchCantonJobsShard('BE', { getUrl });
   assert.equal(shard.jobs.length, 5);
@@ -405,7 +410,7 @@ test('il dato e\' lo shard del cantone: nessuna lettura del file da 41 MB, UA de
     'https://cdn.frontaliereticino.ch/data/jobs-by-canton/BE-it.json',
   ]);
   assert.ok(calls.every((c) => !c.url.includes('jobs-it-index')));
-  // Non completo: il manifest dice 100, lo shard ne ha 5, anche dopo la rilettura.
+  // Non completo (hash giusto, conteggio sbagliato): il manifest dice 100, lo shard ne ha 5, anche dopo la rilettura.
   await assert.rejects(() => fetchCantonJobsShard('GR', { getUrl }), /non completo: 5 annunci contro 100/);
   // Cantone assente dal manifest.
   await assert.rejects(() => fetchCantonJobsShard('ZZ', { getUrl }), /manifest senza conteggio/);
@@ -689,18 +694,29 @@ test('URL fonte: landing del cantone con il giorno come parametro, chiave del le
 
 // ── Giro 5 (PD-1c): set completo, espressioni numeriche, importi, guard per lingua ──
 
-/** Un getUrl che serve manifest e shard; `plan` decide per ogni lettura (0 = prima, 1 = rilettura) quanti annunci ha lo shard. */
-function shardServer({ expected, lengths }) {
+/**
+ * Un getUrl che serve manifest e shard. `lengths` dice quanti annunci ha lo shard a ogni lettura (0 = prima,
+ * 1 = rilettura); il manifest pubblica lo sha256 del corpo `hashIndex` (default l'ultimo, cioe' quello
+ * "giusto"), o nessun hash con `noHash`. Il corpo di ogni lettura e' calcolato una volta, cosi' l'hash e'
+ * quello dei byte serviti.
+ */
+function shardServer({ expected, lengths, hashIndex = lengths.length - 1, noHash = false, onGet = null }) {
   const calls = [];
+  const bodies = lengths.map((n) => JSON.stringify(freshJobs(n)));
   let reads = 0;
-  const getUrl = async (url) => {
+  const getUrl = async (url, opts) => {
     calls.push(url);
+    if (onGet) await onGet(url, opts);
     if (url.includes('manifest.json')) {
-      return JSON.stringify({ generatedAt: '2026-12-05T09:00:00Z', byCanton: { BE: expected } });
+      return JSON.stringify({
+        generatedAt: '2026-12-05T09:00:00Z',
+        byCanton: { BE: expected },
+        ...(noHash ? {} : { sha256: { 'BE-it': sha256(bodies[hashIndex]) } }),
+      });
     }
-    const n = lengths[Math.min(reads, lengths.length - 1)];
+    const body = bodies[Math.min(reads, bodies.length - 1)];
     reads += 1;
-    return JSON.stringify(freshJobs(n));
+    return body;
   };
   return { getUrl, calls };
 }
@@ -830,4 +846,104 @@ test('fonte autosufficiente: con il contenuto fornito fetchPageContent non fa la
   assert.equal(plain.result, content);
   // Il blocco del formato annunci la dichiara.
   assert.match(CREATE_ARTICLE, /_cantonSourceContent: jobsPick\.sourceContent,\n\s+_cantonSourceSelfContained: true,/);
+});
+
+// ── Giro 6 (PD-1d): identita' della build provata dal contenuto, scadenza unica ──
+
+test('hash: sha256 dei byte letti uguale a quello del manifest e conteggio uguale = set completo, nessuna rilettura', async () => {
+  const exact = shardServer({ expected: 14, lengths: [14] });
+  const ok = await fetchCantonJobsShard('BE', { getUrl: exact.getUrl });
+  assert.deepEqual([ok.jobs.length, ok.rereads, exact.calls.length], [14, 0, 2]);
+});
+
+test('hash: diverso alla prima lettura e uguale alla rilettura = ok con rereads 1 (skew CDN)', async () => {
+  // Stesso totale (14), contenuto di un altro deploy: il conteggio da solo non se ne accorgerebbe.
+  const skew = shardServer({ expected: 14, lengths: [14, 14], hashIndex: 1 });
+  const read = await fetchCantonJobsShard('BE', { getUrl: skew.getUrl, now: () => 7 });
+  assert.deepEqual([read.jobs.length, read.rereads, skew.calls.length], [14, 1, 4]);
+  assert.ok(skew.calls[2].endsWith('manifest.json?r=7') && skew.calls[3].endsWith('BE-it.json?r=7'));
+});
+
+test('hash: diverso due volte = shard-unavailable con causa hash-mismatch, anche con il conteggio giusto', async () => {
+  // Conteggio uguale (14), ma il contenuto servito non e' mai quello dichiarato dal manifest.
+  const body = JSON.stringify(freshJobs(14));
+  const calls = [];
+  const getUrl = async (url) => {
+    calls.push(url);
+    return url.includes('manifest.json')
+      ? JSON.stringify({ byCanton: { BE: 14 }, sha256: { 'BE-it': sha256('un altro deploy') } })
+      : body;
+  };
+  await assert.rejects(() => fetchCantonJobsShard('BE', { getUrl }), (e) => e.cause === 'hash-mismatch' && e.detail.rereads === 1);
+  assert.equal(calls.length, 4, 'una sola rilettura: manifest + shard, poi di nuovo manifest + shard');
+  const r = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: (key) => fetchCantonJobsShard(key, { getUrl }) });
+  assert.deepEqual([r.ok, r.reason, r.cause], [false, 'shard-unavailable', 'hash-mismatch']);
+  assert.equal(r.detail.cause, 'hash-mismatch');
+  assert.equal(r.detail.shard, 'BE');
+});
+
+test('hash: manifest senza sha256 = shard-unavailable con causa manifest-senza-hash, fail-closed (niente ripiego sul conteggio)', async () => {
+  const old = shardServer({ expected: 14, lengths: [14], noHash: true });
+  const r = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: old.getUrl }) });
+  assert.deepEqual([r.ok, r.reason, r.cause], [false, 'shard-unavailable', 'manifest-senza-hash']);
+  assert.deepEqual(old.calls.length, 1, 'nemmeno lo shard viene scaricato, ne\' riletto');
+  // Manifest con sha256 ma senza la chiave di QUESTO shard: stessa causa.
+  const other = async (url) => (url.includes('manifest.json')
+    ? JSON.stringify({ byCanton: { BE: 14 }, sha256: { 'GR-it': sha256('x') } })
+    : '[]');
+  await assert.rejects(() => fetchCantonJobsShard('BE', { getUrl: other }), (e) => e.cause === 'manifest-senza-hash');
+  // Un valore che non e' uno sha256 esadecimale non vale come hash.
+  const bad = async (url) => (url.includes('manifest.json') ? JSON.stringify({ byCanton: { BE: 14 }, sha256: { 'BE-it': 'abc' } }) : '[]');
+  await assert.rejects(() => fetchCantonJobsShard('BE', { getUrl: bad }), (e) => e.cause === 'manifest-senza-hash');
+});
+
+test('hash: la chiave del manifest e\' quella del sito, cantone e lingua senza .json (cantonShardFileName)', async () => {
+  const seenKeys = [];
+  const body = JSON.stringify(freshJobs(3));
+  const getUrl = async (url) => (url.includes('manifest.json')
+    ? JSON.stringify({ byCanton: { GR: 3 }, get sha256() { return new Proxy({ 'GR-de': sha256(body) }, { get(t, k) { seenKeys.push(k); return t[k]; } }); } })
+    : body);
+  const read = await fetchCantonJobsShard('GR', { getUrl, locale: 'de' });
+  assert.deepEqual([read.jobs.length, seenKeys.includes('GR-de')], [3, true]);
+  assert.ok(!seenKeys.some((k) => String(k).endsWith('.json')));
+});
+
+test('budget: scadenza unica per lettura e rilettura insieme, ogni GET riceve min(timeout, tempo restante)', async () => {
+  let clock = 1_000;
+  const seen = [];
+  // Ogni GET consuma 50 s di orologio: il primo ha 120 s, il secondo 70 s, il terzo 20 s, il quarto non parte.
+  const slow = shardServer({
+    expected: 14, lengths: [14, 14], hashIndex: 1,
+    onGet: async (url, opts) => { seen.push(opts.timeoutMs); clock += 50_000; },
+  });
+  await assert.rejects(
+    () => fetchCantonJobsShard('BE', { getUrl: slow.getUrl, now: () => clock }),
+    (e) => e.cause === 'budget' && e.detail.shard === 'BE',
+  );
+  assert.deepEqual(seen, [30_000, 30_000, 20_000], 'tre GET: 30 s, 30 s e il resto (20 s); il quarto non parte');
+  // Con meno di 30 s di resto il timeout si accorcia.
+  clock = 1_000; seen.length = 0;
+  const tight = shardServer({
+    expected: 14, lengths: [14, 14], hashIndex: 1, onGet: async (url, opts) => { seen.push(opts.timeoutMs); clock += 40_000; },
+  });
+  await assert.rejects(() => fetchCantonJobsShard('BE', { getUrl: tight.getUrl, now: () => clock, budgetMs: 70_000 }), (e) => e.cause === 'budget');
+  assert.deepEqual(seen, [30_000, 30_000], 'secondo GET con 30 s di resto; il terzo non parte');
+  clock = 1_000; seen.length = 0;
+  const shortTail = shardServer({ expected: 14, lengths: [14], onGet: async (url, opts) => { seen.push(opts.timeoutMs); clock += 20_000; } });
+  await fetchCantonJobsShard('BE', { getUrl: shortTail.getUrl, now: () => clock, budgetMs: 50_000 });
+  assert.deepEqual(seen, [30_000, 30_000]);
+  clock = 1_000; seen.length = 0;
+  const shrinking = shardServer({ expected: 14, lengths: [14], onGet: async (url, opts) => { seen.push(opts.timeoutMs); clock += 25_000; } });
+  await fetchCantonJobsShard('BE', { getUrl: shrinking.getUrl, now: () => clock, budgetMs: 40_000 });
+  assert.deepEqual(seen, [30_000, 15_000], 'il secondo GET riceve il resto, 15 s, non 30');
+  assert.equal(JOBS_FORMAT_TOTAL_BUDGET_MS, 120_000);
+});
+
+test('budget: un GET che non risponde viene tagliato alla scadenza e il formato salta con causa budget', async () => {
+  const hang = async () => new Promise(() => {});
+  const r = await pickJobsFormat({
+    section: 'canton-be', now: NOW,
+    fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: hang, budgetMs: 30 }),
+  });
+  assert.deepEqual([r.ok, r.reason, r.cause], [false, 'shard-unavailable', 'budget']);
 });
