@@ -2985,9 +2985,9 @@
       "mode": "identical",
       "reason": "Configura l'identità PAT/App esplicita per i push diretti a main e delega a clear-checkout-git-credentials.sh la rimozione degli extraheader di actions/checkout.",
       "baseline": {
-        "site": "34e65376f84e62cd",
-        "corpus": "34e65376f84e62cd",
-        "alignedAt": "2026-10-01"
+        "site": "92424069ef5fee7f",
+        "corpus": "92424069ef5fee7f",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3013,9 +3013,9 @@
       "path": "scripts/lib/main-push-guard.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "94d48b761db18e45",
-        "corpus": "94d48b761db18e45",
-        "alignedAt": "2026-10-20"
+        "site": "647ef04fa419d811",
+        "corpus": "647ef04fa419d811",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7589,9 +7589,9 @@
       "path": "scripts/ci/guard-main-tree-shrink.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "6e5b0eecb97ac3e8",
-        "corpus": "6e5b0eecb97ac3e8",
-        "alignedAt": "2026-10-19"
+        "site": "622c6da6e0b72b0f",
+        "corpus": "622c6da6e0b72b0f",
+        "alignedAt": "2026-12-06"
       }
     },
     {
