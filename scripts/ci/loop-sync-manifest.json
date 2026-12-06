@@ -297,8 +297,8 @@
       "reason": "Piano D22 per promuovere in modo idempotente una sezione cantonale da draft a live dopo articolo proprio, sei hub e bootstrap R2 verificati; il workflow apre una PR e non esiste un producer equivalente nel sito. 2026-10-15: #2744 adotta il guard ESM canonico via realpath coerente con #2740/#2742/#2743 e aggiunge la regressione offline import/symlink in `generator/tests/auto-live-canton-sections-main-guard.test.mjs`.",
       "baseline": {
         "site": null,
-        "corpus": "2964a09ec968c6c2",
-        "alignedAt": "2026-10-07"
+        "corpus": "87ca4de6bbdc7a63",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2786,7 +2786,7 @@
       "reason": "Le sezioni articolo viste dal pubblicatore: superfici sorgente derivate da ARTICLE_SECTION_CORE (+ corpusPath), nomi della superficie pubblicata in dist/api per tipo, politica dei pavimenti per tipo. Corpus-only perche' build-api, i pavimenti e la superficie dist/api esistono solo in questo repo; il sito consuma i JSON via HTTP.",
       "baseline": {
         "site": null,
-        "corpus": "1c89d31bd46b4478",
+        "corpus": "d5a9a2405112d4d7",
         "alignedAt": "2026-12-06"
       }
     },
@@ -2966,8 +2966,8 @@
       "reason": "La sorgente unica dei pavimenti anti-troncamento, condivisa fra verify-api-floors.mjs e build-blog-index.mjs. Il conteggio immagini copre il catalogo e le copertine governate sotto public/images/blog, oltre agli eventuali asset governati sotto public/images/generated. Corpus-only per lo stesso motivo: i pavimenti sono derivati dai file sorgente degli articoli, che esistono solo in questo repo.",
       "baseline": {
         "site": null,
-        "corpus": "08b806da4017d729",
-        "alignedAt": "2026-10-06"
+        "corpus": "457a616d2b03511e",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3073,8 +3073,8 @@
       "reason": "Resolver per-record dei conflitti sui registri append-only del corpus (#255, #281, #285). Il sito non ha un file omonimo: la' l'append-only si ripara con scripts/lib/resolve-append-conflicts.sh, che toglie i marker e tiene ENTRAMBI i lati e poi valida — una politica che qui sarebbe sbagliata, perche' sul boundary che git produce davvero (a meta' entry, misurato) quel 'tieni entrambi' salda due articoli in un oggetto solo. Questo unisce i RECORD confrontando i due documenti interi e rifiuta di scrivere cio' che non sa dimostrare sano. Se un giorno il sito volesse la stessa politica, si porta e diventa `identical`.",
       "baseline": {
         "site": null,
-        "corpus": "51e0fe627ad6fae0",
-        "alignedAt": "2026-08-14"
+        "corpus": "23673552a64a63f1",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6201,7 +6201,7 @@
       "reason": "Gate fail-closed della completezza dei body localizzati: confronta ogni file e campo EN/DE/FR con la sorgente italiana prima della pubblicazione. Vive solo nel corpus perché la sorgente content/blog-body/** non viene trasportata come file nel sito; il sito riceve il JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "d12dc6535cc271fd",
+        "corpus": "e8f252f31f6dace2",
         "alignedAt": "2026-12-06"
       }
     },
@@ -7676,12 +7676,32 @@
       }
     },
     {
+      "path": "scripts/lib/retired-article-slugs.mjs",
+      "mode": "corpus-only",
+      "reason": "Slug localizzati di un articolo ritirato (it obbligatoria, le altre lingue facoltative): unica definizione per il comando di ritiro e per il lettore delle tombstone, cosi' un articolo pubblicato in parte (decisione 17) si ritira con gli slug che ha davvero. Vive nel corpus: il ritiro e' un comando del repo pubblicatore, il sito non lo esegue.",
+      "baseline": {
+        "site": null,
+        "corpus": "86df814fc478d12c",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "scripts/ci/expected-locale-articles.mjs",
+      "mode": "corpus-only",
+      "reason": "Atteso per lingua del passo «Validate what was rendered» di fast-publish-article: ricava dalla riga slug e dai body quali articoli devono avere la pagina in ciascuna lingua (regola «pagina = slug + body»), cosi' una pubblicazione parziale non pretende la pagina della lingua mancante. Vive nel corpus: lo usa solo il workflow del repo pubblicatore.",
+      "baseline": {
+        "site": null,
+        "corpus": "6d0425213b3118d6",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
       "path": "generator/scripts/lib/partial-translation-publish.mjs",
       "mode": "corpus-only",
       "reason": "Pubblicazione parziale delle traduzioni (decisione 17): piano, strip della lingua incompleta, record di ripresa con backoff 1h/6h/24h/giorno e scadenza a 7 giorni, «aggiungi lingua» sulla riga slug esistente. Il generatore e il suo stato vivono nel corpus; il sito riceve solo l'API JSON e legge una riga parziale come «lingua non pubblicata» (nessuna pagina, nessun hreflang).",
       "baseline": {
         "site": null,
-        "corpus": "560ff7284deca38c",
+        "corpus": "8d8912dac84f7046",
         "alignedAt": "2026-12-06"
       }
     },
@@ -7691,7 +7711,7 @@
       "reason": "Checkpoint temporaneo e ripristino/staging dei soli draft traduzione validati quando generate-article.yml o generate-article-core.yml scartano il checkout dopo timeout o errore. Il checkpoint vive in RUNNER_TEMP, mentre il draft validato rientra nello stato per-sezione del corpus; il sito non esegue questo recovery.",
       "baseline": {
         "site": null,
-        "corpus": "44a5f701ad23855b",
+        "corpus": "f8ed4f26252a10ee",
         "alignedAt": "2026-12-06"
       }
     },
