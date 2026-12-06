@@ -5644,9 +5644,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-04.yml",
       "mode": "identical",
       "baseline": {
-        "site": "02402d86b0216314",
-        "corpus": "02402d86b0216314",
-        "alignedAt": "2026-12-01"
+        "site": "fbc3bd6438585e3c",
+        "corpus": "fbc3bd6438585e3c",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -5856,8 +5856,8 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "b91569c82900011a",
-        "corpus": "b91569c82900011a",
+        "site": "47d79263fadd201e",
+        "corpus": "47d79263fadd201e",
         "alignedAt": "2026-12-06"
       }
     },
@@ -6820,9 +6820,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-24.yml",
       "mode": "identical",
       "baseline": {
-        "site": "7073db3ef89c29e1",
-        "corpus": "7073db3ef89c29e1",
-        "alignedAt": "2026-12-01"
+        "site": "e9d9000b52f340cd",
+        "corpus": "e9d9000b52f340cd",
+        "alignedAt": "2026-12-06"
       }
     },
     {
