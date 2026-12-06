@@ -1966,8 +1966,8 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
       const path = isSiteTarget(target) ? sitePath(target) : null;
       if (path !== null && allowed.has(path)) {
         const title = titleByPath.get(path);
-        // Senza titolo noto (riga d'elenco non standard) vale il solo percorso; con titolo, l'etichetta lo contiene.
-        if (title === undefined || (title && titleKey(label).includes(title))) usedByLocale.get(locale).add(path);
+        // Senza titolo noto (riga d'elenco non standard) vale il solo percorso; con titolo, l'etichetta deve corrispondere.
+        if (title === undefined || (title && titleKey(label) === title)) usedByLocale.get(locale).add(path);
         continue;
       }
       violations.push({ code: 'foreign-link', detail: `${locale}.${field}: ${target.slice(0, 80)}` });

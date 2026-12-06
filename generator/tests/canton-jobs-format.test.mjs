@@ -1587,6 +1587,10 @@ test('link: ogni annuncio e\' legato al SUO titolo in ogni lingua; URL sparsi in
   // Un'enfasi Markdown nell'etichetta non cambiano l'annuncio.
   const emphasised = rows.map(([, title, company, comune, link]) => `- [**${title}**](${link}), ${company}, ${comune}`).join('\n');
   { const v = verifyJobsFormatArticle(wrap(emphasised, list, list, list), r.sourceContent); assert.equal(v.ok, true, JSON.stringify(v.violations)); }
+  const shortTitleSource = r.sourceContent.replace(/^(1\. ).+?( \| Datore:)/m, '$1IT$2');
+  const partialLabel = rows.map(([, title, company, comune, link], i) => `- [${i === 0 ? 'Qualità' : title}](${link}), ${company}, ${comune}`).join('\n');
+  const partial = verifyJobsFormatArticle(wrap(partialLabel, list, list, list), shortTitleSource);
+  assert.ok(partial.violations.some((x) => x.code === 'missing-job-links'), '"IT" non deve corrispondere a "Qualità"');
 });
 
 test('importi: ₹ e ₽ e gli altri simboli di valuta sono importi, in entrambi gli ordini', () => {
