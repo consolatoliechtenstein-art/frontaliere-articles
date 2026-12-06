@@ -1601,8 +1601,8 @@
       "reason": "Il sito apre le issue di fallimento con uno step dentro ognuno dei suoi 135 workflow. Qui la scansione e' centrale: modificare i workflow di generazione (il core operativo del repo) per una preoccupazione che non e' la loro lascerebbe comunque scoperto ogni workflow nuovo. Il sito e' gia' arrivato alla stessa conclusione per il lato che CHIUDE (close-recovered, 'without wiring a per-workflow step into ~300 YAML files'): questa e' la meta' simmetrica, ed e' un candidato a risalire. Dal trasporto #1971 il monitor dichiara l'opt-in a un budget realtime bounded di 3 giorni sul filtro `created`, sufficiente a includere il queueing e le approvazioni; il workflow lo fissa esplicitamente a 4320 minuti per vincolare il budget operativo al default del detector; un deep scan retention-complete usa un override esplicito senza questo budget.",
       "baseline": {
         "site": null,
-        "corpus": "60a4ea3dc256edcd",
-        "alignedAt": "2026-09-28"
+        "corpus": "4c305d8e489cb740",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -1631,8 +1631,8 @@
       "reason": "Watchdog della pipeline di generazione: apre e richiude issue sulle run che escono `success` senza produrre articoli e sugli esiti persistenti delle copertine (fallback consecutivi o coda anziana). Sul sito non esiste e non deve: dal cutover del 2026-08-02 e il corpus a generarlo, e ogni soglia qui e misurata sui dati DI QUESTO repo (215 intervalli fra articoli, 200 run di generate-article.yml, 3.846 articoli del corpus dopo #184). Portarlo la senza rimisurare darebbe un tasso di falsi positivi diverso. Il fratello `scan-failed-runs.mjs` copre la meta opposta (`conclusion == failure`) ed e registrato a parte.",
       "baseline": {
         "site": null,
-        "corpus": "976f4273dd9ea766",
-        "alignedAt": "2026-08-14"
+        "corpus": "789d508063f71f3a",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1964,11 +1964,11 @@
     {
       "path": ".github/workflows/pr-autorebase.yml",
       "mode": "corpus-only",
-      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch GITHUB_PAT_NANAKO; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push, non li legge mai; niente npm ci; cadenza sfasata (22,52); e nessuna GitHub App per usare la merge queue nativa con l'identita' corretta. Il writer condivide conflict-handoff-writer, repo-wide e non cancellante, con il workflow autonomo conflict-handoff-reconcile.yml per serializzare create, routing e chiusura degli hand-off.",
+      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch: il workflow sceglie la GitHub App frontaliere-automation quando i grant dell'installazione coprono i permessi, con il PAT del proprietario del corpus come ripiego; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push, non li legge mai; niente npm ci; cadenza sfasata (22,52). Il writer condivide conflict-handoff-writer, repo-wide e non cancellante, con il workflow autonomo conflict-handoff-reconcile.yml per serializzare create, routing e chiusura degli hand-off.",
       "baseline": {
         "site": null,
-        "corpus": "ef98da20f76c33d0",
-        "alignedAt": "2026-08-31"
+        "corpus": "7b5aa88db3be6720",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1977,8 +1977,8 @@
       "reason": "Workflow autonomo schedule/workflow_dispatch e consumer unico degli hand-off di conflitto del corpus: riconcilia quelli risolti e promuove gli altri solo dopo una prova merge-tree fresca sulla stessa HEAD. Condivide il mutex repo-wide non cancellante conflict-handoff-writer con pr-autorebase, ma resta separato dal followup-drainer issue-triggered: cosi' gli eventi issues irrilevanti non occupano o sostituiscono la sola pending globale prima del filtro del job. Esporta CI_JOB_DEADLINE_EPOCH coerente col timeout reale per lasciare la riserva di runBudgetFromEnv. Il checkout è full-history (`fetch-depth: 0`) ma blobless/sparse sui tre alberi pesanti: merge-tree vede la base comune senza materializzare il corpus. Il sito non ha l'autorebase custom corpus né questa coppia di writer.",
       "baseline": {
         "site": null,
-        "corpus": "a56ea6c2d671096e",
-        "alignedAt": "2026-11-26"
+        "corpus": "d99ee6a48ffddf27",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -7955,6 +7955,26 @@
         "site": null,
         "corpus": "34f5aa88c285dcea",
         "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "scripts/ci/select-github-token.mjs",
+      "mode": "corpus-only",
+      "reason": "Sceglie per un workflow il token di scrittura o lettura: l'installation token della GitHub App frontaliere-automation se i permessi concessi dall'installazione (APP_TOKEN_PERMISSIONS, scritti da mint-app-token.mjs) coprono quelli richiesti, altrimenti il PAT operativo CORPUS_RUNTIME_PAT con un warning nel log, mai un fallimento del job. Serve a spostare dal bucket REST del PAT dell'owner i consumatori che non hanno bisogno della sua identita'. Sul sito non esiste: li' gli APP_TOKEN sono usati direttamente con GITHUB_TOKEN come ripiego, e il gate sender di issue-fix accetta l'App, qui no.",
+      "baseline": {
+        "site": null,
+        "corpus": "17b6a2d71a2b44ad",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/lib/gh-read-token.mjs",
+      "mode": "corpus-only",
+      "reason": "Instrada le chiamate gh di sola lettura su GH_READ_TOKEN lasciando le mutazioni su GH_TOKEN (allow-list: nel dubbio e' una scrittura). Usato da scan-generation-health e reconcile-conflict-handoffs, che leggono molto e per cui la scrittura richiede l'identita' dell'owner o un evento issues che il GITHUB_TOKEN non emette.",
+      "baseline": {
+        "site": null,
+        "corpus": "6b394eb422a2babd",
+        "alignedAt": "2026-12-05"
       }
     },
     {
