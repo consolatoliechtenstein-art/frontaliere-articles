@@ -138,9 +138,28 @@ function finalKeepsNewsIdentifier(finalNorm, requestedNorms) {
   const finalSegments = new Set(final.segments);
   const finalRuns = new Set(final.ids);
   return requestedNorms.some((requested) => {
+    // Un parametro di query (non di tracking: `normalizeSourceUrl` li ha gia' tolti) presente da entrambi i lati con un
+    // valore diverso e' un'altra notizia: `/slug?id=7` -> `/slug?id=8` non prova niente, nemmeno col percorso uguale.
+    if (queryConflicts(requested, finalNorm)) return false;
     const wanted = sourceUrlPathIdentity(requested);
     return (wanted.slug !== '' && finalSegments.has(wanted.slug)) || wanted.ids.some((id) => finalRuns.has(id));
   });
+}
+
+/** `true` se i due URL normalizzati dichiarano lo stesso parametro di query con valori diversi. */
+function queryConflicts(a, b) {
+  let qa;
+  let qb;
+  // Gli URL normalizzati non hanno schema (`host/percorso?query`): la query si legge a mano.
+  const queryOf = (url) => new URLSearchParams(String(url).split('#')[0].split('?').slice(1).join('?'));
+  try { qa = queryOf(a); qb = queryOf(b); } catch { return false; }
+  for (const key of new Set([...qa.keys()])) {
+    if (!qb.has(key)) continue;
+    const left = [...qa.getAll(key)].sort().join('\u0000');
+    const right = [...qb.getAll(key)].sort().join('\u0000');
+    if (left !== right) return true;
+  }
+  return false;
 }
 
 export function referenceOf(opts = {}) {
@@ -723,6 +742,30 @@ function verifiedPrimary(html, opts, ref, primary) {
   return { text, method: 'jsonld', paragraphCount: text.split(/[.!?]\s+/).length, publishedAt: node.publishedAt || withoutLd().publishedAt };
 }
 
+/** I metodi dell'estrattore principale che filtrano il testo (gli altri, `og-fallback`/`naive-fallback`/`empty`, no). */
+const EDITORIAL_PRIMARY_METHODS = new Set(['jsonld', 'article-tag', 'main-tag']);
+
+/** Il testo FILTRATO piu' lungo fra i recuperi alternativi (JSON-LD verificato, meta e paragrafi della radice), o `null`. */
+function bestRecoveryCandidate(html, ref, maxChars) {
+  const candidates = [];
+  if (typeof html === 'string' && html) {
+    try {
+      const jsonLd = jsonLdText(quietDom(html).window.document, ref);
+      if (jsonLd) candidates.push({ method: 'jsonld-description', text: jsonLd });
+    } catch { /* estrazione alternativa non disponibile */ }
+    try {
+      const metaText = metaAndParagraphsText(quietDom(html).window.document, ref);
+      if (metaText) candidates.push({ method: 'meta-and-paragraphs', text: metaText });
+    } catch { /* idem */ }
+  }
+  let best = null;
+  for (const candidate of candidates) {
+    const text = capExtractedText(candidate.text, maxChars);
+    if (!best || text.length > best.text.length) best = { ...candidate, text };
+  }
+  return best;
+}
+
 function identityRejected(primaryChars) {
   return { text: '', method: 'identity-rejected', paragraphCount: 0, recovered: false, usable: false, primaryChars };
 }
@@ -763,26 +806,27 @@ export function extractArticleTextRecovering(html, opts = {}) {
     // testo oppure sulla pagina. Se non lo prova, il testo si scarta (fail-closed)
     // e la bozza ricade sul percorso senza testo della fonte.
     if (primary.method !== 'jsonld' && !primaryPageVerified(html, ref)) return identityRejected(primaryChars);
+    // `og-fallback` e `naive-fallback` non filtrano navigazione, teaser o banner, e l'identita' della pagina non dice nulla
+    // sul testo: se la pagina offre un testo FILTRATO (JSON-LD verificato, meta e paragrafi della radice editoriale) vince
+    // quello; il primario non filtrato resta solo quando non c'e' di meglio (come prima di questa PR).
+    if (!EDITORIAL_PRIMARY_METHODS.has(primary.method)) {
+      const filtered = bestRecoveryCandidate(html, ref, maxChars);
+      if (filtered && filtered.text.length >= MIN_USEFUL_SOURCE_CHARS) {
+        return {
+          text: filtered.text,
+          method: `recovered:${filtered.method}`,
+          paragraphCount: filtered.text.split(/\n\n/).length,
+          publishedAt: primary.publishedAt,
+          recovered: true,
+          usable: true,
+          primaryChars,
+        };
+      }
+    }
     return { ...primary, recovered: false, usable: true, primaryChars };
   }
 
-  const candidates = [];
-  if (typeof html === 'string' && html) {
-    try {
-      const jsonLd = jsonLdText(quietDom(html).window.document, ref);
-      if (jsonLd) candidates.push({ method: 'jsonld-description', text: jsonLd });
-    } catch { /* estrazione alternativa non disponibile */ }
-    try {
-      const metaText = metaAndParagraphsText(quietDom(html).window.document, ref);
-      if (metaText) candidates.push({ method: 'meta-and-paragraphs', text: metaText });
-    } catch { /* idem */ }
-  }
-
-  let best = null;
-  for (const candidate of candidates) {
-    const text = capExtractedText(candidate.text, maxChars);
-    if (!best || text.length > best.text.length) best = { ...candidate, text };
-  }
+  const best = bestRecoveryCandidate(html, ref, maxChars);
   if (best && best.text.length > primaryChars) {
     return {
       text: best.text,

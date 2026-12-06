@@ -291,6 +291,34 @@ test('JSON-LD: il conflitto di pagina (canonical/og:url di un\'altra notizia) va
   assert.match(jsonLdText(onPage(`<link rel="canonical" href="${PAGE_URL}"><meta property="og:url" content="${PAGE_URL}">`, ARTICLE_LD({ url: PAGE_URL })), ref), /credito/);
 });
 
+test('redirect: un parametro di query identificante che cambia non promuove l\'URL finale (`?id=7` -> `?id=8`)', () => {
+  const requested = 'https://www.example.ch/news/credito-strada-cantonale?id=7';
+  const proven = (finalUrl) => referenceOf({ sourceUrl: requested, headline: HEADLINE, finalUrl }).finalProven;
+  assert.equal(proven('https://www.example.ch/news/credito-strada-cantonale?id=8'), false);
+  assert.equal(proven('https://www.example.ch/news/credito-strada-cantonale?id=7'), false, 'stessa notizia = nessun redirect, quindi nessuna promozione');
+  // Il tracking non e' identita': il redirect che lo aggiunge o lo toglie resta la stessa notizia.
+  assert.equal(proven('https://www.example.ch/news/credito-strada-cantonale/?id=7&utm_source=x'), false);
+  // Un percorso che conserva lo slug e non dichiara lo stesso parametro con un altro valore e' ancora provato.
+  assert.equal(proven('https://www.example.ch/it/news/credito-strada-cantonale'), true);
+  assert.equal(proven('https://www.example.ch/it/news/credito-strada-cantonale?lang=it'), true);
+  assert.equal(proven('https://www.example.ch/it/news/credito-strada-cantonale?id=8'), false);
+});
+
+test('primario non filtrato (naive-fallback): se la pagina offre un testo filtrato vince quello, senza la navigazione', () => {
+  const junk = 'Menu Home Accedi Abbonati Newsletter Meteo Sport Cultura Economia Politica Cronaca '.repeat(8);
+  const html = `<html><head><link rel="canonical" href="${PAGE_URL}"><script type="application/ld+json">${JSON.stringify(ARTICLE_LD({ url: PAGE_URL }))}</script></head><body><div>${junk}</div></body></html>`;
+  const result = extractArticleTextRecovering(html, REF);
+  assert.equal(result.usable, true);
+  assert.equal(result.method, 'recovered:jsonld-description');
+  assert.doesNotMatch(result.text, /Accedi|Newsletter|Menu Home/u);
+  assert.match(result.text, /credito di 120 000/u);
+  // Senza un testo filtrato il primario resta com'era (e l'identita' verificata): nessun testo in meno.
+  const noLd = `<html><head><link rel="canonical" href="${PAGE_URL}"></head><body><div>${junk}</div></body></html>`;
+  const plain = extractArticleTextRecovering(noLd, REF);
+  assert.equal(plain.usable, true);
+  assert.equal(plain.recovered, false);
+});
+
 test('JSON-LD: un URL dichiarato che non combacia rifiuta anche a titolo uguale; titolo solo senza URL', () => {
   const doc = (node) => new JSDOM(ldPage(node)).window.document;
   const ref = referenceOf(REF);
