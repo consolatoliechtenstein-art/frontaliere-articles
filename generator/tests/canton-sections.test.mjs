@@ -21,6 +21,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   DAILY_BUDGET_TIERS,
+  TI_SHARED_NEWS_FEEDS,
+  isAllowedSharedNewsFeed,
+  normalizeFeedUrl,
   isWholeSiteBlock,
   NEWS_KINDS,
   PROFILE_REL,
@@ -224,9 +227,128 @@ test('viola: dominio in DEAD_NEWS_DOMAINS', () => {
 });
 
 test('viola: fonte gia\' nelle liste globali (D12 per il Ticino)', () => {
+  // L'eccezione del 2026-12-05 copre solo i due RSS ticinesi: ogni altra fonte
+  // gia' in NEWS_SOURCES resta vietata anche a TI (qui rss_home di tio.ch).
   const doc = clone();
-  canton(doc, 'TI').newsSources.push({ ...firstNews(doc, 'TI'), url: 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml' });
-  expectViolation(doc, /TI: newsSources .*rss_ticino\.xml: gia' in NEWS_SOURCES/);
+  const url = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_home.xml';
+  assert.ok(CTX.globalNewsUrls.has(url), 'presupposto: la fonte e\' in NEWS_SOURCES');
+  canton(doc, 'TI').newsSources.push({ ...firstNews(doc, 'TI'), url });
+  expectViolation(doc, /TI: newsSources .*rss_home\.xml: gia' in NEWS_SOURCES/);
+});
+
+// ── Eccezione D6/D12 per i feed ticinesi (decisione del proprietario, 2026-12-05) ──
+
+test('i due RSS ticinesi sono in NEWS_SOURCES E nel profilo di TI, e il validatore li accetta', () => {
+  const urls = TI_SHARED_NEWS_FEEDS.TI;
+  assert.deepEqual([...urls], [
+    'https://media.laregione.ch/files/domains/laregione.ch/rss/rss_ticino.xml',
+    'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+  ]);
+  const ti = canton(PROFILE, 'TI');
+  for (const url of urls) {
+    assert.ok(CTX.globalNewsUrls.has(url), `${url}: l'eccezione ha senso solo per un feed davvero in NEWS_SOURCES`);
+    const source = ti.newsSources.find((src) => src.url === url);
+    assert.ok(source, `${url}: manca fra le newsSources di TI`);
+    assert.equal(source.parser, 'rss');
+    assert.equal(source.format, 'rss');
+    assert.equal(source.kind, 'media');
+    assert.equal(source.language, 'it');
+  }
+  assert.deepEqual(validateCantonSections(PROFILE, CTX), []);
+});
+
+test('l\'eccezione vale per il solo cantone TI e per quei soli URL', () => {
+  for (const url of TI_SHARED_NEWS_FEEDS.TI) {
+    assert.equal(isAllowedSharedNewsFeed('TI', url), true);
+    for (const code of Object.keys(CTX.slugs.cantons).filter((c) => c !== 'TI')) {
+      assert.equal(isAllowedSharedNewsFeed(code, url), false, `${code} non deve avere l'eccezione`);
+    }
+  }
+  assert.equal(isAllowedSharedNewsFeed('TI', 'https://media.tio.ch/files/domains/tio.ch/rss/rss_home.xml'), false);
+  assert.equal(isAllowedSharedNewsFeed('TI', 'https://media.laregione.ch/files/domains/laregione.ch/rss/rss_svizzera.xml'), false);
+  assert.deepEqual(Object.keys(TI_SHARED_NEWS_FEEDS), ['TI']);
+});
+
+// Revisione PR #106 (10:43Z, giro 4): la normalizzazione di `normalizeFeedUrl` non unisce nulla di reale.
+test('nessun feed configurato usa utm_*, e le sole coppie che differiscono per la barra finale sono lo stesso feed', () => {
+  const urls = new Set([...CTX.globalNewsUrls]);
+  for (const c of PROFILE.cantons) for (const key of ['newsSources', 'ownerDecisionPending', 'rejectedSources']) for (const s of c[key] || []) urls.add(s.url);
+  assert.deepEqual([...urls].filter((u) => /[?&]utm_/iu.test(u)), []);
+  const byNormalized = new Map();
+  for (const u of urls) byNormalized.set(normalizeFeedUrl(u), [...(byNormalized.get(normalizeFeedUrl(u)) || []), u]);
+  const merged = [...byNormalized.values()].filter((list) => list.length > 1).map((list) => list.map((u) => new URL(u).host).sort().join(' '));
+  // Misurato il 2026-12-06: `/feed` e `/feed/` rispondono con un redirect all'altra forma e lo stesso numero di item.
+  assert.deepEqual(merged.sort(), ['grenzgaengerzentrum.de grenzgaengerzentrum.de', 'www.lavoroediritti.com www.lavoroediritti.com']);
+});
+
+// Revisione PR #106 (08:57Z, giro 11): il codice viene dal file del profilo, non da una chiave nota.
+test('un code ereditato dal prototipo (__proto__, constructor) non lancia: e un errore di schema raccolto', () => {
+  const url = [...CTX.globalNewsUrls][0];
+  for (const code of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+    assert.equal(isAllowedSharedNewsFeed(code, url), false, code);
+    const doc = clone();
+    const odd = structuredClone(canton(doc, 'ZH'));
+    odd.code = code;
+    odd.newsSources = [{ ...odd.newsSources[0], url }];
+    doc.cantons.push(odd);
+    let errors;
+    assert.doesNotThrow(() => { errors = validateCantonSections(doc, CTX); }, code);
+    assert.ok(errors.some((e) => e.includes(`gruppi non presenti`) && e.includes(code)), `${code}: ${errors.join(' | ')}`);
+    assert.ok(errors.some((e) => e.includes('D6/D12')), `${code}: il feed globale resta una violazione`);
+  }
+});
+
+// Revisione PR #106 (03:24Z): il confronto e' sulla forma normalizzata, da entrambi i lati.
+test('isAllowedSharedNewsFeed normalizza schema, host, barra finale e utm_* da entrambi i lati', () => {
+  const tio = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  for (const variant of [
+    'http://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+    'https://MEDIA.Tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+    'https://media.tio.ch:443/files/domains/tio.ch/rss/rss_ticino.xml',
+    `${tio}/`,
+    `${tio}?utm_source=x&utm_medium=rss`,
+    `${tio}#top`,
+    `  ${tio}  `,
+  ]) {
+    assert.equal(isAllowedSharedNewsFeed('TI', variant), true, variant);
+    assert.equal(normalizeFeedUrl(variant), normalizeFeedUrl(tio), variant);
+  }
+  // Un parametro che non e' utm_* e un altro percorso fanno un altro feed.
+  assert.equal(isAllowedSharedNewsFeed('TI', `${tio}?edition=2`), false);
+  assert.equal(isAllowedSharedNewsFeed('TI', 'https://media.tio.ch/files/domains/tio.ch/rss/rss_home.xml'), false);
+  assert.equal(isAllowedSharedNewsFeed('ZH', `${tio}/`), false);
+  assert.equal(normalizeFeedUrl('https://x.test/a?b=2&a=1&utm_x=3'), 'https://x.test/a?a=1&b=2');
+  assert.equal(normalizeFeedUrl('not a url'), 'not a url');
+  // Parametri ripetuti: si ordina per sola chiave, i valori della stessa chiave conservano l'ordine.
+  assert.equal(normalizeFeedUrl('https://x.test/a?id=2&id=1'), 'https://x.test/a?id=2&id=1');
+  assert.notEqual(normalizeFeedUrl('https://x.test/a?id=1&id=2'), normalizeFeedUrl('https://x.test/a?id=2&id=1'));
+  assert.equal(normalizeFeedUrl('https://x.test/a?z=1&id=2&utm_source=q&id=1&a=0'), 'https://x.test/a?a=0&id=2&id=1&z=1');
+  assert.equal(isAllowedSharedNewsFeed('TI', `${tio}?id=2&id=1`), false);
+  // L'equivalenza http/https e l'assenza di utm_* valgono per il confronto, non per la richiesta:
+  // la normalizzazione e' di sola validazione e il profilo dichiara l'URL che lo scanner richiede.
+  assert.equal(normalizeFeedUrl('http://x.test/a?utm_medium=m'), 'https://x.test/a');
+  // Il lato dell'allowlist: la normalizzazione vale anche per una voce scritta in forma diversa.
+  const original = TI_SHARED_NEWS_FEEDS.TI;
+  assert.ok(original.every((url) => normalizeFeedUrl(url) === url), 'le voci dell\'allowlist sono gia\' in forma normalizzata');
+  // D6/D12: un feed globale ripetuto con schema o utm diversi non sfugge al divieto in un altro cantone.
+  const doc = clone();
+  canton(doc, 'ZH').newsSources.push({ ...firstNews(doc, 'ZH'), url: `http://MEDIA.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml/?utm_source=a` });
+  expectViolation(doc, /ZH: newsSources .*gia' in NEWS_SOURCES/);
+});
+
+test('viola: i feed ticinesi in un altro cantone (zh) restano vietati da D6', () => {
+  for (const url of TI_SHARED_NEWS_FEEDS.TI) {
+    const doc = clone();
+    canton(doc, 'ZH').newsSources.push({ ...firstNews(doc, 'ZH'), url });
+    expectViolation(doc, new RegExp(`ZH: newsSources ${url.replaceAll('.', '\\.')}: gia' in NEWS_SOURCES`));
+  }
+});
+
+test('viola: i feed ticinesi ripetuti due volte in TI sono URL duplicati, l\'eccezione non copre il duplicato', () => {
+  const doc = clone();
+  const dup = TI_SHARED_NEWS_FEEDS.TI[0];
+  canton(doc, 'TI').newsSources.push({ ...canton(doc, 'TI').newsSources.find((src) => src.url === dup) });
+  expectViolation(doc, /TI: newsSources: URL duplicato/);
 });
 
 test('viola: fonte in attesa di decisione robots rientrata fra le news dello stesso cantone', () => {

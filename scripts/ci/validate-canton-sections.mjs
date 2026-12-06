@@ -24,7 +24,12 @@
  *      esegue ~17k righe di module scope: il legame e' coperto dal test, come
  *      fa `news-sources-svizzera.test.mjs`);
  *   4. nessuna `newsSources` e' gia' in `NEWS_SOURCES` o
- *      `NEWS_SOURCES_SVIZZERA` (D6: una fonte = una sezione; D12 per TI);
+ *      `NEWS_SOURCES_SVIZZERA` (D6: una fonte = una sezione; D12 per TI).
+ *      Unica eccezione, `TI_SHARED_NEWS_FEEDS`: i due RSS ticinesi generali di
+ *      laRegione e tio.ch sono ANCHE di canton-ti, per decisione del
+ *      proprietario del 2026-12-05 (cronaca, sport e cultura del Ticino). Vale
+ *      per il solo cantone TI e per quei soli URL: per ogni altro cantone D6
+ *      resta, e per TI resta ogni altra fonte gia' in NEWS_SOURCES;
  *   5. policy robots D10: nessuna fonte in `ownerDecisionPending` o
  *      `rejectedSources` compare in news o dati, e nessun host il cui
  *      `Disallow: /` si applica al crawler FrontaliereTicino viene usato da
@@ -60,6 +65,68 @@ export const GENERATE_WORKFLOW_REL = '.github/workflows/generate-article.yml';
  * `canton-generation-admit.mjs` (skip `admit-cadence`).
  */
 export const CALENDAR_CADENCE_HOURS = 1;
+
+/**
+ * Eccezione a D6/D12, decisa dal proprietario il 2026-12-05: i feed RSS generali
+ * del Ticino, gia' in `NEWS_SOURCES` per la sezione frontaliere, vanno ANCHE a
+ * canton-ti, che ammette cronaca, sport e cultura locali del solo Ticino. Una
+ * notizia non esce due volte: la dedup fra sezioni (`preFlightHeadlineCheck`)
+ * confronta con gli articoli di tutte le sezioni. L'eccezione e' per codice
+ * cantone E per URL: un altro cantone che ripetesse questi feed, o TI che
+ * ripetesse un'altra fonte di `NEWS_SOURCES`, resta una violazione.
+ */
+export const TI_SHARED_NEWS_FEEDS = Object.freeze({
+  TI: Object.freeze([
+    'https://media.laregione.ch/files/domains/laregione.ch/rss/rss_ticino.xml',
+    'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+  ]),
+});
+
+/**
+ * Forma confrontabile di un URL di feed: schema http/https equivalenti, host
+ * minuscolo senza porta di default, barra finale e frammento tolti, parametri
+ * `utm_*` tolti (sono solo tracking per convenzione UTM), parametri restanti
+ * ordinati per sola chiave (i valori ripetuti della stessa chiave conservano
+ * l'ordine). Serve al CONFRONTO con l'allowlist e con i feed globali: lo scanner
+ * (`scanCantonSource`) richiede l'URL come dichiarato nel profilo, con il suo
+ * schema e i suoi parametri, mai quello normalizzato. Un valore che non e' un URL resta
+ * com'e' (con gli spazi tolti), cosi' il confronto non lancia mai.
+ *
+ * @param {string} url
+ * @returns {string}
+ */
+export function normalizeFeedUrl(url) {
+  const raw = String(url ?? '').trim();
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return raw;
+  }
+  if (!/^https?:$/u.test(parsed.protocol)) return raw;
+  const params = [...parsed.searchParams.entries()]
+    .filter(([key]) => !/^utm_/iu.test(key))
+    // Solo per CHIAVE e in modo stabile: i valori della stessa chiave restano nell'ordine
+    // dichiarato (`id=1&id=2` e' un altro URL di `id=2&id=1`).
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const query = params.length > 0 ? `?${new URLSearchParams(params).toString()}` : '';
+  const pathname = parsed.pathname.replace(/\/+$/u, '');
+  return `https://${parsed.host.toLowerCase()}${pathname}${query}`;
+}
+
+/**
+ * L'URL e' uno dei feed ammessi per il cantone? Il confronto e' sulla forma
+ * normalizzata (`normalizeFeedUrl`) di ENTRAMBI i lati: schema, maiuscole
+ * dell'host, barra finale e `utm_*` non fanno differenza.
+ *
+ * @param {string} code gruppo cantonale @param {string} url fonte news
+ */
+export function isAllowedSharedNewsFeed(code, url) {
+  const wanted = normalizeFeedUrl(url);
+  // Il codice viene dal profilo, cioe' da un file: `__proto__` o `constructor` non sono una chiave dell'allowlist.
+  const allowedFeeds = Object.hasOwn(TI_SHARED_NEWS_FEEDS, code) ? TI_SHARED_NEWS_FEEDS[code] : [];
+  return allowedFeeds.some((allowed) => normalizeFeedUrl(allowed) === wanted);
+}
 
 /**
  * D19 — budget giornaliero per sezione, uniformato a 4 dal rollout del
@@ -298,6 +365,8 @@ function expectedBudget(code) {
 export function validateCantonSections(doc, ctx) {
   const errors = [];
   const err = (where, msg) => errors.push(`${where}: ${msg}`);
+  // D6/D12 sulla forma normalizzata: schema, host, barra finale e utm_* non fanno una fonte nuova.
+  const globalNewsNormalized = new Set([...(ctx.globalNewsUrls || [])].map(normalizeFeedUrl));
 
   if (!doc || typeof doc !== 'object') return ['profilo: non e\' un oggetto JSON'];
   if (doc.schemaVersion !== 1) err('profilo', `schemaVersion ${doc.schemaVersion} != 1`);
@@ -340,7 +409,8 @@ export function validateCantonSections(doc, ctx) {
     const where = c?.code || '<senza code>';
     if (!c || typeof c !== 'object') { err(where, 'voce non oggetto'); continue; }
     if (c.section !== `canton-${String(c.code).toLowerCase()}`) err(where, `section "${c.section}" != "canton-${String(c.code).toLowerCase()}"`);
-    const members = ctx.slugs.cantonGroups?.[c.code]?.members || [c.code];
+    const groups = ctx.slugs.cantonGroups;
+    const members = (groups && Object.hasOwn(groups, c.code) ? groups[c.code]?.members : null) || [c.code];
     if (JSON.stringify(c.members) !== JSON.stringify(members)) err(where, `members ${JSON.stringify(c.members)} != ${JSON.stringify(members)} (${SLUGS_REL})`);
     if (!Array.isArray(c.languages) || !c.languages.length || !c.languages.every((l) => LANGUAGES.has(l))) err(where, `languages non valide: ${JSON.stringify(c.languages)}`);
     if (typeof c.enabled !== 'boolean') err(where, 'enabled deve essere boolean');
@@ -456,7 +526,7 @@ export function validateCantonSections(doc, ctx) {
 
     for (const s of news) {
       checkSource(s, 'newsSources', true);
-      if (s?.url && ctx.globalNewsUrls.has(s.url)) err(where, `newsSources ${s.url}: gia' in NEWS_SOURCES/NEWS_SOURCES_SVIZZERA (D6/D12)`);
+      if (s?.url && globalNewsNormalized.has(normalizeFeedUrl(s.url)) && !isAllowedSharedNewsFeed(c.code, s.url)) err(where, `newsSources ${s.url}: gia' in NEWS_SOURCES/NEWS_SOURCES_SVIZZERA (D6/D12)`);
       if (s?.dataShape !== undefined) err(where, `newsSources ${s.url}: dataShape e' un campo dei soli dati di categoria`);
     }
     for (const cat of CATEGORIES) {

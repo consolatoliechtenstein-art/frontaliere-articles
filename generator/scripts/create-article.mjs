@@ -480,7 +480,7 @@ import {
   repairGeneratedArticleToponyms,
 } from './lib/localized-toponyms.mjs';
 import { tokenizeIt, jaccardSim, containmentSim, normalizeItWord } from './lib/it-text-similarity.mjs';
-import { countLocalNewsHits, isLocalNews } from './lib/local-news.mjs';
+import { countLocalNewsHits, isLocalNews, isTicinoLocalNews, joinNewsParts } from './lib/local-news.mjs';
 import { fixMicrocopy } from './lib/it-microcopy-guard.mjs';
 import {
   firstCompleteBodyExcerpt,
@@ -1151,6 +1151,24 @@ const FRONTALIERE_ADMISSION_KEYWORDS = TOPICAL_KEYWORDS.filter(
  */
 function isLocalNewsWithoutFrontaliereAngle(text) {
   return isLocalNews(text) && checkFrontaliereDensity(text).hits === 0;
+}
+
+/**
+ * The same local-news branch of generation for a cantonal section that
+ * publishes local news (canton-ti, owner decision of 2026-12-05): local news of
+ * TICINO ALONE (isTicinoLocalNews: no Italian province) with zero
+ * frontaliere-density terms. Without it the cantonal prompt keeps asking for
+ * `hasCalculator: true`, a calculator CTA and a «Tool consigliati» block that a
+ * Lugano robbery does not need, and the value is published in articles.json.
+ * False on the frontaliere and national sections and on every other canton,
+ * whose generation is unchanged.
+ *
+ * @param {string} text source text (or headline + source)
+ * @returns {boolean}
+ */
+function isCantonLocalNewsWithoutFrontaliereAngle(text) {
+  return IS_CANTON && SECTION_PROFILE.localNews === true
+    && isTicinoLocalNews(text) && checkFrontaliereDensity(text).hits === 0;
 }
 
 function sectionAdmissionKeywords(national) {
@@ -12189,15 +12207,21 @@ async function scanNewsSources() {
       // ente del solo cantone, o un segnale frontalieri per le fonti del lato
       // estero), non il lessico Ticino/confine di hasDomainAnchor. Il lead, dove
       // la fonte lo da', e' parte del testo giudicato.
-      const gateText = IS_CANTON && h.lead ? `${text} ${h.lead}` : text;
+      const gateText = IS_CANTON ? joinNewsParts(h.headline, h.url, h.lead) : text;
       const anchored = IS_CANTON
-        ? SECTION_PROFILE.anchors(`${h.headline || ''} ${h.lead || ''}`, h.url, h._cantonSourceUrl, h._cantonFilterBy)
+        ? SECTION_PROFILE.anchors(joinNewsParts(h.headline, h.lead), h.url, h._cantonSourceUrl, h._cantonFilterBy)
         : hasDomainAnchor(text) || localNewsCandidate;
       if (dropAnchorless && !anchored) {
         droppedAnchor += 1;
         continue;
       }
-      if (dropNonTopical && (!hasAdmissionSignal(gateText) || isOffTopicHeadline(h.headline || ''))) {
+      // canton-ti ammette lo sport del Ticino: il filtro «fuori tema» lo sa solo se
+      // gli si dice la sezione. Il criterio e' quello dell'ammissione
+      // (isTicinoLocalNews: la squadra o l'atleta, non la sola sede), non un luogo.
+      const offTopicOptions = IS_CANTON && SECTION_PROFILE.localNews
+        ? { section: SECTION_NAME }
+        : undefined;
+      if (dropNonTopical && (!hasAdmissionSignal(gateText) || isOffTopicHeadline(h.headline || '', offTopicOptions && { ...offTopicOptions, lead: h.lead || '' }))) {
         droppedTopic += 1;
         continue;
       }
@@ -12987,7 +13011,8 @@ Le risposte devono includere dati concreti dalla fonte/contesto e rispettare il 
   // asked for only where the source gives a reason, as on the svizzera
   // branch. Demanding six of these terms in a story about a Lugano robbery is
   // the keyword stuffing fact-check point 11 flags as forcing.
-  const localNewsSource = IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent);
+  const localNewsSource = (IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent))
+    || isCantonLocalNewsWithoutFrontaliereAngle(pageContent);
   const mustCoverLsiBlock = IS_FRONTALIERE && !localNewsSource
     ? `\n═══ MUST-COVER ENTITIES (E-E-A-T + LSI) ═══
 Almeno 6 dei seguenti termini DEVONO comparire naturalmente nel testo (no keyword stuffing):
@@ -13096,7 +13121,7 @@ NON inventare un angolo "implicazioni pratiche" su un evento irrilevante per rie
 
   const editorialFundamentalBlock = localNewsSource
     ? `REGOLA EDITORIALE FONDAMENTALE — CRONACA LOCALE:
-La fonte è cronaca locale (cronaca nera, incidente, sport, cultura o evento) in Ticino o nelle province di Varese, Como e VCO: il nesso richiesto da REGOLA #0 è il luogo, non i frontalieri. NON rifiutare per mancanza di un angolo frontalieri.
+La fonte è cronaca locale (cronaca nera, incidente, sport, cultura o evento) in Ticino${IS_CANTON ? '' : ' o nelle province di Varese, Como e VCO'}: il nesso richiesto da REGOLA #0 è il luogo, non i frontalieri. NON rifiutare per mancanza di un angolo frontalieri.
 - Attribuisci le notizie alla fonte e riporta in body1 i fatti verificabili, senza costruire un angolo frontaliere.
 - body2 può spiegare un contesto, un confronto o uno sviluppo locale soltanto se documentato dalla fonte o da un riferimento verificato.
 - body3 può aggiungere altre prove o ricadute locali documentate; se non esistono, non inventare un seguito, cause o conseguenze.
@@ -13496,7 +13521,7 @@ Rigenera "id" e "slugs" seguendo ESATTAMENTE lo schema richiesto sopra (valore r
     : 'NON includere le altre 3 lingue — verranno generate separatamente.';
 
   const systemRoleQualifier = localNewsSource
-    ? 'di cronaca locale in Ticino e nelle province di Varese, Como e VCO'
+    ? (IS_CANTON ? 'di cronaca locale in Ticino' : 'di cronaca locale in Ticino e nelle province di Varese, Como e VCO')
     : IS_CANTON
     ? CANTON_LINES.systemRoleQualifier
     : IS_FRONTALIERE
@@ -15621,7 +15646,9 @@ async function expandShortItalianContent(data, targetWords, { boundToText = fals
     // Local news keeps its own persona here too (review of PR #1871): the
     // cross-border finance journalist is the voice that adds the procedures
     // and frontaliere context the local branch forbids.
-    const expandPersona = localNews
+    const expandPersona = localNews && IS_CANTON
+      ? 'Sei un giornalista di cronaca locale in Ticino.'
+      : localNews
       ? 'Sei un giornalista di cronaca locale in Ticino e nelle province di Varese, Como e VCO.'
       : IS_CANTON
       ? CANTON_LINES.expandPersona
@@ -26821,7 +26848,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // future non-serializable field on `data` degrades to `shortErr` like
       // every other failure on this path, instead of escaping uncaught.
       const preExpansionData = structuredClone(data);
-      const localNewsExpansion = IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent);
+      const localNewsExpansion = (IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent))
+        || isCantonLocalNewsWithoutFrontaliereAngle(pageContent);
       data = await expandShortItalianContent(data, adaptiveMinWords, {
         boundToText: isStatsBfsSource,
         localNews: localNewsExpansion,
@@ -27238,7 +27266,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // (review of PR #1871). Non-enumerable like the scratch properties below,
   // so it never reaches the serialized article.
   Object.defineProperty(data, '_localNewsSource', {
-    value: IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent),
+    value: (IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent))
+      || isCantonLocalNewsWithoutFrontaliereAngle(pageContent),
     configurable: true,
   });
   console.error('🔗 Verifica CTA e link interni:');
@@ -27307,7 +27336,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   assertNoFabricatedNormAcronyms({ it: data.content.it, ...contentByPublishedLocale(data) });
 
   Object.defineProperty(data, '_localNewsSource', {
-    value: IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent),
+    value: (IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent))
+      || isCantonLocalNewsWithoutFrontaliereAngle(pageContent),
     configurable: true,
   });
   validateAndEnforceCTA(data);

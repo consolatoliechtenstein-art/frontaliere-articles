@@ -149,15 +149,15 @@ test('local news gets no frontaliere CTA and no tool block after generation', ()
 
 test('the flag comes from the same local-news predicate as the prompt, and is dropped after use', () => {
   const step = SRC.slice(SRC.indexOf('// Step 3d: Enforce CTA / internal links (all 4 locales)'));
-  assert.match(step.slice(0, 1200), /value: IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\),/);
+  assert.match(step.slice(0, 1200), /value: \(IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\)\)\n\s+\|\| isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\),/);
   assert.match(step.slice(0, 1400), /validateAndEnforceCTA\(data\);\n\s+enforceStrongInternalLinks\(data\);\n\s+delete data\._localNewsSource;/);
-  assert.match(SRC, /const localNewsExpansion = IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\);\n\s+data = await expandShortItalianContent\(data, adaptiveMinWords, \{\n\s+boundToText: isStatsBfsSource,\n\s+localNews: localNewsExpansion,/);
+  assert.match(SRC, /const localNewsExpansion = \(IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\)\)\n\s+\|\| isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\);\n\s+data = await expandShortItalianContent\(data, adaptiveMinWords, \{\n\s+boundToText: isStatsBfsSource,\n\s+localNews: localNewsExpansion,/);
 });
 
 test('the expansion of a local story speaks as a local reporter', () => {
   // Fifth review of PR #1871: the expansion kept the cross-border finance
   // persona, the voice that adds the procedures the local branch forbids.
-  assert.match(SRC, /const expandPersona = localNews\n\s+\? 'Sei un giornalista di cronaca locale in Ticino e nelle province di Varese, Como e VCO\.'/);
+  assert.match(SRC, /const expandPersona = localNews && IS_CANTON\n\s+\? 'Sei un giornalista di cronaca locale in Ticino\.'\n\s+: localNews\n\s+\? 'Sei un giornalista di cronaca locale in Ticino e nelle province di Varese, Como e VCO\.'/);
   assert.match(SRC, /content: `\$\{localNews \? 'Sei un giornalista di cronaca locale\.' : 'Sei un giornalista finanziario esperto\.'\} Rispondi con il solo testo richiesto/);
 });
 
@@ -309,4 +309,16 @@ test('verifier retries skip the actual fallback that returned an unusable vote',
     assert.equal(await run('primary-b', 'prompt', { invalidVerdictModels, excludeModels: ['existing-voter'] }), null);
     assert.deepEqual(requests, [[], ['existing-voter', 'fallback-model']]);
   }
+});
+
+// Revisione della PR #106 del corpus: la cronaca locale del Ticino ha lo stesso
+// ramo di generazione anche su canton-ti, e solo li'.
+test('canton-ti: il ramo di generazione della cronaca locale e\' lo stesso predicato, solo per il Ticino e solo su canton-ti', () => {
+  assert.match(SRC, /function isCantonLocalNewsWithoutFrontaliereAngle\(text\) \{\n\s+return IS_CANTON && SECTION_PROFILE\.localNews === true\n\s+&& isTicinoLocalNews\(text\) && checkFrontaliereDensity\(text\)\.hits === 0;/);
+  assert.match(SRC, /const localNewsSource = \(IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle\(pageContent\)\)\n\s+\|\| isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\);/);
+  assert.match(SRC, /import \{ countLocalNewsHits, isLocalNews, isTicinoLocalNews, joinNewsParts \} from '\.\/lib\/local-news\.mjs';/);
+  // Ogni punto che chiede la cronaca locale (prompt, espansione, flag di CTA e link) usa lo stesso predicato.
+  const calls = SRC.match(/isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\)/g) || [];
+  assert.equal(calls.length, 4, 'prompt, espansione e i due flag di CTA/link');
+  assert.match(SRC, /\? \(IS_CANTON \? 'di cronaca locale in Ticino' : 'di cronaca locale in Ticino e nelle province di Varese, Como e VCO'\)/);
 });
