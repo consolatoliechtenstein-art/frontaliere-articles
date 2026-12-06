@@ -22,6 +22,9 @@ import {
   buildJobsDigest,
   buildJobsFormatSourceContent,
   chooseHeadline,
+  hasCurrencyAmount,
+  JOBS_FORMAT_GET_RETRIES,
+  JOBS_FORMAT_GET_TIMEOUT_MS,
   compareText,
   fetchCantonJobsShard,
   headlineVariants,
@@ -202,6 +205,45 @@ test('template-clone: il salto lascia un motivo leggibile nel run report e il ru
   assert.doesNotMatch(block, /exitAfterFlush/);
 });
 
+test('importi: qualunque forma e\' rifiutata (simboli, codici ISO, parole in 4 lingue), le cifre senza valuta no', () => {
+  const bad = ['$48', '48 $', 'USD 48', '48 USD', 'GBP 1\'200', '£ 30', '¥5000', '₣ 12', '€ 15', '15€', 'Fr. 40', 'fr. 40', 'SFr 40', 'CHF 40', '40 CHF',
+    'EUR 40', '40 Franken', 'CHF40', '12 franchi', '12 francs', '12 Euro', '12 euro', '12 dollars', '12 Dollar', '12 dollari', '12 pounds', '12 Pfund', '5 mila franchi', '3 millions de francs'.replace('de ', ''), 'Euro 12', 'Franken 12', 'JPY 500', 'SEK 3'];
+  for (const t of bad) assert.equal(hasCurrencyAmount(`Paga ${t} al mese`), true, t);
+  const ok = ['Sono 12 annunci a Bern', 'Fino a 3 posti', 'PHP 8 sviluppatore', 'CAD 3D progettista', 'Dal 2026 al 2027', 'ABC 12', 'COP 26', 'Il franco svizzero e\' una valuta', 'Euro e dollari sono valute'];
+  for (const t of ok) assert.equal(hasCurrencyAmount(t), false, t);
+  const jobsText = { content: { it: { body1: 'Paga $48 l\'ora.' } } };
+  assert.ok(verifyJobsFormatArticle(jobsText, `${JOBS_FORMAT_MARKER}\n48`).violations.some((v) => v.code === 'currency-amount'));
+});
+
+test('marker d\'elenco: solo 1-2 cifre in una sequenza; un anno a inizio riga si controlla', () => {
+  const src = `${JOBS_FORMAT_MARKER}\n1 2 3`;
+  const numbers = (text) => verifyJobsFormatArticle({ content: { it: { body1: text } } }, src).violations.filter((v) => v.code === 'number-not-in-source').map((v) => v.detail);
+  assert.deepEqual(numbers('2030. Il cantone cresce.'), ['it.body1: 2030']);
+  assert.deepEqual(numbers('1. Primo\n2. Secondo\n3. Terzo'), []);
+  assert.deepEqual(numbers('1) Primo\n\n2) Secondo'), []);
+  // Un marker isolato (nessuna riga vicina con marker) e' un numero come un altro.
+  assert.deepEqual(numbers('Testo\n57. Isolato\nAltro'), ['it.body1: 57']);
+  // Un anno dentro un elenco vero non e' un marker.
+  assert.deepEqual(numbers('1. Primo\n2030. Anno\n2. Secondo'), ['it.body1: 2030']);
+});
+
+test('ledger: l\'articolo del giorno gia\' pubblicato esce PRIMA di scaricare manifest e shard', async () => {
+  const jobs = freshJobs(14);
+  const first = await pick(jobs);
+  const ledger = { [newsUrlKey(first.sourceUrl)]: makeLedgerEntry('x', NOW) };
+  let downloads = 0;
+  const r = await pickJobsFormat({ section: 'canton-be', now: NOW, ledger, fetchShard: async () => { downloads += 1; return { jobs }; } });
+  assert.deepEqual([r.ok, r.reason, downloads], [false, 'already-published-today', 0]);
+});
+
+test('download: tetto dell\'attesa CDN di 2 minuti nel caso peggiore (2 GET x 2 tentativi x 30 s)', async () => {
+  const seen = [];
+  await fetchCantonJobsShard('BE', { getUrl: async (url, opts) => { seen.push(opts); return url.endsWith('manifest.json') ? JSON.stringify({ generatedAt: 'x', counts: { BE: 1 }, cantons: { BE: 1 } }) : '[]'; } }).catch(() => {});
+  assert.ok(seen.length >= 1);
+  for (const o of seen) assert.deepEqual(o, { timeoutMs: JOBS_FORMAT_GET_TIMEOUT_MS, retries: JOBS_FORMAT_GET_RETRIES });
+  assert.ok(2 * 2 * JOBS_FORMAT_GET_TIMEOUT_MS * JOBS_FORMAT_GET_RETRIES / 2 <= 120_000);
+});
+
 test('guard finale: accetta i link a destinazioni verificate aggiunti dal linker, rifiuta ogni altro bersaglio', async () => {
   const r = await pick(freshJobs(14));
   const destination = Object.values(destinationPaths('it', DEST)).find((t) => typeof t === 'string' && t.startsWith('/'));
@@ -239,7 +281,10 @@ test('agenzie: i datori che sono agenzie nei dati sono esclusi', () => {
     'Michael Page', 'DEKRA Arbeit Schweiz AG', 'Randstad (Schweiz) AG', 'Manpower SA', 'leteam ressources humaines',
     'Opus Emploi SA', 'Nouvel Emploi SA', 'Hays (Schweiz) AG', 'Adecco Ressources Humaines SA', 'Point Service Interim SA',
   ];
+  // Ogni agenzia citata nel commento di AGENCY_BRANDS e' nel filtro, anche senza parole di collocamento.
+  agencies.push('Müntener & Thomas AG', 'Muntener & Thomas', 'Alfa Personal SA', 'AGAT Placements', 'Experis AG', 'Sorgeco SA', 'Uniman SA', 'Hotelis SA');
   for (const company of agencies) assert.equal(isAgencyEmployer({ company }), true, company);
+  assert.equal(isAgencyEmployer({ company: 'Ospedale Regionale Personalamt Berna' }), false);
   assert.equal(isAgencyEmployer({ company: 'Qualcuno SA', companyKey: 'fachkraft' }), true, 'chiave del crawler dell\'agenzia');
 });
 

@@ -96,6 +96,14 @@ export const JOBS_FORMAT_CDN_BASE = 'https://cdn.frontaliereticino.ch/data';
 export const JOBS_FORMAT_SITE_BASE = 'https://frontaliereticino.ch';
 export const JOBS_FORMAT_MAX_ATTEMPTS = 2;
 
+/**
+ * Tetto dell'attesa CDN: 2 GET x 2 tentativi x 30 s = 2 minuti nel caso peggiore (prima 2 x 4 x 60 s
+ * = 8 minuti, un quarto della scadenza morbida di 30 minuti del run e, con un cap di sezione stretto,
+ * di piu'). Un set troncato o una CDN muta fanno saltare il formato con `shard-unavailable`.
+ */
+export const JOBS_FORMAT_GET_TIMEOUT_MS = 30_000;
+export const JOBS_FORMAT_GET_RETRIES = 2;
+
 /** Prima riga del SOURCE CONTENT: il gate post-generazione riconosce il formato da qui. */
 export const JOBS_FORMAT_MARKER = '[FORMATO ANNUNCI NUOVI CANTONALE]';
 
@@ -187,7 +195,15 @@ const AGENCY_BRANDS = [
   'new work human resources', 'swiss link interim', 'point service interim', 'team personnel solutions',
   'valjob', 'value job services', 'le job', 'job first', 'moreno placements', 'acces personnel',
   'leteam', 'work selection', 'workmanagement', 'woma work management', 'academic work', 'rent a person',
-  'work24',
+  'work24', 'muntener & thomas', 'muntener and thomas',
+  // Allineati all'elenco dei marchi di agenzia del classificatore SECO del sito
+  // (scripts/lib/prospector/seco-staffing-classifier.mjs, KNOWN_STAFFING_BRAND_ALIASES):
+  // il corpus non importa dal sito, quindi i marchi che il nostro filtro non coglieva con
+  // le parole di collocamento sono ripetuti qui. I nomi con `personal`/`personnel`/`interim`/
+  // `emploi` li prende gia' AGENCY_NAME_RX.
+  'albedis', 'anker swiss', 'baumont', 'carejob', 'das team', 'experis', 'fed group', 'ficoba', 'flexsis',
+  'g and l partner', 'gi life sciences', 'hotelis', 'il team', 'job ticino', 'medicalis', 'north south',
+  'pemsa', 'sigma valais', 'sorgeco', 'swag swiss work', 'uniman', 'work management',
 ];
 
 /**
@@ -302,13 +318,13 @@ export function buildComuneCanonicalizer(names) {
  *
  * @returns {Promise<{ jobs: any[], expected: number, generatedAt: string | null, url: string }>}
  */
-export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, base = JOBS_FORMAT_CDN_BASE, locale = 'it', timeoutMs = 60_000 } = {}) {
+export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, base = JOBS_FORMAT_CDN_BASE, locale = 'it', timeoutMs = JOBS_FORMAT_GET_TIMEOUT_MS, retries = JOBS_FORMAT_GET_RETRIES } = {}) {
   const dir = `${base}/jobs-by-canton`;
   const manifestUrl = `${dir}/manifest.json`;
   const shardUrl = `${dir}/${shardKey}-${locale}.json`;
   let manifest;
   try {
-    manifest = JSON.parse(await getUrl(manifestUrl, { timeoutMs }));
+    manifest = JSON.parse(await getUrl(manifestUrl, { timeoutMs, retries }));
   } catch (e) {
     throw new Error(`manifest illeggibile (${manifestUrl}): ${e?.message || e}`);
   }
@@ -316,7 +332,7 @@ export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, ba
   if (!Number.isInteger(expected) || expected < 0) throw new Error(`manifest senza conteggio per ${shardKey}`);
   let jobs;
   try {
-    jobs = JSON.parse(await getUrl(shardUrl, { timeoutMs }));
+    jobs = JSON.parse(await getUrl(shardUrl, { timeoutMs, retries }));
   } catch (e) {
     throw new Error(`shard illeggibile (${shardUrl}): ${e?.message || e}`);
   }
@@ -701,6 +717,14 @@ export async function pickJobsFormat({
   const shardKey = cantonCodeOfSection(section);
   if (!shardKey) return { ok: false, reason: 'unknown-canton', detail: section };
 
+  // Un solo articolo del formato per sezione e giorno: il controllo sul ledger viene PRIMA
+  // del download di manifest e shard (fino a 1,5 MB), che la catena oraria ripeterebbe
+  // a ogni giro senza poter pubblicare.
+  const earlyLanding = landingPath(destinations, 'cantonLanding', shardKey);
+  if (earlyLanding && ledger && Object.prototype.hasOwnProperty.call(ledger, newsUrlKey(`${JOBS_FORMAT_SITE_BASE}${earlyLanding}?nuovi=${dayOf(now)}`))) {
+    return { ok: false, reason: 'already-published-today', detail: dayOf(now) };
+  }
+
   let shard;
   try {
     shard = await fetchShard(shardKey);
@@ -737,7 +761,36 @@ export async function pickJobsFormat({
 // ── Verifica dell'articolo contro il dato ────────────────────────────────────
 
 const BODY_FIELD_RX = /^(?:title|excerpt|body\d+)$/;
-const CURRENCY_RX = /(?:\b(?:CHF|SFr\.?|EUR|Fr\.)\s*\d|\d\s*(?:CHF|SFr\.?|EUR|franchi|francs|Franken)\b|€\s*\d|\d\s*€)/i;
+const CURRENCY_SYMBOL_CLASS = '[$\u20AC\u00A3\u00A5\u20A3]';
+const NUM = "\\d[\\d.,'\u2019\u00A0 ]*";
+/**
+ * Codici ISO 4217 attivi (lista statica). Esclusi quelli che sono anche sigle o
+ * parole d'uso comune accanto a un numero: ALL, TOP, MAD, TRY, PHP (linguaggio),
+ * CAD (software di disegno), COP (COP26), BAM, LAK, PEN, SOS, CUP.
+ */
+const ISO_4217_CODES = [
+  'AED', 'AFN', 'AMD', 'ANG', 'AOA', 'ARS', 'AUD', 'AWG', 'AZN', 'BBD', 'BDT', 'BGN', 'BHD', 'BIF', 'BMD', 'BND',
+  'BOB', 'BRL', 'BSD', 'BTN', 'BWP', 'BYN', 'BZD', 'CDF', 'CHF', 'CLP', 'CNY', 'CRC', 'CUC', 'CVE', 'CZK',
+  'DJF', 'DKK', 'DOP', 'DZD', 'EGP', 'ERN', 'ETB', 'EUR', 'FJD', 'FKP', 'GBP', 'GEL', 'GHS', 'GIP', 'GMD', 'GNF',
+  'GTQ', 'GYD', 'HKD', 'HNL', 'HRK', 'HTG', 'HUF', 'IDR', 'ILS', 'INR', 'IQD', 'IRR', 'ISK', 'JMD', 'JOD', 'JPY',
+  'KES', 'KGS', 'KHR', 'KMF', 'KPW', 'KRW', 'KWD', 'KYD', 'KZT', 'LBP', 'LKR', 'LRD', 'LSL', 'LYD', 'MDL',
+  'MGA', 'MKD', 'MMK', 'MNT', 'MOP', 'MRU', 'MUR', 'MVR', 'MWK', 'MXN', 'MYR', 'MZN', 'NAD', 'NGN', 'NIO', 'NOK',
+  'NPR', 'NZD', 'OMR', 'PAB', 'PGK', 'PKR', 'PLN', 'PYG', 'QAR', 'RON', 'RSD', 'RUB', 'RWF', 'SAR', 'SBD',
+  'SCR', 'SDG', 'SEK', 'SGD', 'SHP', 'SLE', 'SRD', 'SSP', 'STN', 'SVC', 'SYP', 'SZL', 'THB', 'TJS', 'TMT', 'TND',
+  'TOP_', 'TTD', 'TWD', 'TZS', 'UAH', 'UGX', 'USD', 'UYU', 'UZS', 'VES', 'VND', 'VUV', 'WST', 'XAF', 'XCD', 'XOF',
+  'XPF', 'YER', 'ZAR', 'ZMW', 'ZWL',
+].filter((c) => !c.endsWith('_'));
+/** Parole di valuta in it, en, de, fr (con la grafia dei dati: Franken, franchi, francs, Euro, dollars...). */
+const CURRENCY_WORDS = [
+  'franken', 'fr\\.', 'sfr\\.?', 'chf', 'franchi', 'franco', 'francs?', 'franchi svizzeri', 'swiss francs?', 'schweizer franken',
+  'euros?', 'dollari', 'dollaro', 'dollars?', 'dollar', 'sterline', 'sterlina', 'pounds?', 'pfund', 'livres?', 'yen', 'rappen',
+  'centesimi', 'cents?', 'centimes?',
+].join('|');
+const MAGNITUDE = '(?:(?:mila|mille|milioni|milione|mln|mio\\.?|tausend|million(?:en|s)?|thousand|mille|millions?|k)\\s+(?:di\\s+)?)?';
+const CURRENCY_ISO_RX = new RegExp(`(?:\\b(?:${ISO_4217_CODES.join('|')})\\s*${NUM}|\\d\\s*(?:${ISO_4217_CODES.join('|')})\\b)`);
+const CURRENCY_RX_CI = new RegExp(`(?:${CURRENCY_SYMBOL_CLASS}\\s*\\d|\\d\\s*${CURRENCY_SYMBOL_CLASS}|(?:^|[^\\p{L}])(?:${CURRENCY_WORDS})\\s*${NUM}|\\d[\\d.,'\u2019]*\\s*${MAGNITUDE}(?:${CURRENCY_WORDS})(?![\\p{L}]))`, 'iu');
+/** Qualunque forma di importo in valuta: simbolo, codice ISO maiuscolo o parola di valuta accanto a un numero. */
+export const hasCurrencyAmount = (text) => CURRENCY_RX_CI.test(String(text)) || CURRENCY_ISO_RX.test(String(text));
 
 /** I testi dell'articolo da controllare, per lingua: titolo, estratto, body e FAQ. */
 function articleTexts(content) {
@@ -792,12 +845,28 @@ function publishedTexts(data) {
   return out;
 }
 
-/** Il testo senza i bersagli dei link, gli URL e i numeri d'ordine delle liste. */
+const LIST_MARKER_RX = /^\s*(?:[-*+]\s+)?\d{1,2}[.)]\s/;
+
+/**
+ * Il testo senza i bersagli dei link, gli URL e i marker d'elenco veri: 1-2 cifre
+ * seguite da `.` o `)` e da uno spazio, in una riga contigua (saltando le righe
+ * vuote) a un'altra riga con marker. `2030. Il cantone` (4 cifre) o un numero
+ * isolato non sono marker e restano da controllare.
+ */
 function proseWithoutTargets(text) {
-  return String(text)
+  const lines = String(text)
     .replace(/\]\([^)\s]*\)/g, ']')
     .replace(/https?:\/\/\S+/g, ' ')
-    .replace(/^\s*\d+[.)]\s/gm, '');
+    .split('\n');
+  const isMarker = lines.map((l) => LIST_MARKER_RX.test(l));
+  const neighbour = (i, step) => {
+    for (let j = i + step; j >= 0 && j < lines.length; j += step) {
+      if (lines[j].trim() === '') continue;
+      return isMarker[j];
+    }
+    return false;
+  };
+  return lines.map((l, i) => (isMarker[i] && (neighbour(i, -1) || neighbour(i, 1)) ? l.replace(LIST_MARKER_RX, '') : l)).join('\n');
 }
 
 const numberTokens = (text) => (String(text).match(/\d+/g) || []).map((t) => String(Number(t)));
@@ -848,7 +917,7 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
   for (const { locale, field, text } of publishedTexts(data)) {
     const stray = [...new Set(numberTokens(proseWithoutTargets(text)).filter((n) => !allowedNumbers.has(n)))];
     if (stray.length) violations.push({ code: 'number-not-in-source', detail: `${locale}.${field}: ${stray.slice(0, 6).join(', ')}` });
-    if (CURRENCY_RX.test(text)) violations.push({ code: 'currency-amount', detail: `${locale}.${field}` });
+    if (hasCurrencyAmount(text)) violations.push({ code: 'currency-amount', detail: `${locale}.${field}` });
   }
 
   const italian = articleTexts(data?.content).filter((t) => t.locale === 'it');
