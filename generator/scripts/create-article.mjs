@@ -18322,6 +18322,112 @@ async function translateArticle(data) {
       // `5 in the morning`, `5 du matin`, `5 Uhr`, `5 o'clock`: a part of the day
       // right after the figure is as good a time cue as a word before it.
       const targetTimeWordAfter = /^[\s\u00a0]*(?:(?:in\s+the\s+|at\s+|this\s+|de\s+la\s+|du\s+|de\s+l['’]\s*|am\s+|in\s+der\s+|di\s+|del\s+|della\s+)?(?:morning|evening|afternoon|night|matin|soir|nuit|apr[eè]s-midi|morgen|morgens|abend|abends|nachmittag|nachts|mattin[ao]|sera|notte|pomeriggio)|o['’]clock)(?![\p{L}\p{N}_])/iu;
+      // The currency written right beside each amount (`CHF 5`, `5 euros`,
+      // `5 milioni di franchi`), canonical per unit, for the explicit
+      // comparison of the two texts.
+      // Every active ISO 4217 code, uppercase, beside a figure (`AUD 5`, `5 SEK`)
+      // is a currency, besides the symbols and names below. Three capital
+      // letters that are not on this list (`SBB`, `AVS`, `IVA`, `UDC`, `PLR`,
+      // `SVP`, `FDP`, `BAG`, `SEM`, `USI`) are never one. Measured on the
+      // published corpus: next to a figure only `CHF` and one `SSP` occur. The lowercase form of
+      // a code is a word (`all`, `top`, `try`, `can`), so a code only counts as
+      // written, in capitals.
+      const isoCurrencyCodes = new Set((
+        'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF '
+        + 'CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD '
+        + 'HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD '
+        + 'MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN '
+        + 'PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY '
+        + 'TTD TWD TZS UAH UGX USD UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG '
+        // Funds and precious metals of the same standard.
+        + 'BOV CHE CHW CLF COU MXV USN UYI UYW XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XUA'
+      ).split(' '));
+      const isoCurrencyAlternation = [...isoCurrencyCodes].join('|');
+      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$|GBP|£|pounds?|sterlin[ae]|Pfund|livres?\s+sterling|JPY|¥|yen|CNY|RMB|yuan|renminbi|${isoCurrencyAlternation})`;
+      // Between a figure and its currency there may be spaces and up to three
+      // marks of punctuation around it (`USD (0,8328) CHF`, `CHF: 5`,
+      // `«5» euro`): `( ) [ ] « » " ' , :`. They are skipped on both sides, for
+      // a single currency and for a pair.
+      const currencyGap = String.raw`[\s\u00a0\u202f]*(?:[()\[\]«»"'’“”,:][\s\u00a0\u202f]*){0,3}`;
+      const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}$`, 'iu');
+      const currencyAfter = new RegExp(
+        String.raw`^${currencyGap}(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
+        'iu',
+      );
+      const canonicalCurrency = (word) => {
+        if (/^(?:eur|euros?|€)$/iu.test(word)) return 'eur';
+        if (/^(?:usd|dollar[oie]?|dollars?|\$)$/iu.test(word)) return 'usd';
+        if (/^(?:gbp|£|pounds?|sterlin[ae]|pfund|livres?\s+sterling)$/iu.test(word)) return 'gbp';
+        if (/^(?:jpy|¥|yen)$/iu.test(word)) return 'jpy';
+        if (/^(?:cny|rmb|yuan|renminbi)$/iu.test(word)) return 'cny';
+        if (/^(?:chf|sfr\.?|fr\.|franchi|francs?|franken)$/iu.test(word)) return 'chf';
+        // Any other ISO code counts as written, in capitals only: the matcher
+        // is case-insensitive for the names above, so `all 5` or `try 3` land
+        // here too and are dropped.
+        return isoCurrencyCodes.has(word) ? word.toLowerCase() : null;
+      };
+      // A rate names two currencies around (`dollaro 0,8328 franchi`,
+      // `USD 0,8328 CHF`) or before/after (`USD/CHF 0,83`, `0,83 USD/CHF`) one
+      // figure: its signature is the ORDERED pair, not a single currency.
+      const currencyPairBefore = new RegExp(
+        String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}${currencyGap}$`,
+        'iu',
+      );
+      const currencyPairAfter = new RegExp(
+        String.raw`^${currencyGap}${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}(?![\p{L}\p{N}_-])`,
+        'iu',
+      );
+      // ONE definition of the currency beside a figure, for the identifiers of
+      // act and for the explicit comparison of the currencies below: what the
+      // currency parser reads next to a figure (spaces, brackets and other
+      // marks, ISO codes, symbols, scales, a rate) makes it an amount.
+      const scaleWordAfter = /^[\s\u00a0\u202f]*(?:mila|migliaia|milioni|miliardi|millions?|milliards?|millionen|milliarden|billion|thousand|tausend|mio\.?|mrd\.?|tsd\.?)(?![\p{L}\p{N}_])/iu;
+      const adjacentCurrencyOf = (start, end, isPercent) => {
+        const beforeText = value.slice(Math.max(0, start - 24), start);
+        const afterText = value.slice(end, end + 40);
+        if (isPercent) return { beforeText, afterText, pairMatch: null, before: undefined, after: undefined };
+        return {
+          beforeText,
+          afterText,
+          pairMatch: beforeText.match(currencyPairBefore) ?? afterText.match(currencyPairAfter),
+          before: beforeText.match(currencyBefore)?.[1],
+          after: afterText.match(currencyAfter)?.[1],
+        };
+      };
+      // `true` when the figure has a currency (or a scale word) beside it by the
+      // definition above: such a figure is an amount, never an identifier.
+      const hasAdjacentCurrency = (start, end) => {
+        const found = adjacentCurrencyOf(start, end, false);
+        return Boolean(found.pairMatch)
+          || [found.before, found.after].some((word) => word && canonicalCurrency(word))
+          || scaleWordAfter.test(found.afterText);
+      };
+      // An ACT IDENTIFIER (`iniziativa 25.403`, `AP 24.123`, `Geschäft 24.123`,
+      // `objet 25.403`) is a token, not a decimal: its dot is part of the name
+      // and has no reading as a separator, so `25.403` in a text that reads the
+      // dot as a thousands mark (it/de/fr) and the same `25.403` in English are
+      // the same identifier. It only exists after a cue from a CLOSED list
+      // (the object kinds of the Swiss parliaments, in the four languages), then
+      // only qualifiers from a CLOSED list (`parlamentare`, `del`, `numero`,
+      // `Nr.`, `parliamentary`...) and an optional `n.`/`Nr.`/`No.`; any other
+      // word between the cue and the figure (`oggetto costava 25.403`) makes it
+      // an ordinary number. The form is two digits, a dot and three or four
+      // digits (`.000`/`.0000` is a round amount), and an amount with a currency
+      // or a scale after it (`25.403 franchi`, `25.403 million`) is never an
+      // identifier. Source and target are classified by the same function;
+      // identifiers are compared as identical strings, so `25,403` in the
+      // target (another number) is still rejected.
+      const actIdCue = String.raw`(?:iniziativa|mozione|interpellanza|oggetto|messaggio|postulato|geschäft|botschaft|initiative|standesinitiative|volksinitiative|objet|motion|postulat|postulate|interpellation|message|object|business|dispatch)`;
+      const actIdQualifier = String.raw`(?:parlamentare|parlamentari|cantonale|federale|popolare|numero|del|della|dello|concernente|parlamentarische|kantonale|nummer|parlementaire|cantonale|populaire|numéro|parliamentary|cantonal|federal|popular|number)`;
+      const actIdCueWords = new RegExp(String.raw`(?<![\p{L}\p{N}_])${actIdCue}(?:\s+${actIdQualifier})*(?:\s*(?:n\.?|nr\.?|no\.?|n°|nº|№|#))?\s*$`, 'iu');
+      const actIdCueAbbreviation = /(?<![\p{L}\p{N}_])AP\s*$/u;
+      const isActIdentifier = (candidate) => {
+        if (candidate.unit || candidate.ordinalSuffix || candidate.decadeSuffix || candidate.meridiem || candidate.sign) return false;
+        if (!/^\d{2}\.\d{3,4}$/u.test(candidate.unsigned) || /\.0{3,4}$/u.test(candidate.unsigned)) return false;
+        if (hasAdjacentCurrency(candidate.start, candidate.end)) return false;
+        const before = value.slice(Math.max(0, candidate.start - 72), candidate.start).normalize('NFC');
+        return actIdCueWords.test(before) || actIdCueAbbreviation.test(before);
+      };
       let previousTargetTimeEnd = null;
       const numberEntries = numberCandidates.map((candidate, candidateIndex) => {
         const { match, token, unit, meridiem, sign, unsigned } = candidate;
@@ -18356,7 +18462,8 @@ async function translateArticle(data) {
         // A 12-hour clock time names the same figure as the 24-hour one:
         // `9 p.m.`/`9:30 p.m.` is `21`/`2130`. Only the exact shift is
         // accepted, so `8 p.m.` still differs from `21`.
-        let figureDigits = canonicalFigure(unsigned);
+        const actIdentifier = isActIdentifier(candidate);
+        let figureDigits = actIdentifier ? `${unsigned}!id` : canonicalFigure(unsigned);
         if (meridiem) {
           // `a.m.`/`p.m.` only follow hours 1-12 and minutes 0-59; `13 p.m.`
           // is not a time and equals no 24-hour reading.
@@ -18441,7 +18548,7 @@ async function translateArticle(data) {
         // The same figure read without the language of its text (digits only):
         // two plain figures whose strict readings differ while the digits do
         // not differ only by how their separator was read.
-        const plainFigure = /^[\d.,'’\u00a0\u202f ]+$/u.test(unsigned) && !meridiem;
+        const plainFigure = /^[\d.,'’\u00a0\u202f ]+$/u.test(unsigned) && !meridiem && !actIdentifier;
         const looseFigure = plainFigure ? unsigned.replace(numberSeparators, '').replace(/^0+(?=\d)/u, '') : null;
         return {
           value: `${normalizedSign}${figureDigits}:${normalizedUnit}`,
@@ -18856,73 +18963,12 @@ async function translateArticle(data) {
               || decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))),
         };
       });
-      // The currency written right beside each amount (`CHF 5`, `5 euros`,
-      // `5 milioni di franchi`), canonical per unit, for the explicit
-      // comparison of the two texts.
-      // Every active ISO 4217 code, uppercase, beside a figure (`AUD 5`, `5 SEK`)
-      // is a currency, besides the symbols and names below. Three capital
-      // letters that are not on this list (`SBB`, `AVS`, `IVA`, `UDC`, `PLR`,
-      // `SVP`, `FDP`, `BAG`, `SEM`, `USI`) are never one. Measured on the
-      // published corpus: next to a figure only `CHF` and one `SSP` occur. The lowercase form of
-      // a code is a word (`all`, `top`, `try`, `can`), so a code only counts as
-      // written, in capitals.
-      const isoCurrencyCodes = new Set((
-        'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF '
-        + 'CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD '
-        + 'HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD '
-        + 'MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN '
-        + 'PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY '
-        + 'TTD TWD TZS UAH UGX USD UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG '
-        // Funds and precious metals of the same standard.
-        + 'BOV CHE CHW CLF COU MXV USN UYI UYW XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XUA'
-      ).split(' '));
-      const isoCurrencyAlternation = [...isoCurrencyCodes].join('|');
-      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$|GBP|£|pounds?|sterlin[ae]|Pfund|livres?\s+sterling|JPY|¥|yen|CNY|RMB|yuan|renminbi|${isoCurrencyAlternation})`;
-      // Between a figure and its currency there may be spaces and up to three
-      // marks of punctuation around it (`USD (0,8328) CHF`, `CHF: 5`,
-      // `«5» euro`): `( ) [ ] « » " ' , :`. They are skipped on both sides, for
-      // a single currency and for a pair.
-      const currencyGap = String.raw`[\s\u00a0\u202f]*(?:[()\[\]«»"'’“”,:][\s\u00a0\u202f]*){0,3}`;
-      const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}$`, 'iu');
-      const currencyAfter = new RegExp(
-        String.raw`^${currencyGap}(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
-        'iu',
-      );
-      const canonicalCurrency = (word) => {
-        if (/^(?:eur|euros?|€)$/iu.test(word)) return 'eur';
-        if (/^(?:usd|dollar[oie]?|dollars?|\$)$/iu.test(word)) return 'usd';
-        if (/^(?:gbp|£|pounds?|sterlin[ae]|pfund|livres?\s+sterling)$/iu.test(word)) return 'gbp';
-        if (/^(?:jpy|¥|yen)$/iu.test(word)) return 'jpy';
-        if (/^(?:cny|rmb|yuan|renminbi)$/iu.test(word)) return 'cny';
-        if (/^(?:chf|sfr\.?|fr\.|franchi|francs?|franken)$/iu.test(word)) return 'chf';
-        // Any other ISO code counts as written, in capitals only: the matcher
-        // is case-insensitive for the names above, so `all 5` or `try 3` land
-        // here too and are dropped.
-        return isoCurrencyCodes.has(word) ? word.toLowerCase() : null;
-      };
-      // A rate names two currencies around (`dollaro 0,8328 franchi`,
-      // `USD 0,8328 CHF`) or before/after (`USD/CHF 0,83`, `0,83 USD/CHF`) one
-      // figure: its signature is the ORDERED pair, not a single currency.
-      const currencyPairBefore = new RegExp(
-        String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}${currencyGap}$`,
-        'iu',
-      );
-      const currencyPairAfter = new RegExp(
-        String.raw`^${currencyGap}${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}(?![\p{L}\p{N}_-])`,
-        'iu',
-      );
       for (const entry of numberEntries) {
         // A percentage is not an amount, and a rate names two currencies
         // around one figure, which says nothing about either alone: it carries
         // no single currency, only the pair.
         const isPercent = entry.value.endsWith(':%');
-        const beforeText = value.slice(Math.max(0, entry.index - 24), entry.index);
-        const afterText = value.slice(entry.end, entry.end + 40);
-        const pairMatch = isPercent
-          ? null
-          : beforeText.match(currencyPairBefore) ?? afterText.match(currencyPairAfter);
-        const before = isPercent ? undefined : beforeText.match(currencyBefore)?.[1];
-        const after = isPercent ? undefined : afterText.match(currencyAfter)?.[1];
+        const { pairMatch, before, after } = adjacentCurrencyOf(entry.index, entry.end, isPercent);
         const sides = [before, after].filter(Boolean).map(canonicalCurrency).filter(Boolean);
         entry.currencyPair = null;
         if (pairMatch) {
@@ -19258,13 +19304,71 @@ async function translateArticle(data) {
     };
     // The source is Italian: figures are read with each text's own separators.
     const sourceNumericContract = numericContract(bodyText, sourceLinkContract.codeSpans, { locale: 'it' });
-    const joinedNumericContract = numericContract(joined, joinedLinkContract.codeSpans, {
+    let joinedNumericContract = numericContract(joined, joinedLinkContract.codeSpans, {
       sourceDateOrdinals: sourceNumericContract.dateOrdinals,
       sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
       sourceOccurrences: sourceNumericContract.occurrences,
       locale: targetLang,
     });
     if (!joinedNumericContract) return reject('localized-calendar');
+    // ANNOTATIONS that never change a fact (closed list, taken from the cases
+    // measured on the published translations). An ordinal sign `°`/`º` on a
+    // figure followed by a noun of the list below (`3° pilastro`, `31° posto`,
+    // `21° anno`, `25° anniversario`, `1° trimestre`) is an ordinal that the
+    // translation may write as a plain figure (`pillar 3`, `Säule 3`) or with
+    // its own ordinal (`3rd pillar`, `25. Jahrestag`): both
+    // sides are read as the plain figure at that position, but ONLY when the
+    // translation has an equivalent ORDINAL construction: a written ordinal
+    // (`3rd`, `3e`, `3ème`), the noun of the list right before the figure
+    // (`pillar 3`, `Säule 3`, `pilier 3`) or the German ordinal dot before such a
+    // noun (`3. Säule`). A plural with the number in front (`3 pillars`,
+    // `3 Säulen`, `3 piliers`) is a quantity, not the same fact, and is still
+    // rejected. `12°` before any other word stays a degree and is still
+    // rejected. Any other mark (`%`, currency, time, unit of time) is NOT an
+    // annotation: it is a type.
+    const ordinalNounAfter = /^[\s\u00a0]+(?:pilastr[oi]|ann[oi]|anniversar(?:io|i)|post[oi]|pian[oi]|trimestre|scudetto|paese)(?![\p{L}\p{N}_])/iu;
+    const ordinalNounBeforeFigure = /(?<![\p{L}\p{N}_])(?:pillar|säule|pilier|pilastro|year|jahr|année|annee|an|anniversary|jahrestag|anniversaire|place|position|rank|platz|rang|floor|stock|étage|etage|piano|quarter|quartal|trimestre|country|land|pays|paese|anno|posto)[\s-]*$/iu;
+    const germanOrdinalDotNoun = /^\.\s+(?:säule|jahr|jahrestag|lebensjahr|platz|rang|stock|quartal|land)/iu;
+    const targetOrdinalConstruction = (other) => other.value.endsWith(':ord')
+      || ordinalNounBeforeFigure.test(joined.slice(Math.max(0, other.index - 16), other.index).normalize('NFC'))
+      || germanOrdinalDotNoun.test(joined.slice(other.end, other.end + 16).normalize('NFC'));
+    const rebuildFactSequence = (contract) => {
+      contract.factSequence.length = 0;
+      const emitted = new Set();
+      for (const entry of contract.entries) {
+        if (entry.calendarGroup !== null) {
+          if (emitted.has(entry.calendarGroup)) continue;
+          emitted.add(entry.calendarGroup);
+          contract.factSequence.push({ type: 'calendar', ...entry.calendarFact });
+        } else {
+          contract.factSequence.push({ type: 'number', value: entry.value });
+        }
+      }
+    };
+    if (sourceNumericContract.entries.length === joinedNumericContract.entries.length) {
+      let annotated = false;
+      for (const [index, entry] of sourceNumericContract.entries.entries()) {
+        const other = joinedNumericContract.entries[index];
+        if (!entry.value.endsWith(':ord') || entry.dateOrdinal || other.dateOrdinal) continue;
+        if (!/[°º]$/u.test(bodyText.slice(entry.index, entry.end))) continue;
+        if (!ordinalNounAfter.test(bodyText.slice(entry.end, entry.end + 24).normalize('NFC'))) continue;
+        if (!/:(?:ord)?$/u.test(other.value) || other.value.includes('~') || !targetOrdinalConstruction(other)) continue;
+        for (const [contract, slot] of [[sourceNumericContract, entry], [joinedNumericContract, other]]) {
+          slot.value = slot.value.replace(/:ord$/u, ':');
+          contract.values[index] = slot.value;
+          // The associations were built from the value before this rewrite:
+          // keep their `number` in step, or `3:ord` would be compared with `3:`.
+          for (const list of [contract.associations, contract.legacyAssociations]) {
+            if (list?.[index]) list[index].number = slot.value;
+          }
+        }
+        annotated = true;
+      }
+      if (annotated) {
+        rebuildFactSequence(sourceNumericContract);
+        rebuildFactSequence(joinedNumericContract);
+      }
+    }
     const numericFactSequence = (contract) => contract.factSequence || contract.values.map((value, index) => (
       contract.dateOrdinals?.[index]
         ? { type: 'calendar', dateFacts: [contract.dateOrdinals[index]], years: [] }
@@ -19281,6 +19385,213 @@ async function translateArticle(data) {
         === JSON.stringify(numericFactSequence(joinedContract));
       return exactNumericMatch || calendarReorderedNumericMatch;
     };
+    // ORDER BY TYPE CLASS. The sequence of figures is compared by position, so
+    // `nel 2024 il 30%` → `30% in 2024` (the year before or after the figure)
+    // read as two different sequences although no fact changed. A figure has a
+    // CLASS, decided by the same function on both sides: year, percentage,
+    // ordinal, decade, unit of time (with its kinds) or plain number (an amount
+    // is a plain number whose currency is compared on its own). A reorder is lawful when (1) both texts have the
+    // same figures with the same class, as a multiset, and (2) INSIDE each
+    // class the order is the same. `30% e 40%` → `40% and 30%` keeps two
+    // figures of one class in another order and is rejected; a figure that
+    // changes class (a year read as an amount) changes the multiset and is
+    // rejected too. The signatures that depend on the paired position (units,
+    // time, decade) are then computed again with the source occurrence of the
+    // figure that is the same by class, not the one at the same index; they must
+    // still agree exactly. Dates keep their own rule above and are not touched.
+    // The unit of the comparison is a FACT: a figure, or a whole date (the
+    // figures of one calendar group are one fact, as in the fact sequence).
+    //
+    // The class YEAR needs a contextual proof, like the rest of the contract:
+    // the figure is written bare (`2024`, never `2.024`, `2,024`, `2'024`,
+    // `2 024`) and has a year cue right before it (`nel`, `dal`, `in`, `im Jahr`,
+    // `since`, `en`, `l'anno`, `année`...), or a month next to it, or a year
+    // beside it as the other end of a range. A bare number between 1900 and 2099
+    // without proof (`2024 voti`) is an ordinary number.
+    // Italian `su`, `tra` and `fra` can introduce counts (`tra 2024 famiglie`).
+    // An interval such as `tra 2024 e 2026` is proven by the two endpoints.
+    const yearCueBefore = /(?<![\p{L}\p{N}_])(?:nel|nell|nello|nella|nei|negli|dal|dall|dallo|dalla|del|dell|dello|della|dei|degli|al|all|allo|alla|il|entro|fino|dopo|prima|durante|in|anno|anni|dall'anno|from|since|until|till|by|before|after|during|of|between|year|years|im|am|seit|bis|von|ab|vor|nach|zwischen|jahr|jahre|jahres|en|depuis|dès|jusqu|avant|après|dans|entre|année|années|an|ans|de|d|du|zum|zur|sul|sull|sulla|budget|bilancio|preventivo|consuntivo|piano|programma|rapporto|voranschlag|rechnung|jahresrechnung|haushalt|bilan|plan|report)['’]?\s*$/iu;
+    const monthNames = '(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|märz|mai|juni|juli|oktober|dezember|janvier|février|fevrier|mars|avril|juin|juillet|août|aout|septembre|octobre|décembre|decembre)';
+    const monthBeforeYear = new RegExp(`(?<![\\p{L}\\p{N}_])${monthNames}[\\s,.]*$`, 'iu');
+    const monthAfterYear = new RegExp(`^[\\s,.]*${monthNames}(?![\\p{L}\\p{N}_])`, 'iu');
+    const yearRangeBefore = /(?:^|[^\p{N}])(?:19|20)\d\d\s*(?:[-–—/]|al|a|bis|to|und|and|et|e)\s*$/iu;
+    const yearRangeAfter = /^\s*(?:[-–—/]|al|a|bis|to|und|and|et|e)\s*(?:19|20)\d\d(?![\p{N}])/iu;
+    const hasYearProof = (text, entry) => {
+      if (!/^(?:19|20)\d\d$/u.test(text.slice(entry.index, entry.end))) return false;
+      // The cue lists are written composed (`année`, `März`): the windows are
+      // composed too, so a decomposed `année` (e + combining accent) matches.
+      const before = text.slice(Math.max(0, entry.index - 24), entry.index).normalize('NFC');
+      const after = text.slice(entry.end, entry.end + 24).normalize('NFC');
+      return yearCueBefore.test(before) || monthBeforeYear.test(before) || monthAfterYear.test(after)
+        || yearRangeBefore.test(before) || yearRangeAfter.test(after);
+    };
+    //
+    // The proof is PER OCCURRENCE, never per value: each figure is a year only
+    // if its own context says so. Figures with the same digits cannot change
+    // places (the guard below rejects it), so the k-th occurrence of those
+    // digits in the translation is the k-th of the source. A translation may
+    // drop the cue (`del 2024` -> `the 2024 package`): an occurrence without its
+    // own proof then takes the proof of the source occurrence it stands for. The
+    // reverse is refused: a cue that exists only in the translation (`2024
+    // dipendenti` -> `nel 2024`) makes a year out of a count, the classes differ
+    // and the alignment fails. If the digits do not occur the same number of
+    // times, nothing is inherited.
+    const inheritedYearIndexes = (sourceContract, sourceText, joinedContract, joinedText) => {
+      const occurrencesOf = (contract, text) => {
+        const byDigits = new Map();
+        for (const [index, entry] of contract.entries.entries()) {
+          if (entry.calendarGroup !== null) continue;
+          const digits = text.slice(entry.index, entry.end);
+          if (!/^(?:19|20)\d\d$/u.test(digits)) continue;
+          if (!byDigits.has(digits)) byDigits.set(digits, []);
+          byDigits.get(digits).push({ index, proven: hasYearProof(text, entry) });
+        }
+        return byDigits;
+      };
+      const sourceByDigits = occurrencesOf(sourceContract, sourceText);
+      const inherited = new Set();
+      for (const [digits, joinedList] of occurrencesOf(joinedContract, joinedText)) {
+        const sourceList = sourceByDigits.get(digits);
+        if (!sourceList || sourceList.length !== joinedList.length) continue;
+        // Proof is bound to the occurrence. With a single occurrence, or with
+        // every occurrence proven, the k-th pairing is unambiguous; when the
+        // source mixes proven and unproven occurrences of the same digits
+        // (`nel 2024 ... 2024 dipendenti`) which one the translation kept is
+        // not provable, so nothing is inherited (fail closed).
+        if (sourceList.length > 1 && !sourceList.every(({ proven }) => proven)) continue;
+        for (const [turn, occurrence] of joinedList.entries()) {
+          if (sourceList[turn].proven) inherited.add(occurrence.index);
+        }
+      }
+      return inherited;
+    };
+    const figureUnits = (contract, text, inheritedIndexes) => {
+      const units = [];
+      const groups = new Map();
+      for (const [index, entry] of contract.entries.entries()) {
+        if (entry.calendarGroup !== null) {
+          if (!groups.has(entry.calendarGroup)) {
+            const unit = {
+              kind: 'calendar', bare: JSON.stringify(entry.calendarFact), digits: null, indexes: [],
+            };
+            groups.set(entry.calendarGroup, unit);
+            units.push(unit);
+          }
+          groups.get(entry.calendarGroup).indexes.push(index);
+          continue;
+        }
+        if (entry.dateOrdinal || entry.value.includes('!')) return null;
+        const bare = entry.value.replace(/~[a-z]+/gu, '');
+        const unitMark = bare.slice(bare.lastIndexOf(':') + 1);
+        const digits = bare.slice(0, bare.lastIndexOf(':'));
+        let kind;
+        if (unitMark === '%') kind = 'percent';
+        else if (unitMark === 'ord' || unitMark === '.') kind = 'ordinal';
+        else if (unitMark === 'decade') kind = 'decade';
+        else if ((contract.occurrences[index]?.nearKinds ?? []).length > 0) {
+          kind = `unit:${[...contract.occurrences[index].nearKinds].sort().join(',')}`;
+        } else if (unitMark === '' && /^(?:19|20)\d\d$/u.test(digits)
+          && (hasYearProof(text, contract.entries[index]) || inheritedIndexes.has(index))) kind = 'year';
+        else kind = 'number';
+        units.push({ kind, bare, digits, indexes: [index] });
+      }
+      return units;
+    };
+    const alignByTypeClass = (sourceContract, joinedContract) => {
+      if (sourceContract.entries.length !== joinedContract.entries.length || sourceContract.entries.length < 2) return null;
+      const sourceUnits = figureUnits(sourceContract, bodyText, new Set());
+      const joinedUnits = figureUnits(joinedContract, joined, inheritedYearIndexes(sourceContract, bodyText, joinedContract, joined));
+      if (!sourceUnits || !joinedUnits || sourceUnits.length !== joinedUnits.length) return null;
+      // One queue per class, read with a cursor (no `shift`, which would copy
+      // the queue at every figure): the cost stays linear in the figures.
+      const queues = new Map();
+      for (const [index, unit] of sourceUnits.entries()) {
+        if (!queues.has(unit.kind)) queues.set(unit.kind, { items: [], next: 0 });
+        queues.get(unit.kind).items.push(index);
+      }
+      const occurrences = [];
+      const pairing = [];
+      let moved = false;
+      for (const [index, unit] of joinedUnits.entries()) {
+        const queue = queues.get(unit.kind);
+        if (!queue || queue.next >= queue.items.length) return null;
+        const sourceIndex = queue.items[queue.next];
+        queue.next += 1;
+        const sourceUnit = sourceUnits[sourceIndex];
+        // Same figure (or the same date), same class, same turn inside the class.
+        if (sourceUnit.bare !== unit.bare || sourceUnit.indexes.length !== unit.indexes.length) return null;
+        // The currency is not a class (a translation may name it or not: `1,2
+        // milioni di franchi` → `1.2 million Swiss francs`), but a currency
+        // written on both sides must be the same, and a rate keeps its pair.
+        if (unit.kind !== 'calendar') {
+          const sourceEntry = sourceContract.entries[sourceUnit.indexes[0]];
+          const joinedEntry = joinedContract.entries[unit.indexes[0]];
+          const left = sourceEntry.currencyPair ?? sourceEntry.currency;
+          const right = joinedEntry.currencyPair ?? joinedEntry.currency;
+          if (sourceEntry.currencyPair && !joinedEntry.currencyPair) return null;
+          if (left && right && left !== right) {
+            const pair = sourceEntry.currencyPair || joinedEntry.currencyPair;
+            const single = sourceEntry.currencyPair ? right : left;
+            if (!pair || !pair.split('>').includes(single)) return null;
+          }
+        }
+        if (sourceIndex !== index) moved = true;
+        pairing.push(sourceIndex);
+        for (const [member, entryIndex] of unit.indexes.entries()) {
+          occurrences[entryIndex] = sourceContract.occurrences[sourceUnit.indexes[member]];
+        }
+      }
+      // Two figures with the SAME digits that cross each other prove nothing:
+      // `7ª edizione … 7 premi` → `7 edizione … 7th premi` is a reorder and a
+      // swap of the two types at once, and the texts cannot tell them apart.
+      // One pass with the running maximum of the source position, per digits and
+      // per kind: a figure is inverted with an earlier one exactly when an
+      // earlier figure of the same group sits at a greater source position.
+      if (!moved) return null;
+      // A year never changes places with a date: that is the calendar proof,
+      // which keeps its own rule (`A 2026, B 1° gennaio` must not become
+      // `A 1 January, B 2026`). A bare 1900-2099 figure counts as a year here
+      // even without the proof that the class needs: crossing a date is exactly
+      // where it matters.
+      const yearLike = (unit) => unit.kind === 'year' || (unit.digits !== null && /^(?:19|20)\d\d$/u.test(unit.digits));
+      const maxByDigits = new Map();
+      let maxCalendar = -1;
+      let maxYearLike = -1;
+      for (const [right, unit] of joinedUnits.entries()) {
+        const sourcePosition = pairing[right];
+        if (unit.digits !== null) {
+          if ((maxByDigits.get(unit.digits) ?? -1) > sourcePosition) return null;
+          maxByDigits.set(unit.digits, Math.max(maxByDigits.get(unit.digits) ?? -1, sourcePosition));
+        }
+        if (unit.kind === 'calendar') {
+          if (maxYearLike > sourcePosition) return null;
+          maxCalendar = Math.max(maxCalendar, sourcePosition);
+        } else if (yearLike(unit)) {
+          if (maxCalendar > sourcePosition) return null;
+          maxYearLike = Math.max(maxYearLike, sourcePosition);
+        }
+      }
+      return occurrences;
+    };
+    let classReordered = false;
+    if (!numericContractsMatch(sourceNumericContract, joinedNumericContract)) {
+      const alignedOccurrences = alignByTypeClass(sourceNumericContract, joinedNumericContract);
+      if (alignedOccurrences) {
+        const recomputed = numericContract(joined, joinedLinkContract.codeSpans, {
+          sourceDateOrdinals: sourceNumericContract.dateOrdinals,
+          sourceFigures: new Set(sourceNumericContract.values.map((figure) => figure.split(':')[0])),
+          sourceOccurrences: alignedOccurrences,
+          locale: targetLang,
+        });
+        if (recomputed && JSON.stringify([...recomputed.values].sort()) === JSON.stringify([...sourceNumericContract.values].sort())) {
+          joinedNumericContract = recomputed;
+          classReordered = true;
+          console.error(
+            `TRANSLATION_NUMBER_CLASS_ORDER locale=${targetLang} field=${fieldKey} figures=${recomputed.values.length}`,
+          );
+        }
+      }
+    }
     // The causes of a numeric rejection are all reported, never only the first
     // one: a figure whose separator is read differently AND a currency that
     // changes in the same text are two findings, and the log must show both.
@@ -19370,7 +19681,7 @@ async function translateArticle(data) {
         );
       }
     };
-    if (!numericContractsMatch(sourceNumericContract, joinedNumericContract)) {
+    if (!classReordered && !numericContractsMatch(sourceNumericContract, joinedNumericContract)) {
       const expected = numericFactSequence(sourceNumericContract);
       const observed = numericFactSequence(joinedNumericContract);
       let index = 0;
@@ -19483,7 +19794,9 @@ async function translateArticle(data) {
     // (`5 milioni` → `CHF 5 million`), measured on 68 published fields that a
     // stricter rule would reject.
     {
-      const currencyConflicts = currencyConflictsOf();
+      // After a reorder by class the figures are no longer paired by position;
+      // the currency was compared pair by pair in the alignment.
+      const currencyConflicts = classReordered ? [] : currencyConflictsOf();
       if (currencyConflicts.length > 0) {
         logCurrencyConflicts(currencyConflicts, false);
         return reject('numeric-association');
@@ -19611,7 +19924,29 @@ async function translateArticle(data) {
         && ((exactAssociation === null && anchorAssociation !== true)
           || JSON.stringify(numericAnchorSlots(sourceAnchoredNumericContract))
             !== JSON.stringify(numericAnchorSlots(joinedAnchoredNumericContract))));
-    if (sourceNumericContract.values.length > 0 && numericAssociationMismatch) {
+    // The anchor words are a SIGNAL, not a verdict, when the figures themselves
+    // are the same: the same sequence of normalized values with the same type
+    // signature at every position (or the same figures reordered only between
+    // classes, see above). The words around a figure are translated, renamed
+    // (`RAV` → `ARV`) or moved, and measured on the published translations
+    // this was a false alarm every time it was the only difference. A changed,
+    // lost or added figure was rejected above, and so was a changed currency.
+    // One disagreement stays a verdict: the EXACT spans (text that both
+    // languages write identically: names, codes, labels left untranslated) are
+    // the same set but the figures follow in another order (`Alpha 10; Beta 12`
+    // → `Beta 10; Alpha 12`). Measured on 394 association rejections of the
+    // published translations it never happened (0), so keeping it costs no
+    // false rejection and leaves the one swap the texts can prove.
+    const sameFiguresSameTypes = (classReordered
+      || JSON.stringify(sourceNumericContract.values) === JSON.stringify(joinedNumericContract.values))
+      && exactAssociation !== false;
+    if (sourceNumericContract.values.length > 0 && numericAssociationMismatch && sameFiguresSameTypes) {
+      console.error(
+        `TRANSLATION_NUMBER_ASSOCIATION_SIGNAL reason=numeric-association-signal locale=${targetLang} field=${fieldKey}`
+        + ` exact=${exactAssociation} anchored=${anchorAssociation} invariantAnchors=${invariantAnchorTokens.size}`
+        + ` exactReason=${exactReason} anchoredReason=${anchoredReason} reordered=${classReordered}`,
+      );
+    } else if (sourceNumericContract.values.length > 0 && numericAssociationMismatch) {
       console.error(
         `TRANSLATION_NUMBER_ASSOCIATION locale=${targetLang} field=${fieldKey}`
         + ` exact=${exactAssociation} anchored=${anchorAssociation} invariantAnchors=${invariantAnchorTokens.size}`
