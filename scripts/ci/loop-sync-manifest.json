@@ -347,8 +347,8 @@
       "reason": "Sezione e shard Pages di un fast-publish derivati da ARTICLE_SECTION_CORE (lista attiva): regex dei corpi, sezione di un corpo, shard di una sezione e mapping image-only dal registry agli id, con errore esplicito per le sezioni servite da R2 (shardKey null). Esiste solo qui perche' fast-publish-article.yml e publish-article-fast.mjs che lo usano pubblicano dal corpus; il sito non ha un fast-publish che derivi la sezione dal path di un corpo.",
       "baseline": {
         "site": null,
-        "corpus": "9db024e836322a13",
-        "alignedAt": "2026-12-05"
+        "corpus": "e1a4bf628975a097",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6971,8 +6971,8 @@
       "reason": "Producer degli hub tematici cantonali (P10, D17), solo corpus: il sito pubblica i dataset di categoria e rende le pagine con l'engine, i DATI dell'hub nascono qui. Bacino delle news di un cantone (sezione propria + frontaliere/svizzera col campo `canton`), assegnazione al tema con la tassonomia dell'engine o il classificatore a parole chiave, ordinamento e dedup.",
       "baseline": {
         "site": null,
-        "corpus": "d5dbee13c5b9a717",
-        "alignedAt": "2026-10-05"
+        "corpus": "119081a6f9d59552",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7071,8 +7071,8 @@
       "reason": "Producer degli hub tematici cantonali (P10, D17), solo corpus: il sito pubblica i dataset di categoria e rende le pagine con l'engine, i DATI dell'hub nascono qui. Costruzione pura del file dati di un hub: blocchi, fatti chiave, news, link, validazione con le regole del renderer dell'engine, impronta del contenuto e `updatedAt` stabile.",
       "baseline": {
         "site": null,
-        "corpus": "5cb78cba903fe0d1",
-        "alignedAt": "2026-10-05"
+        "corpus": "148f8b6cf5eb89df",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7121,8 +7121,8 @@
       "reason": "Producer degli hub tematici cantonali (P10, D17), solo corpus: il sito pubblica i dataset di categoria e rende le pagine con l'engine, i DATI dell'hub nascono qui. Link a strumenti e pagine di categoria per (cantone, tema, locale), dal catalogo verificato sulle sitemap e dai file slug.",
       "baseline": {
         "site": null,
-        "corpus": "866fe1cd11f2d453",
-        "alignedAt": "2026-10-05"
+        "corpus": "257833414e1c2c8c",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7701,7 +7701,7 @@
       "reason": "Pubblicazione parziale delle traduzioni (decisione 17): piano, strip della lingua incompleta, record di ripresa con backoff 1h/6h/24h/giorno e scadenza a 7 giorni, «aggiungi lingua» sulla riga slug esistente. Il generatore e il suo stato vivono nel corpus; il sito riceve solo l'API JSON e legge una riga parziale come «lingua non pubblicata» (nessuna pagina, nessun hreflang).",
       "baseline": {
         "site": null,
-        "corpus": "04bfb37d6bcb1663",
+        "corpus": "781d9dea59f96b6e",
         "alignedAt": "2026-12-06"
       }
     },
