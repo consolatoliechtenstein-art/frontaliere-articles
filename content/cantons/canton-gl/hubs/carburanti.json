@@ -4,12 +4,12 @@
   "section": "canton-gl",
   "canton": "GL",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "f700bdbbf96a9218f1e9bdffc918caa75fc0bae77420da216f2dc2d133c4728d",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "828eed363a8d1729d3e46d9c7a0fab625b729b5cf8d8a6f8bc220a37577f08c3",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
       "carryUntilAt": "2027-01-02T00:00:00.000Z"
     }
@@ -54,11 +54,17 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "È scomparso un terzo delle fattorie nel Glarona",
+          "url": "/articoli-glarona/glarona-fattorie-calo/",
+          "excerpt": "La Südostschweiz riferisce che dall'inizio del millennio è scomparso un terzo delle fattorie del Canton Glarona; il lead parla di rinunce ogni anno.",
+          "date": "2026-12-06T01:30:21.888Z"
+        },
         {
           "title": "Landrat vuole investire nella formazione a Glarona",
           "url": "/articoli-glarona/glarona-formazione-gwaerb-ruum/",
@@ -82,12 +88,6 @@
           "url": "/articoli-glarona/glarona-detrazioni-energia-2029/",
           "excerpt": "Il Governo glaronese raccomanda al Landrat di respingere il postulato che chiede di mantenere le detrazioni fiscali per le misure di risparmio energetico nelle abitazioni di proprietà.",
           "date": "2026-11-03T10:48:22.919Z"
-        },
-        {
-          "title": "Glarona: governo prende posizione su detrazioni energetiche",
-          "url": "/articoli-glarona/glarona-detrazioni-energia/",
-          "excerpt": "Il governo di Glarona prende posizione sulle detrazioni fiscali per le misure di risparmio energetico.",
-          "date": "2026-10-30T15:30:05.508Z"
         }
       ],
       "links": [
@@ -100,7 +100,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "GL",
@@ -141,11 +141,17 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "A third of the farms in Glarus have disappeared",
+          "url": "/en/glarus-articles/glarus-farm-decline/",
+          "excerpt": "Südostschweiz reports that a third of the farms in the Canton of Glarus have disappeared since the start of the millennium; the lead says that families give up farming every year.",
+          "date": "2026-12-06T01:30:21.888Z"
+        },
         {
           "title": "Landrat wants to invest in education in Glarus",
           "url": "/en/glarus-articles/glarus-vocational-training-gwaerb-ruum/",
@@ -169,12 +175,6 @@
           "url": "/en/glarus-articles/glarus-energy-deductions-2029/",
           "excerpt": "The Glarus Government recommends that the Landrat reject the postulate calling for tax deductions for energy-saving measures in owner-occupied homes to be maintained.",
           "date": "2026-11-03T10:48:22.919Z"
-        },
-        {
-          "title": "Glarus: government takes a position on energy deductions",
-          "url": "/en/glarus-articles/glarus-energy-tax-deductions/",
-          "excerpt": "The government of Glarus takes a position on tax deductions for energy-saving measures.",
-          "date": "2026-10-30T15:30:05.508Z"
         }
       ],
       "links": [
@@ -187,7 +187,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "GL",
@@ -228,11 +228,17 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Ein Drittel der Bauernhöfe im Kanton Glarus ist verschwunden",
+          "url": "/de/glarus-artikel/glarus-hofsterben/",
+          "excerpt": "Die Südostschweiz berichtet, dass seit Beginn des Jahrtausends ein Drittel der Bauernhöfe im Kanton Glarus verschwunden ist; der Lead spricht von Betriebsaufgaben jedes Jahr.",
+          "date": "2026-12-06T01:30:21.888Z"
+        },
         {
           "title": "Der Landrat will in die Bildung in Glarus investieren",
           "url": "/de/glarus-artikel/glarus-berufsbildung-gwaerb-ruum/",
@@ -256,12 +262,6 @@
           "url": "/de/glarus-artikel/glarus-energieabzuege-2029/",
           "excerpt": "Die Glarner Regierung empfiehlt dem Landrat, das Postulat abzulehnen, das verlangt, die Steuerabzüge für Energiesparmassnahmen bei selbstgenutztem Wohneigentum beizubehalten. Der Vorschlag wurde von Markus Schnyder…",
           "date": "2026-11-03T10:48:22.919Z"
-        },
-        {
-          "title": "Glarus: Regierung nimmt Stellung zu Energieabzügen",
-          "url": "/de/glarus-artikel/glarus-steuerabzuege-energie/",
-          "excerpt": "Die Regierung des Kantons Glarus nimmt Stellung zu den Steuerabzügen für Energiesparmassnahmen.",
-          "date": "2026-10-30T15:30:05.508Z"
         }
       ],
       "links": [
@@ -274,7 +274,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "GL",
@@ -315,11 +315,17 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Un tiers des fermes a disparu dans le canton de Glaris",
+          "url": "/fr/articles-glaris/glaris-disparition-fermes/",
+          "excerpt": "La Südostschweiz rapporte que depuis le début du millénaire, un tiers des fermes du canton de Glaris a disparu ; le lead parle d’abandons chaque année.",
+          "date": "2026-12-06T01:30:21.888Z"
+        },
         {
           "title": "Le Landrat veut investir dans la formation à Glaris",
           "url": "/fr/articles-glaris/glaris-formation-professionnelle-gwaerb-ruum/",
@@ -343,12 +349,6 @@
           "url": "/fr/articles-glaris/glaris-deductions-energie-2029/",
           "excerpt": "Le Gouvernement glaronais recommande au Landrat de rejeter le postulat qui demande de maintenir les déductions fiscales pour les mesures d’économie d’énergie dans les logements en propriété.",
           "date": "2026-11-03T10:48:22.919Z"
-        },
-        {
-          "title": "Glaris : le gouvernement prend position sur les déductions énergétiques",
-          "url": "/fr/articles-glaris/glaris-deductions-fiscales-energie/",
-          "excerpt": "Le gouvernement de Glaris prend position sur les déductions fiscales pour les mesures d'économie d'énergie.",
-          "date": "2026-10-30T15:30:05.508Z"
         }
       ],
       "links": [
@@ -361,7 +361,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

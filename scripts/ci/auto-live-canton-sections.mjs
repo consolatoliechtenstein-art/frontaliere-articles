@@ -24,6 +24,7 @@ import { corpusPath } from '../../generator/scripts/lib/corpus-paths.mjs';
 import { readRegistryEntries } from '../../generator/scripts/lib/registry-article-type.mjs';
 import { assertHubLocaleSlug } from '../../scripts/lib/assert-hub-locale-slug.mjs';
 import { cantonHubDataFile, readCantonHubData } from '../../scripts/lib/canton-hub-data.mjs';
+import { archiveSlugsForLocale, articleRowHasLocale } from '../../scripts/lib/corpus-sections.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LOCALES = Object.freeze(['it', 'en', 'de', 'fr']);
@@ -85,7 +86,10 @@ function ownArticleData(root, section) {
     }
   }
   const articleIds = [...new Set(entries.map((entry) => entry.id).filter(Boolean))];
-  const missingSlugs = articleIds.filter((id) => !slugs[id] || LOCALES.some((locale) => !slugs[id][locale]));
+  // `it` e' obbligatoria; le altre lingue possono mancare SOLO se l'articolo e'
+  // pubblicato in modo parziale (decisione 17): la riga non ha lo slug di quella
+  // lingua e quindi nemmeno la pagina. Una riga assente resta un difetto.
+  const missingSlugs = articleIds.filter((id) => !slugs[id] || !slugs[id].it);
   const slugCollisions = [];
   for (const locale of LOCALES) {
     const owners = new Map();
@@ -99,6 +103,7 @@ function ownArticleData(root, section) {
   }
   const bodyDir = corpusPath(`services/locales/${surfaces.bodyDir}`);
   const missingBodies = articleIds.flatMap((id) => LOCALES
+    .filter((locale) => articleRowHasLocale(slugs[id], locale))
     .filter((locale) => !exists(root, `${bodyDir}/${locale}/${id}.ts`))
     .map((locale) => `${bodyDir}/${locale}/${id}.ts`));
   return { registryFile, slugFile, bodyDir, articleIds, slugs, missingSlugs, missingBodies, slugCollisions };
@@ -117,8 +122,14 @@ function archiveArticleIds(root, core, own) {
   return ids;
 }
 
-function archivePageCount(root, core, own) {
-  const total = archiveArticleIds(root, core, own).size;
+/**
+ * Pagine d'archivio di UNA lingua: l'archivio impagina solo gli articoli che
+ * hanno una pagina in quella lingua, quindi una lingua che perde articoli
+ * parziali puo' avere meno pagine delle altre.
+ */
+function archivePageCount(root, core, own, locale) {
+  const ids = archiveArticleIds(root, core, own);
+  const total = archiveSlugsForLocale(ids, own.slugs, locale, () => true).size;
   return Math.max(1, Math.ceil(total / ARTICLES_PAGE_SIZE));
 }
 
@@ -137,9 +148,9 @@ export function expectedSectionPages(section, {
 } = {}) {
   const { core } = sectionEntry(root, section, coreMap);
   const own = ownArticleData(root, section);
-  const archivePages = archivePageCount(root, core, own);
   const pages = [];
   for (const locale of LOCALES) {
+    const archivePages = archivePageCount(root, core, own, locale);
     const prefix = sectionPrefix(core, locale);
     pages.push({ kind: 'landing', locale, path: `${prefix}/` });
     for (const topic of CANTON_HUB_TOPIC_KEYS) {

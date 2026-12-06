@@ -4,12 +4,12 @@
   "section": "canton-sz",
   "canton": "SZ",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "00e0be969af93229fd3741613d50ea38c0861b0a0cbaade34485d52ef33b9cb7",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "4cd484bdcc7e39f97aba320c1edd0812bad32b7dabcec41133e75ceadd7d3223",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "13",
+          "value": "11",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -32,30 +32,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Hölloch Tages-Expedition Himmelsgang",
-              "detail": "Hölloch Center, Muotathal",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-wasserdom_AFW8Frc"
-            },
-            {
-              "label": "Christchindlimärcht Rothenthurm",
-              "detail": "6418 Rothenthurm, Rothenthurm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimaercht-rothenthurm/"
-            },
-            {
-              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
-              "detail": "Mehrzweckhalle Altendorf, Altendorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — in corso, ultimo giorno: 9 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
             {
               "label": "🎅🎄 Ehi… qui da noi alla Heirihütte, San Nicolao ha perso qualcosa! 🤫🎁",
               "detail": "Rigi, Arth",
@@ -81,6 +57,18 @@
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
             },
             {
+              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
+              "detail": "Mehrzweckhalle Altendorf, Altendorf — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — in corso, ultimo giorno: 9 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
               "label": "Hölloch Parcours",
               "detail": "Muotathal",
               "date": "2026-12-08",
@@ -91,11 +79,23 @@
               "detail": "Hölloch Center, Muotathal",
               "date": "2026-12-12",
               "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
+            },
+            {
+              "label": "Nachhaltiger Tourismus: Utopie oder Realität?",
+              "detail": "Schwyz",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nachhaltiger-tourismus-utopie-oder-realitaet/"
+            },
+            {
+              "label": "Gigi Moto – «SUPERKRAFT»",
+              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gigi-moto-superkraft-1/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/svitto/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/svitto/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "SZ",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "13",
+          "value": "11",
           "note": "from the site’s events calendar"
         }
       ],
@@ -137,30 +137,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Hl Lloch Tages-Ex",
-              "detail": "Hölloch Center, Muotathal",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-wasserdom_AFW8Frc"
-            },
-            {
-              "label": "Christchindlimärcht Rothenthurm",
-              "detail": "6418 Rothenthurm, Rothenthurm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimaercht-rothenthurm/"
-            },
-            {
-              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
-              "detail": "Mehrzweckhalle Altendorf, Altendorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — ongoing, last day: 9 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
             {
               "label": "🎅🎄 Shhh… St. Nicholas left something behind here at the Heirihütte! 🤫🎁",
               "detail": "Rigi, Arth",
@@ -186,6 +162,18 @@
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
             },
             {
+              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
+              "detail": "Mehrzweckhalle Altendorf, Altendorf — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — ongoing, last day: 9 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
               "label": "Hölloch Parcours",
               "detail": "Muotathal",
               "date": "2026-12-08",
@@ -196,11 +184,23 @@
               "detail": "Hölloch Center, Muotathal",
               "date": "2026-12-12",
               "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
+            },
+            {
+              "label": "Nachhaltiger Tourismus: Utopie oder Realität?",
+              "detail": "Schwyz",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nachhaltiger-tourismus-utopie-oder-realitaet/"
+            },
+            {
+              "label": "Gigi Moto – «SUPERKRAFT»",
+              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gigi-moto-superkraft-1/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/schwyz/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/schwyz/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "SZ",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "13",
+          "value": "11",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -242,30 +242,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "H Zucchlloch Tages-E Zucchpedition Himmelsgang",
-              "detail": "Hölloch Center, Muotathal",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-wasserdom_AFW8Frc"
-            },
-            {
-              "label": "Christchindlimärcht Rothenthurm",
-              "detail": "6418 Rothenthurm, Rothenthurm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimaercht-rothenthurm/"
-            },
-            {
-              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
-              "detail": "Mehrzweckhalle Altendorf, Altendorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — läuft, letzter Tag: 9. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
             {
               "label": "🎅🎄 Pssst … bei uns auf der Heirihütte hat der Samichlaus etwas verloren! 🤫🎁",
               "detail": "Rigi, Arth",
@@ -291,6 +267,18 @@
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
             },
             {
+              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
+              "detail": "Mehrzweckhalle Altendorf, Altendorf — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — läuft, letzter Tag: 9. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
               "label": "Hölloch Parcours (Kurz-Expedition)",
               "detail": "Muotathal",
               "date": "2026-12-08",
@@ -301,11 +289,23 @@
               "detail": "Hölloch Center, Muotathal",
               "date": "2026-12-12",
               "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
+            },
+            {
+              "label": "Nachhaltiger Tourismus: Utopie oder Realität?",
+              "detail": "Schwyz",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nachhaltiger-tourismus-utopie-oder-realitaet/"
+            },
+            {
+              "label": "Gigi Moto – «SUPERKRAFT»",
+              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gigi-moto-superkraft-1/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/schwyz/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/schwyz/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "SZ",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "13",
+          "value": "11",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -347,30 +347,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Hölloch Tages-Expédition Himmelsgang",
-              "detail": "Hölloch Center, Muotathal",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-wasserdom_AFW8Frc"
-            },
-            {
-              "label": "Christchindlimärcht Rothenthurm",
-              "detail": "6418 Rothenthurm, Rothenthurm",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimaercht-rothenthurm/"
-            },
-            {
-              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
-              "detail": "Mehrzweckhalle Altendorf, Altendorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
-            },
-            {
-              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
-              "detail": "Sattel-Hochstuckli, Sattel — en cours, dernier jour : 9 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
-            },
             {
               "label": "🎅🎄 Chut… Saint-Nicolas a perdu quelque chose ici, à la Heirihütte ! 🤫🎁",
               "detail": "Rigi, Arth",
@@ -396,6 +372,18 @@
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/kirchenkonzert-2/"
             },
             {
+              "label": "Winterkonzert 2026 | Motto: Paris de nuit",
+              "detail": "Mehrzweckhalle Altendorf, Altendorf — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/winterkonzert-2026-motto-paris-de-nuit/"
+            },
+            {
+              "label": "2 Tages Weiterbildung mit Zertifikat - Wickel und Auflagen EMR / ASCA",
+              "detail": "Sattel-Hochstuckli, Sattel — en cours, dernier jour : 9 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/2-tages-weiterbildung-mit-zertifikat-wickel-und-auflagen-emr-asca-3/"
+            },
+            {
               "label": "Hölloch Parcours",
               "detail": "Muotathal",
               "date": "2026-12-08",
@@ -406,11 +394,23 @@
               "detail": "Hölloch Center, Muotathal",
               "date": "2026-12-12",
               "url": "https://www.guidle.com/it/veranstaltungen/muotathal/hoelloch-tages-expedition-glitzertor_Av7fkAK"
+            },
+            {
+              "label": "Nachhaltiger Tourismus: Utopie oder Realität?",
+              "detail": "Schwyz",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nachhaltiger-tourismus-utopie-oder-realitaet/"
+            },
+            {
+              "label": "Gigi Moto – «SUPERKRAFT»",
+              "detail": "Küssnacht am Rigi, Küssnacht (SZ)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gigi-moto-superkraft-1/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/schwytz/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/schwytz/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

@@ -4,17 +4,17 @@
   "section": "canton-zg",
   "canton": "ZG",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "3f96fe66d31a40216650c38b9742c5199234df1c55345cca91f6ebf3e44147bd",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "9280a970730184978680e397e8c3cc3933c2bdc9d34173c18356a93cbceace87",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -28,12 +28,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "3",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "16",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -92,7 +92,7 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -125,7 +125,7 @@
               "url": "https://zg.ch/de/news/2026/September/Gemeinsam-gegen-Food-Waste"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -189,7 +189,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "ZG",
@@ -200,12 +200,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "3",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "16",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -264,7 +264,7 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -297,7 +297,7 @@
               "url": "https://zg.ch/de/news/2026/September/Gemeinsam-gegen-Food-Waste"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -361,7 +361,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "ZG",
@@ -372,12 +372,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "3",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "16",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -436,7 +436,7 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -469,7 +469,7 @@
               "url": "https://zg.ch/de/news/2026/September/Gemeinsam-gegen-Food-Waste"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -533,7 +533,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "ZG",
@@ -544,12 +544,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "3",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "16",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -608,7 +608,7 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -641,7 +641,7 @@
               "url": "https://zg.ch/de/news/2026/September/Gemeinsam-gegen-Food-Waste"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -705,7 +705,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

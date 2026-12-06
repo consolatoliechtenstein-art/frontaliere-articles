@@ -4,8 +4,8 @@
   "section": "canton-sg",
   "canton": "SG",
   "topic": "servizi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "9239d4cbeb0e9513debcb45119a6ddda51e622ab8056504d2b06af1075f70f96",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "e4c0c16042d14480ecd75db078898ecefef44cf1469caf0eb896fbb24e1cc949",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,17 +14,17 @@
     },
     {
       "id": "aste-targhe",
-      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "updatedAt": "2026-12-05T20:28:48.727Z",
       "keyFacts": 1
     },
     {
       "id": "meteo",
-      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "updatedAt": "2026-12-06T01:52:01.762Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -44,7 +44,7 @@
         {
           "label": "Aste di targhe in corso",
           "value": "10",
-          "note": "offerta mediana 600 CHF"
+          "note": "offerta mediana 650 CHF"
         }
       ],
       "dataBlocks": [
@@ -80,7 +80,7 @@
           "items": [
             {
               "label": "SG7266",
-              "value": "3950 CHF",
+              "value": "4000 CHF",
               "detail": "offerta attuale",
               "date": "2026-12-09T18:30:00.000Z",
               "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
@@ -102,7 +102,7 @@
           ],
           "sourceName": "Ufficio cantonale della circolazione",
           "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -111,12 +111,12 @@
           "items": [
             {
               "label": "St. Gallen",
-              "value": "-2 °C",
-              "detail": "oggi da -3 a 0 °C"
+              "value": "-3 °C",
+              "detail": "oggi da -3 a -1 °C"
             }
           ],
           "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -154,10 +154,16 @@
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "San Gallo: mandato per una legge sui cellulari a scuola",
+          "url": "/articoli-san-gallo/san-gallo-mandato-cellulari-scuola/",
+          "excerpt": "Il Consiglio cantonale incarica il governo di preparare una legge per vietare i cellulari nell'intero perimetro delle scuole dell'obbligo.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "Casse malati: amministrazione varia da 103 a 445 franchi",
           "url": "/articoli-san-gallo/casse-malati-amministrazione-costi-2025/",
@@ -199,12 +205,6 @@
           "url": "/articoli-svizzera/costi-nidi-servizi-infanzia-canton-sg/",
           "excerpt": "Guida alle rette per nidi, famiglie diurne e doposcuola nel Cantone di San Gallo: tariffe su reddito, sussidi comunali e sgravi fiscali.",
           "date": "2026-09-12T02:05:29.896Z"
-        },
-        {
-          "title": "Permesso L nel Canton San Gallo: validità 12 mesi e regole di proroga",
-          "url": "/articoli-svizzera/permesso-l-canton-san-gallo-validita-proroga/",
-          "excerpt": "Il permesso L di breve durata nel Canton San Gallo ha durata massima di 12 mesi, è legato al datore di lavoro e prevede la proroga solo in casi eccezionali. Ecco come funziona.",
-          "date": "2026-08-30T01:38:51.813Z"
         }
       ],
       "latestCantonArticles": [],
@@ -234,7 +234,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "SG",
@@ -251,7 +251,7 @@
         {
           "label": "Plate auctions running",
           "value": "10",
-          "note": "typical bid 600 CHF"
+          "note": "typical bid 650 CHF"
         }
       ],
       "dataBlocks": [
@@ -287,7 +287,7 @@
           "items": [
             {
               "label": "SG7266",
-              "value": "3,950 CHF",
+              "value": "4,000 CHF",
               "detail": "current bid",
               "date": "2026-12-09T18:30:00.000Z",
               "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
@@ -309,7 +309,7 @@
           ],
           "sourceName": "Cantonal road traffic office",
           "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -318,12 +318,12 @@
           "items": [
             {
               "label": "St. Gallen",
-              "value": "-2 °C",
-              "detail": "today from -3 to 0 °C"
+              "value": "-3 °C",
+              "detail": "today from -3 to -1 °C"
             }
           ],
           "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -361,10 +361,16 @@
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "St. Gallen: mandate for a law on mobile phones at school",
+          "url": "/en/st-gallen-articles/st-gallen-school-phone-ban/",
+          "excerpt": "The Cantonal Council instructs the government to prepare a law to ban mobile phones throughout the grounds of compulsory schools.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "Health insurance funds: administration ranges from 103 to 445 francs",
           "url": "/en/st-gallen-articles/health-insurance-funds-administration-ranges-from-103-to-445-francs/",
@@ -406,12 +412,6 @@
           "url": "/en/swiss-articles/childcare-costs-daycare-canton-st-gallen/",
           "excerpt": "Guide to fees for nurseries, day families and after-school in the Canton of St. Gallen: rates on income, municipal subsidies and tax reductions.",
           "date": "2026-09-12T02:05:29.896Z"
-        },
-        {
-          "title": "Permit L in the Canton of St. Gallen: validity 12 months and extension rules",
-          "url": "/en/swiss-articles/l-permit-canton-st-gallen-validity-renewal/",
-          "excerpt": "The short-term L permit in the Canton of St. Gallen has a maximum duration of 12 months, is linked to the employer and provides for extension only in exceptional cases. Here's how it works.",
-          "date": "2026-08-30T01:38:51.813Z"
         }
       ],
       "latestCantonArticles": [],
@@ -437,7 +437,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "SG",
@@ -454,7 +454,7 @@
         {
           "label": "Laufende Kontrollschild-Auktionen",
           "value": "10",
-          "note": "mittleres Gebot 600 CHF"
+          "note": "mittleres Gebot 650 CHF"
         }
       ],
       "dataBlocks": [
@@ -490,7 +490,7 @@
           "items": [
             {
               "label": "SG7266",
-              "value": "3’950 CHF",
+              "value": "4’000 CHF",
               "detail": "aktuelles Gebot",
               "date": "2026-12-09T18:30:00.000Z",
               "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
@@ -512,7 +512,7 @@
           ],
           "sourceName": "Kantonales Strassenverkehrsamt",
           "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -521,12 +521,12 @@
           "items": [
             {
               "label": "St. Gallen",
-              "value": "-2 °C",
-              "detail": "heute -3 bis 0 °C"
+              "value": "-3 °C",
+              "detail": "heute -3 bis -1 °C"
             }
           ],
           "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -564,10 +564,16 @@
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "St. Gallen: Auftrag für ein Gesetz zu Mobiltelefonen an Schulen",
+          "url": "/de/st-gallen-artikel/st-gallen-handyverbot-schulen/",
+          "excerpt": "Der Kantonsrat beauftragt die Regierung, ein Gesetz vorzubereiten, das Mobiltelefone im gesamten Bereich der obligatorischen Schulen verbietet.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "Krankenkassen: Verwaltungskosten reichen von 103 bis 445 Franken",
           "url": "/de/st-gallen-artikel/krankenkassen-verwaltungskosten-reichen-von-103-bis-445-franken/",
@@ -609,12 +615,6 @@
           "url": "/de/schweiz-artikel/kita-kosten-kinderbetreuung-kanton-st-gallen/",
           "excerpt": "Leitfaden für Kindertages-, Tages- und Nachschulgebühren im Kanton St. Gallen: Einkommenstarife, Gemeindezuschüsse und Steuererleichterungen.",
           "date": "2026-09-12T02:05:29.896Z"
-        },
-        {
-          "title": "Ausweis L im Kanton St. Gallen: Gültigkeit 12 Monate und Verlängerungsregeln",
-          "url": "/de/schweiz-artikel/l-bewilligung-kanton-st-gallen-gueltigkeit-verlaengerung/",
-          "excerpt": "Die Kurzzeitbewilligung L im Kanton St. Gallen hat eine Höchstdauer von 12 Monaten, ist an den Arbeitgeber gebunden und sieht eine Verlängerung nur in Ausnahmefällen vor. So funktioniert es.",
-          "date": "2026-08-30T01:38:51.813Z"
         }
       ],
       "latestCantonArticles": [],
@@ -640,7 +640,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "SG",
@@ -657,7 +657,7 @@
         {
           "label": "Enchères de plaques en cours",
           "value": "10",
-          "note": "offre centrale 600 CHF"
+          "note": "offre centrale 650 CHF"
         }
       ],
       "dataBlocks": [
@@ -693,7 +693,7 @@
           "items": [
             {
               "label": "SG7266",
-              "value": "3 950 CHF",
+              "value": "4 000 CHF",
               "detail": "offre actuelle",
               "date": "2026-12-09T18:30:00.000Z",
               "url": "https://egov.stva.sg.ch/ecari-auction/ui/app/details/app?id=6753"
@@ -715,7 +715,7 @@
           ],
           "sourceName": "Office cantonal de la circulation",
           "sourceUrl": "https://egov.stva.sg.ch/ecari-auction/ui/app/init",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -724,12 +724,12 @@
           "items": [
             {
               "label": "St. Gallen",
-              "value": "-2 °C",
-              "detail": "aujourd’hui de -3 à 0 °C"
+              "value": "-3 °C",
+              "detail": "aujourd’hui de -3 à -1 °C"
             }
           ],
           "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -767,10 +767,16 @@
               "url": "https://presse.vorarlberg.at/land/public/Reformpartnerschaft-ffentliche-Gesundheit-1450-und-Digitalisierung"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Saint-Gall : mandat pour une loi sur les téléphones portables à l’école",
+          "url": "/fr/articles-saint-gall/saint-gall-interdiction-telephones-ecoles/",
+          "excerpt": "Le Conseil cantonal charge le gouvernement de préparer une loi visant à interdire les téléphones portables dans l’ensemble du périmètre des écoles de la scolarité obligatoire.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "Caisses-maladie : les coûts administratifs varient de 103 à 445 francs",
           "url": "/fr/articles-saint-gall/caisses-maladie-les-couts-administratifs-varient-de-103-a-445-francs/",
@@ -812,12 +818,6 @@
           "url": "/fr/articles-suisse/frais-garde-enfants-creche-canton-saint-gall/",
           "excerpt": "Guide des frais de scolarité pour les crèches, les familles de jour et après l'école dans le canton de Saint-Gall : tarifs sur les revenus, subventions municipales et allégements fiscaux.",
           "date": "2026-09-12T02:05:29.896Z"
-        },
-        {
-          "title": "Permis L à Saint-Gall : validité et prolongation en 12 mois",
-          "url": "/fr/articles-suisse/permis-l-canton-saint-gall-validite-prorogation/",
-          "excerpt": "Le permis L de courte durée dans le canton de Saint-Gall a une durée maximale de 12 mois, est lié à l'employeur et ne peut être prolongé que dans des cas exceptionnels. Voici comment cela fonctionne.",
-          "date": "2026-08-30T01:38:51.813Z"
         }
       ],
       "latestCantonArticles": [],
@@ -839,7 +839,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

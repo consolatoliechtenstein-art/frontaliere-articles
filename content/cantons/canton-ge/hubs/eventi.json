@@ -4,17 +4,17 @@
   "section": "canton-ge",
   "canton": "GE",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "43514e348b821050a45492b9ef72bf54f73400c9ed09c1bb45c2f6d9b469c534",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "c8d82eecbd3cdd90fb9eca52cd7bd6616213a34f14203352968987b21e1bb9d9",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "319",
+          "value": "305",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Annulé - Noël En Mode Slow",
+              "label": "Atelier cocktails créoles : la francophonie se découvre aussi à travers ses saveurs, ses traditions et ses cultures !",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/noel-mode-slow"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-cocktails-creoles-francophonie-decouvre-travers-saveurs-traditions-cultures"
             },
             {
               "label": "Atelier Créer une marmite de L'Escalade en Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-4"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-5"
             },
             {
-              "label": "Atelier parent-enfant",
+              "label": "Atelier Créer une marmite de L'Escalade en Chocolat - Enfants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-parent-enfant"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-enfants-2"
             },
             {
-              "label": "COCOON + The Woohoo",
+              "label": "Atelier Créez Votre Tablette de Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/cocoon-woohoo"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creez-tablette-chocolat"
             },
             {
-              "label": "Eh bien! Dansez maintenant",
+              "label": "Ateliers : Pop Soul | Groovin' kids | Djeun's Rock et Standardisé +",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/bien-dansez"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/ateliers-soul-groovi-kids-djeus-rock-standardise"
             },
             {
-              "label": "End’Ose",
+              "label": "Ciné-dimanche : Le Robot Sauvage",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/enose"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/cine-dimanche-robot-sauvage"
             },
             {
-              "label": "Fabriquez votre marmite de l'Escalade en chocolat",
-              "detail": "Geneva, Genève",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fabriquez-votre-marmite-de-lescalade-en-chocolat/"
-            },
-            {
-              "label": "FILMARcito: FilmarCito : « Abuelos y abuelas »",
+              "label": "Complet - LES LÉGENDES ARABES",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/filmarcito-filmarcito-abuelos-abuelas"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/legendes-arabes"
             },
             {
-              "label": "Grande braderie",
+              "label": "Complet - Parcours immersif pour enfants et familles : Le futur, c’est quoi?",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/grande-braderie"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/parcours-immersif-enfants-familles-futur-quoi-0"
             },
             {
-              "label": "K-POP NIGHT AU CHAT NOIR",
+              "label": "Concerts des soufflants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/night-chat-noir"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/concerts-soufflants"
+            },
+            {
+              "label": "Des mots-valises qui font du bien ! - Atelier collaboratif parents-enfants",
+              "detail": "Genève",
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/mots-valises-bien-atelier-collaboratif-parents-enfants-0"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/ginevra/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -118,7 +118,7 @@
               "url": "https://www.annemasse-agglo.fr/infos-et-loisirs/actualites/inauguration-de-la-ligne-17-retour-sur-une-journee-de-fete"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -140,7 +140,7 @@
           "url": "/eventi/ginevra/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "GE",
@@ -150,7 +150,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "319",
+          "value": "305",
           "note": "from the site’s events calendar"
         }
       ],
@@ -161,69 +161,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Annulé - Noël En Mode Slow",
+              "label": "Atelier cocktails créoles : la francophonie se découvre aussi à travers ses saveurs, ses traditions et ses cultures !",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/noel-mode-slow"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-cocktails-creoles-francophonie-decouvre-travers-saveurs-traditions-cultures"
             },
             {
               "label": "Atelier Créer une marmite de L'Escalade en Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-4"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-5"
             },
             {
-              "label": "Atelier parent-enfant",
+              "label": "Atelier Créer une marmite de L'Escalade en Chocolat - Enfants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-parent-enfant"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-enfants-2"
             },
             {
-              "label": "COCOON + The Woohoo",
+              "label": "Atelier Créez Votre Tablette de Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/cocoon-woohoo"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creez-tablette-chocolat"
             },
             {
-              "label": "Eh bien! Dansez maintenant",
+              "label": "Ateliers : Pop Soul | Groovin' kids | Djeun's Rock et Standardisé +",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/bien-dansez"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/ateliers-soul-groovi-kids-djeus-rock-standardise"
             },
             {
-              "label": "End’Ose",
+              "label": "Ciné-dimanche : Le Robot Sauvage",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/enose"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/cine-dimanche-robot-sauvage"
             },
             {
-              "label": "Fabriquez votre marmite de l'Escalade en chocolat",
-              "detail": "Geneva, Genève",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fabriquez-votre-marmite-de-lescalade-en-chocolat/"
-            },
-            {
-              "label": "FILMARcito: FilmarCito : « Abuelos y abuelas »",
+              "label": "Complet - LES LÉGENDES ARABES",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/filmarcito-filmarcito-abuelos-abuelas"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/legendes-arabes"
             },
             {
-              "label": "Grande braderie",
+              "label": "Complet - Parcours immersif pour enfants et familles : Le futur, c’est quoi?",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/grande-braderie"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/parcours-immersif-enfants-familles-futur-quoi-0"
             },
             {
-              "label": "K-POP NIGHT AU CHAT NOIR",
+              "label": "Concerts des soufflants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/night-chat-noir"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/concerts-soufflants"
+            },
+            {
+              "label": "Des mots-valises qui font du bien ! - Atelier collaboratif parents-enfants",
+              "detail": "Genève",
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/mots-valises-bien-atelier-collaboratif-parents-enfants-0"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/geneva/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -241,7 +241,7 @@
               "url": "https://www.annemasse-agglo.fr/infos-et-loisirs/actualites/inauguration-de-la-ligne-17-retour-sur-une-journee-de-fete"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -263,7 +263,7 @@
           "url": "/en/events/geneva/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "GE",
@@ -273,7 +273,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "319",
+          "value": "305",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -284,69 +284,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Annulé - Noël En Mode Slow",
+              "label": "Atelier cocktails créoles : la francophonie se découvre aussi à travers ses saveurs, ses traditions et ses cultures !",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/noel-mode-slow"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-cocktails-creoles-francophonie-decouvre-travers-saveurs-traditions-cultures"
             },
             {
               "label": "Atelier Créer une marmite de L'Escalade en Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-4"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-5"
             },
             {
-              "label": "Atelier parent-enfant",
+              "label": "Atelier Créer une marmite de L'Escalade en Chocolat - Enfants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-parent-enfant"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-enfants-2"
             },
             {
-              "label": "COCOON + The Woohoo",
+              "label": "Atelier Créez Votre Tablette de Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/cocoon-woohoo"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creez-tablette-chocolat"
             },
             {
-              "label": "Eh bien! Dansez maintenant",
+              "label": "Ateliers : Pop Soul | Groovin' kids | Djeun's Rock et Standardisé +",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/bien-dansez"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/ateliers-soul-groovi-kids-djeus-rock-standardise"
             },
             {
-              "label": "End’Ose",
+              "label": "Ciné-dimanche : Le Robot Sauvage",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/enose"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/cine-dimanche-robot-sauvage"
             },
             {
-              "label": "Fabriquez votre marmite de l'Escalade en chocolat",
-              "detail": "Geneva, Genève",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fabriquez-votre-marmite-de-lescalade-en-chocolat/"
-            },
-            {
-              "label": "FILMARcito: FilmarCito : « Abuelos y abuelas »",
+              "label": "Complet - LES LÉGENDES ARABES",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/filmarcito-filmarcito-abuelos-abuelas"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/legendes-arabes"
             },
             {
-              "label": "Grande braderie",
+              "label": "Complet - Parcours immersif pour enfants et familles : Le futur, c’est quoi?",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/grande-braderie"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/parcours-immersif-enfants-familles-futur-quoi-0"
             },
             {
-              "label": "K-POP NIGHT AU CHAT NOIR",
+              "label": "Concerts des soufflants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/night-chat-noir"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/concerts-soufflants"
+            },
+            {
+              "label": "Des mots-valises qui font du bien ! - Atelier collaboratif parents-enfants",
+              "detail": "Genève",
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/mots-valises-bien-atelier-collaboratif-parents-enfants-0"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/genf/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -364,7 +364,7 @@
               "url": "https://www.annemasse-agglo.fr/infos-et-loisirs/actualites/inauguration-de-la-ligne-17-retour-sur-une-journee-de-fete"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -386,7 +386,7 @@
           "url": "/de/veranstaltungen/genf/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "GE",
@@ -396,7 +396,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "319",
+          "value": "305",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -407,69 +407,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Annulé - Noël En Mode Slow",
+              "label": "Atelier cocktails créoles : la francophonie se découvre aussi à travers ses saveurs, ses traditions et ses cultures !",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/noel-mode-slow"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-cocktails-creoles-francophonie-decouvre-travers-saveurs-traditions-cultures"
             },
             {
               "label": "Atelier Créer une marmite de L'Escalade en Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-4"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-5"
             },
             {
-              "label": "Atelier parent-enfant",
+              "label": "Atelier Créer une marmite de L'Escalade en Chocolat - Enfants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/atelier-parent-enfant"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creer-marmite-escalade-chocolat-enfants-2"
             },
             {
-              "label": "COCOON + The Woohoo",
+              "label": "Atelier Créez Votre Tablette de Chocolat",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/cocoon-woohoo"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/atelier-creez-tablette-chocolat"
             },
             {
-              "label": "Eh bien! Dansez maintenant",
+              "label": "Ateliers : Pop Soul | Groovin' kids | Djeun's Rock et Standardisé +",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/bien-dansez"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/ateliers-soul-groovi-kids-djeus-rock-standardise"
             },
             {
-              "label": "End’Ose",
+              "label": "Ciné-dimanche : Le Robot Sauvage",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/enose"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/cine-dimanche-robot-sauvage"
             },
             {
-              "label": "Fabriquez votre marmite de l'Escalade en chocolat",
-              "detail": "Geneva, Genève",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/fabriquez-votre-marmite-de-lescalade-en-chocolat/"
-            },
-            {
-              "label": "FILMARcito: FilmarCito : « Abuelos y abuelas »",
+              "label": "Complet - LES LÉGENDES ARABES",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/filmarcito-filmarcito-abuelos-abuelas"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/legendes-arabes"
             },
             {
-              "label": "Grande braderie",
+              "label": "Complet - Parcours immersif pour enfants et familles : Le futur, c’est quoi?",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/grande-braderie"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/parcours-immersif-enfants-familles-futur-quoi-0"
             },
             {
-              "label": "K-POP NIGHT AU CHAT NOIR",
+              "label": "Concerts des soufflants",
               "detail": "Genève",
-              "date": "2026-12-05",
-              "url": "https://www.geneve.ch/agenda/night-chat-noir"
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/concerts-soufflants"
+            },
+            {
+              "label": "Des mots-valises qui font du bien ! - Atelier collaboratif parents-enfants",
+              "detail": "Genève",
+              "date": "2026-12-06",
+              "url": "https://www.geneve.ch/agenda/mots-valises-bien-atelier-collaboratif-parents-enfants-0"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/geneve/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -487,7 +487,7 @@
               "url": "https://www.annemasse-agglo.fr/infos-et-loisirs/actualites/inauguration-de-la-ligne-17-retour-sur-une-journee-de-fete"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -509,7 +509,7 @@
           "url": "/fr/evenements/geneve/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

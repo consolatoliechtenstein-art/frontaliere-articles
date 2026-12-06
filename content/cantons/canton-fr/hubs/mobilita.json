@@ -4,17 +4,17 @@
   "section": "canton-fr",
   "canton": "FR",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "16ee8e7224dab4d0c5af32d17b6e0fb6dcd986ef902e09e666807ad5d51f6b57",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "86d38346c90856ba9319574e05eb3fdfbf04763b118c9c75e6871ebc8c67e143",
   "blocks": [
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,13 +27,13 @@
       "keyFacts": [
         {
           "label": "Chiusure stradali in corso o imminenti",
-          "value": "10",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "value": "9",
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "5",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -66,12 +66,6 @@
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Grand-Rue, Estavayer-le-Lac in tutte le direzioni Situazione: chiusa Causa: manifestazione Limitazione del traffico: corsia bloccata",
-              "value": "Chiusura",
-              "detail": "fine prevista: 5 dicembre 2026",
-              "date": "2026-11-26T10:06:00.000Z"
-            },
-            {
               "label": "Route de la Colline, Marly in tutte le direzioni Situazione: divieto di transito",
               "value": "Chiusura",
               "detail": "fine prevista: 18 dicembre 2026",
@@ -88,10 +82,16 @@
               "value": "Chiusura",
               "detail": "fine prevista: 12 dicembre 2026",
               "date": "2026-12-03T14:45:00.000Z"
+            },
+            {
+              "label": "Accident de la circulation sur l'A12 près de Flamatt – deux personnes légèrement blessées",
+              "value": "Chiusura",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/accident-de-la-circulation-sur-la12-pres-de-flamatt-deux-personnes-legerement-blessees"
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -129,7 +129,7 @@
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -193,7 +193,7 @@
           "url": "/trasporti/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "FR",
@@ -203,13 +203,13 @@
       "keyFacts": [
         {
           "label": "Road closures in force or imminent",
-          "value": "10",
-          "note": "reports as of 5 December 2026"
+          "value": "9",
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "5",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -242,12 +242,6 @@
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Grand-Rue, Estavayer-le-Lac in tutte le direzioni Situazione: chiusa Causa: manifestazione Limitazione del traffico: corsia bloccata",
-              "value": "Closure",
-              "detail": "until 5 December 2026",
-              "date": "2026-11-26T10:06:00.000Z"
-            },
-            {
               "label": "Route de la Colline, Marly in tutte le direzioni Situazione: divieto di transito",
               "value": "Closure",
               "detail": "until 18 December 2026",
@@ -264,10 +258,16 @@
               "value": "Closure",
               "detail": "until 12 December 2026",
               "date": "2026-12-03T14:45:00.000Z"
+            },
+            {
+              "label": "Accident de la circulation sur l'A12 près de Flamatt – deux personnes légèrement blessées",
+              "value": "Closure",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/accident-de-la-circulation-sur-la12-pres-de-flamatt-deux-personnes-legerement-blessees"
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -305,7 +305,7 @@
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -369,7 +369,7 @@
           "url": "/en/transport/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "FR",
@@ -379,13 +379,13 @@
       "keyFacts": [
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
-          "value": "10",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "value": "9",
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "5",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -418,12 +418,6 @@
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Grand-Rue, Estavayer-le-Lac in beide Richtungen Sachlage: Strecke gesperrt Ursache: Demonstration Verkehrsführung: Fahrstreifen blockiert",
-              "value": "Sperrung",
-              "detail": "bis 5. Dezember 2026",
-              "date": "2026-11-26T10:06:00.000Z"
-            },
-            {
               "label": "Route de la Colline, Marly in beide Richtungen Sachlage: gesperrt für Durchgangsverkehr",
               "value": "Sperrung",
               "detail": "bis 18. Dezember 2026",
@@ -440,10 +434,16 @@
               "value": "Sperrung",
               "detail": "bis 12. Dezember 2026",
               "date": "2026-12-03T14:45:00.000Z"
+            },
+            {
+              "label": "Accident de la circulation sur l'A12 près de Flamatt – deux personnes légèrement blessées",
+              "value": "Sperrung",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/accident-de-la-circulation-sur-la12-pres-de-flamatt-deux-personnes-legerement-blessees"
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -481,7 +481,7 @@
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -545,7 +545,7 @@
           "url": "/de/verkehr/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "FR",
@@ -555,13 +555,13 @@
       "keyFacts": [
         {
           "label": "Fermetures de routes en cours ou imminentes",
-          "value": "10",
-          "note": "signalements au 5 décembre 2026"
+          "value": "9",
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "5",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -594,12 +594,6 @@
               "date": "2026-11-06T06:00:00.000Z"
             },
             {
-              "label": "Grand-Rue, Estavayer-le-Lac dans les deux sens Situation: fermé Raison: manifestation Gestion du trafic: voie bloquée",
-              "value": "Fermeture",
-              "detail": "jusqu’au 5 décembre 2026",
-              "date": "2026-11-26T10:06:00.000Z"
-            },
-            {
               "label": "Route de la Colline, Marly dans les deux sens Situation: circulation de transit interdite",
               "value": "Fermeture",
               "detail": "jusqu’au 18 décembre 2026",
@@ -616,10 +610,16 @@
               "value": "Fermeture",
               "detail": "jusqu’au 12 décembre 2026",
               "date": "2026-12-03T14:45:00.000Z"
+            },
+            {
+              "label": "Accident de la circulation sur l'A12 près de Flamatt – deux personnes légèrement blessées",
+              "value": "Fermeture",
+              "date": "2026-12-06T00:39:24.477Z",
+              "url": "https://www.fr.ch/dsjs/pol/actualites/accident-de-la-circulation-sur-la12-pres-de-flamatt-deux-personnes-legerement-blessees"
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -657,7 +657,7 @@
               "url": "https://www.fr.ch/de/rimu/news/avry-prez-eine-verbindung-fuer-mehr-sicherheit-im-fuss-und-veloverkehr"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -721,7 +721,7 @@
           "url": "/fr/transports/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }
