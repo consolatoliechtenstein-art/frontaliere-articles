@@ -14,13 +14,16 @@
  *   (rigetto di qualita', immagine, nuovo topic) la convergenza si azzera: il
  *   prossimo tentativo e' di nuovo lavoro non verificato.
  *
- * Perche' 900 s. Un run senza esito deve liberare la corsia entro 30 minuti
- * dall'avvio del job: ~3 minuti di setup (checkout, runtime, Remote Config) piu'
- * la morbida piu' l'ultimo ciclo non verificato che puo' aprirsi un attimo prima
- * di essa. Misurato sulle run nazionali del 2026-12-05, un ciclo completo di
- * nuovo topic (selezione 2-3 min, generazione IT 5-7 min, fact-check 2-3 min)
- * dura 10-13 minuti, una rigenerazione dopo fact-check bocciato 6-9: 3 + 15 + 12
- * = 30. Con la morbida a 23 minuti l'ultimo ciclo arrivava a 38-47 minuti.
+ * Perche' 900 s. La morbida di job (900 s) ferma anche le rigenerazioni dopo
+ * un fact-check bocciato e i topic nuovi. Obiettivo: 30 minuti per un run senza
+ * articolo, da misurare dopo il merge. Stima di partenza: ~3 minuti di setup
+ * (checkout, runtime, Remote Config) piu' la morbida piu' l'ultimo ciclo non
+ * verificato che puo' aprirsi un attimo prima di essa. Misure PRIMA della
+ * modifica (run nazionali del 2026-12-05): un ciclo completo di nuovo topic dura
+ * 10-13 minuti (selezione 2-3, generazione IT 5-7, fact-check 2-3), una
+ * rigenerazione dopo fact-check bocciato 6-9; con la morbida a 23 minuti
+ * l'ultimo ciclo arrivava a 38-47 minuti. Nessuna misura DOPO: il tetto di 30
+ * minuti e' un obiettivo, non una garanzia.
  *
  * Il modulo e' puro: orologio e flag di stop sono iniettati, cosi' il
  * comportamento si prova senza avviare create-article.
