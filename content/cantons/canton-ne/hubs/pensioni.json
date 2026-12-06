@@ -4,8 +4,8 @@
   "section": "canton-ne",
   "canton": "NE",
   "topic": "pensioni",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "1edb0d3e6dee93c5f62a82e5ad7803e4bfe7dbc7fefcb517f474eee769bb6439",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "a1124fca1a12c42f2b1e5710525ac73dfcf134d634d0e07afa406a21cfe5d52a",
   "blocks": [
     {
       "id": "parametri-previdenza",
@@ -129,6 +129,12 @@
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Thielle: lucci e siluri sconsigliati a bambini e gestanti",
+          "url": "/articoli-neuchatel/thielle-pfas-lucci-siluri/",
+          "excerpt": "Le autorità sconsigliano lucci e siluri a bambini e donne incinte; nuove analisi dovranno guidare il risanamento.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
+        {
           "title": "La Chaux-de-Fonds cerca alloggi per il 2027",
           "url": "/articoli-neuchatel/alloggi-chaux-de-fonds-2027/",
           "excerpt": "Nel 2027 la città spera in un milione di visitatori: tra i progetti, 15 tende e una sauna, oltre a un'auberge municipale con 11 camere tematiche.",
@@ -151,12 +157,6 @@
           "url": "/articoli-neuchatel/imprese-neuchateloise-rischio-supply-chain/",
           "excerpt": "L'indagine della CNCI del 12 novembre 2026 mostra che oltre il 71% delle imprese industriali neocastellanesi percepisce la dipendenza da alcuni fornitori come una vulnerabilità.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Tassazione coppie sposate: voto il 29 novembre",
-          "url": "/articoli-neuchatel/fiscalita-coppie-sposate-voto/",
-          "excerpt": "L'8 marzo scorso, gli svizzeri hanno accettato con il 54% l'imposizione individuale.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -177,7 +177,7 @@
           "url": "/pensioni/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "NE",
@@ -284,6 +284,12 @@
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Thielle: pike and catfish discouraged for children and pregnant women",
+          "url": "/en/neuchatel-articles/pfas-thielle-pike-advisory/",
+          "excerpt": "The authorities advise against pike and catfish for children and pregnant women; new analyses should guide remediation.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
+        {
           "title": "La Chaux-de-Fonds seeks accommodation for 2027",
           "url": "/en/neuchatel-articles/chaux-de-fonds-2027-accommodation/",
           "excerpt": "In 2027 the city hopes for one million visitors: among the projects, 15 tents and a sauna, as well as a municipal inn with 11 themed rooms.",
@@ -306,12 +312,6 @@
           "url": "/en/neuchatel-articles/neuchatel-companies-supply-chain-risk/",
           "excerpt": "The CNCI survey of November 12, 2026 shows that over 71% of Neo-Castilian industrial companies perceive dependence on certain suppliers as a vulnerability.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Taxation of married couples: vote on November 29",
-          "url": "/en/neuchatel-articles/taxation-married-couples-vote/",
-          "excerpt": "Last March 8, the Swiss approved individual taxation with 54%.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -332,7 +332,7 @@
           "url": "/en/pensions/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "NE",
@@ -439,6 +439,12 @@
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Thielle: Hechte und Welse für Kinder und Schwangere nicht empfohlen",
+          "url": "/de/neuenburg-artikel/pfas-thielle-hechte-warnung/",
+          "excerpt": "Die Behörden raten Kindern und Schwangeren von Hechten und Welsen ab; neue Analysen sollen die Sanierung steuern.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
+        {
           "title": "La Chaux-de-Fonds sucht Unterkünfte für 2027",
           "url": "/de/neuenburg-artikel/chaux-de-fonds-2027-unterkunft/",
           "excerpt": "Im Jahr 2027 hofft die Stadt auf eine Million Besucher: Zu den Projekten gehören 15 Zelte und eine Sauna sowie eine kommunale Herberge mit 11 Themenzimmern.",
@@ -461,12 +467,6 @@
           "url": "/de/neuenburg-artikel/neuenburg-unternehmen-lieferkettenrisiko/",
           "excerpt": "Die Erhebung der CNCI vom 12. November 2026 zeigt, dass mehr als 71% der neuenburgischen Industrieunternehmen die Abhängigkeit von bestimmten Lieferanten als eine Anfälligkeit wahrnehmen.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Besteuerung von Ehepaaren: Abstimmung am 29. November",
-          "url": "/de/neuenburg-artikel/besteuerung-verheirateter-paare-wahl/",
-          "excerpt": "Am 8. März haben die Schweizer der Individualbesteuerung mit 54% zugestimmt.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -487,7 +487,7 @@
           "url": "/de/renten/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "NE",
@@ -594,6 +594,12 @@
       "curatedArticles": [],
       "latestCantonArticles": [
         {
+          "title": "Thielle : brochets et silures déconseillés aux enfants et aux femmes enceintes",
+          "url": "/fr/articles-neuchatel/pfas-thielle-brochets-alerte/",
+          "excerpt": "Les autorités déconseillent la consommation de brochets et de silures aux enfants et aux femmes enceintes ; de nouvelles analyses devront guider l’assainissement.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
+        {
           "title": "La Chaux-de-Fonds cherche des hébergements pour 2027",
           "url": "/fr/articles-neuchatel/hebergement-chaux-de-fonds-2027/",
           "excerpt": "En 2027, la ville espère un million de visiteurs : parmi les projets, 15 tentes et un sauna, ainsi qu'une auberge municipale avec 11 chambres thématiques.",
@@ -616,12 +622,6 @@
           "url": "/fr/articles-neuchatel/entreprises-neuchatel-defi-dependance/",
           "excerpt": "L’enquête de la CNCI du 12 novembre 2026 montre que plus de 71 % des entreprises industrielles neuchâteloises considèrent la dépendance à certains fournisseurs comme une vulnérabilité.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Imposition des couples mariés : vote le 29 novembre",
-          "url": "/fr/articles-neuchatel/fiscalite-couples-maries-vote/",
-          "excerpt": "Le 8 mars dernier, les Suisses ont accepté l’imposition individuelle à 54 %.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -642,7 +642,7 @@
           "url": "/fr/retraites/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

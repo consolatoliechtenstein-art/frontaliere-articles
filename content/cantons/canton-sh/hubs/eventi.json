@@ -4,17 +4,17 @@
   "section": "canton-sh",
   "canton": "SH",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "598b9ca4939e59d98596df881a1a779cd233bfdf9a68f093916ee3ee3c093f74",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "624d57fa2a9b2fd9a5bf81784ddcb7854d87097c582c07dda7a318e005f7bb5d",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "20",
+          "value": "21",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -37,36 +37,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Advent tasting",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
-            },
-            {
-              "label": "Des Kaisers neue Kleider",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
-            },
-            {
-              "label": "Advent Swim",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
-            },
-            {
-              "label": "Glüehwy by starlight",
-              "detail": "Wilchinger Bergwy, Wilchingen — in corso, ultimo giorno: 18 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
-            },
-            {
-              "label": "Rötiberg Christmas Market",
-              "detail": "Rötiberg-Kellerei, Wilchingen — in corso, ultimo giorno: 23 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
-            },
             {
               "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
@@ -78,6 +48,24 @@
               "detail": "Schleitheim",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
+            },
+            {
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Glüehwy by starlight",
+              "detail": "Wilchinger Bergwy, Wilchingen — in corso, ultimo giorno: 18 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
+            },
+            {
+              "label": "Rötiberg Christmas Market",
+              "detail": "Rötiberg-Kellerei, Wilchingen — in corso, ultimo giorno: 23 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
               "label": "Merry Blissmas",
@@ -96,17 +84,34 @@
               "detail": "Kulturzentrum Kammgarn",
               "date": "2026-12-11",
               "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn, Schaffhausen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kunz-ch/"
+            },
+            {
+              "label": "Chrischchindli Märkt Schlaate - Der Weihnachtsmarkt am Bach",
+              "detail": "Chrischchindli Märkt Schlaate, Schleitheim",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chrischchindli-maerkt-schlaate-der-weihnachtsmarkt-am-bach/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/sciaffusa/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Abendführung durch die Ausstellung „Lebensfreude und Rausch. Der Tanz in der Kunst“",
+              "date": "2026-12-05T16:00:00.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/abendfuehrung+durch+die+ausstellung+_lebensfreude+und+rausch_+der+tanz+in+der+kunst_"
+            },
             {
               "label": "Weihnachtsausstellung im Rosgartenmuseum Konstanz \"Kleine Schätze, große Weihnachtsfreude. Eine Reise in die Spielzeugwelt vergangener Zeiten\"",
               "date": "2026-11-25T16:00:00.000Z",
@@ -131,14 +136,9 @@
               "label": "Veranstaltung für Kinder (4-6 Jahre) \"Das verschlafene Murmeltier\"",
               "date": "2026-11-12T16:00:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/das+verschlafene+murmeltier"
-            },
-            {
-              "label": "Fasnächtliche Fundstücke beim Museumsflohmarkt",
-              "date": "2026-11-12T16:00:00.000Z",
-              "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -160,7 +160,7 @@
           "url": "/eventi/sciaffusa/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "SH",
@@ -170,7 +170,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "20",
+          "value": "21",
           "note": "from the site’s events calendar"
         }
       ],
@@ -180,36 +180,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Advent tasting",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
-            },
-            {
-              "label": "Des Kaisers neue Kleider",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
-            },
-            {
-              "label": "Advent Swim",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
-            },
-            {
-              "label": "Glüehwy by starlight",
-              "detail": "Wilchinger Bergwy, Wilchingen — ongoing, last day: 18 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
-            },
-            {
-              "label": "Rötiberg Christmas Market",
-              "detail": "Rötiberg-Kellerei, Wilchingen — ongoing, last day: 23 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
-            },
             {
               "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
@@ -221,6 +191,24 @@
               "detail": "Schleitheim",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
+            },
+            {
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Glüehwy by starlight",
+              "detail": "Wilchinger Bergwy, Wilchingen — ongoing, last day: 18 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
+            },
+            {
+              "label": "Rötiberg Christmas Market",
+              "detail": "Rötiberg-Kellerei, Wilchingen — ongoing, last day: 23 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
               "label": "Merry Blissmas",
@@ -239,17 +227,34 @@
               "detail": "Kulturzentrum Kammgarn",
               "date": "2026-12-11",
               "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn, Schaffhausen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kunz-ch/"
+            },
+            {
+              "label": "Chrischchindli Märkt Schlaate - Der Weihnachtsmarkt am Bach",
+              "detail": "Chrischchindli Märkt Schlaate, Schleitheim",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chrischchindli-maerkt-schlaate-der-weihnachtsmarkt-am-bach/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/schaffhausen/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Abendführung durch die Ausstellung „Lebensfreude und Rausch. Der Tanz in der Kunst“",
+              "date": "2026-12-05T16:00:00.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/abendfuehrung+durch+die+ausstellung+_lebensfreude+und+rausch_+der+tanz+in+der+kunst_"
+            },
             {
               "label": "Weihnachtsausstellung im Rosgartenmuseum Konstanz \"Kleine Schätze, große Weihnachtsfreude. Eine Reise in die Spielzeugwelt vergangener Zeiten\"",
               "date": "2026-11-25T16:00:00.000Z",
@@ -274,14 +279,9 @@
               "label": "Veranstaltung für Kinder (4-6 Jahre) \"Das verschlafene Murmeltier\"",
               "date": "2026-11-12T16:00:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/das+verschlafene+murmeltier"
-            },
-            {
-              "label": "Fasnächtliche Fundstücke beim Museumsflohmarkt",
-              "date": "2026-11-12T16:00:00.000Z",
-              "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -303,7 +303,7 @@
           "url": "/en/events/schaffhausen/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "SH",
@@ -313,7 +313,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "20",
+          "value": "21",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -323,36 +323,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "Adventsdegustation",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
-            },
-            {
-              "label": "Des Kaisers neue Kleider",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
-            },
-            {
-              "label": "Adventsschwimmen",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
-            },
-            {
-              "label": "Glüehwy bei Sternenschein",
-              "detail": "Wilchinger Bergwy, Wilchingen — läuft, letzter Tag: 18. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
-            },
-            {
-              "label": "Rötiberg Wei(h)nachtsmarkt",
-              "detail": "Rötiberg-Kellerei, Wilchingen — läuft, letzter Tag: 23. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
-            },
             {
               "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
@@ -364,6 +334,24 @@
               "detail": "Schleitheim",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
+            },
+            {
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Glüehwy bei Sternenschein",
+              "detail": "Wilchinger Bergwy, Wilchingen — läuft, letzter Tag: 18. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
+            },
+            {
+              "label": "Rötiberg Wei(h)nachtsmarkt",
+              "detail": "Rötiberg-Kellerei, Wilchingen — läuft, letzter Tag: 23. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
               "label": "Merry Blissmas",
@@ -382,17 +370,34 @@
               "detail": "Kulturzentrum Kammgarn",
               "date": "2026-12-11",
               "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn, Schaffhausen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kunz-ch/"
+            },
+            {
+              "label": "Chrischchindli Märkt Schlaate - Der Weihnachtsmarkt am Bach",
+              "detail": "Chrischchindli Märkt Schlaate, Schleitheim",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chrischchindli-maerkt-schlaate-der-weihnachtsmarkt-am-bach/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/schaffhausen/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Abendführung durch die Ausstellung „Lebensfreude und Rausch. Der Tanz in der Kunst“",
+              "date": "2026-12-05T16:00:00.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/abendfuehrung+durch+die+ausstellung+_lebensfreude+und+rausch_+der+tanz+in+der+kunst_"
+            },
             {
               "label": "Weihnachtsausstellung im Rosgartenmuseum Konstanz \"Kleine Schätze, große Weihnachtsfreude. Eine Reise in die Spielzeugwelt vergangener Zeiten\"",
               "date": "2026-11-25T16:00:00.000Z",
@@ -417,14 +422,9 @@
               "label": "Veranstaltung für Kinder (4-6 Jahre) \"Das verschlafene Murmeltier\"",
               "date": "2026-11-12T16:00:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/das+verschlafene+murmeltier"
-            },
-            {
-              "label": "Fasnächtliche Fundstücke beim Museumsflohmarkt",
-              "date": "2026-11-12T16:00:00.000Z",
-              "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -446,7 +446,7 @@
           "url": "/de/veranstaltungen/schaffhausen/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "SH",
@@ -456,7 +456,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "20",
+          "value": "21",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -466,36 +466,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Dégustation de l'Avent",
-              "detail": "Wilchingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-tasting/"
-            },
-            {
-              "label": "Des Kaisers neue Kleider",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
-            },
-            {
-              "label": "Natation de l'Avent",
-              "detail": "Schaffhausen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/advent-swim/"
-            },
-            {
-              "label": "Glüehwy à la lueur des étoiles",
-              "detail": "Wilchinger Bergwy, Wilchingen — en cours, dernier jour : 18 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
-            },
-            {
-              "label": "Marché de Noël de Rötiberg",
-              "detail": "Rötiberg-Kellerei, Wilchingen — en cours, dernier jour : 23 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
-            },
             {
               "label": "Zwischen Weltmusik und Tradition",
               "detail": "Schaffhausen",
@@ -507,6 +477,24 @@
               "detail": "Schleitheim",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/search/schleitheim/tag-des-offenen-gipsstollens_A25f5pC"
+            },
+            {
+              "label": "Des Kaisers neue Kleider",
+              "detail": "Schaffhausen — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/des-kaisers-neue-kleider/"
+            },
+            {
+              "label": "Glüehwy à la lueur des étoiles",
+              "detail": "Wilchinger Bergwy, Wilchingen — en cours, dernier jour : 18 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/glueehwy-by-starlight/"
+            },
+            {
+              "label": "Marché de Noël de Rötiberg",
+              "detail": "Rötiberg-Kellerei, Wilchingen — en cours, dernier jour : 23 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/roetiberg-weihnachtsmarkt/"
             },
             {
               "label": "Merry Blissmas",
@@ -525,17 +513,34 @@
               "detail": "Kulturzentrum Kammgarn",
               "date": "2026-12-11",
               "url": "https://www.guidle.com/it/evenements/petits-spectacles/schaffhouse/kunz-ch_AxdsPpu"
+            },
+            {
+              "label": "KUNZ [CH]",
+              "detail": "Kulturzentrum Kammgarn, Schaffhausen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/kunz-ch/"
+            },
+            {
+              "label": "Chrischchindli Märkt Schlaate - Der Weihnachtsmarkt am Bach",
+              "detail": "Chrischchindli Märkt Schlaate, Schleitheim",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chrischchindli-maerkt-schlaate-der-weihnachtsmarkt-am-bach/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/schaffhouse/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Abendführung durch die Ausstellung „Lebensfreude und Rausch. Der Tanz in der Kunst“",
+              "date": "2026-12-05T16:00:00.000Z",
+              "url": "https://www.konstanz.de/service/presse/pressemitteilungen/abendfuehrung+durch+die+ausstellung+_lebensfreude+und+rausch_+der+tanz+in+der+kunst_"
+            },
             {
               "label": "Weihnachtsausstellung im Rosgartenmuseum Konstanz \"Kleine Schätze, große Weihnachtsfreude. Eine Reise in die Spielzeugwelt vergangener Zeiten\"",
               "date": "2026-11-25T16:00:00.000Z",
@@ -560,14 +565,9 @@
               "label": "Veranstaltung für Kinder (4-6 Jahre) \"Das verschlafene Murmeltier\"",
               "date": "2026-11-12T16:00:00.000Z",
               "url": "https://www.konstanz.de/service/presse/pressemitteilungen/das+verschlafene+murmeltier"
-            },
-            {
-              "label": "Fasnächtliche Fundstücke beim Museumsflohmarkt",
-              "date": "2026-11-12T16:00:00.000Z",
-              "url": "https://www.konstanz.de/798774"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -589,7 +589,7 @@
           "url": "/fr/evenements/schaffhouse/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

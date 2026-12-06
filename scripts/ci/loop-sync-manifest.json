@@ -297,8 +297,8 @@
       "reason": "Piano D22 per promuovere in modo idempotente una sezione cantonale da draft a live dopo articolo proprio, sei hub e bootstrap R2 verificati; il workflow apre una PR e non esiste un producer equivalente nel sito. 2026-10-15: #2744 adotta il guard ESM canonico via realpath coerente con #2740/#2742/#2743 e aggiunge la regressione offline import/symlink in `generator/tests/auto-live-canton-sections-main-guard.test.mjs`.",
       "baseline": {
         "site": null,
-        "corpus": "2964a09ec968c6c2",
-        "alignedAt": "2026-10-07"
+        "corpus": "87ca4de6bbdc7a63",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -657,8 +657,8 @@
       "reason": "Ricontrollo post-rebase di id globale, slug localizzato, fonte, copertura topic e contenuto, eseguito da generate-article.yml e generate-article-core.yml prima del push. Il controllo slug intercetta anche due run che partono dalla stessa mappa e scelgono la stessa traduzione prima di unirsi col rebase. Esiste solo qui perche' il push con rebase degli articoli generati vive solo nel corpus: il sito non genera articoli. Le sezioni vengono dal core, i ledger da article-surfaces.mjs.",
       "baseline": {
         "site": null,
-        "corpus": "62674c6e39e9c622",
-        "alignedAt": "2026-11-04"
+        "corpus": "6308e0559ec99b10",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1080,8 +1080,8 @@
       "reason": "Fa girare su `main` il sottoinsieme MISURATO dei gate che leggono `content/**`, e su offender apre UNA issue deduplicata sul titolo invece di rendere rossa una run. Non ha gemello sul sito e non puo' averlo: il difetto che chiude e' la scrittura diretta su `main` dei produttori di QUESTO repo (`generate-article.yml` e i suoi fratelli fanno `git push HEAD:main` — 88 articoli nelle ultime 24h), mentre sul sito il contenuto non e' versionato e nessun bot scrive su `main`. Anche la lista `CONTENT_GATES` e' topologia locale: sono file sotto `generator/tests/`, cartella che sul sito non esiste. La guardia ESM/main confronta il realpath per mantenere attiva la CLI anche via symlink; `generator/tests/content-gates-main-entrypoint.test.mjs` ne verifica offline l'import inerte e l'avvio. Non e' `corpus-only-pending` — non c'e' niente da portare di la'.",
       "baseline": {
         "site": null,
-        "corpus": "5b6c199197731c83",
-        "alignedAt": "2026-11-05"
+        "corpus": "aa1047aacf20bb12",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2786,7 +2786,7 @@
       "reason": "Le sezioni articolo viste dal pubblicatore: superfici sorgente derivate da ARTICLE_SECTION_CORE (+ corpusPath), nomi della superficie pubblicata in dist/api per tipo, politica dei pavimenti per tipo. Corpus-only perche' build-api, i pavimenti e la superficie dist/api esistono solo in questo repo; il sito consuma i JSON via HTTP.",
       "baseline": {
         "site": null,
-        "corpus": "1c89d31bd46b4478",
+        "corpus": "31800543da8b5596",
         "alignedAt": "2026-12-06"
       }
     },
@@ -2956,8 +2956,8 @@
       "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
       "baseline": {
         "site": null,
-        "corpus": "cd5481799bc8e849",
-        "alignedAt": "2026-12-05"
+        "corpus": "f9d865c1c0a34b91",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2966,8 +2966,8 @@
       "reason": "La sorgente unica dei pavimenti anti-troncamento, condivisa fra verify-api-floors.mjs e build-blog-index.mjs. Il conteggio immagini copre il catalogo e le copertine governate sotto public/images/blog, oltre agli eventuali asset governati sotto public/images/generated. Corpus-only per lo stesso motivo: i pavimenti sono derivati dai file sorgente degli articoli, che esistono solo in questo repo.",
       "baseline": {
         "site": null,
-        "corpus": "08b806da4017d729",
-        "alignedAt": "2026-10-06"
+        "corpus": "457a616d2b03511e",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3073,8 +3073,8 @@
       "reason": "Resolver per-record dei conflitti sui registri append-only del corpus (#255, #281, #285). Il sito non ha un file omonimo: la' l'append-only si ripara con scripts/lib/resolve-append-conflicts.sh, che toglie i marker e tiene ENTRAMBI i lati e poi valida — una politica che qui sarebbe sbagliata, perche' sul boundary che git produce davvero (a meta' entry, misurato) quel 'tieni entrambi' salda due articoli in un oggetto solo. Questo unisce i RECORD confrontando i due documenti interi e rifiuta di scrivere cio' che non sa dimostrare sano. Se un giorno il sito volesse la stessa politica, si porta e diventa `identical`.",
       "baseline": {
         "site": null,
-        "corpus": "51e0fe627ad6fae0",
-        "alignedAt": "2026-08-14"
+        "corpus": "23673552a64a63f1",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3734,7 +3734,7 @@
       "reason": "La sezione cantonale vista da create-article.mjs (P6b del piano sezioni cantonali): voci di ARTICLE_SECTION_CONFIGS per le 24 sezioni `kind: canton` del core (path di registro, slug, meta e corpi da ARTICLE_SECTION_CORE_ALL, profilo da generator/data/canton-sections.json), gate D16 (`enabled` nel profilo o CANTON_ARTICLE_SECTIONS_ENABLED da Remote Config), stato per sezione D18 sotto data/sections/<id>/ e i suoi argomenti per rebase-onto-remote.sh, scheletri dei file al primo articolo, lessico di ammissione DE/FR e testi di prompt del cantone. Corpus-only: la generazione e il profilo editoriale vivono solo qui; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "6f801df882750b48",
+        "corpus": "744d232ece7f593e",
         "alignedAt": "2026-12-06"
       }
     },
@@ -5395,8 +5395,8 @@
       "reason": "Sitemap-XML builder estratto da scripts/build-api.mjs (issue #138 item 1), cosi' e' importabile sotto un node --test puro (nessun import .ts) per un test comportamentale reale. Il sito non ha un file omonimo: costruisce le sue sitemap con un renderer diverso (build-plugins/ogPagesPlugin.ts), non con questo script.",
       "baseline": {
         "site": null,
-        "corpus": "5feedc1fc12196a5",
-        "alignedAt": "2026-10-06"
+        "corpus": "0563d00dfc9e2ca3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6211,8 +6211,8 @@
       "reason": "Gate fail-closed della completezza dei body localizzati: confronta ogni file e campo EN/DE/FR con la sorgente italiana prima della pubblicazione. Vive solo nel corpus perché la sorgente content/blog-body/** non viene trasportata come file nel sito; il sito riceve il JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "ffdcbf4f356fa1cb",
-        "alignedAt": "2026-09-30"
+        "corpus": "e8f252f31f6dace2",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6371,8 +6371,8 @@
       "reason": "Il lock di transazione delle 9 scritture di `registerArticleFiles()` (issue #562). Nasce qui e resta qui per due ragioni indipendenti. (1) Il difetto e' operativo SOLO su questo repo: dopo il cutover del 2026-08-02 il gemello del sito `scripts/create-article.mjs` non produce piu' articoli, quindi la' non esiste una registrazione multi-file che un kill possa spezzare a meta' — stessa premessa gia' argomentata per `source-url-ledger.mjs`, e per la stessa ragione NON e' `corpus-only-pending`: non c'e' un lavoro da tracciare sul sito, e una issue li' aprirebbe una PR del fixer su un percorso morto. (2) I bersagli che il lock confronta sono i path del CORPUS (`SECTION.slugDataFile`, `SECTION.registryFile`, `services/locales/...` riscritti da `corpusPath()`): sul sito quei path sono il repo stesso. Il modulo e' tenuto puro — solo builtin `node:fs`/`node:path`, nessun import da create-article.mjs — quindi resta copiabile senza adattamenti se un giorno il sito tornasse a generare. La meta' che vive dentro `create-article.mjs` (`registerLockTargets`/`resolveRegisterLockAtStartup`) e' li' perche' dipende da `SECTION`, e quel file e' gia' `adapted`.",
       "baseline": {
         "site": null,
-        "corpus": "d2b40f5b6c230d3c",
-        "alignedAt": "2026-09-04"
+        "corpus": "aa44916682b35a37",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6442,8 +6442,8 @@
       "reason": "Parser statico e controllo fail-closed della mappa degli slug localizzati, riusati dal writer, dal repair degli esonimi, dal gate post-rebase, dal fast-publisher per preservare il proprietario corrente delle URL e dai test del corpus. La mappa e' mutata solo dalla pipeline del corpus; il sito consuma i JSON HTTP e non esegue questi writer. Modulo builtin-Node per mantenere i gate eseguibili senza npm ci.",
       "baseline": {
         "site": null,
-        "corpus": "9b61003d228e4f6a",
-        "alignedAt": "2026-11-04"
+        "corpus": "96621b4666ddc208",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7681,7 +7681,37 @@
       "reason": "Persistenza e recovery per sezione delle traduzioni mancanti dopo che la bozza italiana ha superato il fact-check. Il generatore e il suo stato vivono nel corpus; il sito riceve solo articoli completi attraverso l’API JSON e non esegue questo helper.",
       "baseline": {
         "site": null,
-        "corpus": "9fedff9d60b9250b",
+        "corpus": "5d6591b59257aef0",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "scripts/lib/retired-article-slugs.mjs",
+      "mode": "corpus-only",
+      "reason": "Slug localizzati di un articolo ritirato (it obbligatoria, le altre lingue facoltative): unica definizione per il comando di ritiro e per il lettore delle tombstone, cosi' un articolo pubblicato in parte (decisione 17) si ritira con gli slug che ha davvero. Vive nel corpus: il ritiro e' un comando del repo pubblicatore, il sito non lo esegue.",
+      "baseline": {
+        "site": null,
+        "corpus": "86df814fc478d12c",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "scripts/ci/expected-locale-articles.mjs",
+      "mode": "corpus-only",
+      "reason": "Atteso per lingua del passo «Validate what was rendered» di fast-publish-article: ricava dalla riga slug e dai body quali articoli devono avere la pagina in ciascuna lingua (regola «pagina = slug + body»), cosi' una pubblicazione parziale non pretende la pagina della lingua mancante. Vive nel corpus: lo usa solo il workflow del repo pubblicatore.",
+      "baseline": {
+        "site": null,
+        "corpus": "ef65412748ef9fc1",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/partial-translation-publish.mjs",
+      "mode": "corpus-only",
+      "reason": "Pubblicazione parziale delle traduzioni (decisione 17): piano, strip della lingua incompleta, record di ripresa con backoff 1h/6h/24h/giorno e scadenza a 7 giorni, «aggiungi lingua» sulla riga slug esistente. Il generatore e il suo stato vivono nel corpus; il sito riceve solo l'API JSON e legge una riga parziale come «lingua non pubblicata» (nessuna pagina, nessun hreflang).",
+      "baseline": {
+        "site": null,
+        "corpus": "04bfb37d6bcb1663",
         "alignedAt": "2026-12-06"
       }
     },
@@ -7691,8 +7721,8 @@
       "reason": "Checkpoint temporaneo e ripristino/staging dei soli draft traduzione validati quando generate-article.yml o generate-article-core.yml scartano il checkout dopo timeout o errore. Il checkpoint vive in RUNNER_TEMP, mentre il draft validato rientra nello stato per-sezione del corpus; il sito non esegue questo recovery.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-28"
+        "corpus": "38fdbeae0d23fb7a",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7903,8 +7933,8 @@
       "reason": "Proiezione publisher che legge registry e sidecar del corpus e pubblica l’indice localizzato degli articoli discovery. Il sito consuma l’artefatto HTTP e non importa questo modulo.",
       "baseline": {
         "site": null,
-        "corpus": "233c1dea7dab4923",
-        "alignedAt": "2026-11-05"
+        "corpus": "1fd30721aa5b73f2",
+        "alignedAt": "2026-12-06"
       }
     },
     {

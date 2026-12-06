@@ -42,6 +42,7 @@ import {
   REGISTER_LOCK_KIND_COVER_REGENERATION,
   REGISTER_LOCK_KIND_SEO_RECOVERY,
   registerLockFile,
+  normalizeRegisterLockLocales,
   registerLockPath,
   beginRegisterLock,
   endRegisterLock,
@@ -710,7 +711,7 @@ function updateRouterUnionFlags() {
 
 /** `registerLockTargets()` vera, con le sue dipendenze iniettate. */
 function loadRegisterLockTargets(resolveRel = (r) => `/root/${corpusPath(r)}`) {
-  const needle = 'function registerLockTargets(id, sectionName = SECTION_NAME) {';
+  const needle = 'function registerLockTargets(id, sectionName = SECTION_NAME, locales) {';
   const start = CREATE_ARTICLE_SRC.indexOf(needle);
   assert.notEqual(start, -1, 'registerLockTargets non trovata in create-article.mjs: aggiornare questo test');
   const endRel = CREATE_ARTICLE_SRC.slice(start).search(/\n\}\n/);
@@ -728,7 +729,8 @@ function loadRegisterLockTargets(resolveRel = (r) => `/root/${corpusPath(r)}`) {
       updateRouterUnion: flags[name],
     }]),
   );
-  // I simboli liberi del body estratto sono esattamente questi cinque: da
+  // I simboli liberi del body estratto sono esattamente questi sei (le lingue del
+  // lock passano da `normalizeRegisterLockLocales`, quella VERA): da
   // #965 il messaggio di sezione sconosciuta nomina `registerLockFile(sectionName)`
   // (create-article.mjs, `rimuovi ${registerLockFile(sectionName)}`) al posto
   // della vecchia costante REGISTER_LOCK_FILE, che non esiste piu'. Da #962
@@ -740,8 +742,9 @@ function loadRegisterLockTargets(resolveRel = (r) => `/root/${corpusPath(r)}`) {
     'registerLockFile',
     'resolve',
     'corpusPath',
+    'normalizeRegisterLockLocales',
     `${body}\nreturn registerLockTargets;`,
-  )(configs, SECTION, registerLockFile, resolveRel, corpusPath);
+  )(configs, SECTION, registerLockFile, resolveRel, corpusPath, normalizeRegisterLockLocales);
 }
 
 test('la union BlogArticleId e\' fra i bersagli di frontaliere, e assente da svizzera', () => {
@@ -814,7 +817,7 @@ test('la path della union e\' la stessa in scrittura, in staging e nel lock', ()
     'gitAddAll non stagia piu\' la union: l\'append resterebbe fuori dal commit',
   );
   assert.ok(
-    blockOf('function registerLockTargets(id, sectionName = SECTION_NAME) {').includes(`'${UNION}'`),
+    blockOf('function registerLockTargets(id, sectionName = SECTION_NAME, locales) {').includes(`'${UNION}'`),
     'registerLockTargets non confronta piu\' la union',
   );
 });

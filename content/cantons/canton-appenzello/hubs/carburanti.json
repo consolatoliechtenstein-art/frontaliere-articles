@@ -4,14 +4,14 @@
   "section": "canton-appenzello",
   "canton": "APPENZELLO",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "3280a9b1ae29da0a3cfcd2668c57e334538d71cf7876db86b68d12744a9ea671",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "d6ed78e00b83f70035fcafa63582f7fb26fd7762d22afabe1650b73fa0211279",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-11T15:17:45.096Z"
+      "carryUntilAt": "2026-12-12T15:54:29.241Z"
     }
   ],
   "locales": {
@@ -54,23 +54,35 @@
             },
             {
               "label": "Benzina 95 — Austria",
-              "value": "1,677 EUR/l",
-              "detail": "media regionale: minimo 1,673 EUR/l, 10 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,644 EUR/l",
+              "detail": "media regionale: minimo 1,637 EUR/l, 18 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "2,003 EUR/l",
-              "detail": "media regionale: minimo 1,944 EUR/l, 10 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,947 EUR/l",
+              "detail": "media regionale: minimo 1,937 EUR/l, 11 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Appenzello Esterno: lanciata iniziativa per PA efficiente",
+          "url": "/articoli-appenzello/iniziativa-amministrazione-appenzello/",
+          "excerpt": "La proposta punta a forme durature di collaborazione con i Cantoni vicini e contempla anche compiti sovrani come le attività di polizia.",
+          "date": "2026-12-06T01:10:12.339Z"
+        },
+        {
+          "title": "Appenzello Interno partecipa alla giustizia digitale",
+          "url": "/articoli-appenzello/innerrhoden-giustizia-digitale/",
+          "excerpt": "Appenzello Interno partecipa alla digitalizzazione della giustizia.",
+          "date": "2026-12-05T18:59:43.013Z"
+        },
         {
           "title": "La legge di polizia di Appenzello Esterno va al voto",
           "url": "/articoli-appenzello/voto-polizia-appenzello/",
@@ -88,18 +100,6 @@
           "url": "/articoli-appenzello/appenzello-esterno-risparmio-verifica/",
           "excerpt": "Misure precedenti hanno già generato CHF 9,5 milioni di risparmio annuo; l'obiettivo è bilancio in pareggio e indebitamento stabilizzato.",
           "date": "2026-11-26T13:26:08.407Z"
-        },
-        {
-          "title": "Teufen: tunnel e opere finanziabili fino a 120 milioni",
-          "url": "/articoli-appenzello/teufen-finanziamento-tunnel/",
-          "excerpt": "Il comitato «Teufen mit Zukunft» riferisce che un finanziamento fino a 120 milioni di franchi potrebbe coprire il tunnel ferroviario e altre opere.",
-          "date": "2026-11-26T01:03:39.271Z"
-        },
-        {
-          "title": "Herisau: chiude il laboratorio di tende, 15 coinvolti",
-          "url": "/articoli-appenzello/herisau-chiude-confezione-tende/",
-          "excerpt": "Filtex chiude a Herisau il laboratorio di confezione di tende: la società cita il mercato svizzero dei tessili per la casa e 15 dipendenti coinvolti.",
-          "date": "2026-11-20T19:03:28.168Z"
         }
       ],
       "links": [
@@ -112,7 +112,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "APPENZELLO",
@@ -153,23 +153,35 @@
             },
             {
               "label": "Petrol 95 — Austria",
-              "value": "1.677 EUR/l",
-              "detail": "regional average: lowest 1.673 EUR/l, 10 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.644 EUR/l",
+              "detail": "regional average: lowest 1.637 EUR/l, 18 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "2.003 EUR/l",
-              "detail": "regional average: lowest 1.944 EUR/l, 10 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.947 EUR/l",
+              "detail": "regional average: lowest 1.937 EUR/l, 11 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Appenzell Ausserrhoden: initiative launched for efficient public administration",
+          "url": "/en/appenzell-articles/appenzell-administration-initiative/",
+          "excerpt": "The proposal aims for lasting forms of collaboration with neighboring cantons and also includes sovereign tasks such as police activities.",
+          "date": "2026-12-06T01:10:12.339Z"
+        },
+        {
+          "title": "Appenzell Innerrhoden participates in digital justice",
+          "url": "/en/appenzell-articles/innerrhoden-justice-digitization/",
+          "excerpt": "Appenzell Innerrhoden participates in the digitalization of justice.",
+          "date": "2026-12-05T18:59:43.013Z"
+        },
         {
           "title": "Appenzell Ausserrhoden's Police Act goes to a vote",
           "url": "/en/appenzell-articles/appenzell-police-law-vote/",
@@ -187,18 +199,6 @@
           "url": "/en/appenzell-articles/appenzell-ausserrhoden-saving-check/",
           "excerpt": "Previous measures have already generated CHF 9,5 million in annual savings; the objective is a balanced budget and stabilized debt.",
           "date": "2026-11-26T13:26:08.407Z"
-        },
-        {
-          "title": "Teufen: tunnel and projects fundable up to 120 million",
-          "url": "/en/appenzell-articles/teufen-tunnel-investment-financing/",
-          "excerpt": "The «Teufen mit Zukunft» committee reports that financing of up to 120 million francs could cover the railway tunnel and other projects.",
-          "date": "2026-11-26T01:03:39.271Z"
-        },
-        {
-          "title": "Herisau: curtain workshop closes, 15 affected",
-          "url": "/en/appenzell-articles/herisau-curtain-workshop-closure/",
-          "excerpt": "Filtex is closing its curtain-making workshop in Herisau: the company cites the Swiss home textiles market and 15 employees affected.",
-          "date": "2026-11-20T19:03:28.168Z"
         }
       ],
       "links": [
@@ -211,7 +211,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "APPENZELLO",
@@ -252,23 +252,35 @@
             },
             {
               "label": "Benzin 95 — Österreich",
-              "value": "1.677 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.673 EUR/l, 10 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.644 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.637 EUR/l, 18 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Österreich",
-              "value": "2.003 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.944 EUR/l, 10 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.947 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.937 EUR/l, 11 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Appenzell Ausserrhoden: Effizienz-Initiative lanciert",
+          "url": "/de/appenzell-artikel/initiative-effizientere-verwaltung/",
+          "excerpt": "Der Vorschlag zielt auf dauerhafte Formen der Zusammenarbeit mit den Nachbarkantonen ab und umfasst auch hoheitliche Aufgaben wie polizeiliche Tätigkeiten.",
+          "date": "2026-12-06T01:10:12.339Z"
+        },
+        {
+          "title": "Appenzell Innerrhoden beteiligt sich an der digitalen Justiz",
+          "url": "/de/appenzell-artikel/innerrhoden-justiz-digitalisierung/",
+          "excerpt": "Appenzell Innerrhoden beteiligt sich an der Digitalisierung der Justiz.",
+          "date": "2026-12-05T18:59:43.013Z"
+        },
         {
           "title": "Das Polizeigesetz von Appenzell Ausserrhoden kommt zur Abstimmung",
           "url": "/de/appenzell-artikel/appenzell-ausserrhoden-polizeigesetz-votum/",
@@ -286,18 +298,6 @@
           "url": "/de/appenzell-artikel/appenzell-ausserrhoden-ersparnis-pruefung/",
           "excerpt": "Frühere Maßnahmen haben bereits jährliche Einsparungen von CHF 9,5 Millionen erbracht; Ziel ist ein ausgeglichener Haushalt und eine stabilisierte Verschuldung.",
           "date": "2026-11-26T13:26:08.407Z"
-        },
-        {
-          "title": "Teufen: Tunnel und weitere Bauvorhaben bis zu 120 Millionen finanzierbar",
-          "url": "/de/appenzell-artikel/teufen-tunnel-investitionen/",
-          "excerpt": "Das Komitee «Teufen mit Zukunft» berichtet, dass eine Finanzierung von bis zu 120 Millionen Franken den Eisenbahntunnel und weitere Bauvorhaben abdecken könnte.",
-          "date": "2026-11-26T01:03:39.271Z"
-        },
-        {
-          "title": "Herisau: Werkstatt für Vorhangkonfektion schliesst, 15 betroffen",
-          "url": "/de/appenzell-artikel/herisau-vorhangnaeherei-schliesst/",
-          "excerpt": "Filtex schliesst in Herisau die Werkstatt für Vorhangkonfektion: Das Unternehmen verweist auf den Schweizer Markt für Heimtextilien und 15 betroffene Mitarbeitende.",
-          "date": "2026-11-20T19:03:28.168Z"
         }
       ],
       "links": [
@@ -310,7 +310,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "APPENZELLO",
@@ -351,23 +351,35 @@
             },
             {
               "label": "Essence 95 — Autriche",
-              "value": "1,677 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,673 EUR/l, 10 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,644 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,637 EUR/l, 18 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Autriche",
-              "value": "2,003 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,944 EUR/l, 10 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,947 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,937 EUR/l, 11 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Lancement d’une initiative pour une administration efficace",
+          "url": "/fr/articles-appenzell/initiative-administration-efficace/",
+          "excerpt": "La proposition vise des formes durables de collaboration avec les cantons voisins et envisage également des tâches souveraines comme les activités de police.",
+          "date": "2026-12-06T01:10:12.339Z"
+        },
+        {
+          "title": "Appenzell Rhodes-Intérieures participe à la justice numérique",
+          "url": "/fr/articles-appenzell/innerrhoden-justice-numerique/",
+          "excerpt": "Appenzell Rhodes-Intérieures participe à la numérisation de la justice.",
+          "date": "2026-12-05T18:59:43.013Z"
+        },
         {
           "title": "La loi sur la police d’Appenzell Rhodes-Extérieures est soumise au vote",
           "url": "/fr/articles-appenzell/appenzell-loi-police-votation/",
@@ -385,18 +397,6 @@
           "url": "/fr/articles-appenzell/appenzell-estern-verification-economique/",
           "excerpt": "Les mesures précédentes ont déjà généré CHF 9,5 millions d'économies annuelles ; l'objectif est un budget équilibré et un endettement stabilisé.",
           "date": "2026-11-26T13:26:08.407Z"
-        },
-        {
-          "title": "Teufen : tunnel et ouvrages finançables jusqu’à 120 millions",
-          "url": "/fr/articles-appenzell/teufen-tunnel-investissements/",
-          "excerpt": "Le comité « Teufen mit Zukunft » indique qu’un financement pouvant atteindre 120 millions de francs pourrait couvrir le tunnel ferroviaire et d’autres ouvrages.",
-          "date": "2026-11-26T01:03:39.271Z"
-        },
-        {
-          "title": "Herisau : l’atelier de confection de rideaux ferme, 15 personnes concernées",
-          "url": "/fr/articles-appenzell/herisau-atelier-rideaux-ferme/",
-          "excerpt": "Filtex ferme à Herisau son atelier de confection de rideaux : la société cite le marché suisse du textile de maison et 15 employés concernés.",
-          "date": "2026-11-20T19:03:28.168Z"
         }
       ],
       "links": [
@@ -409,7 +409,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

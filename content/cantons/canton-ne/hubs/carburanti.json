@@ -4,14 +4,14 @@
   "section": "canton-ne",
   "canton": "NE",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "7c043a537f23526aa7e08d6665c445b5ceb9d6de87ec5454d7bd4218c737a4d4",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "172b84aae39ebc7625a8e6f4d5e3f1c5ede91477cff088197212ccb0eb11f0dc",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-11T13:21:21.000Z"
+      "carryUntilAt": "2026-12-12T10:53:49.000Z"
     }
   ],
   "locales": {
@@ -54,23 +54,29 @@
             },
             {
               "label": "Benzina 95 — Francia",
-              "value": "1,987 EUR/l",
-              "detail": "media regionale: minimo 1,867 EUR/l, 92 stazioni rilevate",
-              "date": "2026-12-04T13:32:33.000Z"
+              "value": "1,976 EUR/l",
+              "detail": "media regionale: minimo 1,835 EUR/l, 93 stazioni rilevate",
+              "date": "2026-12-05T10:53:49.000Z"
             },
             {
               "label": "Diesel — Francia",
-              "value": "2,058 EUR/l",
-              "detail": "media regionale: minimo 1,970 EUR/l, 98 stazioni rilevate",
-              "date": "2026-12-04T13:21:21.000Z"
+              "value": "2,046 EUR/l",
+              "detail": "media regionale: minimo 1,943 EUR/l, 98 stazioni rilevate",
+              "date": "2026-12-05T11:00:52.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Thielle: lucci e siluri sconsigliati a bambini e gestanti",
+          "url": "/articoli-neuchatel/thielle-pfas-lucci-siluri/",
+          "excerpt": "Le autorità sconsigliano lucci e siluri a bambini e donne incinte; nuove analisi dovranno guidare il risanamento.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
         {
           "title": "La Chaux-de-Fonds cerca alloggi per il 2027",
           "url": "/articoli-neuchatel/alloggi-chaux-de-fonds-2027/",
@@ -94,12 +100,6 @@
           "url": "/articoli-neuchatel/imprese-neuchateloise-rischio-supply-chain/",
           "excerpt": "L'indagine della CNCI del 12 novembre 2026 mostra che oltre il 71% delle imprese industriali neocastellanesi percepisce la dipendenza da alcuni fornitori come una vulnerabilità.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Tassazione coppie sposate: voto il 29 novembre",
-          "url": "/articoli-neuchatel/fiscalita-coppie-sposate-voto/",
-          "excerpt": "L'8 marzo scorso, gli svizzeri hanno accettato con il 54% l'imposizione individuale.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -112,7 +112,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "NE",
@@ -153,23 +153,29 @@
             },
             {
               "label": "Petrol 95 — France",
-              "value": "1.987 EUR/l",
-              "detail": "regional average: lowest 1.867 EUR/l, 92 stations surveyed",
-              "date": "2026-12-04T13:32:33.000Z"
+              "value": "1.976 EUR/l",
+              "detail": "regional average: lowest 1.835 EUR/l, 93 stations surveyed",
+              "date": "2026-12-05T10:53:49.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2.058 EUR/l",
-              "detail": "regional average: lowest 1.970 EUR/l, 98 stations surveyed",
-              "date": "2026-12-04T13:21:21.000Z"
+              "value": "2.046 EUR/l",
+              "detail": "regional average: lowest 1.943 EUR/l, 98 stations surveyed",
+              "date": "2026-12-05T11:00:52.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Thielle: pike and catfish discouraged for children and pregnant women",
+          "url": "/en/neuchatel-articles/pfas-thielle-pike-advisory/",
+          "excerpt": "The authorities advise against pike and catfish for children and pregnant women; new analyses should guide remediation.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
         {
           "title": "La Chaux-de-Fonds seeks accommodation for 2027",
           "url": "/en/neuchatel-articles/chaux-de-fonds-2027-accommodation/",
@@ -193,12 +199,6 @@
           "url": "/en/neuchatel-articles/neuchatel-companies-supply-chain-risk/",
           "excerpt": "The CNCI survey of November 12, 2026 shows that over 71% of Neo-Castilian industrial companies perceive dependence on certain suppliers as a vulnerability.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Taxation of married couples: vote on November 29",
-          "url": "/en/neuchatel-articles/taxation-married-couples-vote/",
-          "excerpt": "Last March 8, the Swiss approved individual taxation with 54%.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -211,7 +211,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "NE",
@@ -252,23 +252,29 @@
             },
             {
               "label": "Benzin 95 — Frankreich",
-              "value": "1.987 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.867 EUR/l, 92 erfasste Tankstellen",
-              "date": "2026-12-04T13:32:33.000Z"
+              "value": "1.976 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.835 EUR/l, 93 erfasste Tankstellen",
+              "date": "2026-12-05T10:53:49.000Z"
             },
             {
               "label": "Diesel — Frankreich",
-              "value": "2.058 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.970 EUR/l, 98 erfasste Tankstellen",
-              "date": "2026-12-04T13:21:21.000Z"
+              "value": "2.046 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.943 EUR/l, 98 erfasste Tankstellen",
+              "date": "2026-12-05T11:00:52.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Thielle: Hechte und Welse für Kinder und Schwangere nicht empfohlen",
+          "url": "/de/neuenburg-artikel/pfas-thielle-hechte-warnung/",
+          "excerpt": "Die Behörden raten Kindern und Schwangeren von Hechten und Welsen ab; neue Analysen sollen die Sanierung steuern.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
         {
           "title": "La Chaux-de-Fonds sucht Unterkünfte für 2027",
           "url": "/de/neuenburg-artikel/chaux-de-fonds-2027-unterkunft/",
@@ -292,12 +298,6 @@
           "url": "/de/neuenburg-artikel/neuenburg-unternehmen-lieferkettenrisiko/",
           "excerpt": "Die Erhebung der CNCI vom 12. November 2026 zeigt, dass mehr als 71% der neuenburgischen Industrieunternehmen die Abhängigkeit von bestimmten Lieferanten als eine Anfälligkeit wahrnehmen.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Besteuerung von Ehepaaren: Abstimmung am 29. November",
-          "url": "/de/neuenburg-artikel/besteuerung-verheirateter-paare-wahl/",
-          "excerpt": "Am 8. März haben die Schweizer der Individualbesteuerung mit 54% zugestimmt.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -310,7 +310,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "NE",
@@ -351,23 +351,29 @@
             },
             {
               "label": "Essence 95 — France",
-              "value": "1,987 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,867 EUR/l, 92 stations relevées",
-              "date": "2026-12-04T13:32:33.000Z"
+              "value": "1,976 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,835 EUR/l, 93 stations relevées",
+              "date": "2026-12-05T10:53:49.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2,058 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,970 EUR/l, 98 stations relevées",
-              "date": "2026-12-04T13:21:21.000Z"
+              "value": "2,046 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,943 EUR/l, 98 stations relevées",
+              "date": "2026-12-05T11:00:52.000Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Thielle : brochets et silures déconseillés aux enfants et aux femmes enceintes",
+          "url": "/fr/articles-neuchatel/pfas-thielle-brochets-alerte/",
+          "excerpt": "Les autorités déconseillent la consommation de brochets et de silures aux enfants et aux femmes enceintes ; de nouvelles analyses devront guider l’assainissement.",
+          "date": "2026-12-06T03:16:16.786Z"
+        },
         {
           "title": "La Chaux-de-Fonds cherche des hébergements pour 2027",
           "url": "/fr/articles-neuchatel/hebergement-chaux-de-fonds-2027/",
@@ -391,12 +397,6 @@
           "url": "/fr/articles-neuchatel/entreprises-neuchatel-defi-dependance/",
           "excerpt": "L’enquête de la CNCI du 12 novembre 2026 montre que plus de 71 % des entreprises industrielles neuchâteloises considèrent la dépendance à certains fournisseurs comme une vulnérabilité.",
           "date": "2026-11-12T10:41:49.182Z"
-        },
-        {
-          "title": "Imposition des couples mariés : vote le 29 novembre",
-          "url": "/fr/articles-neuchatel/fiscalite-couples-maries-vote/",
-          "excerpt": "Le 8 mars dernier, les Suisses ont accepté l’imposition individuelle à 54 %.",
-          "date": "2026-11-11T07:48:47.468Z"
         }
       ],
       "links": [
@@ -409,7 +409,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

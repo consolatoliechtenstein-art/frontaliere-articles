@@ -4,17 +4,17 @@
   "section": "canton-fr",
   "canton": "FR",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "60371f96609b178807be5f3927a1a032394339e9832f027054b20853faf87440",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "21e999f3dde2dcb1977534c867a6e430ae950d24dd07923d4d7c7a5f7f04876e",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "57",
+          "value": "59",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "In the footsteps of Saint Nicholas in the city",
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+            },
+            {
+              "label": "Journée des familles de la Saint-Nicolas à MEMO",
+              "detail": "Fribourg",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/journee-des-familles-de-la-saint-nicolas-a-memo/"
+            },
+            {
+              "label": "Maha Sadhana – La grande pratique",
+              "detail": "Yog' Altitude",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/this-that/les-paccots/maha-sadhana-la-grande-pratique_ADWLJJP"
+            },
+            {
+              "label": "St-Nicolas 2024",
+              "detail": "Case postale",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/st-nicolas-2024/"
+            },
+            {
+              "label": "Vitromusée Romont – Vitromatinée",
+              "detail": "Vitromusée Romont",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/museums/children/events/romont-fr/vitromusee-romont-vitromatinee_AjCLSAg"
+            },
+            {
+              "label": "2ème concert de l’Avent",
+              "detail": "Villars-sur-Glâne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/2eme-concert-de-lavent/"
             },
             {
               "label": "Saint-Nicolas Day in Bulle",
-              "detail": "Tréteaux de Chalamala, Bulle",
-              "date": "2026-12-05",
+              "detail": "Tréteaux de Chalamala, Bulle — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
             },
             {
               "label": "Marché de Noël à Jaun",
               "detail": "Jaun - Dorf, Jaun — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
             },
             {
               "label": "Christmas market in Gruyères",
               "detail": "La Gruyère Tourisme, Gruyères — in corso, ultimo giorno: 20 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
-            },
-            {
-              "label": "Hexvessel: Future Mythology",
-              "detail": "Museum HR Giger, Gruyères — in corso, ultimo giorno: 5 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
             },
             {
               "label": "Gastronomy fair « Goûts & Terroirs »",
               "detail": "Espace Gruyère, Bulle — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
-            },
-            {
-              "label": "Christmas Market in Bulle",
-              "detail": "Marché de Noël de Bulle, Bulle — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
-            },
-            {
-              "label": "Nova",
-              "detail": "Fribourg — in corso, ultimo giorno: 23 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
-            },
-            {
-              "label": "Quo vadis Europe?",
-              "detail": "PER 21 — in corso, ultimo giorno: 9 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
-            },
-            {
-              "label": "Contes et marionnettes",
-              "detail": "Fribourg",
               "date": "2026-12-06",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/friburgo/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -138,7 +138,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -160,7 +160,7 @@
           "url": "/eventi/friburgo/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "FR",
@@ -170,7 +170,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "57",
+          "value": "59",
           "note": "from the site’s events calendar"
         }
       ],
@@ -181,69 +181,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "In the footsteps of Saint Nicholas in the city",
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+            },
+            {
+              "label": "Journée des familles de la Saint-Nicolas à MEMO",
+              "detail": "Fribourg",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/journee-des-familles-de-la-saint-nicolas-a-memo/"
+            },
+            {
+              "label": "Maha Sadhana – La grande pratique",
+              "detail": "Yog' Altitude",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/this-that/les-paccots/maha-sadhana-la-grande-pratique_ADWLJJP"
+            },
+            {
+              "label": "St-Nicolas 2024",
+              "detail": "Case postale",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/st-nicolas-2024/"
+            },
+            {
+              "label": "Vitromusée Romont – Vitromatinée",
+              "detail": "Vitromusée Romont",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/museums/children/events/romont-fr/vitromusee-romont-vitromatinee_AjCLSAg"
+            },
+            {
+              "label": "2ème concert de l’Avent",
+              "detail": "Villars-sur-Glâne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/2eme-concert-de-lavent/"
             },
             {
               "label": "Saint-Nicolas Day in Bulle",
-              "detail": "Tréteaux de Chalamala, Bulle",
-              "date": "2026-12-05",
+              "detail": "Tréteaux de Chalamala, Bulle — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
             },
             {
               "label": "Marché de Noël à Jaun",
               "detail": "Jaun - Dorf, Jaun — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
             },
             {
               "label": "Christmas market in Gruyères",
               "detail": "La Gruyère Tourisme, Gruyères — ongoing, last day: 20 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
-            },
-            {
-              "label": "Hexvessel: Future Mythology",
-              "detail": "Museum HR Giger, Gruyères — ongoing, last day: 5 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
             },
             {
               "label": "Gastronomy fair « Goûts & Terroirs »",
               "detail": "Espace Gruyère, Bulle — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
-            },
-            {
-              "label": "Christmas Market in Bulle",
-              "detail": "Marché de Noël de Bulle, Bulle — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
-            },
-            {
-              "label": "Nova",
-              "detail": "Fribourg — ongoing, last day: 23 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
-            },
-            {
-              "label": "Quo vadis Europe?",
-              "detail": "PER 21 — ongoing, last day: 9 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
-            },
-            {
-              "label": "Contes et marionnettes",
-              "detail": "Fribourg",
               "date": "2026-12-06",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/fribourg/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -281,7 +281,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -303,7 +303,7 @@
           "url": "/en/events/fribourg/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "FR",
@@ -313,7 +313,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "57",
+          "value": "59",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -324,69 +324,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Auf den Spuren des Sankt Nikolaus in der Stadt",
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+            },
+            {
+              "label": "Familientag am Nikolaustag in MEMO",
+              "detail": "Fribourg",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/journee-des-familles-de-la-saint-nicolas-a-memo/"
+            },
+            {
+              "label": "Maha Sadhana – La grande pratique",
+              "detail": "Yog' Altitude",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/this-that/les-paccots/maha-sadhana-la-grande-pratique_ADWLJJP"
+            },
+            {
+              "label": "St-Nicolas 2024",
+              "detail": "Case postale",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/st-nicolas-2024/"
+            },
+            {
+              "label": "Vitromusée Romont – Vitromatinée",
+              "detail": "Vitromusée Romont",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/museums/children/events/romont-fr/vitromusee-romont-vitromatinee_AjCLSAg"
+            },
+            {
+              "label": "2ème concert de l’Avent",
+              "detail": "Villars-sur-Glâne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/2eme-concert-de-lavent/"
             },
             {
               "label": "Sankt Nikolaus Umzug",
-              "detail": "Tréteaux de Chalamala, Bulle",
-              "date": "2026-12-05",
+              "detail": "Tréteaux de Chalamala, Bulle — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
             },
             {
               "label": "Marché de Noël à Jaun",
               "detail": "Jaun - Dorf, Jaun — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
             },
             {
               "label": "Weihnachtsmarkt in Gruyères",
               "detail": "La Gruyère Tourisme, Gruyères — läuft, letzter Tag: 20. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
-            },
-            {
-              "label": "Hexvessel: Future Mythology",
-              "detail": "Museum HR Giger, Gruyères — läuft, letzter Tag: 5. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
             },
             {
               "label": "Schweizer Gastromesse für heimische Genüsse",
               "detail": "Espace Gruyère, Bulle — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
-            },
-            {
-              "label": "Weihnachtsmarkt in Bulle",
-              "detail": "Marché de Noël de Bulle, Bulle — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
-            },
-            {
-              "label": "Nova",
-              "detail": "Fribourg — läuft, letzter Tag: 23. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
-            },
-            {
-              "label": "Quo vadis Europe?",
-              "detail": "PER 21 — läuft, letzter Tag: 9. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
-            },
-            {
-              "label": "Contes et marionnettes",
-              "detail": "Fribourg",
               "date": "2026-12-06",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/freiburg/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -424,7 +424,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -446,7 +446,7 @@
           "url": "/de/veranstaltungen/freiburg/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "FR",
@@ -456,7 +456,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "57",
+          "value": "59",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -467,69 +467,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Sur les traces de Saint-Nicolas dans la ville",
+              "label": "Contes et marionnettes",
               "detail": "Fribourg",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/in-the-footsteps-of-saint-nicholas-in-the-city/"
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+            },
+            {
+              "label": "Journée des familles de la Saint-Nicolas à MEMO",
+              "detail": "Fribourg",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/journee-des-familles-de-la-saint-nicolas-a-memo/"
+            },
+            {
+              "label": "Maha Sadhana – La grande pratique",
+              "detail": "Yog' Altitude",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/this-that/les-paccots/maha-sadhana-la-grande-pratique_ADWLJJP"
+            },
+            {
+              "label": "St-Nicolas de Châtel-st-Denis",
+              "detail": "Case postale",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/st-nicolas-2024/"
+            },
+            {
+              "label": "Vitromusée Romont – Vitromatinée",
+              "detail": "Vitromusée Romont",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/museums/children/events/romont-fr/vitromusee-romont-vitromatinee_AjCLSAg"
+            },
+            {
+              "label": "2ème Concert de l’Avent",
+              "detail": "Villars-sur-Glâne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/2eme-concert-de-lavent/"
             },
             {
               "label": "La Saint-Nicolas à Bulle",
-              "detail": "Tréteaux de Chalamala, Bulle",
-              "date": "2026-12-05",
+              "detail": "Tréteaux de Chalamala, Bulle — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/fr-ch/decouvrir/manifestations/la-saint-nicolas-a-bulle/"
             },
             {
               "label": "Marché de Noël à Jaun",
               "detail": "Jaun - Dorf, Jaun — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/marche-de-noel-a-jaun/"
             },
             {
               "label": "Marché de Noël de Gruyères",
               "detail": "La Gruyère Tourisme, Gruyères — en cours, dernier jour : 20 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/christmas-market-in-gruyeres/"
-            },
-            {
-              "label": "Hexvessel: Future Mythology",
-              "detail": "Museum HR Giger, Gruyères — en cours, dernier jour : 5 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/gruyeres/hexvessel-future-mythology_AdXhTx4"
             },
             {
               "label": "Salon Suisse des Goûts et Terroirs",
               "detail": "Espace Gruyère, Bulle — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
-            },
-            {
-              "label": "Marché de Noël de Bulle",
-              "detail": "Marché de Noël de Bulle, Bulle — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-in-bulle/"
-            },
-            {
-              "label": "Nouvelle",
-              "detail": "Fribourg — en cours, dernier jour : 23 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/nova/"
-            },
-            {
-              "label": "Quo vadis Europe?",
-              "detail": "PER 21 — en cours, dernier jour : 9 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/events/this-that/fribourg/quo-vadis-europe_AP78MWg"
-            },
-            {
-              "label": "Contes et marionnettes",
-              "detail": "Fribourg",
               "date": "2026-12-06",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/contes-et-marionnettes/"
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/gastronomy-fair-gouts-terroirs/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/fribourg/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -567,7 +567,7 @@
               "url": "https://www.fr.ch/de/bkad/news/festival-kultur-schule-fkb-17000-schuelerinnen-schueler-und-lehrpersonen-werden-an-der-9-ausgabe-teilnehmen"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -589,7 +589,7 @@
           "url": "/fr/evenements/fribourg/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

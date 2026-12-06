@@ -4,17 +4,17 @@
   "section": "canton-gr",
   "canton": "GR",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "d1ecdb00a5f29aad488dd1dce6d19cbd236bbc995531cc0e695a9c03ca5f9683",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "859bc84f1dcae4bd6b1f9fd46e36336b335936e8a9a519127c93bd81c99b7d75",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "142",
+          "value": "139",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,68 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Concerto d'Avvento, \"Trio Bastian\"",
-              "detail": "Poschiavo",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
+              "label": "San Nicolao",
+              "detail": "6535 Roveredo GR",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/san-nicolao/"
             },
             {
-              "label": "Cross-country ski test days from Willy Sport",
-              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
+              "label": "Gottesdienst zum Zweiten Advent",
+              "detail": "Evang.-ref. Kirche Luzein, Luzein",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/luzein/gottesdienst-zum-zweiten-advent_A8MmYJH"
             },
             {
-              "label": "Mercato Natalizio di Grono",
-              "detail": "Grono",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
+              "label": "Gottesdienst zum Zweiten Advent",
+              "detail": "Evang.-ref. Kirche St. Antönien",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/st-antoenien/gottesdienst-zum-zweiten-advent_AdG79nK"
             },
             {
-              "label": "Inaugurazione della \"Haus zur Metzg",
-              "detail": "Haus zum Arcas",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
-            },
-            {
-              "label": "Crime Walk with Author Gabriela Kasperski",
-              "detail": "Pontresina",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
-            },
-            {
-              "label": "CEVI Jungschar Zizers",
-              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
-            },
-            {
-              "label": "Comedy & Beats",
-              "detail": "Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
-            },
-            {
-              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
-              "detail": "Andeer",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
-            },
-            {
-              "label": "ORIGEN | ALVETTA",
-              "detail": "Riom-Parsonz, Surses",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
-            },
-            {
-              "label": "Messa di veglia",
+              "label": "Hl. Messe am 2. Advent",
               "detail": "Katholische Kirchgemeinde Arosa, Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/hl-messe-am-2-advent_AYS8x9G"
+            },
+            {
+              "label": "Cult divin a Strada",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/strada/cult-divin-a-strada_AZBQUPR"
+            },
+            {
+              "label": "Märlistadt in Ilanz",
+              "detail": "Stadtbrunnen / Landsgemeindeplatz, Ilanz/Glion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/maerlistadt-in-ilanz/"
+            },
+            {
+              "label": "Charity Concert MG Madrisa",
+              "detail": "Klosters",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/charity-concert-mg-madrisa/"
+            },
+            {
+              "label": "Gottesdienst zum 2. Advent - Davos Dorf",
+              "detail": "Evang.-ref. Kirche St. Theodul, Davos",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/davos-dorf/gottesdienst-zum-2-advent-davos-dorf_A4nYbuZ"
+            },
+            {
+              "label": "Orgelmusik bei Kerzenlicht in der Kirche St. Luzi, Johannes Ebenbauer, Wien",
+              "detail": "Kirche St. Luzi, Chur",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orgelmusik-bei-kerzenlicht-in-der-kirche-st-luzi-johannes-ebenbauer-wien/"
+            },
+            {
+              "label": "St. Nicholas Market Samedan",
+              "detail": "Samedan",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/st-nicholas-market-samedan/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/grigioni/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -113,7 +112,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -124,16 +123,16 @@
           "date": "2026-11-13T12:59:39.920Z"
         },
         {
-          "title": "Innhub La Punt: apertura rimandata all'estate 2029",
-          "url": "/articoli-grigioni/innhub-la-punt-rinvio-apertura/",
-          "excerpt": "Apertura nell'estate 2029, sei mesi dopo il piano iniziale.",
-          "date": "2026-11-03T03:18:33.863Z"
-        },
-        {
           "title": "Lido Grono, apertura confermata per l'estate 2027",
           "url": "/articoli-grigioni/lido-grono-estate-2027/",
           "excerpt": "Lido Grono aprirà nell'estate 2027. La conferma riguarda la nuova piscina comunale e arriva mentre il cantiere prosegue.",
           "date": "2026-10-10T18:56:18.018Z"
+        },
+        {
+          "title": "Innhub La Punt: apertura rimandata all'estate 2029",
+          "url": "/articoli-grigioni/innhub-la-punt-rinvio-apertura/",
+          "excerpt": "Apertura nell'estate 2029, sei mesi dopo il piano iniziale.",
+          "date": "2026-11-03T03:18:33.863Z"
         },
         {
           "title": "Aprire attività nel Canton Grigioni: registro e costi",
@@ -177,7 +176,7 @@
           "url": "/eventi/grigioni/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "GR",
@@ -187,7 +186,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "142",
+          "value": "139",
           "note": "from the site’s events calendar"
         }
       ],
@@ -198,69 +197,68 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Concerto d'Avvento, \"Trio Bastian\"",
-              "detail": "Poschiavo",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
+              "label": "San Nicolao",
+              "detail": "6535 Roveredo GR",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/san-nicolao/"
             },
             {
-              "label": "Cross-country ski test days from Willy Sport",
-              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
+              "label": "Worship Service for the Second Sunday of Advent",
+              "detail": "Evang.-ref. Kirche Luzein, Luzein",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/luzein/gottesdienst-zum-zweiten-advent_A8MmYJH"
             },
             {
-              "label": "Mercato Natalizio di Grono",
-              "detail": "Grono",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
+              "label": "Worship Service for the Second Sunday of Advent",
+              "detail": "Evang.-ref. Kirche St. Antönien",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/st-antoenien/gottesdienst-zum-zweiten-advent_AdG79nK"
             },
             {
-              "label": "Opening of \"Haus zur Metzg\"",
-              "detail": "Haus zum Arcas",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
-            },
-            {
-              "label": "Crime Walk with Author Gabriela Kasperski",
-              "detail": "Pontresina",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
-            },
-            {
-              "label": "CEVIung",
-              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
-            },
-            {
-              "label": "Comedy & Beats",
-              "detail": "Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
-            },
-            {
-              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
-              "detail": "Andeer",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
-            },
-            {
-              "label": "ORIGEN | ALVETTA",
-              "detail": "Riom-Parsonz, Surses",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
-            },
-            {
-              "label": "Vigil mass",
+              "label": "Holy Masses on the Second Sunday of Advent",
               "detail": "Katholische Kirchgemeinde Arosa, Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/hl-messe-am-2-advent_AYS8x9G"
+            },
+            {
+              "label": "Cult divin a Strada",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/strada/cult-divin-a-strada_AZBQUPR"
+            },
+            {
+              "label": "Märlistadt in Ilanz",
+              "detail": "Stadtbrunnen / Landsgemeindeplatz, Ilanz/Glion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/maerlistadt-in-ilanz/"
+            },
+            {
+              "label": "Charity Concert MG Madrisa",
+              "detail": "Klosters",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/charity-concert-mg-madrisa/"
+            },
+            {
+              "label": "Worship Service for the Second Sunday of Advent - Davos Dorf",
+              "detail": "Evang.-ref. Kirche St. Theodul, Davos",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/davos-dorf/gottesdienst-zum-2-advent-davos-dorf_A4nYbuZ"
+            },
+            {
+              "label": "Orgelmusik bei Kerzenlicht in der Kirche St. Luzi, Johannes Ebenbauer, Wien",
+              "detail": "Kirche St. Luzi, Chur",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orgelmusik-bei-kerzenlicht-in-der-kirche-st-luzi-johannes-ebenbauer-wien/"
+            },
+            {
+              "label": "St. Nicholas Market Samedan",
+              "detail": "Samedan",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/st-nicholas-market-samedan/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/graubunden/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -273,7 +271,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -284,16 +282,16 @@
           "date": "2026-11-13T12:59:39.920Z"
         },
         {
-          "title": "Innhub La Punt: opening postponed to summer 2029",
-          "url": "/en/graubunden-articles/innhub-la-punt-opening-delay/",
-          "excerpt": "Opening in summer 2029, six months later than initially planned.",
-          "date": "2026-11-03T03:18:33.863Z"
-        },
-        {
           "title": "Lido Grono, opening confirmed for summer 2027",
           "url": "/en/graubunden-articles/grono-pool-opening-2027/",
           "excerpt": "Lido Grono will open in the summer of 2027. The confirmation concerns the new municipal pool and arrives while the construction site continues.",
           "date": "2026-10-10T18:56:18.018Z"
+        },
+        {
+          "title": "Innhub La Punt: opening postponed to summer 2029",
+          "url": "/en/graubunden-articles/innhub-la-punt-opening-delay/",
+          "excerpt": "Opening in summer 2029, six months later than initially planned.",
+          "date": "2026-11-03T03:18:33.863Z"
         },
         {
           "title": "Opening a business in the Canton of Graubünden: register and costs",
@@ -337,7 +335,7 @@
           "url": "/en/events/graubunden/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "GR",
@@ -347,7 +345,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "142",
+          "value": "139",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -358,69 +356,68 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Concerto d'Avvento, \"Trio Bastian\"",
-              "detail": "Poschiavo",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
+              "label": "San Nicolao",
+              "detail": "6535 Roveredo GR",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/san-nicolao/"
             },
             {
-              "label": "Langlauf-Testtage von Willy Sport",
-              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
+              "label": "Gottesdienst am zweiten Adventssonntag",
+              "detail": "Evang.-ref. Kirche Luzein, Luzein",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/luzein/gottesdienst-zum-zweiten-advent_A8MmYJH"
             },
             {
-              "label": "Mercato Natalizio di Grono",
-              "detail": "Grono",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
+              "label": "Gottesdienst am zweiten Adventssonntag",
+              "detail": "Evang.-ref. Kirche St. Antönien",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/st-antoenien/gottesdienst-zum-zweiten-advent_AdG79nK"
             },
             {
-              "label": "Eröffnung \"Haus zur Metzg\"",
-              "detail": "Haus zum Arcas",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
-            },
-            {
-              "label": "Krimispaziergang mit Autorin Gabriela Kasperski",
-              "detail": "Pontresina",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
-            },
-            {
-              "label": "CEVI ①ungschar Zizers",
-              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
-            },
-            {
-              "label": "Comedy & Beats",
-              "detail": "Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
-            },
-            {
-              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
-              "detail": "Andeer",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
-            },
-            {
-              "label": "ORIGEN | ALVETTA",
-              "detail": "Riom-Parsonz, Surses",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
-            },
-            {
-              "label": "Vigilmesse",
+              "label": "Heilige Messen am 2. Advent",
               "detail": "Katholische Kirchgemeinde Arosa, Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/hl-messe-am-2-advent_AYS8x9G"
+            },
+            {
+              "label": "Cult divin a Strada",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/strada/cult-divin-a-strada_AZBQUPR"
+            },
+            {
+              "label": "Märlistadt in Ilanz",
+              "detail": "Stadtbrunnen / Landsgemeindeplatz, Ilanz/Glion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/maerlistadt-in-ilanz/"
+            },
+            {
+              "label": "Wohltätigkeitskonzert der MG Madrisa",
+              "detail": "Klosters",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/charity-concert-mg-madrisa/"
+            },
+            {
+              "label": "Gottesdienst am 2. Advent – Davos Dorf",
+              "detail": "Evang.-ref. Kirche St. Theodul, Davos",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/davos-dorf/gottesdienst-zum-2-advent-davos-dorf_A4nYbuZ"
+            },
+            {
+              "label": "Orgelmusik bei Kerzenlicht in der Kirche St. Luzi, Johannes Ebenbauer, Wien",
+              "detail": "Kirche St. Luzi, Chur",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orgelmusik-bei-kerzenlicht-in-der-kirche-st-luzi-johannes-ebenbauer-wien/"
+            },
+            {
+              "label": "St. Nikolausmarkt Samedan",
+              "detail": "Samedan",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/st-nicholas-market-samedan/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/graubunden/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -433,7 +430,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -444,16 +441,16 @@
           "date": "2026-11-13T12:59:39.920Z"
         },
         {
-          "title": "Innhub La Punt: Eröffnung auf den Sommer 2029 verschoben",
-          "url": "/de/graubunden-artikel/innhub-la-punt-eroeffnung-verschoben/",
-          "excerpt": "Eröffnung im Sommer 2029, sechs Monate später als ursprünglich geplant.",
-          "date": "2026-11-03T03:18:33.863Z"
-        },
-        {
           "title": "Lido Grono, Eröffnung für den Sommer 2027 bestätigt",
           "url": "/de/graubunden-artikel/grono-schwimmbad-2027/",
           "excerpt": "Lido Grono wird im Sommer 2027 eröffnet. Die Bestätigung betrifft das neue städtische Schwimmbad und kommt, während die Baustelle fortgesetzt wird.",
           "date": "2026-10-10T18:56:18.018Z"
+        },
+        {
+          "title": "Innhub La Punt: Eröffnung auf den Sommer 2029 verschoben",
+          "url": "/de/graubunden-artikel/innhub-la-punt-eroeffnung-verschoben/",
+          "excerpt": "Eröffnung im Sommer 2029, sechs Monate später als ursprünglich geplant.",
+          "date": "2026-11-03T03:18:33.863Z"
         },
         {
           "title": "Geschäftsgründung im Kanton Graubünden: Registrierung und Kosten",
@@ -497,7 +494,7 @@
           "url": "/de/veranstaltungen/graubunden/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "GR",
@@ -507,7 +504,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "142",
+          "value": "139",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -518,69 +515,68 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Concerto d'Avvento, \"Trio Bastian\"",
-              "detail": "Poschiavo",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-davvento-trio-bastian/"
+              "label": "San Nicolao",
+              "detail": "6535 Roveredo GR",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/san-nicolao/"
             },
             {
-              "label": "Cross-country ski test days from Willy Sport",
-              "detail": "Langlaufzentrum La Resgia - Zuoz, Zuoz",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/cross-country-ski-test-days-from-willy-sport/"
+              "label": "Office religieux du deuxième dimanche de l'Avent",
+              "detail": "Evang.-ref. Kirche Luzein, Luzein",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/luzein/gottesdienst-zum-zweiten-advent_A8MmYJH"
             },
             {
-              "label": "Mercato Natalizio di Grono",
-              "detail": "Grono",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mercato-natalizio-di-grono/"
+              "label": "Office religieux du deuxième dimanche de l'Avent",
+              "detail": "Evang.-ref. Kirche St. Antönien",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/st-antoenien/gottesdienst-zum-zweiten-advent_AdG79nK"
             },
             {
-              "label": "Ouverture de la \"Haus zur Metzg",
-              "detail": "Haus zum Arcas",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/apertura-della-haus-zur-metzg-a-coira/"
-            },
-            {
-              "label": "Crime Walk with Author Gabriela Kasperski",
-              "detail": "Pontresina",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/crime-walk-with-author-gabriela-kasperski/"
-            },
-            {
-              "label": "Céviande",
-              "detail": "Evang.-ref. Kirchgemeindehaus Zizers, Zizers",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/zizers/cevi-jungschar-zizers_AxsuuV3"
-            },
-            {
-              "label": "Comedy & Beats",
-              "detail": "Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/comedy-beats/"
-            },
-            {
-              "label": "Buchpräsentation \"Starke Stimmen - Frauen in der Bünder Musikkultur\"",
-              "detail": "Andeer",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/buchpraesentation-starke-stimmen-frauen-in-der-buender-musikkultur/"
-            },
-            {
-              "label": "ORIGEN | ALVETTA",
-              "detail": "Riom-Parsonz, Surses",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/origen-alvetta/"
-            },
-            {
-              "label": "messe de la veille",
+              "label": "Messes du 2e dimanche de l'Avent",
               "detail": "Katholische Kirchgemeinde Arosa, Arosa",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/vorabendmesse_AH5d5F2"
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/arosa/hl-messe-am-2-advent_AYS8x9G"
+            },
+            {
+              "label": "Cult divin a Strada",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/strada/cult-divin-a-strada_AZBQUPR"
+            },
+            {
+              "label": "Märlistadt in Ilanz",
+              "detail": "Stadtbrunnen / Landsgemeindeplatz, Ilanz/Glion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/maerlistadt-in-ilanz/"
+            },
+            {
+              "label": "Charity Concert MG Madrisa",
+              "detail": "Klosters",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/charity-concert-mg-madrisa/"
+            },
+            {
+              "label": "Office religieux du 2e dimanche de l'Avent - Davos Dorf",
+              "detail": "Evang.-ref. Kirche St. Theodul, Davos",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/davos-dorf/gottesdienst-zum-2-advent-davos-dorf_A4nYbuZ"
+            },
+            {
+              "label": "Orgelmusik bei Kerzenlicht in der Kirche St. Luzi, Johannes Ebenbauer, Wien",
+              "detail": "Kirche St. Luzi, Chur",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orgelmusik-bei-kerzenlicht-in-der-kirche-st-luzi-johannes-ebenbauer-wien/"
+            },
+            {
+              "label": "St. Nicholas Market Samedan",
+              "detail": "Samedan",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/st-nicholas-market-samedan/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/grisons/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -593,7 +589,7 @@
               "url": "https://www.gr.ch/DE/Medien/Mitteilungen/MMStaka/2026/Seiten/2026110901.aspx"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -604,16 +600,16 @@
           "date": "2026-11-13T12:59:39.920Z"
         },
         {
-          "title": "Innhub La Punt : ouverture reportée à l’été 2029",
-          "url": "/fr/articles-grisons/innhub-la-punt-report-ouverture/",
-          "excerpt": "Ouverture à l’été 2029, six mois plus tard que prévu initialement.",
-          "date": "2026-11-03T03:18:33.863Z"
-        },
-        {
           "title": "Lido Grono, ouverture confirmée pour l'été 2027",
           "url": "/fr/articles-grisons/piscine-grono-ete-2027/",
           "excerpt": "Lido Grono ouvrira ses portes à l'été 2027. La confirmation concerne la nouvelle piscine municipale et arrive alors que le chantier se poursuit.",
           "date": "2026-10-10T18:56:18.018Z"
+        },
+        {
+          "title": "Innhub La Punt : ouverture reportée à l’été 2029",
+          "url": "/fr/articles-grisons/innhub-la-punt-report-ouverture/",
+          "excerpt": "Ouverture à l’été 2029, six mois plus tard que prévu initialement.",
+          "date": "2026-11-03T03:18:33.863Z"
         },
         {
           "title": "Ouverture d’une entreprise dans le canton des Grisons : registre et coûts",
@@ -657,7 +653,7 @@
           "url": "/fr/evenements/grisons/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

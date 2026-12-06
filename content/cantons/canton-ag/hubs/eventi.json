@@ -4,12 +4,12 @@
   "section": "canton-ag",
   "canton": "AG",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "49ada343d786dda0f416dec50d29188cab6a037c92e3b2e1f80dfe7563ad49ae",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "37dee557a6090e60a64cda05a02e584dad94e6ff4d806649bbee1e6c75d1e9cf",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "82",
+          "value": "80",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Weihnachtssingen im Kindermuseum",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
+              "label": "PhiloThiK – Geld",
+              "detail": "ThiK Theater im Kornhaus, Baden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/baden/philothik-geld_ALRPkpH"
             },
             {
-              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
-              "detail": "Kunsthaus Zofigen, Zofingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
-            },
-            {
-              "label": "Mercatino di Natale di Villa Boveri - Mercatino dell'artigianato",
-              "detail": "Villa Boveri, Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
+              "label": "Jubiläumskonzert - 50 Jahre TURMBLÄSER AARAU",
+              "detail": "Reformierte Kirche, Aarau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/jubilaeumskonzert-50-jahre-turmblaeser-aarau/"
             },
             {
               "label": "Nauer’s Weinfestival - Alles für Geniesser",
-              "detail": "Bremgarten",
-              "date": "2026-12-05",
+              "detail": "Bremgarten — in corso, ultimo giorno: 20 dicembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Altstadtrundgang",
-              "detail": "Metzgergasse 2, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
+              "label": "Weihnachtsmarkt Bad Zurzach",
+              "detail": "Bad Zurzach, Zurzach — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/weihnachtsmarkt-bad-zurzach/"
             },
             {
-              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
-              "detail": "Bistro Villa, Oftringen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
+              "label": "31. WEIHNACHTS- und CHRISTKINDL-MÄRT Bremgarten",
+              "detail": "Obere Altstadt — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachts-und-christkindl-maert-bremgarten/"
             },
             {
-              "label": "Jugendchor Baden Plus singt adventliche Lieder",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
+              "label": "Cherzemeer und Städtligschichte",
+              "detail": "Mellingen — in corso, ultimo giorno: 16 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cherzemeer-und-staedtligschichte-1/"
             },
             {
-              "label": "Soul2Funk – pure Energie!",
-              "detail": "Hotel Schützen, Rheinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
+              "label": "Weihnachtszauberwelt im Chrüterstübli",
+              "detail": "Mandach — in corso, ultimo giorno: 22 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtszauberwelt-im-chrueterstuebli/"
             },
             {
-              "label": "Nubya & Band",
-              "detail": "Konservi, Seon",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
+              "label": "Klingender Adventskalender",
+              "detail": "Stadtkirche Aarau, Aarau — in corso, ultimo giorno: 24 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/klingender-adventskalender/"
             },
             {
-              "label": "Lo & Leduc (CH)",
-              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
+              "label": "Thai Magic Dinner",
+              "detail": "Baden — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+            },
+            {
+              "label": "50 Jahre Aarauer Kerzenziehen 2026",
+              "detail": "Aarau — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/50-jahre-aarauer-kerzenziehen-2026/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/argovia/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/argovia/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "AG",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "82",
+          "value": "80",
           "note": "from the site’s events calendar"
         }
       ],
@@ -138,69 +138,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Weihnachtssingen im Kindermuseum",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
+              "label": "PhiloThiK – Geld",
+              "detail": "ThiK Theater im Kornhaus, Baden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/baden/philothik-geld_ALRPkpH"
             },
             {
-              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
-              "detail": "Kunsthaus Zofigen, Zofingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
-            },
-            {
-              "label": "Villa Boveri Christmas market - Craft market",
-              "detail": "Villa Boveri, Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
+              "label": "Jubiläumskonzert - 50 Jahre TURMBLÄSER AARAU",
+              "detail": "Reformierte Kirche, Aarau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/jubilaeumskonzert-50-jahre-turmblaeser-aarau/"
             },
             {
               "label": "Nauer’s Weinfestival - Alles für Geniesser",
-              "detail": "Bremgarten",
-              "date": "2026-12-05",
+              "detail": "Bremgarten — ongoing, last day: 20 December 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Altstadtrundgang",
-              "detail": "Metzgergasse 2, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
+              "label": "Weihnachtsmarkt Bad Zurzach",
+              "detail": "Bad Zurzach, Zurzach — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/weihnachtsmarkt-bad-zurzach/"
             },
             {
-              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
-              "detail": "Bistro Villa, Oftringen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
+              "label": "31. WEIHNACHTS- und CHRISTKINDL-MÄRT Bremgarten",
+              "detail": "Obere Altstadt — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachts-und-christkindl-maert-bremgarten/"
             },
             {
-              "label": "Jugendchor Baden Plus singt adventliche Lieder",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
+              "label": "Cherzemeer und Städtligschichte",
+              "detail": "Mellingen — ongoing, last day: 16 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cherzemeer-und-staedtligschichte-1/"
             },
             {
-              "label": "Soul2Funk – pure Energie!",
-              "detail": "Hotel Schützen, Rheinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
+              "label": "Weihnachtszauberwelt im Chrüterstübli",
+              "detail": "Mandach — ongoing, last day: 22 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtszauberwelt-im-chrueterstuebli/"
             },
             {
-              "label": "Nubya & Band",
-              "detail": "Konservi, Seon",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
+              "label": "Klingender Adventskalender",
+              "detail": "Stadtkirche Aarau, Aarau — ongoing, last day: 24 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/klingender-adventskalender/"
             },
             {
-              "label": "Lo & Leduc (CH)",
-              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
+              "label": "Thai Magic Dinner",
+              "detail": "Baden — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+            },
+            {
+              "label": "50 Jahre Aarauer Kerzenziehen 2026",
+              "detail": "Aarau — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/50-jahre-aarauer-kerzenziehen-2026/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/aargau/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/aargau/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "AG",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "82",
+          "value": "80",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -243,69 +243,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Weihnachtssingen im Kindermuseum",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
+              "label": "PhiloThiK – Geld",
+              "detail": "ThiK Theater im Kornhaus, Baden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/baden/philothik-geld_ALRPkpH"
             },
             {
-              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
-              "detail": "Kunsthaus Zofigen, Zofingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
-            },
-            {
-              "label": "Weihnachtsmarkt Villa Boveri - Handwerksmarkt",
-              "detail": "Villa Boveri, Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
+              "label": "Jubiläumskonzert - 50 Jahre TURMBLÄSER AARAU",
+              "detail": "Reformierte Kirche, Aarau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/jubilaeumskonzert-50-jahre-turmblaeser-aarau/"
             },
             {
               "label": "Nauer’s Weinfestival - Alles für Geniesser",
-              "detail": "Bremgarten",
-              "date": "2026-12-05",
+              "detail": "Bremgarten — läuft, letzter Tag: 20. Dezember 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Altstadtrundgang",
-              "detail": "Metzgergasse 2, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
+              "label": "Weihnachtsmarkt Bad Zurzach",
+              "detail": "Bad Zurzach, Zurzach — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/weihnachtsmarkt-bad-zurzach/"
             },
             {
-              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
-              "detail": "Bistro Villa, Oftringen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
+              "label": "31. WEIHNACHTS- und CHRISTKINDL-MÄRT Bremgarten",
+              "detail": "Obere Altstadt — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachts-und-christkindl-maert-bremgarten/"
             },
             {
-              "label": "Jugendchor Baden Plus singt adventliche Lieder",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
+              "label": "Cherzemeer und Städtligschichte",
+              "detail": "Mellingen — läuft, letzter Tag: 16. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cherzemeer-und-staedtligschichte-1/"
             },
             {
-              "label": "Soul2Funk – pure Energie!",
-              "detail": "Hotel Schützen, Rheinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
+              "label": "Weihnachtszauberwelt im Chrüterstübli",
+              "detail": "Mandach — läuft, letzter Tag: 22. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtszauberwelt-im-chrueterstuebli/"
             },
             {
-              "label": "Nubya & Band",
-              "detail": "Konservi, Seon",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
+              "label": "Klingender Adventskalender",
+              "detail": "Stadtkirche Aarau, Aarau — läuft, letzter Tag: 24. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/klingender-adventskalender/"
             },
             {
-              "label": "Lo & Leduc (CH)",
-              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
+              "label": "Thai Magic Duo Dinner",
+              "detail": "Baden — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+            },
+            {
+              "label": "50 Jahre Aarauer Kerzenziehen 2026",
+              "detail": "Aarau — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/50-jahre-aarauer-kerzenziehen-2026/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/aargau/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/aargau/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "AG",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "82",
+          "value": "80",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -348,69 +348,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Weihnachtssingen im Kindermuseum",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtssingen-im-kindermuseum/"
+              "label": "PhiloThiK – Geld",
+              "detail": "ThiK Theater im Kornhaus, Baden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/baden/philothik-geld_ALRPkpH"
             },
             {
-              "label": "Kreislauf - Lea Vetter und Hansruedi Steiner",
-              "detail": "Kunsthaus Zofigen, Zofingen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kreislauf-lea-vetter-und-hansruedi-steiner/"
-            },
-            {
-              "label": "Marché de Noël Villa Boveri - Marché artisanal",
-              "detail": "Villa Boveri, Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachtsmarkt-villa-boveri-handwerksmarkt/"
+              "label": "Jubiläumskonzert - 50 Jahre TURMBLÄSER AARAU",
+              "detail": "Reformierte Kirche, Aarau",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/jubilaeumskonzert-50-jahre-turmblaeser-aarau/"
             },
             {
               "label": "Nauer’s Weinfestival - Alles für Geniesser",
-              "detail": "Bremgarten",
-              "date": "2026-12-05",
+              "detail": "Bremgarten — en cours, dernier jour : 20 décembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/nauers-weinfestival-alles-fuer-geniesser-1/"
             },
             {
-              "label": "Altstadtrundgang",
-              "detail": "Metzgergasse 2, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/altstadtrundgang-14/"
+              "label": "Weihnachtsmarkt Bad Zurzach",
+              "detail": "Bad Zurzach, Zurzach — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/weihnachtsmarkt-bad-zurzach/"
             },
             {
-              "label": "Chris Regez & Guitar Mike: Live in Oftringen (AG)",
-              "detail": "Bistro Villa, Oftringen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/oftringen/chris-regez-und-guitar-mike-live-in-oftringen-ag_A8fihEJ"
+              "label": "31. WEIHNACHTS- und CHRISTKINDL-MÄRT Bremgarten",
+              "detail": "Obere Altstadt — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weihnachts-und-christkindl-maert-bremgarten/"
             },
             {
-              "label": "Jugendchor Baden Plus singt adventliche Lieder",
-              "detail": "Baden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jugendchor-baden-plus-singt-adventliche-lieder/"
+              "label": "Cherzemeer und Städtligschichte",
+              "detail": "Mellingen — en cours, dernier jour : 16 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/cherzemeer-und-staedtligschichte-1/"
             },
             {
-              "label": "Soul2Funk – pure Energie!",
-              "detail": "Hotel Schützen, Rheinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/rheinfelden/soul2funk-pure-energie_AGbNMR8"
+              "label": "Weihnachtszauberwelt im Chrüterstübli",
+              "detail": "Mandach — en cours, dernier jour : 22 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/weihnachtszauberwelt-im-chrueterstuebli/"
             },
             {
-              "label": "Nubya & Band",
-              "detail": "Konservi, Seon",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/seon/nubya-und-band_AgkfNxV"
+              "label": "Klingender Adventskalender",
+              "detail": "Stadtkirche Aarau, Aarau — en cours, dernier jour : 24 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/klingender-adventskalender/"
             },
             {
-              "label": "Lo & Leduc (CH)",
-              "detail": "KiFF - Kultur in der Futterfabrik, Aarau",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/alternativ/aarau/lo-und-leduc-ch_AfcNus5"
+              "label": "Thai Magic Dinner",
+              "detail": "Baden — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/thai-magic-dinner/"
+            },
+            {
+              "label": "50 Jahre Aarauer Kerzenziehen 2026",
+              "detail": "Aarau — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/50-jahre-aarauer-kerzenziehen-2026/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/argovie/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/argovie/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

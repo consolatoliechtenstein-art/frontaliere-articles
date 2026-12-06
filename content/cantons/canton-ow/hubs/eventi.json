@@ -4,12 +4,12 @@
   "section": "canton-ow",
   "canton": "OW",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "31c5cea2a7c5c55429cc5ef413321866be519939f2684ebd0e746da154751603",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "b04edbd4d075e38666179a14881c0269457f911a40f9ea6fccbe2f712401870d",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "27",
+          "value": "26",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -32,36 +32,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Samiglais auf dem Spielplatz",
-              "detail": "Rägäbogäspielplatz, Giswil, Giswil",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/87058"
-            },
-            {
-              "label": "Samigloisbesuche",
-              "detail": "Verschiedene Orte in Sachseln, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/91759"
-            },
-            {
-              "label": "Weihnachtsmarkt",
-              "detail": "Dorfplatz, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/92797"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — in corso, ultimo giorno: 13 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — in corso, ultimo giorno: 13 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
-            },
             {
               "label": "Samichlauseinzug Sarnen 2026",
               "detail": "Dorf Sarnen, Sarnen, Sarnen",
@@ -91,11 +61,41 @@
               "detail": "Restaurant Wasserfall, Engelberg",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/engelberg/live-im-restaurant-wasserfall-handorgel-duo-churz-laetz_AEZg84t"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
+            },
+            {
+              "label": "Jassnachmittag, SKIP-BO und DOG",
+              "detail": "Felsenheim, Sachseln, Sachseln",
+              "date": "2026-12-07",
+              "url": "https://www.ow.ch/anlaesseaktuelles/90937"
+            },
+            {
+              "label": "Christbaummarkt",
+              "detail": "Kollegi-Gärtnerei Sarnen, Sarnen, Sarnen",
+              "date": "2026-12-10",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94387"
+            },
+            {
+              "label": "Adventskonzert Musikgesellschaft Giswil",
+              "detail": "Kirche St. Anton, Grossteil, Giswil, Giswil",
+              "date": "2026-12-12",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94786"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/obvaldo/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/obvaldo/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "OW",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "27",
+          "value": "26",
           "note": "from the site’s events calendar"
         }
       ],
@@ -137,36 +137,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Samiglais auf dem Spielplatz",
-              "detail": "Rägäbogäspielplatz, Giswil, Giswil",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/87058"
-            },
-            {
-              "label": "Samigloisbesuche",
-              "detail": "Verschiedene Orte in Sachseln, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/91759"
-            },
-            {
-              "label": "Weihnachtsmarkt",
-              "detail": "Dorfplatz, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/92797"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — ongoing, last day: 13 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — ongoing, last day: 13 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
-            },
             {
               "label": "Samichlauseinzug Sarnen 2026",
               "detail": "Dorf Sarnen, Sarnen, Sarnen",
@@ -196,11 +166,41 @@
               "detail": "Restaurant Wasserfall, Engelberg",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/engelberg/live-im-restaurant-wasserfall-handorgel-duo-churz-laetz_AEZg84t"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
+            },
+            {
+              "label": "Jassnachmittag, SKIP-BO und DOG",
+              "detail": "Felsenheim, Sachseln, Sachseln",
+              "date": "2026-12-07",
+              "url": "https://www.ow.ch/anlaesseaktuelles/90937"
+            },
+            {
+              "label": "Christbaummarkt",
+              "detail": "Kollegi-Gärtnerei Sarnen, Sarnen, Sarnen",
+              "date": "2026-12-10",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94387"
+            },
+            {
+              "label": "Adventskonzert Musikgesellschaft Giswil",
+              "detail": "Kirche St. Anton, Grossteil, Giswil, Giswil",
+              "date": "2026-12-12",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94786"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/obwalden/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/obwalden/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "OW",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "27",
+          "value": "26",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -242,36 +242,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "Samiglais auf dem Spielplatz",
-              "detail": "Rägäbogäspielplatz, Giswil, Giswil",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/87058"
-            },
-            {
-              "label": "Samigloisbesuche",
-              "detail": "Verschiedene Orte in Sachseln, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/91759"
-            },
-            {
-              "label": "Weihnachtsmarkt",
-              "detail": "Dorfplatz, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/92797"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — läuft, letzter Tag: 13. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — läuft, letzter Tag: 13. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
-            },
             {
               "label": "Samichlauseinzug Sarnen 2026",
               "detail": "Dorf Sarnen, Sarnen, Sarnen",
@@ -301,11 +271,41 @@
               "detail": "Restaurant Wasserfall, Engelberg",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/engelberg/live-im-restaurant-wasserfall-handorgel-duo-churz-laetz_AEZg84t"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
+            },
+            {
+              "label": "Jassnachmittag, SKIP-BO und DOG",
+              "detail": "Felsenheim, Sachseln, Sachseln",
+              "date": "2026-12-07",
+              "url": "https://www.ow.ch/anlaesseaktuelles/90937"
+            },
+            {
+              "label": "Christbaummarkt",
+              "detail": "Kollegi-Gärtnerei Sarnen, Sarnen, Sarnen",
+              "date": "2026-12-10",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94387"
+            },
+            {
+              "label": "Adventskonzert Musikgesellschaft Giswil",
+              "detail": "Kirche St. Anton, Grossteil, Giswil, Giswil",
+              "date": "2026-12-12",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94786"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/obwalden/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/obwalden/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "OW",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "27",
+          "value": "26",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -347,36 +347,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Samiglais auf dem Spielplatz",
-              "detail": "Rägäbogäspielplatz, Giswil, Giswil",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/87058"
-            },
-            {
-              "label": "Samigloisbesuche",
-              "detail": "Verschiedene Orte in Sachseln, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/91759"
-            },
-            {
-              "label": "Weihnachtsmarkt",
-              "detail": "Dorfplatz, Sachseln, Sachseln",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/92797"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — en cours, dernier jour : 13 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
-            },
-            {
-              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
-              "detail": "altes Spritzenhaus, Sarnen, Sarnen — en cours, dernier jour : 13 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
-            },
             {
               "label": "Samichlauseinzug Sarnen 2026",
               "detail": "Dorf Sarnen, Sarnen, Sarnen",
@@ -406,11 +376,41 @@
               "detail": "Restaurant Wasserfall, Engelberg",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/engelberg/live-im-restaurant-wasserfall-handorgel-duo-churz-laetz_AEZg84t"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94942"
+            },
+            {
+              "label": "Kerzenziehen / Freizeitzentrum Obwalden",
+              "detail": "altes Spritzenhaus, Sarnen, Sarnen — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94957"
+            },
+            {
+              "label": "Jassnachmittag, SKIP-BO und DOG",
+              "detail": "Felsenheim, Sachseln, Sachseln",
+              "date": "2026-12-07",
+              "url": "https://www.ow.ch/anlaesseaktuelles/90937"
+            },
+            {
+              "label": "Christbaummarkt",
+              "detail": "Kollegi-Gärtnerei Sarnen, Sarnen, Sarnen",
+              "date": "2026-12-10",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94387"
+            },
+            {
+              "label": "Adventskonzert Musikgesellschaft Giswil",
+              "detail": "Kirche St. Anton, Grossteil, Giswil, Giswil",
+              "date": "2026-12-12",
+              "url": "https://www.ow.ch/anlaesseaktuelles/94786"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/obwald/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/obwald/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

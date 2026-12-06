@@ -19,7 +19,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detectLanguageWithConfidence } from '../../generator/scripts/lib/detect-language.mjs';
 import '../../host/cantonSectionsBootstrap.mjs';
-import { CORPUS_SECTIONS } from '../lib/corpus-sections.mjs';
+import { CORPUS_SECTIONS, sectionSourceSurfaces } from '../lib/corpus-sections.mjs';
+import { parseLocalizedArticleSlugMap } from '../lib/article-slug-uniqueness.mjs';
 import { floorFrom } from '../lib/corpus-floors.mjs';
 import { extractBodyFields } from '../lib/article-body-api.mjs';
 
@@ -76,6 +77,35 @@ function registryEntryCount(root, rel) {
     throw error;
   }
 }
+/**
+ * Articoli pubblicati IN PARTE (decisione 17: IT piu' le lingue verificate).
+ * Le lingue ATTESE di un articolo si ricavano dalla sua riga della mappa slug:
+ * una lingua senza slug non ha pagina, quindi non richiede il body; una lingua
+ * CON slug lo richiede, come sempre. E' la regola «pagina = slug + body» del
+ * resto del corpus (`isArticleLocalePageEmitted`), e NON dipende da nessun
+ * marcatore: il record di ripresa puo' scadere o sparire e l'articolo, che
+ * resta con le lingue pubblicate, non rende rosso questo controllo. Un articolo
+ * senza riga (o una mappa illeggibile) non e' esentato: resta rosso.
+ *
+ * @returns {Map<string, Set<string>>} `<id>.ts` -> lingue senza slug nella riga
+ */
+export function partialLocalesByFile(root, sectionName) {
+  const result = new Map();
+  let slugs;
+  try {
+    const surfaces = sectionSourceSurfaces(sectionName);
+    const source = fs.readFileSync(path.join(root, surfaces.slugFile), 'utf8');
+    slugs = parseLocalizedArticleSlugMap(source, surfaces.slugExport);
+  } catch {
+    return result; // senza mappa leggibile non si esenta niente
+  }
+  for (const [articleId, row] of Object.entries(slugs)) {
+    const absent = TARGET_LOCALES.filter((locale) => typeof row?.[locale] !== 'string' || row[locale].trim() === '');
+    if (absent.length > 0) result.set(`${articleId}.ts`, new Set(absent));
+  }
+  return result;
+}
+
 export const LOCALES = Object.freeze(['it', 'en', 'de', 'fr']);
 export const TARGET_LOCALES = Object.freeze(['en', 'de', 'fr']);
 
@@ -164,6 +194,7 @@ function inspectLocale({
   violations,
   checkLanguage,
   selectedFiles = null,
+  partialByFile = new Map(),
 }) {
   const localeDir = path.join(root, bodyRoot.rel, locale);
   const localeFiles = new Set(listTsFiles(localeDir));
@@ -176,6 +207,8 @@ function inspectLocale({
     const relativePath = path.join(bodyRoot.rel, locale, file);
     const filePath = path.join(root, relativePath);
     if (!localeFiles.has(file)) {
+      // Lingua senza slug nella riga: pubblicazione parziale, nessuna pagina da servire.
+      if (partialByFile.get(file)?.has(locale)) continue;
       addViolation(violations, {
         code: 'missing-file',
         section: bodyRoot.name,
@@ -440,6 +473,7 @@ export function inspectBlogLocaleCompleteness({
       });
     }
 
+    const partialByFile = partialLocalesByFile(root, bodyRoot.name);
     for (const locale of TARGET_LOCALES) {
       inspectLocale({
         root,
@@ -450,6 +484,7 @@ export function inspectBlogLocaleCompleteness({
         violations,
         checkLanguage,
         selectedFiles,
+        partialByFile,
       });
     }
     sections.push({

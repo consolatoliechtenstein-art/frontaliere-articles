@@ -4,17 +4,17 @@
   "section": "canton-ur",
   "canton": "UR",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "2c6f7f1126ae624846ad16c88b0e0d4a0f02ae51947fac606c4b31cc083530da",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "f1e517fc307d5eb28f78b75adb7052ad94faa8529b40e7bf128a56ecf3a12809",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "16",
+          "value": "15",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,21 +38,9 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
-              "detail": "Altdorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-ur-klangwelten-von-langnauerli-und-stoepselbass/"
-            },
-            {
-              "label": "Dr Samichlaus macht Hausbesuche",
-              "detail": "Gemeindehaus Isenthal, Isenthal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
-            },
-            {
               "label": "Musik zur Adventszeit im Kulturkloster",
               "detail": "Altdorf, Altdorf (UR) — in corso, ultimo giorno: 20 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
@@ -96,11 +84,23 @@
               "detail": "Andermatt",
               "date": "2026-12-12",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
+            },
+            {
+              "label": "Stress – The How To Heal Tour",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stress-the-how-to-heal-tour-3/"
+            },
+            {
+              "label": "I QUATTRO \"SWISSMAS\" - Die grosse Schweizer Weihnachtstournee 2026",
+              "detail": "Altdorf, Altdorf (UR)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/i-quattro-swissmas-die-grosse-schweizer-weihnachtstournee-2026/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/uri/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -113,7 +113,7 @@
               "url": "https://www.ur.ch/_rte/information/140014"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -135,7 +135,7 @@
           "url": "/eventi/uri/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "UR",
@@ -145,7 +145,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "16",
+          "value": "15",
           "note": "from the site’s events calendar"
         }
       ],
@@ -156,21 +156,9 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
-              "detail": "Altdorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-ur-klangwelten-von-langnauerli-und-stoepselbass/"
-            },
-            {
-              "label": "Dr Samichlaus macht Hausbesuche",
-              "detail": "Gemeindehaus Isenthal, Isenthal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
-            },
-            {
               "label": "Musik zur Adventszeit im Kulturkloster",
               "detail": "Altdorf, Altdorf (UR) — ongoing, last day: 20 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
@@ -214,11 +202,23 @@
               "detail": "Andermatt",
               "date": "2026-12-12",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
+            },
+            {
+              "label": "Stress – The How To Heal Tour",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stress-the-how-to-heal-tour-3/"
+            },
+            {
+              "label": "I QUATTRO \"SWISSMAS\" - Die grosse Schweizer Weihnachtstournee 2026",
+              "detail": "Altdorf, Altdorf (UR)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/i-quattro-swissmas-die-grosse-schweizer-weihnachtstournee-2026/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/uri/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -231,7 +231,7 @@
               "url": "https://www.ur.ch/_rte/information/140014"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -253,7 +253,7 @@
           "url": "/en/events/uri/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "UR",
@@ -263,7 +263,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "16",
+          "value": "15",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -274,21 +274,9 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
-              "detail": "Altdorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-ur-klangwelten-von-langnauerli-und-stoepselbass/"
-            },
-            {
-              "label": "Dr Samichlaus macht Hausbesuche",
-              "detail": "Gemeindehaus Isenthal, Isenthal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
-            },
-            {
               "label": "Musik zur Adventszeit im Kulturkloster",
               "detail": "Altdorf, Altdorf (UR) — läuft, letzter Tag: 20. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
@@ -332,11 +320,23 @@
               "detail": "Andermatt",
               "date": "2026-12-12",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
+            },
+            {
+              "label": "Stress – The How To Heal Tour",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stress-the-how-to-heal-tour-3/"
+            },
+            {
+              "label": "I QUATTRO \"SWISSMAS\" - Die grosse Schweizer Weihnachtstournee 2026",
+              "detail": "Altdorf, Altdorf (UR)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/i-quattro-swissmas-die-grosse-schweizer-weihnachtstournee-2026/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/uri/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -349,7 +349,7 @@
               "url": "https://www.ur.ch/_rte/information/140014"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -371,7 +371,7 @@
           "url": "/de/veranstaltungen/uri/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "UR",
@@ -381,7 +381,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "16",
+          "value": "15",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -392,21 +392,9 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Workshop \"Ur-Klangwelten von Langnauerli und Stöpselbass\"",
-              "detail": "Altdorf",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-ur-klangwelten-von-langnauerli-und-stoepselbass/"
-            },
-            {
-              "label": "Dr Samichlaus macht Hausbesuche",
-              "detail": "Gemeindehaus Isenthal, Isenthal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/dr-samichlaus-macht-hausbesuche/"
-            },
-            {
               "label": "Musik zur Adventszeit im Kulturkloster",
               "detail": "Altdorf, Altdorf (UR) — en cours, dernier jour : 20 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/musik-zur-adventszeit-im-kulturkloster/"
             },
             {
@@ -450,11 +438,23 @@
               "detail": "Andermatt",
               "date": "2026-12-12",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/concerto-di-apertura-della-stagione-con-marius-bear/"
+            },
+            {
+              "label": "Stress – The How To Heal Tour",
+              "detail": "theater(uri), Altdorf (UR)",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stress-the-how-to-heal-tour-3/"
+            },
+            {
+              "label": "I QUATTRO \"SWISSMAS\" - Die grosse Schweizer Weihnachtstournee 2026",
+              "detail": "Altdorf, Altdorf (UR)",
+              "date": "2026-12-13",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/i-quattro-swissmas-die-grosse-schweizer-weihnachtstournee-2026/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/uri/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -467,7 +467,7 @@
               "url": "https://www.ur.ch/_rte/information/140014"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -489,7 +489,7 @@
           "url": "/fr/evenements/uri/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

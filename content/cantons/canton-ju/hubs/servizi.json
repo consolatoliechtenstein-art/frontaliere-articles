@@ -4,8 +4,8 @@
   "section": "canton-ju",
   "canton": "JU",
   "topic": "servizi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "da86dbd3a80ce2935f588f3405aa989fcfef5fd123060e42361f55b6a46cfb25",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "b6c3bf69af024436640df7874bebad535daafd8709de1afb6cf6825d356a582a",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,17 +14,17 @@
     },
     {
       "id": "farmacie-di-turno",
-      "updatedAt": "2026-12-05T06:07:19.666Z",
+      "updatedAt": "2026-12-06T03:32:04.590Z",
       "keyFacts": 0
     },
     {
       "id": "meteo",
-      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "updatedAt": "2026-12-06T01:52:01.762Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -76,11 +76,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-05T17:30:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T09:00:00.000Z"
             },
             {
@@ -92,11 +87,16 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-07T17:30:00.000Z"
             }
           ],
           "sourceName": "Servizio ufficiale dei turni farmacia",
           "sourceUrl": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Urgences/Numeros-d-urgence-Urgence.html",
-          "updatedAt": "2026-12-05T06:07:19.666Z"
+          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "meteo",
@@ -105,12 +105,12 @@
           "items": [
             {
               "label": "Delémont",
-              "value": "0 °C",
-              "detail": "oggi da -1 a 4 °C"
+              "value": "-1 °C",
+              "detail": "oggi da -2 a 3 °C"
             }
           ],
           "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -138,7 +138,7 @@
               "url": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Centre-medias/Communiques-2026/Primes-d-assurance-maladie-2027-nouvelle-hausse-importante-dans-le-Jura.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -194,7 +194,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "JU",
@@ -243,11 +243,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-05T17:30:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T09:00:00.000Z"
             },
             {
@@ -259,11 +254,16 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-07T17:30:00.000Z"
             }
           ],
           "sourceName": "Official pharmacy duty service",
           "sourceUrl": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Urgences/Numeros-d-urgence-Urgence.html",
-          "updatedAt": "2026-12-05T06:07:19.666Z"
+          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "meteo",
@@ -272,12 +272,12 @@
           "items": [
             {
               "label": "Delémont",
-              "value": "0 °C",
-              "detail": "today from -1 to 4 °C"
+              "value": "-1 °C",
+              "detail": "today from -2 to 3 °C"
             }
           ],
           "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -305,7 +305,7 @@
               "url": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Centre-medias/Communiques-2026/Primes-d-assurance-maladie-2027-nouvelle-hausse-importante-dans-le-Jura.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -357,7 +357,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "JU",
@@ -406,11 +406,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-05T17:30:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T09:00:00.000Z"
             },
             {
@@ -422,11 +417,16 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-07T17:30:00.000Z"
             }
           ],
           "sourceName": "Offizieller Apotheken-Notfalldienst",
           "sourceUrl": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Urgences/Numeros-d-urgence-Urgence.html",
-          "updatedAt": "2026-12-05T06:07:19.666Z"
+          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "meteo",
@@ -435,12 +435,12 @@
           "items": [
             {
               "label": "Delémont",
-              "value": "0 °C",
-              "detail": "heute -1 bis 4 °C"
+              "value": "-1 °C",
+              "detail": "heute -2 bis 3 °C"
             }
           ],
           "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -468,7 +468,7 @@
               "url": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Centre-medias/Communiques-2026/Primes-d-assurance-maladie-2027-nouvelle-hausse-importante-dans-le-Jura.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -520,7 +520,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "JU",
@@ -569,11 +569,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-05T17:30:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T09:00:00.000Z"
             },
             {
@@ -585,11 +580,16 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-07T17:30:00.000Z"
             }
           ],
           "sourceName": "Service officiel des pharmacies de garde",
           "sourceUrl": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Urgences/Numeros-d-urgence-Urgence.html",
-          "updatedAt": "2026-12-05T06:07:19.666Z"
+          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "meteo",
@@ -598,12 +598,12 @@
           "items": [
             {
               "label": "Delémont",
-              "value": "0 °C",
-              "detail": "aujourd’hui de -1 à 4 °C"
+              "value": "-1 °C",
+              "detail": "aujourd’hui de -2 à 3 °C"
             }
           ],
           "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -631,7 +631,7 @@
               "url": "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Centre-medias/Communiques-2026/Primes-d-assurance-maladie-2027-nouvelle-hausse-importante-dans-le-Jura.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -679,7 +679,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }
