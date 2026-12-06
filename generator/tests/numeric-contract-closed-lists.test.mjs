@@ -190,12 +190,19 @@ test('4. il log riporta tutte le cause, con il sottotipo del separatore', async 
   assert.match(line, /expected=1\.234:/u);
   assert.match(line, /observed=1234:/u);
 
-  // Conteggi diversi: la causa del separatore non si perde.
+  // Conteggi diversi: nessun abbinamento per posizione; la causa del
+  // separatore si trova lo stesso, sul multiinsieme dei valori.
   const counts = await validatedWithLogs('Valore 1,234 su 7 unita\'.', 'Value 1,234 units.', 'en');
   assert.equal(counts.out, null);
   const countLine = counts.lines.find((message) => message.startsWith('TRANSLATION_NUMBER_SEPARATOR'));
   assert.ok(countLine, 'anche con conteggi diversi la riga del separatore c\'e\'');
-  assert.match(countLine, /pairing=by-position-counts-differ/u);
+  assert.match(countLine, /pairing=multiset-counts-differ/u);
+  assert.doesNotMatch(countLine, /position=/u, 'nessuna posizione: non si abbina per posizione');
+  const countsList = counts.lines.find((message) => message.startsWith('TRANSLATION_NUMBER_COUNTS'));
+  assert.ok(countsList, 'i due elenchi e la differenza fra multiinsiemi');
+  assert.match(countsList, /expectedCount=2 observedCount=1/u);
+  assert.match(countsList, /onlyExpected=\[[^\]]*\]/u);
+  assert.match(countsList, /onlyObserved=\[[^\]]*\]/u);
 
   // Valore e valuta divergono insieme: due cause, due righe.
   const both = await validatedWithLogs('Costa CHF 5 e 1,234 unita\'.', 'It costs EUR 5 and 1,234 units.', 'en');
@@ -213,4 +220,68 @@ test('4. il log riporta tutte le cause, con il sottotipo del separatore', async 
   const values = clipped.lines.find((message) => message.startsWith('TRANSLATION_NUMBER_VALUES'));
   assert.ok(values, 'riga dei valori');
   assert.match(values, /…/u, 'taglio al centro');
+});
+
+test('5. un decimale con il punto non e\' un orario, la forma con indizio si', async () => {
+  // Il rilievo delle 04:19Z: `22.50` decimale non deve diventare un orario nella fonte.
+  await accepts('Il tasso e\' del 22.50 per cento.', 'The rate is 22.5 percent.', 'en', '22.50 per cento → 22.5 percent');
+  await accepts('Il tasso e\' del 22.50 per cento.', 'The rate is 22.50 percent.', 'en', 'stessa forma');
+  await accepts('Il costo e\' di 22.50 franchi.', 'The cost is 22.5 francs.', 'en', 'un importo con il punto non e\' un orario');
+  await accepts('Il punteggio medio e\' 22.50 su 30.', 'The average score is 22.5 out of 30.', 'en', '22.50 senza indizio non e\' un orario (rilievo della review)');
+  await accepts('Il punteggio medio e\' 9.50 su 10.', 'The average score is 9.5 out of 10.', 'en', 'idem con 9.50');
+  await accepts('Ci vediamo alle 22.50.', 'See you at 22:50.', 'en', 'alle 22.50 → at 22:50');
+  await accepts('Ci vediamo alle 22.50.', 'See you at 10:50 pm.', 'en', 'alle 22.50 → at 10:50 pm');
+  await rejects('Ci vediamo alle 22.50.', 'See you at 22.', 'en', 'cambia il valore');
+});
+
+test('6. l\'orario del target si riconosce con gli indizi della sua lingua', async () => {
+  await rejects('Ci sono 9 candidati.', 'Es gibt 9 Uhr Kandidaten.', 'de', '9 candidati → 9 Uhr: un orario aggiunto');
+  await rejects('Ci sono 9 candidati.', 'There are 9 o\'clock candidates.', 'en', '9 → 9 o\'clock');
+  await rejects('Ci sono 9 candidati.', 'Ils sont 9 heures candidats.', 'fr', '9 → 9 heures');
+  await rejects('Ci sono 9 candidati.', 'Ils sont 9 h candidats.', 'fr', '9 → 9 h');
+  await rejects('Ci sono 9 candidati.', 'Ils sont 9 du matin candidats.', 'fr', '9 → 9 du matin');
+  await rejects('Ci sono 9 candidati.', 'There are 9 in the morning candidates.', 'en', '9 → 9 in the morning');
+  await rejects('Ci sono 9 candidati.', 'Es gibt 9 morgens Kandidaten.', 'de', '9 → 9 morgens');
+  await rejects('Ci sono 9 candidati.', 'There are 9 a.m. candidates.', 'en', '9 → 9 a.m.');
+  await accepts('Ci vediamo alle 9.', 'Wir treffen uns um 9 Uhr.', 'de', 'alle 9 → um 9 Uhr');
+  await accepts('Ci vediamo alle 9.', 'We meet at 9 o\'clock.', 'en', 'alle 9 → at 9 o\'clock');
+  await accepts('Ci vediamo alle 9.', 'On se retrouve a 9 heures.', 'fr', 'alle 9 → 9 heures');
+  await accepts('Ci vediamo alle 9.', 'We meet at 9 in the morning.', 'en', 'alle 9 → 9 in the morning');
+  await accepts('Ci sono 9 candidati.', 'Es gibt 9 Kandidaten.', 'de', 'la quantita\' resta una quantita\'');
+  // Un articolo (`le`, `per le`) e' ambiguo anche nella direzione inversa.
+  await accepts('Non usare le 16 come orario.', 'Do not use 16 as the time.', 'en', '`le 16 come orario`: l\'articolo non prova un orario da conservare');
+});
+
+test('7. i composti tedeschi: suffisso aperto, eccezioni chiuse', async () => {
+  await rejects('Servono 13.', 'Es dauert 13 Reisetage.', 'de', '13 senza giorni → 13 Reisetage');
+  await accepts('Servono 13 giorni di viaggio.', 'Es dauert 13 Reisetage.', 'de', '13 giorni → 13 Reisetage');
+  await accepts('Servono 10 montaggi.', 'Es braucht 10 Montagen.', 'de', 'Montagen');
+  await accepts('Servono 10 reportage.', 'Es gibt 10 Reportagen.', 'de', 'Reportagen');
+  await accepts('Servono 3 piani.', 'Das Haus hat 3 Etagen.', 'de', 'Etagen');
+  await accepts('Servono 2 congressi.', 'Es gibt 2 Parteitage.', 'de', 'Parteitage');
+  await accepts('Servono 2 assemblee.', 'Es gibt 2 Landtage.', 'de', 'Landtage');
+  await accepts('Servono 3 tirocini.', 'Es gibt 3 Stagen.', 'de', 'Stagen');
+  await accepts('Servono 10 kilowattora.', 'Es braucht 10 Kilowattstunden.', 'de', 'Kilowattstunden');
+  await rejects('Servono 10 persone.', 'Es dauert 10 Projektarbeitstage.', 'de', 'un composto mai visto in un elenco e\' comunque un giorno');
+  await rejects('Servono 10 persone.', 'Es dauert 10 Schulungswochen.', 'de', 'un composto in -wochen e\' comunque una durata');
+  await accepts('Servono 10 giorni lavorativi.', 'Es dauert 10 Arbeitstage.', 'de', 'Arbeitstage resta un giorno (non finisce in un\'eccezione)');
+  await accepts('Il testo parla di 19 aziende.', 'Der Text zeigt 19 Firmen, die zutage treten.', 'de', '`zutage` (= emerso) non e\' un giorno');
+  await accepts('Il testo parla di 19 aziende.', 'Heutzutage nennt der Text 19 Firmen.', 'de', '`heutzutage` non e\' un giorno');
+});
+
+test('8. il log con conteggi diversi riporta valute, elenchi e posizioni omesse', async () => {
+  const counts = await validatedWithLogs('Costa CHF 5 e 7 unita\'.', 'It costs EUR 5 units.', 'en');
+  assert.equal(counts.out, null);
+  const currency = counts.lines.find((message) => message.startsWith('TRANSLATION_NUMBER_CURRENCY'));
+  assert.ok(currency, 'le valute si confrontano anche a conteggi diversi');
+  assert.match(currency, /onlyExpected=\["chf x1"\]/u);
+  assert.match(currency, /onlyObserved=\["eur x1"\]/u);
+
+  const many = (code, amounts) => amounts.map((n) => `${code} ${n}`).join(' e ');
+  const amounts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const omitted = await validatedWithLogs(`Costi ${many('CHF', amounts)} e 1,234 unita\'.`, `Costs ${many('EUR', amounts)} and 1,234 units.`, 'en');
+  assert.equal(omitted.out, null);
+  const positions = omitted.lines.filter((message) => message.startsWith('TRANSLATION_NUMBER_CURRENCY') && /position=/u.test(message));
+  assert.equal(positions.length, 8, 'otto posizioni stampate');
+  assert.ok(omitted.lines.some((message) => /omitted=4 shown=8 total=12/u.test(message)), 'le omesse si contano');
 });

@@ -18701,15 +18701,16 @@ async function translateArticle(data) {
           ? null
           : sides[0];
       }
-      // A time of day the source states beyond doubt, for the converse proof:
-      // `alle 9.` must not become a bare `9`. The permissive `clock` above also
-      // counts cues that are ordinary words (`le`, `delle`, `per le`), so here a
-      // cue alone is enough only when no noun follows the figure (`alle 3
-      // famiglie` is a quantity), and an amount of money is never a time.
-      const timeCueStrong = /(?<![\p{L}\p{N}_])(?:alle|dalle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|ore|ora|h)[\s\u00a0]+(?:le\s+)?$/iu;
       const noNounAfterTime = /^(?:[\s\u00a0]*(?:[.,;:)\]!?\n]|$)|[\s\u00a0]+(?:circa|di|del|e|a|alle|fino|in|nel|nella|per|con|da|dalle|dal|al|sino|sera|mattina|mattino|pomeriggio|notte)(?![\p{L}\p{N}_]))/iu;
-      const sourceTimeRangeGap = /^\s*(?:-|–|—|e|a|fino\s+alle|alle)\s*$/iu;
       const sourceProofRangeGap = /^\s*(?:-|–|—|e|a|fino\s+alle|alle)(?:\s+le)?\s*$/iu;
+      // A time of day the source states beyond doubt. ONE classification
+      // (`classifyTimeCue`) decides it, for the proof a target time needs
+      // (`timeProof`) and for the converse proof (`timeOfDay`: `alle 9.` must
+      // not become a bare `9`): the permissive `clock` above also counts cues
+      // that are ordinary words (`le`, `delle`, `per le`) and a dotted form
+      // that is a decimal (`22.50 per cento`), and neither is a time. A dotted
+      // form without an unambiguous cue is no time, in either direction.
+      // An amount of money is never a time.
       for (const [index, candidate] of numberCandidates.entries()) {
         const record = occurrences[index];
         const entry = numberEntries[index];
@@ -18717,20 +18718,22 @@ async function translateArticle(data) {
           ?? candidate.unsigned.match(/^(\d{1,2})\.(\d{2})$/u);
         const validClock = clockForm && Number(clockForm[1]) <= 23 && Number(clockForm[2]) <= 59;
         const hourMarkTime = /^\d+[hH]$/u.test(candidate.unsigned) && Number(candidate.unsigned.slice(0, -1)) <= 23;
-        const cueTime = timeCueStrong.test(value.slice(Math.max(0, candidate.start - 18), candidate.start))
-          && /^\d{1,2}$/u.test(candidate.unsigned) && Number(candidate.unsigned) <= 24
-          && noNounAfterTime.test(value.slice(candidate.end, candidate.end + 24));
-        const rangeTime = index > 0 && occurrences[index - 1].timeOfDay
-          && sourceTimeRangeGap.test(value.slice(numberCandidates[index - 1].end, candidate.start));
-        record.timeOfDay = record.clock && !entry.currency && !candidate.unit && !entry.dateOrdinal && !entry.calendarYear
-          && Boolean(validClock || hourMarkTime || cueTime || rangeTime);
-        // The PROOF a target time needs (see classifyTimeCue): stricter than
-        // the loose `clock`, and one function for every cue.
         const rangeFromProof = index > 0 && Boolean(occurrences[index - 1].timeProof)
           && sourceProofRangeGap.test(value.slice(numberCandidates[index - 1].end, candidate.start));
-        record.timeProof = (record.clock || Boolean(candidate.meridiem)) && !entry.currency && !candidate.unit
+        const timeKind = (record.clock || Boolean(candidate.meridiem)) && !entry.currency && !candidate.unit
           && !entry.dateOrdinal && !entry.calendarYear
-          && classifyTimeCue(candidate, { validClock: Boolean(validClock), hourMarkTime, rangeFromProof }) !== null;
+          ? classifyTimeCue(candidate, { validClock: Boolean(validClock), hourMarkTime, rangeFromProof })
+          : null;
+        record.timeProof = timeKind !== null;
+        // The converse proof (`alle 9` must not become a bare `9`) is stricter
+        // than the proof of an addition: the closed list of counting nouns of
+        // `classifyTimeCue` cannot name every noun (`alle 3 tavole rotonde`),
+        // so a cue before a whole hour counts only when what follows is the
+        // end of the phrase or a connective, never an open noun; `per le` and
+        // `le` are articles, ambiguous in this direction as well.
+        record.timeOfDay = timeKind !== null
+          && timeKind !== 'cue-per-le'
+          && (timeKind !== 'cue' || noNounAfterTime.test(value.slice(candidate.end, candidate.end + 24)));
       }
       // A unit of hours later in the same proposition belongs to the NEAREST
       // number before it, never to an earlier one: `25 persone in 3 ore` gives
@@ -18780,35 +18783,69 @@ async function translateArticle(data) {
       const timeUnitKinds = Object.entries(timeUnitWords)
         .filter(([kind]) => kind !== 'hour')
         .map(([kind, words]) => [kind, new RegExp(String.raw`^[\s  -]*(?:${words})(?![\p{L}\p{N}_])`, 'iu')]);
-      // German fuses the unit into a compound (`Streiktage`, `Kalendertage`).
-      // The compounds are a CLOSED list of verified forms, a prefix and the
-      // unit: an open pattern (`\p{L}{3,}tage`) reads `Montagen`, `Plantagen`,
-      // `Nachmittagen` or `Kilowattstunden` as a unit of time, and each new
-      // exception found by a review was one more false friend. A compound that
-      // is not listed is no unit; a figure the source gives a unit, written
-      // with an unlisted compound, is then rejected (fail-closed). To admit
-      // one, add its prefix here after reading it in a published text.
-      const germanCompoundPrefixes = {
-        day: ['Arbeits', 'Werk', 'Ferien', 'Feier', 'Kalender', 'Urlaubs', 'Krankheits', 'Lebens', 'Schul', 'Wochen',
-          'Sitzungs', 'Messe', 'Streik', 'Ruhe', 'Atelier', 'Spitzen', 'Veranstaltungs', 'Sprechstunden', 'Konsultations',
-          'Markt', 'Betriebs', 'Geschäfts', 'Öffnungs', 'Bearbeitungs', 'Liefer', 'Verhandlungs', 'Test', 'Probe',
-          'Kurs', 'Seminar', 'Schulungs', 'Trainings', 'Zahlungs', 'Warte', 'Frist', 'Sonder'],
-        week: ['Arbeits', 'Ferien', 'Sportferien', 'Schul', 'Kalender', 'Urlaubs', 'Spitzen', 'Resilienz', 'Projekt',
-          'Probe', 'Test', 'Warte'],
-        month: ['Vor', 'Folge', 'Sommer', 'Winter', 'Frühlings', 'Herbst', 'Probe', 'Kalender', 'Ferien', 'Spitzen'],
-        min: ['Geh', 'Fahr', 'Fuss', 'Fuß', 'Warte', 'Pausen', 'Sprech', 'Rest', 'Rede', 'Sende'],
-        hour: ['Arbeits', 'Nacht', 'Abend', 'Morgen', 'Betriebs', 'Sprech', 'Tages', 'Stau', 'Öffnungs', 'Geschäfts',
-          'Schul', 'Fahr', 'Flug', 'Warte'],
+      // German fuses the unit into a compound (`Streiktage`, `Kalendertage`,
+      // `Reisetage`). The rule is an OPEN suffix with CLOSED exceptions: any
+      // word that ends in the unit (-tag/-tage/-tagen/-tags, -woche(n),
+      // -monat(e/en/s), -minute(n), -stunde(n)) is the unit, unless it is one
+      // of the loan words and fixed names below whose ending is only spelling.
+      // A list of known prefixes was the opposite bet: every compound it did
+      // not know was silently read as no unit, and a figure the source gives a
+      // unit, written with it, was rejected. The exceptions are the false
+      // friends a review or a replay found, each a word that is not a span of
+      // time; to add one, read it in a published text first.
+      // The years (`-jahr`) are not a kind here: an age or a year is written
+      // with or without the unit in every language (see above).
+      // Three closed lists, by how the word ends and inflects:
+      // - the endings of the assemblies, weekdays and anniversaries (-tag,
+      //   -tage, -tagen, -tags);
+      // - the loans in -age (-age, -agen, -ages), as a suffix of a compound
+      //   (`Demontage`, `Reportage`);
+      // - whole words only, which as a suffix would swallow the real compounds
+      //   that join with an `s` or an `e` (`Arbeitstage` ends in `stage`,
+      //   `Reisetage` in `etage`).
+      const germanFalseFriends = {
+        day: ['Landtag', 'Bundestag', 'Reichstag', 'Kreistag', 'Parteitag', 'Kirchentag', 'Katholikentag', 'Städtetag',
+          'Gemeindetag', 'Ärztetag', 'Juristentag', 'Bauerntag', 'Hashtag', 'Vertag', 'Zutage',
+          'Montag', 'Dienstag', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Mittag', 'Vormittag', 'Nachmittag',
+          'Geburtstag', 'Jahrestag', 'Todestag', 'Namenstag', 'Hochzeitstag', 'Stichtag'],
+        week: [],
+        month: [],
+        min: [],
+        hour: ['Wattstunde', 'Amperestunde', 'Sternstunde', 'Geisterstunde'],
+      };
+      const germanLoanSuffixes = {
+        day: ['Montage', 'Reportage', 'Sabotage', 'Courtage', 'Stellage', 'Plantage'],
+        week: [],
+        month: [],
+        min: [],
+        hour: [],
+      };
+      const germanFalseFriendWords = {
+        day: ['Etage', 'Stage', 'Backstage', 'Vintage', 'Cottage', 'Heritage'],
+        week: [],
+        month: [],
+        min: [],
+        hour: [],
       };
       const germanCompoundUnits = {
-        day: String.raw`tag(?:e|en|es)?`,
+        day: String.raw`tag(?:e|en|es|s)?`,
         week: String.raw`woche[n]?`,
         month: String.raw`monat(?:e|en|s)?`,
         min: String.raw`minuten?`,
         hour: String.raw`stunden?`,
       };
-      const timeUnitCompounds = Object.fromEntries(Object.entries(germanCompoundPrefixes)
-        .map(([kind, prefixes]) => [kind, String.raw`(?:${prefixes.join('|')})${germanCompoundUnits[kind]}`]));
+      const timeUnitCompounds = Object.fromEntries(Object.entries(germanCompoundUnits)
+        .map(([kind, unit]) => {
+          const endings = germanFalseFriends[kind];
+          const loans = germanLoanSuffixes[kind];
+          const words = germanFalseFriendWords[kind];
+          const guard = (alternatives, prefix, inflection) => (alternatives.length === 0 ? ''
+            : String.raw`(?!${prefix}(?:${alternatives.join('|')})${inflection}(?![\p{L}\p{N}_]))`);
+          const exception = guard(endings, String.raw`\p{L}*`, '(?:e|en|es|n|s)?')
+            + guard(loans, String.raw`\p{L}*`, '[ns]?')
+            + guard(words, '', '[ns]?');
+          return [kind, String.raw`${exception}\p{L}+${unit}`];
+        }));
       const timeUnitAnywhere = Object.entries(timeUnitWords)
         .map(([kind, words]) => [kind, new RegExp(
           String.raw`(?<![\p{L}\p{N}_])(?:${words})(?![\p{L}\p{N}_])`
@@ -18878,6 +18915,19 @@ async function translateArticle(data) {
       const strongTimeCueBefore = /(?<![\p{L}\p{N}_])(?<![\d%][\s ]*)(?<!jusqu['’])(?:at|à|vers|um)[\s ]+$/iu;
       const strongTimeAfter = /^(?:[\s ]*(?:[.,;:)\]!?\n]|$)|[\s ]+(?:and|to|until|till|or|et|und|oder|bis|à|au|sharp|pile|punkt|uhr|h|o['’]clock)(?![\p{L}\p{N}_]))/iu;
       const strongTimeAfterNoPunctuation = /^[\s ]+(?:and|to|until|till|or|et|und|oder|bis|à|au|sharp|pile|punkt|uhr|h|o['’]clock)(?![\p{L}\p{N}_])/iu;
+      // The explicit cues a text states a time of day with, a CLOSED list per
+      // language and the same classification for the source and the target
+      // (the source's own cues are in `classifyTimeCue`): `9 Uhr`, `9 morgens`,
+      // `9 o'clock`, `9 in the evening`, `9 heures`, `9 h`, `9 du soir`,
+      // `9 ore`, `alle 9`. A time the target states with one of them where the
+      // source proves none is an addition.
+      const explicitTimeCues = {
+        de: { after: /^[\s\u00a0]*(?:uhr|morgens|abends)(?![\p{L}\p{N}_])/iu, before: null },
+        en: { after: /^[\s\u00a0]*(?:o['’]clock|in\s+the\s+(?:morning|evening))(?![\p{L}\p{N}_])/iu, before: null },
+        fr: { after: /^[\s\u00a0]*(?:heures?|h|du\s+(?:matin|soir))(?![\p{L}\p{N}_])/iu, before: null },
+        it: { after: /^[\s\u00a0]*(?:ore|ora)(?![\p{L}\p{N}_])/iu, before: /(?<![\p{L}\p{N}_])(?:alle|dalle)[\s\u00a0]+$/iu },
+      };
+      const explicitTimeCue = explicitTimeCues[locale] ?? null;
       let strongTimeEnd = null;
       for (const [index, candidate] of numberCandidates.entries()) {
         const record = occurrences[index];
@@ -18886,6 +18936,7 @@ async function translateArticle(data) {
         record.nearKinds = [...unitKindsByFigure[index]];
         record.timeStrong = false;
         record.hourDuration = false;
+        record.timeExplicit = false;
         if (entry.dateOrdinal || entry.calendarYear || candidate.unit || candidate.ordinalSuffix
           || candidate.decadeSuffix || candidate.meridiem || candidate.sign || entry.currency || entry.currencyPair) {
           strongTimeEnd = null;
@@ -18904,7 +18955,10 @@ async function translateArticle(data) {
         const continuesRange = integerHour && strongTimeEnd !== null
           && /^\s*(?:-|–|—|to|bis|à|au|until|und|and)\s*$/iu.test(value.slice(strongTimeEnd, candidate.start));
         record.timeStrong = cued || continuesRange;
-        strongTimeEnd = record.timeStrong ? candidate.end : null;
+        record.timeExplicit = integerHour && !record.unitKind && explicitTimeCue !== null
+          && (explicitTimeCue.after.test(afterFigure)
+            || Boolean(explicitTimeCue.before?.test(value.slice(Math.max(0, candidate.start - 14), candidate.start))));
+        strongTimeEnd = record.timeStrong || record.timeExplicit ? candidate.end : null;
       }
       if (sourceOccurrences) {
         let changed = false;
@@ -18929,7 +18983,7 @@ async function translateArticle(data) {
           const sourceKinds = (proof.nearKinds ?? []).filter((kind) => kind !== 'hour');
           if (targetKinds.some((kind) => !sourceKinds.includes(kind))) tags.push('~unit');
           if (sourceKinds.some((kind) => !targetKinds.includes(kind))) tags.push('~nounit');
-          if ((record.timeStrong || record.hourDuration) && !sourceHasTime) tags.push('~addtime');
+          if ((record.timeStrong || record.timeExplicit || record.hourDuration) && !sourceHasTime) tags.push('~addtime');
           if (!proof.decade && !candidate.decadeSuffix && /^(?:19|20)\d0$/u.test(candidate.unsigned)
             && decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))) tags.push('~adddecade');
           if (tags.length === 0) continue;
@@ -19012,7 +19066,9 @@ async function translateArticle(data) {
     // two; a single amount may lose its currency (see below).
     const signatureOf = (entry) => entry.currencyPair ?? entry.currency;
     // The positions where the same figure carries another currency. They need
-    // the same count of figures on both sides to be paired by position.
+    // the same count of figures on both sides to be paired by position; with a
+    // different count there is no pairing to trust and the multisets of the
+    // currencies are compared instead (`currencyMultisetDiff`).
     const currencyConflictsOf = () => {
       if (sourceNumericContract.entries.length !== joinedNumericContract.entries.length) return [];
       const positions = [];
@@ -19041,13 +19097,42 @@ async function translateArticle(data) {
       }
       return positions;
     };
+    // A multiset difference: what `left` has more of than `right`, with the
+    // counts (`['a', 'a', 'b']` minus `['a']` is `a x1, b x1`).
+    const multisetMinus = (left, right) => {
+      const remaining = new Map();
+      for (const item of right) remaining.set(item, (remaining.get(item) ?? 0) + 1);
+      const extra = new Map();
+      for (const item of left) {
+        const available = remaining.get(item) ?? 0;
+        if (available > 0) remaining.set(item, available - 1);
+        else extra.set(item, (extra.get(item) ?? 0) + 1);
+      }
+      return [...extra].map(([item, count]) => `${clipMiddle(item, 40)} x${count}`);
+    };
+    // The same for the currencies when the counts of figures differ: the
+    // currencies of the source minus those of the translation, and the other
+    // way round. It only diagnoses; the verdict never depends on it.
+    const currencyMultisetDiff = () => {
+      const signatures = (contract) => contract.entries.map(signatureOf).filter(Boolean);
+      const onlySource = multisetMinus(signatures(sourceNumericContract), signatures(joinedNumericContract));
+      const onlyTarget = multisetMinus(signatures(joinedNumericContract), signatures(sourceNumericContract));
+      return { onlySource, onlyTarget };
+    };
+    const MAX_LOGGED_POSITIONS = 8;
     const logCurrencyConflicts = (positions, alongsideValues) => {
-      for (const position of positions.slice(0, 8)) {
+      for (const position of positions.slice(0, MAX_LOGGED_POSITIONS)) {
         console.error(
           `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} position=${position + 1}`
           + ` expected=${clipMiddle(signatureOf(sourceNumericContract.entries[position]))}`
           + ` observed=${clipMiddle(signatureOf(joinedNumericContract.entries[position]))}`
           + (alongsideValues ? ' alongside=values' : ''),
+        );
+      }
+      if (positions.length > MAX_LOGGED_POSITIONS) {
+        console.error(
+          `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey}`
+          + ` omitted=${positions.length - MAX_LOGGED_POSITIONS} shown=${MAX_LOGGED_POSITIONS} total=${positions.length}`,
         );
       }
     };
@@ -19060,30 +19145,85 @@ async function translateArticle(data) {
       // A figure whose strict value differs while its digits do not differs
       // only by the reading of its separator (`1,234` is 1.234 in an Italian
       // text and 1234 in an English one): the ambiguity is never guessed away,
-      // it is rejected with a reason of its own. It is looked for in EVERY
-      // pair, also when the two texts have a different count of figures (the
-      // pairs are then those by position and the line says so), and the
-      // subtype tells the lone mark followed by three digits (`1,234`, `1.234`)
-      // from the other groupings.
+      // it is rejected with a reason of its own. With the same count of
+      // figures the pairs are those by position; with a different count there
+      // is no pairing to trust, so the figures only one side has are paired by
+      // their digits (see below) and the two lists are printed. The subtype
+      // tells the lone mark followed by three digits (`1,234`, `1.234`) from
+      // the other groupings.
       const countsDiffer = sourceNumericContract.entries.length !== joinedNumericContract.entries.length;
-      const paired = Math.min(sourceNumericContract.entries.length, joinedNumericContract.entries.length);
       const separatorMarks = (raw) => raw.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
+      const separatorSubtype = (left, right) => ([left.raw, right.raw].some((raw) => separatorMarks(raw).length === 1
+        && /^\d{1,3}[.,]\d{3}$/u.test(raw)) ? 'lone-mark-three-digits' : 'grouped-marks');
       let separatorLines = 0;
-      for (let entryIndex = 0; entryIndex < paired && separatorLines < 8; entryIndex += 1) {
-        const entry = sourceNumericContract.entries[entryIndex];
-        const other = joinedNumericContract.entries[entryIndex];
-        const left = entry.separatorReading;
-        const right = other.separatorReading;
-        if (!(left && right) || left.strict === right.strict || left.loose !== right.loose) continue;
-        const loneMark = [left.raw, right.raw].some((raw) => separatorMarks(raw).length === 1
-          && /^\d{1,3}[.,]\d{3}$/u.test(raw));
-        separatorLines += 1;
+      if (!countsDiffer) {
+        for (let entryIndex = 0; entryIndex < sourceNumericContract.entries.length && separatorLines < MAX_LOGGED_POSITIONS;
+          entryIndex += 1) {
+          const entry = sourceNumericContract.entries[entryIndex];
+          const other = joinedNumericContract.entries[entryIndex];
+          const left = entry.separatorReading;
+          const right = other.separatorReading;
+          if (!(left && right) || left.strict === right.strict || left.loose !== right.loose) continue;
+          separatorLines += 1;
+          console.error(
+            `TRANSLATION_NUMBER_SEPARATOR locale=${targetLang} field=${fieldKey} position=${entryIndex + 1}`
+            + ` subtype=${separatorSubtype(left, right)}`
+            + ` expected=${clipMiddle(entry.value)} observed=${clipMiddle(other.value)}`,
+          );
+        }
+      } else {
+        // Different counts: no pairing by position. The figures each side has
+        // and the other has not (a multiset difference of the strict values)
+        // are listed, and the cause of a separator is still found: a figure
+        // only the source has and a figure only the translation has with the
+        // same digits and another strict reading.
+        const leftover = (own, others) => {
+          const remaining = new Map();
+          for (const entry of others) remaining.set(entry.value, (remaining.get(entry.value) ?? 0) + 1);
+          return own.filter((entry) => {
+            const available = remaining.get(entry.value) ?? 0;
+            if (available > 0) { remaining.set(entry.value, available - 1); return false; }
+            return true;
+          });
+        };
+        const onlySourceEntries = leftover(sourceNumericContract.entries, joinedNumericContract.entries);
+        const onlyTargetEntries = leftover(joinedNumericContract.entries, sourceNumericContract.entries);
+        const usedTargets = new Set();
+        for (const entry of onlySourceEntries) {
+          if (separatorLines >= MAX_LOGGED_POSITIONS) break;
+          const left = entry.separatorReading;
+          const matchIndex = left ? onlyTargetEntries.findIndex((other, otherIndex) => !usedTargets.has(otherIndex)
+            && other.separatorReading
+            && other.separatorReading.strict !== left.strict && other.separatorReading.loose === left.loose) : -1;
+          if (matchIndex < 0) continue;
+          usedTargets.add(matchIndex);
+          const other = onlyTargetEntries[matchIndex];
+          separatorLines += 1;
+          console.error(
+            `TRANSLATION_NUMBER_SEPARATOR locale=${targetLang} field=${fieldKey} pairing=multiset-counts-differ`
+            + ` subtype=${separatorSubtype(left, other.separatorReading)}`
+            + ` expected=${clipMiddle(entry.value)} observed=${clipMiddle(other.value)}`,
+          );
+        }
+        const listed = (values) => {
+          const shown = values.slice(0, 40).map((item) => clipMiddle(item, 40));
+          return JSON.stringify(values.length > 40 ? [...shown, `+${values.length - 40} more`] : shown);
+        };
         console.error(
-          `TRANSLATION_NUMBER_SEPARATOR locale=${targetLang} field=${fieldKey} position=${entryIndex + 1}`
-          + ` subtype=${loneMark ? 'lone-mark-three-digits' : 'grouped-marks'}`
-          + ` expected=${clipMiddle(entry.value)} observed=${clipMiddle(other.value)}`
-          + (countsDiffer ? ' pairing=by-position-counts-differ' : ''),
+          `TRANSLATION_NUMBER_COUNTS locale=${targetLang} field=${fieldKey}`
+          + ` expectedCount=${sourceNumericContract.entries.length} observedCount=${joinedNumericContract.entries.length}`
+          + ` expectedValues=${listed(sourceNumericContract.entries.map((entry) => entry.value))}`
+          + ` observedValues=${listed(joinedNumericContract.entries.map((entry) => entry.value))}`
+          + ` onlyExpected=${listed(onlySourceEntries.map((entry) => entry.value))}`
+          + ` onlyObserved=${listed(onlyTargetEntries.map((entry) => entry.value))}`,
         );
+        const currencyDiff = currencyMultisetDiff();
+        if (currencyDiff.onlySource.length > 0 || currencyDiff.onlyTarget.length > 0) {
+          console.error(
+            `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} pairing=multiset-counts-differ`
+            + ` onlyExpected=${JSON.stringify(currencyDiff.onlySource)} onlyObserved=${JSON.stringify(currencyDiff.onlyTarget)}`,
+          );
+        }
       }
       // A currency that changes next to a value that also changes.
       logCurrencyConflicts(currencyConflictsOf(), true);

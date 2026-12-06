@@ -149,7 +149,8 @@ test('2. un tipo aggiunto dalla traduzione vale quanto uno perso', async () => {
   await accepts('La riunione è alle 17.', 'The meeting is at 5 pm.', 'en', 'alle 17 → at 5 pm');
   await accepts('La riunione è alle 17.', 'The meeting is at 17.', 'en', 'alle 17 → at 17');
   await accepts('La riunione è alle 17.', 'Die Besprechung ist um 17 Uhr.', 'de', 'alle 17 → um 17 Uhr');
-  await accepts('Pausa 12-13 e silenzio dalle 20.', 'Pause 12-13 Uhr und Ruhe ab 20 Uhr.', 'de', 'Uhr dopo un intervallo senza cue nella fonte');
+  await rejects('Pausa 12-13 e silenzio dalle 20.', 'Pause 12-13 Uhr und Ruhe ab 20 Uhr.', 'de', 'Uhr dopo un intervallo senza cue nella fonte: un orario aggiunto (stessa firma per fonte e target)');
+  await accepts('Pausa dalle 12 alle 13 e silenzio dalle 20.', 'Pause von 12 bis 13 Uhr und Ruhe ab 20 Uhr.', 'de', 'Uhr dopo un intervallo con cue nella fonte');
   await accepts('Costa tra 1 e 3 centesimi per kilowattora.', 'It costs between 1 and 3 cents per kilowatt-hour.', 'en', 'kilowatt-hour non e\' una durata');
   await accepts('Il voto è 60 a 0.', 'Le vote est de 60 à 0.', 'fr', 'un punteggio non e\' un orario');
   await accepts('Il calo è di 21.', 'Der Rückgang beträgt um 21.', 'de', 'um senza continuazione non e\' un orario');
