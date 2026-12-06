@@ -39,6 +39,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'vigilanza-stato-civile': { it: 'vigilanza-stato-civile', en: 'st-gallen-civil-registry-oversight', de: 'st-gallen-zivilstandsaufsicht-ausserrhoden', fr: 'saint-gall-surveillance-etat-civil' },
  'voto-polizia-appenzello': { it: 'voto-polizia-appenzello', en: 'appenzell-police-law-vote', de: 'appenzell-ausserrhoden-polizeigesetz-votum', fr: 'appenzell-loi-police-votation' },
  'innerrhoden-giustizia-digitale': { it: 'innerrhoden-giustizia-digitale', en: 'innerrhoden-justice-digitization', de: 'innerrhoden-justiz-digitalisierung', fr: 'innerrhoden-justice-numerique' },
+ 'iniziativa-amministrazione-appenzello': { it: 'iniziativa-amministrazione-appenzello', en: 'appenzell-administration-initiative', de: 'initiative-effizientere-verwaltung', fr: 'initiative-administration-efficace' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {
