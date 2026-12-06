@@ -90,6 +90,9 @@ const blogMetaCantonFrDe: Record<string, string> = {
     'blog.article.gruyere-solare-prezzi-mercato.title': 'Gruyère: Solarstrom wird zu Marktpreisen vergütet',
     'blog.article.gruyere-solare-prezzi-mercato.excerpt': 'Ab dem 1. Januar vergütet Gruyère Energie den ins Netz eingespeisten Solarstrom.',
     'blog.article.gruyere-solare-prezzi-mercato.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.title': 'Freiburg verabschiedet einen Rahmen für Risiken im Wald',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.excerpt': 'Erstes Freiburger Rahmenkonzept zu Freizeitrisiken im Wald. Der Kanton berichtet von einer zunehmenden Nutzung und neuen Freizeitinfrastrukturen.',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonFrDe;
