@@ -287,17 +287,19 @@ function articleJsonLdNodes(document) {
 
 /**
  * Nodi articolo del JSON-LD della pagina che passano `verifySourceIdentity` sul
- * NODO (mai su un nodo vicino dello stesso `@graph`). Un nodo senza URL proprio
- * puo' valere per il titolo, ma non su una pagina il cui canonical/og:url punta
- * a un'altra notizia.
+ * NODO (mai su un nodo vicino dello stesso `@graph`). Nessun nodo vale su una
+ * pagina il cui canonical/og:url punta a un'altra notizia, nemmeno con l'URL richiesto.
  */
 function verifiedJsonLdNodes(document, ref) {
   if (!ref.known) return [];
   const pageRefutes = pageIdentity(document, ref) === 'mismatch';
+  // Il canonical / og:url della pagina (senza i nodi JSON-LD, che sono quelli da giudicare) di un'altra notizia: vale per
+  // OGNI nodo, anche con l'URL richiesto. Un nodo dichiarato giusto su una pagina che dichiara un altro articolo non e' la fonte.
+  const pageLinksRefute = verifySourceIdentity({ ...pageDeclarations(document, { jsonLd: false }), titles: [] }, ref).verdict === 'mismatch';
   const valid = [];
   for (const node of articleJsonLdNodes(document)) {
     const identity = nodeIdentity(node, ref);
-    if (identity.verdict !== 'match' || (identity.by === 'title' && pageRefutes)) continue;
+    if (identity.verdict !== 'match' || pageLinksRefute || (identity.by === 'title' && pageRefutes)) continue;
     valid.push(node);
   }
   return valid;
@@ -348,10 +350,11 @@ const RELATED_SELECTOR = [
 /**
  * Tutte le dichiarazioni di URL della pagina: OGNI `link rel=canonical` (anche
  * con altri token in `rel`), OGNI `og:url` (`property` o `name`) e `url` /
- * `mainEntityOfPage` / `@id` di OGNI nodo articolo JSON-LD. Un'unica lista,
- * confrontata con un'unica regola.
+ * `mainEntityOfPage` / `@id` di OGNI nodo articolo JSON-LD (con `jsonLd: false`
+ * solo canonical e og:url: la dichiarazione della PAGINA, senza i nodi). Un'unica
+ * lista, confrontata con un'unica regola.
  */
-function pageDeclarations(document) {
+function pageDeclarations(document, { jsonLd = true } = {}) {
   const urls = [];
   const ids = [];
   for (const link of document.querySelectorAll('link[rel][href]')) {
@@ -362,10 +365,12 @@ function pageDeclarations(document) {
     const name = String(meta.getAttribute('property') || meta.getAttribute('name') || '').trim().toLowerCase();
     if (name === 'og:url') urls.push(meta.getAttribute('content'));
   }
-  for (const node of articleJsonLdNodes(document)) {
-    const declared = jsonLdNodeDeclarations(node);
-    urls.push(...declared.urls);
-    ids.push(...declared.ids);
+  if (jsonLd) {
+    for (const node of articleJsonLdNodes(document)) {
+      const declared = jsonLdNodeDeclarations(node);
+      urls.push(...declared.urls);
+      ids.push(...declared.ids);
+    }
   }
   return { urls, ids };
 }

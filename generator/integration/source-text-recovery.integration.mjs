@@ -278,6 +278,19 @@ test('redirect: la radice del sito o un percorso genitore non sono l\'identita\'
   assert.match(metaAndParagraphsText(new JSDOM(titled).window.document, referenceOf(redirected)), /credito/);
 });
 
+test('JSON-LD: il conflitto di pagina (canonical/og:url di un\'altra notizia) vale anche per un nodo con l\'URL richiesto', () => {
+  const ref = referenceOf(REF);
+  const other = 'https://www.example.ch/news/altra';
+  const onPage = (head, node) => new JSDOM(`<html><head>${head}<script type="application/ld+json">${JSON.stringify(node)}</script></head><body>${NAV12}</body></html>`).window.document;
+  // Il nodo dichiara l'URL richiesto, ma la pagina dichiara un'altra notizia: non e' la fonte.
+  assert.equal(jsonLdText(onPage(`<link rel="canonical" href="${other}">`, ARTICLE_LD({ url: PAGE_URL })), ref), '');
+  assert.equal(jsonLdText(onPage(`<meta property="og:url" content="${other}">`, ARTICLE_LD({ url: PAGE_URL })), ref), '');
+  assert.equal(jsonLdText(onPage(`<link rel="canonical" href="${other}">`, ARTICLE_LD({ mainEntityOfPage: PAGE_URL })), ref), '');
+  // Senza conflitto di pagina, o con canonical e og:url coerenti, lo stesso nodo vale.
+  assert.match(jsonLdText(onPage('', ARTICLE_LD({ url: PAGE_URL })), ref), /credito/);
+  assert.match(jsonLdText(onPage(`<link rel="canonical" href="${PAGE_URL}"><meta property="og:url" content="${PAGE_URL}">`, ARTICLE_LD({ url: PAGE_URL })), ref), /credito/);
+});
+
 test('JSON-LD: un URL dichiarato che non combacia rifiuta anche a titolo uguale; titolo solo senza URL', () => {
   const doc = (node) => new JSDOM(ldPage(node)).window.document;
   const ref = referenceOf(REF);
