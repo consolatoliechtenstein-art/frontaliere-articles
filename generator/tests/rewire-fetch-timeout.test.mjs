@@ -210,3 +210,15 @@ test('getRewireUrl: senza signal il comportamento e\' invariato (risposta 200)',
   const body = await getRewireUrl('https://example.invalid/ok.json', { retries: 1, fetchImpl: async () => new Response('{"ok":true}') });
   assert.equal(body, '{"ok":true}');
 });
+
+test('getRewireUrl: un abort durante il backoff chiude subito la chiamata, senza attendere la pausa ne\' ritentare', async () => {
+  let calls = 0;
+  const failing = () => { calls += 1; return Promise.resolve(new Response('no', { status: 503 })); };
+  const caller = new AbortController();
+  const started = Date.now();
+  const pending = getRewireUrl('https://example.invalid/data.json', { retries: 3, fetchImpl: failing, timeoutMs: 1000, signal: caller.signal });
+  setTimeout(() => caller.abort(), 100); // il primo tentativo ha gia' risposto 503: siamo nella pausa di 1 s
+  await assert.rejects(pending, (error) => error.code === 'REWIRE_FETCH_ABORTED');
+  assert.ok(Date.now() - started < 600, 'la pausa di backoff non trattiene la chiamata');
+  assert.equal(calls, 1);
+});

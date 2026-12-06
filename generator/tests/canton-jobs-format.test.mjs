@@ -211,7 +211,8 @@ test('ordinamenti deterministici: stesso output con i record in qualsiasi ordine
 test('template-clone: il salto lascia un motivo leggibile nel run report e il run prosegue nella catena', async () => {
   const block = CREATE_ARTICLE.slice(CREATE_ARTICLE.indexOf('const jobsGate = shouldRunJobsFormat({'), CREATE_ARTICLE.indexOf('// ── Phase 2: Evergreen fallback'));
   assert.match(block, /CANTON_JOBS_FORMAT_SKIPPED section=\$\{SECTION_NAME\} reason=\$\{jobsPick\.reason\}\$\{detail\}/);
-  assert.match(block, /RUN_REPORT\.notes\.push\(`Canton jobs format skipped for \$\{SECTION_NAME\}: \$\{jobsPick\.reason\}`\)/);
+  // Il run report porta motivo, causa e dettaglio (compatto, 300 caratteri al massimo), non solo il motivo.
+  assert.match(block, /RUN_REPORT\.notes\.push\(`Canton jobs format skipped for \$\{SECTION_NAME\}: \$\{jobsPick\.reason\}\$\{jobsPick\.cause \? ` \(\$\{jobsPick\.cause\}\)` : ''\}\$\{jobsPick\.detail === undefined \? '' : ` \$\{JSON\.stringify\(jobsPick\.detail\)\.slice\(0, 300\)\}`\}`\)/);
   assert.doesNotMatch(block, /exitAfterFlush/);
 });
 
@@ -803,7 +804,9 @@ test('espressioni numeriche: complete e normalizzate (intero, decimale, migliaia
   const facts = 'Annunci nuovi di datori diretti (non di agenzie di collocamento): 12\nAnnunci mostrati nell\'elenco: 6';
   const verdict = (source, text, locale = 'it') => verifyJobsFormatArticle({ content: { [locale]: { body1: text } } }, `${JOBS_FORMAT_MARKER}\n${source}`).violations.filter((v) => v.code === 'number-not-in-source');
   assert.equal(verdict(facts, 'Il 12,6% dei posti.').length, 1);
-  assert.equal(verdict(facts, 'Sono 12 annunci e 6 nuovi.').length, 0);
+  // «6 nuovi» associava 6 (gli annunci in elenco) alla misura sbagliata: con 12 nuovi e 6 in elenco e' un dato falso.
+  assert.equal(verdict(facts, 'Sono 12 annunci e 6 nuovi.').length, 1);
+  assert.equal(verdict(facts, 'Sono 12 nuovi annunci e 6 in elenco.').length, 0);
   assert.equal(verdict(facts, 'The share is 12.6%.', 'en').length, 1, 'una percentuale non e\' mai un fatto del formato');
   assert.equal(verdict(facts, 'Pensum 12-6.').length, 1, 'un intervallo non e\' mai un fatto');
   // I nomi del dato con cifre valgono solo scritti per intero.
@@ -1012,10 +1015,10 @@ test('fatti numerici: le componenti di una data della fonte non sono numeri libe
   assert.deepEqual(numberViolations(source, 'Sono 5 nuovi annunci.'), ['it.body1: 5']);
   assert.deepEqual(numberViolations(source, 'Sono 2026 nuovi annunci.'), ['it.body1: 2026']);
   // Una data scritta nel testo che non e' quella della fonte e' una DATA inventata (le sue cifre non sono mai conteggi).
-  assert.deepEqual(numberViolations(source, 'Dal 12.03.2026 compaiono 3 annunci.'), []);
-  assert.deepEqual(dateViolations(source, 'Dal 12.03.2026 compaiono 3 annunci.'), ['it.body1: 12.03.2026']);
+  assert.deepEqual(numberViolations(source, 'Dal 12.03.2026 compaiono 3 nuovi annunci.'), []);
+  assert.deepEqual(dateViolations(source, 'Dal 12.03.2026 compaiono 3 nuovi annunci.'), ['it.body1: 12.03.2026']);
   // La data intera della fonte, in ogni forma e lingua, e' ammessa.
-  for (const text of ['Dal 2026-12-05 compaiono 3 annunci.', 'Il 05.12.2026 alle 12:00.', 'Il 5 dicembre 2026.', 'Il 5 dicembre, alle 12:00.',
+  for (const text of ['Dal 2026-12-05 compaiono 3 nuovi annunci.', 'Il 05.12.2026 alle 12:00.', 'Il 5 dicembre 2026.', 'Il 5 dicembre, alle 12:00.',
     'On December 5, 2026.', 'On 5 December.', 'Am 5. Dezember 2026.', 'Le 5 décembre 2026.', 'Le 6 décembre et le 5 décembre.']) {
     assert.deepEqual(numberViolations(source, text), [], text);
     // «6 décembre» non e' una data della fonte: solo quella riga ha una violazione.
@@ -1154,16 +1157,16 @@ test('durata: ammessa solo se e\' la finestra del dato o il confronto dichiarato
 
 test('mesi abbreviati: ammessi solo dentro una data intera del dato, nelle quattro lingue', () => {
   const source = plainSource();
-  for (const text of ['Il 5 dic. compaiono 3 annunci.', 'Il 5 dic compaiono 3 annunci.', 'Le 5 déc. 3 annonces.', 'On Dec 5 and Dec. 5, 2026.', 'Am 5. Dez. 3 Stellen.', 'On 5 Dec.', 'Le 5 déc 2026.']) {
+  for (const text of ['Il 5 dic. compaiono 3 nuovi annunci.', 'Il 5 dic compaiono 3 nuovi annunci.', 'Le 5 déc. 3 nouvelles annonces.', 'On Dec 5 and Dec. 5, 2026.', 'Am 5. Dez. 3 neue Stellen.', 'On 5 Dec.', 'Le 5 déc 2026.']) {
     assert.deepEqual(numberViolations(source, text), [], text);
   }
-  assert.deepEqual(dateViolations(source, 'Il 6 dic. compaiono 3 annunci.'), ['it.body1: 6 dic.']);
+  assert.deepEqual(dateViolations(source, 'Il 6 dic. compaiono 3 nuovi annunci.'), ['it.body1: 6 dic.']);
   assert.deepEqual(dateViolations(source, 'On Dec 6.'), ['it.body1: Dec 6']);
   assert.deepEqual(dateViolations(source, 'Am 6. Dez.'), ['it.body1: 6. Dez.']);
   // Un mese abbreviato senza il giorno del dato non autorizza la cifra: 5 gen. non e' la data della run.
-  assert.deepEqual(dateViolations(source, 'Il 5 gen. compaiono 3 annunci.'), ['it.body1: 5 gen.']);
+  assert.deepEqual(dateViolations(source, 'Il 5 gen. compaiono 3 nuovi annunci.'), ['it.body1: 5 gen.']);
   // Le cifre di una data non diventano mai numeri liberi: la data rifiutata e' una sola violazione, di data.
-  for (const text of ['Il 6 dic. compaiono 3 annunci.', 'On Dec 6.', 'Am 6. Dez.', 'Il 5 gen. compaiono 3 annunci.']) {
+  for (const text of ['Il 6 dic. compaiono 3 nuovi annunci.', 'On Dec 6.', 'Am 6. Dez.', 'Il 5 gen. compaiono 3 nuovi annunci.']) {
     assert.deepEqual(numberViolations(source, text), [], text);
   }
 });
@@ -1325,4 +1328,92 @@ test('budget residuo: con meno del budget del formato si salta PRIMA del fetch, 
   // create-article passa il residuo vero della scadenza dei nuovi tentativi.
   const block = CREATE_ARTICLE.slice(CREATE_ARTICLE.indexOf('const jobsGate = shouldRunJobsFormat({'), CREATE_ARTICLE.indexOf('// ── Phase 2: Evergreen fallback'));
   assert.match(block, /remainingMs: RUN_DEADLINE\.remainingNewAttemptMs\(\)/);
+});
+
+// ── PD-1g: i conteggi sono TIPIZZATI, una cifra si confronta con la misura che l'articolo nomina ──
+
+/** 12 nuovi diretti (6 a Bern, 6 a Thun: Bern domina), 8 in elenco (tetto di 4 per comune), 5 nuovi di agenzia. */
+const measuredSource = () => {
+  const direct = Array.from({ length: 12 }, (_, i) => job({ title: `Posizione ${'abcdefghijkl'[i]} reparto ${'mnopqrstuvwx'[i]}`, company: `Misura ${i}`, comune: i % 2 ? 'Thun' : 'Bern', hoursAgo: 2 + i * 0.5 }));
+  const agency = Array.from({ length: 5 }, (_, i) => job({ title: `Interinale ${'abcde'[i]} turno ${'fghil'[i]}`, company: `Adecco Sezione ${i}`, comune: 'Bern', hoursAgo: 3 + i }));
+  return buildJobsFormatSourceContent(digestOf([...direct, ...agency]));
+};
+const okCount = (source, text, locale = 'it') => numberViolations(source, text, locale).length === 0;
+
+test('conteggi tipizzati: 12 nuovi e 8 in elenco, ogni cifra sta solo nella sua misura (it)', () => {
+  const source = measuredSource();
+  const facts = jobsFormatFacts(source);
+  assert.deepEqual([...facts.typed.direct], ['12']);
+  assert.deepEqual([...facts.typed.shown], ['8']);
+  assert.deepEqual([...facts.typed.agency], ['5']);
+  assert.deepEqual([...facts.typed.byName.get('bern').values], ['6']);
+  assert.ok(facts.counts.has('8') && facts.counts.has('12'), 'l\'unione resta: serve solo a sapere che e\' un conteggio');
+  assert.equal(okCount(source, 'Compaiono 12 nuovi annunci.'), true);
+  assert.equal(okCount(source, 'Compaiono 8 nuovi annunci.'), false, '8 e\' un conteggio del dato ma e\' quello dell\'elenco');
+  assert.equal(okCount(source, 'Ne mostriamo 8 annunci in elenco.'), true);
+  assert.equal(okCount(source, 'Ne mostriamo 12 annunci in elenco.'), false);
+  assert.equal(okCount(source, 'Gli annunci nell\'elenco sono 8.'), true);
+  assert.equal(okCount(source, 'Gli annunci nell\'elenco sono 12.'), false);
+  assert.equal(okCount(source, 'Su 12 nuovi annunci ne mostriamo 8.'), true, 'ogni cifra legge il proprio sintagma');
+  assert.equal(okCount(source, 'Su 8 nuovi annunci ne mostriamo 12.'), false);
+  assert.equal(okCount(source, 'Sono 12 gli annunci nuovi, 8 gli annunci mostrati.'), true);
+  assert.deepEqual(numberViolations(source, 'Annunci nuovi: 8. Annunci in elenco: 12.'), ['it.body1: 8, 12']);
+  // Il totale diretti + agenzie (17) non e' un fatto del dato.
+  assert.equal(okCount(source, 'Compaiono 17 nuovi annunci.'), false);
+});
+
+test('conteggi tipizzati: stessa regola in inglese, tedesco e francese', () => {
+  const source = measuredSource();
+  const cases = [
+    ['en', '12 new jobs.', true], ['en', '8 new jobs.', false], ['en', '8 jobs shown.', true], ['en', '12 jobs listed.', false], ['en', '8 jobs in the list.', true],
+    ['de', '12 neue Stellen.', true], ['de', '8 neue Stellen.', false], ['de', '8 angezeigte Stellen.', true], ['de', '12 angezeigte Stellen.', false], ['de', '8 Stellen in der Liste.', true],
+    ['fr', '12 nouvelles offres.', true], ['fr', '8 nouvelles offres.', false], ['fr', '8 offres affichées.', true], ['fr', '12 offres affichées.', false], ['fr', '8 offres dans la liste.', true],
+  ];
+  for (const [locale, text, expected] of cases) assert.equal(okCount(source, text, locale), expected, `${locale}: ${text}`);
+});
+
+test('conteggi tipizzati: agenzie e datori diretti sono misure distinte', () => {
+  const source = measuredSource();
+  const cases = [
+    ['it', '5 annunci di agenzie di collocamento.', true], ['it', '12 annunci di agenzie.', false], ['it', '12 annunci di datori diretti.', true], ['it', '5 annunci di datori diretti.', false],
+    ['it', '5 nuovi annunci.', false], ['it', '12 annunci in elenco di agenzie.', false],
+    ['en', '5 agency jobs.', true], ['en', '12 agency jobs.', false], ['en', '12 direct jobs.', true], ['en', '5 direct jobs.', false],
+    ['de', '5 Stellen von Agenturen.', true], ['de', '12 Stellen von Agenturen.', false], ['de', '12 direkte Stellen.', true], ['de', '5 direkte Stellen.', false],
+    ['fr', '5 offres d\'agences.', true], ['fr', '12 offres d\'agences.', false], ['fr', '12 offres directes.', true], ['fr', '5 offres directes.', false],
+  ];
+  for (const [locale, text, expected] of cases) assert.equal(okCount(source, text, locale), expected, `${locale}: ${text}`);
+});
+
+test('conteggi tipizzati: un comune col suo conteggio, non con quello di un altro comune o di un altra misura', () => {
+  // 20 nuovi, nessun comune domina (Bern 4 = 20%): topComuni Bern (4), Biel/Bienne (3), Thun (3).
+  const comuni = [['Bern', 4], ['Thun', 3], ['Biel/Bienne', 3], ['Langenthal', 2], ['Olten', 2], ['Aarau', 2], ['Zug', 2], ['Chur', 2]];
+  const jobs = comuni.flatMap(([comune, n]) => Array.from({ length: n }, (_, i) => job({ title: `Ruolo ${comune} ${'abcd'[i]} gruppo ${i}`, company: `Azienda ${comune} ${i}`, comune, hoursAgo: 2 + i * 0.3 })));
+  const source = buildJobsFormatSourceContent(digestOf(jobs));
+  assert.match(source, /Nessun comune domina: i piu' presenti sono Bern \(4\), Biel\/Bienne \(3\), Thun \(3\)\./);
+  const cases = [
+    ['it', '4 annunci a Bern.', true], ['it', '4 annunci a Thun.', false], ['it', '3 annunci a Thun.', true], ['it', '3 annunci a Bern.', false],
+    ['it', 'Bern: 4.', true], ['it', 'Bern: 3.', false], ['it', 'Thun (3) e Bern (4).', true], ['it', 'Thun (4) e Bern (3).', false],
+    ['it', 'A Biel/Bienne 3 annunci.', true], ['it', 'A Biel/Bienne 4 annunci.', false],
+    ['it', '20 nuovi annunci a Thun.', false], ['it', '3 nuovi annunci a Thun.', true],
+    ['it', '20 nuovi annunci nel cantone di Bern.', true], ['it', '20 nuovi annunci, di cui 4 a Bern e 3 a Thun.', true],
+    ['en', '4 jobs in Bern.', true], ['en', '4 jobs in Thun.', false], ['de', '3 Stellen in Thun.', true], ['de', '4 Stellen in Thun.', false],
+    ['fr', '3 offres à Thun.', true], ['fr', '4 offres à Thun.', false],
+    // Il comune nomina la misura: 15 sono gli annunci in elenco, non quelli di Bern.
+    ['it', '15 annunci a Bern.', false],
+    ['it', '15 annunci in elenco.', true],
+  ];
+  for (const [locale, text, expected] of cases) assert.equal(okCount(source, text, locale), expected, `${locale}: ${text}`);
+  // Senza una misura riconoscibile: ammessa solo se il valore sta in UNA sola misura (4 e' solo di Bern, 3 e' di due comuni).
+  assert.equal(okCount(source, 'Ci sono 4 annunci.'), true);
+  assert.equal(okCount(source, 'Ci sono 3 annunci.'), false, '3 e\' sia Thun sia Biel/Bienne: ambigua');
+  assert.equal(okCount(source, 'Ci sono 15 annunci.'), true, 'solo l\'elenco');
+  assert.equal(okCount(source, 'Ci sono 7 annunci.'), false, 'non e\' un conteggio del dato');
+});
+
+test('conteggi tipizzati: senza misura, due totali uguali (nuovi e in elenco) contano come una misura sola', () => {
+  const source = plainSource(); // 3 nuovi, 3 in elenco, Bern (3)
+  const facts = jobsFormatFacts(source);
+  assert.deepEqual([[...facts.typed.direct], [...facts.typed.shown]], [['3'], ['3']]);
+  assert.equal(okCount(source, 'Compaiono 3 nuovi annunci.'), true);
+  assert.equal(okCount(source, 'Ne mostriamo 3 in elenco.'), true);
 });

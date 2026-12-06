@@ -241,7 +241,13 @@ export async function getRewireUrl(
       if (/HTTP 4\d\d/.test(err.message) && !/HTTP 429/.test(err.message)) throw err;
       lastErr = err;
     }
-    if (i < retries) await new Promise((r) => setTimeout(r, 1000 * 2 ** (i - 1)));
+    if (i < retries) {
+      // Il backoff finisce subito se il chiamante annulla: nessun timer residuo, e il giro dopo lancia l'abort in testa.
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 1000 * 2 ** (i - 1));
+        callerSignal?.addEventListener('abort', () => { clearTimeout(timer); resolve(); }, { once: true });
+      });
+    }
   }
   throw lastErr;
 }

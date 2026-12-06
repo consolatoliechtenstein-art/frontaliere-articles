@@ -1190,11 +1190,14 @@ export function numericExpressions(text, locale = 'it') {
 
 /**
  * Come `numericExpressions`, ma ogni espressione porta anche `after`: i caratteri che la seguono nel testo
- * (per leggerne l'unita': «48 ore», «7 giorni») e `before`: quelli che la precedono (per leggere «nel 2026»).
+ * (per leggerne l'unita' e la misura: «48 ore», «12 nuovi annunci») e `before`: quelli che la precedono (per leggere «nel 2026» o «Berna:»).
  * Le componenti di date e orari non hanno ne' `after` ne' `before`.
  *
  * @returns {Array<{ value: string, after: string, before: string }>}
  */
+/** Quanto testo prima e dopo una cifra serve a leggerne l'unita' e la MISURA («48 ore», «12 nuovi annunci», «Berna: 5»). */
+const CONTEXT_CHARS = 80;
+
 function scanNumbers(text, locale = 'it') {
   const out = [];
   const thousandsSep = locale === 'en' ? ',' : '.';
@@ -1256,10 +1259,10 @@ function scanNumbers(text, locale = 'it') {
     const b = rendered[i + 1];
     if (b && !b.signed && /^\s*[–—-]\s*$/.test(value.slice(a.end, b.start))) {
       const unit = a.percent || b.percent ? '%' : '';
-      out.push({ value: `${a.number}-${b.number}${unit}`, after: value.slice(b.end, b.end + 16), before: value.slice(Math.max(0, a.start - 24), a.start) });
+      out.push({ value: `${a.number}-${b.number}${unit}`, after: value.slice(b.end, b.end + CONTEXT_CHARS), before: value.slice(Math.max(0, a.start - CONTEXT_CHARS), a.start) });
       i += 1;
     } else {
-      out.push({ value: `${a.number}${a.percent ? '%' : ''}`, after: value.slice(a.end, a.end + 16), before: value.slice(Math.max(0, a.start - 24), a.start) });
+      out.push({ value: `${a.number}${a.percent ? '%' : ''}`, after: value.slice(a.end, a.end + CONTEXT_CHARS), before: value.slice(Math.max(0, a.start - CONTEXT_CHARS), a.start) });
     }
   }
   return out;
@@ -1272,7 +1275,13 @@ const intOf = (digits) => stripLeadingZeros(String(digits));
 /**
  * I FATTI NUMERICI del formato, letti dalle sole righe-dato del SOURCE CONTENT (le stesse che
  * `buildJobsFormatSourceContent` scrive dal digest), ciascuno col suo tipo:
- *   - `counts`: conteggi di annunci (nuovi, di agenzia, mostrati, per comune, professione, datore, crescita, soglie);
+ *   - `counts`: l'UNIONE dei conteggi di annunci (nuovi, di agenzia, mostrati, per comune, professione, datore, crescita):
+ *     serve solo a sapere se una cifra e' un conteggio qualunque. Una cifra dell'articolo si confronta con la MISURA CHE
+ *     NOMINA, non con l'unione: per questo ci sono i conteggi TIPIZZATI in `typed`;
+ *   - `typed`: i conteggi per misura. `direct` (annunci nuovi di datori diretti: la misura di «nuovi annunci», e il totale
+ *     «su N» del comune dominante), `agency` (nuovi di agenzie), `shown` (mostrati nell'elenco), `byName` (nome folded ->
+ *     `{ name, values }`: i conteggi di quel comune, professione o datore, compreso il confronto «N contro M» della
+ *     crescita). Il dato non dichiara un totale diretti + agenzie: non e' un fatto e non e' in nessuna misura;
  *   - `hours`, `days`, `weeks`: le DURATE dichiarate dal dato, ciascuna nella sua unita': la finestra osservata
  *     (in ore, e in giorni se e' un multiplo di 24) e i giorni del confronto di crescita con il periodo che
  *     coprono insieme (7 + 7 = 14 giorni); ogni durata e' convertita solo in unita' intere («168 ore» = 7 giorni
@@ -1285,7 +1294,7 @@ const intOf = (digits) => stripLeadingZeros(String(digits));
  * data o un nome della fonte scritti per intero.
  *
  * @param {string} source
- * @returns {{ counts: Set<string>, hours: Set<string>, days: Set<string>, weeks: Set<string>, years: Set<string>, dates: Set<string>, times: Set<string>, names: string[] }}
+ * @returns {{ counts: Set<string>, typed: { direct: Set<string>, agency: Set<string>, shown: Set<string>, byName: Map<string, { name: string, values: Set<string> }> }, hours: Set<string>, days: Set<string>, weeks: Set<string>, years: Set<string>, dates: Set<string>, times: Set<string>, names: string[] }}
  */
 export function jobsFormatFacts(source) {
   const text = String(source ?? '');
@@ -1296,27 +1305,39 @@ export function jobsFormatFacts(source) {
   const dates = new Set();
   const times = new Set();
   const names = new Set();
-  const addCount = (n) => { if (n !== undefined) counts.add(intOf(n)); };
+  const typed = { direct: new Set(), agency: new Set(), shown: new Set(), byName: new Map() };
+  const addCount = (n, measure = null) => {
+    if (n === undefined) return;
+    counts.add(intOf(n));
+    if (typeof measure === 'string') typed[measure].add(intOf(n));
+  };
+  // Conteggio di un comune, di una professione o di un datore: la misura e' il suo nome.
+  const addNamed = (name, ...values) => {
+    const key = foldText(name);
+    if (!key) return;
+    const entry = typed.byName.get(key) || { name, values: new Set() };
+    for (const v of values) { counts.add(intOf(v)); entry.values.add(intOf(v)); }
+    typed.byName.set(key, entry);
+  };
   const addName = (name) => { if (typeof name === 'string' && /\d/.test(name)) names.add(name); };
   const addTime = (hh, mm) => times.add(`${String(hh).padStart(2, '0')}:${mm}`);
   const first = (rx) => rx.exec(text);
 
-  for (const rx of [
-    /^Annunci nuovi di datori diretti[^:\n]*: (\d+)$/m,
-    /^Annunci nuovi di agenzie[^:\n]*: (\d+)$/m,
-    /^Annunci mostrati nell'elenco: (\d+)$/m,
-    /^ELENCO ANNUNCI \((\d+)\):$/m,
-    /^- Professione piu' presente .*, (\d+) annunci\.$/m,
-  ]) addCount(first(rx)?.[1]);
+  addCount(first(/^Annunci nuovi di datori diretti[^:\n]*: (\d+)$/m)?.[1], 'direct');
+  addCount(first(/^Annunci nuovi di agenzie[^:\n]*: (\d+)$/m)?.[1], 'agency');
+  addCount(first(/^Annunci mostrati nell'elenco: (\d+)$/m)?.[1], 'shown');
+  addCount(first(/^ELENCO ANNUNCI \((\d+)\):$/m)?.[1], 'shown');
+  const leader = first(/^- Professione piu' presente [^:\n]*: (.+), (\d+) annunci\.$/m);
+  if (leader) { addName(leader[1]); addNamed(leader[1], leader[2]); }
 
   const dominant = first(/^- Comune dominante: (.+), con (\d+) annunci nuovi su (\d+)\.$/m);
-  if (dominant) { addName(dominant[1]); addCount(dominant[2]); addCount(dominant[3]); }
+  if (dominant) { addName(dominant[1]); addNamed(dominant[1], dominant[2]); addCount(dominant[3], 'direct'); }
   const noDominant = first(/^- Nessun comune domina: i piu' presenti sono (.*)\.$/m);
   if (noDominant) {
-    for (const m of noDominant[1].matchAll(/(?:^|, )(.+?) \((\d+)\)(?=, |$)/g)) { addName(m[1]); addCount(m[2]); }
+    for (const m of noDominant[1].matchAll(/(?:^|, )(.+?) \((\d+)\)(?=, |$)/g)) { addName(m[1]); addNamed(m[1], m[2]); }
   }
-  for (const m of text.matchAll(/^ {2}- (.+): (\d+) contro (\d+)$/gm)) { addName(m[1]); addCount(m[2]); addCount(m[3]); }
-  for (const m of text.matchAll(/^ {2}- (.+): (\d+) (?:annuncio|annunci)$/gm)) { addName(m[1]); addCount(m[2]); }
+  for (const m of text.matchAll(/^ {2}- (.+): (\d+) contro (\d+)$/gm)) { addName(m[1]); addNamed(m[1], m[2], m[3]); }
+  for (const m of text.matchAll(/^ {2}- (.+): (\d+) (?:annuncio|annunci)$/gm)) { addName(m[1]); addNamed(m[1], m[2]); }
   const trend = first(/^- Professioni in crescita rispetto alla settimana prima \(annunci ancora attivi comparsi negli ultimi (\d+) giorni contro i (\d+) precedenti\):$/m);
 
   const read = first(/^Dato: .* letto il (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) \(UTC\)$/m);
@@ -1347,7 +1368,7 @@ export function jobsFormatFacts(source) {
     if (d % 7 === 0) weeks.add(String(d / 7));
   }
   const years = new Set([...dates].map((iso) => String(Number(iso.slice(0, 4)))));
-  return { counts, hours, days, weeks, years, dates, times, names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) };
+  return { counts, typed, hours, days, weeks, years, dates, times, names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) };
 }
 
 // Nomi interi e abbreviati dei mesi in it, en, de, fr, con e senza accento (la chiave di confronto e' `foldText`).
@@ -1502,7 +1523,8 @@ export function numbersNotInFacts(text, locale, facts) {
     if (HOUR_UNIT_RX.test(after)) ok = facts.hours.has(value);
     else if (DAY_UNIT_RX.test(after)) ok = facts.days.has(value);
     else if (WEEK_UNIT_RX.test(after)) ok = facts.weeks.has(value);
-    else ok = facts.counts.has(value) || (/^\d{4}$/.test(value) && facts.years.has(value) && YEAR_CONTEXT_RX.test(before));
+    else if (/^\d{4}$/.test(value) && facts.years.has(value) && YEAR_CONTEXT_RX.test(before)) ok = true;
+    else ok = facts.counts.has(value) && countMeasureVerdict(value, after, before, facts).ok;
     if (!ok) stray.push(value);
   }
   return [...new Set(stray)];
@@ -1518,6 +1540,105 @@ export function numbersNotInFacts(text, locale, facts) {
 export function datesNotInFacts(text, locale, facts) {
   return splitDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale).unknown;
 }
+
+// ── La MISURA di una cifra-conteggio ─────────────────────────────────────────
+
+/*
+ * Un conteggio dell'articolo e' vero solo nella SUA misura: «8 nuovi annunci» con 12 nuovi e 8 in elenco e' falso
+ * anche se 8 e' un conteggio del dato. La misura si legge dalle parole vicine alla cifra (it, en, de, fr), sul testo
+ * normalizzato con `foldText` (minuscolo, senza accenti):
+ *   - `shown`: in elenco, nell'elenco, mostrati, elencati, shown, listed, in the list, angezeigt, aufgelistet, in der
+ *     Liste, affichees, dans la liste;
+ *   - `agency`: di agenzie, agency, Agentur, agences, collocamento, interinale, Zeitarbeit...;
+ *   - `direct`: nuovi, diretti, new, direct, neue, direkte, nouveaux, directs, appena pubblicati...;
+ *   - un NOME del dato (comune, professione, datore) subito prima o dopo la cifra: «Berna: 5», «5 annunci a Berna»,
+ *     «Berna (5)», «a Berna 5 annunci», esclusi i nomi preceduti da «cantone/canton/Kanton».
+ * Precedenza: nome > elenco > agenzia > nuovi/diretti. Le parole dopo la cifra valgono prima di quelle prima, e dopo la
+ * cifra si legge solo il suo sintagma («12 nuovi annunci», «8 annunci in elenco», «8 offres dans la liste»), non il
+ * resto della frase: «su 12 nuovi annunci ne mostriamo 8» da' 12 = nuovi e 8 = elenco.
+ */
+const COUNT_NOUN_RX = /^(?:annunc\w*|offert\w*|post[io]|posizion\w*|inserzion\w*|vacanz\w*|jobs?|ads?|listings?|vacanc\w*|openings?|positions?|stellen\w*|stelle|inserate|angebote?\w*|annonces?|offres?|postes?|emplois?)$/;
+const COUNT_SHOWN_RX = /^(?:elenc\w*|lista|liste|list|listed|listee\w*|mostr\w*|riportat\w*|shown|showing|displayed|angezeigt\w*|aufgelistet\w*|gelistet\w*|affich\w*|repertori\w*)$/;
+const COUNT_AGENCY_RX = /^(?:agenzi\w*|agenc\w*|agentur\w*|personalvermittl\w*|collocament\w*|placement\w*|staffing|temporan\w*|interinal\w*|zeitarbeit\w*|interim\w*)$/;
+const COUNT_DIRECT_RX = /^(?:dirett\w*|direct\w*|direkt\w*|nuov\w*|new|neu\w*|nouv\w*|appena|just|frisch\w*|recent\w*)$/;
+const COUNT_PREP_RX = /^(?:in|nel|nell|nella|nello|nei|negli|nelle|di|d|da|del|dei|della|delle|degli|dello|dall|dalla|dalle|dai|a|ad|al|alla|allo|tra|fra|su|at|from|of|by|on|among|within|im|aus|von|bei|an|am|der|den|dem|mit|dans|de|des|du|au|aux|chez|par|en|sur|avec)$/;
+const CANTON_WORD_BEFORE_RX = /(?:cantone|canton|kanton|kt|cantons?)(?:\s+(?:di|del|de|du|of|von|d))?\s*$/;
+const escapeRx = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Le parole dopo la cifra che ne formano il sintagma: modificatori, nome, poi aggettivi o «prep + 2 parole». */
+function countPhraseAfter(after) {
+  const segment = foldText(String(after).split(/[,;:.()[\]!?\n\d]/u)[0]);
+  const tokens = segment.match(/[\p{L}]+/gu) || [];
+  const phrase = [];
+  let i = 0;
+  const nounAt = tokens.slice(0, 3).findIndex((t) => COUNT_NOUN_RX.test(t));
+  if (nounAt === -1) return tokens.slice(0, 4);
+  for (; i <= nounAt; i += 1) phrase.push(tokens[i]);
+  while (i < tokens.length) {
+    const t = tokens[i];
+    if (COUNT_SHOWN_RX.test(t) || COUNT_AGENCY_RX.test(t) || COUNT_DIRECT_RX.test(t)) { phrase.push(t); i += 1; continue; }
+    if (COUNT_PREP_RX.test(t)) {
+      phrase.push(t);
+      i += 1;
+      for (let k = 0; k < 3 && i < tokens.length && !COUNT_NOUN_RX.test(tokens[i]); k += 1, i += 1) phrase.push(tokens[i]);
+      continue;
+    }
+    break;
+  }
+  return phrase;
+}
+
+/** Le ultime parole prima della cifra, nella stessa frase e senza attraversare un'altra cifra. */
+function countWordsBefore(before) {
+  const segment = foldText(String(before).split(/[.;!?\n,\d]/u).pop());
+  return (segment.match(/[\p{L}]+/gu) || []).slice(-4);
+}
+
+const measureOfWords = (words) => {
+  if (words.some((t) => COUNT_SHOWN_RX.test(t))) return 'shown';
+  if (words.some((t) => COUNT_AGENCY_RX.test(t))) return 'agency';
+  if (words.some((t) => COUNT_DIRECT_RX.test(t))) return 'direct';
+  return null;
+};
+
+/** Il nome del dato (comune, professione, datore) legato alla cifra, o `null`. */
+function countNameOf(after, before, facts) {
+  const names = [...facts.typed.byName.keys()].sort((a, b) => b.length - a.length);
+  if (!names.length) return null;
+  const afterText = foldText(String(after).split(/[,;.()[\]!?\n\d]/u)[0]).split(' ').slice(0, 8).join(' ');
+  const beforeText = foldText(String(before).split(/[.;!?\n,\d]/u).pop());
+  for (const name of names) {
+    const body = `(?<![\\p{L}\\p{N}])${escapeRx(name)}(?![\\p{L}\\p{N}])`;
+    const inAfter = new RegExp(body, 'u').exec(afterText);
+    if (inAfter && !CANTON_WORD_BEFORE_RX.test(afterText.slice(0, inAfter.index))) return name;
+    const inBefore = new RegExp(`${body}(?:\\s*[:(–—-]|\\s+(?:con|ha|hanno|conta|mit|avec|with|has|hat|ont|a|in|di))?\\s*$`, 'u').exec(beforeText);
+    if (inBefore && !CANTON_WORD_BEFORE_RX.test(beforeText.slice(0, inBefore.index))) return name;
+  }
+  return null;
+}
+
+/**
+ * Una cifra-conteggio e' un fatto del dato nella MISURA che l'articolo nomina. Con una misura riconosciuta (nome del
+ * dato, elenco, agenzia, nuovi/diretti) il valore deve stare in QUELLA misura. Senza una misura riconoscibile la regola
+ * piu' sicura: ammessa solo se NON ambigua, cioe' se il valore compare in UNA sola misura del dato; se compare in
+ * piu' misure (o in nessuna) e' rifiutata, e per passare l'articolo deve dire di cosa parla. I due totali di annunci
+ * (`direct` e `shown`) che hanno lo stesso valore contano come una sola misura.
+ *
+ * @returns {{ ok: boolean, measure: string | null }}
+ */
+export function countMeasureVerdict(value, after, before, facts) {
+  const name = countNameOf(after, before, facts);
+  if (name) return { ok: facts.typed.byName.get(name).values.has(value), measure: `name:${name}` };
+  const measure = measureOfWords(countPhraseAfter(after)) || measureOfWords(countWordsBefore(before));
+  if (measure) return { ok: facts.typed[measure].has(value), measure };
+  // `direct` e `shown` sono i due totali di annunci e coincidono spesso (12 nuovi e 12 in elenco): se il valore e' solo
+  // in questi due, vale per entrambe le letture e conta come UNA misura.
+  const totals = ['direct', 'shown'].some((key) => facts.typed[key].has(value)) ? 1 : 0;
+  let holders = totals + (facts.typed.agency.has(value) ? 1 : 0);
+  for (const entry of facts.typed.byName.values()) if (entry.values.has(value)) holders += 1;
+  return { ok: holders === 1, measure: null };
+}
+
 
 /** I link Markdown di un testo: `[etichetta](bersaglio)`. */
 function linkTargets(text) {

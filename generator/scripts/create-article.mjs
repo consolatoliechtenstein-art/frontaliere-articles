@@ -23672,7 +23672,7 @@ async function main() {
         if (!jobsPick.ok) {
           const detail = jobsPick.detail === undefined ? '' : ` detail=${JSON.stringify(jobsPick.detail)}`;
           console.error(`CANTON_JOBS_FORMAT_SKIPPED section=${SECTION_NAME} reason=${jobsPick.reason}${detail}`);
-          RUN_REPORT.notes.push(`Canton jobs format skipped for ${SECTION_NAME}: ${jobsPick.reason}`);
+          RUN_REPORT.notes.push(`Canton jobs format skipped for ${SECTION_NAME}: ${jobsPick.reason}${jobsPick.cause ? ` (${jobsPick.cause})` : ''}${jobsPick.detail === undefined ? '' : ` ${JSON.stringify(jobsPick.detail).slice(0, 300)}`}`);
         } else {
           for (let attempt = 1; attempt <= JOBS_FORMAT_MAX_ATTEMPTS; attempt++) {
             if (newTopicWallExceeded()) {
