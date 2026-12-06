@@ -347,6 +347,12 @@ export const NON_SONO_CONTENT_GATES = Object.freeze({
     + '(codice sotto test), ci inietta una riga sintetica e asserisce soltanto su '
     + 'quella, non sul contenuto degli articoli: un articolo pubblicato non '
     + 'puo\' renderla rossa.',
+  'generator/tests/partial-publish-review-round-f.test.mjs':
+    'verifica i lettori degli hub cantonali, il normalizzatore del record di ripresa '
+    + 'e il recovery su fixture inventate in directory temporanee e in mappe in memoria '
+    + '(i path content/ sono stringhe della fixture, non file letti); del repository '
+    + 'legge solo codice sotto test e la configurazione generator/data/*.json, non il '
+    + 'contenuto degli articoli: un articolo pubblicato non puo\' renderla rossa.',
   'generator/tests/canton-article-workflows.test.mjs':
     'verifica la generazione dei workflow cantonali con YAML e corpi sintetici '
     + 'in directory temporanee; non apre il content/ reale del checkout, quindi '
