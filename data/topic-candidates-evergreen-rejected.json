@@ -7260,6 +7260,174 @@
       "firstSeenAt": "2026-12-06T15:16:01.498Z",
       "lastValidatedAt": "2026-12-06T15:16:01.498Z",
       "expiresAt": null
+    },
+    {
+      "keyword": "permesso di dimora B canton Nidvaldo requisiti e rinnovo",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:46:18.405Z",
+      "lastValidatedAt": "2026-12-06T15:46:18.405Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "salario minimo canton Nidvaldo requisiti e applicazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:48:35.687Z",
+      "lastValidatedAt": "2026-12-06T15:48:35.687Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assistenza sociale canton Nidvaldo requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:48:47.894Z",
+      "lastValidatedAt": "2026-12-06T15:48:47.894Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "indennità di disoccupazione canton Nidvaldo iscrizione URC",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-06T15:48:48.037Z",
+      "lastValidatedAt": "2026-12-06T15:48:48.037Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assegni familiari canton Nidvaldo importi e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-06T15:48:48.182Z",
+      "lastValidatedAt": "2026-12-06T15:48:48.182Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sugli autoveicoli canton Nidvaldo calcolo e pagamento",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:49:10.386Z",
+      "lastValidatedAt": "2026-12-06T15:49:10.386Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "apprendistato e formazione professionale canton Nidvaldo",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:49:24.188Z",
+      "lastValidatedAt": "2026-12-06T15:49:24.188Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "incentivi energetici canton Nidvaldo requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:49:50.958Z",
+      "lastValidatedAt": "2026-12-06T15:49:50.958Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "autorizzazione edilizia canton Nidvaldo requisiti e procedura",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:50:03.033Z",
+      "lastValidatedAt": "2026-12-06T15:50:03.033Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "voto cantonale canton Nidvaldo guida a iniziative e referendum",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:50:24.357Z",
+      "lastValidatedAt": "2026-12-06T15:50:24.357Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "elezioni cantonali canton Nidvaldo guida a calendario e voto",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:50:39.059Z",
+      "lastValidatedAt": "2026-12-06T15:50:39.059Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "protezione civile canton Nidvaldo requisiti e indennità",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:50:56.877Z",
+      "lastValidatedAt": "2026-12-06T15:50:56.877Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "avs e prestazioni complementari canton Nidvaldo cassa di compensazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:51:19.607Z",
+      "lastValidatedAt": "2026-12-06T15:51:19.607Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assicurazione immobili canton Nidvaldo guida a obbligo e premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T15:51:30.531Z",
+      "lastValidatedAt": "2026-12-06T15:51:30.531Z",
+      "expiresAt": null
     }
   ],
   "strikes": [
@@ -17517,10 +17685,6 @@
       "section": "frontaliere",
       "ts": 1796553612798
     },
-    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmimwfbvv95cuxochdlwxdsy1u5zllrafp1t0tfbu5pwmzsx202svdtejvzdgxzx0fju3nws3gzb1jumw80aunsrtncrxnpdnrtrw1pdgxlnxvfy3hqznnhde5ztfhwagfgohfovknnuu1tmvrxahnmbxjez0pvn2jjau1hmlg4cmlhmg45qldln2rsm3bpdxdzzkh0ynrqrxdvclk4yw?oc=5#fb040d21": {
-      "section": "svizzera",
-      "ts": 1796554757148
-    },
     "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmiywfbvv95cuxoa3fuovrpq1h4wevjutjnskrmovhzrdzqng9xnwzjrxrssungalb2q3vzynu3ofhpawjxvdewblfaynb6dgjjsm9bumtmbgy4atl6tmfrrw1sufezsdq2sze2vdfetfcyxzhfd0nowfnrztg3zxa5yjrkbvyws2n6rw83snlvoefxmhg3otvhbzqxru9wuklnekxzltzfrhrxrvu1n0fzrvrsmufzc0hpwlfdv3gyd1g1nmnnbmpmu0pvd3pksfd2nk5grq?oc=5#033d9521": {
       "section": "svizzera",
       "ts": 1796554757148
@@ -17564,6 +17728,10 @@
     "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmirafbvv95cuxpvhlmt0vsx0tmcfo4ohvpnmzkx2nbugjrc3vom1kwduy0zm9kd3rqt1nxenpoc25logtqr3drywzsbvrqam1gv256vvbsnhdprdrjntdtctu1nup2vfbcnujlsk5lwv9stnlhdnrwuexivfjsrmfpsld0rvvbuwtgvejmyufhwdzpx2fksejialroemn6znvftdbmylffcfbqm1ozdflsmkh6qmtm?oc=5#b8259e2a": {
       "section": "svizzera",
       "ts": 1796570288518
+    },
+    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmimwfbvv95cuxochdlwxdsy1u5zllrafp1t0tfbu5pwmzsx202svdtejvzdgxzx0fju3nws3gzb1jumw80aunsrtncrxnpdnrtrw1pdgxlnxvfy3hqznnhde5ztfhwagfgohfovknnuu1tmvrxahnmbxjez0pvn2jjau1hmlg4cmlhmg45qldln2rsm3bpdxdzzkh0ynrqrxdvclk4yw?oc=5#fb040d21": {
+      "section": "svizzera",
+      "ts": 1796571865160
     }
   }
 }

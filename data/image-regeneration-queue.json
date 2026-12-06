@@ -144,6 +144,17 @@
       "failureCount": 0,
       "requestedAt": "2026-12-06T14:53:47.236Z",
       "lastFailureAt": "2026-12-06T14:53:47.236Z"
+    },
+    {
+      "articleId": "nidvaldo-attivita-costi",
+      "title": "Aprire attività a Nidvaldo: costi registro di commercio",
+      "fallbackImage": "/images/blog/article-accordo-commercio-elettronico-omc.webp",
+      "reason": "All image providers failed for article-nidvaldo-attivita-costi: openai-codex (vision gate rejected image: A blank framed signboard is visible in the foreground; signage is disallow",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-12-06T16:05:12.262Z",
+      "lastFailureAt": "2026-12-06T16:05:12.262Z",
+      "retryHint": "no-text"
     }
   ]
 }
