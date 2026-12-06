@@ -102,6 +102,9 @@ const blogMetaCantonBeDe: Record<string, string> = {
     'blog.article.berna-linea-10-zweisimmen.title': 'Bern: Buslinie 10 geteilt, mehr Direktzüge nach Zweisimmen',
     'blog.article.berna-linea-10-zweisimmen.excerpt': 'BLS fügt zusätzliche Direktzüge zwischen Bern und Zweisimmen hinzu und erweitert das Angebot auf S5, S52 und S31; die Überschrift kündigt die Aufteilung der Buslinie 10 an.',
     'blog.article.berna-linea-10-zweisimmen.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.hess-ortopedia-ospedali-fmi.title': 'Rolf Hess wird in Frutigen und Interlaken operieren',
+    'blog.article.hess-ortopedia-ospedali-fmi.excerpt': 'Der Arzt arbeitet mit dem Orthopädiezentrum des Berner Oberlands zusammen: Er wird in den Spitälern von Frutigen und Interlaken operieren und in Thun Sprechstunden abhalten.',
+    'blog.article.hess-ortopedia-ospedali-fmi.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonBeDe;

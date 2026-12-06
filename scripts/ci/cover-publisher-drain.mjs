@@ -10,7 +10,16 @@ import { corpusPat } from '../lib/corpus-repository.mjs';
 export const PUBLISH_OUTBOX_SCHEMA = 1;
 export const RUN_LOOKUP_ATTEMPTS = 20;
 export const RUN_LOOKUP_INTERVAL_MS = 2_000;
-export const PUBLISHER_WATCH_INTERVAL_MS = 2_000;
+// The watcher runs on the owner PAT (5,000 requests/hour shared with the whole
+// corpus CI). Each observation is one REST call, so the cadence is a backoff:
+// 30s, 60s, then a 120s ceiling (at most 2 calls/minute per section). The old
+// fixed 2s cadence on a publisher that sat queued for hours exhausted the
+// bucket every hour.
+export const PUBLISHER_WATCH_BACKOFF_MS = [30_000, 60_000, 120_000];
+// A freshly dispatched run is `queued` for a few seconds before a runner picks
+// it up, so it gets one re-check; a reused run that is still queued is parked
+// behind the shard concurrency gate and is deferred without any watch.
+export const PUBLISHER_QUEUED_GRACE_MS = 30_000;
 // Leave enough time for the watcher to serialize its in-progress status after
 // the final GitHub observation. Without this grace, a gh call started exactly
 // at the deadline can be killed before drainCoverPublishers writes the status
@@ -29,6 +38,9 @@ const COVER_PUBLISH_RUN_PREFIX_FOR_WORKFLOW = {
 
 const ACTIVE_PUBLISHER_RUN_STATUSES = new Set([
   'queued', 'in_progress', 'waiting', 'requested', 'pending',
+]);
+const NOT_STARTED_PUBLISHER_RUN_STATUSES = new Set([
+  'queued', 'waiting', 'requested', 'pending',
 ]);
 
 function workflowForSection(section) {
@@ -340,16 +352,25 @@ async function defaultDispatch({ repo, workflow, section, articleIds, token, dea
 }
 
 async function readPublisherRun({ repo, runId, token, deadlineAt, now = Date.now }) {
+  // One light REST call per observation (`gh run view` costs more).
   const output = await runGh([
-    'run', 'view', runId,
-    '--repo', repo,
-    '--json', 'status,conclusion',
+    'api', `repos/${repo}/actions/runs/${runId}`,
+    '--jq', '{status,conclusion}',
   ], { token, deadlineAt, now });
   try {
     return JSON.parse(output || '{}');
   } catch (error) {
     throw new Error(`publisher run ${runId} returned malformed status: ${textError(error)}`);
   }
+}
+
+export function isRateLimitError(error) {
+  const detail = `${error?.message || ''} ${error?.stderr || ''}`;
+  return /HTTP 429|rate limit|abuse detection/i.test(detail);
+}
+
+export function watchBackoffDelay(attempt, backoffMs = PUBLISHER_WATCH_BACKOFF_MS) {
+  return backoffMs[Math.min(attempt, backoffMs.length - 1)];
 }
 
 export async function watchPublisherRun({
@@ -360,10 +381,15 @@ export async function watchPublisherRun({
   now = Date.now,
   readRun = readPublisherRun,
   sleepFor = sleep,
-  intervalMs = PUBLISHER_WATCH_INTERVAL_MS,
+  backoffMs = PUBLISHER_WATCH_BACKOFF_MS,
+  reusedExisting = false,
+  queuedGraceMs = PUBLISHER_QUEUED_GRACE_MS,
+  log = console.warn,
 } = {}) {
   let lastError = null;
-  while (now() + DEADLINE_SAFETY_MS < deadlineAt) {
+  const startedAt = now();
+  const queuedGrace = reusedExisting ? 0 : queuedGraceMs;
+  for (let attempt = 0; now() + DEADLINE_SAFETY_MS < deadlineAt; attempt += 1) {
     try {
       const run = await readRun({ repo, runId, token, deadlineAt, now });
       if (run?.status === 'completed') {
@@ -373,8 +399,26 @@ export async function watchPublisherRun({
           error: `publisher run ${runId} concluded ${run.conclusion || 'without a conclusion'}`,
         };
       }
+      if (NOT_STARTED_PUBLISHER_RUN_STATUSES.has(String(run?.status || ''))
+        && now() - startedAt >= queuedGrace) {
+        // Queued behind the shard concurrency gate (often for hours): watching
+        // can only burn quota. The outbox stays durable, the next drain reuses
+        // this run (queued runs are reusable) and reconciles its outcome.
+        log(`publisher run ${runId} is still ${run.status}; deferring to the next drain without watching`);
+        return {
+          status: 'in-progress',
+          error: `publisher run ${runId} is ${run.status}; deferred to the next drain`,
+        };
+      }
       lastError = null;
     } catch (error) {
+      if (isRateLimitError(error)) {
+        log(`GitHub rate limit while watching publisher run ${runId}; stopping the watch: ${textError(error)}`);
+        return {
+          status: 'in-progress',
+          error: `rate limited while watching run ${runId}; deferred to the next drain: ${textError(error)}`,
+        };
+      }
       // A dispatched run can exist before its jobs are visible to the API. Keep
       // observing it instead of turning that transient race into a failed
       // publisher and an unnecessary durable outbox retry.
@@ -383,7 +427,8 @@ export async function watchPublisherRun({
 
     const remaining = deadlineAt - now();
     if (remaining <= DEADLINE_SAFETY_MS) break;
-    await sleepFor(Math.min(intervalMs, remaining - DEADLINE_SAFETY_MS));
+    const step = watchBackoffDelay(attempt, backoffMs);
+    await sleepFor(Math.min(step, remaining - DEADLINE_SAFETY_MS));
   }
 
   const detail = lastError ? `; last observation error: ${textError(lastError)}` : '';
@@ -515,6 +560,7 @@ export async function drainCoverPublishers({
           repo,
           runId: section.runId,
           section: section.section,
+          reusedExisting: !section.dispatchAccepted,
           token,
           deadlineAt,
           now,

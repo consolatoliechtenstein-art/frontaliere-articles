@@ -90,6 +90,9 @@ const blogMetaCantonFrEn: Record<string, string> = {
     'blog.article.gruyere-solare-prezzi-mercato.title': 'Gruyère: solar paid at market prices',
     'blog.article.gruyere-solare-prezzi-mercato.excerpt': 'From January 1, Gruyère Energie will pay for solar electricity fed into the grid.',
     'blog.article.gruyere-solare-prezzi-mercato.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.title': 'Fribourg adopts a framework for risks in forests',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.excerpt': 'First Fribourg framework concept for leisure-time risks in forests.',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonFrEn;

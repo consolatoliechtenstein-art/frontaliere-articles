@@ -325,4 +325,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'foreste-friburghesi-sicurezza-rischi',
+ category: 'novita',
+ date: '2026-12-06T02:04:24.797Z',
+ image: '/images/blog/article-foreste-friburghesi-sicurezza-rischi.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['FR'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

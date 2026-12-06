@@ -43,7 +43,9 @@ import fs, { realpathSync } from 'node:fs';
  * subito prima di chiudere. Qualunque lettura fallita → la issue resta com'e'.
  *
  * Uso:  node scripts/ci/reconcile-conflict-handoffs.mjs
- * Env:  GH_TOKEN (issues: write, pull-requests: read, contents: read), GH_REPO o
+ * Env:  GH_TOKEN (issues: write, pull-requests: read, contents: read; il PAT dell'owner,
+ *       perche' promuove a `agent:fix`), GH_READ_TOKEN (opzionale: letture sulla quota
+ *       dell'App), GH_REPO o
  *       GITHUB_REPOSITORY, DRY_RUN=1 (solo log), CI_JOB_DEADLINE_EPOCH.
  */
 
@@ -59,6 +61,7 @@ import {
 } from './check-issue-already-resolved.mjs';
 import { closedIssueRefs } from './followup-resolution-match.mjs';
 import { runBudgetFromEnv } from './lib/run-budget.mjs';
+import { ghEnvForCall } from './lib/gh-read-token.mjs';
 import { classifyMergeTreeStatus } from './pr-autorebase.mjs';
 import { CLAIM_LABEL } from './stale-claim-detector.mjs';
 import { manifestPinLookup } from './manifest-pinned-issues.mjs';
@@ -92,6 +95,10 @@ function gh(args) {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
       stdio: ['ignore', 'pipe', 'pipe'],
+      // Letture sul token `GH_READ_TOKEN` (quota dell'App), mutazioni sul PAT:
+      // la promozione a `agent:fix` deve restare dell'owner, il gate sender di
+      // issue-fix.yml non accetta la label di un'App.
+      env: ghEnvForCall(args),
     });
   } catch {
     return null;

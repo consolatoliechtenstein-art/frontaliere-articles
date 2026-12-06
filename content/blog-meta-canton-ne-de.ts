@@ -90,6 +90,9 @@ const blogMetaCantonNeDe: Record<string, string> = {
     'blog.article.alloggi-chaux-de-fonds-2027.title': 'La Chaux-de-Fonds sucht Unterkünfte für 2027',
     'blog.article.alloggi-chaux-de-fonds-2027.excerpt': 'Im Jahr 2027 hofft die Stadt auf eine Million Besucher: Zu den Projekten gehören 15 Zelte und eine Sauna sowie eine kommunale Herberge mit 11 Themenzimmern.',
     'blog.article.alloggi-chaux-de-fonds-2027.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.thielle-pfas-lucci-siluri.title': 'Thielle: Hechte und Welse für Kinder und Schwangere nicht empfohlen',
+    'blog.article.thielle-pfas-lucci-siluri.excerpt': 'Die Behörden raten Kindern und Schwangeren von Hechten und Welsen ab; neue Analysen sollen die Sanierung steuern.',
+    'blog.article.thielle-pfas-lucci-siluri.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonNeDe;

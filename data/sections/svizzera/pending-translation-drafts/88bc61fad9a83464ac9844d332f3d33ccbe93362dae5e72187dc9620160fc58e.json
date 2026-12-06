@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "section": "svizzera",
+  "articleId": "salari-svizzeri-previsioni-2027",
+  "sourceUrl": "https://www.prealpina.it/news/valli-e-laghi/574670/anno-nuovo-stipendi-piu-alti-in-svizzera-ecco-dove-aumenteranno-di-piu.html",
+  "sourceContext": {
+    "headline": "Anno nuovo, stipendi più alti in Svizzera: ecco dove aumenteranno di più - La Prealpina",
+    "url": "https://www.prealpina.it/news/valli-e-laghi/574670/anno-nuovo-stipendi-piu-alti-in-svizzera-ecco-dove-aumenteranno-di-piu.html",
+    "source": "news",
+    "relatedHeadlines": [
+      {
+        "headline": "Firmato il nuovo pacchetto di accordi destinato a rilanciare e stabilizzare le relazioni bilaterali - Filodiritto",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQR0ViMVdLZDdLMGNaNnpxQXpXODFZWVV3SjUtNEs2VkVMQzFrdlpVcUVrTGd6ZnNYUFZrTHRwZjZUdmRtdlBtUXdjYTJLbmRzLVdjdWdUaXRKdlRVVWpsbXJjV25sVnpldHNVZWw2RlBoeDRHTmo3dnVYZjhaQ29XRm5acUc2NmdjV0pscktsc0VqanFReGRnQ09WVUlSWnRpLW1XZFNmaTlVTzdYMzVLNy1MZm9LUkdKZkEwVFdZb1pPWEk?oc=5"
+      },
+      {
+        "headline": "Polizze sanitarie alle stelle in Ticino . Spunta l’idea di una cassa pubblica - Il Giorno",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPb1JINnh3QVY3WlpXNWpQdndNcHcxWi16LXZMM0pLd1hzQXFUVGQyQnFVZGQ1bmtvUWxFSzEwdEY1dXZYaFN1S2t2LU0tNUN4MnVhSS1xdFkzcUlaaTNjdWpONlBORFJXVEZkenBjdXk4SVVjU1NYd3lXeW9sS2trZ0ZzUDM?oc=5"
+      },
+      {
+        "headline": "Secondo pilastro svizzero: rimborso dell’imposta alla fonte e doppia imposizione - Fiscomania",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFA0cnRwN2FKa05BaE1nc0g5M2JPTVlSQXp2bVpiTURFRUlkamlCbnFwSE42RXg2bG5VcDFqYzMySFZfUVNmeW1qQTJFNTJXc3Y3eWJpRnQ2aEE2TVFhU1M2Y1B1a2MyNkRwRzBneGpxYzF4Ui1U?oc=5"
+      },
+      {
+        "headline": "Ritiro del secondo pilastro per comprare casa in Italia: condizioni e fiscalità - CambiaValute.ch",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOcHdLWXdsY1U5ZllRaFp1T0tFbU5pWmZSX202SVdtejVZdGxZX0FjU3NWS3gzb1JUMW80aUNsRTNCRXNpdnRtRW1pdGxLNXVFY3hqZnNhdE5ZTFhwaGFGOHFOVkNNUU1TMVRxaHNMbXJEZ0pVN2JjaU1HMlg4cmlHMG45QldLN2RsM3BPdXdZZkh0YnRqRXdvclk4Yw?oc=5"
+      }
+    ],
+    "_discoveryId": "discovery::news::anno nuovo, stipendi più alti in svizzera: ecco dove aumenteranno di più - la prealpina",
+    "_discoveryCandidate": {
+      "headline": "Anno nuovo, stipendi più alti in Svizzera: ecco dove aumenteranno di più - La Prealpina",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPN2lySGJvZkozSDd0QVBiTlE4N3MtbkpmX0NreVpXeV8xVVU0X2RwSHIxazZaTzhLOWtUVFlMeDlwdnh5RjhVWnZPLTdycW40Z0dOZ0NJZDZqQ19hakZSZFhhUWZXT3k3d3ltcWpQZlRGZVllYnJGS3VNYklWZkNnTFRVdXpJY0xvaXR3aGxJWjYtVUh3UU9CLXBUazFBVlZMcjhEU25VaDh5T01jWU5kM3FoVG9ZV1pmazltY3hSSVZKRDZ0?oc=5",
+      "source": "news",
+      "meta": {
+        "ageHours": 617.7545661111111,
+        "sourceUrl": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPN2lySGJvZkozSDd0QVBiTlE4N3MtbkpmX0NreVpXeV8xVVU0X2RwSHIxazZaTzhLOWtUVFlMeDlwdnh5RjhVWnZPLTdycW40Z0dOZ0NJZDZqQ19hakZSZFhhUWZXT3k3d3ltcWpQZlRGZVllYnJGS3VNYklWZkNnTFRVdXpJY0xvaXR3aGxJWjYtVUh3UU9CLXBUazFBVlZMcjhEU25VaDh5T01jWU5kM3FoVG9ZV1pmazltY3hSSVZKRDZ0?oc=5",
+        "sourceName": "La Prealpina",
+        "publisherHost": "prealpina.it",
+        "pubDate": "Tue, 10 Nov 2026 08:00:00 GMT",
+        "seed": "busta paga frontalieri Ticino"
+      },
+      "_scoreBreakdown": {
+        "stage": "discovery",
+        "source": "news",
+        "rawScore": 100,
+        "confidence": 0.7,
+        "freshnessFactor": 1,
+        "finalScore": 70,
+        "cluster": "fiscale"
+      },
+      "_discoveryScore": 70
+    },
+    "_publisherHost": "prealpina.it",
+    "_needsGoogleNewsDecode": true,
+    "_resolvedFromGoogleNewsRss": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPN2lySGJvZkozSDd0QVBiTlE4N3MtbkpmX0NreVpXeV8xVVU0X2RwSHIxazZaTzhLOWtUVFlMeDlwdnh5RjhVWnZPLTdycW40Z0dOZ0NJZDZqQ19hakZSZFhhUWZXT3k3d3ltcWpQZlRGZVllYnJGS3VNYklWZkNnTFRVdXpJY0xvaXR3aGxJWjYtVUh3UU9CLXBUazFBVlZMcjhEU25VaDh5T01jWU5kM3FoVG9ZV1pmazltY3hSSVZKRDZ0?oc=5"
+  },
+  "pageContent": "Salari in Svizzera, avanti piano per l’anno prossimo. Nel corso del 2027 infatti per le buste paga dei frontalieri è previsto solo un leggero aumento, anche in considerazione dell’andamento dell’inflazione e delle altre principali voci economiche. Secondo l’indagine periodica compiuta da Ubs su un campione di 400 imprese, per il 2027 le imprese prevedono infatti progressioni medie nominali (ossia senza tenere conto dell’inflazione) in busta paga dell’1%, rispetto all’1,1% dell’anno in corso. Con un’inflazione dello 0,8% (secondo le previsioni dello stesso istituto di credito), l’aumento reale degli stipendi risulterebbe quindi pari allo 0,2%. Si tratta di un valore inferiore alla media di lungo periodo e all’aumento del potere d’acquisto previsto per l’anno in corso, dello 0,4%. [articlepreview id=\"566558\" link=\"https://www.prealpina.it/news/economia/566558/frontalieri-pro-e-contro-attratti-dallo-stipendio-pesano-il-traffico-e-le-disparita.html\"] A causa dell’aumento dei prezzi del petrolio, l’inflazione in Svizzera è ora prevista in media allo 0,7% quest’anno, contro lo 0,6% delle stime precedenti. L’aumento dei prezzi al consumo dovrebbe raggiungere lo 0,8% nel 2027, con un incremento di 0,2 punti percentuali rispetto alle previsioni di settembre. L’andamento nei vari settori Nella maggior parte dei settori viene previsto un aumento dei salari nominali dell’1%. I rami dell’orologeria e della gioielleria (+0,7%) e del commercio al dettaglio (+0,8%) dovrebbero registrare una progressione leggermente inferiore alla media. Per i settori dei metalli (+1,2%), della chimica e della farmaceutica (+1,2%), nonché dell’energia, dell’approvvigionamento e del riciclaggio (+1,5%) Ubs si aspetta invece una busta paga più fornita. Nel settore turistico, alberghi e ristoranti nei quali lavorano molti frontalieri italiani, l’aumento del salario previsto per l’anno prossimo è indicato nello +0,6%. L’incremento della busta paga - minima - per addetti era già stato concordato dalle parti sociali. Un ritocco che corrisponde al rincaro atteso, come spiegato a suo tempo in una nota congiunta dalle associazioni padronali GastroSuisse, HotellerieSuisse, Swiss Catering Association e dai rappresentanti dei lavoratori Hotel & Gastro Union, Syna e Unia. Concretamente, un dipendente (nel caso, un frontaliere) in possesso di un certificato federale di formazione pratica o di un titolo equivalente (Cat. II) vedrà il proprio salario mensile lordo salire da 4.070 a 4.094 franchi. Questo accordo permette di «concentrarsi sulle trattative relative al nuovo contratto collettivo di lavoro», hanno precisato le parti sociali. Per quanto riguarda i contratti stagionali, gli aumenti dei salari minimi entreranno in vigore all’inizio della stagione estiva. Quella invernale si conclude al più tardi il 30 aprile 2027, mentre l’estiva ha inizio il giorno successivo, il 1° maggio 2027. «La modesta crescita dei salari reali dovrebbe rafforzare solo in misura minima il potere d’acquisto dei consumatori. Allo stesso tempo, l’aumento medio previsto dei premi delle casse malattia, stimato al 5% nel 2027, erode il reddito disponibile», hanno constatato gli esperti di Ubs. L’aumento dei costi sanitari «frena la crescita dei redditi di circa 0,3 punti percentuali e supera l’aumento previsto dei salari reali». Le previsioni delle aziende Le imprese guardano comunque al futuro con moderato ottimismo: il 49% prevede una ripresa moderata, il 46% una stagnazione e solo il 5% una recessione. Il settore industriale è particolarmente ottimista. Sebbene la fiducia delle imprese sia aumentata in tutti i settori, in particolare nell’industria, le prospettive per il mercato del lavoro restano modeste. La maggioranza delle aziende prevede infatti che il tasso di disoccupazione rimanga invariato e che l’organico ristagni. Tuttavia Ubs non ha modificato le proprie previsioni di crescita, prevedendo ancora per quest’anno un prodotto interno lordo (Pil), al netto degli eventi sportivi, in aumento dell’1,8% e dell’1,5% nel 2027. [articlepreview id=\"572836\" link=\"https://www.prealpina.it/news/cronaca/572836/infermieri-la-fuga-in-svizzera-continua.html\"] Nonostante queste prospettive positive, «le aziende mantengono un atteggiamento cauto riguardo alle loro previsioni sul mercato del lavoro». L’anno prossimo, il 59% delle imprese intervistate prevede che l’organico rimanga invariato, il 22% un aumento e il 18% una diminuzione. Dopo aver raggiunto il 2,8% lo scorso anno, il tasso di disoccupazione dovrebbe attestarsi al 3,1% nell’esercizio in corso, per poi scendere leggermente al 3% nel 2027.",
+  "sourceDate": "2026-11-10T07:46:38.000Z",
+  "sourceTitle": "Anno nuovo, stipendi pi&ugrave; alti in Svizzera: ecco dove aumenteranno di pi&ugrave;\nAnno nuovo, stipendi pi&ugrave; alti in Svizzera: ecco dove aumenteranno di pi&ugrave;\nAnno nuovo, stipendi pi&ugrave; alti in Svizzera: ecco dove aumenteranno di pi&ugrave; - Prealpina\nAnno nuovo, stipendi pi&ugrave; alti in Svizzera: ecco dove aumenteranno di pi&ugrave;",
+  "data": {
+    "id": "salari-svizzeri-previsioni-2027",
+    "category": "novita",
+    "image": "bellinzona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "Editorial DSLR photograph of a Swiss workplace desk with a payslip and business papers in soft daylight, with an understated urban view in the background. Natural documentary composition, no readable personal data, logos or staged stock-photo posing.",
+    "imageAlt": {
+      "it": "Edifici di un centro urbano svizzero, immagine di contesto per le previsioni salariali",
+      "en": "Buildings in a Swiss urban setting, illustrating the salary outlook",
+      "de": "Gebäude in einem Schweizer Stadtbild als Kontext zur Lohnprognose",
+      "fr": "Bâtiments dans un cadre urbain suisse, en lien avec les prévisions salariales"
+    },
+    "slugs": {
+      "it": "salari-svizzeri-previsioni-2027",
+      "en": "swiss-salary-outlook-2027",
+      "de": "schweizer-lohnprognose-2027",
+      "fr": "salaires-suisses-previsions-2027"
+    },
+    "content": {
+      "it": {
+        "title": "Imprese svizzere: salari attesi in crescita dell'1% nel 2027",
+        "excerpt": "UBS prevede salari nominali medi in crescita dell'1% nel 2027.",
+        "body1": "## In breve\n- UBS prevede salari nominali medi in crescita dell'1% nel 2027.\n- Con inflazione allo 0,8%, la crescita reale sarebbe dello 0,2%.\n- Per l’anno in corso, il potere d’acquisto è atteso in aumento dello 0,4%.\n\n## Fatti chiave\n- Indagine: UBS, 400 imprese\n- Salari nominali medi previsti nel 2027: 1%\n- Inflazione prevista nel 2027: 0,8%\n- Aumento reale stimato: 0,2%\n- Aumento del potere d’acquisto nell’anno in corso: 0,4%\n\nNel 2027 le imprese svizzere prevedono un aumento medio nominale degli stipendi dell’1%. La stima viene dall’indagine periodica di UBS, condotta su un campione di 400 imprese, e riguarda le buste paga dei lavoratori, compresi i frontalieri. Il valore è inferiore all’1,1% previsto per l’anno in corso. Sono previsioni, non aumenti già acquisiti per ogni dipendente: la fonte descrive una media attesa dalle aziende.\n\n### Dal salario nominale a quello reale\nIl dato nominale non tiene conto dell’inflazione. Per stimare l’incremento reale, UBS lo mette quindi a confronto con l’aumento previsto dei prezzi al consumo: sottraendo lo 0,8% di inflazione attesa nel 2027 all’1% di crescita nominale, il risultato è uno 0,2%. È questa la progressione che, secondo la stima, resterebbe dopo aver considerato il rincaro.\n\nIl confronto con l’anno in corso mostra un rallentamento anche sul potere d’acquisto: per il periodo attuale è atteso un aumento dello 0,4%, contro lo 0,2% previsto nel 2027. La differenza tra i due valori è di 0,2 punti percentuali. UBS segnala inoltre che la crescita reale stimata per il 2027 è inferiore alla media di lungo periodo, senza quantificare in questo passaggio tale media.\n\nAnche le previsioni sull’inflazione sono state aggiornate. Per l’anno in corso UBS stima ora un aumento medio dei prezzi in Svizzera dello 0,7%, contro lo 0,6% delle stime precedenti; la revisione è collegata dalla fonte all’aumento dei prezzi del petrolio. Per il 2027 l’incremento dei prezzi al consumo è previsto allo 0,8%, 0,2 punti percentuali in più rispetto alle previsioni di settembre. Questi valori forniscono la base del calcolo salariale, ma non indicano quanto cambierà la busta paga di ciascun lavoratore. Le differenze tra settori e gli accordi sui salari minimi seguono infatti dati distinti, descritti qui sotto.",
+        "body2": "## Differenze tra settori e salari minimi\nLa previsione di UBS non è uniforme in tutti i comparti. Nella maggior parte dei settori l’aumento nominale atteso è dell’1%, ma orologeria e gioielleria si fermerebbero allo 0,7% e il commercio al dettaglio allo 0,8%. In rapporto alla media dell’1%, si tratta rispettivamente di 0,3 e 0,2 punti percentuali in meno. Sono invece attese progressioni dell’1,2% per i metalli e per chimica e farmaceutica, e dell’1,5% per energia, approvvigionamento e riciclaggio: valori superiori alla media, rispettivamente di 0,2 e 0,5 punti.\n\n### Il caso di alberghi e ristoranti\nPer il turismo, che comprende alberghi e ristoranti dove lavorano molti frontalieri italiani, UBS indica un aumento salariale dello 0,6% nel 2027. Separatamente, le parti sociali avevano già concordato un ritocco dei salari minimi degli addetti, descritto come corrispondente al rincaro atteso. La dichiarazione congiunta è stata firmata dalle associazioni padronali GastroSuisse, HotellerieSuisse e Swiss Catering Association e dai rappresentanti dei lavoratori Hotel & Gastro Union, Syna e Unia.\n\nPer la categoria II, la retribuzione lorda mensile di chi ha conseguito un certificato federale di formazione pratica o una qualifica equivalente sale da 4.070 a 4.094 franchi. La differenza è di 24 franchi al mese. Rapportata alla paga precedente, equivale a circa lo 0,59%; il dato è vicino allo 0,6% indicato da UBS per il settore turistico, ma i due valori non sono lo stesso indicatore: il primo riguarda un minimo concordato per la categoria II, il secondo una previsione settoriale media.\n\nLe parti sociali hanno spiegato che l’accordo consente di concentrarsi sulle trattative per il nuovo contratto collettivo di lavoro. Per i rapporti di lavoro stagionali, i nuovi minimi salariali si applicheranno dall’avvio della stagione estiva. La stagione invernale termina al più tardi il 30 aprile 2027; dal giorno seguente, il 1 maggio 2027, prende il via quella estiva. Queste date definiscono l’avvio dell’applicazione per i contratti stagionali, mentre la fonte non indica qui un calendario diverso per gli altri lavoratori del comparto.",
+        "body3": "## Premi sanitari e reddito disponibile\nLe stime salariali si affiancano a quelle sui premi delle casse malattia. UBS prevede per il 2027 un aumento medio dei premi del 5%. Gli esperti dell’istituto osservano che la modesta crescita dei salari reali dovrebbe rafforzare solo in misura limitata il potere d’acquisto e che l’incremento dei premi eroderebbe il reddito disponibile. Secondo la loro valutazione, l’aumento dei costi sanitari frenerebbe la crescita dei redditi di circa 0,3 punti percentuali, superando l’aumento previsto dei salari reali. Il confronto è tra grandezze riportate dalla stessa fonte: 0,3 punti di freno stimato e 0,2% di crescita reale attesa.\n\n### Fiducia delle imprese e mercato del lavoro\nSul quadro economico le imprese esprimono un ottimismo moderato: il 49% prevede una ripresa moderata, il 46% una fase di stagnazione e il 5% una recessione. La fiducia è aumentata in tutti i settori, in particolare nell’industria. Questo giudizio non si traduce però in una previsione altrettanto forte sulle assunzioni: UBS riferisce che la maggioranza delle aziende si aspetta un tasso di disoccupazione invariato e un organico stabile.\n\nPer il prossimo anno, il 59% delle imprese intervistate prevede che il numero di dipendenti resti invariato; il 22% ipotizza un aumento e il 18% una diminuzione. Sono risposte delle aziende sul proprio organico, non una misura del numero effettivo di posti di lavoro che verranno creati o soppressi. UBS non ha modificato le previsioni di crescita del prodotto interno lordo al netto degli eventi sportivi: +1,8% per l’anno in corso e +1,5% nel 2027.\n\nDopo il 2,8% dello scorso anno, le stime collocano il tasso di disoccupazione al 3,1% nell’esercizio in corso e al 3% nel 2027, con una lieve flessione rispetto a quest’anno. Si tratta di proiezioni, mentre le percentuali su organici e fiducia descrivono le aspettative raccolte tra le imprese. La fonte non stabilisce un rapporto causale tra questi indicatori e gli aumenti salariali: presenta separatamente le previsioni su stipendi, attività economica e mercato del lavoro. Per confrontare retribuzione e prezzi, consulta il [costo della vita in Svizzera](nav:cost-of-living).",
+        "faq": [
+          {
+            "q": "Quanto aumenteranno in media gli stipendi in Svizzera nel 2027?",
+            "a": "L'indagine periodica di UBS, condotta su 400 imprese, stima per il 2027 un aumento nominale medio degli stipendi dell'1%. La previsione riguarda le buste paga dei lavoratori, compresi i frontalieri, ma non equivale a un aumento già acquisito per ogni dipendente. Il dato è inoltre inferiore all'1,1% previsto per l'anno in corso."
+          },
+          {
+            "q": "Qual è l'aumento reale previsto dopo aver considerato l'inflazione?",
+            "a": "UBS confronta la crescita nominale prevista dell'1% con l'inflazione dello 0,8% attesa nel 2027: la progressione reale stimata è quindi dello 0,2%. Per l'anno in corso, invece, l'aumento del potere d'acquisto è atteso allo 0,4%. Sono stime medie: la fonte precisa che non indicano quanto cambierà la busta paga di ciascun lavoratore."
+          },
+          {
+            "q": "In quali settori sono previsti gli aumenti nominali più alti?",
+            "a": "Le progressioni nominali più alte indicate da UBS sono dell'1,5% per energia, approvvigionamento e riciclaggio e dell'1,2% per metalli e per chimica e farmaceutica. La maggior parte dei settori si attesta all'1%; le previsioni sono più contenute per orologeria e gioielleria (0,7%), commercio al dettaglio (0,8%) e turismo (0,6%)."
+          }
+        ]
+      },
+      "en": {
+        "title": "Swiss companies: wages expected to rise by 1% in 2027",
+        "excerpt": "UBS expects average nominal wages to rise by 1% in 2027.",
+        "body2": "## Differences between sectors and minimum wages\nUBS’s forecast is not uniform across all sectors. In most sectors, the expected nominal increase is 1%, but watchmaking and jewelry would rise by only 0.7% and retail by 0.8%. Compared with the 1% average, these are 0.3 and 0.2 percentage points lower, respectively. In contrast, increases of 1.2% are expected for metals and for chemicals and pharmaceuticals, and 1.5% for energy, supply and recycling: figures above the average by 0.2 and 0.5 points, respectively.\n\n### The case of hotels and restaurants\nFor tourism, which includes hotels and restaurants where many Italian cross-border workers are employed, UBS indicates a wage increase of 0.6% in 2027. Separately, the social partners had already agreed to an adjustment to employees’ minimum wages, described as corresponding to expected inflation. The joint statement was signed by the employers’ associations GastroSuisse, HotellerieSuisse and Swiss Catering Association and the workers’ representatives Hotel & Gastro Union, Syna and Unia.\n\nFor Category II, the gross monthly pay of those who have obtained a federal certificate of practical training or an equivalent qualification rises from 4,070 to 4,094 francs. The difference is 24 francs per month. Compared with the previous pay, this amounts to about 0.59%; the figure is close to the 0.6% indicated by UBS for the tourism sector, but the two values are not the same indicator: the first concerns an agreed minimum for Category II, while the second is an average sectoral forecast.\n\nThe social partners explained that the agreement allows them to focus on negotiations for the new collective labor agreement. For seasonal employment, the new minimum wages will apply from the start of the summer season. The winter season ends no later than April 30, 2027; from the following day, May 1, 2027, the summer season begins. These dates define when the agreement takes effect for seasonal contracts, while the source does not indicate a different timetable here for other workers in the sector.",
+        "faq": [
+          {
+            "q": "How much will salaries in Switzerland increase on average in 2027?",
+            "a": "UBS's periodic survey, conducted among 400 companies, estimates an average nominal salary increase of 1% for 2027. The forecast concerns workers' pay, including cross-border commuters, but does not mean that every employee is already guaranteed an increase. The figure is also lower than the 1.1% forecast for the current year."
+          },
+          {
+            "q": "What is the real increase expected after accounting for inflation?",
+            "a": "UBS compares the forecast nominal growth of 1% with the inflation of 0.8% expected in 2027: the estimated real increase is therefore 0.2%. For the current year, by contrast, purchasing power is expected to increase by 0.4%. These are average estimates: the source specifies that they do not indicate how much each worker's paycheck will change."
+          },
+          {
+            "q": "In which sectors are the highest nominal increases expected?",
+            "a": "The highest nominal increases indicated by UBS are 1.5% for energy, supply and recycling and 1.2% for metals and for chemicals and pharmaceuticals. Most sectors stand at 1%; forecasts are lower for watchmaking and jewelry (0.7%), retail (0.8%) and tourism (0.6%)."
+          }
+        ],
+        "body1": "## TL;DR\n- UBS forecasts average nominal wages to rise by 1% in 2027.\n- With inflation at 0.8%, real growth would be 0.2%.\n- For the current year, purchasing power is expected to increase by 0.4%.\n\n## Key facts\n- Survey: UBS, 400 companies\n- Nominal average salaries forecast for 2027: 1%\n- Inflation forecast for 2027: 0,8%\n- Estimated real increase: 0,2%\n- Increase in purchasing power in the current year: 0,4%\n\nIn 2027 Swiss companies forecast an average nominal wage increase of 1%. The estimate comes from the periodic survey of UBS, conducted on a sample of 400 companies, and concerns the pay slips of workers, including cross‑border commuters. The value is lower than the 1,1% forecast for the current year. These are forecasts, not increases already acquired for each employee: the source describes an expected average from the companies.\n\n### From nominal to real salary\nThe nominal figure does not take inflation into account. To estimate the real increase, UBS therefore compares it with the expected price increase to consumption: subtracting the 0.8% expected inflation in 2027 from the 1% nominal growth, the result is 0.2%. This is the progression that, according to the estimate, would remain after accounting for the price increase.\n\nThe comparison with the current year shows a slowdown even in purchasing power: for the current period an increase of 0.4% is expected, versus the 0.2% forecast for 2027. The difference between the two values is 0.2 percentage points. UBS also reports that the real growth estimated for 2027 is below the long‑term average, without quantifying that average in this step.\n\nThe inflation forecasts have also been updated. For the current year UBS now estimates an average price increase in Switzerland of 0,7%, against the 0,6% of previous estimates; the revision is linked by the source to the rise in oil prices. For 2027 the consumer price increase is forecast at 0,8%, 0,2 percentage points more than the September forecasts. These values provide the basis for salary calculation, but do not indicate how the pay slip of each worker will change. The differences between sectors and the minimum wage agreements indeed follow distinct data, described below."
+      },
+      "de": {
+        "title": "Schweizer Unternehmen: Löhne dürften 2027 um 1 % steigen",
+        "excerpt": "UBS erwartet, dass die durchschnittlichen Nominallöhne 2027 um 1 % steigen.",
+        "faq": [
+          {
+            "q": "Um wie viel werden die Gehälter in der Schweiz 2027 im Durchschnitt steigen?",
+            "a": "Die regelmäßige Umfrage von UBS, die unter 400 Unternehmen durchgeführt wurde, schätzt für 2027 einen durchschnittlichen nominalen Lohnanstieg von 1 %. Die Prognose betrifft die Gehälter der Arbeitnehmer, einschließlich der Grenzgänger, entspricht aber keiner bereits für jeden Beschäftigten gesicherten Erhöhung. Der Wert liegt außerdem unter den für das laufende Jahr prognostizierten 1,1 %."
+          },
+          {
+            "q": "Wie hoch ist der erwartete reale Anstieg nach Berücksichtigung der Inflation?",
+            "a": "UBS vergleicht das erwartete nominale Wachstum von 1% mit der für 2027 erwarteten Inflation von 0,8%: Der geschätzte reale Zuwachs beträgt daher 0,2%. Für das laufende Jahr hingegen wird ein Anstieg der Kaufkraft um 0,4% erwartet. Es handelt sich um Durchschnittsschätzungen: Die Quelle präzisiert, dass sie nicht angeben, wie stark sich das Gehalt jedes Arbeitnehmers verändern wird."
+          },
+          {
+            "q": "In welchen Sektoren werden die höchsten nominalen Erhöhungen erwartet?",
+            "a": "Die höchsten von UBS angegebenen nominalen Lohnsteigerungen betragen 1,5 % für Energie, Versorgung und Recycling sowie 1,2 % für Metalle sowie für Chemie und Pharma. Die meisten Branchen liegen bei 1 %; die Prognosen fallen für die Uhren- und Schmuckbranche (0,7 %), den Einzelhandel (0,8 %) und den Tourismus (0,6 %) niedriger aus."
+          }
+        ],
+        "body3": "## Krankenkassenprämien und verfügbares Einkommen\nDie Lohnschätzungen stehen neben den Schätzungen zu den Krankenkassenprämien. UBS rechnet für 2027 mit einem durchschnittlichen Prämienanstieg von 5%. Die Experten des Instituts merken an, dass das moderate Wachstum der Reallöhne die Kaufkraft nur begrenzt stärken dürfte und dass der Prämienanstieg das verfügbare Einkommen schmälern würde. Ihrer Einschätzung nach würde der Anstieg der Gesundheitskosten das Einkommenswachstum um etwa 0,3 Prozentpunkte bremsen und damit den erwarteten Anstieg der Reallöhne übertreffen. Der Vergleich betrifft Größenangaben aus derselben Quelle: eine geschätzte Dämpfung um 0,3 Prozentpunkte und ein erwartetes reales Wachstum von 0,2%.\n\n### Zuversicht der Unternehmen und Arbeitsmarkt\nMit Blick auf die Wirtschaftslage äußern die Unternehmen moderaten Optimismus: 49% erwarten eine moderate Erholung, 46% eine Phase der Stagnation und 5% eine Rezession. Die Zuversicht ist in allen Sektoren gestiegen, besonders in der Industrie. Diese Einschätzung schlägt sich jedoch nicht in einer ebenso positiven Prognose zu den Einstellungen nieder: UBS berichtet, dass die Mehrheit der Unternehmen eine unveränderte Arbeitslosenquote und einen stabilen Personalbestand erwartet.\n\nFür das kommende Jahr erwarten 59% der befragten Unternehmen, dass die Beschäftigtenzahl unverändert bleibt; 22% rechnen mit einem Anstieg und 18% mit einem Rückgang. Dabei handelt es sich um Antworten der Unternehmen zu ihrem eigenen Personalbestand, nicht um ein Maß für die tatsächliche Zahl der Stellen, die geschaffen oder abgebaut werden. UBS hat die Prognosen für das Wachstum des Bruttoinlandsprodukts ohne Berücksichtigung der Sportereignisse nicht geändert: +1,8% für das laufende Jahr und +1,5% im Jahr 2027.\n\nNach 2,8% im vergangenen Jahr verorten die Schätzungen die Arbeitslosenquote bei 3,1% im laufenden Jahr und bei 3% im Jahr 2027, mit einem leichten Rückgang gegenüber diesem Jahr. Dabei handelt es sich um Projektionen, während die Prozentsätze zu Personalbeständen und Zuversicht die unter den Unternehmen erhobenen Erwartungen beschreiben. Die Quelle stellt keinen kausalen Zusammenhang zwischen diesen Indikatoren und den Lohnerhöhungen her: Die Prognosen zu Löhnen, Wirtschaftstätigkeit und Arbeitsmarkt werden getrennt dargestellt. Um Vergütung und Preise zu vergleichen, konsultieren Sie [costo della vita in Svizzera](nav:cost-of-living)."
+      },
+      "fr": {
+        "title": "Entreprises suisses : salaires attendus en hausse de 1 % en 2027",
+        "excerpt": "UBS prévoit une hausse de 1 % des salaires nominaux moyens en 2027.",
+        "body1": "## En bref\n- UBS prévoit une hausse des salaires nominaux moyens de 1 % en 2027.\n- Avec une inflation de 0,8 %, la croissance réelle serait de 0,2 %.\n- Pour l’année en cours, le pouvoir d’achat devrait augmenter de 0,4 %.\n\n## Faits clés\n- Enquête : UBS, 400 entreprises\n- Salaires nominaux moyens prévus en 2027 : 1 %\n- Inflation prévue en 2027 : 0,8 %\n- Hausse réelle estimée : 0,2 %\n- Hausse du pouvoir d’achat au cours de l’année en cours : 0,4 %\n\nEn 2027, les entreprises suisses prévoient une hausse nominale moyenne des salaires de 1 %. Cette estimation provient de l’enquête périodique d’UBS, menée auprès d’un échantillon de 400 entreprises, et concerne les fiches de paie des travailleurs, y compris les frontaliers. Ce chiffre est inférieur à la hausse de 1,1 % prévue pour l’année en cours. Il s’agit de prévisions, et non d’augmentations déjà acquises pour chaque salarié : la source décrit une moyenne attendue par les entreprises.\n\n### Du salaire nominal au salaire réel\nLe chiffre nominal ne tient pas compte de l’inflation. Pour estimer la hausse réelle, UBS le compare donc à l’augmentation prévue des prix à la consommation : en soustrayant les 0,8 % d’inflation attendue en 2027 à la croissance nominale de 1 %, le résultat est de 0,2 %. C’est cette progression qui, selon l’estimation, subsisterait après prise en compte de la hausse des prix.\n\nLa comparaison avec l’année en cours montre également un ralentissement du pouvoir d’achat : pour la période actuelle, une hausse de 0,4 % est attendue, contre 0,2 % prévu en 2027. L’écart entre les deux valeurs est de 0,2 point de pourcentage. UBS signale en outre que la croissance réelle estimée pour 2027 est inférieure à la moyenne de long terme, sans chiffrer cette moyenne dans ce passage.\n\nLes prévisions d’inflation ont également été mises à jour. Pour l’année en cours, UBS estime désormais à 0,7 % la hausse moyenne des prix en Suisse, contre 0,6 % dans les estimations précédentes ; la source relie cette révision à la hausse des prix du pétrole. Pour 2027, la hausse des prix à la consommation est prévue à 0,8 %, soit 0,2 point de pourcentage de plus que dans les prévisions de septembre. Ces valeurs servent de base au calcul des salaires, mais n’indiquent pas dans quelle mesure la fiche de paie de chaque travailleur changera. Les différences entre secteurs et les accords sur les salaires minimaux reposent en effet sur des données distinctes, décrites ci-dessous.",
+        "body2": "## Différences entre secteurs et salaires minimums\nLa prévision d’UBS n’est pas uniforme dans tous les secteurs. Dans la plupart des secteurs, la hausse nominale attendue est de 1 %, mais l’horlogerie et la bijouterie s’arrêteraient à 0,7 % et le commerce de détail à 0,8 %. Par rapport à la moyenne de 1 %, il s’agit respectivement de 0,3 et 0,2 point de pourcentage en moins. Des hausses de 1,2 % sont en revanche attendues pour les métaux et pour la chimie et la pharmacie, et de 1,5 % pour l’énergie, l’approvisionnement et le recyclage : des valeurs supérieures à la moyenne, respectivement de 0,2 et 0,5 point.\n\n### Le cas des hôtels et restaurants\nPour le tourisme, qui comprend les hôtels et les restaurants où travaillent de nombreux frontaliers italiens, UBS indique une hausse salariale de 0,6 % en 2027. Séparément, les partenaires sociaux avaient déjà convenu d’un ajustement des salaires minimums du personnel, présenté comme correspondant au renchérissement attendu. La déclaration conjointe a été signée par les associations patronales GastroSuisse, HotellerieSuisse et Swiss Catering Association, et par les représentants des travailleurs Hotel & Gastro Union, Syna et Unia.\n\nPour la catégorie II, la rémunération brute mensuelle des personnes ayant obtenu un certificat fédéral de formation pratique ou une qualification équivalente passe de 4.070 à 4.094 francs. La différence est de 24 francs par mois. Rapportée au salaire précédent, elle équivaut à environ 0,59 % ; ce chiffre est proche des 0,6 % indiqués par UBS pour le secteur touristique, mais les deux valeurs ne correspondent pas au même indicateur : la première concerne un minimum convenu pour la catégorie II, la seconde une prévision moyenne pour le secteur.\n\nLes partenaires sociaux ont expliqué que l’accord permet de se concentrer sur les négociations en vue de la nouvelle convention collective de travail. Pour les rapports de travail saisonniers, les nouveaux salaires minimums s’appliqueront à partir du début de la saison estivale. La saison hivernale se termine au plus tard le 30 avril 2027 ; à partir du lendemain, le 1er mai 2027, commence la saison estivale. Ces dates définissent le début de l’application pour les contrats saisonniers, tandis que la source n’indique pas ici de calendrier différent pour les autres travailleurs du secteur.",
+        "body3": "## Primes d’assurance-maladie et revenu disponible\nLes estimations salariales s’ajoutent à celles concernant les primes des caisses-maladie. UBS prévoit pour 2027 une hausse moyenne des primes de 5%. Les experts de l’établissement observent que la modeste croissance des salaires réels ne devrait renforcer le pouvoir d’achat que dans une mesure limitée et que la hausse des primes éroderait le revenu disponible. Selon leur évaluation, l’augmentation des coûts de santé freinerait la croissance des revenus d’environ 0,3 point de pourcentage, dépassant la hausse prévue des salaires réels. La comparaison porte sur des grandeurs rapportées par la même source : un frein estimé à 0,3 point et une croissance réelle attendue de 0,2%.\n\n### Confiance des entreprises et marché du travail\nLes entreprises font preuve d’un optimisme modéré quant à la situation économique : 49% prévoient une reprise modérée, 46% une phase de stagnation et 5% une récession. La confiance a augmenté dans tous les secteurs, en particulier dans l’industrie. Ce jugement ne se traduit toutefois pas par des prévisions aussi optimistes en matière d’embauches : UBS indique que la majorité des entreprises s’attend à un taux de chômage inchangé et à des effectifs stables.\n\nPour l’année prochaine, 59% des entreprises interrogées prévoient que le nombre de salariés reste inchangé ; 22% envisagent une hausse et 18% une baisse. Il s’agit de réponses des entreprises concernant leurs effectifs, et non d’une mesure du nombre réel d’emplois qui seront créés ou supprimés. UBS n’a pas modifié ses prévisions de croissance du produit intérieur brut hors événements sportifs : +1,8% pour l’année en cours et +1,5% en 2027.\n\nAprès les 2,8% de l’année dernière, les estimations situent le taux de chômage à 3,1% pour l’exercice en cours et à 3% en 2027, soit un léger recul par rapport à cette année. Il s’agit de projections, tandis que les pourcentages concernant les effectifs et la confiance décrivent les attentes recueillies auprès des entreprises. La source n’établit pas de lien de causalité entre ces indicateurs et les hausses salariales : elle présente séparément les prévisions concernant les salaires, l’activité économique et le marché du travail. Pour comparer les rémunérations et les prix, consultez le [costo della vita in Svizzera](nav:cost-of-living).",
+        "faq": [
+          {
+            "q": "De combien les salaires augmenteront-ils en moyenne en Suisse en 2027 ?",
+            "a": "L'enquête périodique d'UBS, menée auprès de 400 entreprises, estime pour 2027 une hausse nominale moyenne des salaires de 1%. La prévision concerne les fiches de paie des travailleurs, y compris les frontaliers, mais ne signifie pas qu'une augmentation est déjà acquise pour chaque salarié. Ce chiffre est en outre inférieur aux 1,1% prévus pour l'année en cours."
+          },
+          {
+            "q": "Quelle est l’augmentation réelle prévue après prise en compte de l’inflation ?",
+            "a": "UBS compare la croissance nominale prévue de 1 % à l’inflation de 0,8 % attendue en 2027 : la progression réelle estimée est donc de 0,2 %. Pour l’année en cours, en revanche, la hausse du pouvoir d’achat est attendue à 0,4 %. Il s’agit d’estimations moyennes : la source précise qu’elles n’indiquent pas de combien le salaire de chaque travailleur changera."
+          },
+          {
+            "q": "Dans quels secteurs les hausses nominales les plus élevées sont-elles prévues ?",
+            "a": "Les progressions nominales les plus élevées indiquées par UBS sont de 1,5 % pour l’énergie, l’approvisionnement et le recyclage et de 1,2 % pour les métaux et pour la chimie et la pharmacie. La plupart des secteurs se situent à 1 % ; les prévisions sont plus modestes pour l’horlogerie et la bijouterie (0,7 %), le commerce de détail (0,8 %) et le tourisme (0,6 %)."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Imprese svizzere: salari attesi in crescita dell'1% nel 2027",
+      "description": "UBS prevede salari nominali medi in crescita dell'1% nel 2027. Con inflazione allo 0,8%, la crescita reale sarebbe dello 0,2%.",
+      "keywords": "frontalieri, ticino, svizzera, italia, imprese, svizzere, salari, attesi",
+      "ogTitle": "Stipendi in Svizzera: UBS prevede +1% nel 2027",
+      "ogDescription": "UBS prevede salari nominali medi in crescita dell'1% nel 2027.",
+      "headline": "Imprese svizzere: salari attesi in crescita dell'1% nel 2027",
+      "breadcrumbName": "Salari 2027"
+    },
+    "author": {
+      "slug": "redazione",
+      "name": "Redazione Frontaliere Ticino",
+      "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
+    }
+  },
+  "attempts": 2,
+  "missingFields": [
+    "en.body3",
+    "de.body1",
+    "de.body2"
+  ],
+  "createdAt": "2026-12-06T01:53:48.360Z",
+  "updatedAt": "2026-12-06T02:59:51.297Z",
+  "verifiedAt": "2026-12-06T01:53:48.360Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body1",
+    "en.body2",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "de.title",
+    "de.excerpt",
+    "de.body3",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body1",
+    "fr.body2",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a"
+  ]
+}

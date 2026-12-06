@@ -665,6 +665,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-glarona-fattorie-calo': {
+    title: 'È scomparso un terzo delle fattorie nel Glarona',
+    description: 'La Südostschweiz riferisce che nel Canton Glarona è scomparso un terzo delle fattorie dall\'inizio del millennio; il testo completo non è pubblico.',
+    keywords: 'frontalieri, ticino, svizzera, italia, scomparso, terzo, fattorie, glarona',
+    ogTitle: 'Un terzo delle fattorie è scomparso nel Glarona',
+    ogDescription: 'Il titolo della Südostschweiz segnala che nel Glarnerland è scomparso un terzo delle fattorie dall\'inizio del millennio. Il lead parla di aziende lasciate ogni anno e annuncia otto punti, ma non rende disponibili le ragioni specifiche.',
+    canonicalPath: '/articoli-glarona/glarona-fattorie-calo/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "È scomparso un terzo delle fattorie nel Glarona",
+      "description": "La Südostschweiz riferisce che nel Canton Glarona è scomparso un terzo delle fattorie dall'inizio del millennio; il testo completo non è pubblico.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-glarona-fattorie-calo.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-06T01:30:22+00:00",
+      "dateModified": "2026-12-06T01:30:22+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-glarona/glarona-fattorie-calo/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

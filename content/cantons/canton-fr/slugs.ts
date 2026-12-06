@@ -32,6 +32,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'bakery-bakery-apre-friburgo': { it: 'bakery-bakery-apre-friburgo', en: 'bakery-bakery-opens-fribourg', de: 'bakery-bakery-apert-friburg', fr: 'bakery-bakery-ouvre-fribourg' },
  'rottura-condotta-route-neuve': { it: 'rottura-condotta-route-neuve', en: 'pipe-break-route-neuve-fribourg', de: 'rohrbruch-route-neuve-freiburg', fr: 'rupture-conduite-route-neuve' },
  'gruyere-solare-prezzi-mercato': { it: 'gruyere-solare-prezzi-mercato', en: 'gruyere-solar-market-prices', de: 'gruyere-solarpreis-markt', fr: 'gruyere-solaire-prix-marche' },
+ 'foreste-friburghesi-sicurezza-rischi': { it: 'foreste-friburghesi-sicurezza-rischi', en: 'fribourg-forest-leisure-safety', de: 'freizeitrisiken-im-fribourger-wald', fr: 'risques-loisirs-forets-fribourg' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

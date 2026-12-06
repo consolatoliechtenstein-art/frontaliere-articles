@@ -54,6 +54,9 @@ const blogMetaCantonGlFr: Record<string, string> = {
     'blog.article.glarona-formazione-gwaerb-ruum.title': 'Le Landrat veut investir dans la formation à Glaris',
     'blog.article.glarona-formazione-gwaerb-ruum.excerpt': 'Le titre associe 15 millions au «Gwärb-Ruum» glaronais ; le Landrat ne veut pas faire d’économies sur le projet gouvernemental pour la formation, malgré des prévisions sombres.',
     'blog.article.glarona-formazione-gwaerb-ruum.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.glarona-fattorie-calo.title': 'Un tiers des fermes a disparu dans le canton de Glaris',
+    'blog.article.glarona-fattorie-calo.excerpt': 'La Südostschweiz rapporte que depuis le début du millénaire, un tiers des fermes du canton de Glaris a disparu ; le lead parle d’abandons chaque année.',
+    'blog.article.glarona-fattorie-calo.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonGlFr;
