@@ -74,10 +74,10 @@ const REAL_TITLES = [
  * accettato per scelta, vedi il body della PR). Prima della prova positiva lo erano.
  */
 const ACCEPTED_FALSE_NEGATIVES = [
-  ['ZG', 'Zug verteilt 150 Millionen – die Nachfrage liegt bei über einer Milliarde'],
-  ['ZG', 'Zug will 900 Millionen Franken mit einem Zukunftskapital sichern'],
-  ['ZG', 'Zug respektiert Thomas Aeschi – aber liebt ihn nicht'],
   ['ZG', 'Radarkontrollen Zug am 5. Dezember 2026'],
+  ['ZG', 'Radarkontrollen Zug am 4. Dezember 2026'],
+  ['ZG', 'Zug bleibt Steuerparadies'],
+  ['ZG', 'Neuer SBB-Fahrplan: Das ändert sich in Luzern und Zug'],
 ];
 
 test('titoli reali con «Zug» nudo senza segnale cantonale: falso negativo accettato', () => {
@@ -219,10 +219,12 @@ test('«Zug» nudo: Fahrplan generico, orari e ritardi sono contesto ferroviario
   // Senza un segnale cantonale specifico gli stessi titoli non ancorano (prova positiva).
   for (const text of [
     'Zug bleibt Steuerparadies',
-    'Zug verteilt 150 Millionen',
+    'Radarkontrollen Zug am 5. Dezember 2026',
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
   }
+  // «Zug» a inizio frase + verbo istituzionale di un elenco chiuso (forma di cronaca del cantone).
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen'), true);
   // «Zug» a inizio titolo seguito da «:» o da un trattino e' la citta' (forma locativa).
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Entscheid kommt später'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Gemeinde entscheidet später über das Budget'), true);
@@ -623,7 +625,7 @@ test('prova positiva: «Kanton» e «canton» generici non bastano, serve il nom
     'Freiburger Verein im Kanton Bern feiert Jubiläum',
     'Freiburger Studenten im Kanton protestieren',
     'Zug im Kanton Luzern: Neuer Fahrplan',
-    'Zug verteilt 150 Millionen an alle Gemeinden im Kanton',
+    'Zug hat 150 Millionen an alle Gemeinden im Kanton verteilt',
     'Stadt Freiburg im Kanton Aargau erhöht die Gebühren',
   ]) {
     assert.equal(hasCantonNewsAnchor(text.startsWith('Zug') ? 'ZG' : 'FR', text), false, text);
@@ -632,12 +634,12 @@ test('prova positiva: «Kanton» e «canton» generici non bastano, serve il nom
 
 test('prova positiva: il segnale deve stare nella STESSA proposizione di «Zug»', () => {
   // Segnale in un'altra proposizione (punto, punto e virgola): non lega «Zug».
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen. Die Gemeinde Baar baut ein Schulhaus.'), false);
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen; in Baar wird gebaut'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug hat 150 Millionen verteilt. Die Gemeinde Baar baut ein Schulhaus.'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug hat 150 Millionen verteilt; in Baar wird gebaut'), false);
   // Elenco con virgole: stessa proposizione.
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug, Baar und Cham verteilen 150 Millionen'), true);
   // Segnale oltre la finestra di 10 parole: no.
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt zwei drei vier fünf sechs sieben acht neun zehn elf Millionen in Baar'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug hat zwei drei vier fünf sechs sieben acht neun zehn elf Millionen in Baar'), false);
 });
 
 test('prova positiva: un omonimo di un altro paese non e\' il segnale', () => {
@@ -692,4 +694,60 @@ test('«Zug» locativo (grammatica): preposizione senza articolo, inizio titolo 
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
   }
+});
+
+test('«Zug» a inizio frase + verbo istituzionale di un elenco chiuso', () => {
+  for (const text of [
+    'Zug verteilt 150 Millionen – die Nachfrage liegt bei über einer Milliarde',
+    'Zug will 900 Millionen Franken mit einem Zukunftskapital sichern',
+    'Zug respektiert Thomas Aeschi – aber liebt ihn nicht',
+    'Zug beschliesst ein neues Budget',
+    'Zug beschließt ein neues Budget',
+    'Zug senkt die Steuern',
+    'Zug erhöht die Gebühren',
+    'Zug plant ein neues Quartier',
+    'Zug lehnt die Vorlage ab',
+    'Zug schreibt die Stelle aus',
+    'Zug führt eine Abgabe ein',
+    'Zug gewinnt den Standortwettbewerb',
+    'Zug zahlt mehr an den Finanzausgleich',
+    'Zug verzichtet auf eine Steuererhöhung',
+    'Zug investiert in Schulen',
+    'Zug sucht neue Wege',
+    'Zug prüft ein Verbot',
+    // Avverbio in mezzo.
+    'Zug will auch Wohnungen fördern',
+    'Zug plant jetzt neue Wohnungen',
+    // Seconda frase.
+    'Das Budget steht. Zug beschliesst die Steuersenkung',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // Verbi del treno: nessuno e' in elenco.
+  for (const text of [
+    'Zug fällt aus',
+    'Zug hält in Baar',
+    'Zug fährt in Richtung Luzern',
+    'Zug fährt um 8 Uhr ab',
+    'Zug steht still',
+    'Zug entgleist',
+    'Zug bleibt stehen',
+    'Zug kollidiert mit Auto',
+    // Lessico ferroviario e blocchi di moto prioritari anche con un verbo istituzionale.
+    'Zug verteilt Passagiere auf Ersatzbusse',
+    'Zug setzt Ersatzbus ein',
+    'Zug plant neuen Fahrplan',
+    'Zug sucht Fahrgäste',
+    'Zug führt Zugbegleiter ein',
+    // Non a inizio frase, con articolo o aggettivo, oppure verbo non in elenco.
+    'Der Zug verteilt Werbung',
+    'Schneller Zug will Rekord',
+    'Zug macht Pause',
+    'Neu: der Zug will mehr Platz',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // Il verbo dev'essere subito dopo (al piu' un avverbio): «Zug auf der Strecke fällt aus».
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf der Strecke fällt aus; ÖV betroffen'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Heute wird Zug im Radio erwähnt und will mehr'), false);
 });

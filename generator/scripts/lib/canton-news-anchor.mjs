@@ -457,7 +457,27 @@ const ZUG_NOT_ADJECTIVE = new Set([
   'innerhalb', 'ausserhalb', 'oberhalb', 'unterhalb', 'diesseits', 'jenseits', 'sowie', 'entlang',
 ]);
 
+/**
+ * «Zug» a inizio frase (senza «:») seguito subito, al piu' con un avverbio in
+ * mezzo, da un verbo ISTITUZIONALE alla terza persona singolare di un ELENCO
+ * CHIUSO («Zug verteilt 150 Millionen», «Zug will 900 Millionen sichern»): il
+ * soggetto e' il cantone o la citta', non il treno. Nessun verbo di moto o di
+ * stato del treno («fällt aus», «hält», «fährt», «steht», «entgleist») e' in
+ * elenco; il lessico ferroviario e i blocchi di moto restano prioritari.
+ */
+const ZUG_INSTITUTIONAL_VERBS = [
+  'will', 'plant', 'verteilt', 'beschliesst', 'beschließt', 'erhöht', 'senkt', 'investiert', 'respektiert',
+  'fordert', 'zahlt', 'budgetiert', 'prüft', 'lehnt', 'genehmigt', 'bewilligt', 'schreibt', 'wählt',
+  'stimmt', 'setzt', 'führt', 'unterstützt', 'verzichtet', 'verlangt', 'startet', 'lanciert', 'sucht', 'gewinnt',
+];
+const ZUG_ADVERBS = ['auch', 'nun', 'jetzt', 'bald', 'erneut', 'weiterhin', 'heute', 'neu', 'dennoch', 'ebenfalls', 'künftig', 'kuenftig', 'zudem', 'gleichzeitig'];
+const ZUG_INSTITUTIONAL_VERB_RE = new RegExp(
+  `^\\s+(?:(?:${ZUG_ADVERBS.join('|')})\\s+)?(?:${ZUG_INSTITUTIONAL_VERBS.join('|')})(?![\\p{L}\\p{N}-])`, 'iu',
+);
+const ZUG_SENTENCE_START_RE = /(?:^|[.!?…]\s+|\n)\s*$/u;
+
 function zugLocativeForm(before, after) {
+  if (ZUG_SENTENCE_START_RE.test(before) && ZUG_INSTITUTIONAL_VERB_RE.test(after)) return true;
   const loc = ZUG_LOCATIVE_BEFORE_RE.exec(before);
   if (loc && !(/^um\s*$/iu.test(loc[0].trim()) && ZUG_UM_BEFORE_RE.test(before))) return true;
   if (before.trim() === '' && ZUG_TITLE_START_RE.test(after)) return true;
