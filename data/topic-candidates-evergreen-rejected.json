@@ -7008,6 +7008,246 @@
       "firstSeenAt": "2026-11-28T11:08:17.677Z",
       "lastValidatedAt": "2026-11-28T11:08:17.677Z",
       "expiresAt": null
+    },
+    {
+      "keyword": "incentivi energetici canton Obvaldo requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:11:16.129Z",
+      "lastValidatedAt": "2026-12-06T14:11:16.129Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "protezione civile canton Obvaldo requisiti e indennità",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:11:37.929Z",
+      "lastValidatedAt": "2026-12-06T14:11:37.929Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "avs e prestazioni complementari canton Obvaldo cassa di compensazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:11:59.896Z",
+      "lastValidatedAt": "2026-12-06T14:11:59.896Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "assicurazione immobili canton Obvaldo guida a obbligo e premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:12:13.832Z",
+      "lastValidatedAt": "2026-12-06T14:12:13.832Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "aprire un'attività canton Obvaldo registro di commercio e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-06T14:16:13.811Z",
+      "lastValidatedAt": "2026-12-06T14:16:13.811Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "formazione continua canton Obvaldo requisiti e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:16:30.110Z",
+      "lastValidatedAt": "2026-12-06T14:16:30.110Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "patente di guida canton Obvaldo conversione ed esami",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:16:42.331Z",
+      "lastValidatedAt": "2026-12-06T14:16:42.331Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta di successione e donazione canton Obvaldo aliquote",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:16:55.908Z",
+      "lastValidatedAt": "2026-12-06T14:16:55.908Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "giorni festivi canton Obvaldo guida a calendario e regole",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:17:07.109Z",
+      "lastValidatedAt": "2026-12-06T14:17:07.109Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "orari di apertura negozi canton Obvaldo guida a domeniche e festivi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:17:21.359Z",
+      "lastValidatedAt": "2026-12-06T14:17:21.359Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposta sui cani canton Obvaldo guida a importi e registrazione",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:17:33.335Z",
+      "lastValidatedAt": "2026-12-06T14:17:33.335Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza di caccia canton Obvaldo requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:17:49.327Z",
+      "lastValidatedAt": "2026-12-06T14:17:49.327Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "permesso di pesca canton Obvaldo requisiti e stagioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:18:06.546Z",
+      "lastValidatedAt": "2026-12-06T14:18:06.546Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "targhe e immatricolazione canton Obvaldo guida a procedura e costi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:18:24.910Z",
+      "lastValidatedAt": "2026-12-06T14:18:24.910Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "collaudo veicoli canton Obvaldo convocazione e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:18:35.490Z",
+      "lastValidatedAt": "2026-12-06T14:18:35.490Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "licenza esercizio pubblico canton Obvaldo requisiti e domanda",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:18:46.963Z",
+      "lastValidatedAt": "2026-12-06T14:18:46.963Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "tasse universitarie canton Obvaldo guida a iscrizione e contributi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:18:57.882Z",
+      "lastValidatedAt": "2026-12-06T14:18:57.882Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "integrazione e corsi di lingua canton Obvaldo contributi e requisiti",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:19:15.702Z",
+      "lastValidatedAt": "2026-12-06T14:19:15.702Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "imposte cantonali canton Nidvaldo aliquote e deduzioni",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "topic-gate",
+      "firstSeenAt": "2026-12-06T14:25:48.823Z",
+      "lastValidatedAt": "2026-12-06T14:25:48.823Z",
+      "expiresAt": null
+    },
+    {
+      "keyword": "premi cassa malati canton Nidvaldo e riduzione premi",
+      "section": "svizzera",
+      "pool": "evergreen",
+      "poolEpoch": "svizzera:evergreen:f97bc65188e6a58b",
+      "status": "active",
+      "validityRule": "confirmed-duplicate",
+      "reason": "duplicate",
+      "firstSeenAt": "2026-12-06T14:25:48.972Z",
+      "lastValidatedAt": "2026-12-06T14:25:48.972Z",
+      "expiresAt": null
     }
   ],
   "strikes": [
@@ -16401,10 +16641,6 @@
     }
   ],
   "topicGateUrls": {
-    "svizzera::https://www.tio.ch/ticino/attualita/1966896/una-cassa-malati-pubblica-per-il-ticino": {
-      "section": "svizzera",
-      "ts": 1796392399921
-    },
     "frontaliere::prespend-relevance:a014f117:https://www.varesenoi.it/2026/12/04/leggi-notizia/argomenti/economia-13/articolo/manovra-di-bilancio-2027-le-richieste-di-aime-varese-alla-politica-ripartire-dalle-imprese-ci-v.html#e01622a3": {
       "section": "frontaliere",
       "ts": 1796487809331
@@ -17285,10 +17521,6 @@
       "section": "svizzera",
       "ts": 1796565076008
     },
-    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmidefvx3lxtfa0cnrwn2fka05bae1nc0g5m2jptvlsqxp2bvpiturfrulkamlcbnfwse42rxg2bg5vcdfqyzmysfzfuvnmew1qqtjfntjxc3y3ewjprnq2aee2tvfhu1m2y1b1a2mynkrwrzbnegpxyzf4ui1u?oc=5#4b901184": {
-      "section": "svizzera",
-      "ts": 1796565076008
-    },
     "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmirgfbvv95cuxpdhvobkk3oglnd1fisxdosjnmugvnswjonvjmmktnx3vfdudpz2kym2viawplwkswwu00rw84ohrvoutwzva1wnh3swvpyxixrlhitlnix09ua05gamxxytfzejviexvgmwmxlwrna0tcrglunxnstdbwxzm1mxrknlblovfbzg1mnjrozzkwb1i1utfoq25jcfrzvkp5s2r5wxfczvktrgjacfjoque?oc=5#1e0b8f17": {
       "section": "svizzera",
       "ts": 1796565076008
@@ -17296,6 +17528,14 @@
     "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmibkfvx3lxte5cy05dvgrpvjlfzfjldfjiwnr4skxlb0v6zmhebhjjx1denkytbe1iuenxneryrerin1dxogttm3vyotvvowxxy3o4m2u5vvfpxzdzmfneylvju2jwbdhsaju2t1h2yxj0wm5tlxnb?oc=5#1d2f4f89": {
       "section": "svizzera",
       "ts": 1796565076008
+    },
+    "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmifkfvx3lxte9wzgezx05tz3nmvlrdz2t2u3lcdhhtceowuezmd0viuk9ga2hqyjhobdfmu045dmlvqzjicxnwmklrywxerxlssxdutxvmnu5om1lbrultnejiqvrfevuxvnzwyzf3nulaumtiyxbur29nagv5derwz0fnvktuqq?oc=5#cdd0b11c": {
+      "section": "svizzera",
+      "ts": 1796566186348
+    },
+    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmidefvx3lxtfa0cnrwn2fka05bae1nc0g5m2jptvlsqxp2bvpiturfrulkamlcbnfwse42rxg2bg5vcdfqyzmysfzfuvnmew1qqtjfntjxc3y3ewjprnq2aee2tvfhu1m2y1b1a2mynkrwrzbnegpxyzf4ui1u?oc=5#4b901184": {
+      "section": "svizzera",
+      "ts": 1796566186348
     }
   }
 }
