@@ -2097,3 +2097,12 @@ test('dateFromCardLabel: date editoriali locali alla scheda con una sola richies
     [pathFor('scheda-aperta'), null],
   ]);
 });
+
+// Review PR #106 (05:32Z), domanda 5: la normalizzazione dell'URL e' del solo confronto
+// dell'allowlist; lo scanner richiede l'URL dichiarato nel profilo, schema e parametri compresi.
+test('lo scanner richiede l\'URL dichiarato, senza normalizzarlo (http, utm_* e ordine dei parametri restano)', async () => {
+  const declared = 'http://feeds.example.test/rss.xml?utm_source=a&id=2&id=1/';
+  const { impl, calls } = fakeFetch({ [declared]: { body: '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>', contentType: 'application/rss+xml' } });
+  await scanCantonSource({ url: declared, parser: 'rss' }, ctx(impl));
+  assert.deepEqual(calls.map((call) => call.url), [declared]);
+});

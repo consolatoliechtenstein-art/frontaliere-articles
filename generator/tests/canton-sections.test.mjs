@@ -290,6 +290,14 @@ test('isAllowedSharedNewsFeed normalizza schema, host, barra finale e utm_* da e
   assert.equal(isAllowedSharedNewsFeed('ZH', `${tio}/`), false);
   assert.equal(normalizeFeedUrl('https://x.test/a?b=2&a=1&utm_x=3'), 'https://x.test/a?a=1&b=2');
   assert.equal(normalizeFeedUrl('not a url'), 'not a url');
+  // Parametri ripetuti: si ordina per sola chiave, i valori della stessa chiave conservano l'ordine.
+  assert.equal(normalizeFeedUrl('https://x.test/a?id=2&id=1'), 'https://x.test/a?id=2&id=1');
+  assert.notEqual(normalizeFeedUrl('https://x.test/a?id=1&id=2'), normalizeFeedUrl('https://x.test/a?id=2&id=1'));
+  assert.equal(normalizeFeedUrl('https://x.test/a?z=1&id=2&utm_source=q&id=1&a=0'), 'https://x.test/a?a=0&id=2&id=1&z=1');
+  assert.equal(isAllowedSharedNewsFeed('TI', `${tio}?id=2&id=1`), false);
+  // L'equivalenza http/https e l'assenza di utm_* valgono per il confronto, non per la richiesta:
+  // la normalizzazione e' di sola validazione e il profilo dichiara l'URL che lo scanner richiede.
+  assert.equal(normalizeFeedUrl('http://x.test/a?utm_medium=m'), 'https://x.test/a');
   // Il lato dell'allowlist: la normalizzazione vale anche per una voce scritta in forma diversa.
   const original = TI_SHARED_NEWS_FEEDS.TI;
   assert.ok(original.every((url) => normalizeFeedUrl(url) === url), 'le voci dell\'allowlist sono gia\' in forma normalizzata');

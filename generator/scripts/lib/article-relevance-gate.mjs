@@ -57,7 +57,7 @@
  */
 import { normalizeText } from './profession-taxonomy.mjs';
 import {
-  isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, joinNewsParts, restrictTextToTicino, sportEventTerm,
+  isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm,
 } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
@@ -109,7 +109,7 @@ const BORDER_PROVINCE_RE = wordStartRe([
  * niente «cina» da sola quando e' un mercato e non un estero puro. `russ*` resta
  * invece esplicito per coprire i titoli geopolitici russi senza un'ancora locale.
  */
-const SPORT_FAMILY_TERMS = [
+export const SPORT_FAMILY_TERMS = [
   'serie a ', 'serie b ', 'serie c ', 'champions', 'europa league', 'conference league',
   'pareggi', 'playoff', 'play off', 'playout', 'basket', 'pallacanestro', 'pallavolo', 'volley',
   'calcio ', 'calciator', 'gol ', 'derby', 'campionat', 'allenator', 'tennis', 'ciclism',
@@ -153,10 +153,10 @@ function hasCantonLocalAnchor(section, text, isInCantonArea) {
 }
 
 /**
- * Per canton-ti (`ticino` vero) lo sport lo riconosce SOLO `sportEventTerm`
- * (local-news.mjs), l'unico punto che decide cosa e' una gara: lo leggono anche
- * l'ammissione e il filtro di scan, quindi qui l'elenco `SPORT_FAMILY_RE` non si
- * consulta. Per le altre sezioni vale l'elenco di sempre.
+ * Per canton-ti (`ticino` vero) il riconoscimento dello sport e' l'UNIONE di
+ * `SPORT_FAMILY_RE` (tutti i termini di sempre) e di `sportEventTerm`
+ * (local-news.mjs: punteggio con un altro indizio, schema «Squadra VERBO Squadra»,
+ * sostantivo, lega, disciplina), letta frase per frase: vedi `ticinoSportReading`.
  */
 function offTopicFamily(text, { ticino = false, sportTerm = null } = {}) {
   for (const [family, re] of Object.entries(OFF_TOPIC_FAMILIES)) {
@@ -168,6 +168,35 @@ function offTopicFamily(text, { ticino = false, sportTerm = null } = {}) {
     if (match) return { family, term: match[0].trim() };
   }
   return null;
+}
+
+/** Lo sport di UNA frase di canton-ti: l'unione dell'elenco di sempre e del riconoscimento strutturale. */
+function sportTermOfSentence(sentence) {
+  const structural = sportEventTerm(sentence);
+  if (structural) return structural;
+  const match = SPORT_FAMILY_RE.exec(` ${normalizeText(sentence)} `);
+  return match ? match[0].trim() : null;
+}
+
+/**
+ * canton-ti: lo sport e la prova della partecipazione ticinese (un club o un
+ * atleta, `subjectParticipates` dentro `isTicinoLocalNews`) stanno nella STESSA
+ * frase. Il titolo e' diviso su `. ! ? ;`, il lead anche su « – » e « - ».
+ * La notizia sportiva e' del Ticino se almeno UNA frase sportiva ha la prova;
+ * l'ancora geografica di un'altra frase non salva una frase sportiva estranea.
+ * Un titolo che non e' sport ma e' cronaca del Ticino resta tale anche se il
+ * lead nomina una partita altrui.
+ *
+ * @returns {{sport: boolean, local: boolean, term: string|null}}
+ */
+function ticinoSportReading(title, excerpt) {
+  const sentences = newsSentences(title, excerpt).map((item) => ({ ...item, term: sportTermOfSentence(item.text) }));
+  const sport = sentences.filter((item) => item.term);
+  if (sport.length === 0) return { sport: false, local: false, term: null };
+  const titleHasSport = sport.some((item) => item.from === 'title');
+  const local = sport.some((item) => isTicinoLocalNews(item.text))
+    || (!titleHasSport && sentences.some((item) => item.from === 'title' && isTicinoLocalNews(item.text)));
+  return { sport: true, local, term: sport[0].term };
 }
 
 /**
@@ -191,10 +220,11 @@ export function classifyArticleRelevance({ section = 'frontaliere', id: rawId = 
   // locali restano ammesse. Sport e giochi no. Un'ancora generica come «lavoro»
   // non basta a saltare questo deny-list: prima si decide se il titolo e' fuori
   // tema, poi si valuta il nesso forte con Svizzera/confine.
-  // canton-ti: lo sport lo riconosce `sportEventTerm` su titolo + lead (punteggio, schema
-  // «Squadra VERBO Squadra», sostantivo, lega o disciplina), lo stesso testo del soggetto.
+  // canton-ti: lo sport lo riconosce `ticinoSportReading`, frase per frase, e la prova ticinese
+  // sta nella stessa frase dell'indizio sportivo.
   const ticinoSection = isTicinoLocalNewsSection(section);
-  const sportTerm = ticinoSection ? sportEventTerm(joinNewsParts(title, excerpt)) : null;
+  const sportReading = ticinoSection ? ticinoSportReading(title, excerpt) : null;
+  const sportTerm = sportReading?.term ?? null;
   const offTopic = offTopicFamily(declared, { ticino: ticinoSection, sportTerm });
   const declaredHasStrongNexus = hasStrongNexus(declared);
   const declaredHasGenericNexus = hasGenericNexus(declared);
@@ -202,10 +232,8 @@ export function classifyArticleRelevance({ section = 'frontaliere', id: rawId = 
   // canton-ti: il vincolo sport si applica PRIMA dell'eccezione per ancora forte.
   // «Novara batte Monza a Lugano» ha un'ancora forte (Lugano) ma il soggetto della
   // gara non e' ticinese: resta fuori tema. Per il resto delle sezioni nulla cambia.
-  const ticinoSport = ticinoSection && sportTerm !== null;
-  // Il soggetto ticinese si valuta su titolo + lead: lo stesso testo con cui l'ammissione
-  // ha lasciato passare la notizia (joinNewsParts), non sul solo titolo.
-  const ticinoLocalSport = ticinoSport && isTicinoLocalNews(joinNewsParts(title, excerpt));
+  const ticinoSport = Boolean(sportReading?.sport);
+  const ticinoLocalSport = ticinoSport && sportReading.local;
   if (ticinoSport && !ticinoLocalSport) {
     return { relevant: false, rule: 'fuori-tema', ...offTopic };
   }

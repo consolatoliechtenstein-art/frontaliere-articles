@@ -556,7 +556,8 @@ const ITALIAN_TICINO_TOPONYM_PATTERN_RE = /(?<![\p{L}])(\p{Lu}[\p{L}'’]+(?:\s+
  *      Novara, Lombardia, Piemonte) and no place of the canton, unless the clause
  *      speaks of the canton as an institution (cantone, governo, Consiglio di
  *      Stato, Gran Consiglio, frontalieri…): «Il Ticino e la Lombardia firmano
- *      l'accordo sui frontalieri» is the canton.
+ *      l'accordo sui frontalieri» is the canton. The same protection holds for
+ *      the branch (1): «Il governo del Ticino presenta un piano per la piena».
  * The river counts as the canton ONLY if the same clause also names a place of
  * the canton (Bellinzona, Locarno, Biasca, Magadino, Ascona, Riviera, Leventina,
  * Piano di Magadino, Gordola, Tenero, Giubiasco and any other comune of the
@@ -597,11 +598,15 @@ function riverTicinoMasks(plain) {
     const ticini = tokens.map((t, i) => (t.upper && t.norm === 'ticino' ? i : -1)).filter((i) => i >= 0);
     if (ticini.length === 0) continue;
     const norm = normalizeText(clause);
+    // The institutional protection is read ONCE, before any masking, and holds for EVERY
+    // branch: a clause that speaks of the canton as an institution never loses «Ticino»
+    // («Il governo del Ticino presenta un piano per la piena»).
+    if (CANTON_INSTITUTION_RE.test(norm)) continue;
     const withoutTicino = tokens.map((t) => (t.norm === 'ticino' ? ' '.repeat(t.raw.length) : t.raw)).join(' ');
     const hasCantonPlace = TICINO_CANTON_PLACES_RE.test(normalizeText(withoutTicino))
       || mentionsAreaPlace(withoutTicino, AREAS.ticino);
     if (hasCantonPlace) continue;
-    const basin = ITALIAN_BASIN_RE.test(norm) && !CANTON_INSTITUTION_RE.test(norm);
+    const basin = ITALIAN_BASIN_RE.test(norm);
     for (const i of ticini) {
       const articled = RIVER_ARTICLES.has(tokens[i - 1]?.norm);
       let water = false;
@@ -842,7 +847,11 @@ const SPORT_DISCIPLINES = new Set([
   'atletica', 'ginnastica', 'sci', 'golf', 'pugilato', 'boxe', 'motogp', 'pallamano', 'unihockey', 'floorball',
   'scherma', 'judo', 'triathlon', 'nla', 'nlb', 'league', 'champions', 'coppa', 'superlega',
 ]);
-const SPORT_POLICY_ACTOR_RE = /\b(?:canton|cantone|consiglio di stato|gran consiglio|governo|municipio|dipartimento|comune|parlamento)\b/;
+const SPORT_POLICY_ACTOR_RE = /\b(?:canton|cantone|consiglio di stato|gran consiglio|consiglio comunale|consiglio nazionale|consiglio degli stati|consiglio federale|governo|municipio|dipartimento|comune|parlamento)\b/;
+/** Outcome verbs that are also common nouns: next to a score they prove nothing. */
+const NOUN_LIKE_OUTCOME_VERBS = new Set(['regola', 'regolano', 'piega', 'piegano']);
+/** Words that make a score a result without being a sport noun by themselves. */
+const SCORE_CLUE_CONTEXT_WORDS = new Set(['squadra', 'squadre', 'classifica', 'giocatore', 'giocatori', 'portiere', 'attaccante', 'difensore', 'trasferta', 'rigori', 'allenatore', 'tifosi']);
 const CHALLENGE_WORDS = new Set(['contro', 'vs', 'versus']);
 const SCORE_RE = /(?<![\d:.\/-])(\d{1,2})\s*([-–:])\s*(\d{1,2})(?![\d:.\/-])/gu;
 /** A range of hours, dates, pages or prices is not a score. */
@@ -1029,39 +1038,83 @@ export function sportEventTerm(text) {
   if (!text || typeof text !== 'string') return null;
   for (const sentence of sentencesOf(text)) {
     const tokens = tokensOf(sentence);
-    if (hasScore(sentence)) return 'punteggio';
-    for (let k = 1; k < tokens.length; k += 1) {
-      if (!OUTCOME_VERB_RE.test(tokens[k].norm)) continue;
-      // «Il Basilea è stato sconfitto dal Novara»: the passive auxiliaries are skipped.
-      let l = k - 1;
-      while (l > 0 && PASSIVE_AUXILIARIES.has(tokens[l].norm)) l -= 1;
-      if (!tokens[l].upper) continue;
-      let r = k + 1;
-      while (r < tokens.length && r <= k + 3 && (ARTICLE_WORDS.has(tokens[r].norm) || BY_WORDS.has(tokens[r].norm))) r += 1;
-      if (tokens[r]?.upper) return tokens[k].norm;
-    }
     const norm = tokens.map((t) => t.norm);
-    const challenge = norm.includes('contro') || norm.some((w, i) => w === 'tra' && tokens[i + 1]?.upper
-      && norm.slice(i + 2, i + 6).some((x, j) => x === 'e' && tokens[i + 3 + j]?.upper));
     // A discipline named in a story about the canton as an institution («il Canton Ticino aiuta
     // la boxe», «il Gran Consiglio vota il credito per l'hockey») is policy, not an event.
     const institutional = SPORT_POLICY_ACTOR_RE.test(norm.join(' '));
-    const context = challenge || norm.some((w) => SPORT_CONTEXT_WORDS.has(w));
-    for (let i = 0; i < tokens.length; i += 1) {
-      const word = norm[i];
-      if (SPORT_STRONG_NOUNS.has(word) && !(word.startsWith('partit') && norm[i + 1] === 'iva')) return word;
-      if (word === 'play' && (norm[i + 1] === 'off' || norm[i + 1] === 'out')) return `play ${norm[i + 1]}`;
-      if (OUTCOME_NOUNS.has(word) && ['contro', 'su'].includes(norm[i + 1]) && tokens[i + 2]?.upper) return `${word} ${norm[i + 1]}`;
-      if (word === 'nazionale' && norm[i + 1] === 'italiana') return 'nazionale italiana';
-      if ((word === 'giro' && norm[i + 1] === 'd' && norm[i + 2] === 'italia') || (word === 'tour' && norm[i + 1] === 'de' && norm[i + 2] === 'france')
-        || (word === 'formula' && norm[i + 1] === '1')) return word;
-      if (SPORT_WEAK_NOUNS.has(word) && context) return word;
-      if (SPORT_DISCIPLINES.has(word) && !institutional) return word;
-      if (word === 'serie' && /^[abc]$/u.test(norm[i + 1] ?? '') && tokens[i + 1]?.upper) return 'serie';
-    }
-    if (!institutional && stemHits(tokens).some((hit) => hit.sport || hit.team)) return 'sport';
+    const term = sentenceSportTerm(sentence, tokens, norm, institutional);
+    // A score is sport only together with ANOTHER sport clue of the SAME sentence: a team or a
+    // club, a discipline, a sport noun, a league, a verb of outcome. «Il Gran Consiglio approva
+    // 3-1 la mozione» is a vote, «Il Lugano vince 3-1» is a match.
+    if (hasScore(sentence) && (term || (!institutional && hasScoreClue(tokens, norm, sentence)))) return 'punteggio';
+    if (term) return term;
   }
   return null;
+}
+
+/** The clues, other than the sport nouns, that make a score a result: club, team, outcome verb, «Lugano-Ambrì». */
+function hasScoreClue(tokens, norm, sentence) {
+  for (let i = 0; i < tokens.length; i += 1) {
+    if (OUTCOME_VERB_RE.test(norm[i]) && !NOUN_LIKE_OUTCOME_VERBS.has(norm[i])) return true;
+    if (SCORE_CLUE_CONTEXT_WORDS.has(norm[i])) return true;
+    if (CLUB_PREFIXES.has(norm[i]) && tokens[i + 1]?.upper) return true;
+    if (TICINO_CLUBS.some((club) => club.every((word, k) => norm[i + k] === word))) return true;
+    if (tokens[i].upper && TICINO_CLUB_TOWNS.has(norm[i]) && CLUB_ARTICLES.has(norm[i - 1])) return true;
+    // «Novara-Monza 3-1»: two names joined by a dash next to the score.
+    if (tokens[i].upper && tokens[i + 1]?.upper && DASH_GAP_RE.test(sentence.slice(tokens[i].end, tokens[i + 1].start))) return true;
+  }
+  return false;
+}
+
+/** The sport reading of ONE sentence, score apart (see `sportEventTerm`). */
+function sentenceSportTerm(sentence, tokens, norm, institutional) {
+  for (let k = 1; k < tokens.length; k += 1) {
+    if (!OUTCOME_VERB_RE.test(tokens[k].norm)) continue;
+    // «Il Basilea è stato sconfitto dal Novara»: the passive auxiliaries are skipped.
+    let l = k - 1;
+    while (l > 0 && PASSIVE_AUXILIARIES.has(tokens[l].norm)) l -= 1;
+    if (!tokens[l].upper) continue;
+    let r = k + 1;
+    while (r < tokens.length && r <= k + 3 && (ARTICLE_WORDS.has(tokens[r].norm) || BY_WORDS.has(tokens[r].norm))) r += 1;
+    if (tokens[r]?.upper) return tokens[k].norm;
+  }
+  const challenge = norm.includes('contro') || norm.some((w, i) => w === 'tra' && tokens[i + 1]?.upper
+    && norm.slice(i + 2, i + 6).some((x, j) => x === 'e' && tokens[i + 3 + j]?.upper));
+  const context = challenge || norm.some((w) => SPORT_CONTEXT_WORDS.has(w));
+  for (let i = 0; i < tokens.length; i += 1) {
+    const word = norm[i];
+    if (SPORT_STRONG_NOUNS.has(word) && !(word.startsWith('partit') && norm[i + 1] === 'iva')) return word;
+    if (word === 'play' && (norm[i + 1] === 'off' || norm[i + 1] === 'out')) return `play ${norm[i + 1]}`;
+    if (OUTCOME_NOUNS.has(word) && ['contro', 'su'].includes(norm[i + 1]) && tokens[i + 2]?.upper) return `${word} ${norm[i + 1]}`;
+    if (word === 'nazionale' && norm[i + 1] === 'italiana') return 'nazionale italiana';
+    if ((word === 'giro' && norm[i + 1] === 'd' && norm[i + 2] === 'italia') || (word === 'tour' && norm[i + 1] === 'de' && norm[i + 2] === 'france')
+      || (word === 'formula' && norm[i + 1] === '1')) return word;
+    if (SPORT_WEAK_NOUNS.has(word) && context) return word;
+    if (SPORT_DISCIPLINES.has(word) && !institutional) return word;
+    if (word === 'serie' && /^[abc]$/u.test(norm[i + 1] ?? '') && tokens[i + 1]?.upper) return 'serie';
+  }
+  if (!institutional && stemHits(tokens).some((hit) => hit.sport || hit.team)) return 'sport';
+  return null;
+}
+
+/**
+ * The sentences a gate reads one by one: the title is cut on `. ! ? ;`, the lead on
+ * the same marks and on the separators « – » and « - » (a score «3 - 1» between
+ * digits is not a separator). Sport and the proof of participation of a club or of
+ * an athlete are always read on the SAME sentence, never on title and lead together.
+ *
+ * @param {string} title @param {string} [lead]
+ * @returns {{text: string, from: 'title'|'lead'}[]}
+ */
+export function newsSentences(title, lead = '') {
+  const out = [];
+  for (const text of sentencesOf(String(title ?? ''))) out.push({ text, from: 'title' });
+  for (const part of sentencesOf(String(lead ?? ''))) {
+    for (const text of part.split(/(?<!\d)\s+[–—-]\s+|\s+[–—-]\s+(?!\d)/u)) {
+      if (text.trim()) out.push({ text, from: 'lead' });
+    }
+  }
+  return out;
 }
 
 /** @param {string} text @returns {boolean} */

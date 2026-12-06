@@ -24,6 +24,7 @@ import {
   isTicinoLocalNewsSection,
   isSportEvent,
   joinNewsParts,
+  newsSentences,
   restrictTextToTicino,
   sportEventTerm,
   subjectParticipates,
@@ -523,7 +524,9 @@ test('isSportEvent: punteggio, schema Squadra VERBO Squadra, sostantivo, lega o 
   }
   assert.equal(isSportEvent('Il Basilea è stato sconfitto dal Novara'), true);
   // Punteggio, sostantivo, lega, disciplina.
-  assert.equal(isSportEvent('Esito 3-1 al termine'), true);
+  // Un punteggio da solo non basta: serve un altro indizio sportivo nella stessa frase.
+  assert.equal(isSportEvent('Esito 3-1 al termine'), false);
+  assert.equal(isSportEvent('Il Lugano vince 3-1'), true);
   assert.equal(isSportEvent('Partita a Lugano tra Como e Varese'), true);
   assert.equal(isSportEvent('Gara di Coppa Svizzera a Locarno'), true);
   assert.equal(isSportEvent('NLA: la serata alla Cornèr Arena'), true);
@@ -594,4 +597,54 @@ test('restrictTextToTicino: il fiume si decide sul contesto della proposizione',
   }
   // Il «Ticino» di un'altra proposizione non si oscura per un fiume altrove.
   assert.equal(kept('Piena del Ticino a Pavia. Il Ticino vota sul salario minimo.'), true);
+});
+
+// Review PR #106 (05:32Z), rilievo 1: il punteggio e' sport SOLO con un altro indizio sportivo nella stessa frase.
+test('sportEventTerm: «3-1» di un voto non e\' sport, il punteggio con squadra, club, verbo di esito o disciplina si', () => {
+  for (const text of [
+    'Gran Consiglio approva 3-1 la mozione', 'Il Consiglio comunale di Lugano supera 3-1 il voto sul preventivo',
+    'La commissione boccia 3-1 il progetto',
+  ]) {
+    assert.equal(sportEventTerm(text), null, text);
+    assert.equal(isSportEvent(text), false, text);
+  }
+  for (const text of ['Il Lugano vince 3-1', 'Lugano-Ambrì 3-1', 'HC Lugano 3-1 Zurigo', 'Novara-Monza 3-1', 'La squadra chiude 2-0',
+    'Hockey: 4-2 al Friborgo', 'Serie A, 2-1 al triplice fischio']) {
+    assert.equal(isSportEvent(text), true, text);
+  }
+  assert.equal(sportEventTerm('Il Lugano vince 3-1'), 'punteggio');
+  // Orari, intervalli e prezzi restano fuori anche con un indizio.
+  assert.equal(isSportEvent('Il Lugano apre dalle 10-12'), false);
+});
+
+// Rilievo 1 (tutte le frasi): il punteggio e l\'indizio devono stare nella STESSA frase.
+test('sportEventTerm: l\'indizio sportivo di un\'altra frase non rende sport il punteggio', () => {
+  // L'indizio di una frase (il club e il suo verbo) non rende sport il voto della frase accanto.
+  assert.equal(sportEventTerm('Il Lugano si presenta alla stampa. La commissione boccia 3-1 il progetto'), null);
+  assert.equal(sportEventTerm('Gran Consiglio approva 3-1 la mozione'), null);
+  assert.equal(sportEventTerm('Gran Consiglio approva 3-1 la mozione. Il governo ringrazia'), null);
+});
+
+test('newsSentences: il titolo si divide su . ! ? ;, il lead anche su « – » e « - », un punteggio «3 - 1» no', () => {
+  assert.deepEqual(newsSentences('Novara batte Monza; incidente a Lugano', 'Primo. Secondo – terzo - quarto').map((x) => `${x.from}:${x.text}`), [
+    'title:Novara batte Monza;', 'title:incidente a Lugano', 'lead:Primo.', 'lead:Secondo', 'lead:terzo', 'lead:quarto',
+  ]);
+  assert.deepEqual(newsSentences('', 'Il Lugano vince 3 - 1 a Zurigo').map((x) => x.text), ['Il Lugano vince 3 - 1 a Zurigo']);
+  assert.deepEqual(newsSentences('', undefined), []);
+});
+
+// Rilievo 4: la protezione istituzionale si calcola una volta, prima di ogni mascheratura.
+test('restrictTextToTicino: una menzione istituzionale del Ticino non si maschera mai, il fiume si', () => {
+  const kept = (text) => /ticino/i.test(restrictTextToTicino(text));
+  for (const text of [
+    'Il governo del Ticino presenta un piano per la piena',
+    'Il Consiglio di Stato del Ticino approva il piano contro la piena del fiume',
+    'Il cantone Ticino finanzia gli argini del Ticino',
+    'Il Gran Consiglio vota il credito per la diga sul Ticino a Pavia',
+  ]) assert.equal(kept(text), true, text);
+  for (const text of ['La piena del Ticino a Pavia', 'Secca del Ticino, a Sesto Calende', 'Livello del Ticino in calo a Vigevano']) {
+    assert.equal(kept(text), false, text);
+  }
+  // Senza istituzione la lettura del fiume resta quella di prima, con o senza luogo del cantone.
+  assert.equal(kept('Il Ticino in piena a Bellinzona: evacuazioni'), true);
 });

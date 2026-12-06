@@ -85,7 +85,11 @@ export const TI_SHARED_NEWS_FEEDS = Object.freeze({
 /**
  * Forma confrontabile di un URL di feed: schema http/https equivalenti, host
  * minuscolo senza porta di default, barra finale e frammento tolti, parametri
- * `utm_*` tolti, parametri restanti ordinati. Un valore che non e' un URL resta
+ * `utm_*` tolti (sono solo tracking per convenzione UTM), parametri restanti
+ * ordinati per sola chiave (i valori ripetuti della stessa chiave conservano
+ * l'ordine). Serve al CONFRONTO con l'allowlist e con i feed globali: lo scanner
+ * (`scanCantonSource`) richiede l'URL come dichiarato nel profilo, con il suo
+ * schema e i suoi parametri, mai quello normalizzato. Un valore che non e' un URL resta
  * com'e' (con gli spazi tolti), cosi' il confronto non lancia mai.
  *
  * @param {string} url
@@ -102,7 +106,9 @@ export function normalizeFeedUrl(url) {
   if (!/^https?:$/u.test(parsed.protocol)) return raw;
   const params = [...parsed.searchParams.entries()]
     .filter(([key]) => !/^utm_/iu.test(key))
-    .sort(([a], [b]) => a.localeCompare(b));
+    // Solo per CHIAVE e in modo stabile: i valori della stessa chiave restano nell'ordine
+    // dichiarato (`id=1&id=2` e' un altro URL di `id=2&id=1`).
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const query = params.length > 0 ? `?${new URLSearchParams(params).toString()}` : '';
   const pathname = parsed.pathname.replace(/\/+$/u, '');
   return `https://${parsed.host.toLowerCase()}${pathname}${query}`;

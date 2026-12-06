@@ -9,6 +9,7 @@ import {
   assertArticleRelevance,
   classifyArticleRelevance,
   isOffTopicHeadline,
+  SPORT_FAMILY_TERMS,
 } from '../scripts/lib/article-relevance-gate.mjs';
 import { isInCantonArea } from '../scripts/lib/canton-classifier.mjs';
 import { isInTicinoNewsArea } from '../scripts/lib/local-news.mjs';
@@ -303,4 +304,57 @@ test('canton-ti: gara riconosciuta per struttura, la sede ticinese non e\' parte
   assert.equal(verdict('Incidente a Lugano dopo il derby Novara-Monza').relevant, true);
   // Le altre sezioni non leggono la nuova struttura: «Novara sconfigge Monza a Lugano» passa come prima.
   assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'sport', title: 'Novara sconfigge Monza a Lugano', isInCantonArea }).relevant, true);
+});
+
+// Review PR #106 (05:32Z), rilievo 2: lo sport e la prova ticinese stanno nella STESSA frase.
+test('canton-ti: la prova di partecipazione sta nella stessa frase dell\'indizio sportivo', () => {
+  const verdict = (title, excerpt = '') => classifyArticleRelevance({ section: 'canton-ti', id: 'notizia', title, excerpt, isInCantonArea });
+  // Titolo sport estraneo + lead su altro in Ticino: fuori tema, l'ancora di un'altra frase non salva.
+  const foreign = verdict('Novara batte Monza', 'Incidente a Lugano');
+  assert.equal(foreign.relevant, false);
+  assert.equal(foreign.rule, 'fuori-tema');
+  assert.equal(foreign.family, 'sport');
+  assert.equal(verdict('Novara batte Monza; incidente a Lugano').relevant, false);
+  assert.equal(verdict('Novara batte Monza', 'Rapina a Chiasso. Due arresti').relevant, false);
+  // Titolo con il club ticinese, lead qualunque: resta.
+  assert.equal(verdict('Il Lugano batte il Ginevra', 'Incidente a Zurigo').relevant, true);
+  assert.equal(verdict('Il Lugano batte il Ginevra', 'Il Novara batte il Monza').relevant, true);
+  // Il lead con la prova nella propria frase sportiva salva il titolo senza squadre.
+  assert.equal(verdict('Gara decisa ai rigori', "L'HC Lugano batte lo Zurigo").relevant, true);
+  // Il lead si divide anche su « – » e « - ».
+  assert.equal(verdict('Novara batte Monza', 'Calcio – incidente a Lugano').relevant, false);
+  // Cronaca ticinese nel titolo, partita altrui solo come contesto nel lead: resta.
+  assert.equal(verdict('Incidente a Lugano', 'Dopo il derby Novara-Monza').relevant, true);
+});
+
+// Rilievo 3: il riconoscimento dello sport e' l'UNIONE dell'elenco di sempre e del matcher strutturale.
+test('canton-ti: «Pareggi nel weekend a Lugano» e\' sport e senza club ticinese e\' fuori tema', () => {
+  const verdict = (title, excerpt = '') => classifyArticleRelevance({ section: 'canton-ti', id: 'notizia', title, excerpt, isInCantonArea });
+  const result = verdict('Pareggi nel weekend a Lugano');
+  assert.equal(result.relevant, false);
+  assert.equal(result.rule, 'fuori-tema');
+  assert.equal(result.family, 'sport');
+  assert.equal(verdict('Pareggi nel weekend per il Lugano', 'Il Lugano pareggia a Zurigo').relevant, true);
+});
+
+test('canton-ti: nessun termine di SPORT_FAMILY_RE del filtro precedente va perso', () => {
+  assert.ok(SPORT_FAMILY_TERMS.length > 30);
+  for (const term of SPORT_FAMILY_TERMS) {
+    const title = `Notizia ${term.trim()} oggi a Novara e Monza`;
+    const result = classifyArticleRelevance({ section: 'canton-ti', id: 'notizia', title, isInCantonArea });
+    assert.equal(result.relevant, false, `${term}: ${title}`);
+    assert.equal(result.family, 'sport', term);
+  }
+  const word = classifyArticleRelevance({ section: 'canton-ti', id: 'notizia', title: 'Lo sport a Novara', isInCantonArea });
+  assert.equal(word.family, 'sport');
+});
+
+// Rilievo 1 sul gate: il voto «3-1» e' politica locale, il punteggio con un club e' sport.
+test('canton-ti: «Gran Consiglio approva 3-1 la mozione» non e\' sport, «Il Lugano vince 3-1» si', () => {
+  const verdict = (title) => classifyArticleRelevance({ section: 'canton-ti', id: 'notizia', title, isInCantonArea });
+  assert.equal(verdict('Gran Consiglio approva 3-1 la mozione').relevant, true);
+  const sport = verdict('Il Novara vince 3-1');
+  assert.equal(sport.relevant, false);
+  assert.equal(sport.family, 'sport');
+  assert.equal(verdict('Il Lugano vince 3-1').relevant, true);
 });
