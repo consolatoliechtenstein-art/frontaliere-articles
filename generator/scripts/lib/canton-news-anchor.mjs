@@ -162,7 +162,8 @@ const FRIBOURG_SECOND_SIGNAL_RE = new RegExp(
  * Segnali toponimici di Friburgo che sono ANCHE parole comuni (tedesco, francese):
  * «Bulle» (poliziotto, toro; «bulle» in francese), «Gruyère» (il formaggio),
  * «Seebezirk» (distretto «del lago», generico), «Glâne»/«Glane» (voce del verbo
- * «glaner»). Valgono solo in forma locativa esplicita (`commonWordToponymAttested`).
+ * «glaner»). Valgono solo con una preposizione locativa esplicita o la sigla
+ * (`commonWordToponymAttested`); l'articolo isolato «la» non e' un locativo.
  */
 const FRIBOURG_COMMON_WORD_SIGNAL_RE = new RegExp(`${BEFORE}(?:bulle|gruy[eè]res?|seebezirk|gl[aâ]ne)${AFTER}`, 'iu');
 
@@ -175,7 +176,7 @@ const FRIBOURG_COMMON_WORD_SIGNAL_RE = new RegExp(`${BEFORE}(?:bulle|gruy[eè]re
  * toponimo, e il minuscolo francese («une bulle») nemmeno. Un composto («Rotkreuz-
  * Helfer») non e' il comune.
  */
-const TOPONYM_LOCATIVE_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:in|bei|nach|aus|von|um|bis|ab|à|de|vers|en|(?:de|dans|en)\s+la|la)\s+$/iu;
+const TOPONYM_LOCATIVE_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:in|bei|nach|aus|von|um|bis|ab|à|de|vers|en|(?:de|dans|en)\s+la)\s+$/iu;
 const TOPONYM_SIGLA_AFTER_RE = /^\s*(?:\(\s*(?:ZG|FR)\s*\)|(?:ZG|FR)(?![\p{L}\p{N}]))/u;
 function commonWordToponymAttested(clause, re) {
   for (const m of clause.matchAll(new RegExp(re.source, 'giu'))) {
@@ -400,8 +401,11 @@ const ZUG_BLOCK_AFTER = new Set([
  * nach Unfall» sono notizie di Zugo.
  */
 const ZUG_TRAIN_STEMS = [
-  // rete, materiale rotabile, personale (le desinenze e i composti seguono)
-  'bahn', 'eisenbahn', 'gleis', 'lokf[uü]hrer', 'zugf[uü]hrer', 'zugbegleit', 'lokomotiv', 'triebwagen',
+  // rete, materiale rotabile, personale (le desinenze e i composti seguono).
+  // «bahn» da solo e' un'alternativa esatta nella regex: come prefisso generico
+  // matchava anche «bahnbrechend». Qui restano solo composti ferroviari riconoscibili.
+  'bahnhof', 'bahngleis', 'bahn[üu]berg[aä]ng', 'bahnlinie', 'bahnverkehr',
+  'eisenbahn', 'gleis', 'lokf[uü]hrer', 'zugf[uü]hrer', 'zugbegleit', 'lokomotiv', 'triebwagen',
   'doppelstock', 'perron', 'schiene', 'fahrleitung', 'intercity', 'interregio', 'eurocity', 'railjet',
   'wag(?:g)?on', 'bahnsteig', 'weichenst[oö]rung',
   'regio-?express', 'schnellzug', 'regionalzug', 'fernzug', 'nachtzug', 'g[uü]terzug', 'personenzug',
@@ -414,8 +418,8 @@ const ZUG_TRAIN_STEMS = [
   // francese
   'ferroviaire', 'voyageurs', 'd[eé]raill',
 ];
-/** Sigle e parole brevi: solo intere (o con un composto a trattino, «SBB-Fahrplan»): «Lokale», «Trainer» no. */
-const ZUG_TRAIN_WORDS = ['weiche', 'sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'gare', 'gares'];
+/** Parole e sigle brevi: solo intere (o con un composto a trattino, «SBB-Fahrplan»): «Lokale», «Trainer» no. */
+const ZUG_TRAIN_WORDS = ['sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'gare', 'gares'];
 /** Orari e ritardi: «später»/«hält»/«kommt» generici NO («Entscheid kommt später»), con quantita' o moto («kommt ... an», «20 Minuten später») si'. */
 const ZUG_TRAIN_PHRASES_RE = new RegExp(
   `${BEFORE}(?:\\d+\\s*(?:minuten|min\\.?|stunden|std\\.?)\\s+(?:sp[aä]ter|versp[aä]tung|verz[oö]gerung)|`
@@ -425,7 +429,7 @@ const ZUG_TRAIN_PHRASES_RE = new RegExp(
   'iu',
 );
 const ZUG_TRAIN_CONTEXT_RE = new RegExp(
-  `${BEFORE}(?:(?:${ZUG_TRAIN_STEMS.join('|')})\\p{L}*(?:-\\p{L}+)*|(?:${ZUG_TRAIN_WORDS.join('|')})(?:-\\p{L}+)*)${AFTER}`,
+  `${BEFORE}(?:(?:${ZUG_TRAIN_STEMS.join('|')})\\p{L}*(?:-\\p{L}+)*|bahn(?![\\p{L}\\p{N}-])|(?:${ZUG_TRAIN_WORDS.join('|')})(?:-\\p{L}+)*)${AFTER}`,
   'iu',
 );
 
@@ -517,7 +521,7 @@ const ZUG_TITLE_SEPARATOR_RE = /^(?:\s*:|\s+[–—-])\s*/u;
 const ZUG_AFTER_SEPARATOR_BLOCK = new Set([
   'fällt', 'faellt', 'steht', 'entgleist', 'verspätet', 'verspaetet', 'hält', 'haelt', 'hielt', 'verkehrt', 'fährt', 'faehrt', 'fuhr',
   'rollt', 'bremst', 'kollidiert', 'prallt', 'rast', 'erfasst', 'ausfall', 'ausfälle', 'ausfaelle', 'störung', 'stoerung', 'störungen',
-  'stoerungen', 'verspätung', 'verspaetung', 'verspätungen', 'verspaetungen', 'gleis', 'gleise', 'weiche', 'lokführer', 'lokfuehrer',
+  'stoerungen', 'verspätung', 'verspaetung', 'verspätungen', 'verspaetungen', 'gleis', 'gleise', 'lokführer', 'lokfuehrer',
   'zugbegleiter', 'zugbegleiterin', 'fahrplan', 'perron', 'bahnsteig',
 ]);
 const ZUG_AFTER_SEPARATOR_FALLS_OUT_RE = /^\s*(?:(?:heute|morgen|gestern|erneut|schon|wieder|komplett|ganz|ersatzlos|teilweise)\s+)?f[aä]llt\s+(?:\p{L}+\s+){0,3}aus(?![\p{L}\p{N}])/iu;
@@ -681,8 +685,10 @@ const freiburgSecondSignal = (clause) => FRIBOURG_SECOND_SIGNAL_RE.test(clause)
  *     Zug»), «Zug» a inizio frase + verbo istituzionale, apposizione dopo virgola, e «Zug:»
  *     / «Zug –» a inizio titolo SOLO con un segnale di Zugo nella proposizione o con una
  *     forma istituzionale subito dopo il separatore (mai una scorciatoia).
+ * Un caller che concatena titolo e lead passa anche il titolo: così `..., Zug` resta
+ * riconoscibile come apposizione al confine, senza estendere la regola al testo del lead.
  */
-function zugLink(text, index, term) {
+function zugLink(text, index, term, { headlineEnd } = {}) {
   const length = term.length;
   const before = text.slice(0, index);
   const after = text.slice(index + length);
@@ -697,7 +703,8 @@ function zugLink(text, index, term) {
   if (before.trim() === '' && ZUG_TITLE_START_RE.test(after)) {
     return zugSecondSignal(clause) || institutionalAfterSeparator(after.replace(ZUG_TITLE_SEPARATOR_RE, '')) ? 'title-prefix' : null;
   }
-  if (/,\s*$/u.test(before) && ZUG_APPOSITION_RE.test(after)) return 'locative';
+  const atHeadlineEnd = Number.isInteger(headlineEnd) && headlineEnd === index + length;
+  if (/,\s*$/u.test(before) && (ZUG_APPOSITION_RE.test(after) || atHeadlineEnd)) return 'locative';
   return null;
 }
 
@@ -800,20 +807,24 @@ validateAnchorConfig(DEFS, AMBIGUOUS_TOPONYMS);
  *
  * @param {string} text titolo e sommario, come li giudica la run
  * @param {string} toponym `zug`, `freiburg` (anche Fribourg, Friburgo) o `neuenburg`
+ * @param {{ headline?: string }} [options] titolo originale se e' concatenato al lead
  * @returns {{ term: string, kind: string } | null} la menzione ancorata e il tipo di legame
  */
-export function ambiguousToponymAnchor(text, toponym) {
+export function ambiguousToponymAnchor(text, toponym, { headline } = {}) {
   const prepared = prepare(text);
-  return ambiguousAnchorIn(prepared, prepared, toponym);
+  const preparedHeadline = headline == null ? null : prepare(headline).trimEnd();
+  return ambiguousAnchorIn(prepared, prepared, toponym, {
+    headlineEnd: preparedHeadline === null ? undefined : preparedHeadline.length,
+  });
 }
 
 /** `markers` e' il testo INTERO (i marcatori si cercano li'), `mentions` quello in cui cercare le menzioni (senza gli strip). */
-function ambiguousAnchorIn(markers, mentions, toponym) {
+function ambiguousAnchorIn(markers, mentions, toponym, { headlineEnd } = {}) {
   const spec = AMBIGUOUS_TOPONYMS[String(toponym || '').toLowerCase()];
   if (!spec || !mentions.trim() || spec.foreign(markers)) return null;
   for (const m of mentions.matchAll(spec.mention)) {
     if (!/^\p{Lu}/u.test(m[0])) continue;
-    const kind = spec.link(mentions, m.index, m[0]);
+    const kind = spec.link(mentions, m.index, m[0], { headlineEnd });
     if (kind) return { term: m[0], kind };
   }
   return null;
@@ -876,15 +887,21 @@ function prepare(text) {
  *
  * @param {string} code
  * @param {string} text titolo e sommario, come li giudica la run
+ * @param {{ headline?: string }} [options] titolo originale se e' concatenato al lead
  * @returns {{ term: string, kind: string } | null}
  * @throws {Error} se `code` non e' un gruppo di `DEFS`
  */
-export function findCantonNewsAnchor(code, text) {
+export function findCantonNewsAnchor(code, text, { headline } = {}) {
   const def = compiledDef(code, 'findCantonNewsAnchor');
   const prepared = prepare(text);
   let hay = prepared;
+  let headlineHay = headline == null ? null : prepare(headline);
   if (!hay.trim()) return null;
-  for (const re of def.strip) hay = hay.replace(re, ' ');
+  for (const re of def.strip) {
+    hay = hay.replace(new RegExp(re.source, re.flags), ' ');
+    if (headlineHay !== null) headlineHay = headlineHay.replace(new RegExp(re.source, re.flags), ' ');
+  }
+  const headlineEnd = headlineHay === null ? undefined : headlineHay.trimEnd().length;
   // «Zuger Zug»: se vale una guardia del treno e' il treno, non il cantone.
   if (String(code).toUpperCase() === 'ZG') {
     // Stesse guardie di «Zug» nudo (`zugIsTrain`): grammatica del treno e lessico ferroviario del testo.
@@ -899,15 +916,15 @@ export function findCantonNewsAnchor(code, text) {
   }
   // Toponimi ambigui: legame positivo e nessun marcatore estero sul testo INTERO (`prepared`, prima degli strip).
   for (const toponym of def.ambiguous) {
-    const found = ambiguousAnchorIn(prepared, hay, toponym);
+    const found = ambiguousAnchorIn(prepared, hay, toponym, { headlineEnd });
     if (found) return { term: found.term, kind: `ambiguous-${found.kind}` };
   }
   return null;
 }
 
 /** `true` se il titolo/sommario nomina il cantone `code` in tedesco o francese. */
-export function hasCantonNewsAnchor(code, text) {
-  return findCantonNewsAnchor(code, text) !== null;
+export function hasCantonNewsAnchor(code, text, options) {
+  return findCantonNewsAnchor(code, text, options) !== null;
 }
 
 /**

@@ -192,6 +192,23 @@ test('«Zug» treno: non e\' il cantone', () => {
   assert.equal(hasCantonNewsAnchor('LU', 'Der Zug entgleist bei Zürich'), false);
 });
 
+test('il lessico ferroviario non scambia «bahnbrechend» o «weiche» per termini ferroviari', () => {
+  for (const text of [
+    'Kanton Zug beschliesst bahnbrechende Reformen',
+    'Kanton Zug beschliesst bahn-brechende Reformen',
+    'Kanton Zug: weiche Kriterien gelten künftig',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  for (const text of [
+    'Kanton Zug baut die Bahn aus',
+    'Kanton Zug plant neue Bahnübergänge',
+    'Kanton Zug: Bahnhof gesperrt',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+});
+
 test('confine del titolo e locuzione locativa «rund um Zug»', () => {
   for (const text of [
     'Zug: Der Stadtrat plant neue Wohnungen in Cham',
@@ -205,6 +222,21 @@ test('confine del titolo e locuzione locativa «rund um Zug»', () => {
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Der Zug entgleist auf der Strecke'), false);
   // La locuzione «Zug um Zug» resta esclusa: «um» non viene rimosso dal blocco.
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug um Zug zum Erfolg'), false);
+});
+
+test('l’apposizione alla fine del titolo sopravvive al lead concatenato', () => {
+  const headline = 'Neue Regeln gelten auch für den Bezirk, Zug';
+  const text = `${headline} Die Stadt sucht nun Freiwillige`;
+  assert.equal(hasCantonNewsAnchor('ZG', text), false);
+  assert.equal(hasCantonNewsAnchor('ZG', text, { headline }), true);
+  assert.equal(profileOf('ZG').anchors(text, '', '', '', { headline }), true);
+
+  // La chiamata di produzione conserva il titolo come metadato separato per il matcher.
+  const createArticle = fs.readFileSync(new URL('../scripts/create-article.mjs', import.meta.url), 'utf8');
+  assert.match(
+    createArticle,
+    /SECTION_PROFILE\.anchors\([\s\S]*?h\._cantonFilterBy,\s*\{ headline: h\.headline \|\| '' \},\s*\)/u,
+  );
 });
 
 test('«Zug» nudo: Fahrplan generico, orari e ritardi sono contesto ferroviario', () => {
@@ -995,6 +1027,7 @@ test('review 03:26Z (3): i segnali toponimici che sono anche parole comuni chied
   // Bulle (poliziotto, toro), Rotkreuz (Croce Rossa), Gruyère (formaggio): senza forma locativa non sono un secondo segnale.
   for (const [code, text] of [
     ['FR', 'Stadt Freiburg: Bulle verurteilt'],
+    ['FR', 'Stadt Freiburg: La Bulle immobilière fait la une'],
     ['FR', 'Stadt Freiburg: Der Bulle wird verurteilt'],
     ['FR', 'Stadt Freiburg: Polizei: der Bulle verhaftet den Dieb'],
     ['FR', 'Stadt Freiburg: Käse Gruyère gewinnt Preis'],
