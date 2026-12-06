@@ -48,6 +48,35 @@ function ownBucket(owner, key) {
   return bucket;
 }
 
+// Rifiuto «fonte inutilizzabile»: `create-article` lo costruisce con il prefisso
+// `source-unusable:` e il flag `sourceUnusable`. Il prefisso basta da solo a
+// riconoscerlo anche se l'errore e' stato ricostruito e il flag perso.
+const SOURCE_UNUSABLE_PREFIX_RX = /^\s*source-unusable:/i;
+
+/**
+ * Gate che dicono qualcosa sulla FONTE (indisponibile, illeggibile, identita'
+ * non provata: rete, 4xx/5xx, testo non recuperabile, redirect altrove) e non
+ * sulla keyword o sulla headline. Insieme CHIUSO, accanto alla tassonomia di
+ * `qualityRejectGateOf`: un gate nuovo di questa classe si aggiunge qui.
+ */
+export const SOURCE_AVAILABILITY_GATES = new Set(['source-unusable']);
+
+/**
+ * UNICO predicato «questo rifiuto di qualita' conta come strike sulla
+ * keyword?». Lo usano TUTTI i punti che assegnano strike
+ * (`strikeEvergreenKeyword` nel pool cantonale non-news e nell'evergreen).
+ * Non contano: il fallimento delle immagini (`imageQualityFailure`, un problema
+ * del catalogo e non della keyword) e i rifiuti per fonte indisponibile o
+ * illeggibile: tre errori di rete consecutivi non devono bloccare per 30 giorni
+ * una keyword che non c'entra. Il rifiuto resta comunque registrato nella
+ * telemetria (`recordHeadlineQualityReject`), che non passa da qui.
+ */
+export function qualityRejectCountsAsStrike(error) {
+  if (!error) return false;
+  if (error.imageQualityFailure === true) return false;
+  return !SOURCE_AVAILABILITY_GATES.has(qualityRejectGateOf(error));
+}
+
 /**
  * Nome del gate che ha respinto la headline, ricavato dai marcatori
  * dell'errore (flag e prefissi fissi), non dal testo del motivo.
@@ -56,8 +85,8 @@ function ownBucket(owner, key) {
  */
 export function qualityRejectGateOf(error) {
   if (!error) return 'unknown';
-  if (error.sourceUnusable === true) return 'source-unusable';
   const message = String(error.message || '');
+  if (error.sourceUnusable === true || SOURCE_UNUSABLE_PREFIX_RX.test(message)) return 'source-unusable';
   if (error.topicGateAbort === true || /topic-gate abort/i.test(message)) return 'topic-gate';
   if (/\[key-facts-heading\]/.test(message)) return 'key-facts-heading';
   if (/\[key-facts-specificity\]/.test(message)) return 'key-facts-specificity';
@@ -69,6 +98,10 @@ export function qualityRejectGateOf(error) {
 
 const OTHER_KIND_RX = /^[a-z][a-z0-9_-]{2,40}(?=:)/;
 const MAX_OTHER_KINDS = 20;
+// Oltre le 20 sigle, `__overflow__` somma soltanto: i NOMI dei prefissi aggregati
+// si conservano (elenco `qualityRejectOverflowKinds`, al massimo 10) cosi' il
+// runbook trova la classe da nominare in `qualityRejectGateOf`.
+const MAX_OVERFLOW_KIND_NAMES = 10;
 // Chiave dell'eccedenza: inizia con `_`, che `OTHER_KIND_RX` (prima lettera
 // `a-z`) non puo' produrre, quindi non collide con nessuna sigla reale, nemmeno
 // con un rigetto che si chiama davvero `overflow:`.
@@ -111,7 +144,15 @@ export function recordHeadlineQualityReject(report, error) {
   if (gate !== 'other') return;
   const kinds = ownBucket(report, 'qualityRejectOtherKinds');
   const kind = qualityRejectOtherKind(error);
-  bump(kinds, Object.hasOwn(kinds, kind) || Object.keys(kinds).length < MAX_OTHER_KINDS ? kind : OTHER_KINDS_OVERFLOW_KEY);
+  if (Object.hasOwn(kinds, kind) || Object.keys(kinds).length < MAX_OTHER_KINDS) {
+    bump(kinds, kind);
+    return;
+  }
+  bump(kinds, OTHER_KINDS_OVERFLOW_KEY);
+  const names = Object.hasOwn(report, 'qualityRejectOverflowKinds') && Array.isArray(report.qualityRejectOverflowKinds)
+    ? report.qualityRejectOverflowKinds : [];
+  if (!names.includes(kind) && names.length < MAX_OVERFLOW_KIND_NAMES) names.push(kind);
+  setOwn(report, 'qualityRejectOverflowKinds', names);
 }
 
 /**
@@ -143,4 +184,4 @@ export function recordEditorialVote(report, provider, outcome) {
   bump(votes, safeName(outcome, 'unknown'));
 }
 
-export default { providerKeyOf, qualityRejectGateOf, qualityRejectOtherKind, recordHeadlineQualityReject, recordQualityReject, recordEditorialVote };
+export default { providerKeyOf, qualityRejectCountsAsStrike, qualityRejectGateOf, qualityRejectOtherKind, recordHeadlineQualityReject, recordQualityReject, recordEditorialVote };

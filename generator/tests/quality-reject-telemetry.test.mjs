@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 import {
   providerKeyOf,
+  SOURCE_AVAILABILITY_GATES,
+  qualityRejectCountsAsStrike,
   qualityRejectGateOf,
   qualityRejectOtherKind,
   recordEditorialVote,
@@ -47,7 +49,7 @@ test('i contatori accumulano solo nomi e numeri', () => {
 
 test('il run report dichiara i due campi e create-article li alimenta', () => {
   assert.match(source, /qualityRejectsByGate: \{\},\n\s+editorialVotes: \{\},/);
-  assert.match(source, /qualityRejectOtherKinds: \{\},/);
+  assert.match(source, /qualityRejectOtherKinds: \{\},\n\s+qualityRejectOverflowKinds: \[\],/);
   assert.match(source, /recordEditorialVote\(\s*RUN_REPORT,\s*servedBy \|\| model,/);
   assert.match(source, /recordQualityReject\(RUN_REPORT, `editorial_originality:\$\{assessment\.classification\}`\)/);
   assert.match(source, /recordHeadlineQualityReject\(RUN_REPORT, e\)/);
@@ -229,4 +231,68 @@ test('il percorso manuale diretto registra il rifiuto di qualita\' nel catch di 
   assert.ok(branch > top);
   assert.match(source.slice(branch, branch + 700), /recordHeadlineQualityReject\(RUN_REPORT, e\);[\s\S]*finalizeRunReport\('deferred'/);
   assert.equal((source.slice(top).match(/recordHeadlineQualityReject\(/g) || []).length, 1);
+});
+
+test('oltre le 20 sigle `__overflow__` conserva i nomi dei prefissi aggregati, fino a 10', () => {
+  const report = { qualityRejectOverflowKinds: [] };
+  for (let index = 0; index < 20; index += 1) recordHeadlineQualityReject(report, new Error(`kind-${String.fromCharCode(97 + index)}: x`));
+  assert.equal(report.qualityRejectOtherKinds.__overflow__, undefined);
+  for (let index = 0; index < 15; index += 1) recordHeadlineQualityReject(report, new Error(`extra-${String.fromCharCode(97 + index)}: x`));
+  // Lo stesso nome due volte conta due eventi ma compare una volta nell'elenco.
+  recordHeadlineQualityReject(report, new Error('extra-a: di nuovo'));
+  assert.equal(report.qualityRejectOtherKinds.__overflow__, 16);
+  assert.equal(report.qualityRejectOverflowKinds.length, 10);
+  assert.deepEqual(report.qualityRejectOverflowKinds.slice(0, 3), ['extra-a', 'extra-b', 'extra-c']);
+  assert.equal(new Set(report.qualityRejectOverflowKinds).size, 10);
+  // Un report senza il campo dichiarato lo crea, senza testo.
+  const bare = {};
+  for (let index = 0; index < 22; index += 1) recordHeadlineQualityReject(bare, new Error(`k${String.fromCharCode(97 + (index % 26))}${String.fromCharCode(98 + (index % 20))}-zz: x`));
+  assert.ok(Array.isArray(bare.qualityRejectOverflowKinds));
+});
+
+test('strike: i rifiuti per fonte indisponibile o illeggibile non contano, quelli di contenuto si', () => {
+  const sourceUnusable = (message) => Object.assign(new Error(message), { qualityReject: true, sourceUnusable: true });
+  for (const cause of [
+    'source-unusable: pagina della fonte non scaricata',
+    'source-unusable: struttura HTML non attendibile, nessun testo estratto',
+    'source-unusable: identita\' della pagina non verificata (redirect o URL diverso)',
+    'source-unusable: estrazione della fonte sotto 400 caratteri utili (12)',
+  ]) {
+    assert.equal(qualityRejectCountsAsStrike(sourceUnusable(cause)), false, cause);
+    // Anche se il flag si perde, il prefisso identifica la classe.
+    assert.equal(qualityRejectCountsAsStrike(Object.assign(new Error(cause), { qualityReject: true })), false, cause);
+    assert.equal(qualityRejectGateOf(new Error(cause)), 'source-unusable');
+  }
+  assert.ok(SOURCE_AVAILABILITY_GATES.has('source-unusable'));
+  for (const message of ['[key-facts-heading] a it: 5 fatti', '[key-facts-specificity] body1 sotto la soglia', 'Campo body1 troppo corto per it', 'fact-check: numero non verificato', 'originalita insufficiente', 'nuovo-gate: x']) {
+    assert.equal(qualityRejectCountsAsStrike(Object.assign(new Error(message), { qualityReject: true })), true, message);
+  }
+  assert.equal(qualityRejectCountsAsStrike(Object.assign(new Error('x'), { imageQualityFailure: true, qualityReject: true })), false);
+  assert.equal(qualityRejectCountsAsStrike(null), false);
+});
+
+test('tre `source-unusable` consecutivi non assegnano strike, tre rifiuti di contenuto si (stessa funzione dei due siti)', async () => {
+  const { strikeEvergreenKeyword, EVERGREEN_STRIKE_LIMIT } = await import('../scripts/lib/article-topic-selector.mjs');
+  const context = { section: 'canton-ti', pool: 'nonnews', poolEpoch: 'e1' };
+  const run = (errors) => {
+    let tracker = { strikes: [] };
+    for (const error of errors) {
+      if (qualityRejectCountsAsStrike(error)) tracker = strikeEvergreenKeyword(tracker, 'keyword inventata', { context, now: Date.now() });
+    }
+    return tracker.strikes?.find((entry) => entry.keyword === 'keyword inventata')?.count || 0;
+  };
+  const unusable = () => Object.assign(new Error('source-unusable: pagina della fonte non scaricata'), { qualityReject: true, sourceUnusable: true });
+  const thin = () => Object.assign(new Error('Campo body1 troppo corto per it'), { qualityReject: true });
+  assert.equal(run([unusable(), unusable(), unusable()]), 0);
+  assert.equal(run([thin(), thin(), thin()]), 3);
+  assert.ok(EVERGREEN_STRIKE_LIMIT >= 1);
+});
+
+test('i due siti che assegnano strike passano dal predicato comune, nessun controllo locale', () => {
+  const sites = source.match(/_strikeEvergreenKeyword\(/g) || [];
+  assert.equal(sites.length, 2);
+  const predicateSites = source.match(/qualityRejectCountsAsStrike\(e\)/g) || [];
+  assert.equal(predicateSites.length, sites.length, 'ogni sito di strike e\' guardato dal predicato');
+  assert.doesNotMatch(source, /e\.imageQualityFailure !== true/);
+  assert.match(source, /import \{ qualityRejectCountsAsStrike,/);
 });

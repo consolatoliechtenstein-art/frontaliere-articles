@@ -83,6 +83,30 @@ export function normalizeSourceUrl(raw, base) {
   return `${host}${port}${pathname}${params ? `?${params}` : ''}`;
 }
 
+/**
+ * UNICA lettura dell'identita' PER PERCORSO di un URL normalizzato
+ * (`normalizeSourceUrl`): host e percorso, mai query ne' frammento. Ogni
+ * confronto di identita' del modulo passa da qui: la chiave del percorso, i
+ * segmenti, lo slug e gli id numerici (5 cifre o piu', che non sono un anno)
+ * del percorso. Una cifra nell'host, nella query o nel frammento non e' mai un
+ * identificativo di notizia: `/news/12345` che diventa `/search?q=12345` non
+ * conserva niente. La query puo' solo SMENTIRE (due URL con lo stesso percorso e
+ * query diverse restano distinti in `normalizeSourceUrl`), mai provare.
+ *
+ * @returns {{pathKey: string, hasPath: boolean, segments: string[], slug: string, ids: string[]}}
+ */
+export function sourceUrlPathIdentity(normalized) {
+  const key = typeof normalized === 'string' ? normalized : '';
+  const pathKey = key.split('?')[0];
+  const slash = pathKey.indexOf('/');
+  const segments = slash === -1 ? [] : pathKey.slice(slash + 1).split('/').filter(Boolean)
+    .map((segment) => segment.replace(/\.[a-z0-9]{2,5}$/i, ''));
+  const last = segments[segments.length - 1] || '';
+  const slug = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+$/u.test(last) && last.length >= 10 ? last : '';
+  const ids = [...new Set(segments.flatMap((segment) => segment.match(/\d{5,}/g) || []))];
+  return { pathKey, hasPath: slash !== -1, segments, slug, ids };
+}
+
 /** Titolo confrontabile: senza accenti, maiuscole e punteggiatura. */
 export function normalizeSourceTitle(raw) {
   return String(raw || '')
@@ -98,40 +122,25 @@ export function normalizeSourceTitle(raw) {
  * non e' l'identita' della notizia: renderebbe «verificata» la pagina sbagliata.
  */
 function usableFinalUrl(finalNorm, requestedNorms) {
-  if (!finalNorm) return false;
-  const finalPath = finalNorm.split('?')[0];
-  if (!finalPath.includes('/')) return false;
-  return !requestedNorms.some((requested) => requested.startsWith(`${finalPath}/`));
+  const { pathKey, hasPath } = sourceUrlPathIdentity(finalNorm);
+  if (!finalNorm || !hasPath) return false;
+  return !requestedNorms.some((requested) => sourceUrlPathIdentity(requested).pathKey.startsWith(`${pathKey}/`));
 }
 
 /**
- * Identificativi della notizia nel percorso richiesto: lo slug dell'ultimo
- * segmento (almeno due parole, senza estensione) e gli id numerici (5 cifre o
- * piu', che non sono un anno). Servono come prova indipendente dopo un redirect.
+ * L'URL finale conserva lo slug o un id numerico del PERCORSO richiesto? Slug e
+ * id vengono da `sourceUrlPathIdentity` su entrambi i lati: la query e il
+ * frammento non contano mai (un redirect verso una ricerca con l'id in query non
+ * prova niente), il tracking in query non toglie la prova.
  */
-function newsIdentifiers(requestedNorms) {
-  const slugs = new Set();
-  const ids = new Set();
-  for (const requested of requestedNorms) {
-    const path = requested.split('?')[0].split('/').slice(1);
-    const last = (path[path.length - 1] || '').replace(/\.[a-z0-9]{2,5}$/i, '');
-    if (/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+$/u.test(last) && last.length >= 10) slugs.add(last);
-    for (const segment of path) {
-      for (const run of segment.match(/\d{5,}/g) || []) ids.add(run);
-    }
-  }
-  return { slugs, ids };
-}
-
-/** L'URL finale conserva lo slug o un id numerico del percorso richiesto? */
 function finalKeepsNewsIdentifier(finalNorm, requestedNorms) {
-  const { slugs, ids } = newsIdentifiers(requestedNorms);
-  const finalPath = finalNorm.split('?')[0];
-  const segments = finalPath.split('/').slice(1).map((segment) => segment.replace(/\.[a-z0-9]{2,5}$/i, ''));
-  if (segments.some((segment) => slugs.has(segment))) return true;
-  // Solo percorso e query: le cifre dell'host non sono un id di notizia.
-  const runs = new Set(finalNorm.slice(finalNorm.indexOf('/')).match(/\d{5,}/g) || []);
-  return [...ids].some((id) => runs.has(id));
+  const final = sourceUrlPathIdentity(finalNorm);
+  const finalSegments = new Set(final.segments);
+  const finalRuns = new Set(final.ids);
+  return requestedNorms.some((requested) => {
+    const wanted = sourceUrlPathIdentity(requested);
+    return (wanted.slug !== '' && finalSegments.has(wanted.slug)) || wanted.ids.some((id) => finalRuns.has(id));
+  });
 }
 
 export function referenceOf(opts = {}) {
@@ -233,10 +242,14 @@ function isArticleNode(node) {
   return types.some((type) => ARTICLE_TYPES.has(type.split(/[/#:]/).pop()));
 }
 
-/** Identita' del NODO JSON-LD, con i suoi URL e la sua headline. */
-function nodeIdentity(node, ref) {
+/**
+ * Dichiarazioni di URL di un nodo JSON-LD: `url`, `mainEntityOfPage` (stringa,
+ * oggetto con `@id` o `url`) e `@id`. UNICA lettura, usata sia per l'identita'
+ * del nodo sia per quella della pagina.
+ */
+function jsonLdNodeDeclarations(node) {
   const entities = [].concat(node.mainEntityOfPage ?? []);
-  return verifySourceIdentity({
+  return {
     urls: [
       node.url,
       ...entities.map((entity) => (typeof entity === 'string' ? entity : null)),
@@ -244,8 +257,12 @@ function nodeIdentity(node, ref) {
       ...entities.map((entity) => (entity && typeof entity === 'object' ? entity.url : null)),
     ],
     ids: [node['@id']],
-    titles: [node.headline],
-  }, ref);
+  };
+}
+
+/** Identita' del NODO JSON-LD, con i suoi URL e la sua headline. */
+function nodeIdentity(node, ref) {
+  return verifySourceIdentity({ ...jsonLdNodeDeclarations(node), titles: [node.headline] }, ref);
 }
 
 function collectJsonLdNodes(value, out, depth = 0) {
@@ -253,6 +270,19 @@ function collectJsonLdNodes(value, out, depth = 0) {
   if (Array.isArray(value)) { for (const item of value) collectJsonLdNodes(item, out, depth + 1); return; }
   out.push(value);
   if (value['@graph']) collectJsonLdNodes(value['@graph'], out, depth + 1);
+}
+
+/** Tutti i nodi articolo dei JSON-LD della pagina (anche dentro `@graph`), senza verifica. */
+function articleJsonLdNodes(document) {
+  const articles = [];
+  for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+    let parsed;
+    try { parsed = JSON.parse(script.textContent); } catch { continue; }
+    const nodes = [];
+    collectJsonLdNodes(parsed, nodes);
+    articles.push(...nodes.filter(isArticleNode));
+  }
+  return articles;
 }
 
 /**
@@ -265,17 +295,10 @@ function verifiedJsonLdNodes(document, ref) {
   if (!ref.known) return [];
   const pageRefutes = pageIdentity(document, ref) === 'mismatch';
   const valid = [];
-  for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
-    let parsed;
-    try { parsed = JSON.parse(script.textContent); } catch { continue; }
-    const nodes = [];
-    collectJsonLdNodes(parsed, nodes);
-    for (const node of nodes) {
-      if (!isArticleNode(node)) continue;
-      const identity = nodeIdentity(node, ref);
-      if (identity.verdict !== 'match' || (identity.by === 'title' && pageRefutes)) continue;
-      valid.push(node);
-    }
+  for (const node of articleJsonLdNodes(document)) {
+    const identity = nodeIdentity(node, ref);
+    if (identity.verdict !== 'match' || (identity.by === 'title' && pageRefutes)) continue;
+    valid.push(node);
   }
   return valid;
 }
@@ -323,14 +346,42 @@ const RELATED_SELECTOR = [
 ].join(', ');
 
 /**
+ * Tutte le dichiarazioni di URL della pagina: OGNI `link rel=canonical` (anche
+ * con altri token in `rel`), OGNI `og:url` (`property` o `name`) e `url` /
+ * `mainEntityOfPage` / `@id` di OGNI nodo articolo JSON-LD. Un'unica lista,
+ * confrontata con un'unica regola.
+ */
+function pageDeclarations(document) {
+  const urls = [];
+  const ids = [];
+  for (const link of document.querySelectorAll('link[rel][href]')) {
+    const tokens = String(link.getAttribute('rel')).toLowerCase().split(/\s+/);
+    if (tokens.includes('canonical')) urls.push(link.getAttribute('href'));
+  }
+  for (const meta of document.querySelectorAll('meta[content]')) {
+    const name = String(meta.getAttribute('property') || meta.getAttribute('name') || '').trim().toLowerCase();
+    if (name === 'og:url') urls.push(meta.getAttribute('content'));
+  }
+  for (const node of articleJsonLdNodes(document)) {
+    const declared = jsonLdNodeDeclarations(node);
+    urls.push(...declared.urls);
+    ids.push(...declared.ids);
+  }
+  return { urls, ids };
+}
+
+/**
  * 'match' | 'mismatch' | 'unknown' secondo `verifySourceIdentity` sulla PAGINA:
- * canonical e og:url dichiarati (anche relativi), altrimenti og:title e il primo h1.
+ * l'identita' dichiarata e' l'INSIEME di tutte le dichiarazioni
+ * (`pageDeclarations`) e la pagina e' accettata solo se OGNUNA corrisponde al
+ * target; con og:title e il primo h1 per il titolo. Una pagina che non dichiara
+ * nulla segue la regola di sempre (titolo, altrimenti `unknown`).
  */
 function pageIdentity(document, ref) {
-  const attr = (selector, name) => document.querySelector(selector)?.getAttribute(name) || '';
+  const declared = pageDeclarations(document);
   return verifySourceIdentity({
-    urls: [attr('link[rel="canonical"]', 'href'), attr('meta[property="og:url"]', 'content')],
-    titles: [attr('meta[property="og:title"]', 'content'), document.querySelector('h1')?.textContent],
+    ...declared,
+    titles: [document.querySelector('meta[property="og:title"]')?.getAttribute('content'), document.querySelector('h1')?.textContent],
   }, ref).verdict;
 }
 

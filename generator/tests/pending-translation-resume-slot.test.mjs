@@ -697,7 +697,7 @@ test('i cicli non-news ed evergreen saltano la bozza in attesa senza ban ne stri
   assert.match(evCatch, /if \(pendingDraftConflict\) attempt--;/u);
   // Il ban (`rememberConfirmedEvergreenDuplicate`, che scrive il ledger fra un run e l'altro) e lo strike sono esclusi.
   assert.match(evCatch, /if \(!pendingDraftConflict && \(isDuplicate \|\| isTopicGateAbort\) && selectedTopic\) \{[\s\S]*rememberConfirmedEvergreenDuplicate\(/u);
-  assert.match(evCatch, /\} else if \(isQualityReject && e\.imageQualityFailure !== true && selectedTopic\) \{/u);
+  assert.match(evCatch, /\} else if \(isQualityReject && qualityRejectCountsAsStrike\(e\) && selectedTopic\) \{/u);
   assert.equal(CREATE_ARTICLE.split('err.pendingDraftConflict = conflict;').length - 1, 1);
 });
 

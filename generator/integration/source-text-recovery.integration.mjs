@@ -18,6 +18,7 @@ import {
   metaAndParagraphsText,
   referenceOf,
   readXmlRootTag,
+  sourceUrlPathIdentity,
 } from '../scripts/lib/source-text-recovery.mjs';
 
 const CREATE_ARTICLE = path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/create-article.mjs');
@@ -889,4 +890,49 @@ test('redirect equivalenti (http->https, www, slash finale, tracking) restano la
   }
   const html = `<html><head><link rel="canonical" href="http://example.ch/news/credito-strada-cantonale/"></head><body><article>${`<p>${FACT}</p>`.repeat(16)}</article></body></html>`;
   assert.equal(extractArticleTextRecovering(html, { sourceUrl: PAGE_URL, finalUrl: 'http://example.ch/news/credito-strada-cantonale', headline: HEADLINE }).usable, true);
+});
+
+test('identita\' per percorso: query e frammento non provano mai, il tracking in query non toglie la prova', () => {
+  const requested = 'https://www.example.ch/news/48213';
+  const prove = (finalUrl) => referenceOf({ sourceUrl: requested, finalUrl, headline: 'Titolo diverso' }).finalProven;
+  // Redirect verso una ricerca con l'id nella query: non provato.
+  assert.equal(prove('https://www.example.ch/search?q=48213'), false);
+  assert.equal(prove('https://www.example.ch/archivio?id=48213&page=2'), false);
+  // Id nel percorso con tracking in query: provato.
+  assert.equal(prove('https://www.example.ch/notizie/48213?utm_source=x&fbclid=1'), true);
+  // Id solo nel frammento: non provato.
+  assert.equal(prove('https://www.example.ch/archivio#48213'), false);
+  // La stessa funzione legge richiesto e finale: percorso, slug e id, mai query/frammento.
+  const identity = sourceUrlPathIdentity(normalizeSourceUrl('https://www.example.ch/news/48213-credito-strada.html?id=99999#77777'));
+  assert.deepEqual(identity.ids, ['48213']);
+  assert.equal(identity.slug, '48213-credito-strada');
+  assert.equal(identity.pathKey, 'example.ch/news/48213-credito-strada.html');
+  assert.deepEqual(sourceUrlPathIdentity(normalizeSourceUrl('https://news48213.example.ch/x')).ids, []);
+  // Il verdetto della pagina segue: l'URL finale di una ricerca non entra negli attesi.
+  const searchRef = referenceOf({ sourceUrl: requested, finalUrl: 'https://www.example.ch/search?q=48213', headline: 'Titolo diverso' });
+  assert.equal(verifySourceIdentity({ urls: ['https://www.example.ch/search?q=48213'] }, searchRef).verdict, 'mismatch');
+});
+
+test('pagina: ogni canonical, ogni og:url e ogni url JSON-LD devono corrispondere al target', () => {
+  const ref = referenceOf(REF);
+  const other = 'https://www.example.ch/news/tutt-altra-notizia';
+  const doc = (head) => new JSDOM(`<html><head>${head}</head><body><main><article>${Array.from({ length: 8 }, (_, i) => `<p>${FACT.replace('120 000', `${100 + i} 000`)}</p>`).join('')}</article></main></body></html>`).window.document;
+  const ld = (node) => `<script type="application/ld+json">${JSON.stringify(node)}</script>`;
+  const good = `<link rel="canonical" href="${PAGE_URL}"><meta property="og:url" content="${PAGE_URL}">`;
+  // Il primo dichiara il target, il secondo un'altra notizia: rifiuto, per ogni tipo di dichiarazione.
+  for (const head of [
+    `${good}<link rel="canonical" href="${other}">`,
+    `${good}<meta property="og:url" content="${other}">`,
+    `<link rel="alternate canonical" href="${PAGE_URL}"><link rel="canonical nofollow" href="${other}">`,
+    `${good}${ld({ '@type': 'NewsArticle', url: other })}`,
+    `${good}${ld({ '@type': 'NewsArticle', mainEntityOfPage: { '@id': other } })}`,
+    `${good}${ld({ '@graph': [{ '@type': 'NewsArticle', url: PAGE_URL }, { '@type': 'BlogPosting', mainEntityOfPage: other }] })}`,
+  ]) {
+    assert.equal(metaAndParagraphsText(doc(head), ref), '', head);
+  }
+  // Tutte coerenti (anche ripetute): accettata. Un nodo non articolo non conta.
+  const fine = metaAndParagraphsText(doc(`${good}${good}${ld({ '@type': 'NewsArticle', url: PAGE_URL })}${ld({ '@type': 'Organization', url: 'https://www.example.ch/' })}`), ref);
+  assert.ok(fine.length > 200);
+  // Nessuna dichiarazione: regola di prima (qui senza titolo coincidente: nessun testo di meta, solo paragrafi se la radice e' verificata).
+  assert.equal(metaAndParagraphsText(doc(''), ref), '');
 });

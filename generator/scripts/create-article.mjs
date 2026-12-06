@@ -567,7 +567,7 @@ import { decodeGoogleNewsUrl } from './lib/discovery/googleNewsUrlResolver.mjs';
 import { isNearDuplicate as _isNearDuplicateHeadline } from './lib/scheduler/slugSimilarity.mjs';
 import { fetchWordpressSearchHeadlines } from './lib/topic-sources/wordpressSearch.mjs';
 import { extractArticleTextRecovering, MIN_USEFUL_SOURCE_CHARS } from './lib/source-text-recovery.mjs';
-import { recordEditorialVote, recordHeadlineQualityReject, recordQualityReject } from './lib/quality-reject-telemetry.mjs';
+import { qualityRejectCountsAsStrike, recordEditorialVote, recordHeadlineQualityReject, recordQualityReject } from './lib/quality-reject-telemetry.mjs';
 import { truncateSlugAtWordBoundary } from './lib/slug-truncate.mjs';
 import { hasDomainAnchor } from './lib/discovery/domainAnchor.mjs';
 import { matchesFrontaliereAnchor, matchesFrontaliereUnambiguousAnchor } from './lib/discovery/frontaliereAnchor.mjs';
@@ -2613,11 +2613,19 @@ const RUN_REPORT = {
   // Rigetti di qualita' per gate e voti del gate di originalita' per provider:
   // solo nomi e conteggi (lib/quality-reject-telemetry.mjs), cosi' la misura non
   // dipende dai log redatti delle run signal-driven. I valori di
-  // `qualityRejectsByGate` sono EVENTI di rigetto, non headline distinte.
+  // `qualityRejectsByGate` sono EVENTI di rigetto, non headline distinte; le
+  // categorie non sono mutuamente esclusive (un rigetto `headline:other` conta
+  // anche in `qualityRejectOtherKinds`, un voto scartato anche in `editorialVotes`).
+  // `editorialVotes[provider]['discarded:already-voted']` conta le risposte scartate
+  // perche' lo STESSO provider (dopo il fallback) aveva gia' votato in quel giro:
+  // eventi, non voti distinti, e non entrano nel conteggio dei modelli indipendenti.
   qualityRejectsByGate: {},
   editorialVotes: {},
   // Sigle (prefissi `nome-fisso:`, mai testo) dei rigetti che `qualityRejectGateOf` non classifica.
+  // Oltre 20 sigle distinte il conteggio va in `__overflow__` e i nomi dei primi
+  // 10 prefissi aggregati restano in `qualityRejectOverflowKinds`.
   qualityRejectOtherKinds: {},
+  qualityRejectOverflowKinds: [],
   // Pre-generation pool-exhaustion diagnostics (2026-07-21): the Fase 1 news
   // pool routinely empties before any headline reaches generation, silently
   // falling back to Fase 2 evergreen. These counts + samples make WHY a
@@ -24130,7 +24138,7 @@ async function main() {
                 reason: isTopicGateAbort ? 'topic-gate' : 'duplicate',
               }),
             );
-          } else if (e.imageQualityFailure !== true) {
+          } else if (qualityRejectCountsAsStrike(e)) {
             nonNewsTracker = _persistEvergreenRejectedTracker(
               (tracker) => _strikeEvergreenKeyword(tracker, topic.keyword, { context: nonNewsLedgerContext, now }),
             );
@@ -24362,7 +24370,7 @@ async function main() {
               selectedTopic.keyword,
               isTopicGateAbort ? 'topic-gate' : 'duplicate',
             );
-          } else if (isQualityReject && e.imageQualityFailure !== true && selectedTopic) {
+          } else if (isQualityReject && qualityRejectCountsAsStrike(e) && selectedTopic) {
             // A STRIKE, not a ban — the reasoning above is right that one bad
             // draft is variance, but "never record it" was the wrong conclusion:
             // it left no way to tell variance from a keyword that fails every
