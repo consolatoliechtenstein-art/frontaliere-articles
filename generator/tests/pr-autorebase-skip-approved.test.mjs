@@ -263,7 +263,7 @@ test('instradamento al fixer: al piu\' un dispatch per HEAD, fail-closed su lett
   assert.equal(openImportantMarker(HEAD), `<!-- AUTOREBASE_OPEN_IMPORTANT head=${HEAD.slice(0, 12)} -->`);
 });
 
-test('wiring: il ramo 🔴 aperto precede ogni merge di main (anche la risoluzione del conflitto) e esclude lo stuck-red', () => {
+test('wiring: il ramo 🔴 aperto precede ogni merge di main (anche la risoluzione del conflitto) anche per lo stuck-red', () => {
   const guard = SOURCE.indexOf('importantOpenOnHead({ reviews: prReviews, head, reviewRevision })');
   const conflict = SOURCE.indexOf("if (mc === 'CONFLICTING') {");
   const approved = SOURCE.indexOf('const approvedSkip = approvedAutoMergeSkipsMainMerge(');
@@ -272,7 +272,9 @@ test('wiring: il ramo 🔴 aperto precede ogni merge di main (anche la risoluzio
   assert.ok(guard > 0 && conflict > guard, 'prima della gestione del conflitto');
   assert.ok(approved > guard, 'prima del filtro delle PR approvate');
   for (const at of merges) assert.ok(at > guard, 'prima di ogni merge di main');
-  assert.match(SOURCE.slice(guard - 40, guard), /!stuckRedReason && $/);
+  // Nessuna esenzione: nemmeno lo stuck-red, il cui percorso termina in un merge di main.
+  assert.match(SOURCE.slice(guard - 10, guard), /if \($/);
+  assert.doesNotMatch(SOURCE.slice(guard - 80, guard + 80), /stuckRedReason/);
   const branch = SOURCE.slice(guard, SOURCE.indexOf('// CONFLITTO con main: va gestito PRIMA dello skip wave-11'));
   // HEAD e body riletti subito prima del dispatch.
   assert.match(branch, /if \(!reviewInputContextStillCurrent\(num, head, reviewRevision\)\) \{[\s\S]*?return;\s+\}\s+routeOpenImportantToFixer\(num, branch, head, labels\);\s+return;/);

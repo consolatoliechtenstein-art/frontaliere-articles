@@ -60,8 +60,8 @@
  *     l'Important mai corretto (corpus #95, #183). La PR va a
  *     `pr-redflag-fixer.yml` (al più un dispatch per HEAD, marker + run
  *     esistenti); dopo il commit del fixer la HEAD cambia e questo ramo non
- *     scatta più. Vale anche per la risoluzione additiva del conflitto (anch'essa
- *     un merge di main).
+ *     scatta più. Vale anche per la risoluzione additiva del conflitto e per il
+ *     rescue stuck-red (anch'essi finiscono in un merge di main).
  *   Cap: ~10 PR/run; logga le skippate per cap (AGENTS.md no-silent-cap).
  *
  * Uso:  node scripts/ci/pr-autorebase.mjs [--dry-run]
@@ -2164,10 +2164,10 @@ async function processPR(pr) {
   // cambia, la review su quella vecchia non conta più (`importantOpenOnHead` →
   // false) e il percorso è quello di sempre. Il conflitto resta segnalato da
   // `reportMainConflict` (label `has-conflicts`) e si risolve sulla HEAD del fix.
-  // Lo stuck-red non passa di qui, come per il filtro sotto. Le PR senza
-  // Important aperto non cambiano di una riga: nessuna attesa aggiunta, nessun
-  // gate di review stretto.
-  if (!stuckRedReason && importantOpenOnHead({ reviews: prReviews, head, reviewRevision })) {
+  // Vale anche per il rescue stuck-red: anche il suo percorso termina in un merge
+  // di main. Le PR senza Important aperto non cambiano di una riga: nessuna
+  // attesa aggiunta, nessun gate di review stretto.
+  if (importantOpenOnHead({ reviews: prReviews, head, reviewRevision })) {
     // HEAD e body riletti subito prima del dispatch: se la PR si è mossa durante
     // lo sweep il verdetto non è più quello letto e si rinvia al tick dopo.
     if (!reviewInputContextStillCurrent(num, head, reviewRevision)) {
