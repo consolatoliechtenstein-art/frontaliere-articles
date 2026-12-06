@@ -696,6 +696,10 @@ test('create-article: la ripresa consuma il tentativo su disco quando parte la c
   assert.match(fn, /addLocaleToSlugRow\(slugSrc, data\.id, locale, data\.slugs\[locale\]\)/u);
   // Una lingua ripresa non riscrive mai le lingue gia' pubblicate.
   assert.match(fn, /for \(const locale of added\) \{\s+const bodyFile = /u);
+  // Con lingue ancora in attesa il record conserva la bozza AGGIORNATA: il run dopo non
+  // ricrea vuota la lingua appena aggiunta (il gate missingAtWrite scarterebbe la nuova).
+  assert.match(fn, /return \{ added, remaining, reason: 'added', draftData: data \};/u);
+  assert.match(block, /missingFields: remainingFields,\s+draft: \{ \.\.\.claimedRecord\.draft, data: outcome\.draftData \?\? claimedRecord\.draft\.data \},/u);
 });
 
 test('create-article: il gate fattuale della ripresa usa i campi scratch e li cancella anche se rigetta', () => {

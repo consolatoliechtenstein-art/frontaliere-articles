@@ -22924,7 +22924,10 @@ async function main() {
           removePartialResumeRecord(PARTIAL_RESUME_DIR, claimedRecord.articleId);
         } else {
           updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, {
-            ...claimedRecord, missingLocales: outcome.remaining, missingFields: remainingFields,
+            ...claimedRecord,
+            missingLocales: outcome.remaining,
+            missingFields: remainingFields,
+            draft: { ...claimedRecord.draft, data: outcome.draftData ?? claimedRecord.draft.data },
           });
         }
         const staged = [
@@ -26651,7 +26654,11 @@ async function resumePartialPublishRecord(claimedRecord, { consumeAttempt }) {
   }
   write(slugFile, slugSrc);
   console.error(`  ✅ ${corpusPath(slugFile)}`);
-  return { added, remaining, reason: 'added' };
+  // `draftData`: la bozza con le lingue appena aggiunte (le ancora mancanti restano
+  // tolte, come nella bozza del primo publish). Chi tiene un record con altre lingue
+  // in attesa la salva, cosi' il run dopo non ricrea vuota una lingua gia' pubblicata
+  // e il gate `missingAtWrite` non scarta la nuova lingua per quella vuota.
+  return { added, remaining, reason: 'added', draftData: data };
 }
 
 /** Strip a string down to a URL-safe slug segment: lowercase, diacritics

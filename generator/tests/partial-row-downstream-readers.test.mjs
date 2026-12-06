@@ -279,6 +279,15 @@ test('fast-publish: l\'atteso per lingua viene dal sorgente, e l\'articolo parzi
   // Stesso albero con il body de scritto ma senza slug: la lingua non esiste.
   corpusFixture(root, { partialHasDeBody: true });
   assert.deepEqual(expectedLocaleArticleIds({ root, section: 'frontaliere', ids: [PARTIAL] }).de, []);
+
+  // Slug de in riga ma corpo de mancante: l'atteso lo conserva, cosi' il gate lo ferma.
+  corpusFixture(root);
+  fs.rmSync(path.join(root, 'content/blog-body/de', `${COMPLETE}.ts`));
+  assert.deepEqual(
+    expectedLocaleArticleIds({ root, section: 'frontaliere', ids: [COMPLETE] }).de,
+    [COMPLETE],
+    'un corpo mancante con lo slug in riga resta un errore, non esce dall\'atteso',
+  );
 }));
 
 test('fast-publish-article.yml: il passo di validazione non pretende le quattro lingue per ogni id', () => {

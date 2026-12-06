@@ -12,10 +12,11 @@
  *
  * L'atteso NON si legge dal riepilogo del renderer (sarebbe il renderer che
  * giudica se stesso): si ricava dal sorgente con la regola unica del corpus,
- * `articleHasLocalePage` (corpus-sections.mjs). Una lingua esiste se la riga
- * della mappa slug ne ha lo slug e, fuori da `it`, se ne esiste il corpo; un
- * articolo senza riga resta incluso. Un articolo completo da' quindi l'atteso di
- * sempre in tutte e quattro le lingue.
+ * `articleRowHasLocale` (corpus-sections.mjs). Una lingua e' attesa se la riga
+ * della mappa slug ne ha lo slug; il corpo NON entra nell'atteso (un corpo
+ * mancante con lo slug in riga deve restare un errore del passo, non sparire
+ * dall'atteso); un articolo senza riga resta incluso. Un articolo completo da'
+ * quindi l'atteso di sempre in tutte e quattro le lingue.
  *
  * Uso:
  *   node scripts/ci/expected-locale-articles.mjs --section <id> --ids '["a","b"]'
@@ -31,8 +32,7 @@ import '../../host/cantonSectionsBootstrap.mjs';
 import { parseArticleUrlSlugs } from '../../engine/shared/articleReaderSource.mjs';
 import {
   SECTION_LOCALES,
-  archiveSlugsForLocale,
-  createBodyPresence,
+  articleRowHasLocale,
   sectionSourceSurfaces,
 } from '../lib/corpus-sections.mjs';
 
@@ -46,11 +46,14 @@ export function expectedLocaleArticleIds({ root = ROOT_DIR, section, ids }) {
   const surfaces = sectionSourceSurfaces(section);
   const slugSource = fs.readFileSync(path.join(root, surfaces.slugFile), 'utf8');
   const urlSlugs = parseArticleUrlSlugs(slugSource, surfaces.slugExport);
-  const hasBody = createBodyPresence(fs, path, root, surfaces.bodyDir, SECTION_LOCALES);
   const unique = [...new Set(ids)];
+  // Solo lo slug: il corpo di una lingua nasce e muore con il suo slug, quindi per un
+  // corpus coerente «slug presente» e «pagina emessa» coincidono. Un corpo mancante con
+  // lo slug in riga e' un corpus incoerente: l'atteso lo conserva e il passo
+  // «Validate what was rendered» lo ferma, invece di togliere l'articolo dall'atteso.
   return Object.fromEntries(SECTION_LOCALES.map((locale) => [
     locale,
-    [...archiveSlugsForLocale(unique, urlSlugs, locale, hasBody)].sort(),
+    unique.filter((id) => articleRowHasLocale(urlSlugs?.[id], locale)).sort(),
   ]));
 }
 
