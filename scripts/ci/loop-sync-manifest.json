@@ -4024,7 +4024,7 @@
       "reason": "Test della manopola CANTON_JOBS_FORMAT_SECTIONS e del formato annunci di lavoro (pilota 05/12/2026): spento di default, aggancio solo con RC e pool notizie vuoto, soglia di 12 annunci, esclusione delle agenzie, segnali variabili, nessuna cifra o stipendio inventato, anti-template fra due cantoni. Corpus-only come il codice che copre.",
       "baseline": {
         "site": null,
-        "corpus": "931f473227e7c6e6",
+        "corpus": "b74ae943c9c205bc",
         "alignedAt": "2026-12-06"
       }
     },
