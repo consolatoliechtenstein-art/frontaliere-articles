@@ -18006,6 +18006,13 @@ async function translateArticle(data) {
         // so `1°-3 gennaio` and `January 1-3` normalize identically.
         return dateMonth !== null && (monthBefore || monthAfter || rangeMonthBefore || rangeMonthAfter);
       };
+      // Cues for what a number marks (a time, hours, a day, a decade), read from
+      // the text around it: used to prove a source-owned type in the target and
+      // to record it for the paired occurrence.
+      const timeCue = /(?:\b(?:alle|dalle|delle|nelle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|per\s+le|le|ore|ora|h|um|ab|bis|à|vers|von|at|from|until|by)\s+(?:le\s+)?|\bl['’]|\b(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)[\s,]+)$/iu;
+      const hourWordAfter = /^\s*(?:ore|ora|h|heures?|hours?|stunden|uhr)(?![\p{L}\p{N}_])/iu;
+      const dayCue = /(?:\b(?:il|al|dal|del|nel|entro\s+il|fino\s+al|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\s+|\b(?:l|all|dall|dell)['’])$/iu;
+      const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
       const numberEntries = numberCandidates.map((candidate, candidateIndex) => {
         const { match, token, unit, meridiem, sign, unsigned } = candidate;
         // The proof of a type comes from the source occurrence this one is
@@ -18063,6 +18070,28 @@ async function translateArticle(data) {
             ? Boolean(occurrence?.hours)
             : Boolean(occurrence?.clock) || (hourOnly && Boolean(occurrence?.hours));
           if (!provenTime) figureDigits = `${figureDigits}~time`;
+        }
+        // The converse of the proofs above: a type the SOURCE marks on this
+        // occurrence (`25 ore`, `48h`, `anni 1970`, `9 a.m.`) must still be
+        // marked by the target. `25 ore` → `25`, `anni 1970` → `1970` and
+        // `9 a.m.` → `9` drop the unit or the type and read as a bare figure.
+        // `25 heures`, `25 Stunden`, `années 1970`, `1970er Jahre`, `9 h`,
+        // `9 Uhr` and `9 a.m.` keep it. Paired by position, like the proofs.
+        if (occurrence && !figureDigits.includes('!')) {
+          const before = value.slice(Math.max(0, candidate.start - 32), candidate.start);
+          // The unit word may follow later in the same clause, after the
+          // description (`422.000 täglich in Staus verlorenen Stunden`), or
+          // be fused in a German compound (`422.000 Staustunden`).
+          const clauseAfter = value.slice(candidate.end, candidate.end + 48).split(/[;!?\n]|\.(?=\s)/u)[0];
+          const hoursMarked = /^\d+[hH]$/u.test(unsigned)
+            || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10))
+            || /(?<![\p{L}\p{N}_])(?:ore|ora|heures?|hours?|hrs?|stunden|std\.?|uhr)(?![\p{L}\p{N}_])|\p{L}stunden(?![\p{L}])/iu.test(clauseAfter);
+          if (occurrence.hours && !hoursMarked) figureDigits = `${figureDigits}~nohours`;
+          const decadeMarked = Boolean(candidate.decadeSuffix) || decadeContext.test(before);
+          if (occurrence.decade && !decadeMarked) figureDigits = `${figureDigits}~nodecade`;
+          const timeMarked = Boolean(meridiem) || hoursMarked || /[:hH]/u.test(unsigned)
+            || /^\d{1,2}\.\d{2}$/u.test(unsigned) || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start));
+          if (occurrence.meridiem && !timeMarked) figureDigits = `${figureDigits}~notime`;
         }
         if (!normalizedUnit && locale === 'de' && occurrence?.feminine && !unit
           && /^\.[\s\u00a0]+[\p{L}(«"]/u.test(value.slice(candidate.end))) {
@@ -18457,10 +18486,6 @@ async function translateArticle(data) {
       // month (`il 27`), a time (`alle 9`, `ore 9:00`, `9:00`, `17 h 00`,
       // `25 ore`) and a decade (`anni 1970`, `1970er`). One record per number,
       // by position: the same figure elsewhere proves nothing.
-      const timeCue = /(?:\b(?:alle|dalle|delle|nelle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|per\s+le|le|ore|ora|h|um|ab|bis|à|vers|von|at|from|until|by)\s+(?:le\s+)?|\bl['’]|\b(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)[\s,]+)$/iu;
-      const hourWordAfter = /^\s*(?:ore|ora|h|heures?|hours?|stunden|uhr)(?![\p{L}\p{N}_])/iu;
-      const dayCue = /(?:\b(?:il|al|dal|del|nel|entro\s+il|fino\s+al|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\s+|\b(?:l|all|dall|dell)['’])$/iu;
-      const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
       let previousHadTime = false;
       const occurrences = numberCandidates.map((candidate, index) => {
         const figure = numberEntries[index].value.split(':')[0];
@@ -18482,6 +18507,7 @@ async function translateArticle(data) {
             && Number(figure) >= 1 && Number(figure) <= 31
             && dayCue.test(value.slice(Math.max(0, candidate.start - 14), candidate.start)),
           feminine: candidate.unit === 'ª',
+          meridiem: Boolean(candidate.meridiem),
           decade: /^(?:19|20)\d0$/u.test(candidate.unsigned)
             && Boolean(candidate.decadeSuffix
               || decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))),

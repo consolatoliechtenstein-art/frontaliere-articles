@@ -189,3 +189,40 @@ test('anche decennio, valuta e percentuale seguono la regola del tipo', async ()
   await rejects('Sono 38 persone.', '38 percent are persons.', 'en', '38 → 38 percent');
   await accepts('Il 38% è soddisfatto.', '38 percent are satisfied.', 'en', '38% → 38 percent');
 });
+
+test('il tipo scritto dalla FONTE va conservato: ore, decennio e meridiano non si riducono alla cifra nuda (rilievo review 05/12)', async () => {
+  const hours = 'Un turno di 25 ore.';
+  await rejects(hours, 'Un service de 25.', 'fr', '25 ore → 25 senza unita\'');
+  await rejects(hours, 'Eine Schicht von 25.', 'de', '25 ore → 25 senza unita\'');
+  await accepts(hours, 'Un service de 25 heures.', 'fr', '25 ore → 25 heures');
+  await accepts(hours, 'Eine Schicht von 25 Stunden.', 'de', '25 ore → 25 Stunden');
+  await accepts(hours, 'A shift of 25 hours.', 'en', '25 ore → 25 hours');
+  await accepts(hours, 'Un service de 25h.', 'fr', '25 ore → 25h');
+
+  const decade = 'Negli anni 1970 fu fondata la società.';
+  await rejects(decade, 'La société a été fondée en 1970.', 'fr', 'anni 1970 → 1970');
+  await rejects(decade, 'Die Gesellschaft wurde 1970 gegründet.', 'de', 'anni 1970 → 1970');
+  await accepts(decade, 'La société a été fondée dans les années 1970.', 'fr', 'anni 1970 → années 1970');
+  await accepts(decade, 'Die Gesellschaft wurde in den 1970er Jahren gegründet.', 'de', 'anni 1970 → 1970er Jahre');
+  await accepts(decade, 'The company was founded in the 1970s.', 'en', 'anni 1970 → 1970s');
+
+  const meridiem = 'L\'apertura è fissata per le 9 a.m. in piazza.';
+  await rejects(meridiem, 'L\'ouverture est fixée à 9 sur la place.', 'fr', '9 a.m. → 9 senza meridiano');
+  await rejects(meridiem, 'The opening is set for 9 in the square.', 'en', '9 a.m. → 9 senza meridiano');
+  await accepts(meridiem, 'L\'ouverture est fixée à 9 h sur la place.', 'fr', '9 a.m. → 9 h');
+  await accepts(meridiem, 'Die Eröffnung ist um 9 Uhr auf dem Platz.', 'de', '9 a.m. → 9 Uhr');
+  await accepts(meridiem, 'The opening is set for 9 a.m. in the square.', 'en', '9 a.m. → 9 a.m.');
+});
+
+test('il tipo della fonte conservato non indebolisce le cifre: +1 resta rigettato', async () => {
+  await rejects('Un turno di 25 ore.', 'Un service de 26 heures.', 'fr', '25 ore → 26 heures');
+  await rejects('Negli anni 1970 fu fondata.', 'Fondée dans les années 1971.', 'fr', 'anni 1970 → années 1971');
+  await rejects('Inizio 9 a.m. in piazza.', 'Début à 10 h sur la place.', 'fr', '9 a.m. → 10 h');
+});
+
+test('le ore della fonte restano marcate anche se l\'unita\' e\' un composto tedesco o segue la descrizione', async () => {
+  const source = 'Il capitolo sul traffico indica fino a 422.000 ore al giorno perse negli ingorghi.';
+  await accepts(source, 'Das Verkehrskapitel weist auf bis zu 422.000 Staustunden pro Tag hin.', 'de', 'ore → Staustunden (composto)');
+  await accepts(source, 'Die Zahl von bis zu 422.000 täglich in Staus verlorenen Stunden.', 'de', 'ore dopo la descrizione');
+  await rejects(source, 'Das Verkehrskapitel weist auf bis zu 422.000 pro Tag hin.', 'de', 'ore sparite dal target');
+});
