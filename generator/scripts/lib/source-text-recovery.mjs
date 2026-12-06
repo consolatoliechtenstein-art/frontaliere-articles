@@ -95,6 +95,7 @@ export function normalizeSourceUrl(raw, base) {
  *
  * @returns {{pathKey: string, hasPath: boolean, segments: string[], slug: string, ids: string[]}}
  */
+const COMPACT_DATE_RE = /^(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$/;
 export function sourceUrlPathIdentity(normalized) {
   const key = typeof normalized === 'string' ? normalized : '';
   const pathKey = key.split('?')[0];
@@ -103,7 +104,8 @@ export function sourceUrlPathIdentity(normalized) {
     .map((segment) => segment.replace(/\.[a-z0-9]{2,5}$/i, ''));
   const last = segments[segments.length - 1] || '';
   const slug = /^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+$/u.test(last) && last.length >= 10 ? last : '';
-  const ids = [...new Set(segments.flatMap((segment) => segment.match(/\d{5,}/g) || []))];
+  // Una data compatta (`20261206`, anno 19xx/20xx + mese + giorno validi) e' di TUTTE le notizie del giorno: non e' un id.
+  const ids = [...new Set(segments.flatMap((segment) => (segment.match(/\d{5,}/g) || []).filter((run) => !COMPACT_DATE_RE.test(run))))];
   return { pathKey, hasPath: slash !== -1, segments, slug, ids };
 }
 

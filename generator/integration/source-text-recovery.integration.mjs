@@ -291,6 +291,19 @@ test('JSON-LD: il conflitto di pagina (canonical/og:url di un\'altra notizia) va
   assert.match(jsonLdText(onPage(`<link rel="canonical" href="${PAGE_URL}"><meta property="og:url" content="${PAGE_URL}">`, ARTICLE_LD({ url: PAGE_URL })), ref), /credito/);
 });
 
+test('redirect: una data compatta nel percorso (`20261206`) non e\' un id: un\'altra notizia dello stesso giorno non e\' promossa', () => {
+  const proven = (requested, finalUrl) => referenceOf({ sourceUrl: requested, headline: HEADLINE, finalUrl }).finalProven;
+  const day = 'https://www.example.ch/news/20261206/';
+  // Le notizie del giorno condividono la data: `/20261206/a` -> `/20261206/altra-notizia` non conserva niente.
+  assert.equal(proven(`${day}credito`, `${day}altra-notizia-del-giorno`), false);
+  assert.deepEqual(sourceUrlPathIdentity(normalizeSourceUrl(`${day}credito`)).ids, []);
+  // Un id vero di 5+ cifre che non e' una data resta una prova; anche accanto alla data.
+  assert.equal(proven(`${day}48213-credito`, `${day}48213-nuovo-titolo`), true);
+  assert.deepEqual(sourceUrlPathIdentity(normalizeSourceUrl(`${day}48213-credito`)).ids, ['48213']);
+  // Un numero di 8 cifre che NON e' una data valida (mese 13) resta un id.
+  assert.deepEqual(sourceUrlPathIdentity(normalizeSourceUrl('https://www.example.ch/news/20261306')).ids, ['20261306']);
+});
+
 test('redirect: un parametro di query identificante che cambia non promuove l\'URL finale (`?id=7` -> `?id=8`)', () => {
   const requested = 'https://www.example.ch/news/credito-strada-cantonale?id=7';
   const proven = (finalUrl) => referenceOf({ sourceUrl: requested, headline: HEADLINE, finalUrl }).finalProven;
