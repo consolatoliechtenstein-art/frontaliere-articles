@@ -4442,7 +4442,7 @@
       "reason": "Testa la misura #1054, il parser nelle quattro lingue e la regola #1055 che rimuove i fatti vuoti sopra soglia e rifiuta quelli sotto soglia. E' una suite node:test del generatore del corpus, senza gemello operativo sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "b345e89cd44b7ca0",
+        "corpus": "a68413dead4e75cb",
         "alignedAt": "2026-12-06"
       }
     },
