@@ -212,6 +212,8 @@ test('3. annotazione: «3° pilastro» -> «pillar 3», ma «12°» altrove rest
   await rejects('Il 3° pilastro aiuta il risparmio.', 'The 3 pillars help saving.', 'en', '3 pillars e\' una quantita\' (rilievo della review)');
   await rejects('Il 3° pilastro aiuta il risparmio.', 'Die 3 Säulen helfen beim Sparen.', 'de', '3 Säulen e\' una quantita\'');
   await rejects('Il 3° pilastro aiuta il risparmio.', 'Les 3 piliers aident l\'épargne.', 'fr', '3 piliers e\' una quantita\'');
+  await accepts('Il 3° pilastro aiuta il risparmio.', 'Die Sa\u0308ule 3 hilft beim Sparen.', 'de', 'nome ordinale con forma decomposta (NFD)');
+  await rejects('Il 3° pilastro aiuta il risparmio.', 'Die 3 Sa\u0308ulen helfen beim Sparen.', 'de', 'plurale decomposto: quantita\'');
 });
 
 test('4. identificativi di atto: «iniziativa 25.403» e\' un token', async () => {
@@ -229,6 +231,16 @@ test('4. un importo dopo un indizio generico non e\' un identificativo (rilievo 
   await accepts('L\'oggetto costava 25.403 franchi.', 'The object cost 25,403 francs.', 'en', 'it 25.403 = en 25,403 come numero');
   await rejects('Iniziativa 25.403 franchi.', 'Initiative 25.403 francs.', 'en', 'un importo con valuta non e\' un identificativo');
   await accepts('Il Geschäft Nr. 24.3946 è in agenda.', 'Business No. 24.3946 is on the agenda.', 'en', 'Geschäft Nr. 24.3946');
+  // La valuta accanto e' quella del parser valuta (parentesi, punteggiatura, codici, simboli): un importo non e' mai un identificativo.
+  for (const [it, en] of [
+    ['L\'oggetto 25.403 (CHF) è noto.', 'The object 25.403 (CHF) is known.'],
+    ['L\'oggetto CHF (25.403) è noto.', 'The object CHF (25.403) is known.'],
+    ['L\'oggetto 25.403 CHF è noto.', 'The object 25.403 CHF is known.'],
+    ['L\'oggetto 25.403 fr. è noto.', 'The object 25.403 fr. is known.'],
+    ['L\'oggetto 25.403 € è noto.', 'The object 25.403 € is known.'],
+    ['L\'oggetto 25.403 milioni è noto.', 'The object 25.403 million is known.'],
+  ]) await rejects(it, en, 'en', `importo con valuta accanto: ${en}`);
+  await accepts('L\'oggetto 25.403 (CHF) è noto.', 'The object 25,403 (CHF) is known.', 'en', 'it 25.403 = en 25,403 come importo');
   await accepts('L\'objet 22.047 è in agenda.', 'Objet 22.047 est à l\'ordre du jour.', 'fr', 'objet 22.047');
   await accepts('Si veda l\'iniziativa parlamentare 25.403.', 'See parliamentary initiative 25.403.', 'en', 'qualificatore dell\'elenco chiuso');
 });
@@ -238,6 +250,11 @@ test('2. la classe anno richiede una prova di contesto (rilievo della review)', 
   await rejects('Ci sono 2024 voti e 30 posti.', 'There are 30 votes and 2024 positions.', 'en', '2024 senza indizio di anno e\' un numero generico');
   await accepts('Ci sono 2.024 voti e 30 posti.', 'There are 2,024 votes and 30 positions.', 'en', 'stesso ordine');
   await accepts('Nel 2024 il 30% dei posti è libero.', '30% of the places are free in 2024.', 'en', 'nel 2024 resta un anno');
+  // La prova e' per occorrenza, non per valore: un indizio solo nel target non fa di un conteggio un anno.
+  await rejects('Ci sono 2024 dipendenti e il 30% è part time.', 'The 30% are part time in 2024 and there are employees.', 'en', 'cifra nuda nella fonte, indizio solo nel target');
+  await rejects('Ci sono 2024 dipendenti, il 30% è part time.', 'The 30% are part time, there are employees in 2024.', 'en', 'stesso caso con altra frase');
+  await accepts('Nel 2024 il 30% è part time.', '30% are part time in 2024.', 'en', 'indizio in entrambi i testi');
+  await accepts('Il pacchetto del 2024 vale il 30%.', 'The 30% is worth the 2024 package.', 'en', 'indizio solo nella fonte: il target eredita l\'anno');
   await accepts('Dal 2024 al 2026 il 30% sale.', 'The 30% rises from 2024 to 2026.', 'en', 'intervallo di anni');
   await accepts('Il pacchetto del 2024 vale il 30% del totale.', 'The 30% of the total is worth the 2024 package.', 'en', 'la prova dell\'anno basta su un solo lato');
   await accepts('Il simulatore 3° pilastro conta il 30% del totale.', 'Der Säule-3-Simulator zählt 30% des Totals.', 'de', 'Säule-3 composto');
