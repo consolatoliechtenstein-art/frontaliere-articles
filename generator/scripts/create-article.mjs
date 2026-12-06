@@ -18024,6 +18024,58 @@ async function translateArticle(data) {
       // to record it for the paired occurrence.
       const timeCue = /(?:\b(?:alle|dalle|delle|nelle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|per\s+le|le|ore|ora|h|um|ab|bis|à|vers|von|at|from|until|by)\s+(?:le\s+)?|\bl['’]|\b(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)[\s,]+)$/iu;
       const hourWordAfter = /^\s*(?:ore|ora|h|heures?|hours?|stunden|uhr)(?![\p{L}\p{N}_])/iu;
+      // The PROOF of a time of day in the source. `timeCue` above is a loose
+      // reading (`le`, `delle`, `per le` are ordinary words) and only says that
+      // a figure MAY be an hour; a target that adds a time to a figure is
+      // rejected unless the source proves one beyond doubt, and an ambiguous
+      // cue proves nothing. One function decides it, for every consumer:
+      // - a clock form with a colon or an `h` (`9:30`, `15h45`, `17 h 00`);
+      // - an hour mark (`9h`, `17h`) and a meridiem (`9 a.m.`);
+      // - `alle`, `dalle`, `fino alle`, `verso le`, `entro le`, `dopo le`,
+      //   `prima delle`, `ore` before a whole hour that is not followed by a
+      //   counting noun (`alle 3 famiglie` is a quantity);
+      // - `per le` before a whole hour only when the figure ends the phrase,
+      //   is followed by a comma, an hour unit or a connective of time
+      //   (`per le 17 persone` is a quantity);
+      // - the dotted form (`9.30`, also a decimal) only with one of the cues
+      //   above, an hour unit after it, or as an end of a range of two clock
+      //   forms (`6.00-20.00`);
+      // - a range of two whole hours after a weekday (`lunedì-venerdì, 9-17`);
+      // - the second end of a range whose first end was proved.
+      const timeCueUnambiguous = /(?<![\p{L}\p{N}_])(?:alle|dalle|fino\s+alle|sino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|tra\s+le|fra\s+le|circa\s+le|orario\s+delle|ore)[\s\u00a0]+$/iu;
+      // The articles alone (`le`, `delle`, `nelle`, `per le`) are ambiguous.
+      const timeCuePerLe = /(?<![\p{L}\p{N}_])(?:per\s+le|delle|nelle|le)[\s\u00a0]+$/iu;
+      const timeAfterPerLe = /^(?:[\s\u00a0]*(?:[.,;:)\]|!?\n]|$)|[\s\u00a0]*(?:ore|ora|h)(?![\p{L}\p{N}_])|[\s\u00a0]+(?:(?:fino|sino|alle|e\s+le|e\s+alle|di\s+(?:sera|mattina|mattino|pomeriggio|notte)|del\s+(?:mattino|pomeriggio|giorno|\d+)|dell['’]\d+|come\s+orario)(?![\p{L}\p{N}_])|(?:sera|mattina|mattino|pomeriggio|notte)(?![\p{L}\p{N}_])))/iu;
+      const timeAfterRange = /^[\s\u00a0]*[-–—][\s\u00a0]*\d/u;
+      // The nouns that count things: after `alle 3` any of them makes it a
+      // quantity, never a time.
+      const countingNounAfter = new RegExp(String.raw`^[\s\u00a0]+(?:person[ae]|famigli[ae]|lavorator[ie]|lavoratric[ie]|frontalier[ie]|comun[ie]|cas[io]|anni|mesi|settimane|giorni|minuti|secondi|euro|franchi|chilometri|km|metri|posti|aziende|imprese|ditte|student[ei]|studentesse|scuole|classi|auto|veicoli|mezzi|camion|treni|vagoni|dipendent[ei]|resident[ei]|abitant[ei]|cittadin[ie]|uomini|donne|bambin[ei]|ragazz[ie]|giovani|anzian[ie]|candidat[ei]|partecipant[ei]|visitator[ei]|turist[ei]|passegger[ie]|pazient[ei]|medici|infermier[ei]|agenti|soldati|voti|seggi|deputat[ei]|consiglier[ei]|partiti|liste|progetti|edifici|case|alloggi|appartamenti|camere|letti|sedi|uffici|sportelli|valichi|dogane|valli|cantoni|paesi|nazioni|regioni|province|strade|ponti|gallerie|volte|punti|unità|stazioni|fermate|linee|corse|voli|navi|porti|parcheggi|autobus|tram|ambulanze|pompieri|poliziotti|controlli|multe|reati|furti|incidenti|feriti|morti|vittime|arresti|denunce|ricorsi|sentenze|cause|ordini|decisioni|domande|richieste|offerte|posizioni|assunzioni|licenziamenti|contratti|permessi|licenze|titoli|diplomi|corsi|lezioni|esami|prove|squadre|giocatori|partite|medaglie|premi|concerti|spettacoli|libri|pagine|articoli|notizie|video|foto|immagini|dati|numeri|cifre|banche|filiali|tasse|imposte|spese|costi|prezzi|redditi|salari|stipendi|pensioni)(?![\p{L}\p{N}_])`, 'iu');
+      const timeCueWeekday = /(?<![\p{L}])(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)[\s\u00a0]*[,;:]?[\s\u00a0]+$/iu;
+      const classifyTimeCue = (candidate, { validClock, hourMarkTime, rangeFromProof }) => {
+        const figure = candidate.unsigned;
+        const before = value.slice(Math.max(0, candidate.start - 18), candidate.start);
+        const after = value.slice(candidate.end, candidate.end + 24);
+        const wholeHour = /^\d{1,2}$/u.test(figure) && Number(figure) <= 24;
+        const strongCue = timeCueUnambiguous.test(before);
+        const perLeCue = timeCuePerLe.test(before);
+        if (candidate.meridiem) return 'meridiem';
+        if (validClock && !figure.includes('.')) return 'clock-form';
+        if (hourMarkTime) return 'hour-mark';
+        if (validClock) {
+          if (strongCue || perLeCue || hourWordAfter.test(after)) return 'clock-dot-cued';
+          const rangePartner = /^[\s\u00a0]*[-–—][\s\u00a0]*(\d{1,2})[.:](\d{2})(?![\d])/u.exec(after)
+            ?? /(\d{1,2})[.:](\d{2})[\s\u00a0]*[-–—][\s\u00a0]*$/u.exec(value.slice(Math.max(0, candidate.start - 12), candidate.start));
+          if (rangePartner && Number(rangePartner[1]) <= 23 && Number(rangePartner[2]) <= 59) return 'clock-dot-range';
+          return rangeFromProof ? 'range' : null;
+        }
+        if (wholeHour && strongCue && !countingNounAfter.test(after)) return 'cue';
+        if (wholeHour && perLeCue && (timeAfterPerLe.test(after) || timeAfterRange.test(after))) return 'cue-per-le';
+        if (wholeHour && timeCueWeekday.test(before)) {
+          const partner = /^[\s\u00a0]*[-–—][\s\u00a0]*(\d{1,2})(?!\d)(?![.:]\d)/u.exec(after);
+          if (partner && Number(partner[1]) > Number(figure) && Number(partner[1]) <= 24) return 'weekday-range';
+        }
+        return rangeFromProof ? 'range' : null;
+      };
       const dayCue = /(?:\b(?:il|al|dal|del|nel|entro\s+il|fino\s+al|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\s+|\b(?:l|all|dall|dell)['’])$/iu;
       const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
       const hourWordBefore = /(?:(?<![\p{L}\p{N}_])(?:heures?|hours?|std\.?|ore)|\p{L}*stunden)[\s\u00a0]*[:：]?[\s\u00a0]*$/iu;
@@ -18092,7 +18144,7 @@ async function translateArticle(data) {
           const hourOnly = /^\d+[hH]$/u.test(unsigned);
           const provenTime = hourOnly && Number(figureDigits) > 23
             ? Boolean(occurrence?.hours)
-            : Boolean(occurrence?.clock) || (hourOnly && Boolean(occurrence?.hours));
+            : Boolean(occurrence?.timeProof) || (hourOnly && Boolean(occurrence?.hours));
           if (!provenTime) figureDigits = `${figureDigits}~time`;
         }
         // The converse of the proofs above: a type the SOURCE marks on this
@@ -18160,7 +18212,7 @@ async function translateArticle(data) {
         return {
           value: `${normalizedSign}${figureDigits}:${normalizedUnit}`,
           separatorReading: plainFigure
-            ? { strict: `${normalizedSign}${canonicalFigure(unsigned)}:${normalizedUnit}`, loose: `${normalizedSign}${looseFigure}:${normalizedUnit}` }
+            ? { strict: `${normalizedSign}${canonicalFigure(unsigned)}:${normalizedUnit}`, loose: `${normalizedSign}${looseFigure}:${normalizedUnit}`, raw: unsigned }
             : null,
           index: match.index,
           end: tokenEnd,
@@ -18592,9 +18644,14 @@ async function translateArticle(data) {
       ).split(' '));
       const isoCurrencyAlternation = [...isoCurrencyCodes].join('|');
       const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$|GBP|£|pounds?|sterlin[ae]|Pfund|livres?\s+sterling|JPY|¥|yen|CNY|RMB|yuan|renminbi|${isoCurrencyAlternation})`;
-      const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}[\s\u00a0\u202f]*$`, 'iu');
+      // Between a figure and its currency there may be spaces and up to three
+      // marks of punctuation around it (`USD (0,8328) CHF`, `CHF: 5`,
+      // `«5» euro`): `( ) [ ] « » " ' , :`. They are skipped on both sides, for
+      // a single currency and for a pair.
+      const currencyGap = String.raw`[\s\u00a0\u202f]*(?:[()\[\]«»"'’“”,:][\s\u00a0\u202f]*){0,3}`;
+      const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}$`, 'iu');
       const currencyAfter = new RegExp(
-        String.raw`^[\s\u00a0\u202f]*(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
+        String.raw`^${currencyGap}(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
         'iu',
       );
       const canonicalCurrency = (word) => {
@@ -18613,11 +18670,11 @@ async function translateArticle(data) {
       // `USD 0,8328 CHF`) or before/after (`USD/CHF 0,83`, `0,83 USD/CHF`) one
       // figure: its signature is the ORDERED pair, not a single currency.
       const currencyPairBefore = new RegExp(
-        String.raw`(?<![\p{L}\p{N}_])${currencyWord}[\s\u00a0\u202f]*[/\-][\s\u00a0\u202f]*${currencyWord}[\s\u00a0\u202f]*$`,
+        String.raw`(?<![\p{L}\p{N}_])${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}${currencyGap}$`,
         'iu',
       );
       const currencyPairAfter = new RegExp(
-        String.raw`^[\s\u00a0\u202f]*${currencyWord}[\s\u00a0\u202f]*[/\-][\s\u00a0\u202f]*${currencyWord}(?![\p{L}\p{N}_-])`,
+        String.raw`^${currencyGap}${currencyWord}${currencyGap}[/\-]${currencyGap}${currencyWord}(?![\p{L}\p{N}_-])`,
         'iu',
       );
       for (const entry of numberEntries) {
@@ -18652,6 +18709,7 @@ async function translateArticle(data) {
       const timeCueStrong = /(?<![\p{L}\p{N}_])(?:alle|dalle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|ore|ora|h)[\s\u00a0]+(?:le\s+)?$/iu;
       const noNounAfterTime = /^(?:[\s\u00a0]*(?:[.,;:)\]!?\n]|$)|[\s\u00a0]+(?:circa|di|del|e|a|alle|fino|in|nel|nella|per|con|da|dalle|dal|al|sino|sera|mattina|mattino|pomeriggio|notte)(?![\p{L}\p{N}_]))/iu;
       const sourceTimeRangeGap = /^\s*(?:-|–|—|e|a|fino\s+alle|alle)\s*$/iu;
+      const sourceProofRangeGap = /^\s*(?:-|–|—|e|a|fino\s+alle|alle)(?:\s+le)?\s*$/iu;
       for (const [index, candidate] of numberCandidates.entries()) {
         const record = occurrences[index];
         const entry = numberEntries[index];
@@ -18666,6 +18724,13 @@ async function translateArticle(data) {
           && sourceTimeRangeGap.test(value.slice(numberCandidates[index - 1].end, candidate.start));
         record.timeOfDay = record.clock && !entry.currency && !candidate.unit && !entry.dateOrdinal && !entry.calendarYear
           && Boolean(validClock || hourMarkTime || cueTime || rangeTime);
+        // The PROOF a target time needs (see classifyTimeCue): stricter than
+        // the loose `clock`, and one function for every cue.
+        const rangeFromProof = index > 0 && Boolean(occurrences[index - 1].timeProof)
+          && sourceProofRangeGap.test(value.slice(numberCandidates[index - 1].end, candidate.start));
+        record.timeProof = (record.clock || Boolean(candidate.meridiem)) && !entry.currency && !candidate.unit
+          && !entry.dateOrdinal && !entry.calendarYear
+          && classifyTimeCue(candidate, { validClock: Boolean(validClock), hourMarkTime, rangeFromProof }) !== null;
       }
       // A unit of hours later in the same proposition belongs to the NEAREST
       // number before it, never to an earlier one: `25 persone in 3 ore` gives
@@ -18701,9 +18766,13 @@ async function translateArticle(data) {
       // hours. Years are left out on purpose: an age is written with or without
       // the unit in every language (`under 25`, `moins de 25 ans`, `25-49 anni`
       // → `25-49-Jährigen`) and the replay showed only idiom there.
+      // `tag`/`tags` is an English and a French word too (`10 tags`): the
+      // German day word is read only in an Italian or German text (the source
+      // is Italian and may quote a German title: `20 Minuten`).
+      const germanDayWord = locale === 'it' || locale === 'de' ? String.raw`|tag(?:e|en|s)?|t[aä]gig\p{L}*` : '';
       const timeUnitWords = {
         min: String.raw`minut[oie]|minutes?|minuten|mins?\.?`,
-        day: String.raw`giorn[oi]|gg\.?|days?|tag(?:e|en|s)?|t[aä]gig\p{L}*|jours?|journ[ée]es?`,
+        day: String.raw`giorn[oi]|gg\.?|days?|jours?|journ[ée]es?${germanDayWord}`,
         week: String.raw`settiman[ae]|weeks?|wochen?|semaines?`,
         month: String.raw`mes[ei]|months?|monat(?:e|en|s)?|monatig\p{L}*|mois`,
         hour: String.raw`ore|ora|hours?|heures?|stunden?|std\.?|hrs?`,
@@ -18712,20 +18781,38 @@ async function translateArticle(data) {
         .filter(([kind]) => kind !== 'hour')
         .map(([kind, words]) => [kind, new RegExp(String.raw`^[\s  -]*(?:${words})(?![\p{L}\p{N}_])`, 'iu')]);
       // German fuses the unit into a compound (`Streiktage`, `Kalendertage`).
-      const timeUnitCompounds = {
-        min: String.raw`\p{L}+minuten`,
-        day: String.raw`\p{L}{3,}tage[ns]?`,
-        week: String.raw`\p{L}+wochen`,
-        month: String.raw`\p{L}+monate[ns]?`,
-        hour: String.raw`\p{L}+stunden`,
+      // The compounds are a CLOSED list of verified forms, a prefix and the
+      // unit: an open pattern (`\p{L}{3,}tage`) reads `Montagen`, `Plantagen`,
+      // `Nachmittagen` or `Kilowattstunden` as a unit of time, and each new
+      // exception found by a review was one more false friend. A compound that
+      // is not listed is no unit; a figure the source gives a unit, written
+      // with an unlisted compound, is then rejected (fail-closed). To admit
+      // one, add its prefix here after reading it in a published text.
+      const germanCompoundPrefixes = {
+        day: ['Arbeits', 'Werk', 'Ferien', 'Feier', 'Kalender', 'Urlaubs', 'Krankheits', 'Lebens', 'Schul', 'Wochen',
+          'Sitzungs', 'Messe', 'Streik', 'Ruhe', 'Atelier', 'Spitzen', 'Veranstaltungs', 'Sprechstunden', 'Konsultations',
+          'Markt', 'Betriebs', 'Geschäfts', 'Öffnungs', 'Bearbeitungs', 'Liefer', 'Verhandlungs', 'Test', 'Probe',
+          'Kurs', 'Seminar', 'Schulungs', 'Trainings', 'Zahlungs', 'Warte', 'Frist', 'Sonder'],
+        week: ['Arbeits', 'Ferien', 'Sportferien', 'Schul', 'Kalender', 'Urlaubs', 'Spitzen', 'Resilienz', 'Projekt',
+          'Probe', 'Test', 'Warte'],
+        month: ['Vor', 'Folge', 'Sommer', 'Winter', 'Frühlings', 'Herbst', 'Probe', 'Kalender', 'Ferien', 'Spitzen'],
+        min: ['Geh', 'Fahr', 'Fuss', 'Fuß', 'Warte', 'Pausen', 'Sprech', 'Rest', 'Rede', 'Sende'],
+        hour: ['Arbeits', 'Nacht', 'Abend', 'Morgen', 'Betriebs', 'Sprech', 'Tages', 'Stau', 'Öffnungs', 'Geschäfts',
+          'Schul', 'Fahr', 'Flug', 'Warte'],
       };
-      // Only a German text has them, and a few words that merely end in `tage`
-      // or `wochen` are not units (`Reportage`, `Montage`, `Mittwochen`).
-      const notGermanCompound = /^(?:repor|mon|sabo|percen|vin|cour|bag)tage$|^mittwochen$/iu;
+      const germanCompoundUnits = {
+        day: String.raw`tag(?:e|en|es)?`,
+        week: String.raw`woche[n]?`,
+        month: String.raw`monat(?:e|en|s)?`,
+        min: String.raw`minuten?`,
+        hour: String.raw`stunden?`,
+      };
+      const timeUnitCompounds = Object.fromEntries(Object.entries(germanCompoundPrefixes)
+        .map(([kind, prefixes]) => [kind, String.raw`(?:${prefixes.join('|')})${germanCompoundUnits[kind]}`]));
       const timeUnitAnywhere = Object.entries(timeUnitWords)
         .map(([kind, words]) => [kind, new RegExp(
           String.raw`(?<![\p{L}\p{N}_])(?:${words})(?![\p{L}\p{N}_])`
-          + (locale === 'de' ? String.raw`|(?<![\p{N}_])(?:${timeUnitCompounds[kind]})(?![\p{L}\p{N}_])` : ''),
+          + (locale === 'de' ? String.raw`|(?<![\p{L}\p{N}_])${timeUnitCompounds[kind]}(?![\p{L}\p{N}_])` : ''),
           'giu',
         )]);
       // Each unit word belongs to ONE figure: the nearest one, never across
@@ -18737,7 +18824,6 @@ async function translateArticle(data) {
       const unitKindsByFigure = numberCandidates.map(() => new Set());
       for (const [kind, pattern] of timeUnitAnywhere) {
         for (const unit of value.matchAll(pattern)) {
-          if (notGermanCompound.test(unit[0])) continue;
           const unitStart = unit.index;
           const unitEnd = unit.index + unit[0].length;
           let previous = -1;
@@ -18831,7 +18917,7 @@ async function translateArticle(data) {
           // The type of the source on this occurrence: any hint of a time of
           // day or of hours counts here (a loose reading), so only a target
           // that adds a time to a figure with no sign of one is rejected.
-          const sourceHasTime = Boolean(proof.clock || proof.hours || proof.timeOfDay || proof.meridiem);
+          const sourceHasTime = Boolean(proof.timeProof || proof.hours || proof.meridiem);
           // A unit of time (minutes, days, weeks, months, years) must be the
           // same kind on both sides, in both directions; hours and times of
           // day form one family (`17 ore`, `alle 17`, `17 Uhr`, `5 pm`).
@@ -18907,6 +18993,64 @@ async function translateArticle(data) {
         === JSON.stringify(numericFactSequence(joinedContract));
       return exactNumericMatch || calendarReorderedNumericMatch;
     };
+    // The causes of a numeric rejection are all reported, never only the first
+    // one: a figure whose separator is read differently AND a currency that
+    // changes in the same text are two findings, and the log must show both.
+    // The logs only diagnose: they never change the outcome. Numbers are
+    // short; a longer text is cut in the MIDDLE, so the end where two values
+    // diverge stays visible.
+    const clipMiddle = (text, max = 120) => {
+      const value = String(text);
+      if (value.length <= max) return value;
+      const tail = Math.floor(max / 2);
+      return `${value.slice(0, max - tail - 1)}…${value.slice(-tail)}`;
+    };
+    // A rate (`USD 0,8328 CHF`, `USD/CHF 0,83`) has the ORDERED pair of
+    // currencies as its signature: the source's pair is mandatory in the
+    // translation, in the same order. A translation that writes a pair where
+    // the source has a single amount needs that currency to be one of the
+    // two; a single amount may lose its currency (see below).
+    const signatureOf = (entry) => entry.currencyPair ?? entry.currency;
+    // The positions where the same figure carries another currency. They need
+    // the same count of figures on both sides to be paired by position.
+    const currencyConflictsOf = () => {
+      if (sourceNumericContract.entries.length !== joinedNumericContract.entries.length) return [];
+      const positions = [];
+      for (const [index, entry] of sourceNumericContract.entries.entries()) {
+        const other = joinedNumericContract.entries[index];
+        if (entry.value !== other.value) continue;
+        let conflict;
+        if (entry.currencyPair || other.currencyPair) {
+          const left = signatureOf(entry);
+          const right = signatureOf(other);
+          // A RATE (the source names two currencies around the figure) keeps
+          // its ordered pair in the translation: omitting the currencies, or
+          // naming only one, is a different fact. Only a single amount may
+          // lose its currency.
+          if (entry.currencyPair && !other.currencyPair) conflict = true;
+          else if (!left || !right) conflict = false;
+          else if (entry.currencyPair && other.currencyPair) conflict = left !== right;
+          else {
+            const pair = (entry.currencyPair || other.currencyPair).split('>');
+            conflict = !pair.includes(entry.currencyPair ? right : left);
+          }
+        } else {
+          conflict = Boolean(entry.currency && other.currency && entry.currency !== other.currency);
+        }
+        if (conflict) positions.push(index);
+      }
+      return positions;
+    };
+    const logCurrencyConflicts = (positions, alongsideValues) => {
+      for (const position of positions.slice(0, 8)) {
+        console.error(
+          `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} position=${position + 1}`
+          + ` expected=${clipMiddle(signatureOf(sourceNumericContract.entries[position]))}`
+          + ` observed=${clipMiddle(signatureOf(joinedNumericContract.entries[position]))}`
+          + (alongsideValues ? ' alongside=values' : ''),
+        );
+      }
+    };
     if (!numericContractsMatch(sourceNumericContract, joinedNumericContract)) {
       const expected = numericFactSequence(sourceNumericContract);
       const observed = numericFactSequence(joinedNumericContract);
@@ -18916,22 +19060,33 @@ async function translateArticle(data) {
       // A figure whose strict value differs while its digits do not differs
       // only by the reading of its separator (`1,234` is 1.234 in an Italian
       // text and 1234 in an English one): the ambiguity is never guessed away,
-      // it is rejected with a reason of its own.
-      if (sourceNumericContract.entries.length === joinedNumericContract.entries.length) {
-        const separatorAt = sourceNumericContract.entries.findIndex((entry, entryIndex) => {
-          const other = joinedNumericContract.entries[entryIndex];
-          const left = entry.separatorReading;
-          const right = other.separatorReading;
-          return Boolean(left && right) && left.strict !== right.strict && left.loose === right.loose;
-        });
-        if (separatorAt !== -1) {
-          console.error(
-            `TRANSLATION_NUMBER_SEPARATOR locale=${targetLang} field=${fieldKey} position=${separatorAt + 1}`
-            + ` expected=${sourceNumericContract.entries[separatorAt].value.slice(0, 40)}`
-            + ` observed=${joinedNumericContract.entries[separatorAt].value.slice(0, 40)}`,
-          );
-        }
+      // it is rejected with a reason of its own. It is looked for in EVERY
+      // pair, also when the two texts have a different count of figures (the
+      // pairs are then those by position and the line says so), and the
+      // subtype tells the lone mark followed by three digits (`1,234`, `1.234`)
+      // from the other groupings.
+      const countsDiffer = sourceNumericContract.entries.length !== joinedNumericContract.entries.length;
+      const paired = Math.min(sourceNumericContract.entries.length, joinedNumericContract.entries.length);
+      const separatorMarks = (raw) => raw.match(/[.,'’\u00a0\u202f ]/gu) ?? [];
+      let separatorLines = 0;
+      for (let entryIndex = 0; entryIndex < paired && separatorLines < 8; entryIndex += 1) {
+        const entry = sourceNumericContract.entries[entryIndex];
+        const other = joinedNumericContract.entries[entryIndex];
+        const left = entry.separatorReading;
+        const right = other.separatorReading;
+        if (!(left && right) || left.strict === right.strict || left.loose !== right.loose) continue;
+        const loneMark = [left.raw, right.raw].some((raw) => separatorMarks(raw).length === 1
+          && /^\d{1,3}[.,]\d{3}$/u.test(raw));
+        separatorLines += 1;
+        console.error(
+          `TRANSLATION_NUMBER_SEPARATOR locale=${targetLang} field=${fieldKey} position=${entryIndex + 1}`
+          + ` subtype=${loneMark ? 'lone-mark-three-digits' : 'grouped-marks'}`
+          + ` expected=${clipMiddle(entry.value)} observed=${clipMiddle(other.value)}`
+          + (countsDiffer ? ' pairing=by-position-counts-differ' : ''),
+        );
       }
+      // A currency that changes next to a value that also changes.
+      logCurrencyConflicts(currencyConflictsOf(), true);
       // Report only the first differing normalized fact, never provider prose
       // or a complete copy of all the article's values.
       console.error(
@@ -18940,8 +19095,8 @@ async function translateArticle(data) {
           position: index + 1,
           expectedCount: expected.length,
           observedCount: observed.length,
-          expected: JSON.stringify(expected[index] ?? null).slice(0, 160),
-          observed: JSON.stringify(observed[index] ?? null).slice(0, 160),
+          expected: clipMiddle(JSON.stringify(expected[index] ?? null), 160),
+          observed: clipMiddle(JSON.stringify(observed[index] ?? null), 160),
         }),
       );
       return reject('numeric-values');
@@ -18953,37 +19108,10 @@ async function translateArticle(data) {
     // only one side writes is not: translations name the unit for clarity
     // (`5 milioni` → `CHF 5 million`), measured on 68 published fields that a
     // stricter rule would reject.
-    if (sourceNumericContract.entries.length === joinedNumericContract.entries.length) {
-      // A rate (`USD 0,8328 CHF`, `USD/CHF 0,83`) has the ORDERED pair of
-      // currencies as its signature: the source's pair is mandatory in the
-      // translation, in the same order. A translation that writes a pair where
-      // the source has a single amount needs that currency to be one of the
-      // two; a single amount may lose its currency (see above).
-      const signatureOf = (entry) => entry.currencyPair ?? entry.currency;
-      const currencyConflict = sourceNumericContract.entries.findIndex((entry, index) => {
-        const other = joinedNumericContract.entries[index];
-        if (entry.value !== other.value) return false;
-        if (entry.currencyPair || other.currencyPair) {
-          const left = signatureOf(entry);
-          const right = signatureOf(other);
-          // A RATE (the source names two currencies around the figure) keeps
-          // its ordered pair in the translation: omitting the currencies, or
-          // naming only one, is a different fact. Only a single amount may
-          // lose its currency.
-          if (entry.currencyPair && !other.currencyPair) return true;
-          if (!left || !right) return false;
-          if (entry.currencyPair && other.currencyPair) return left !== right;
-          const pair = (entry.currencyPair || other.currencyPair).split('>');
-          return !pair.includes(entry.currencyPair ? right : left);
-        }
-        return entry.currency && other.currency && entry.currency !== other.currency;
-      });
-      if (currencyConflict !== -1) {
-        console.error(
-          `TRANSLATION_NUMBER_CURRENCY locale=${targetLang} field=${fieldKey} position=${currencyConflict + 1}`
-          + ` expected=${signatureOf(sourceNumericContract.entries[currencyConflict])}`
-          + ` observed=${signatureOf(joinedNumericContract.entries[currencyConflict])}`,
-        );
+    {
+      const currencyConflicts = currencyConflictsOf();
+      if (currencyConflicts.length > 0) {
+        logCurrencyConflicts(currencyConflicts, false);
         return reject('numeric-association');
       }
     }
