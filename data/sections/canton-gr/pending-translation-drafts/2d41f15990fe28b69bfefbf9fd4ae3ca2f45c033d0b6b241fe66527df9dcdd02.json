@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "section": "canton-gr",
+  "articleId": "grigioni-spesa-pro-capite-2027",
+  "sourceUrl": "https://www.suedostschweiz.ch/graubuenden/195-mehr-pro-kopf-wofuer-die-buendner-regierung-2027-unser-geld-ausgeben-will-2254682#ft-item=a10960a916b7",
+  "sourceContext": {
+    "url": "https://www.suedostschweiz.ch/graubuenden/195-mehr-pro-kopf-wofuer-die-buendner-regierung-2027-unser-geld-ausgeben-will-2254682#ft-item=a10960a916b7",
+    "headline": "Wofür die Bündner Regierung unser Geld ausgeben will",
+    "date": "2026-12-04T15:30:00.000Z",
+    "lead": "<a href=\"https://www.suedostschweiz.ch/graubuenden/195-mehr-pro-kopf-wofuer-die-buendner-regierung-2027-unser-geld-ausgeben-will-2254682\"><img src=\"https://c02.purpledshub.com/uploads/sites/88/2026/12/budget_kanton_btb-1.jpg\" alt=\"Wofür die Bündner Regierung unser Geld ausgeben will\" width=\"548\" height=\"308\" /></a> <p>195 Franken mehr pro Kopf: So stark steigen die vom Kanton geplanten Ausgaben 2027. Diese sechs Grafiken zeigen, wohin das Geld fliessen soll – von Spitälern über Sonderschulen bis zu Buslinien.</p>",
+    "_paywall": "title+lead",
+    "_cantonSourceUrl": "https://www.suedostschweiz.ch/feed/graubuenden",
+    "_cantonSourceLead": "<a href=\"https://www.suedostschweiz.ch/graubuenden/195-mehr-pro-kopf-wofuer-die-buendner-regierung-2027-unser-geld-ausgeben-will-2254682\"><img src=\"https://c02.purpledshub.com/uploads/sites/88/2026/12/budget_kanton_btb-1.jpg\" alt=\"Wofür die Bündner Regierung unser Geld ausgeben will\" width=\"548\" height=\"308\" /></a> <p>195 Franken mehr pro Kopf: So stark steigen die vom Kanton geplanten Ausgaben 2027. Diese sechs Grafiken zeigen, wohin das Geld fliessen soll – von Spitälern über Sonderschulen bis zu Buslinien.</p>",
+    "_cantonSourcePaywall": "title+lead",
+    "source": "suedostschweiz.ch",
+    "relatedHeadlines": [
+      {
+        "headline": "Mehr Kurve im Kreisel – zur Verkehrssicherheit: Chur experimentiert mit Rüttelstreifen",
+        "source": "suedostschweiz.ch",
+        "url": "https://www.suedostschweiz.ch/graubuenden/ist-dieser-kreisel-jetzt-sicherer-chur-testet-eine-neue-markierung-2247966#ft-item=98c19d42d65b"
+      },
+      {
+        "headline": "Neues Hotel in Chur: Was für Gäste werden hier schlafen?",
+        "source": "suedostschweiz.ch",
+        "url": "https://www.suedostschweiz.ch/graubuenden/in-chur-entsteht-ein-neues-hotel-fuer-biker-bergler-und-businessleute-2254881#ft-item=a5d2a94e9d2b"
+      },
+      {
+        "headline": "Sana Surselva: Obergericht hebt Beschluss zur Mitgründung auf",
+        "source": "suedostschweiz.ch",
+        "url": "https://www.suedostschweiz.ch/graubuenden/sana-surselva-gericht-hebt-beschluss-zum-gesundheitsnetz-auf-2257742#ft-item=151b637abb01"
+      }
+    ]
+  },
+  "pageContent": "[FONTE PUBBLICA PARZIALE — PAYWALL]\nTitolo: Wofür die Bündner Regierung unser Geld ausgeben will\nLead pubblico: <a href=\"https://www.suedostschweiz.ch/graubuenden/195-mehr-pro-kopf-wofuer-die-buendner-regierung-2027-unser-geld-ausgeben-will-2254682\"><img src=\"https://c02.purpledshub.com/uploads/sites/88/2026/12/budget_kanton_btb-1.jpg\" alt=\"Wofür die Bündner Regierung unser Geld ausgeben will\" width=\"548\" height=\"308\" /></a> <p>195 Franken mehr pro Kopf: So stark steigen die vom Kanton geplanten Ausgaben 2027. Diese sechs Grafiken zeigen, wohin das Geld fliessen soll – von Spitälern über Sonderschulen bis zu Buslinien.</p>\nIl corpo completo non è accessibile pubblicamente e non viene usato.",
+  "sourceDate": "2026-12-04T15:30:00.000Z",
+  "sourceTitle": "Wofür die Bündner Regierung unser Geld ausgeben will",
+  "data": {
+    "id": "grigioni-spesa-pro-capite-2027",
+    "category": "novita",
+    "image": "ascona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "Editorial DSLR photograph of neutral budget documents on a desk in a quiet office, with understated Graubünden Alpine scenery beyond the window. Natural light, documentary composition, no legible text or logos.",
+    "imageAlt": {
+      "it": "Documenti di bilancio su una scrivania, con un paesaggio alpino dei Grigioni sullo sfondo",
+      "en": "Budget papers on a desk with an Alpine landscape in Graubünden in the background",
+      "de": "Budgetunterlagen auf einem Schreibtisch vor einer alpinen Landschaft in Graubünden",
+      "fr": "Documents budgétaires sur un bureau, avec un paysage alpin des Grisons en arrière-plan"
+    },
+    "slugs": {
+      "it": "grigioni-spesa-pro-capite-2027",
+      "en": "graubuenden-per-capita-spending-2027",
+      "de": "graubuenden-ausgaben-pro-kopf-2027",
+      "fr": "grisons-depenses-par-habitant-2027"
+    },
+    "content": {
+      "it": {
+        "title": "Grigioni: spese 2027, +CHF 195 pro capite",
+        "excerpt": "Il lead pubblico della Südostschweiz indica CHF 195 in più per abitante nelle uscite pianificate dal Canton Grigioni per il 2027.",
+        "body1": "## In breve\n- Il Cantone prevede CHF 195 in più per abitante nel 2027.\n- Sei grafici illustrano la destinazione della spesa.\n- Tra gli ambiti citati: ospedali, scuole speciali e autobus.\n\n## Fatti chiave\n- Aumento previsto: CHF 195 pro capite\n- Anno: 2027\n- Grafici annunciati: sei\n- Ambiti citati: ospedali, scuole speciali, linee di autobus\n\n### Il dato centrale\nIl lead pubblico della Südostschweiz riferisce che il Canton Grigioni prevede per il 2027 un aumento di CHF 195 pro capite nelle spese cantonali. È il dato centrale del sommario dedicato alle scelte di spesa del Governo grigionese. Il servizio anticipa sei grafici che mostrano dove dovrebbero andare i fondi. Fra gli ambiti menzionati nel testo breve figurano gli ospedali, le scuole speciali e le linee di autobus. Il sommario non presenta questi tre esempi come un elenco completo: rimanda a sei rappresentazioni grafiche sulla destinazione delle uscite. La notizia riguarda quindi la pianificazione finanziaria cantonale riferita al 2027 e non una cifra di spesa già assegnata a uno dei settori nominati. Il valore è formulato per abitante; non viene indicato un importo complessivo per il Cantone né una quota individuale da versare. Il titolo della testata descrive ciò che il Governo intende finanziare, mentre il lead specifica l'incremento pro capite e richiama le categorie illustrate. Nessuna ulteriore voce o cifra viene riportata nel contenuto pubblico qui disponibile.",
+        "body2": "### Come leggere i CHF 195\nUna cifra pro capite consente di leggere l'aumento in rapporto a ogni abitante, ma non sostituisce il totale delle spese pianificate. Per risalire a una variazione aggregata occorrerebbe conoscere il numero di persone considerato nella divisione; quel dato non compare nel sommario. Anche la percentuale di crescita richiederebbe una base di confronto, che il lead non specifica. I CHF 195 non possono quindi essere tradotti in una variazione percentuale delle uscite o in un aumento per contribuente partendo dal solo dato pubblicato. Il riferimento è alle spese pianificate dal Cantone: non è una tariffa, un'imposta individuale o l'importo di una prestazione. Sul lato della destinazione, il sommario elenca ospedali, scuole speciali e linee di autobus fra i settori illustrati, ma non associa a ciascuno un valore. Non è perciò possibile ricavare da questi elementi quale area riceverà più risorse o come si distribuiscano le uscite. Il numero sintetico e i settori descritti hanno basi diverse: il primo è pro capite, gli altri sono esempi di categorie di spesa.",
+        "body3": "Il materiale fornito per questa notizia si limita al titolo e al lead pubblico della Südostschweiz; il corpo completo non è accessibile e non viene usato. Questo circoscrive ciò che si può affermare sul piano 2027: il sommario offre l'incremento per abitante e annuncia sei grafici, ma non espone il loro contenuto numerico. Per ospedali, scuole speciali e linee di autobus, non indica stanziamenti, quote, istituzioni coinvolte o località. Non riporta neppure il totale delle uscite, il numero di abitanti usato per il dato pro capite o il termine di paragone dell'aumento. La formulazione parla di uscite pianificate: nel testo disponibile non c'è un passaggio che documenti l'approvazione finale o una modifica delle imposte. Queste assenze impediscono di ricostruire il dettaglio per settore e di stabilire, sulla base di questo solo estratto, un effetto su pagamenti individuali. I sei grafici annunciati non possono essere sostituiti con ripartizioni ipotetiche.",
+        "faq": [
+          {
+            "q": "Di quanto aumentano le spese previste dal Canton Grigioni nel 2027?",
+            "a": "Nel sommario pubblico, la Südostschweiz indica che le spese pianificate dal Canton Grigioni nel 2027 aumentano di CHF 195 per abitante. Il dato è pro capite. Il materiale fornito non indica il totale cantonale né il numero di persone usato come base, quindi non permette di ricavare l'incremento complessivo delle uscite."
+          },
+          {
+            "q": "Quali ambiti di spesa vengono citati?",
+            "a": "Il breve testo cita ospedali, scuole speciali e linee di autobus come ambiti verso cui dovrebbero fluire i fondi. Annuncia sei grafici sulla destinazione della spesa, ma l'estratto non riporta gli importi per queste categorie né un elenco completo delle voci. Non si può stabilire da quanto pubblicato quale settore riceva la quota maggiore."
+          },
+          {
+            "q": "I CHF 195 sono un importo da pagare per ogni residente?",
+            "a": "No. Il valore si riferisce all'aumento per abitante delle spese pianificate dal Cantone per il 2027. Il lead non lo definisce come imposta, tariffa o somma da pagare da parte dei singoli residenti. Non sono riportati effetti sulle imposte né dati per calcolare una variazione individuale; il confronto resta circoscritto alle uscite cantonali previste."
+          }
+        ]
+      },
+      "en": {
+        "title": "Graubünden: 2027 spending, +CHF 195 per capita",
+        "excerpt": "The public lead from Südostschweiz indicates CHF 195 more per resident in the expenditures planned by the Canton of Graubünden for 2027.",
+        "body2": "### How to read CHF 195\nA per capita figure makes it possible to read the increase in relation to each resident, but it does not replace the total planned expenditures. To calculate an aggregate change, one would need to know the number of people used in the calculation; that figure does not appear in the summary. The growth rate would also require a comparison baseline, which the lead does not specify. CHF 195 therefore cannot be translated into a percentage change in expenditures or an increase per taxpayer based only on the published figure. The reference is to the expenditures planned by the Canton: it is not a fee, an individual tax, or the amount of a benefit. As for how the spending is allocated, the summary lists hospitals, special schools, and bus routes among the sectors illustrated, but does not assign a value to each. It is therefore not possible to determine from these details which area will receive more resources or how the expenditures are distributed. The headline figure and the sectors described have different bases: the former is per capita, while the latter are examples of spending categories.",
+        "body3": "The material provided for this news item is limited to the title and the public lead from Südostschweiz; the full article is unavailable and is not used. This limits what can be said about the 2027 plan: the summary gives the increase per resident and announces six charts, but does not provide their numerical content. For hospitals, special schools, and bus routes, it does not indicate allocations, shares, institutions involved, or locations. It also does not report the total expenditures, the number of residents used for the per capita figure, or the basis of comparison for the increase. The wording refers to planned expenditures: the available text contains no passage documenting final approval or a change to taxes. These omissions make it impossible to reconstruct the breakdown by sector or to establish, based on this excerpt alone, an effect on individual payments. The six announced charts cannot be replaced with hypothetical allocations.",
+        "faq": [
+          {
+            "q": "By how much will the expenses projected by the Canton of Grisons increase in 2027?",
+            "a": "In the public summary, Südostschweiz indicates that the expenses planned by the Canton of Graubünden in 2027 increase by CHF 195 per resident. The figure is per capita. The material provided does not indicate the cantonal total or the number of people used as the basis, so it does not make it possible to derive the overall increase in expenditure."
+          },
+          {
+            "q": "Which spending areas are mentioned?",
+            "a": "The brief text cites hospitals, special schools and bus lines as areas to which the funds should flow. It announces six charts on the allocation of spending, but the excerpt does not report the amounts for these categories or a complete list of items. It cannot be determined from what has been published which sector receives the largest share."
+          },
+          {
+            "q": "Is CHF 195 an amount to be paid for each resident?",
+            "a": "No. The figure refers to the per capita increase in spending planned by the Canton for 2027. The lead does not define it as a tax, fee or amount payable by individual residents. No effects on taxes or data for calculating an individual change are reported; the comparison remains limited to planned cantonal expenditures."
+          }
+        ]
+      },
+      "de": {
+        "title": "Graubünden: Ausgaben 2027, +CHF 195 pro Kopf",
+        "excerpt": "Der öffentlich zugängliche Vorspann der Südostschweiz nennt CHF 195 mehr pro Einwohner bei den vom Kanton Graubünden für 2027 geplanten Ausgaben.",
+        "body2": "### Wie die CHF 195 zu verstehen sind\nEine Pro-Kopf-Zahl ermöglicht es, den Anstieg im Verhältnis zu jedem Einwohner zu betrachten, ersetzt aber nicht die Gesamtsumme der geplanten Ausgaben. Um eine aggregierte Veränderung zu ermitteln, müsste die bei der Berechnung zugrunde gelegte Einwohnerzahl bekannt sein; diese Angabe kommt in der Zusammenfassung nicht vor. Auch für die Wachstumsrate wäre eine Vergleichsbasis erforderlich, die der Vorspann nicht nennt. Die CHF 195 lassen sich daher anhand der veröffentlichten Angabe allein weder in eine prozentuale Veränderung der Ausgaben noch in einen Anstieg pro Steuerpflichtigem umrechnen. Die Angabe bezieht sich auf die vom Kanton geplanten Ausgaben: Sie bezeichnet weder einen Tarif noch eine individuelle Steuer oder den Betrag einer Leistung. Hinsichtlich der Verwendung nennt die Zusammenfassung Krankenhäuser, Sonderschulen und Buslinien als Bereiche, die in den Grafiken veranschaulicht werden, ordnet ihnen aber keinen Wert zu. Daher lässt sich aus diesen Angaben nicht ableiten, welcher Bereich mehr Mittel erhalten wird oder wie sich die Ausgaben verteilen. Die zusammenfassende Zahl und die beschriebenen Bereiche beruhen auf unterschiedlichen Grundlagen: Die erste ist pro Kopf angegeben, die anderen sind Beispiele für Ausgabenkategorien.",
+        "body3": "Das für diese Nachricht bereitgestellte Material beschränkt sich auf den Titel und den öffentlich zugänglichen Vorspann der Südostschweiz; der vollständige Text ist nicht zugänglich und wird nicht verwendet. Das begrenzt, was über den Plan 2027 gesagt werden kann: Die Zusammenfassung nennt den Zuwachs pro Einwohner und kündigt sechs Grafiken an, legt deren Zahlen jedoch nicht offen. Für Krankenhäuser, Sonderschulen und Buslinien werden weder Mittelzuweisungen, Anteile, beteiligte Institutionen noch Orte angegeben. Auch die Gesamtausgaben, die für die Pro-Kopf-Angabe verwendete Einwohnerzahl oder die Vergleichsgröße für den Anstieg werden nicht genannt. Die Formulierung spricht von geplanten Ausgaben: Im verfügbaren Text gibt es keine Passage, die eine endgültige Genehmigung oder eine Änderung der Steuern belegt. Diese fehlenden Angaben verhindern, die Aufschlüsselung nach Bereichen zu rekonstruieren und auf Grundlage dieses einzigen Auszugs eine Auswirkung auf individuelle Zahlungen festzustellen. Die angekündigten sechs Grafiken lassen sich nicht durch hypothetische Aufschlüsselungen ersetzen.",
+        "faq": [
+          {
+            "q": "Um wie viel steigen die vom Kanton Graubünden für 2027 vorgesehenen Ausgaben?",
+            "a": "In der öffentlichen Zusammenfassung gibt die Südostschweiz an, dass die geplanten Ausgaben des Kantons Graubünden 2027 um CHF 195 pro Einwohner steigen. Die Angabe ist pro Kopf. Das bereitgestellte Material nennt weder die Gesamtausgaben des Kantons noch die Zahl der Personen, die als Berechnungsgrundlage dient, daher lässt sich der Gesamtanstieg der Ausgaben nicht ermitteln."
+          },
+          {
+            "q": "Welche Ausgabenbereiche werden genannt?",
+            "a": "Der kurze Text nennt Krankenhäuser, Sonderschulen und Buslinien als Bereiche, in die die Mittel fließen sollten. Er kündigt sechs Grafiken zur Verwendung der Ausgaben an, doch der Auszug enthält weder Beträge für diese Kategorien noch eine vollständige Liste der Posten. Anhand der veröffentlichten Informationen lässt sich nicht feststellen, welcher Bereich den größten Anteil erhält."
+          },
+          {
+            "q": "Ist der Betrag von CHF 195 pro Einwohner zu bezahlen?",
+            "a": "Nein. Der Wert bezieht sich auf den Pro-Kopf-Anstieg der vom Kanton für 2027 geplanten Ausgaben. Der Lead bezeichnet ihn weder als Steuer noch als Gebühr oder als von den einzelnen Einwohnerinnen und Einwohnern zu zahlenden Betrag. Es werden weder Auswirkungen auf die Steuern noch Daten zur Berechnung einer individuellen Veränderung angegeben; der Vergleich bleibt auf die vorgesehenen kantonalen Ausgaben beschränkt."
+          }
+        ],
+        "body1": "## Kurzüberblick\n- Der Kanton sieht CHF 195 mehr pro Einwohner im Jahr 2027 vor.\n- Sechs Grafiken veranschaulichen die Verwendung der Ausgaben.\n- Unter den genannten Bereichen: Krankenhäuser, Sonderschulen und Buslinien.\n\n## Wichtige Fakten\n- Vorgesehene Erhöhung: CHF 195 pro Kopf\n- Jahr: 2027\n- Angekündigte Grafiken: sechs\n- Genannte Bereiche: Krankenhäuser, Sonderschulen, Buslinien\n\n### Die zentrale Zahl\nIm öffentlich zugänglichen Lead der Südostschweiz heißt es, dass der Kanton Grigioni für 2027 eine Erhöhung der kantonalen Ausgaben um CHF 195 pro Kopf vorsieht. Das ist die zentrale Zahl der Zusammenfassung zu den Ausgabenentscheidungen der Regierung von Grigioni. Der Beitrag kündigt sechs Grafiken an, die zeigen, wohin die Mittel fließen sollen. Zu den im Kurztext erwähnten Bereichen zählen Krankenhäuser, Sonderschulen und Buslinien. Die Zusammenfassung präsentiert diese drei Beispiele nicht als vollständige Liste: Sie verweist auf sechs grafische Darstellungen zur Verwendung der Ausgaben. Die Nachricht betrifft somit die kantonale Finanzplanung für 2027 und nicht einen Ausgabenbetrag, der einem der genannten Bereiche bereits zugewiesen wurde. Der Wert ist pro Einwohner angegeben; weder ein Gesamtbetrag für den Kanton noch ein individuell zu zahlender Anteil wird genannt. Der Titel des Mediums beschreibt, was die Regierung finanzieren will, während der Lead die Erhöhung pro Kopf konkretisiert und die dargestellten Kategorien aufgreift. Im hier verfügbaren öffentlichen Inhalt wird keine weitere Position oder Zahl genannt."
+      },
+      "fr": {
+        "title": "Grisons : dépenses 2027, +CHF 195 par habitant",
+        "excerpt": "Le chapeau public de la Südostschweiz indique CHF 195 de plus par habitant dans les dépenses planifiées par le canton des Grisons pour 2027.",
+        "body1": "## En bref\n- Le canton prévoit CHF 195 de plus par habitant en 2027.\n- Six graphiques illustrent la destination des dépenses.\n- Parmi les domaines cités : les hôpitaux, les écoles spécialisées et les lignes de bus.\n\n## Faits clés\n- Hausse prévue : CHF 195 par habitant\n- Année : 2027\n- Graphiques annoncés : six\n- Domaines cités : hôpitaux, écoles spécialisées, lignes de bus\n\n### La donnée centrale\nLe chapeau public de la Südostschweiz indique que le canton des Grisons prévoit pour 2027 une hausse de CHF 195 par habitant des dépenses cantonales. C’est la donnée centrale du résumé consacré aux choix de dépenses du Gouvernement grison. L’article annonce six graphiques qui montrent où les fonds devraient être affectés. Parmi les domaines mentionnés dans le bref texte figurent les hôpitaux, les écoles spécialisées et les lignes de bus. Le résumé ne présente pas ces trois exemples comme une liste exhaustive : il renvoie à six représentations graphiques de la destination des dépenses. L’actualité concerne donc la planification financière cantonale pour 2027 et non un montant de dépenses déjà attribué à l’un des secteurs nommés. La valeur est exprimée par habitant ; aucun montant total pour le canton ni aucune part individuelle à verser ne sont indiqués. Le titre du média décrit ce que le Gouvernement entend financer, tandis que le chapeau précise l’augmentation par habitant et rappelle les catégories illustrées. Aucun autre poste ni chiffre n’est mentionné dans le contenu public disponible ici.",
+        "body2": "### Comment lire les CHF 195\nUn montant par habitant permet de lire l’augmentation par rapport à chaque habitant, mais ne remplace pas le total des dépenses planifiées. Pour établir une variation agrégée, il faudrait connaître le nombre de personnes pris en compte dans le calcul ; cette donnée ne figure pas dans le résumé. Le taux de croissance nécessiterait également une base de comparaison, que le chapeau ne précise pas. Les CHF 195 ne peuvent donc pas être convertis en variation en pourcentage des dépenses ou en hausse par contribuable à partir de la seule donnée publiée. La référence porte sur les dépenses planifiées par le canton : il ne s’agit ni d’un tarif, ni d’un impôt individuel, ni du montant d’une prestation. Pour ce qui est de la destination, le résumé cite les hôpitaux, les écoles spécialisées et les lignes de bus parmi les secteurs illustrés, mais n’associe aucune valeur à chacun d’eux. Il n’est donc pas possible d’en déduire quel domaine recevra le plus de ressources ni comment les dépenses sont réparties. Le chiffre synthétique et les secteurs décrits reposent sur des bases différentes : le premier est par habitant, les autres sont des exemples de catégories de dépenses.",
+        "body3": "Le matériel fourni pour cette actualité se limite au titre et au chapeau public de la Südostschweiz ; l’article complet n’est pas accessible et n’est pas utilisé. Cela circonscrit ce que l’on peut affirmer au sujet du plan 2027 : le résumé donne l’augmentation par habitant et annonce six graphiques, mais n’en expose pas le contenu chiffré. Pour les hôpitaux, les écoles spécialisées et les lignes de bus, il ne précise ni crédits, ni parts, ni institutions concernées, ni localités. Il ne mentionne pas non plus le total des dépenses, le nombre d’habitants pris en compte pour le chiffre par habitant ou le point de comparaison de l’augmentation. La formulation parle de dépenses planifiées : le texte disponible ne contient aucun passage attestant une approbation définitive ou une modification des impôts. Ces absences empêchent de reconstituer le détail par secteur et d’établir, sur la base de ce seul extrait, un effet sur les paiements individuels. Les six graphiques annoncés ne peuvent pas être remplacés par des répartitions hypothétiques.",
+        "faq": [
+          {
+            "q": "De combien les dépenses prévues par le canton des Grisons augmenteront-elles en 2027 ?",
+            "a": "Dans le résumé public, la Südostschweiz indique que les dépenses planifiées par le canton des Grisons en 2027 augmentent de CHF 195 par habitant. Il s’agit d’un chiffre par habitant. Les éléments fournis n’indiquent ni le total cantonal ni le nombre de personnes utilisé comme base ; ils ne permettent donc pas de déduire l’augmentation globale des dépenses."
+          },
+          {
+            "q": "Quels domaines de dépenses sont mentionnés ?",
+            "a": "Le bref texte cite les hôpitaux, les écoles spécialisées et les lignes de bus comme domaines vers lesquels les fonds devraient être orientés. Il annonce six graphiques sur la destination des dépenses, mais l'extrait ne donne pas les montants pour ces catégories ni une liste complète des postes. Il est impossible de déterminer, à partir des éléments publiés, quel secteur reçoit la part la plus importante."
+          },
+          {
+            "q": "Les CHF 195 sont-ils un montant à payer pour chaque résident ?",
+            "a": "Non. La valeur se rapporte à l'augmentation par habitant des dépenses planifiées par le Canton pour 2027. Le chapô ne la définit pas comme un impôt, un tarif ou un montant à payer par les résidents pris individuellement. Aucun effet sur les impôts ni aucune donnée permettant de calculer une variation individuelle ne sont indiqués ; la comparaison reste limitée aux dépenses cantonales prévues."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Grigioni: spese 2027, +CHF 195 pro capite | Frontaliere Ticino",
+      "description": "Il Canton Grigioni pianifica per il 2027 CHF 195 in più di spesa per abitante. Il sommario cita ospedali, scuole speciali e linee di autobus.",
+      "keywords": "frontalieri, ticino, svizzera, italia, grigioni, spese, capite, lead",
+      "ogTitle": "Grigioni: spese 2027, +CHF 195 pro capite",
+      "ogDescription": "Il sommario pubblico annuncia sei grafici sulla destinazione delle uscite cantonali e quantifica in CHF 195 l'aumento previsto per abitante nel 2027.",
+      "headline": "Grigioni: spese 2027, +CHF 195 pro capite",
+      "breadcrumbName": "Spesa cantonale"
+    },
+    "abort_topical_relevance": null,
+    "reason": null,
+    "author": {
+      "slug": "redazione",
+      "name": "Redazione Frontaliere Ticino",
+      "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [
+    "en.body1"
+  ],
+  "createdAt": "2026-12-06T08:15:24.194Z",
+  "updatedAt": "2026-12-06T08:19:10.245Z",
+  "verifiedAt": "2026-12-06T08:15:24.194Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body2",
+    "en.body3",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "de.title",
+    "de.excerpt",
+    "de.body1",
+    "de.body2",
+    "de.body3",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body1",
+    "fr.body2",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a"
+  ]
+}

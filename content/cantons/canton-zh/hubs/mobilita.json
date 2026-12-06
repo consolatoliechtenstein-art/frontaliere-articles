@@ -4,8 +4,8 @@
   "section": "canton-zh",
   "canton": "ZH",
   "topic": "mobilita",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "02950262fc3073137eac7b5005af5c6f3d425de7901d8811bfe96bcfb4496777",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "534f12c41b892d7bfd981b31d9462806616c01a17644ff99943901b30917b8d8",
   "blocks": [
     {
       "id": "attese-valichi",
@@ -14,12 +14,12 @@
     },
     {
       "id": "chiusure-cantieri",
-      "updatedAt": "2026-12-05T08:31:08.283Z",
+      "updatedAt": "2026-12-06T00:39:24.477Z",
       "keyFacts": 2
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -38,12 +38,12 @@
         {
           "label": "Chiusure stradali in corso o imminenti",
           "value": "8",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         },
         {
           "label": "Cantieri attivi o imminenti",
           "value": "31",
-          "note": "segnalazioni aggiornate: 5 dicembre 2026"
+          "note": "segnalazioni aggiornate: 6 dicembre 2026"
         }
       ],
       "dataBlocks": [
@@ -160,13 +160,18 @@
             }
           ],
           "sourceName": "Ufficio federale delle strade (USTRA) e avvisi cantonali",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avvisi ufficiali",
           "description": "Ultimi comunicati di amministrazioni ed enti del cantone su questo tema, con il link alla fonte. I titoli sono nella lingua originale.",
           "items": [
+            {
+              "label": "Kanton Zürich: Verkehrskontrollen mit Schwerpunkt Fahrfähigkeit",
+              "date": "2026-12-05",
+              "url": "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261205j_ktzuerich_fahrfaehigkeit.html"
+            },
             {
               "label": "Viadukt Bellerivestrasse: Dringende Sanierung ohne Neugestaltung",
               "date": "2026-12-02T11:00:00.000Z",
@@ -191,14 +196,9 @@
               "label": "Neubau städtischer Recycling-Hof an der Kronaustrasse",
               "date": "2026-11-16",
               "url": "https://stadt.winterthur.ch/medien/neubau-staedtischer-recycling-hof-der-kronaustrasse"
-            },
-            {
-              "label": "Stadtrat bedauert Bundesgerichtsentscheid in Sachen Gegenvorschlag zur «ÖV-Initiative»",
-              "date": "2026-11-13T09:00:00.000Z",
-              "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/stadtrat-bedauert-bundesgerichtsentscheid-in-sachen-gegenvorschlag-zur-oev-initiative.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -282,7 +282,7 @@
           "url": "/dogana/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "ZH",
@@ -298,12 +298,12 @@
         {
           "label": "Road closures in force or imminent",
           "value": "8",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         },
         {
           "label": "Roadworks active or imminent",
           "value": "31",
-          "note": "reports as of 5 December 2026"
+          "note": "reports as of 6 December 2026"
         }
       ],
       "dataBlocks": [
@@ -420,13 +420,18 @@
             }
           ],
           "sourceName": "Federal Roads Office (FEDRO) and cantonal notices",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Official notices",
           "description": "Latest releases on this topic from the canton’s administrations and public bodies, linked to the source. Titles are in the original wording.",
           "items": [
+            {
+              "label": "Kanton Zürich: Verkehrskontrollen mit Schwerpunkt Fahrfähigkeit",
+              "date": "2026-12-05",
+              "url": "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261205j_ktzuerich_fahrfaehigkeit.html"
+            },
             {
               "label": "Viadukt Bellerivestrasse: Dringende Sanierung ohne Neugestaltung",
               "date": "2026-12-02T11:00:00.000Z",
@@ -451,14 +456,9 @@
               "label": "Neubau städtischer Recycling-Hof an der Kronaustrasse",
               "date": "2026-11-16",
               "url": "https://stadt.winterthur.ch/medien/neubau-staedtischer-recycling-hof-der-kronaustrasse"
-            },
-            {
-              "label": "Stadtrat bedauert Bundesgerichtsentscheid in Sachen Gegenvorschlag zur «ÖV-Initiative»",
-              "date": "2026-11-13T09:00:00.000Z",
-              "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/stadtrat-bedauert-bundesgerichtsentscheid-in-sachen-gegenvorschlag-zur-oev-initiative.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -542,7 +542,7 @@
           "url": "/en/customs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "ZH",
@@ -558,12 +558,12 @@
         {
           "label": "Laufende oder bevorstehende Strassensperrungen",
           "value": "8",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         },
         {
           "label": "Aktive oder bevorstehende Baustellen",
           "value": "31",
-          "note": "Meldungen vom 5. Dezember 2026"
+          "note": "Meldungen vom 6. Dezember 2026"
         }
       ],
       "dataBlocks": [
@@ -680,13 +680,18 @@
             }
           ],
           "sourceName": "Bundesamt für Strassen (ASTRA) und kantonale Meldungen",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Amtliche Mitteilungen",
           "description": "Neueste Mitteilungen von Verwaltung und Institutionen des Kantons zu diesem Thema, mit Link zur Quelle. Die Titel stehen im Originalwortlaut.",
           "items": [
+            {
+              "label": "Kanton Zürich: Verkehrskontrollen mit Schwerpunkt Fahrfähigkeit",
+              "date": "2026-12-05",
+              "url": "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261205j_ktzuerich_fahrfaehigkeit.html"
+            },
             {
               "label": "Viadukt Bellerivestrasse: Dringende Sanierung ohne Neugestaltung",
               "date": "2026-12-02T11:00:00.000Z",
@@ -711,14 +716,9 @@
               "label": "Neubau städtischer Recycling-Hof an der Kronaustrasse",
               "date": "2026-11-16",
               "url": "https://stadt.winterthur.ch/medien/neubau-staedtischer-recycling-hof-der-kronaustrasse"
-            },
-            {
-              "label": "Stadtrat bedauert Bundesgerichtsentscheid in Sachen Gegenvorschlag zur «ÖV-Initiative»",
-              "date": "2026-11-13T09:00:00.000Z",
-              "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/stadtrat-bedauert-bundesgerichtsentscheid-in-sachen-gegenvorschlag-zur-oev-initiative.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -802,7 +802,7 @@
           "url": "/de/zoll/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "ZH",
@@ -818,12 +818,12 @@
         {
           "label": "Fermetures de routes en cours ou imminentes",
           "value": "8",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         },
         {
           "label": "Chantiers actifs ou imminents",
           "value": "31",
-          "note": "signalements au 5 décembre 2026"
+          "note": "signalements au 6 décembre 2026"
         }
       ],
       "dataBlocks": [
@@ -940,13 +940,18 @@
             }
           ],
           "sourceName": "Office fédéral des routes (OFROU) et avis cantonaux",
-          "updatedAt": "2026-12-05T08:31:08.283Z"
+          "updatedAt": "2026-12-06T00:39:24.477Z"
         },
         {
           "id": "avvisi-ufficiali",
           "title": "Avis officiels",
           "description": "Derniers communiqués des administrations et organismes du canton sur ce thème, avec le lien vers l’origine. Les titres sont dans leur version originale.",
           "items": [
+            {
+              "label": "Kanton Zürich: Verkehrskontrollen mit Schwerpunkt Fahrfähigkeit",
+              "date": "2026-12-05",
+              "url": "https://www.zh.ch/de/news-uebersicht/medienmitteilungen/2026/12/261205j_ktzuerich_fahrfaehigkeit.html"
+            },
             {
               "label": "Viadukt Bellerivestrasse: Dringende Sanierung ohne Neugestaltung",
               "date": "2026-12-02T11:00:00.000Z",
@@ -971,14 +976,9 @@
               "label": "Neubau städtischer Recycling-Hof an der Kronaustrasse",
               "date": "2026-11-16",
               "url": "https://stadt.winterthur.ch/medien/neubau-staedtischer-recycling-hof-der-kronaustrasse"
-            },
-            {
-              "label": "Stadtrat bedauert Bundesgerichtsentscheid in Sachen Gegenvorschlag zur «ÖV-Initiative»",
-              "date": "2026-11-13T09:00:00.000Z",
-              "url": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/11/stadtrat-bedauert-bundesgerichtsentscheid-in-sachen-gegenvorschlag-zur-oev-initiative.html"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -1062,7 +1062,7 @@
           "url": "/fr/douane/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

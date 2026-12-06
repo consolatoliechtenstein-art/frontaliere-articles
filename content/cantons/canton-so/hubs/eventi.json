@@ -4,12 +4,12 @@
   "section": "canton-so",
   "canton": "SO",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "896b3fd084b58b877da0646e6f74372423164c4d855d44e3aeea86f8680bdcdb",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "9f5bcd0136138d590dad8b22a81a79bad9b70dafcd6b745b17c9fad058640143",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "28",
+          "value": "26",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -32,42 +32,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Vorbereitungstag zum Schreibjahr 2027",
-              "detail": "Olten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vorbereitungstag-zum-schreibjahr-2027/"
-            },
-            {
-              "label": "Borneo - Leben im Regenwald - Explora Live Show",
-              "detail": "Landhaus, Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/borneo-leben-im-regenwald-explora-live-show/"
-            },
-            {
-              "label": "Mammoth",
-              "detail": "Kulturfabrik Kofmehl",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/mammoth_Ag3DqTv"
-            },
-            {
-              "label": "Der Weg des Dalai Lama - 35 Jahre begleitet von Manuel Bauer - Explora Live Show",
-              "detail": "Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/der-weg-des-dalai-lama-35-jahre-begleitet-von-manuel-bauer-explora-live-show/"
-            },
-            {
-              "label": "Computer Grundlagen",
-              "detail": "Solothurn — in corso, ultimo giorno: 8 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
-            },
-            {
-              "label": "Fitness & Brunch",
-              "detail": "Solheure, Solothurn — in corso, ultimo giorno: 13 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
-            },
             {
               "label": "Pottery Painting - Herbst",
               "detail": "Espura, Flumenthal",
@@ -81,6 +45,18 @@
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chunnt/"
             },
             {
+              "label": "Computer Grundlagen",
+              "detail": "Solothurn — in corso, ultimo giorno: 8 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
+            },
+            {
+              "label": "Fitness & Brunch",
+              "detail": "Solheure, Solothurn — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
+            },
+            {
               "label": "Adventsstimmung",
               "detail": "Langendorf",
               "date": "2026-12-08",
@@ -91,11 +67,35 @@
               "detail": "Soletta",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/adventsfuehrung-mit-besinnlichen-panfloetenklaengen-und-gluehwein/"
+            },
+            {
+              "label": "Digi-Treff - Digitales Wissen in der Zentralbibliothek",
+              "detail": "Zentralbibliothek",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/solothurn/digi-treff-digitales-wissen-in-der-zentralbibliothek_AKmyT92"
+            },
+            {
+              "label": "Kunz",
+              "detail": "Kulturfabrik Kofmehl",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/kunz_ABCYEps"
+            },
+            {
+              "label": "Adventsandacht mit der Frauengemeinschaft Langendorf",
+              "detail": "Langendorf",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsandacht-mit-der-frauengemeinschaft-langendorf/"
+            },
+            {
+              "label": "Rock'n'Roll mit Richard Nola & the Savoys",
+              "detail": "Enter Technikwelt, Derendingen",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/derendingen/rocknroll-mit-dj-jivin-pete_ApKLxU4"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/soletta/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -123,7 +123,7 @@
           "url": "/eventi/soletta/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "SO",
@@ -133,7 +133,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "28",
+          "value": "26",
           "note": "from the site’s events calendar"
         }
       ],
@@ -143,42 +143,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Vorbereitungstag zum Schreibjahr 2027",
-              "detail": "Olten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vorbereitungstag-zum-schreibjahr-2027/"
-            },
-            {
-              "label": "Borneo - Leben im Regenwald - Explora Live Show",
-              "detail": "Landhaus, Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/borneo-leben-im-regenwald-explora-live-show/"
-            },
-            {
-              "label": "Mammoth",
-              "detail": "Kulturfabrik Kofmehl",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/mammoth_Ag3DqTv"
-            },
-            {
-              "label": "Der Weg des Dalai Lama - 35 Jahre begleitet von Manuel Bauer - Explora Live Show",
-              "detail": "Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/der-weg-des-dalai-lama-35-jahre-begleitet-von-manuel-bauer-explora-live-show/"
-            },
-            {
-              "label": "Computer Grundlagen",
-              "detail": "Solothurn — ongoing, last day: 8 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
-            },
-            {
-              "label": "Fitness & Brunch",
-              "detail": "Solheure, Solothurn — ongoing, last day: 13 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
-            },
             {
               "label": "Pottery Painting – Autumn",
               "detail": "Espura, Flumenthal",
@@ -192,6 +156,18 @@
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chunnt/"
             },
             {
+              "label": "Computer Grundlagen",
+              "detail": "Solothurn — ongoing, last day: 8 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
+            },
+            {
+              "label": "Fitness & Brunch",
+              "detail": "Solheure, Solothurn — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
+            },
+            {
               "label": "Adventsstimmung",
               "detail": "Langendorf",
               "date": "2026-12-08",
@@ -202,11 +178,35 @@
               "detail": "Soletta",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/adventsfuehrung-mit-besinnlichen-panfloetenklaengen-und-gluehwein/"
+            },
+            {
+              "label": "Digi-Treff – Digital Knowledge in the Central Library",
+              "detail": "Zentralbibliothek",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/solothurn/digi-treff-digitales-wissen-in-der-zentralbibliothek_AKmyT92"
+            },
+            {
+              "label": "Kunz",
+              "detail": "Kulturfabrik Kofmehl",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/kunz_ABCYEps"
+            },
+            {
+              "label": "Adventsandacht mit der Frauengemeinschaft Langendorf",
+              "detail": "Langendorf",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsandacht-mit-der-frauengemeinschaft-langendorf/"
+            },
+            {
+              "label": "Rock'n'Roll mit Richard Nola & the Savoys",
+              "detail": "Enter Technikwelt, Derendingen",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/derendingen/rocknroll-mit-dj-jivin-pete_ApKLxU4"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/solothurn/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -234,7 +234,7 @@
           "url": "/en/events/solothurn/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "SO",
@@ -244,7 +244,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "28",
+          "value": "26",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -254,42 +254,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "Vorbereitungstag zum Schreibjahr 2027",
-              "detail": "Olten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vorbereitungstag-zum-schreibjahr-2027/"
-            },
-            {
-              "label": "Borneo - Leben im Regenwald - Explora Live Show",
-              "detail": "Landhaus, Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/borneo-leben-im-regenwald-explora-live-show/"
-            },
-            {
-              "label": "Mammoth",
-              "detail": "Kulturfabrik Kofmehl",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/mammoth_Ag3DqTv"
-            },
-            {
-              "label": "Der Weg des Dalai Lama - 35 Jahre begleitet von Manuel Bauer - Explora Live Show",
-              "detail": "Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/der-weg-des-dalai-lama-35-jahre-begleitet-von-manuel-bauer-explora-live-show/"
-            },
-            {
-              "label": "Computer Grundlagen",
-              "detail": "Solothurn — läuft, letzter Tag: 8. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
-            },
-            {
-              "label": "Fitness & Brunch",
-              "detail": "Solheure, Solothurn — läuft, letzter Tag: 13. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
-            },
             {
               "label": "Keramikbemalung – Herbst",
               "detail": "Espura, Flumenthal",
@@ -303,6 +267,18 @@
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chunnt/"
             },
             {
+              "label": "Computer Grundlagen",
+              "detail": "Solothurn — läuft, letzter Tag: 8. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
+            },
+            {
+              "label": "Fitness & Brunch",
+              "detail": "Solheure, Solothurn — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
+            },
+            {
               "label": "Adventsstimmung",
               "detail": "Langendorf",
               "date": "2026-12-08",
@@ -313,11 +289,35 @@
               "detail": "Soletta",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/adventsfuehrung-mit-besinnlichen-panfloetenklaengen-und-gluehwein/"
+            },
+            {
+              "label": "Digi-Treff – Digitales Wissen in der Zentralbibliothek",
+              "detail": "Zentralbibliothek",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/solothurn/digi-treff-digitales-wissen-in-der-zentralbibliothek_AKmyT92"
+            },
+            {
+              "label": "Kunz",
+              "detail": "Kulturfabrik Kofmehl",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/kunz_ABCYEps"
+            },
+            {
+              "label": "Adventsandacht mit der Frauengemeinschaft Langendorf",
+              "detail": "Langendorf",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsandacht-mit-der-frauengemeinschaft-langendorf/"
+            },
+            {
+              "label": "Rock'n'Roll mit Richard Nola & the Savoys",
+              "detail": "Enter Technikwelt, Derendingen",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/derendingen/rocknroll-mit-dj-jivin-pete_ApKLxU4"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/solothurn/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -345,7 +345,7 @@
           "url": "/de/veranstaltungen/solothurn/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "SO",
@@ -355,7 +355,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "28",
+          "value": "26",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -365,42 +365,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Vorbereitungstag zum Schreibjahr 2027",
-              "detail": "Olten",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/vorbereitungstag-zum-schreibjahr-2027/"
-            },
-            {
-              "label": "Borneo - Leben im Regenwald - Explora Live Show",
-              "detail": "Landhaus, Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/borneo-leben-im-regenwald-explora-live-show/"
-            },
-            {
-              "label": "Mammoth",
-              "detail": "Kulturfabrik Kofmehl",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/mammoth_Ag3DqTv"
-            },
-            {
-              "label": "Der Weg des Dalai Lama - 35 Jahre begleitet von Manuel Bauer - Explora Live Show",
-              "detail": "Solothurn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/der-weg-des-dalai-lama-35-jahre-begleitet-von-manuel-bauer-explora-live-show/"
-            },
-            {
-              "label": "Computer Grundlagen",
-              "detail": "Solothurn — en cours, dernier jour : 8 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
-            },
-            {
-              "label": "Fitness & Brunch",
-              "detail": "Solheure, Solothurn — en cours, dernier jour : 13 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
-            },
             {
               "label": "Peinture sur céramique - Automne",
               "detail": "Espura, Flumenthal",
@@ -414,6 +378,18 @@
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/dr-samichlous-chunnt/"
             },
             {
+              "label": "Computer Grundlagen",
+              "detail": "Solothurn — en cours, dernier jour : 8 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/computer-grundlagen-3/"
+            },
+            {
+              "label": "Fitness & Brunch",
+              "detail": "Solheure, Solothurn — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/fitness-brunch/"
+            },
+            {
               "label": "Adventsstimmung",
               "detail": "Langendorf",
               "date": "2026-12-08",
@@ -424,11 +400,35 @@
               "detail": "Soletta",
               "date": "2026-12-09",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/adventsfuehrung-mit-besinnlichen-panfloetenklaengen-und-gluehwein/"
+            },
+            {
+              "label": "Digi-Treff - Connaissances numériques à la Bibliothèque centrale",
+              "detail": "Zentralbibliothek",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/solothurn/digi-treff-digitales-wissen-in-der-zentralbibliothek_AKmyT92"
+            },
+            {
+              "label": "Kunz",
+              "detail": "Kulturfabrik Kofmehl",
+              "date": "2026-12-10",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/solothurn/kunz_ABCYEps"
+            },
+            {
+              "label": "Adventsandacht mit der Frauengemeinschaft Langendorf",
+              "detail": "Langendorf",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/adventsandacht-mit-der-frauengemeinschaft-langendorf/"
+            },
+            {
+              "label": "Rock'n'Roll mit Richard Nola & the Savoys",
+              "detail": "Enter Technikwelt, Derendingen",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/derendingen/rocknroll-mit-dj-jivin-pete_ApKLxU4"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/soleure/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -456,7 +456,7 @@
           "url": "/fr/evenements/soleure/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

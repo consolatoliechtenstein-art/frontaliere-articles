@@ -4,17 +4,17 @@
   "section": "canton-vd",
   "canton": "VD",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "54a0f577e18a5c0672943b0ef072b2d409099aa0a35f457347ef4c95d8b11e63",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "2460d204fd2fa5571e200fd0d316c24952d5a88c35b16db5d8c57126c24fee57",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "81",
+          "value": "75",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -38,69 +38,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Du mudac à Las Vegas : initiation à la magie",
-              "detail": "Lausanne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
+              "label": "St. Nicholas Day celebrations in the village of Gryon",
+              "detail": "Gryon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/st-nicholas-day-celebrations-in-the-village-of-gryon/"
             },
             {
-              "label": "Baby massage to music",
-              "detail": "Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
+              "label": "NC Vox Gospel",
+              "detail": "Temple évang.-réf. de Bex, Bex",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/small-stage/bex/nc-vox-gospel_ADZ5HAD"
             },
             {
-              "label": "Candlelight concert: Douze Cordes String Trio",
-              "detail": "Salavaux, Vully-les-Lacs",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
+              "label": "Rock Sympho Show",
+              "detail": "Salle Métropole",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/lausanne/rock-sympho-show_AUCXcKU"
             },
             {
-              "label": "Serata cinema – Il Grinch",
-              "detail": "Corsier-sur-Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
+              "label": "Rock Sympho Show",
+              "detail": "Salle Métropole, Lausanne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/rock-sympho-show/"
             },
             {
               "label": "Tales of Delicious Treats",
-              "detail": "Vevey",
-              "date": "2026-12-05",
+              "detail": "Vevey — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
-            },
-            {
-              "label": "Rendez-vous avec une œuvre",
-              "detail": "Collection de l'Art Brut",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
               "label": "Waouw Theatre: Quichotte & Pança",
               "detail": "Théâtre Waouw, Aigle — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
               "label": "Intelligent People, by Marc Fayet, translated by Gustave",
               "detail": "La Tour-de-Peilz — in corso, ultimo giorno: 19 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
               "label": "„Intelligente Menschen“ von Marc Fayet, herausgegeben von Gustave",
               "detail": "Théâtre du Château, La Tour-de-Peilz — in corso, ultimo giorno: 19 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
             },
             {
               "label": "The Mirror Effect - Léonore ConfinoOd",
               "detail": "Théâtre de l'Odéon, Villeneuve (VD) — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
+            },
+            {
+              "label": "The Last Yeti",
+              "detail": "Lausanne — in corso, ultimo giorno: 31 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-last-yeti/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/vaud/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -133,7 +133,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -155,7 +155,7 @@
           "url": "/eventi/vaud/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "VD",
@@ -165,7 +165,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "81",
+          "value": "75",
           "note": "from the site’s events calendar"
         }
       ],
@@ -176,69 +176,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Du mudac à Las Vegas : initiation à la magie",
-              "detail": "Lausanne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
+              "label": "St. Nicholas Day celebrations in the village of Gryon",
+              "detail": "Gryon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/st-nicholas-day-celebrations-in-the-village-of-gryon/"
             },
             {
-              "label": "Baby massage to music",
-              "detail": "Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
+              "label": "NC Vo G",
+              "detail": "Temple évang.-réf. de Bex, Bex",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/small-stage/bex/nc-vox-gospel_ADZ5HAD"
             },
             {
-              "label": "Candlelight concert: Douze Cordes String Trio",
-              "detail": "Salavaux, Vully-les-Lacs",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
+              "label": "Rock S Sho",
+              "detail": "Salle Métropole",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/lausanne/rock-sympho-show_AUCXcKU"
             },
             {
-              "label": "Movie Night – The Grinch",
-              "detail": "Corsier-sur-Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
+              "label": "Rock Sympho Show",
+              "detail": "Salle Métropole, Lausanne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/rock-sympho-show/"
             },
             {
               "label": "Tales of Delicious Treats",
-              "detail": "Vevey",
-              "date": "2026-12-05",
+              "detail": "Vevey — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
-            },
-            {
-              "label": "A rendezvous with a work of art",
-              "detail": "Collection de l'Art Brut",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
               "label": "Waouw Theatre: Quichotte & Pança",
               "detail": "Théâtre Waouw, Aigle — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
               "label": "Intelligent People, by Marc Fayet, translated by Gustave",
               "detail": "La Tour-de-Peilz — ongoing, last day: 19 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
               "label": "Intelligent People, by Marc Fayet, translated by Gustave",
               "detail": "Théâtre du Château, La Tour-de-Peilz — ongoing, last day: 19 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
             },
             {
               "label": "The Mirror Effect - Léonore ConfinoOd",
               "detail": "Théâtre de l'Odéon, Villeneuve (VD) — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
+            },
+            {
+              "label": "The Last Yeti",
+              "detail": "Lausanne — ongoing, last day: 31 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-last-yeti/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/vaud/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -271,7 +271,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -293,7 +293,7 @@
           "url": "/en/events/vaud/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "VD",
@@ -303,7 +303,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "81",
+          "value": "75",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -314,69 +314,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Du mudac à Las Vegas : initiation à la magie",
-              "detail": "Lausanne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
+              "label": "Nikolausfest im Dorf Gryon",
+              "detail": "Gryon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/st-nicholas-day-celebrations-in-the-village-of-gryon/"
             },
             {
-              "label": "Babymassage mit Musik",
-              "detail": "Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
+              "label": "NC Vox Evangelium",
+              "detail": "Temple évang.-réf. de Bex, Bex",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/small-stage/bex/nc-vox-gospel_ADZ5HAD"
             },
             {
-              "label": "Kerzenlichtkonzert: Douze Cordes Streichtrio",
-              "detail": "Salavaux, Vully-les-Lacs",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
+              "label": "Rock-Sympho-Show",
+              "detail": "Salle Métropole",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/lausanne/rock-sympho-show_AUCXcKU"
             },
             {
-              "label": "Filmabend – Der Grinch",
-              "detail": "Corsier-sur-Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
+              "label": "Rock Sympho Show",
+              "detail": "Salle Métropole, Lausanne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/rock-sympho-show/"
             },
             {
               "label": "Kulinarische Geschichten",
-              "detail": "Vevey",
-              "date": "2026-12-05",
+              "detail": "Vevey — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
-            },
-            {
-              "label": "Rendez-vous mit einem Kunstwerk",
-              "detail": "Collection de l'Art Brut",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
               "label": "Theater Waouw: Quichotte & Pança",
               "detail": "Théâtre Waouw, Aigle — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
               "label": "„Intelligente Menschen“ von Marc Fayet, herausgegeben von Gustave",
               "detail": "La Tour-de-Peilz — läuft, letzter Tag: 19. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
               "label": "„Intelligente Menschen“ von Marc Fayet, herausgegeben von Gustave",
               "detail": "Théâtre du Château, La Tour-de-Peilz — läuft, letzter Tag: 19. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
             },
             {
               "label": "L'Spiegeleffekt - Leonore ConfinoOd",
               "detail": "Théâtre de l'Odéon, Villeneuve (VD) — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
+            },
+            {
+              "label": "Der letzte Yeti",
+              "detail": "Lausanne — läuft, letzter Tag: 31. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-last-yeti/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/waadt/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -409,7 +409,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -431,7 +431,7 @@
           "url": "/de/veranstaltungen/waadt/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "VD",
@@ -441,7 +441,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "81",
+          "value": "75",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -452,69 +452,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Du mudac à Las Vegas : initiation à la magie",
-              "detail": "Lausanne",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/du-mudac-a-las-vegas-initiation-a-la-magie/"
+              "label": "Fête de la St-Nicolas au Village de Gryon",
+              "detail": "Gryon",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/st-nicholas-day-celebrations-in-the-village-of-gryon/"
             },
             {
-              "label": "Massage pour bébé en musique",
-              "detail": "Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/baby-massage-to-music/"
+              "label": "NC Vox Évangile",
+              "detail": "Temple évang.-réf. de Bex, Bex",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/small-stage/bex/nc-vox-gospel_ADZ5HAD"
             },
             {
-              "label": "Concert à la Bougie: Douze Cordes Streichtrio",
-              "detail": "Salavaux, Vully-les-Lacs",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/candlelight-concert-douze-cordes-string-trio/"
+              "label": "Rock Sympo Show",
+              "detail": "Salle Métropole",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/lausanne/rock-sympho-show_AUCXcKU"
             },
             {
-              "label": "Soirée cinéma - Le Grinch",
-              "detail": "Corsier-sur-Vevey",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/movie-night-the-grinch/"
+              "label": "Rock Sympho Show",
+              "detail": "Salle Métropole, Lausanne",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/rock-sympho-show/"
             },
             {
               "label": "Contes gourmands",
-              "detail": "Vevey",
-              "date": "2026-12-05",
+              "detail": "Vevey — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/tales-of-delicious-treats/"
-            },
-            {
-              "label": "Date avec une œuvre",
-              "detail": "Collection de l'Art Brut",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/ceci-cela/lausanne/rendez-vous-avec-une-oeuvre_AdG9MsS"
             },
             {
               "label": "Théâtre Waouw : Quichotte & Pança",
               "detail": "Théâtre Waouw, Aigle — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/waouw-theatre-quichotte-panca/"
             },
             {
               "label": "Des gens intelligents - De Marc Fayet, par Le Gustave",
               "detail": "La Tour-de-Peilz — en cours, dernier jour : 19 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/intelligent-people-by-marc-fayet-translated-by-gustave/"
             },
             {
               "label": "Des gens intelligents - De Marc Fayet, par Le Gustave",
               "detail": "Théâtre du Château, La Tour-de-Peilz — en cours, dernier jour : 19 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.guidle.com/it/events/this-that/la-tour-de-peilz/intelligent-people-by-marc-fayet-translated-by-gustave_AC95Z5v"
             },
             {
               "label": "L'effet Miroir - Léonore Confino",
               "detail": "Théâtre de l'Odéon, Villeneuve (VD) — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/the-mirror-effect-leonore-confinood/"
+            },
+            {
+              "label": "Le Dernier Yéti",
+              "detail": "Lausanne — en cours, dernier jour : 31 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-last-yeti/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/vaud/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -547,7 +547,7 @@
               "url": "https://www.lausanne.ch/apps/actualites/index.php?actu_id=90440"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -569,7 +569,7 @@
           "url": "/fr/evenements/vaud/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }
