@@ -22543,6 +22543,10 @@ async function resumePendingTranslationDraft(claimedDraft, retryContext) {
     directories: [
       resolve('public/images/blog'),
       resolve('public/images/generated'),
+    ],
+    // I crediti delle copertine sono record piccoli che la ripresa puo'
+    // sovrascrivere o cancellare: se ne conservano esistenza e byte, non i soli nomi.
+    contentDirectories: [
       resolve('content/image-credits/blog'),
     ],
   });

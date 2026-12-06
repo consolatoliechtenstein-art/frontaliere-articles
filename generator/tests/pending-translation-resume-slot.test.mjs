@@ -606,6 +606,80 @@ test('senza residui la pulizia non scrive nulla', () => {
   assert.equal(fs.statSync(registry).mtimeMs, before);
 });
 
+test('testata: «Titolo — RSI» si toglie, «Titolo — RSI A2» no, e il segmento di un altra rubrica resta nel titolo', () => {
+  const sources = ['rsi.ch'];
+  for (const alias of ['RSI', 'RSI News', 'rsi.ch', 'RSI Notizie', 'rsi']) {
+    assert.equal(pending.stripNewsSourceSuffix(`${TITLE} — ${alias}`, sources), TITLE, alias);
+  }
+  assert.equal(pending.stripNewsSourceSuffix(`${TITLE} — RSI A2`, sources), `${TITLE} — RSI A2`);
+  // Un nome pieno di un'altra testata nota si toglie solo se e' nella lista.
+  assert.equal(pending.stripNewsSourceSuffix(`${TITLE} — Corriere del Ticino`, sources), `${TITLE} — Corriere del Ticino`);
+  // Elenco chiuso: la derivazione e' esplicita e non apre prefissi.
+  const aliases = pending.sourceAliasKeys(new Set(['rsi']));
+  assert.deepEqual([...aliases].sort(), ['rsi', 'rsinews', 'rsinotizie', 'rsionline']);
+  // Il segmento resta nel titolo: i token «rsi» e «a2» partecipano al confronto e non
+  // vengono tolti come se fossero la testata.
+  const a = 'Salario minimo Ginevra nuovi importi — RSI A2';
+  const b = 'Salario minimo Ginevra nuovi importi per i frontalieri del Ticino dal 2027 — RSI Lugano';
+  assert.equal(pending.stripNewsSourceSuffix(a, sources), a);
+  assert.equal(pending.stripNewsSourceSuffix(b, sources), b);
+  assert.ok(pending.headlineSimilarity(`Salario minimo Ginevra — RSI A2`, 'Affitti Lugano aumentano — RSI Lugano', { sources }) < 0.72);
+});
+
+test('crediti delle copertine: una ripresa fallita dopo aver sovrascritto, cancellato e creato un credito riporta ogni byte', () => {
+  const root = fs.mkdtempSync(path.join(tmp, 'residue-credits-'));
+  const credits = path.join(root, 'credits');
+  fs.mkdirSync(credits);
+  const original = {
+    'articolo-a.json': Buffer.from('{"cover":"a","author":"Autore \u00e8"}\n'),
+    'articolo-b.json': Buffer.from([0x7b, 0x22, 0x62, 0x22, 0xc3, 0xa8, 0x7d, 0x0a]),
+    'articolo-c.json': Buffer.from('{"cover":"c"}\n'),
+  };
+  for (const [name, bytes] of Object.entries(original)) fs.writeFileSync(path.join(credits, name), bytes);
+  const snapshot = pending.captureResumeResidueSnapshot({ contentDirectories: [credits] });
+  // Il tentativo: sovrascrive un credito, ne cancella un altro, ne crea uno nuovo.
+  fs.writeFileSync(path.join(credits, 'articolo-a.json'), '{"cover":"a","author":"ALTRO"}');
+  fs.rmSync(path.join(credits, 'articolo-b.json'));
+  fs.writeFileSync(path.join(credits, 'nuovo.json'), '{}');
+  const cleaned = pending.restoreResumeResidue(snapshot);
+  const names = fs.readdirSync(credits).sort();
+  assert.deepEqual(names, Object.keys(original).sort(), 'stesso insieme di file di prima');
+  for (const [name, bytes] of Object.entries(original)) {
+    assert.ok(fs.readFileSync(path.join(credits, name)).equals(bytes), `${name}: byte identici`);
+  }
+  assert.deepEqual(cleaned.removed, [path.join(credits, 'nuovo.json')]);
+  assert.deepEqual(cleaned.restored.map((file) => path.basename(file)).sort(), ['articolo-a.json', 'articolo-b.json']);
+  // Nessun temporaneo lasciato e pulizia idempotente.
+  assert.equal(fs.readdirSync(credits).some((name) => name.endsWith('.tmp') || name.includes('.restore-')), false);
+  assert.deepEqual(pending.restoreResumeResidue(snapshot), { removed: [], restored: [] });
+});
+
+test('crediti delle copertine: directory assente in partenza, creata dal tentativo, torna senza file', () => {
+  const root = fs.mkdtempSync(path.join(tmp, 'residue-credits-absent-'));
+  const credits = path.join(root, 'credits');
+  const snapshot = pending.captureResumeResidueSnapshot({ contentDirectories: [credits] });
+  fs.mkdirSync(credits);
+  fs.writeFileSync(path.join(credits, 'orfano.json'), '{}');
+  const cleaned = pending.restoreResumeResidue(snapshot);
+  assert.deepEqual(fs.readdirSync(credits), []);
+  assert.equal(cleaned.removed.length, 1);
+  // Directory cancellata del tutto dopo la fotografia: i file si ricreano insieme alla directory.
+  fs.writeFileSync(path.join(credits, 'x.json'), 'x');
+  const snap2 = pending.captureResumeResidueSnapshot({ contentDirectories: [credits] });
+  fs.rmSync(credits, { recursive: true });
+  pending.restoreResumeResidue(snap2);
+  assert.equal(fs.readFileSync(path.join(credits, 'x.json'), 'utf8'), 'x');
+});
+
+test('il cablaggio fotografa i crediti con i byte (contentDirectories), non i soli nomi', () => {
+  const start = CREATE_ARTICLE.indexOf('const residueSnapshot = captureResumeResidueSnapshot({');
+  const end = CREATE_ARTICLE.indexOf('_resumeResidueSnapshot = residueSnapshot;', start);
+  assert.ok(start > 0 && end > start);
+  const body = CREATE_ARTICLE.slice(start, end);
+  assert.match(body, /contentDirectories: \[\s*resolve\('content\/image-credits\/blog'\),\s*\],/u);
+  assert.doesNotMatch(body.slice(0, body.indexOf('contentDirectories')), /image-credits/u);
+});
+
 // ── cablaggio dei punti 1 e 5 ──────────────────────────────────────────────
 
 test('i cicli non-news ed evergreen saltano la bozza in attesa senza ban ne strike, prima del ramo duplicato', () => {
@@ -721,6 +795,10 @@ test('un sottotitolo dopo un trattino lungo non e una testata e il titolo resta 
   }
   // Un trattino senza spazi dentro il titolo non e un suffisso.
   assert.equal(pending.stripNewsSourceSuffix('Ex-dipendenti: nuove regole', sources), 'Ex-dipendenti: nuove regole');
+  // Rilievo 1 (01:41Z): solo il nome COMPLETO o un alias esplicito; un'altra rubrica o notizia non e' un alias.
+  for (const other of ['RSI A2', 'RSI Sport Ticino', 'RSI Lugano', 'rsi.ch/a2', 'RSIA2']) {
+    assert.equal(pending.stripNewsSourceSuffix(`${TITLE} — ${other}`, ['rsi.ch']), `${TITLE} — ${other}`, other);
+  }
   // Un segmento che solo contiene il nome noto in mezzo a un sottotitolo lungo non lo e.
   assert.equal(
     pending.stripNewsSourceSuffix('Il caso – la RSI racconta come cambia il lavoro frontaliero', ['rsi.ch']),

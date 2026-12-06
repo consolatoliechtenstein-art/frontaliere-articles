@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { writeJsonAtomic } from './atomic-write-json.mjs';
+import { writeFileAtomic } from './atomic-write-file.mjs';
 import { isSourcePassthrough } from './article-free-mt.mjs';
 import { hasUsableTranslatedText } from './body2-payload-verdict.mjs';
 import { pendingBodyTranslations } from './free-mt-recovery.mjs';
@@ -365,13 +366,32 @@ export function knownSourceValuesFor(entry) {
 
 const TRAILING_SEGMENT = /^(.*\S)\s+[-–—|]\s+([^-–—|]{2,80})$/su;
 
+// Elenco CHIUSO degli alias di una testata: il suo nome completo (la chiave
+// compatta di `knownSourceKeys`: «rsi» e «rsich» per `rsi.ch`) e il nome seguito
+// da UNA delle parole che le testate aggiungono davvero a se stesse («RSI News»,
+// «RSI Notizie», «RSI Online»). Niente prefissi aperti: «RSI A2», «RSI Sport
+// Ticino» o «RSI Lugano» non sono alias di «RSI» ma altre rubriche o notizie, e
+// toglierli farebbe superare la soglia di somiglianza a una notizia diversa.
+const SOURCE_ALIAS_SUFFIXES = Object.freeze(['news', 'notizie', 'online']);
+
+/** Alias consentiti per le chiavi di testata note (nome completo e alias espliciti). */
+export function sourceAliasKeys(keys) {
+  const aliases = new Set();
+  for (const key of keys) {
+    aliases.add(key);
+    for (const suffix of SOURCE_ALIAS_SUFFIXES) aliases.add(`${key}${suffix}`);
+  }
+  return aliases;
+}
+
 /**
  * Toglie il suffisso della testata («Titolo - Fonte», «Titolo – Fonte»,
- * «Titolo — Fonte», «Titolo | Fonte») SOLO se l'ultimo segmento coincide con il
- * nome di una testata nota: `knownSources` (nomi, host o URL: vedi
- * `knownSourceKeys`). Un segmento che non corrisponde a niente e' un sottotitolo
- * («Ospedale – nuovo reparto di cardiologia») e il titolo resta intero: due
- * titoli diversi non devono ridursi allo stesso prefisso.
+ * «Titolo — Fonte», «Titolo | Fonte») SOLO se l'ultimo segmento e' il nome
+ * COMPLETO di una testata nota o un suo alias esplicito (`sourceAliasKeys`),
+ * presi da `knownSources` (nomi, host o URL: vedi `knownSourceKeys`). Un segmento
+ * che non corrisponde a niente e' un sottotitolo («Ospedale – nuovo reparto di
+ * cardiologia») o un'altra notizia («Titolo — RSI A2») e il titolo resta intero:
+ * due titoli diversi non devono ridursi allo stesso prefisso.
  */
 export function stripNewsSourceSuffix(title, knownSources = []) {
   const text = String(title || '').replace(/\s+/gu, ' ').trim();
@@ -381,11 +401,7 @@ export function stripNewsSourceSuffix(title, knownSources = []) {
   if (keys.size === 0) return text;
   const segment = compactSourceKey(match[2]);
   if (segment.length < 3) return text;
-  for (const key of keys) {
-    // Uguale, oppure il nome noto seguito da pochissimo («RSI Notizie» per «rsi»).
-    if (segment === key || (segment.startsWith(key) && segment.length <= key.length + 12)) return match[1].trim();
-  }
-  return text;
+  return sourceAliasKeys(keys).has(segment) ? match[1].trim() : text;
 }
 
 function distinctiveHeadlineTokens(text, sourceKeys) {
@@ -606,11 +622,32 @@ function listFilesOrNull(directory) {
   }
 }
 
-/** Fotografa i file e le directory (non ricorsivo) che la fase immagini puo' toccare. */
-export function captureResumeResidueSnapshot({ files = [], directories = [] } = {}) {
+/** Contenuto (nome -> byte) dei file di una directory, non ricorsivo; null se non esiste. */
+function readDirectoryContentOrNull(directory) {
+  const names = listFilesOrNull(directory);
+  if (names === null) return null;
+  const content = new Map();
+  for (const name of names) {
+    const bytes = readBytesOrNull(path.join(directory, name));
+    if (bytes !== null) content.set(name, bytes);
+  }
+  return content;
+}
+
+/**
+ * Fotografa i file e le directory (non ricorsivo) che la fase immagini puo'
+ * toccare. `directories` conserva i soli NOMI (le immagini pesano: un file
+ * nuovo si toglie, uno sovrascritto si registra con `recordResumeResidueOverwrite`).
+ * `contentDirectories` conserva ESISTENZA e BYTE di ogni file, per i record
+ * piccoli che la ripresa puo' sovrascrivere o cancellare (i crediti delle
+ * copertine in `content/image-credits/blog`): il ripristino riscrive i byte
+ * originali, ricrea i file cancellati e toglie quelli nati nel tentativo.
+ */
+export function captureResumeResidueSnapshot({ files = [], directories = [], contentDirectories = [] } = {}) {
   return {
     files: files.map((file) => ({ file, bytes: readBytesOrNull(file) })),
     directories: directories.map((directory) => ({ directory, names: listFilesOrNull(directory) })),
+    contentDirectories: contentDirectories.map((directory) => ({ directory, content: readDirectoryContentOrNull(directory) })),
   };
 }
 
@@ -639,6 +676,11 @@ export function recordResumeResidueOverwrite(snapshot, file) {
 export function restoreResumeResidue(snapshot) {
   const removed = [];
   const restored = [];
+  const restoreBytes = (file, bytes) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    writeFileAtomic(file, bytes);
+    restored.push(file);
+  };
   for (const { file, bytes } of snapshot.files) {
     const current = readBytesOrNull(file);
     if (bytes === null) {
@@ -647,10 +689,7 @@ export function restoreResumeResidue(snapshot) {
         removed.push(file);
       }
     } else if (current === null || !current.equals(bytes)) {
-      const temporary = `${file}.restore-${process.pid}`;
-      fs.writeFileSync(temporary, bytes);
-      fs.renameSync(temporary, file);
-      restored.push(file);
+      restoreBytes(file, bytes);
     }
   }
   for (const { directory, names } of snapshot.directories) {
@@ -661,6 +700,23 @@ export function restoreResumeResidue(snapshot) {
       const file = path.join(directory, name);
       fs.rmSync(file, { force: true });
       removed.push(file);
+    }
+  }
+  for (const { directory, content } of snapshot.contentDirectories || []) {
+    const now = listFilesOrNull(directory) || new Set();
+    // Nati nel tentativo: via. (Se la directory non esisteva, ogni file presente e' nato dopo.)
+    for (const name of now) {
+      if (content !== null && content.has(name)) continue;
+      const file = path.join(directory, name);
+      fs.rmSync(file, { force: true });
+      removed.push(file);
+    }
+    // Sovrascritti o cancellati: i byte originali tornano, anche se il file non c'e' piu'.
+    if (content === null) continue;
+    for (const [name, bytes] of content) {
+      const file = path.join(directory, name);
+      const current = now.has(name) ? readBytesOrNull(file) : null;
+      if (current === null || !current.equals(bytes)) restoreBytes(file, bytes);
     }
   }
   return { removed, restored };
