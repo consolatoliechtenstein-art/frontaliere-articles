@@ -286,7 +286,12 @@ const DEFS = Object.freeze({
     guard: 'freiburg',
     // «Bulle (FR)», «Bulle FR»: comune del cantone con la sigla («FR» da sola e' anche la Francia).
     caseSensitive: ['(?:Bulle|Murten|Morat|Düdingen|Romont|Estavayer-le-Lac|Tafers|Kerzers|Plaffeien|Gruyères|Châtel-Saint-Denis|Givisiez|Courtepin|Wünnewil|Bösingen|Gurmels)\\s*(?:\\(FR\\)|FR)'],
-    demonyms: [`fribourgeois${FR_END}`],
+    // «fribourgeois» e' usato anche per SC Freiburg e Friburgo in Brisgovia: vale come demonimo svizzero solo se la SUA frase non e' estera.
+    guardedDemonyms: {
+      sources: [`fribourgeois${FR_END}`],
+      foreign: (sentence) => freiburgForeignMarker(sentence) || FR_SC_FRIBOURG_RE.test(sentence),
+      swissReference: (sentence) => FR_SWISS_ESCAPE_RE.test(sentence),
+    },
     strip: [
       'freiburg\\s+(?:im|i\\.?)\\s*(?:breisgau|br\\.?)',
       'fribourg-en-brisgau',
@@ -313,7 +318,13 @@ const DEFS = Object.freeze({
   JU: {
     // «Jura» nudo no: massiccio, verbo, Jura bernese. Solo formale.
     formal: ['jura'],
-    demonyms: [`jurassien(?:ne)?s?`, `jurassier${DE_END}`],
+    demonyms: [`jurassier${DE_END}`],
+    // «jurassien» e' anche il Jura francese (Franche-Comté, dipartimento del Jura): vale come demonimo svizzero solo se la SUA frase non e' estera.
+    guardedDemonyms: {
+      sources: ['jurassien(?:ne)?s?'],
+      foreign: (sentence) => JURA_FOREIGN_RE.test(sentence),
+      swissReference: (sentence) => JU_SWISS_ESCAPE_RE.test(sentence),
+    },
     strip: [
       'arc\\s+jurassien',
       'cha[iî]ne\\s+jurassienne',
@@ -669,6 +680,24 @@ const FREIBURG_FOREIGN_RE = new RegExp(
 );
 /** «BW» (Baden-Wuerttemberg) solo in maiuscolo. «deutsch»/«deutsche» NON e' un marcatore: e' anche la lingua («Kurse in Deutsch»), «Deutschland» e' il Paese. */
 const FREIBURG_FOREIGN_CASE_RE = new RegExp(`${BEFORE}BW${AFTER}`, 'u');
+/** «SC Fribourg»: la squadra tedesca in grafia francese. */
+const FR_SC_FRIBOURG_RE = new RegExp(`${BEFORE}sc\\s+fribourg${AFTER}`, 'iu');
+/**
+ * Marcatori del Jura FRANCESE nella frase di «jurassien»: Stati esteri, Francia, Franche-Comté, dipartimento del Jura e capoluoghi.
+ */
+const JURA_FOREIGN_RE = new RegExp(
+  `${FOREIGN_GEOGRAPHY_RE.source}|${BEFORE}(?:france|franche-comt[eé]|d[eé]partement|doubs|lons-le-saunier|dole|champagnole|saint-claude|morez|pontarlier)${AFTER}`,
+  'iu',
+);
+/** Il riferimento che scioglie il demonimo deve nominare il cantone corrispondente. */
+const FR_SWISS_ESCAPE_RE = new RegExp(
+  `${BEFORE}(?:canton\\s+(?:de\\s+)?fribourg|kanton\\s+freiburg)${AFTER}`,
+  'iu',
+);
+const JU_SWISS_ESCAPE_RE = new RegExp(
+  `${BEFORE}(?:canton\\s+(?:du\\s+)?jura|kanton\\s+jura|del[eé]mont|porrentruy|saignel[eé]gier)${AFTER}`,
+  'iu',
+);
 const freiburgForeignMarker = (sentence) => FREIBURG_FOREIGN_RE.test(sentence) || FREIBURG_FOREIGN_CASE_RE.test(sentence);
 /** «Neuenburg am Rhein»: la forma intera (parola per parola), non «am Rhein» da solo che e' una locuzione comune («Basel am Rhein»). */
 const NEUENBURG_AM_RHEIN_RE = new RegExp(`${BEFORE}neuenburg${SEP}am${SEP}rhein${AFTER}`, 'iu');
@@ -695,7 +724,8 @@ const SIGLA_NE_AFTER_RE = /^\s*(?:\(\s*NE\s*\)|NE(?![\p{L}\p{N}]))/u;
 const SIGLA_ZG_AFTER_RE = /^\s*(?:\(\s*ZG\s*\)|ZG(?![\p{L}\p{N}]))/u;
 
 /** «Fribourg» (grafia francese del cantone): preposizione francese SENZA articolo subito davanti. */
-const FRENCH_LOCATIVE_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:à|de|d'|du|par|vers|pour|et|ou|chez|depuis|entre|jusqu'à|c'est)\s*$/iu;
+// Solo preposizioni davvero locative: «et», «ou» e «c'est» coordinano o presentano («Neuchâtel et Fribourg», «C'est Fribourg») e non provano nulla.
+const FRENCH_LOCATIVE_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:à|de|d'|du|par|vers|pour|chez|depuis|entre|jusqu'à)\s*$/iu;
 /** Verbi istituzionali francesi, elenco chiuso (come `ZUG_INSTITUTIONAL_VERBS` per il tedesco). */
 const FR_INSTITUTIONAL_VERBS = [
   'renforce', 'veut', 'lance', 'annonce', 'd[eé]cide', 'propose', 'adopte', 'refuse', 'accepte', 'soutient', 'demande',
@@ -979,10 +1009,24 @@ const COMPILED = new Map(Object.entries(DEFS).map(([code, def]) => {
   // I comuni con la sigla sono ambigui quanto il toponimo del cantone: li annullano gli stessi marcatori esteri.
   add(def.caseSensitive, 'name', { caseSensitive: true, guarded: Boolean(def.guard) });
   add(def.demonyms, 'demonym');
+  // Demonimi con un omonimo estero: il marcatore vale solo senza una prova esplicita dello stesso cantone.
+  for (const source of def.guardedDemonyms?.sources || []) terms.push({
+    kind: 'demonym',
+    guarded: false,
+    demonymForeign: def.guardedDemonyms.foreign,
+    demonymSwissReference: def.guardedDemonyms.swissReference,
+    re: compile(source),
+  });
   for (const source of def.formal || []) terms.push({ kind: 'formal', guarded: false, re: compile(source, { prefix: FORMAL_PREFIX }) });
   const strip = (def.strip || []).map((source) => new RegExp(`${BEFORE}(?:${withSep(source)})${AFTER}`, 'giu'));
   return [code, Object.freeze({ terms, strip, ambiguous: Object.freeze([...(def.ambiguous || [])]), guard: def.guard || null })];
 }));
+
+/** `true` se la frase del demonimo ha un marcatore estero e nessun riferimento esplicito allo stesso cantone. */
+function demonymIsForeign(term, text, index, length) {
+  const sentence = sentenceAround(text, index, index + length);
+  return term.demonymForeign(sentence) && !term.demonymSwissReference(sentence);
+}
 
 /** La definizione compilata del gruppo `code`, o un errore esplicito: un codice sconosciuto non diventa «nessuna ancora» in silenzio. */
 function compiledDef(code, caller) {
@@ -1041,6 +1085,12 @@ export function findCantonNewsAnchor(code, text) {
     ));
   }
   for (const term of def.terms) {
+    if (term.demonymForeign) {
+      for (const m of hay.matchAll(new RegExp(term.re.source, `g${term.re.flags.replace('g', '')}`))) {
+        if (!demonymIsForeign(term, prepared, m.index, m[0].length)) return { term: m[0], kind: term.kind };
+      }
+      continue;
+    }
     if (!term.guarded) {
       const m = term.re.exec(hay);
       if (m) return { term: m[0], kind: term.kind };
@@ -1110,6 +1160,10 @@ export function maskForeignToponymMentions(code, text) {
     for (const term of def.terms) {
       if (term.guarded) maskWhere(term.re, (index, length) => mentionIsForeign(guard, prepared, index, length));
     }
+  }
+  // I demonimi con omonimo estero («fribourgeois» di SC Freiburg, «jurassien» del Jura francese) si tolgono dove la loro frase e' estera.
+  for (const term of def.terms) {
+    if (term.demonymForeign) maskWhere(term.re, (index, length) => demonymIsForeign(term, prepared, index, length));
   }
   if (ranges.length === 0) return original;
   ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);

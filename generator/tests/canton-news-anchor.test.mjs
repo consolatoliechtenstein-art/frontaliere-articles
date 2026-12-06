@@ -1242,10 +1242,12 @@ test('giro 8: «Neuenburg» tedesco passa dalla stessa funzione, «Neuchâtel» 
   assert.equal(hasCantonNewsAnchor('NE', 'Neuchâtel: le Conseil d\'Etat adopte le budget'), true);
 });
 
-test('giro 8: i demonimi senza omonimi (Zuger, fribourgeois) restano ancore anche accanto a un marcatore estero', () => {
+test('giro 8: Zuger resta ancora; fribourgeois è ambiguo con un marcatore estero', () => {
   assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Firma investiert in Deutschland'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Regierungsrat reist nach Bayern'), true);
-  assert.equal(hasCantonNewsAnchor('FR', 'Les Fribourgeois votent en Allemagne'), true);
+  // R2: «fribourgeois» ha un omonimo estero (SC Freiburg): con un marcatore estero nella frase non e' piu' un'ancora senza un riferimento svizzero esplicito.
+  assert.equal(hasCantonNewsAnchor('FR', 'Les Fribourgeois votent en Allemagne'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Les Fribourgeois votent le budget du canton'), true);
 });
 
 // ── Giro 9: la guardia dello scan sul percorso legacy e il controllo di configurazione (review PR #96, 05:48Z) ──
@@ -1470,4 +1472,68 @@ test('«Gemeinderat»/«Stadtrat» davanti a «Freiburg»/«Neuenburg» non sono
   assert.equal(hasCantonNewsAnchor('FR', 'Staatsrat Freiburg beschliesst das Budget 2027'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Gemeinderat Kanton Freiburg beschliesst das Budget 2027'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Stadtrat Zug beschliesst das Budget 2027'), true);
+});
+
+// ── Review R2 della PR #96 (HEAD 027b58b9): demonimi ambigui e locativi francesi ──
+
+test('R2 (1): «fribourgeois» riferito a una squadra tedesca non ancora FR; il cantone esplicito si', () => {
+  for (const text of [
+    'Le club fribourgeois SC Freiburg bat Dortmund en Bundesliga',
+    'Un joueur fribourgeois du SC Freiburg signe en Allemagne',
+    'Le maire fribourgeois de Freiburg im Breisgau inaugure le marché de Noël',
+  ]) assert.equal(hasCantonNewsAnchor('FR', text), false, text);
+  for (const text of [
+    'Le Conseil d\'Etat fribourgeois adopte le budget',
+    'Les Fribourgeois votent le budget du canton',
+    'Le club fribourgeois du canton de Fribourg bat un adversaire allemand',
+    'Un joueur fribourgeois du canton de Fribourg signe en Allemagne',
+  ]) assert.equal(hasCantonNewsAnchor('FR', text), true, text);
+  for (const text of [
+    'Le club fribourgeois du SC Freiburg bat des joueurs suisses en Allemagne',
+    'Le club fribourgeois du SC Freiburg affronte une équipe romande',
+    'Le club fribourgeois du SC Freiburg se rend à Delémont',
+  ]) assert.equal(hasCantonNewsAnchor('FR', text), false, text);
+  // Un marcatore estero in un'altra frase non annulla il demonimo.
+  assert.equal(hasCantonNewsAnchor('FR', 'Le Conseil d\'Etat fribourgeois adopte le budget. Le SC Freiburg gagne en Bundesliga'), true);
+});
+
+test('R2 (2): «jurassien» riferito al Jura francese non ancora JU; Jura svizzero esplicito si', () => {
+  for (const text of [
+    'Le vin jurassien de Franche-Comté séduit en France',
+    'Un agriculteur jurassien du département du Jura, en France, manifeste',
+    'Le fromage jurassien de Lons-le-Saunier primé en France',
+    'Les Jurassiens du département du Jura, en France, ont rencontré des travailleurs suisses',
+    'Le vin jurassien de Franche-Comté est servi avec un fromage de Gruyère',
+    'Les Jurassiens du département du Jura, en France, visitent le canton de Fribourg',
+  ]) assert.equal(hasCantonNewsAnchor('JU', text), false, text);
+  for (const text of [
+    'Le Gouvernement jurassien adopte le budget',
+    'Le canton du Jura: le Parlement jurassien vote le budget',
+    'Un agriculteur jurassien de Delémont manifeste en Suisse',
+    'Un producteur jurassien exporte vers la France et l\'Allemagne depuis le canton du Jura',
+  ]) assert.equal(hasCantonNewsAnchor('JU', text), true, text);
+});
+
+test('R2 (3): «et», «ou», «c\'est» non sono locativi: «Neuchâtel et Fribourg» non prova FR', () => {
+  for (const text of [
+    'Neuchâtel et Fribourg comparent leurs budgets',
+    'Genève ou Fribourg, le choix reste ouvert',
+    'C\'est Fribourg qui gagne ce soir',
+  ]) assert.equal(hasCantonNewsAnchor('FR', text), false, text);
+  // Locativi autentici.
+  for (const text of ['Nouvelle route à Fribourg', 'Un projet pour Fribourg', 'Les écoles de Fribourg ferment']) {
+    assert.equal(hasCantonNewsAnchor('FR', text), true, text);
+  }
+  // Riferimenti espliciti a Friburgo svizzera.
+  assert.equal(hasCantonNewsAnchor('FR', 'Kanton Freiburg: Staatsrat beschliesst das Budget'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Neuchâtel et le canton de Fribourg comparent leurs budgets'), true);
+});
+
+test('R2: i demonimi esteri vengono mascherati anche nel percorso legacy', () => {
+  const fr = 'Le club fribourgeois du SC Freiburg se rend à Delémont';
+  const ju = 'Les Jurassiens du département du Jura, en France, visitent le canton de Fribourg';
+  assert.doesNotMatch(maskForeignToponymMentions('FR', fr), /fribourgeois/iu);
+  assert.doesNotMatch(maskForeignToponymMentions('JU', ju), /jurassien/iu);
+  assert.match(maskForeignToponymMentions('FR', 'Le club fribourgeois du canton de Fribourg bat un adversaire allemand'), /fribourgeois/iu);
+  assert.match(maskForeignToponymMentions('JU', 'Le Gouvernement jurassien du canton du Jura adopte le budget'), /jurassien/iu);
 });
