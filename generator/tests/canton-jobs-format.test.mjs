@@ -1532,3 +1532,41 @@ test('identita\' dell\'annuncio: i due annunci distinti arrivano a elenco, link 
   assert.equal(digest.topEmployer?.name, 'Ospedale Beta');
   assert.equal(digest.topEmployer?.count, 2);
 });
+
+// ── JOBS140: soglia dei link con 15 offerte, simboli ₹ e ₽ ──
+
+test('link: con 9-15 offerte in elenco ogni annuncio dell\'elenco va linkato (la soglia non si ferma a 8)', async () => {
+  for (const n of [9, 12, 15]) {
+    const r = await pick(freshJobs(n + 6));
+    const jobLines = jobListOf(r.sourceContent).split('\n');
+    const total = (r.sourceContent.match(/\| Link: \//g) || []).length;
+    assert.ok(total >= 9, `elenco di ${total}`);
+    const ok = articleFrom(r.sourceContent);
+    assert.equal(verifyJobsFormatArticle(ok, r.sourceContent).ok, true);
+    const eight = structuredClone(ok);
+    eight.content.it.body1 = `Nuovi annunci.\n\n${jobLines.slice(0, 8).join('\n')}`;
+    const v = verifyJobsFormatArticle(eight, r.sourceContent);
+    assert.deepEqual(v.violations.map((x) => x.code), ['missing-job-links'], `${total} offerte, 8 link`);
+    assert.match(v.violations[0].detail, new RegExp(`8 link agli annunci su ${total} \\(minimo ${total}\\)`));
+  }
+});
+
+test('link: con meno offerte (8) il minimo resta quello dell\'elenco, senza abbassare il gate', async () => {
+  const r = await pick(freshJobs(14));
+  const total = (r.sourceContent.match(/\| Link: \//g) || []).length;
+  const synthetic = r.sourceContent.split('\n').filter((l, i, a) => !/\| Link: /.test(l) || a.slice(0, i).filter((x) => /\| Link: /.test(x)).length < 8).join('\n');
+  assert.equal((synthetic.match(/\| Link: \//g) || []).length, 8);
+  const list = jobListOf(r.sourceContent).split('\n');
+  const six = { content: { it: { body1: `Nuovi.\n\n${list.slice(0, 6).join('\n')}` } } };
+  assert.ok(verifyJobsFormatArticle(six, synthetic).violations.some((x) => x.code === 'missing-job-links'));
+  assert.ok(total > 8);
+});
+
+test('importi: ₹ e ₽ e gli altri simboli di valuta sono importi, in entrambi gli ordini', () => {
+  for (const t of ['₹ 500', '₹500', '500 ₹', '500₹', '₽ 3000', '₽3000', '3000 ₽', '3.000₽', '₩ 900', '₺ 40', '₪ 12', '₴ 50', '₦ 100', '฿ 20', '₱ 20', '₫ 1000', '2 Mio ₹', '100k ₽']) {
+    assert.notEqual(moneyAmount(`Paga ${t} al mese`), null, t);
+    const v = verifyJobsFormatArticle({ content: { it: { body1: `Stipendio ${t}.` } } }, `${JOBS_FORMAT_MARKER}\n12`);
+    assert.ok(v.violations.some((x) => x.code === 'currency-amount'), t);
+  }
+  for (const t of ['Il simbolo ₹ indica la rupia', 'Il ₽ non e\' un importo', 'rupia ₹', '₽ da solo']) assert.equal(moneyAmount(t), null, t);
+});

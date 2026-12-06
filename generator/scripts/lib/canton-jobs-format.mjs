@@ -1025,7 +1025,8 @@ export async function pickJobsFormat({
 // ── Verifica dell'articolo contro il dato ────────────────────────────────────
 
 const BODY_FIELD_RX = /^(?:title|excerpt|body\d+)$/;
-const CURRENCY_SYMBOL_CLASS = '[$€£¥₣]';
+// Ogni simbolo di valuta Unicode (categoria Sc: $ € £ ¥ ₣ ₹ ₽ ₩ ₺ ₪ ฿ ...), non un elenco da aggiornare a mano.
+const CURRENCY_SYMBOL_CLASS = '[\\p{Sc}]';
 const NUM_CORE = "\\d[\\d.,'’\\u00a0\\u202f ]*";
 /**
  * Codici ISO 4217 (lista statica), TUTTI, comprese le sigle che sono anche parole o
@@ -1950,7 +1951,8 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
       violations.push({ code: 'foreign-link', detail: `${locale}.${field}: ${target.slice(0, 80)}` });
     }
   }
-  const minLinked = Math.min(JOBS_FORMAT_LIST_MIN, jobPaths.length);
+  // L'elenco ha 8-15 offerte e il prompt chiede TUTTI gli annunci: il minimo e' il numero di annunci in elenco.
+  const minLinked = jobPaths.length;
   for (const [locale, used] of usedByLocale) {
     const linkedJobs = jobPaths.filter((p) => used.has(p)).length;
     if (linkedJobs < minLinked) {
