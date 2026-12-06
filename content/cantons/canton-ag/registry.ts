@@ -392,4 +392,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'argovia-uso-gomma-polizia',
+ category: 'novita',
+ date: '2026-12-06T00:41:33.458Z',
+ image: '/images/blog/article-argovia-uso-gomma-polizia.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['AG'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];
