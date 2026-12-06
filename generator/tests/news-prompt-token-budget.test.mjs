@@ -62,7 +62,7 @@ import { buildSourceContract } from '../scripts/lib/article-factuality-gates.mjs
 // il modulo e' importabile, quindi il test misura la funzione vera.
 import { PROMPT_SCAFFOLD_FLOOR_TOKENS, isBudgetBelowScaffoldFloor } from '../scripts/lib/exhaustion-disposition.mjs';
 import * as IRPEF from '../scripts/lib/irpef-scaglioni.mjs';
-import { isLocalNews } from '../scripts/lib/local-news.mjs';
+import { isLocalNews, isTicinoLocalNews } from '../scripts/lib/local-news.mjs';
 import { buildCantonProfile, cantonPromptLines } from '../scripts/lib/canton-section-profile.mjs';
 import { buildCantonFactsBrief } from '../scripts/lib/canton-facts-brief.mjs';
 
@@ -160,6 +160,8 @@ const DEPS = [
   // Cronaca locale senza angolo frontaliere (2026-09-25): sceglie il blocco
   // MUST-COVER e le righe body2/implicazioni della cronaca.
   'isLocalNewsWithoutFrontaliereAngle',
+  // Stessa cronaca locale per la sola sezione cantonale che la ammette (canton-ti).
+  'isCantonLocalNewsWithoutFrontaliereAngle',
   // Sezione cantonale (P6b): il flag di tipo e le righe del profilo cantonale
   // (REGOLA #0, ruolo, colore locale) che sostituiscono quelle nazionali.
   'IS_CANTON', 'CANTON_LINES', 'editorialHeadlineGuidance',
@@ -184,6 +186,15 @@ const isLocalNewsWithoutFrontaliereAngle = new Function(
   'isLocalNews',
   `${cut('const FRONTALIERE_DENSITY_TERMS = [', '];')}\n${cutDecl('function checkFrontaliereDensity(')}\n${cutDecl('function isLocalNewsWithoutFrontaliereAngle(')}\nreturn isLocalNewsWithoutFrontaliereAngle;`,
 )(isLocalNews);
+
+// Il predicato della cronaca locale del Ticino per canton-ti, ritagliato dal
+// sorgente: `IS_CANTON` e il profilo li fornisce il chiamante.
+const cantonLocalNewsPredicate = (profile) => new Function(
+  'IS_CANTON',
+  'SECTION_PROFILE',
+  'isTicinoLocalNews',
+  `${cut('const FRONTALIERE_DENSITY_TERMS = [', '];')}\n${cutDecl('function checkFrontaliereDensity(')}\n${cutDecl('function isCantonLocalNewsWithoutFrontaliereAngle(')}\nreturn isCantonLocalNewsWithoutFrontaliereAngle;`,
+)(true, profile, isTicinoLocalNews);
 
 const assemblePrompt = new Function(
   '__d',
@@ -245,6 +256,8 @@ const BASE_DEPS = {
   PROMPT_SCAFFOLD_FLOOR_TOKENS,
   isBudgetBelowScaffoldFloor,
   isLocalNewsWithoutFrontaliereAngle,
+  // Di default nessuna sezione cantonale ammette cronaca locale: stesso ramo di prima.
+  isCantonLocalNewsWithoutFrontaliereAngle: () => false,
   AI_MODELS: { GEMINI_FLASH: 'gemini-2.5-flash' },
   GH_MODEL_HEAVY: 'gpt-4o',
   lastSourcePublishedAt: '2026-03-12T08:00:00.000Z',
@@ -489,7 +502,18 @@ test('il ramo NEWS cantonale porta i fatti annuali selezionati dalla cache', () 
   assert.match(pieno.prompt, /FATTI ANNUALI VERIFICATI DEL CANTONE/);
   assert.match(pieno.prompt, /Fisco TI, dataset 2026/);
   assert.match(pieno.prompt, /Previdenza federale, dataset 2026/);
-  const news = newsPrompt({}, 'canton-ti', deps);
+  const profile = buildCantonProfile('canton-ti', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
+  const isLocalTicinoNews = cantonLocalNewsPredicate(profile);
+  assert.equal(isLocalTicinoNews(NEWS_PAGE_CONTENT), false, 'la fixture economica non e\' cronaca locale');
+  const news = newsPrompt({}, 'canton-ti', {
+    ...deps,
+    isCantonLocalNewsWithoutFrontaliereAngle: isLocalTicinoNews,
+  });
+  assert.doesNotMatch(
+    news.prompt,
+    /Cronaca locale NEL Canton Ticino: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico/,
+    'il gate esteso per la cronaca va aggiunto solo quando la fonte e\' cronaca locale',
+  );
   assert.ok(
     news.estTokens <= PROMPT_TOKEN_CEILING,
     `prompt news canton-ti con fatti annuali stimato in ${news.estTokens}, sopra ${PROMPT_TOKEN_CEILING}`,
@@ -1407,6 +1431,94 @@ test('i confronti testuali non richiedono tabelle nei prompt di tutte le sezioni
       assert.doesNotMatch(prompt, /body2 deve avere .*tabella/);
     }
   }
+});
+
+// ── canton-ti: la cronaca locale del Ticino ha il ramo di generazione della cronaca ──
+//
+// Revisione della PR #106 del corpus: l'ammissione portava le cronache TI alla
+// generazione, ma il prompt cantonale chiedeva ancora `hasCalculator: true` (e
+// il valore finisce in articles.json). Il ramo `localNewsSource` vale ora anche
+// per canton-ti, e SOLO per le notizie locali del Ticino che la sezione ammette.
+
+const CRONACA_TI = 'Rapina in una gioielleria di Lugano: due uomini hanno minacciato la commessa e sono fuggiti con alcuni orologi. La polizia cantonale ha aperto un\'inchiesta e ha arrestato un sospetto a Paradiso. Il Ministero pubblico ha confermato il fermo di un uomo.';
+const CRONACA_VARESE = 'Rapina in una gioielleria di Varese: due uomini hanno minacciato la commessa e sono fuggiti con alcuni orologi. I carabinieri hanno arrestato un sospetto a Gallarate.';
+
+function cantonPrompt(section, pageContent) {
+  const profile = buildCantonProfile(section, { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
+  return assemble({
+    pageContent,
+    url: 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+    IS_FRONTALIERE: false,
+    IS_CANTON: true,
+    CANTON_LINES: cantonPromptLines(profile),
+    SECTION_NAME: section,
+    isCantonLocalNewsWithoutFrontaliereAngle: cantonLocalNewsPredicate(profile),
+    sourceContext: {
+      headline: 'Rapina in gioielleria',
+      relatedHeadlines: [],
+      _generationAttempt: 1,
+      _generationAttemptMax: 6,
+      _minItalianWords: 900,
+      _primaryLocale: 'it',
+    },
+  });
+}
+
+test('canton-ti: una cronaca locale del Ticino prende il ramo cronaca (hasCalculator false, nessuna CTA obbligatoria)', () => {
+  const ti = cantonPrompt('canton-ti', CRONACA_TI);
+  assert.match(ti.prompt, /"hasCalculator": false/);
+  assert.doesNotMatch(ti.prompt, /"hasCalculator": true/);
+  assert.match(ti.prompt, /hasCalculator: false per cronaca locale/);
+  assert.doesNotMatch(ti.prompt, /hasCalculator: true sempre/);
+  assert.match(ti.prompt, /REGOLA EDITORIALE FONDAMENTALE — CRONACA LOCALE:/);
+  assert.match(ti.prompt, /body2 = CONTESTO O CONFRONTO: spiega un elemento locale documentato/);
+  assert.match(ti.prompt, /body3 = ALTRI FATTI O LIMITI/);
+  assert.match(ti.prompt, /CTA: nessuna CTA obbligatoria/);
+  assert.match(ti.prompt, /LINK INTERNI — sintassi ESCLUSIVA `\[testo\]\(nav:azione\)`, SOLO se pertinenti alla notizia: nessun minimo/);
+  assert.match(ti.prompt, /Cronaca locale: nomina luoghi, enti e persone della fonte/);
+  assert.doesNotMatch(ti.prompt, /Almeno 6 dei seguenti termini/);
+  assert.match(ti.prompt, /body1": "Cronaca locale/);
+  assert.ok(ti.estTokens <= PROMPT_TOKEN_CEILING, `prompt cronaca TI a ${ti.estTokens} token`);
+  // Solo il Ticino: nel ramo cantonale non compaiono le province italiane della sezione frontaliere.
+  const block = ti.prompt.slice(ti.prompt.indexOf('REGOLA EDITORIALE FONDAMENTALE — CRONACA LOCALE:'));
+  assert.match(block.slice(0, 400), /in Ticino: il nesso richiesto da REGOLA #0 è il luogo/);
+  assert.doesNotMatch(block.slice(0, 400), /Varese, Como e VCO/);
+  const messages = ti.llmMessages.map((m) => m.content).join('\n');
+  assert.match(messages, /di cronaca locale in Ticino(?! e nelle province)/);
+  assert.doesNotMatch(messages, /nelle province di Varese, Como e VCO/);
+  // La REGOLA #0 cantonale resta quella del cantone, gia' allineata alla cronaca locale.
+  assert.match(ti.prompt, /Cronaca locale NEL Canton Ticino: cronaca nera, incidenti stradali, sport, cultura ed eventi/);
+});
+
+test('canton-ti: una notizia che non e\' cronaca locale del Ticino resta sul ramo cantonale di prima', () => {
+  const ti = cantonPrompt('canton-ti', NEWS_PAGE_CONTENT);
+  assert.match(ti.prompt, /"hasCalculator": true/);
+  assert.match(ti.prompt, /hasCalculator: true sempre/);
+  assert.doesNotMatch(ti.prompt, /REGOLA EDITORIALE FONDAMENTALE — CRONACA LOCALE:/);
+  assert.match(ti.prompt, /REGOLA EDITORIALE FONDAMENTALE — TEMI NAZIONALI SVIZZERI/);
+  // Cronaca delle province italiane: per canton-ti non e' cronaca locale (a differenza di frontaliere).
+  const varese = cantonPrompt('canton-ti', CRONACA_VARESE);
+  assert.match(varese.prompt, /"hasCalculator": true/);
+  assert.doesNotMatch(varese.prompt, /CRONACA LOCALE:/);
+});
+
+test('un altro cantone (zh) con la stessa cronaca resta sul ramo cantonale di prima', () => {
+  const zhProfile = buildCantonProfile('canton-zh', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
+  const predicate = cantonLocalNewsPredicate(zhProfile);
+  assert.equal(predicate(CRONACA_TI), false, 'localNews e\' falso fuori da canton-ti');
+  const zh = cantonPrompt('canton-zh', 'Raub in einem Juweliergeschäft in Zürich: zwei Männer bedrohten die Verkäuferin. Die Stadtpolizei nahm einen Verdächtigen fest.');
+  assert.match(zh.prompt, /"hasCalculator": true/);
+  assert.doesNotMatch(zh.prompt, /CRONACA LOCALE:/);
+  assert.equal(cantonLocalNewsPredicate(buildCantonProfile('canton-ti', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] }))(CRONACA_TI), true);
+});
+
+// Review PR #106 (06:23Z), rilievo 1: il ramo di create-article.mjs passa il testo GREZZO e il predicato restringe da se'.
+test('canton-ti: il ramo della cronaca locale non tratta come ticinese il fiume o un toponimo italiano con «Ticino»', () => {
+  const ti = cantonLocalNewsPredicate(buildCantonProfile('canton-ti', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] }));
+  assert.equal(ti('Fiume Ticino: incidente a Pavia'), false);
+  assert.equal(ti('Incidente a Marano Ticino, strada chiusa'), false);
+  assert.equal(ti('Incidente a Bellinzona, strada chiusa'), true);
+  assert.equal(ti('Fiume Ticino: incidente a Bellinzona'), true);
 });
 
 // ═══ Contratto del gate di originalita' nel prompt di GENERAZIONE ═════════

@@ -1252,8 +1252,8 @@
       "reason": "Validatore del profilo editoriale corpus-only delle 24 sezioni cantonali (generator/data/canton-sections.json, D14 del piano sezioni cantonali): copertura dei gruppi di canton-url-slugs.json, URL https unici per cantone, DEAD_NEWS_DOMAINS e liste globali lette dal sorgente di create-article.mjs, policy robots D10 anche fra cantoni, cronMinute unici e fuori dai minuti di generate-article.yml, budget D19. Eseguito su ogni PR da generator/tests/canton-sections.test.mjs. Non esiste sul sito e non deve: il profilo, le fonti per cantone e il generatore che le consuma vivono solo nel corpus; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "403b6f7029b0818c",
-        "alignedAt": "2026-10-05"
+        "corpus": "821e0fea115b1c14",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1764,8 +1764,8 @@
       "reason": "Collector F0 delle metriche di cadenza, admission, fanout, esaurimento retry, chiamate LLM e dedup per il generatore del corpus; il sito consuma l'API e non possiede le run o i registry sorgente misurati.",
       "baseline": {
         "site": null,
-        "corpus": "b22410267bd9ac03",
-        "alignedAt": "2026-12-01"
+        "corpus": "f7760d1b605c7104",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3664,8 +3664,8 @@
       "reason": "Gate deterministico del nesso editoriale degli articoli generati: vive col generatore, che esiste solo qui.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-02"
+        "corpus": "61ee69ebc54f4b20",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3734,7 +3734,7 @@
       "reason": "La sezione cantonale vista da create-article.mjs (P6b del piano sezioni cantonali): voci di ARTICLE_SECTION_CONFIGS per le 24 sezioni `kind: canton` del core (path di registro, slug, meta e corpi da ARTICLE_SECTION_CORE_ALL, profilo da generator/data/canton-sections.json), gate D16 (`enabled` nel profilo o CANTON_ARTICLE_SECTIONS_ENABLED da Remote Config), stato per sezione D18 sotto data/sections/<id>/ e i suoi argomenti per rebase-onto-remote.sh, scheletri dei file al primo articolo, lessico di ammissione DE/FR e testi di prompt del cantone. Corpus-only: la generazione e il profilo editoriale vivono solo qui; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "744d232ece7f593e",
+        "corpus": "7cbbf30a10a953d2",
         "alignedAt": "2026-12-06"
       }
     },
@@ -6861,8 +6861,8 @@
       "reason": "Cronaca locale che la sezione frontaliere pubblica anche senza angolo frontaliere (cronaca nera, incidenti stradali, sport, cultura ed eventi), decisione del proprietario del 2026-09-25: il genere (radici a inizio parola sul testo normalizzato) E il luogo (Ticino dall'elenco BFS di generator/data/ticino-municipalities.json, i nomi comuni solo dopo una preposizione di luogo; comuni di confine delle sole province VA, CO e VB dall'indice di topic-coverage-guard.mjs), legati frase per frase: il luogo piu' vicino al genere, introdotto da una preposizione di luogo dell'evento o come dateline, decide dove e' avvenuto il fatto (un luogo al genitivo, organizzatore o proprietario, decide solo se la frase non ne nomina uno dell'evento); un demonimo («un ticinese») o un fiume («sul Ticino») non lo collocano, e lo sport si colloca con il luogo della squadra, non con quello della partita. Sulla sezione frontaliere una headline che isLocalNews ancora anche il gate geografico della scansione (filterByAnchor). In create-article.mjs aggiunge un segnale all'ammissione (hasAdmissionSignal / countAdmissionHits) e decide il ramo cronaca del prompt, dell'espansione, di CTA e link interni e del controllo di densita'. Corpus-only per la stessa ragione di fact-check-response.mjs: la generazione gira solo in questo repo.",
       "baseline": {
         "site": null,
-        "corpus": "a7f8c2fd15299d56",
-        "alignedAt": "2026-10-05"
+        "corpus": "96adb27415ef9207",
+        "alignedAt": "2026-12-06"
       }
     },
     {
