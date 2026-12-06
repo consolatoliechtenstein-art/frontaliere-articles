@@ -133,19 +133,49 @@ const withSep = (source) => source.replace(/\\s[+*]/gu, SEP);
  */
 const FRIBOURG_SWISS_SIGNAL_RE = new RegExp(
   `${BEFORE}(?:fribourg\\p{L}*|kantons?\\s+freiburg|canton\\s+(?:de\\s+|d['’]\\s*)?fribourg|`
-  + 'freiburger\\s+nachrichten|sensebezirk|sensler|saanebezirk|seebezirk|greyerz(?:bezirk)?|gruy[eè]re|gl[aâ]ne|veveyse|'
-  + 'bulle|murten|morat|d[uü]dingen|romont|estavayer(?:-le-lac)?|t[aä]fers|kerzers|plaffeien|villars-sur-gl[aâ]ne|'
+  + 'freiburger\\s+nachrichten|sensebezirk|sensler|saanebezirk|greyerz(?:bezirk)?|veveyse|'
+  + 'murten|morat|d[uü]dingen|romont|estavayer(?:-le-lac)?|t[aä]fers|kerzers|plaffeien|villars-sur-gl[aâ]ne|'
   + 'givisiez|granges-paccot|ch[aâ]tel-saint-denis|courtepin|w[uü]nnewil|b[oö]singen|gurmels|ueberstorf|'
   + `gott[eé]ron|hfr|hocheyfrib)${AFTER}`,
   'iu',
 );
 
 /**
+ * Segnali toponimici di Friburgo che sono ANCHE parole comuni (tedesco, francese):
+ * «Bulle» (poliziotto, toro; «bulle» in francese), «Gruyère» (il formaggio),
+ * «Seebezirk» (distretto «del lago», generico), «Glâne»/«Glane» (voce del verbo
+ * «glaner»). Valgono solo in forma locativa esplicita (`commonWordToponymAttested`).
+ */
+const FRIBOURG_COMMON_WORD_SIGNAL_RE = new RegExp(`${BEFORE}(?:bulle|gruy[eè]res?|seebezirk|gl[aâ]ne)${AFTER}`, 'iu');
+
+/**
+ * Forma locativa esplicita di un toponimo che e' anche una parola comune: preposizione
+ * (tedesca o francese) subito davanti senza articolo («in Bulle», «à Bulle», «von
+ * Bulle», «en Gruyère», «de la Glâne») o sigla del cantone dopo («Bulle FR», «Bulle
+ * (FR)»). Il nome DEVE avere l'iniziale maiuscola: un nome comune tedesco preceduto
+ * da un articolo o da un aggettivo («der Bulle», «Freiburger Bulle») non e' mai un
+ * toponimo, e il minuscolo francese («une bulle») nemmeno. Un composto («Rotkreuz-
+ * Helfer») non e' il comune.
+ */
+const TOPONYM_LOCATIVE_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:in|bei|nach|aus|von|um|bis|ab|à|de|vers|en|(?:de|dans|en)\s+la|la)\s+$/iu;
+const TOPONYM_SIGLA_AFTER_RE = /^\s*(?:\(\s*(?:ZG|FR)\s*\)|(?:ZG|FR)(?![\p{L}\p{N}]))/u;
+function commonWordToponymAttested(clause, re) {
+  for (const m of clause.matchAll(new RegExp(re.source, 'giu'))) {
+    const end = m.index + m[0].length;
+    if (!/^\p{Lu}/u.test(m[0]) || clause[end] === '-') continue;
+    if (TOPONYM_SIGLA_AFTER_RE.test(clause.slice(end))) return true;
+    if (TOPONYM_LOCATIVE_BEFORE_RE.test(clause.slice(0, m.index))) return true;
+  }
+  return false;
+}
+
+/**
  * GUARDIA DI GEOGRAFIA CONTRADDITTORIA, generale: un riferimento esplicito fuori
- * dalla Svizzera nella STESSA proposizione. Un segnale che e' anche un toponimo
- * estero («Cham» in Baviera, «Freiburg» in Germania, «Menzingen» nel
- * Baden-Wuerttemberg) non prova il cantone se la proposizione dice che si parla
- * d'altro; un segnale non ambiguo («Baar», «Kanton Zug») resta valido.
+ * dalla Svizzera nella STESSA proposizione. Vale per TUTTI i segnali di comune o
+ * distretto (ZG: `ZUG_COMMUNE_RE`; FR: la guardia debole di Friburgo), perche' un
+ * toponimo puo' avere un omonimo all'estero («Cham» e «Baar» in Baviera, «Menzingen» nel
+ * Baden-Wuerttemberg, «Bösingen»). Ne sono esenti i segnali non toponimici («Kanton
+ * Zug», istituzioni, testate, club) e la sigla («Baar ZG», «Bulle (FR)»).
  * «Deutschschweiz»/«deutschsprachig» non sono Germania: «deutsch» conta solo da
  * parola intera o flessa («deutsche Gemeinde», «deutschen»), «Deutschland» e
  * derivati sempre.
@@ -157,6 +187,12 @@ const FOREIGN_GEOGRAPHY_RE = new RegExp(
   + `breisgau|brisgau|schwarzwald|s[uü]dbaden)${AFTER}`,
   'iu',
 );
+
+/** Segnale positivo di Friburgo: un segnale toponimico univoco o non toponimico, oppure un nome comune in forma locativa. */
+const FRIBOURG_SIGNAL = Object.freeze({
+  test: (clause) => FRIBOURG_SWISS_SIGNAL_RE.test(clause)
+    || commonWordToponymAttested(clause, FRIBOURG_COMMON_WORD_SIGNAL_RE),
+});
 
 const FRIBOURG_BREISGAU_RE = new RegExp(
   `breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]dbaden|sc\\s+freiburg|bundesliga|deutschland|brisgau|${FOREIGN_GEOGRAPHY_RE.source}`,
@@ -213,8 +249,8 @@ const DEFS = Object.freeze({
   },
   FR: {
     names: ['fribourg'],
-    // «Bulle (FR)»: comune del cantone con la sigla fra parentesi («FR» da sola e' anche la Francia).
-    caseSensitive: ['(?:Bulle|Murten|Morat|Düdingen|Romont|Estavayer-le-Lac|Tafers|Kerzers|Plaffeien|Gruyères|Châtel-Saint-Denis|Givisiez|Courtepin|Wünnewil|Bösingen|Gurmels)\\s*\\(FR\\)'],
+    // «Bulle (FR)», «Bulle FR»: comune del cantone con la sigla («FR» da sola e' anche la Francia).
+    caseSensitive: ['(?:Bulle|Murten|Morat|Düdingen|Romont|Estavayer-le-Lac|Tafers|Kerzers|Plaffeien|Gruyères|Châtel-Saint-Denis|Givisiez|Courtepin|Wünnewil|Bösingen|Gurmels)\\s*(?:\\(FR\\)|FR)'],
     // «Freiburger» + sostantivo istituzionale di un elenco CHIUSO (prova positiva). Niente
     // «Gericht» o «Polizei» nudi: Freiburg im Breisgau ha gli stessi.
     explicit: ['kantons?\\s+freiburg', 'freiburger\\s+(?:kanton\\w*|staatsrat|grossrat|grosser\\s+rat|regierungsrat|kantonsrat|kantonspolizei|kantonalbank|kantonsgericht|obergericht|kantonsspital|nachrichten)'],
@@ -222,7 +258,7 @@ const DEFS = Object.freeze({
     demonyms: [`fribourgeois${FR_END}`],
     weakDemonyms: [`freiburger${DE_END}`],
     weakGuard: FRIBOURG_BREISGAU_RE,
-    weakRequire: FRIBOURG_SWISS_SIGNAL_RE,
+    weakRequire: FRIBOURG_SIGNAL,
     strip: [
       'freiburg\\s+(?:im|i\\.?)\\s*(?:breisgau|br\\.?)',
       'fribourg-en-brisgau',
@@ -355,7 +391,7 @@ const ZUG_BLOCK_BEFORE = new Set([
 const ZUG_BLOCK_AFTER = new Set([
   'nach', 'von', 'richtung', 'fährt', 'faehrt', 'fuhr', 'steht',
   'hält', 'haelt', 'hielt', 'rast', 'kollidiert', 'prallt', 'entgleist', 'erfasst', 'verspätet',
-  'verspaetet', 'fällt', 'faellt', 'fallen', 'der',
+  'verspaetet', 'fällt', 'faellt', 'fallen', 'der', 'rollt', 'bremst', 'verkehrt', 'kracht',
 ]);
 
 /**
@@ -437,18 +473,25 @@ const RUND_UM_ZUG_RE = /(?:^|[^\p{L}\p{N}])rund\s+um[\s,;–—-]*$/iu;
  * «Kantonsrat» generici NON bastano (valgono per ogni cantone).
  */
 const ZUG_SIGNAL_RE = new RegExp(
-  `${BEFORE}(?:baar|risch|rotkreuz|h[uü]nenberg|huenenberg|neuheim|ober[aä]geri|unter[aä]geri|`
-  + 'oberaegeri|unteraegeri|[aä]gerital|aegerital|steinhausen|walchwil|zugersee|zugerberg|crypto[\\s-]+valley|'
+  `${BEFORE}(?:zugersee|zugerberg|crypto[\\s-]+valley|`
   + '(?:ev|fc)\\s+zug|(?:kantonspolizei|staatsanwaltschaft|kantonalbank|kantonsgericht|obergericht|strafgericht|'
   + `verwaltungsgericht|kantonsspital|regierungsrat|kantonsrat|stadtrat)\\s+zug)${AFTER}`,
   'iu',
 );
 /**
- * Segnali che sono ANCHE toponimi esteri («Cham» in Baviera, «Menzingen» nel
- * Baden-Wuerttemberg): validi solo se la proposizione non contiene un
- * riferimento esplicito fuori dalla Svizzera (`FOREIGN_GEOGRAPHY_RE`).
+ * Segnali di COMUNE o DISTRETTO del cantone (tutti toponimi, e molti hanno un omonimo
+ * all'estero: «Cham» in Baviera, «Menzingen» nel Baden-Wuerttemberg, «Baar» in Baviera):
+ * validi solo se la proposizione non contiene un riferimento esplicito fuori dalla
+ * Svizzera (`FOREIGN_GEOGRAPHY_RE`). Esenti sono i segnali non toponimici
+ * (`ZUG_SIGNAL_RE`: lago, monte, istituzioni, club, testate) e la sigla `ZUG_SIGLA_RE`.
  */
-const ZUG_HOMONYM_SIGNAL_RE = new RegExp(`${BEFORE}(?:cham|menzingen)${AFTER}`, 'iu');
+const ZUG_COMMUNE_RE = new RegExp(
+  `${BEFORE}(?:baar|cham|risch|h[uü]nenberg|huenenberg|menzingen|neuheim|ober[aä]geri|unter[aä]geri|`
+  + `oberaegeri|unteraegeri|[aä]gerital|aegerital|steinhausen|walchwil)${AFTER}`,
+  'iu',
+);
+/** Comune che e' anche una parola comune: «Rotkreuz» (la Croce Rossa: «Rotkreuz-Helfer»). Solo in forma locativa. */
+const ZUG_COMMON_WORD_COMMUNE_RE = new RegExp(`${BEFORE}rotkreuz${AFTER}`, 'iu');
 /** «Zug ZG», «Zug (ZG)»: la sigla del cantone va in maiuscolo, quindi senza flag `i`. */
 const ZUG_SIGLA_RE = /(?<![\p{L}\p{N}-])Zug\s*(?:\(\s*ZG\s*\)|ZG(?![\p{L}\p{N}]))/u;
 
@@ -552,30 +595,50 @@ function zugLocativeForm(before, after) {
   return false;
 }
 
-/** Segnale cantonale nella proposizione; un omonimo estero (Cham) non vale accanto a un riferimento fuori dalla Svizzera. */
+/** Segnale cantonale nella proposizione; un comune non vale accanto a un riferimento fuori dalla Svizzera. */
 function zugSignalInClause(clause) {
   if (ZUG_SIGNAL_RE.test(clause) || ZUG_SIGLA_RE.test(clause)) return true;
-  return ZUG_HOMONYM_SIGNAL_RE.test(clause) && !FOREIGN_GEOGRAPHY_RE.test(clause);
+  if (FOREIGN_GEOGRAPHY_RE.test(clause)) return false;
+  return ZUG_COMMUNE_RE.test(clause) || commonWordToponymAttested(clause, ZUG_COMMON_WORD_COMMUNE_RE);
+}
+
+/**
+ * Le guardie sul TRENO di «Zug» (una funzione unica, usata da `bareZug` e dalla
+ * rimozione di «Zuger Zug»): articolo o aggettivo davanti, parola da treno subito
+ * dopo (verbi di moto e di stato: «fährt», «entgleist», «fällt aus»), forma
+ * direzionale, «Zug um Zug», testo dopo «Zug:»/«Zug –», lessico ferroviario e
+ * disservizio nel contesto locale. `true` = e' il treno (o una locuzione), non la
+ * citta'. Per «Zuger Zug» (`demonym`) l'articolo o l'aggettivo davanti a «Zuger» non
+ * contano («der Zuger Zug» resta una menzione di Zugo), e il testo prima
+ * della menzione si misura da `headStart`, l'inizio di «Zuger».
+ */
+function zugIsTrain(text, index, length, { demonym = false, headStart = index } = {}) {
+  const before = text.slice(0, index);
+  const after = text.slice(index + length);
+  const lead = text.slice(0, headStart);
+  const next = WORD_AFTER_RE.exec(after)?.[1]?.toLowerCase();
+  if (!demonym) {
+    const prev = WORD_BEFORE_RE.exec(before)?.[1]?.toLowerCase();
+    // «um Zug» e' locativo («rund um Zug», «um Zug» senza articolo), non la locuzione «Zug um Zug».
+    const umLocative = prev === 'um' && (RUND_UM_ZUG_RE.test(before) || !ZUG_UM_BEFORE_RE.test(before));
+    if (prev && ZUG_BLOCK_BEFORE.has(prev) && !umLocative) return true;
+    if (zugAdjectiveBefore(before)) return true;
+  }
+  if (next && ZUG_BLOCK_AFTER.has(next)) return true;
+  if (ZUG_DIRECTIONAL_RE.test(after)) return true;
+  // Unica preposizione ancora bloccata: la locuzione «Zug um Zug».
+  if (ZUG_UM_ZUG_RE.test(after)) return true;
+  if (lead.trim() === '' && ZUG_TITLE_START_RE.test(after) && zugTrainAfterSeparator(after.replace(ZUG_TITLE_SEPARATOR_RE, ''))) return true;
+  const ctx = localContext(text, index, index + length);
+  return ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx);
 }
 
 function bareZug(text) {
   const re = /(?<![\p{L}\p{N}-])Zug(?![\p{L}\p{N}-])/gu;
   for (let m = re.exec(text); m; m = re.exec(text)) {
-    const prev = WORD_BEFORE_RE.exec(text.slice(0, m.index))?.[1]?.toLowerCase();
-    const next = WORD_AFTER_RE.exec(text.slice(m.index + m[0].length))?.[1]?.toLowerCase();
+    if (zugIsTrain(text, m.index, m[0].length)) continue;
     const before = text.slice(0, m.index);
     const after = text.slice(m.index + m[0].length);
-    // «um Zug» e' locativo («rund um Zug», «um Zug» senza articolo), non la locuzione «Zug um Zug».
-    const umLocative = prev === 'um' && (RUND_UM_ZUG_RE.test(before) || !ZUG_UM_BEFORE_RE.test(before));
-    if (prev && ZUG_BLOCK_BEFORE.has(prev) && !umLocative) continue;
-    if (zugAdjectiveBefore(before)) continue;
-    if (next && ZUG_BLOCK_AFTER.has(next)) continue;
-    if (ZUG_DIRECTIONAL_RE.test(text.slice(m.index + m[0].length))) continue;
-    // Unica preposizione ancora bloccata: la locuzione «Zug um Zug».
-    if (ZUG_UM_ZUG_RE.test(text.slice(m.index + m[0].length))) continue;
-    if (before.trim() === '' && ZUG_TITLE_START_RE.test(after) && zugTrainAfterSeparator(after.replace(ZUG_TITLE_SEPARATOR_RE, ''))) continue;
-    const ctx = localContext(text, m.index, m.index + m[0].length);
-    if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
     const clause = localContext(text, m.index, m.index + m[0].length, POSITIVE_WORDS, ZUG_CLAUSE_BREAK_RE);
     if (!zugLocativeForm(before, after) && !zugSignalInClause(clause)) continue;
     return m[0];
@@ -632,12 +695,12 @@ export function findCantonNewsAnchor(code, text) {
   let hay = prepare(text);
   if (!hay.trim()) return null;
   for (const re of def.strip) hay = hay.replace(re, ' ');
-  // «Zuger Zug»: con lessico ferroviario nel contesto e' il treno, non il cantone.
+  // «Zuger Zug»: se vale una guardia del treno e' il treno, non il cantone.
   if (String(code).toUpperCase() === 'ZG') {
-    hay = hay.replace(/(?<![\p{L}\p{N}-])Zuger\s+Zug(?![\p{L}\p{N}-])/giu, (m, off) => {
-      const ctx = localContext(hay, off, off + m.length);
-      return ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx) ? ' ' : m;
-    });
+    // Stesse guardie di «Zug» nudo (`zugIsTrain`): lessico ferroviario, verbi di moto, disservizio.
+    hay = hay.replace(/(?<![\p{L}\p{N}-])Zuger\s+Zug(?![\p{L}\p{N}-])/giu, (m, off) => (
+      zugIsTrain(hay, off + m.length - 3, 3, { demonym: true, headStart: off }) ? ' ' : m
+    ));
   }
   for (const term of def.terms) {
     if (!term.weak || !def.weakGuard) {

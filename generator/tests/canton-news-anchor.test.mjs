@@ -802,15 +802,23 @@ test('review 02:43Z (2): geografia contraddittoria nella stessa proposizione inv
     'Zug und Menzingen in Baden-Württemberg',
     'Zug und Cham in Frankreich',
     'Zug und Cham in der Lombardei',
+    // La classe: ogni comune del cantone, non solo gli omonimi noti (review 03:26Z).
+    'Zug meldet Unfall in Baar in Bayern',
+    'Zug und Baar in Deutschland',
+    'Zug, Baar und Cham in Bayern',
+    'Zug und Steinhausen in Österreich',
+    'Zug und Risch in Frankreich',
+    'Zug und Walchwil in Italien',
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
   }
-  // Un segnale non ambiguo resta valido anche con un riferimento estero nella proposizione.
+  // Un segnale NON toponimico (istituzione, club, lago, sigla) resta valido anche con un riferimento estero.
   for (const text of [
-    'Zug, Baar und Cham in Bayern',
-    'Zug und Baar in Deutschland',
-    'Zug und Steinhausen in Österreich',
     'Zug, Kantonspolizei Zug und Bayern',
+    'Zug: EV Zug gewinnt gegen Deutschland',
+    'Zug und das Crypto Valley in Österreich',
+    'Zug und Zugersee in Bayern',
+    'Zug ZG: Delegation in Deutschland',
     'Zug und Cham',
     'Zug und Menzingen',
     'Zug und Cham in der Deutschschweiz',
@@ -857,4 +865,80 @@ test('review 02:43Z (4): guardia e segnale di «Freiburg» si giudicano sulla st
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern die Bundesliga'), false);
   // Il segnale svizzero in un'altra proposizione non basta, come prima.
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg baut ein Schulhaus, in Murten wird gefeiert'), false);
+});
+
+test('review 03:26Z (1): la guardia di geografia vale per tutti i comuni, non per i segnali non toponimici', () => {
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug kracht in Baar in Bayern'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug meldet Unfall in Baar in Bayern'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug meldet Unfall in Baar'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug meldet Unfall in Baar ZG in Bayern'), true); // sigla: esente
+  assert.equal(hasCantonNewsAnchor('ZG', 'Kantonspolizei Zug: Unfall in Bayern'), true); // istituzione: esente
+  // Friburgo: tutti i comuni passano dalla guardia debole.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans in Murten feiern in Bayern'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans in Murten feiern'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans in Bulle FR feiern in Bayern'), true);
+});
+
+test('review 03:26Z (2): «Zuger Zug» ha le stesse guardie di «Zug» (lessico ferroviario, verbi di moto, disservizio)', () => {
+  for (const text of [
+    'Zuger Zug fährt nach Bayern',
+    'Zuger Zug kracht in Baar in Bayern',
+    'Zug kracht in Baar in Bayern',
+    'Zug kracht in Baar',
+    'Zuger Zug rollt Richtung Zürich',
+    'Zuger Zug entgleist, Fahrplan angepasst',
+    'Zuger Zug fällt aus',
+    'Zuger Zug: fällt aus',
+    'Zuger Zug steht still',
+    'Zuger Zug kollidiert mit Auto',
+    'Zuger Zug nach Luzern',
+    'Der Zuger Zug der SBB',
+    'Zuger Zug mit Verspätung',
+    'Zuger Zug: Störung bei der Einfahrt',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // Il demonimo resta un'ancora quando il «Zug» seguente non e' il treno.
+  for (const text of [
+    'Zuger Regierungsrat in Bayern zu Besuch',
+    'Zuger Zug meldet Unfall in Baar',
+    'Der Zuger Zug ist stolz auf sein Steuerparadies',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+});
+
+test('review 03:26Z (3): i segnali toponimici che sono anche parole comuni chiedono una forma locativa', () => {
+  // Bulle (poliziotto, toro), Rotkreuz (Croce Rossa), Gruyère (formaggio): senza forma locativa non provano il cantone.
+  for (const text of [
+    'Freiburger Bulle verurteilt',
+    'Der Freiburger Bulle wird verurteilt',
+    'Freiburger Polizei: der Bulle verhaftet den Dieb',
+    'Freiburger Käse Gruyère gewinnt Preis',
+    'Freiburger Bezirk Seebezirk wächst',
+    'Freiburger Studenten glane des prix',
+    'Zug meldet Rotkreuz Helfer',
+    'Zug meldet Rotkreuz-Helfer verletzt',
+    'Freiburger une bulle immobilière à Murten gonfle',
+  ].filter((t) => !/Murten/.test(t))) {
+    assert.equal(hasCantonNewsAnchor('FR', text) || hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // Forma locativa (preposizione senza articolo, sigla) o un altro segnale nella stessa proposizione.
+  for (const [code, text] of [
+    ['FR', 'Freiburger Feuerwehr löscht in Bulle einen brennenden Stall'],
+    ['FR', 'Freiburger Feuerwehr löscht à Bulle un stall'],
+    ['FR', 'Der Freiburger Bulle von Bulle wird verurteilt'],
+    ['FR', 'Freiburger Fans in Bulle FR feiern'],
+    ['FR', 'Freiburger Fans in Bulle (FR) feiern'],
+    ['FR', 'Freiburger Bulle verurteilt in Murten'],
+    ['FR', 'Freiburger Käse aus Gruyère gewinnt Preis'],
+    ['FR', 'Freiburger Bauern en Gruyère protestieren'],
+    ['ZG', 'Zug meldet Unfall in Rotkreuz'],
+    ['ZG', 'Zug meldet Rotkreuz ZG'],
+    ['ZG', 'Zug meldet Rotkreuz und Baar'],
+    ['ZG', 'Zug meldet Unfall in Baar'],
+  ]) {
+    assert.equal(hasCantonNewsAnchor(code, text), true, text);
+  }
+  assert.equal(hasCantonNewsAnchor('FR', 'In Bulle (FR) brennt ein Stall'), true);
 });
