@@ -117,7 +117,8 @@
             "q": "In which sectors are the highest nominal increases expected?",
             "a": "The highest nominal increases indicated by UBS are 1.5% for energy, supply and recycling and 1.2% for metals and for chemicals and pharmaceuticals. Most sectors stand at 1%; forecasts are lower for watchmaking and jewelry (0.7%), retail (0.8%) and tourism (0.6%)."
           }
-        ]
+        ],
+        "body1": "## TL;DR\n- UBS forecasts average nominal wages to rise by 1% in 2027.\n- With inflation at 0.8%, real growth would be 0.2%.\n- For the current year, purchasing power is expected to increase by 0.4%.\n\n## Key facts\n- Survey: UBS, 400 companies\n- Nominal average salaries forecast for 2027: 1%\n- Inflation forecast for 2027: 0,8%\n- Estimated real increase: 0,2%\n- Increase in purchasing power in the current year: 0,4%\n\nIn 2027 Swiss companies forecast an average nominal wage increase of 1%. The estimate comes from the periodic survey of UBS, conducted on a sample of 400 companies, and concerns the pay slips of workers, including cross‑border commuters. The value is lower than the 1,1% forecast for the current year. These are forecasts, not increases already acquired for each employee: the source describes an expected average from the companies.\n\n### From nominal to real salary\nThe nominal figure does not take inflation into account. To estimate the real increase, UBS therefore compares it with the expected price increase to consumption: subtracting the 0.8% expected inflation in 2027 from the 1% nominal growth, the result is 0.2%. This is the progression that, according to the estimate, would remain after accounting for the price increase.\n\nThe comparison with the current year shows a slowdown even in purchasing power: for the current period an increase of 0.4% is expected, versus the 0.2% forecast for 2027. The difference between the two values is 0.2 percentage points. UBS also reports that the real growth estimated for 2027 is below the long‑term average, without quantifying that average in this step.\n\nThe inflation forecasts have also been updated. For the current year UBS now estimates an average price increase in Switzerland of 0,7%, against the 0,6% of previous estimates; the revision is linked by the source to the rise in oil prices. For 2027 the consumer price increase is forecast at 0,8%, 0,2 percentage points more than the September forecasts. These values provide the basis for salary calculation, but do not indicate how the pay slip of each worker will change. The differences between sectors and the minimum wage agreements indeed follow distinct data, described below."
       },
       "de": {
         "title": "Schweizer Unternehmen: Löhne dürften 2027 um 1 % steigen",
@@ -135,7 +136,8 @@
             "q": "In welchen Sektoren werden die höchsten nominalen Erhöhungen erwartet?",
             "a": "Die höchsten von UBS angegebenen nominalen Lohnsteigerungen betragen 1,5 % für Energie, Versorgung und Recycling sowie 1,2 % für Metalle sowie für Chemie und Pharma. Die meisten Branchen liegen bei 1 %; die Prognosen fallen für die Uhren- und Schmuckbranche (0,7 %), den Einzelhandel (0,8 %) und den Tourismus (0,6 %) niedriger aus."
           }
-        ]
+        ],
+        "body3": "## Krankenkassenprämien und verfügbares Einkommen\nDie Lohnschätzungen stehen neben den Schätzungen zu den Krankenkassenprämien. UBS rechnet für 2027 mit einem durchschnittlichen Prämienanstieg von 5%. Die Experten des Instituts merken an, dass das moderate Wachstum der Reallöhne die Kaufkraft nur begrenzt stärken dürfte und dass der Prämienanstieg das verfügbare Einkommen schmälern würde. Ihrer Einschätzung nach würde der Anstieg der Gesundheitskosten das Einkommenswachstum um etwa 0,3 Prozentpunkte bremsen und damit den erwarteten Anstieg der Reallöhne übertreffen. Der Vergleich betrifft Größenangaben aus derselben Quelle: eine geschätzte Dämpfung um 0,3 Prozentpunkte und ein erwartetes reales Wachstum von 0,2%.\n\n### Zuversicht der Unternehmen und Arbeitsmarkt\nMit Blick auf die Wirtschaftslage äußern die Unternehmen moderaten Optimismus: 49% erwarten eine moderate Erholung, 46% eine Phase der Stagnation und 5% eine Rezession. Die Zuversicht ist in allen Sektoren gestiegen, besonders in der Industrie. Diese Einschätzung schlägt sich jedoch nicht in einer ebenso positiven Prognose zu den Einstellungen nieder: UBS berichtet, dass die Mehrheit der Unternehmen eine unveränderte Arbeitslosenquote und einen stabilen Personalbestand erwartet.\n\nFür das kommende Jahr erwarten 59% der befragten Unternehmen, dass die Beschäftigtenzahl unverändert bleibt; 22% rechnen mit einem Anstieg und 18% mit einem Rückgang. Dabei handelt es sich um Antworten der Unternehmen zu ihrem eigenen Personalbestand, nicht um ein Maß für die tatsächliche Zahl der Stellen, die geschaffen oder abgebaut werden. UBS hat die Prognosen für das Wachstum des Bruttoinlandsprodukts ohne Berücksichtigung der Sportereignisse nicht geändert: +1,8% für das laufende Jahr und +1,5% im Jahr 2027.\n\nNach 2,8% im vergangenen Jahr verorten die Schätzungen die Arbeitslosenquote bei 3,1% im laufenden Jahr und bei 3% im Jahr 2027, mit einem leichten Rückgang gegenüber diesem Jahr. Dabei handelt es sich um Projektionen, während die Prozentsätze zu Personalbeständen und Zuversicht die unter den Unternehmen erhobenen Erwartungen beschreiben. Die Quelle stellt keinen kausalen Zusammenhang zwischen diesen Indikatoren und den Lohnerhöhungen her: Die Prognosen zu Löhnen, Wirtschaftstätigkeit und Arbeitsmarkt werden getrennt dargestellt. Um Vergütung und Preise zu vergleichen, konsultieren Sie [costo della vita in Svizzera](nav:cost-of-living)."
       },
       "fr": {
         "title": "Entreprises suisses : salaires attendus en hausse de 1 % en 2027",
@@ -174,22 +176,21 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "en.body3",
     "de.body1",
-    "de.body2",
-    "de.body3"
+    "de.body2"
   ],
   "createdAt": "2026-12-06T01:53:48.360Z",
-  "updatedAt": "2026-12-06T02:06:11.631Z",
+  "updatedAt": "2026-12-06T02:59:51.297Z",
   "verifiedAt": "2026-12-06T01:53:48.360Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body2",
     "en.faq[0].q",
     "en.faq[0].a",
@@ -199,6 +200,7 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body3",
     "de.faq[0].q",
     "de.faq[0].a",
     "de.faq[1].q",
