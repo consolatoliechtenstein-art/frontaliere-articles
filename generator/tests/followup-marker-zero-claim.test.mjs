@@ -375,6 +375,49 @@ test('una negazione del claim item conserva lo zero esplicito (#2299)', () => {
   assert.equal(droppedExpectation.requiresBucket, false);
 });
 
+test('un item negato come residuo aperto resta uno zero anche con intestazioni duplicate', () => {
+  // PR #115 ha attestato zero item, ma la spiegazione «non resta un item
+  // aperto autonomo» veniva letta come claim positivo perché `aperto` attiva
+  // la regex positiva e `resta` non era nel lessico della negazione. La run
+  // 47595315944 ha quindi lasciato rosso il verifier con item=0 e bucket=[-].
+  const observed = [
+    '## Post-merge follow-up triage: zero outstanding items.',
+    '',
+    'I bullet del body sono chiusi per scelta o concatenati alla PR #21080; non resta un item aperto autonomo.',
+    '',
+    'Live-verification:',
+    '- [ ] Nella prima run schedulata, verificare Remote Config e il PAT.',
+    '- [ ] Confermare che il PAT abbia scope `workflows`.',
+  ].join('\n');
+  const variants = [
+    observed,
+    [
+      '## Post-merge follow-up triage',
+      '## Post-merge follow-up triage: zero outstanding items.',
+      '- I rilievi sono chiusi per scelta: NON RIMANE alcun item aperto — l’esito è definitivo.',
+    ].join('\n'),
+    observed.replace(/\n/g, '\\n'),
+  ];
+
+  for (const marker of variants) {
+    const expectation = triageMarkerPersistenceExpectation(marker);
+    assert.deepEqual(expectation.items, [], marker);
+    assert.deepEqual(expectation.buckets, [], marker);
+    assert.equal(expectation.explicitZero, true, marker);
+    assert.equal(expectation.requiresBucket, false, marker);
+    let reads = 0;
+    assert.equal(verifyTriageMarkerPersistence(marker, 115, () => { reads += 1; return null; }), true, marker);
+    assert.equal(reads, 0, 'uno zero esplicito senza bucket non deve fare letture REST');
+  }
+
+  const liveItem = triageMarkerPersistenceExpectation([
+    '## Post-merge follow-up triage: zero outstanding items.',
+    '- Resta un item aperto da lavorare.',
+  ].join('\n'));
+  assert.equal(liveItem.explicitZero, false, 'un residuo affermato resta un claim positivo');
+  assert.equal(liveItem.requiresBucket, true);
+});
+
 test('un claim item positivo nella stessa riga resta fail-closed anche con una negazione (#2299)', () => {
   for (const line of [
     '- Non viene creato un item concorrente, ma viene creato un item distinto.',
