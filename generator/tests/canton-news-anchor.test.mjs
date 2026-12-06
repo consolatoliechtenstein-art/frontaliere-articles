@@ -31,12 +31,8 @@ const profileOf = (code) => buildCantonProfile(sectionOf(code), { nationalTopica
 
 /** Titoli reali dei feed (R1, 2026-12-04/05) che nominano il cantone e che l'ancora vecchia perdeva. */
 const REAL_TITLES = [
-  ['ZG', 'Zug verteilt 150 Millionen – die Nachfrage liegt bei über einer Milliarde'],
-  ['ZG', 'Zug will 900 Millionen Franken mit einem Zukunftskapital sichern'],
-  ['ZG', 'In Zug finden selbst gut Qualifizierte keinen Job mehr'],
   ['ZG', 'Unbekannte verschmieren frisch renoviertes Zuger Schloss'],
   ['ZG', 'Zuger Mitte-Ständerat Peter Hegglin tritt 2027 nicht mehr an'],
-  ['ZG', 'Wegen Kraneinsatz: Poststrasse in Zug in beiden Richtungen gesperrt'],
   ['LU', 'Mercosur-Gegner scheitern im Luzerner Kantonsrat'],
   ['LU', 'Massnahme gegen Hitze: Luzerns Stadtrat will Sprühnebel-Anlagen aufstellen'],
   ['ZH', 'Zürcher Parteien wollen Sonnenblumen-Bändel überall im Kanton'],
@@ -71,6 +67,27 @@ const REAL_TITLES = [
   ['APPENZELLO', 'Innerrhoden beteiligt sich an Justiz-Digitalisierung'],
   ['BASILEA', 'Basler Polizei verstärkt nach Vorfällen ihre Präsenz bei Schulen'],
 ];
+
+/**
+ * Titoli reali con «Zug» NUDO e nessun segnale cantonale specifico nella stessa
+ * proposizione: con la prova positiva NON sono piu' ancorati (falso negativo
+ * accettato per scelta, vedi il body della PR). Prima della prova positiva lo erano.
+ */
+const ACCEPTED_FALSE_NEGATIVES = [
+  ['ZG', 'Zug verteilt 150 Millionen – die Nachfrage liegt bei über einer Milliarde'],
+  ['ZG', 'Zug will 900 Millionen Franken mit einem Zukunftskapital sichern'],
+  ['ZG', 'In Zug finden selbst gut Qualifizierte keinen Job mehr'],
+  ['ZG', 'Wegen Kraneinsatz: Poststrasse in Zug in beiden Richtungen gesperrt'],
+];
+
+test('titoli reali con «Zug» nudo senza segnale cantonale: falso negativo accettato', () => {
+  for (const [code, title] of ACCEPTED_FALSE_NEGATIVES) {
+    assert.equal(hasCantonNewsAnchor(code, title), false, `${code}: ${title}`);
+  }
+  // Gli stessi titoli con un segnale specifico nella stessa proposizione ancorano.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Baar verteilen 150 Millionen – die Nachfrage liegt bei über einer Milliarde'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Wegen Kraneinsatz: Poststrasse in Zug (ZG) in beiden Richtungen gesperrt'), true);
+});
 
 test('titoli reali dei feed: ora ancorati al cantone della loro sezione', () => {
   for (const [code, title] of REAL_TITLES) {
@@ -118,7 +135,7 @@ test('forme formali: Kanton X, Stadt X, canton de X, ville de X', () => {
     ['ZG', 'Stadt Zug baut ein neues Schulhaus'],
     ['ZG', 'Der Zug entgleist im Kanton Zug'],
     ['FR', 'Kanton Freiburg erhöht die Prämienverbilligung'],
-    ['FR', 'Stadt Freiburg plant ein neues Quartier im Kanton'],
+    ['FR', 'Stadt Freiburg plant ein neues Quartier in Bulle'],
     ['FR', 'Le canton de Fribourg adopte son budget'],
     ['JU', 'Kanton Jura erhöht den Mindestlohn'],
     ['JU', 'Le canton du Jura adopte son budget'],
@@ -157,10 +174,10 @@ test('«Zug» treno: non e\' il cantone', () => {
 
 test('confine del titolo e locuzione locativa «rund um Zug»', () => {
   for (const text of [
-    'Zug: Der Stadtrat plant neue Wohnungen',
-    'Zug – Der Stadtrat plant neue Wohnungen',
-    'Rund um Zug entstehen neue Wohnungen',
-    'RUND UM Zug: Neue Wohnungen geplant',
+    'Zug: Der Stadtrat plant neue Wohnungen in Cham',
+    'Zug – Der Stadtrat plant neue Wohnungen in Cham',
+    'Rund um Zug und Baar entstehen neue Wohnungen',
+    'RUND UM Zug: Neue Wohnungen in Baar geplant',
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
   }
@@ -189,12 +206,21 @@ test('«Zug» nudo: Fahrplan generico, orari e ritardi sono contesto ferroviario
   }
   // «später», «kommt», «bleibt» da soli non sono ferroviari.
   for (const text of [
+    'Zug: Entscheid in Baar kommt später',
+    'Zug: Gemeinde Cham entscheidet später über das Budget',
+    'Zug und Cham bleiben Steuerparadies',
+    'Zug und Baar verteilen 150 Millionen',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // Senza un segnale cantonale specifico gli stessi titoli non ancorano (prova positiva).
+  for (const text of [
     'Zug: Entscheid kommt später',
     'Zug: Gemeinde entscheidet später über das Budget',
     'Zug bleibt Steuerparadies',
     'Zug verteilt 150 Millionen',
   ]) {
-    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
   }
 });
 
@@ -221,17 +247,17 @@ test('«Zug» nudo: contesti ferroviari come «im Fernverkehr» non ancorano, «
   }
   // «Verkehr» non e' ferroviario: sono notizie di Zugo.
   for (const text of [
-    'Zug: Verkehrschaos nach Unfall auf der Baarerstrasse',
-    'Verkehr in Zug: Neue Tempo-30-Zonen kommen',
-    'Zug: Mehr Verkehr auf der Autobahn erwartet',
-    'Zug: Verkehr im Zentrum wegen Baustelle gesperrt',
-    'Zug: Lokale Firmen wachsen',
+    'Zug: Verkehrschaos nach Unfall in Baar',
+    'Verkehr in Zug und Cham: Neue Tempo-30-Zonen kommen',
+    'Zug: Mehr Verkehr auf der Autobahn bei Baar erwartet',
+    'Zug ZG: Verkehr im Zentrum wegen Baustelle gesperrt',
+    'Zug: Lokale Firmen in Cham wachsen',
     'Zug: Trainer des EV Zug entlassen',
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
   }
   // Un'altra frase con lessico ferroviario non spegne la menzione.
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen. Der Fernverkehr der SBB wird ausgebaut.'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Baar verteilen 150 Millionen. Der Fernverkehr der SBB wird ausgebaut.'), true);
 });
 
 test('esclusioni dei falsi amici: spazio, trattino, trattino Unicode e composti', () => {
@@ -309,14 +335,14 @@ test('«Freiburg»: la guardia guarda la frase della menzione, non il lead inter
   // Rilievo della review: una menzione estranea nel lead non deve spegnere il match svizzero.
   assert.equal(
     hasCantonNewsAnchor('FR', withLead(
-      'Freiburger Regierung erhöht die Prämienverbilligung für Familien',
+      'Freiburger Staatsrat erhöht die Prämienverbilligung für Familien',
       'Der Staatsrat hat das Budget verabschiedet. Im Sport gewinnt der Verein in der Bundesliga gegen Bayern München.',
     )),
     true,
   );
   assert.equal(
     hasCantonNewsAnchor('FR', withLead(
-      'Freiburger Regierung erhöht die Prämienverbilligung für Familien im ganzen Kanton, die Vorlage kommt im Frühling vors Parlament',
+      'Freiburger Regierung erhöht die Prämienverbilligung für Familien in Bulle und Murten, die Vorlage kommt im Frühling vors Parlament',
       'Beim Fussball spielt Deutschland eine Rolle, die Bundesliga ist weit weg.',
     )),
     true,
@@ -330,7 +356,7 @@ test('«Freiburg»: la guardia guarda la frase della menzione, non il lead inter
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Studenten im Schwarzwald unterwegs'), false);
   // Una menzione guardata non cancella una seconda, non guardata, piu' lontana.
   assert.equal(
-    hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen. Die Freiburger Regierung im Kanton hat gestern das Budget verabschiedet'),
+    hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga überzeugen. Die Freiburger Regierung in Bulle hat gestern das Budget verabschiedet'),
     true,
   );
 });
@@ -343,16 +369,23 @@ test('«Freiburg» debole: serve un segnale POSITIVO svizzero o cantonale nel co
     'Freiburger Stadtrat beschliesst das Budget 2027',
     'Freiburger Studierende protestieren gegen die Mieten',
     'Stadt Freiburg erhöht die Parkgebühren ab Januar',
+    // Un «Kanton» GENERICO non e' un segnale: puo' essere un altro cantone (rilievo della review).
+    'Freiburger Regierung erhöht die Gebühren im Kanton',
+    'Freiburger Unternehmen protestieren gegen Steuerplan im Kanton Aargau',
+    'Stadt Freiburg plant ein neues Quartier im Kanton',
+    'Freiburger Verein im Kanton Bern feiert Jubiläum',
+    'Les Freiburger du canton de Vaud',
   ]) {
     assert.equal(hasCantonNewsAnchor('FR', text), false, text);
   }
-  // Con un segnale positivo nel contesto (cantone, distretti, citta', Svizzera, CHF) ancora.
+  // Con un segnale positivo SPECIFICO nella stessa proposizione (Kanton Freiburg, comuni, distretti) ancora.
   for (const text of [
-    'Freiburger Regierung erhöht die Gebühren im Kanton',
     'Freiburger Fussballer überzeugen in Bulle',
     'Freiburger Verein in Düdingen feiert Jubiläum',
     'Freiburger Gemeinden im Sensebezirk fusionieren',
     'Freiburger Staatsrat beschliesst das Budget',
+    'Freiburger Regierungsrat und Kantonspolizei im Einsatz',
+    'Freiburger Unternehmen protestieren gegen Steuerplan im Kanton Freiburg',
     'Freiburger Bauern in Murten klagen über die Preise',
     'Stadt Freiburg im Sensebezirk erhöht die Parkgebühren',
   ]) {
@@ -361,7 +394,7 @@ test('«Freiburg» debole: serve un segnale POSITIVO svizzero o cantonale nel co
   // Il segnale positivo non scavalca la guardia negativa nel contesto della menzione.
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga, ein Schweizer Trainer'), false);
   // Il segnale positivo deve essere VICINO alla menzione, non in un'altra frase.
-  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Regierung erhöht die Gebühren. Im Kanton Bern bleibt alles gleich.'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Regierung erhöht die Gebühren. In Bulle bleibt alles gleich.'), false);
   // Nome inequivocabile e riferimenti espliciti restano forti, senza altro segnale.
   assert.equal(hasCantonNewsAnchor('FR', 'Fribourg: Neues Quartier geplant'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Kanton Freiburg plant ein neues Quartier'), true);
@@ -392,14 +425,14 @@ test('«Zug» nudo: il lessico ferroviario conta solo nel contesto della menzion
   // Stesso caso del rilievo: lessico da treno in un'altra frase o lontano dalla menzione.
   assert.equal(
     hasCantonNewsAnchor('ZG', withLead(
-      'Zug verteilt 150 Millionen Franken an Unternehmen',
+      'Zug und Baar verteilen 150 Millionen Franken an Unternehmen',
       'Die Regierung hat den Beschluss gefasst. Die SBB bauen den Bahnhof und die Gleise um.',
     )),
     true,
   );
   assert.equal(
     hasCantonNewsAnchor('ZG', withLead(
-      'Zug verteilt 150 Millionen Franken an Unternehmen und Gemeinden im ganzen Kanton, die Nachfrage ist gross',
+      'Zug und Baar verteilen 150 Millionen Franken an Unternehmen und Gemeinden im ganzen Kanton, die Nachfrage ist gross',
       'Gleichzeitig meldet die SBB Verspätungen auf der Strecke.',
     )),
     true,
@@ -407,12 +440,12 @@ test('«Zug» nudo: il lessico ferroviario conta solo nel contesto della menzion
   // Nel contesto della menzione resta treno.
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung auf der Strecke'), false);
   // «SBB» e' a 8 parole dalla menzione: fuori dal contesto locale, e il titolo nomina davvero Zugo.
-  assert.equal(hasCantonNewsAnchor('ZG', 'Neuer SBB-Fahrplan: Das ändert sich in Luzern und Zug'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Neuer SBB-Fahrplan: Das ändert sich in Luzern, Baar und Zug'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'SBB-Fahrplan: Das ändert sich in Zug'), false);
   assert.equal(hasCantonNewsAnchor('ZG', withLead('Zug entgleist', 'Die Lok kippt auf die Seite.')), false);
   assert.equal(hasCantonNewsAnchor('ZG', withLead('Der Zug nach Basel', 'Die SBB melden eine Verspätung.')), false);
   // Ogni menzione si giudica da sola: la seconda, senza lessico da treno, ancora.
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung. In Zug verteilt der Kanton Geld an Firmen'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: SBB meldet Störung. In Zug und Baar verteilt der Kanton Geld an Firmen'), true);
 });
 
 test('«Basel» (BS e BL nello stesso gruppo) contro Basilea III e gli omonimi', () => {
@@ -525,8 +558,11 @@ test('review RV-3: CHF non prova Friburgo, «Zug» seguito da preposizione resta
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Verein zahlt 5000 CHF für das Stadion'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg plant ein neues Quartier mit 40 Millionen CHF'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg plant ein neues Quartier in Düdingen mit 40 Millionen CHF'), true);
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf Platz eins im Steuervergleich'), true);
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug aus dem Steuerranking gestrichen'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Baar auf Platz eins im Steuervergleich'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug ZG aus dem Steuerranking gestrichen'), true);
+  // Senza segnale cantonale specifico: falso negativo accettato (prova positiva).
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf Platz eins im Steuervergleich'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug aus dem Steuerranking gestrichen'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'der Zug aus Zürich hatte Verspätung'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug um Zug zum Erfolg'), false);
 });
@@ -550,11 +586,58 @@ test('review RV-3 (3): trattato di Basilea, «Zug» direzionale, Friburgo con le
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug in Richtung Basel fährt ab'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug aus Zürich kommt verspätet an'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug aus Basel fährt ein'), false);
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf Platz eins im Steuervergleich'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Cham auf Platz eins im Steuervergleich'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Staatsrat beschliesst das Budget'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Nachrichten melden Rekord'), true);
   assert.equal(hasCantonNewsAnchor('FR', 'Die Freiburger Altstadt lockt Touristen, auch aus der Schweiz'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Altstadt in der Schweiz beliebt'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Gemeinden fusionieren, Bern schaut zu'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Vereine in Bulle feiern'), true);
+});
+
+test('prova positiva (review 01:50Z): i due controesempi non ancorano, i segnali specifici si', () => {
+  // Controesempi della review: nessun segnale cantonale specifico, nessuna ancora.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf der Strecke fällt aus; ÖV betroffen'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Unternehmen protestieren gegen Steuerplan im Kanton Aargau'), false);
+  assert.equal(hasCantonNewsAnchor('AG', 'Freiburger Unternehmen protestieren gegen Steuerplan im Kanton Aargau'), true);
+  // Segnali specifici: ancora.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Der Zuger Regierungsrat senkt die Steuern'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Kanton Freiburg erhöht die Prämienverbilligung'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Staatsrat beschliesst das Budget'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Unfall in Bulle (FR): Zwei Verletzte'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Unfall in Baar (ZG): Zwei Verletzte'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Einbruch in Cham ZG: Täter flüchtig'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Kantonspolizei Zug sucht Zeugen'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug ZG: Neue Ampel am Postplatz'), true);
+  // «(FR)» da sola non e' il cantone: la Francia, o un comune estraneo.
+  assert.equal(hasCantonNewsAnchor('FR', 'Match in Paris (FR): Lyon gewinnt'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Gesperrt: Strasse in Marly (FR)'), false);
+});
+
+test('prova positiva: «Kanton» e «canton» generici non bastano, serve il nome di QUEL cantone', () => {
+  for (const text of [
+    'Freiburger Verein im Kanton Bern feiert Jubiläum',
+    'Freiburger Studenten im Kanton protestieren',
+    'Zug im Kanton Luzern: Neuer Fahrplan',
+    'Zug verteilt 150 Millionen an alle Gemeinden im Kanton',
+    'Stadt Freiburg im Kanton Aargau erhöht die Gebühren',
+  ]) {
+    assert.equal(hasCantonNewsAnchor(text.startsWith('Zug') ? 'ZG' : 'FR', text), false, text);
+  }
+});
+
+test('prova positiva: il segnale deve stare nella STESSA proposizione di «Zug»', () => {
+  // Segnale in un'altra proposizione (punto, punto e virgola): non lega «Zug».
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen. Die Gemeinde Baar baut ein Schulhaus.'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt 150 Millionen; in Baar wird gebaut'), false);
+  // Elenco con virgole: stessa proposizione.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug, Baar und Cham verteilen 150 Millionen'), true);
+  // Segnale oltre la finestra di 10 parole: no.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug verteilt zwei drei vier fünf sechs sieben acht neun zehn elf Millionen in Baar'), false);
+});
+
+test('prova positiva: un omonimo di un altro paese non e\' il segnale', () => {
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Cham in Bayern: Neue Strasse eröffnet'), true); // limite noto: Cham bavarese accanto a Zug
+  assert.equal(hasCantonNewsAnchor('ZG', 'Cham in Bayern: Neue Strasse eröffnet'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Baar im Schwarzwald: Neue Strasse eröffnet'), false);
 });

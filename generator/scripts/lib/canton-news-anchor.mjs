@@ -32,12 +32,36 @@
  *     (anche «canton d'Uri», «République et canton du Jura»), che sciolgono
  *     gli omonimi: «Kanton Bern», «Stadt Zug», «canton du Jura».
  *
- * ## Falsi amici (precisione prima del richiamo)
+ * ## Prova positiva per i nomi ambigui (precisione prima del richiamo)
  *
- *   - «Zug» e' anche il TRENO: il nome nudo conta solo senza articolo davanti
- *     («der/im/am Zug»), senza verbo o preposizione da treno dietro («Zug
- *     entgleist», «Zug nach Basel») e senza lessico ferroviario nel testo;
- *     «Kanton Zug» e «Stadt Zug» contano sempre;
+ * Un nome ambiguo (Zug, Freiburg/Freiburger) vale come ancora SOLO se un
+ * segnale cantonale SPECIFICO e CHIUSO lo lega al cantone nella stessa
+ * proposizione; le liste di esclusioni (treno, Breisgau…) restano come guardia
+ * in piu', ma non sono piu' l'unica difesa. Si accetta qualche falso negativo
+ * pur di non far entrare notizie estranee. Il segnale e':
+ *
+ *   - un comune o distretto del cantone di un elenco chiuso (Baar, Cham, Bulle,
+ *     Murten, Sensebezirk…), anche con la sigla («Bulle (FR)», «Baar ZG»);
+ *   - «Kanton/canton Zug|Freiburg|Fribourg» (un «Kanton» generico, cioe' non
+ *     seguito dal nome di quel cantone, NON basta);
+ *   - «Zuger»/«Freiburger» seguito da un sostantivo istituzionale di un elenco
+ *     chiuso (Staatsrat, Grossrat, Regierungsrat, Kantonsrat, Kantonspolizei,
+ *     Kantonalbank, Nachrichten…); «Zuger» e' un demonimo senza altro omonimo
+ *     che il treno («Zuger Zug», escluso a parte) e ancora anche da solo;
+ *   - il nome di una testata o di un club locale («Freiburger Nachrichten», «EV
+ *     Zug», «Gottéron», «Crypto Valley»).
+ *
+ * «Zug» nudo non e' mai un'ancora da solo: serve «Kanton/Stadt Zug», «Zug ZG» o
+ * un segnale della stessa proposizione (`ZUG_SIGNAL_RE`), e in piu' nessuna
+ * delle guardie sul treno. Gli altri omonimi («Bern», «Jura», «Uri») sono GIA' a
+ * prova positiva: valgono solo con «Kanton/Stadt/canton de X» o col demonimo.
+ *
+ * ## Falsi amici
+ *
+ *   - «Zug» e' anche il TRENO: oltre alla prova positiva, il nome nudo non conta
+ *     con articolo davanti («der/im/am Zug»), con verbo o preposizione da treno
+ *     dietro («Zug entgleist», «Zug nach Basel») o con lessico ferroviario nel
+ *     testo; «Kanton Zug» e «Stadt Zug» contano sempre;
  *   - «Bern»/«Berne» nudi e «Bundesbern» sono la politica federale: contano
  *     solo «Kanton/Stadt Bern», «canton de Berne», «Berner», «bernois»; il
  *     «Berner Sennenhund» e la «Berner Konvention» sono cancellati;
@@ -45,13 +69,14 @@
  *     bernese: conta solo «Kanton Jura»/«canton du Jura» o «jurassien»; «arc
  *     jurassien» e «chaîne jurassienne» non sono il cantone;
  *   - «Freiburg» nudo e' anche Friburgo in Brisgovia (Germania): contano solo
- *     «Kanton/Stadt Freiburg», «Fribourg», «fribourgeois», «Freiburger»; le
- *     forme deboli («Stadt Freiburg», «Freiburger») saltano solo se la FRASE
- *     della menzione (±`POSITIVE_WORDS` parole, la finestra del segnale
- *     positivo) nomina Breisgau, Baden-
- *     Württemberg, Schwarzwald, Bundesliga…; una menzione estranea nel lead
- *     non le spegne, e un riferimento esplicito al cantone («Kanton
- *     Freiburg», «Freiburger Kantonsrat», «canton de Fribourg») prevale;
+ *     «Kanton Freiburg», «Fribourg», «fribourgeois», «Freiburger» + sostantivo
+ *     istituzionale, e le forme deboli («Stadt Freiburg», «Freiburger») solo con
+ *     un segnale cantonale SPECIFICO (`FRIBOURG_SWISS_SIGNAL_RE`) entro
+ *     `POSITIVE_WORDS` parole nella stessa proposizione, e solo se la frase della
+ *     menzione non nomina Breisgau, Baden-Württemberg, Schwarzwald, Bundesliga…;
+ *     una menzione estranea nel lead non le spegne, e un riferimento esplicito
+ *     al cantone («Kanton Freiburg», «Freiburger Staatsrat», «canton de
+ *     Fribourg») prevale;
  *   - «Basel» e' la citta' e il cantone, e «Basel-Stadt»/«Basel-Landschaft»
  *     stanno nello stesso gruppo URL (BASILEA); «Basel III», il «Basler
  *     Ausschuss», «Art Basel Miami» e «Neuenburg am Rhein» sono cancellati;
@@ -97,17 +122,21 @@ const SEP = '[\\s\\u2010\\u2011\\u2012\\u2013-]*';
 const withSep = (source) => source.replace(/\\s[+*]/gu, SEP);
 
 /**
- * Segnale POSITIVO svizzero o cantonale, richiesto ai match deboli di Friburgo
- * («Freiburger», «Stadt Freiburg»): assenza di indizi tedeschi non basta, un
- * feed generalista porta anche Freiburg im Breisgau. Segnali SOLO cantonali e nella
- * stessa proposizione: «Schweiz», «Bundesrat», «CHF» valgono per tutto il paese
- * e non provano Friburgo.
+ * Segnale POSITIVO e SPECIFICO di Friburgo (svizzera), richiesto ai match deboli
+ * («Freiburger», «Stadt Freiburg»): un feed generalista porta anche Freiburg im
+ * Breisgau, quindi l'assenza di indizi tedeschi non basta. Elenco CHIUSO: il nome
+ * «Fribourg», «Kanton/canton Freiburg|Fribourg» (un «Kanton» generico NO: puo'
+ * essere l'Argovia), i comuni e i distretti del cantone, il club e le testate
+ * locali. «Schweiz», «Bundesrat», «CHF», «Staatsrat»/«Grossrat» da soli valgono
+ * per tutto il paese o per altri cantoni e non provano Friburgo. Comuni con un
+ * omonimo in un altro cantone (Schmitten GR, Broye VD, Marly, Cressier) esclusi.
  */
 const FRIBOURG_SWISS_SIGNAL_RE = new RegExp(
-  `${BEFORE}(?:fribourg\\p{L}*|kanton\\p{L}*|canton\\p{L}*|staatsrat|conseil\\s+d['’]?[eé]tat|grossrat|grosser\\s+rat|`
-  + 'grand\\s+conseil|sense(?:bezirk)?|saane(?:bezirk)?|seebezirk|greyerz(?:bezirk)?|gruy[eè]re|broye|gl[aâ]ne|veveyse|'
-  + 'bulle|murten|morat|d[uü]dingen|romont|estavayer|t[aä]fers|kerzers|plaffeien|schmitten|'
-  + `hfr|hocheyfrib)${AFTER}`,
+  `${BEFORE}(?:fribourg\\p{L}*|kantons?\\s+freiburg|canton\\s+(?:de\\s+|d['’]\\s*)?fribourg|`
+  + 'freiburger\\s+nachrichten|sensebezirk|sensler|saanebezirk|seebezirk|greyerz(?:bezirk)?|gruy[eè]re|gl[aâ]ne|veveyse|'
+  + 'bulle|murten|morat|d[uü]dingen|romont|estavayer(?:-le-lac)?|t[aä]fers|kerzers|plaffeien|villars-sur-gl[aâ]ne|'
+  + 'givisiez|granges-paccot|ch[aâ]tel-saint-denis|courtepin|w[uü]nnewil|b[oö]singen|gurmels|ueberstorf|'
+  + `gott[eé]ron|hfr|hocheyfrib)${AFTER}`,
   'iu',
 );
 
@@ -163,7 +192,11 @@ const DEFS = Object.freeze({
   },
   FR: {
     names: ['fribourg'],
-    explicit: ['kantons?\\s+freiburg', 'freiburger\\s+(?:kanton\\w*|staatsrat|grossrat|grosser\\s+rat|nachrichten)'],
+    // «Bulle (FR)»: comune del cantone con la sigla fra parentesi («FR» da sola e' anche la Francia).
+    caseSensitive: ['(?:Bulle|Murten|Morat|Düdingen|Romont|Estavayer-le-Lac|Tafers|Kerzers|Plaffeien|Gruyères|Châtel-Saint-Denis|Givisiez|Courtepin|Wünnewil|Bösingen|Gurmels)\\s*\\(FR\\)'],
+    // «Freiburger» + sostantivo istituzionale di un elenco CHIUSO (prova positiva). Niente
+    // «Gericht» o «Polizei» nudi: Freiburg im Breisgau ha gli stessi.
+    explicit: ['kantons?\\s+freiburg', 'freiburger\\s+(?:kanton\\w*|staatsrat|grossrat|grosser\\s+rat|regierungsrat|kantonsrat|kantonspolizei|kantonalbank|kantonsgericht|obergericht|kantonsspital|nachrichten)'],
     formal: ['freiburg', 'friburgo'],
     demonyms: [`fribourgeois${FR_END}`],
     weakDemonyms: [`freiburger${DE_END}`],
@@ -274,6 +307,8 @@ const DEFS = Object.freeze({
     // Il nome nudo e' trattato a parte (`bareZug`): «Zug» e' anche il treno.
     formal: ['zug', 'zoug', 'zugo'],
     names: ['zug(?:er)?(?:land|berg)', 'zoug'],
+    // «Baar (ZG)», «Cham ZG»: comune del cantone con la sigla.
+    caseSensitive: ['(?:Baar|Cham|Risch|Rotkreuz|Hünenberg|Menzingen|Neuheim|Oberägeri|Unterägeri|Steinhausen|Walchwil)\\s*(?:\\(ZG\\)|ZG)'],
     demonyms: [`zuger${DE_END}`, `zougois${FR_END}`],
   },
   ZH: {
@@ -349,6 +384,8 @@ export const POSITIVE_WORDS = 10;
 const SENTENCE_BREAK_RE = /[.!?…]\s+|\n/u;
 /** Confine di proposizione: come la frase, piu' virgola, due punti e punto e virgola. */
 const CLAUSE_BREAK_RE = /[.!?…,;:]\s+|\n/u;
+/** Proposizione per il segnale di «Zug»: fine frase e punto e virgola; virgole e due punti NO («Zug, Baar und Cham», «Zug: Baar baut»). */
+const ZUG_CLAUSE_BREAK_RE = /[.!?…;]\s+|\n/u;
 
 /**
  * Il contesto locale di una menzione in `text[start, end)`: la sua frase,
@@ -371,11 +408,32 @@ const ZUG_DIRECTIONAL_RE = /^[\s,;]*(?:in\s+richtung\s|aus\s+(?:\p{L}+\s+){1,2}(
 const RUND_UM_ZUG_RE = /(?:^|[^\p{L}\p{N}])rund\s+um[\s,;–—-]*$/iu;
 
 /**
- * «Zug» nudo come cantone/citta' di Zugo: iniziale maiuscola, nessun articolo
- * davanti, nessun verbo o preposizione da treno dietro, nessun lessico
- * ferroviario nel contesto locale della menzione (la stessa frase, ±
- * `LOCAL_WORDS` parole). «Zug verteilt 150 Millionen» si'; «der Zug»,
- * «Zug entgleist», «Zug nach Basel» no. Ogni menzione si giudica da sola.
+ * Segnale cantonale SPECIFICO di Zugo (elenco CHIUSO), richiesto a «Zug» nudo
+ * nella stessa proposizione: un comune del cantone (Zugo ha un solo distretto),
+ * il lago e il monte, «EV Zug», «Crypto Valley», un'istituzione IMMEDIATAMENTE
+ * davanti («Kantonspolizei Zug») o la sigla «Zug ZG». «Kanton»/«Regierungsrat»/
+ * «Kantonsrat» generici NON bastano (valgono per ogni cantone).
+ */
+const ZUG_SIGNAL_RE = new RegExp(
+  `${BEFORE}(?:baar|cham|risch|rotkreuz|h[uü]nenberg|huenenberg|menzingen|neuheim|ober[aä]geri|unter[aä]geri|`
+  + 'oberaegeri|unteraegeri|[aä]gerital|aegerital|steinhausen|walchwil|zugersee|zugerberg|crypto[\\s-]+valley|'
+  + '(?:ev|fc)\\s+zug|(?:kantonspolizei|staatsanwaltschaft|kantonalbank|kantonsgericht|obergericht|strafgericht|'
+  + `verwaltungsgericht|kantonsspital|regierungsrat|kantonsrat|stadtrat)\\s+zug)${AFTER}`,
+  'iu',
+);
+/** «Zug ZG», «Zug (ZG)»: la sigla del cantone va in maiuscolo, quindi senza flag `i`. */
+const ZUG_SIGLA_RE = /(?<![\p{L}\p{N}-])Zug\s*(?:\(\s*ZG\s*\)|ZG(?![\p{L}\p{N}]))/u;
+
+/**
+ * «Zug» nudo come cantone/citta' di Zugo. PROVA POSITIVA: oltre a non essere il
+ * treno (iniziale maiuscola, nessun articolo davanti, nessun verbo o preposizione
+ * da treno dietro, nessun lessico ferroviario nel contesto locale, ± `LOCAL_WORDS`
+ * parole), la STESSA proposizione (± `POSITIVE_WORDS` parole, fino a `. ! ? ;` o a capo)
+ * deve contenere un segnale cantonale specifico (`ZUG_SIGNAL_RE`, `ZUG_SIGLA_RE`).
+ * «Zug» da solo non e' mai un'ancora: «Zug verteilt 150 Millionen» NO, «Zug und
+ * Baar verteilen 150 Millionen» si'; «der Zug», «Zug entgleist» no. Si accetta
+ * qualche falso negativo pur di non far entrare notizie estranee. Ogni menzione
+ * si giudica da sola.
  */
 function bareZug(text) {
   const re = /(?<![\p{L}\p{N}-])Zug(?![\p{L}\p{N}-])/gu;
@@ -390,6 +448,8 @@ function bareZug(text) {
     if (ZUG_UM_ZUG_RE.test(text.slice(m.index + m[0].length))) continue;
     const ctx = localContext(text, m.index, m.index + m[0].length);
     if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
+    const clause = localContext(text, m.index, m.index + m[0].length, POSITIVE_WORDS, ZUG_CLAUSE_BREAK_RE);
+    if (!ZUG_SIGNAL_RE.test(clause) && !ZUG_SIGLA_RE.test(clause)) continue;
     return m[0];
   }
   return null;
