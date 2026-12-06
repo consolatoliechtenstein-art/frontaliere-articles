@@ -15,9 +15,10 @@
  * lingue (`22.50` in un testo italiano, `33,3` lasciato in un testo inglese).
  * Gli zeri finali dopo il decimale non valgono (`12,50` = `12.5`). Se la
  * lettura e' ambigua (un solo `.` o `,` con esattamente tre cifre dopo e al
- * piu' tre prima: `1.000`, `1,000`, `35,308`, che i testi pubblicati
- * scrivono in entrambi i modi in ogni lingua) resta il confronto per cifre
- * di sempre. Gli orari (`15.45`, `15:45`,
+ * piu' tre prima: `1.000`, `1,000`, `35,308`) ogni testo si legge con la
+ * propria lingua e, se le due letture divergono, la forma si rigetta con
+ * TRANSLATION_NUMBER_SEPARATOR (quinta review: il confronto per sole cifre
+ * lasciava passare un fattore 1000). Gli orari (`15.45`, `15:45`,
  * `15h45`, `3:45 pm`) si leggono come ore.minuti e continuano a coincidere.
  *
  * COME GIRA. Stessa tecnica di numeric-contract-format-variants.test.mjs.
@@ -158,18 +159,29 @@ test('formato svizzero: apostrofo per le migliaia e punto o virgola per i decima
   await rejects('Il valore è 1.234,567 unità.', 'The value is 1,234,567 units.', 'en', '1,234,567 sono migliaia');
 });
 
-test('migliaia: ogni raggruppamento vale lo stesso numero; la lettura ambigua resta per cifre', async () => {
+test('migliaia: ogni raggruppamento vale lo stesso numero; la lettura ambigua si rigetta', async () => {
   const source = 'Gli iscritti sono 2.573 persone.';
   await accepts(source, 'There are 2,573 registered people.', 'en', '2,573 (en)');
   await accepts(source, 'Es sind 2\'573 Personen eingetragen.', 'de', '2\'573 (de)');
   await accepts(source, 'Il y a 2 573 personnes inscrites.', 'fr', '2 573 (fr)');
-  await accepts(source, 'There are 2.573 registered people.', 'en', '`2.573` in inglese e\' ambiguo: si tiene il confronto per cifre');
-  await accepts(source, 'Il y a 2,573 personnes inscrites.', 'fr', '`2,573` con tre cifre e\' ambiguo anche in francese');
-  await accepts(
+  await accepts(source, 'Es sind 2.573 Personen eingetragen.', 'de', '2.573 (de)');
+  // Un solo separatore con tre cifre dopo: ogni testo si legge con la propria
+  // lingua (it `2.573` = 2573, en `2.573` = 2,573) e quando le due letture
+  // divergono la forma e' ambigua e si rigetta (TRANSLATION_NUMBER_SEPARATOR),
+  // non si indovina piu' per sole cifre.
+  await rejects(source, 'There are 2.573 registered people.', 'en', '`2.573` in inglese e\' un decimale');
+  await rejects(source, 'Il y a 2,573 personnes inscrites.', 'fr', '`2,573` in francese e\' un decimale');
+  await rejects(
     'Il preventivo indica CHF 35,308 milioni di entrate.',
     'The budget indicates CHF 35,308 million in revenue.',
     'en',
-    'caso reale: `35,308` e\' ambiguo, si tiene il confronto per cifre',
+    'caso reale: it 35,308 = 35.308 milioni, en 35,308 = 35308 milioni (fattore 1000)',
+  );
+  await accepts(
+    'Il preventivo indica CHF 35,308 milioni di entrate.',
+    'The budget indicates CHF 35.308 million in revenue.',
+    'en',
+    'la stessa cifra scritta all\'inglese',
   );
   await rejects(source, 'There are 2,753 registered people.', 'en', 'cifre scambiate');
 });
