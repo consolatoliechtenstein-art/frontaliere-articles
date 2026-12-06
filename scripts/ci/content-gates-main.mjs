@@ -128,6 +128,11 @@ export const TITLE = 'gate content su main: offender nel corpus generato dai bot
  * lascerebbe scoperta la meta' del difetto che non si e' ancora manifestata.
  */
 export const CONTENT_GATES = [
+  // L'elenco chiuso degli articoli legacy senza corpo (engine/shared/
+  // legacy-fallback-body-articles.json) e' verificato sul corpus reale: se un
+  // corpo viene ripristinato o un id sparisce, l'elenco va ridotto e il gate
+  // deve aprire l'alert di main come gli altri lettori di content/.
+  'generator/tests/article-locale-pages.test.mjs',
   'generator/tests/brogeda-editorial-correction.test.mjs',
   // Seconda correzione editoriale fissata da un test: il toponimo dell'incidente
   // di Porlezza in tre articoli e nelle loro quattro lingue.

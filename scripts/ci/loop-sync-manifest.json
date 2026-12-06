@@ -1080,8 +1080,8 @@
       "reason": "Fa girare su `main` il sottoinsieme MISURATO dei gate che leggono `content/**`, e su offender apre UNA issue deduplicata sul titolo invece di rendere rossa una run. Non ha gemello sul sito e non puo' averlo: il difetto che chiude e' la scrittura diretta su `main` dei produttori di QUESTO repo (`generate-article.yml` e i suoi fratelli fanno `git push HEAD:main` — 88 articoli nelle ultime 24h), mentre sul sito il contenuto non e' versionato e nessun bot scrive su `main`. Anche la lista `CONTENT_GATES` e' topologia locale: sono file sotto `generator/tests/`, cartella che sul sito non esiste. La guardia ESM/main confronta il realpath per mantenere attiva la CLI anche via symlink; `generator/tests/content-gates-main-entrypoint.test.mjs` ne verifica offline l'import inerte e l'avvio. Non e' `corpus-only-pending` — non c'e' niente da portare di la'.",
       "baseline": {
         "site": null,
-        "corpus": "5b6c199197731c83",
-        "alignedAt": "2026-11-05"
+        "corpus": "e2504568ebd7a0e4",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2786,7 +2786,7 @@
       "reason": "Le sezioni articolo viste dal pubblicatore: superfici sorgente derivate da ARTICLE_SECTION_CORE (+ corpusPath), nomi della superficie pubblicata in dist/api per tipo, politica dei pavimenti per tipo. Corpus-only perche' build-api, i pavimenti e la superficie dist/api esistono solo in questo repo; il sito consuma i JSON via HTTP.",
       "baseline": {
         "site": null,
-        "corpus": "1c89d31bd46b4478",
+        "corpus": "ac1416d0f42fcbe1",
         "alignedAt": "2026-12-06"
       }
     },
@@ -2956,8 +2956,8 @@
       "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
       "baseline": {
         "site": null,
-        "corpus": "cd5481799bc8e849",
-        "alignedAt": "2026-12-05"
+        "corpus": "f9d865c1c0a34b91",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2985,9 +2985,9 @@
       "mode": "identical",
       "reason": "Configura l'identità PAT/App esplicita per i push diretti a main e delega a clear-checkout-git-credentials.sh la rimozione degli extraheader di actions/checkout.",
       "baseline": {
-        "site": "34e65376f84e62cd",
-        "corpus": "34e65376f84e62cd",
-        "alignedAt": "2026-10-01"
+        "site": "92424069ef5fee7f",
+        "corpus": "92424069ef5fee7f",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3013,9 +3013,9 @@
       "path": "scripts/lib/main-push-guard.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "94d48b761db18e45",
-        "corpus": "94d48b761db18e45",
-        "alignedAt": "2026-10-20"
+        "site": "647ef04fa419d811",
+        "corpus": "647ef04fa419d811",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -5425,8 +5425,8 @@
       "reason": "Sitemap-XML builder estratto da scripts/build-api.mjs (issue #138 item 1), cosi' e' importabile sotto un node --test puro (nessun import .ts) per un test comportamentale reale. Il sito non ha un file omonimo: costruisce le sue sitemap con un renderer diverso (build-plugins/ogPagesPlugin.ts), non con questo script.",
       "baseline": {
         "site": null,
-        "corpus": "5feedc1fc12196a5",
-        "alignedAt": "2026-10-06"
+        "corpus": "0563d00dfc9e2ca3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6610,8 +6610,8 @@
       "reason": "Workflow zero-Claude che osserva la fine dei consumer e il cron per riattivare le review PR differite dal lease condiviso. Il sito non possiede questo lease ne' questo consumer, quindi non esiste un gemello da portare. Dal 2026-09-25 passa `REVIEW_RATE_LIMIT_SCAN` per limitare la lettura dei run `tests` rossi per rate limit ai tick cron/dispatch e ai completamenti di `tests`. Dal 2026-10-16 lo scan quota e' separato dal rescuer PAT: gira solo su cron/dispatch con `GITHUB_TOKEN` built-in, `checks:read` e `actions:write`; il rescuer generale non esegue lo scan quota. Prima delle API legge `rate_limit` (fuori quota) e, se `core` o `graphql` sono a zero, rinvia lo scan al tick successivo usando i reset reali. 2026-12-05: il completamento `success` di `tests` non avvia piu' il job (solo `failure`/`timed_out`); le altre sorgenti restano su ogni conclusione utile perche' il loro completamento libera lo slot di review. 2026-12-05: il rescuer usa il token d'installazione della GitHub App (conio solo su `main`, scelto solo se concede `actions` e `contents`+`pull_requests` in scrittura) con il PAT come riserva per run e, su un rifiuto del token, per singola chiamata; il giro con il solo `GITHUB_TOKEN` non eredita ne' PAT ne' App.",
       "baseline": {
         "site": null,
-        "corpus": "ff79e948968f99dc",
-        "alignedAt": "2026-12-05"
+        "corpus": "5a26832c41bb82f3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7629,9 +7629,9 @@
       "path": "scripts/ci/guard-main-tree-shrink.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "6e5b0eecb97ac3e8",
-        "corpus": "6e5b0eecb97ac3e8",
-        "alignedAt": "2026-10-19"
+        "site": "622c6da6e0b72b0f",
+        "corpus": "622c6da6e0b72b0f",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7933,8 +7933,8 @@
       "reason": "Proiezione publisher che legge registry e sidecar del corpus e pubblica l’indice localizzato degli articoli discovery. Il sito consuma l’artefatto HTTP e non importa questo modulo.",
       "baseline": {
         "site": null,
-        "corpus": "233c1dea7dab4923",
-        "alignedAt": "2026-11-05"
+        "corpus": "1fd30721aa5b73f2",
+        "alignedAt": "2026-12-06"
       }
     },
     {

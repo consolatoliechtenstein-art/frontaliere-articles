@@ -93,7 +93,7 @@ import {
 // nessun consumer puo' verificare prima di usarla.
 import { declareApiArtifacts, byteSize } from './lib/api-manifest.mjs';
 import { buildImageCreditsIndex, corpusCreditReader } from './lib/image-credit-records.mjs';
-import { CORPUS_SECTIONS, PUBLISHED_API_SECTIONS } from './lib/corpus-sections.mjs';
+import { CORPUS_SECTIONS, PUBLISHED_API_SECTIONS, sectionLocalePagePredicate } from './lib/corpus-sections.mjs';
 import { SITE, SECTION_PATHS } from './lib/build-sitemap.mjs';
 import { loadDeclaredRegistry, registryRetiredSlugs } from './lib/section-registry.mjs';
 import {
@@ -444,6 +444,10 @@ function prepareDiscoveryIndexSections() {
       slugMap: sectionSlugRows,
       shadowed,
       fallbackReasons: sectionFallbackReasons || {},
+      // Regola «pagina emessa» (corpus-sections.mjs): una localizzazione senza il
+      // corpo della sua lingua non e' una pagina, quindi l'indice discovery non
+      // la annuncia. Stessa costruzione della sitemap.
+      hasLocalePage: sectionLocalePagePredicate(fs, path, ROOT, section.name, { urlSlugs: sectionSlugRows }),
       metaByLocale,
     }];
   });
