@@ -23662,7 +23662,8 @@ async function main() {
           RUN_REPORT.notes.push(`Canton jobs format skipped for ${SECTION_NAME}: ${jobsPick.reason}`);
         } else {
           for (let attempt = 1; attempt <= JOBS_FORMAT_MAX_ATTEMPTS; attempt++) {
-            if (newAttemptWallExceeded()) {
+            if (newTopicWallExceeded()) {
+              console.error('⏱️  Budget wall-clock superato — interrompo i tentativi del formato lavori; deferito al prossimo run.');
               RUN_REPORT.notes.push('Canton jobs format loop stopped: wall-clock budget');
               break;
             }

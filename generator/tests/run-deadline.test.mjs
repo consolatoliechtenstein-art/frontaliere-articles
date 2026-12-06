@@ -203,7 +203,7 @@ const SRC = readFileSync(new URL('../scripts/create-article.mjs', import.meta.ur
 
 test('create-article: tentativi nuovi sulla morbida, convergenza dopo il fact-check, report con le due scadenze', () => {
   assert.match(SRC, /RUN_SOFT_WALL_MS = Math\.max\(1, parseWallMs\(process\.env\.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS\) - priorJobElapsedMs\(\{/);
-  assert.equal((SRC.match(/if \(newTopicWallExceeded\(\)\) \{/g) || []).length, 3, 'topic news + non-news cantonale (F4.2) + evergreen');
+  assert.equal((SRC.match(/if \(newTopicWallExceeded\(\)\) \{/g) || []).length, 4, 'topic news + non-news cantonale (F4.2) + evergreen + formato lavori (PD-1)');
   assert.equal((SRC.match(/if \(attempt < maxAttempts && newAttemptWallExceeded\(\)\) \{/g) || []).length, 2, 'rigenerazione dopo gate deterministici + dopo fact-check bocciato');
   assert.match(SRC, /if \(attempt < maxAttempts && !newAttemptWallExceeded\(\)\) \{\n\s+console\.error\(`  🔄 Rigenero per fact-check:/);
   // la convergenza si segna UNA volta, dopo il fact-check LLM, e si azzera a ogni bozza/topic nuovo
