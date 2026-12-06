@@ -7711,8 +7711,8 @@
       "reason": "Persistenza e recovery per sezione delle traduzioni mancanti dopo che la bozza italiana ha superato il fact-check. Il generatore e il suo stato vivono nel corpus; il sito riceve solo articoli completi attraverso l’API JSON e non esegue questo helper.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-28"
+        "corpus": "9fedff9d60b9250b",
+        "alignedAt": "2026-12-06"
       }
     },
     {

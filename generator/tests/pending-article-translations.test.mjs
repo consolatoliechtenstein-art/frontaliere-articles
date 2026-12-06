@@ -153,8 +153,11 @@ test('the CLI prioritizes stored drafts, skips full locale batches on resume, an
   assert.ok(exhaustedStart >= 0 && nextDraftStart > exhaustedStart, 'il budget esaurito deve essere gestito prima di un nuovo candidato');
   const exhaustedBlock = CREATE_ARTICLE.slice(exhaustedStart, nextDraftStart);
   assert.match(exhaustedBlock, /removePendingTranslationDraft\(PENDING_TRANSLATION_DIR, draft\.articleId\)/u);
-  assert.match(exhaustedBlock, /finalizeRunReport\('deferred'/u);
-  assert.match(exhaustedBlock, /exitAfterFlush\(EXIT_NO_ARTICLE_DECLARED\)/u);
+  // Una bozza a budget esaurito si toglie e basta: lo slot non e' suo e la
+  // scansione prosegue (prima il blocco finalizzava `deferred` e usciva).
+  assert.match(exhaustedBlock, /RUN_REPORT\.notes\.push\(/u);
+  assert.doesNotMatch(exhaustedBlock, /finalizeRunReport\(/u);
+  assert.doesNotMatch(exhaustedBlock, /exitAfterFlush\(/u);
 
   const finalCompleteness = CREATE_ARTICLE.indexOf('const missingBeforePublish = missingPendingTranslationFields(data);');
   const firstWriteLock = CREATE_ARTICLE.indexOf('beginRegisterLock(data.id);', finalCompleteness);

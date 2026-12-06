@@ -4,6 +4,7 @@ import {
   attachTrendEvidenceToCandidates,
   MIN_TREND_EVIDENCE_SIMILARITY,
 } from '../scripts/lib/discovery/trend-evidence-attribution.mjs';
+import { headlineSimilarity } from '../scripts/lib/pending-article-translations.mjs';
 
 test('links the current Trends and Google News producer shapes into one attributed candidate', () => {
   const trend = {
@@ -77,4 +78,37 @@ test('requires an explicit headline similarity function', () => {
     () => attachTrendEvidenceToCandidates([], null),
     /headlineSimilarity must be a function/u,
   );
+});
+
+// Stessa forma di `trendSignalSimilarity` di create-article.mjs.
+const trendSimilarity = (signal, evidence, options = {}) =>
+  headlineSimilarity(signal, evidence, { minContainmentTokens: 0, sources: options.sources || [] });
+
+function rssNews(headline, sourceName = 'Testata X') {
+  return {
+    headline,
+    url: 'https://news.google.com/rss/articles/abc',
+    source: 'news',
+    meta: { sourceUrl: 'https://news.google.com/rss/articles/abc', sourceName },
+  };
+}
+
+test('keeps the evidence URL when the RSS title carries a known " - Testata" suffix', () => {
+  const signal = 'valico Chiasso aperto notte lavori traffico deviazioni camion';
+  const rss = 'Valico Chiasso aperto notte lavori - Gazzetta Ticino Online';
+  // Senza testata nota il suffisso resta nel confronto e il match parziale cade sotto soglia.
+  assert.ok(headlineSimilarity(signal, rss, { minContainmentTokens: 0 }) < MIN_TREND_EVIDENCE_SIMILARITY);
+  const trend = { headline: signal, url: null, source: 'trends', meta: {} };
+  const news = rssNews(rss, 'Gazzetta Ticino Online');
+  const [linked] = attachTrendEvidenceToCandidates([trend, news], trendSimilarity);
+  assert.equal(linked.url, news.url);
+  assert.equal(linked.meta.evidenceUrl, news.url);
+});
+
+test('two different titles sharing the same publisher stay below the threshold', () => {
+  const trend = { headline: 'Nuovo valico doganale Chiasso aperto', url: null, source: 'trends', meta: {} };
+  const news = rssNews('Ospedale Lugano inaugura reparto cardiologia - Testata X');
+  const [result] = attachTrendEvidenceToCandidates([trend, news], trendSimilarity);
+  assert.strictEqual(result, trend);
+  assert.equal(result.url, null);
 });
