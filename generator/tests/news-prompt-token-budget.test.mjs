@@ -1509,3 +1509,34 @@ test('canton-ti: il ramo della cronaca locale non tratta come ticinese il fiume 
   assert.equal(ti('Incidente a Bellinzona, strada chiusa'), true);
   assert.equal(ti('Fiume Ticino: incidente a Bellinzona'), true);
 });
+
+// ═══ Contratto del gate di originalita' nel prompt di GENERAZIONE ═════════
+//
+// Il gate (prompt del revisore) boccia come `source_restatement` la bozza che
+// parafrasa la fonte; il contratto va detto anche a chi scrive, con un abort
+// dichiarato per la fonte con un solo fatto. Il gate non cambia.
+test('il prompt di generazione chiede a body2 un confronto fra due valori e dichiara l\'abort analitico', () => {
+  const national = newsPrompt().prompt;
+  const CRONACA = 'Rapina in una gioielleria di Lugano: la polizia cantonale ha arrestato due uomini dopo un inseguimento in centro. Nessun ferito, la refurtiva e\' stata recuperata. '.repeat(40).slice(0, 6000);
+  const local = assemble({
+    pageContent: CRONACA,
+    url: 'https://www.tio.ch/ticino/cronaca/1812399/rapina-gioielleria-lugano',
+    IS_FRONTALIERE: true,
+    SECTION_NAME: 'frontaliere',
+    sourceContext: {
+      headline: 'Rapina in gioielleria a Lugano, due arresti',
+      relatedHeadlines: [],
+      _generationAttempt: 1,
+      _generationAttemptMax: 6,
+      _minItalianWords: 900,
+      _primaryLocale: 'it',
+    },
+  }).prompt;
+  for (const prompt of [national, local]) {
+    assert.match(prompt, /body2 = [A-Z ]+:[^\n]*DEVE mettere in relazione DUE fatti documentati dalla fonte, in parole tue: calcolo numerico/);
+    // Unità, periodo e base solo per i calcoli numerici; il confronto qualitativo fra due fatti documentati è ammesso.
+    assert.match(prompt, /calcolo numerico con unità, periodo e base coerenti, oppure confronto qualitativo \(sport, cultura, incidenti\)/);
+    assert.doesNotMatch(prompt, /DEVE contenere un confronto o un calcolo fra DUE valori della fonte, con unità e periodo/);
+    assert.match(prompt, /Fonte con un solo fatto: non parafrasare, rispondi con abort_topical_relevance=true e reason="fonte senza materiale analitico"/);
+  }
+});
