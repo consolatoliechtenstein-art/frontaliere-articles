@@ -134,6 +134,16 @@
       "failureCount": 0,
       "requestedAt": "2026-12-06T13:42:57.364Z",
       "lastFailureAt": "2026-12-06T13:42:57.364Z"
+    },
+    {
+      "articleId": "permesso-dimora-b-nidvaldo-informazioni-base",
+      "title": "Permesso dimora B Nidvaldo: solo rinnovabile",
+      "fallbackImage": "/images/blog/article-assistenza-sociale-lucerna-requisiti.webp",
+      "reason": "All image providers failed for article-permesso-dimora-b-nidvaldo-informazioni-base: openai-codex (vision gate rejected image: Generic Swiss government-style building with a Swiss",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-12-06T14:53:47.236Z",
+      "lastFailureAt": "2026-12-06T14:53:47.236Z"
     }
   ]
 }

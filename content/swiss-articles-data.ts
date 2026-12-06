@@ -30499,6 +30499,17 @@ const RAW_SWISS_ARTICLES: Article[] = [
     authorSlug: 'redazione',
     authorName: 'Redazione Frontaliere Ticino',
    },
+   {
+    id: 'permesso-dimora-b-nidvaldo-informazioni-base',
+    category: 'pratico',
+    date: '2026-12-06T14:53:44.864Z',
+    image: '/images/blog/article-assistenza-sociale-lucerna-requisiti.webp',
+    hasCalculator: true,
+    articleType: 'evergreen',
+    canton: ['NW'],
+    authorSlug: 'redazione',
+    authorName: 'Redazione Frontaliere Ticino',
+   },
 ];
 
 // Full blog hero images are served from jsDelivr (CDN) and deleted from the
