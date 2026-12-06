@@ -227,8 +227,8 @@ function commonWordToponymAttested(clause, re) {
  * parte (solo per Friburgo e Neuenburg: «Deutsche Bank» a Zugo non e' un omonimo estero).
  */
 const FOREIGN_GEOGRAPHY_RE = new RegExp(
-  `${BEFORE}(?:bayern|bayerisch(?:e|en|er|es|em)?|bavi[eè]re|oberpfalz|landkreis|deutschlands?|allemagne|`
-  + 'baden-w[uü]rttemberg|[oö]sterreichs?|oesterreichs?|[oö]sterreichisch(?:e|en|er|es|em)?|autriche|'
+  `${BEFORE}(?:bayerns?|bayerisch(?:e|en|er|es|em)?|bavi[eè]re|oberpfalz|landkreis|deutschlands?|allemagne|`
+  + 'baden-w(?:ue|[uü])rttemberg(?:s)?|[oö]sterreichs?|oesterreichs?|[oö]sterreichisch(?:e|en|er|es|em)?|autriche|'
   + 'vorarlbergs?|(?:s[uü]d|ost|nord)?tirol(?:s|er|erin|erinnen)?|frankreichs?|elsass|alsace|haute-savoie|italiens?|italia|italie|lombardei|lombardia|'
   + `breisgau|brisgau|schwarzwald|s[uü]dbaden)${AFTER}`,
   'iu',
@@ -404,7 +404,7 @@ const DEFS = Object.freeze({
     // Il nome nudo «Zug» e' anche il treno: lo giudica `ambiguousToponymAnchor`.
     ambiguous: ['zug'],
     guard: 'zug',
-    names: ['zug(?:er)?(?:land|berg)', 'zoug'],
+    names: ['zug(?:er)?(?:land|berg)', 'zugersee', 'zoug'],
     // «Baar (ZG)», «Cham ZG»: comune del cantone con la sigla.
     caseSensitive: ['(?:Baar|Cham|Risch|Rotkreuz|Hünenberg|Menzingen|Neuheim|Oberägeri|Unterägeri|Steinhausen|Walchwil)\\s*(?:\\(ZG\\)|ZG)'],
     demonyms: [`zuger${DE_END}`, `zougois${FR_END}`],
@@ -797,14 +797,16 @@ function zugLink(text, index, term) {
   const length = term.length;
   const before = text.slice(0, index);
   const after = text.slice(index + length);
+  // Una preposizione senza articolo («in Zug») prova il locativo della citta'; i verbi
+  // omografi del treno («hält», «steht»...) non devono cancellare questo legame positivo.
+  const loc = ZUG_LOCATIVE_BEFORE_RE.exec(before);
+  if (loc && !(/^um\s*$/iu.test(loc[0].trim()) && ZUG_UM_BEFORE_RE.test(before))) return 'locative';
   if (zugGrammarIsTrain(text, index, length)) return null;
   if (CANTON_BEFORE_RE.test(before) || SIGLA_ZG_AFTER_RE.test(after) || ATTACHED_INSTITUTION_BEFORE_RE.test(before) || ATTACHED_MUNICIPAL_BODY_BEFORE_RE.test(before)
     || ATTACHED_CLUB_ZUG_BEFORE_RE.test(before)) return 'attached';
   const clause = localContext(text, index, index + length, POSITIVE_WORDS, ZUG_CLAUSE_BREAK_RE);
   if (CITY_BEFORE_RE.test(before)) return zugSecondSignal(clause) ? 'city+signal' : null;
   if (SENTENCE_OR_CLAUSE_START_RE.test(before) && ZUG_INSTITUTIONAL_VERB_RE.test(after)) return 'locative';
-  const loc = ZUG_LOCATIVE_BEFORE_RE.exec(before);
-  if (loc && !(/^um\s*$/iu.test(loc[0].trim()) && ZUG_UM_BEFORE_RE.test(before))) return 'locative';
   if (before.trim() === '' && ZUG_TITLE_START_RE.test(after)) {
     return zugSecondSignal(clause) || institutionalAfterSeparator(after.replace(ZUG_TITLE_SEPARATOR_RE, ''), { generic: true }) ? 'title-prefix' : null;
   }

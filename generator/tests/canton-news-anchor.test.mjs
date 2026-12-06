@@ -202,6 +202,27 @@ test('«Zug» treno: non e\' il cantone', () => {
   assert.equal(hasCantonNewsAnchor('LU', 'Der Zug entgleist bei Zürich'), false);
 });
 
+test('review R1: un locativo senza articolo prevale sui verbi omografi del treno', () => {
+  assert.equal(hasCantonNewsAnchor('ZG', 'In Zug hält die Polizei einen Mann an'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'In Zug steht die Polizei vor einer schwierigen Frage'), true);
+  // L'articolo continua a identificare il treno.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Im Zug hält die Polizei einen Mann an'), false);
+});
+
+test('review R1: Bayerns e Baden-Wuerttemberg sono marcatori geografici esteri', () => {
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Cham steigt in Bayerns Bezirksliga ab'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Cham steigt in BAYERNs Bezirksliga ab'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Cham steigt in der Bezirksliga ab'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Le club fribourgeois joue en Baden-Wuerttemberg'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Le club fribourgeois joue en Baden-Württembergs'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Le club fribourgeois se déplace à Bulle'), true);
+});
+
+test('review R1: Zugersee è un nome autonomo del cantone ZG', () => {
+  assert.equal(hasCantonNewsAnchor('ZG', 'Fischer auf dem Zugersee'), true);
+  assert.equal(profileOf('ZG').anchors('Fischer auf dem Zugersee', 'https://example.invalid/a', 'https://example.invalid/feed'), true);
+});
+
 test('il lessico ferroviario non scambia «bahnbrechend» o «weiche» per termini ferroviari', () => {
   for (const text of [
     'Kanton Zug beschliesst bahnbrechende Reformen',
