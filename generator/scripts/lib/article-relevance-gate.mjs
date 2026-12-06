@@ -56,7 +56,7 @@
  * `scripts/audit-article-relevance.mjs` per il ledger degli articoli esistenti.
  */
 import { normalizeText } from './profession-taxonomy.mjs';
-import { isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, joinNewsParts } from './local-news.mjs';
+import { isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, joinNewsParts, restrictTextToTicino } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
 const wordStartRe = (stems) => new RegExp(`(?:^| )(?:${stems.join('|')})`);
@@ -163,7 +163,15 @@ function offTopicFamily(text) {
  *   isInCantonArea?: (canton: string, text: string) => boolean}} article testi italiani e matcher pre-caricato
  * @returns {{relevant: true} | {relevant: false, rule: 'fuori-tema'|'senza-ancore', family?: string, term?: string}}
  */
-export function classifyArticleRelevance({ section = 'frontaliere', id = '', title = '', excerpt = '', body = '', isInCantonArea }) {
+export function classifyArticleRelevance({ section = 'frontaliere', id: rawId = '', title: rawTitle = '', excerpt: rawExcerpt = '', body: rawBody = '', isInCantonArea }) {
+  // canton-ti: ogni punto che decide se una notizia e' del Ticino legge il testo ristretto
+  // (restrictTextToTicino: toponimi italiani con «Ticino», fiume, omonimi di confine senza
+  // segno chiuso), mai quello grezzo. Per le altre sezioni il testo e' invariato.
+  const restrict = isTicinoLocalNewsSection(section) ? (text) => restrictTextToTicino(String(text ?? '')) : (text) => text;
+  const id = restrict(rawId);
+  const title = restrict(rawTitle);
+  const excerpt = restrict(rawExcerpt);
+  const body = restrict(rawBody);
   const declared = declaredText({ id, title });
 
   // Una famiglia «esteri» in un titolo che nomina una provincia di confine e' un

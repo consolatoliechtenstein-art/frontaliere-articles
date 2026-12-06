@@ -57,7 +57,7 @@ import {
 } from '../../../engine/shared/articleSectionCore.mjs';
 import { corpusPath } from './corpus-paths.mjs';
 import { buildSourceDomainMap, isInCantonArea, registrableHost } from './canton-classifier.mjs';
-import { isTicinoLocalNews, isTicinoLocalNewsSection, maskUnqualifiedBorderNames } from './local-news.mjs';
+import { isTicinoLocalNews, isTicinoLocalNewsSection, restrictTextToTicino } from './local-news.mjs';
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
 
@@ -812,26 +812,31 @@ export function buildCantonProfile(section, deps) {
     const lower = String(text || '').toLowerCase();
     return list.reduce((acc, k) => acc + (lower.split(k).length - 1), 0);
   };
-  const isLocalArea = (text) => Boolean(text) && inArea(code, String(text));
-  const hasPracticalImpact = (text) => termHits(text, PRACTICAL_IMPACT_TERMS) > 0;
-  const hasFrontalieriSignal = (text) => termHits(text, FRONTALIERI_TERMS) > 0;
   // Cronaca, sport, cultura ed eventi locali SENZA impatto pratico: solo per le
   // sezioni di `TICINO_LOCAL_NEWS_SECTIONS` (canton-ti, decisione del
   // proprietario del 2026-12-05) e solo per il Ticino, mai per le province
   // italiane (a differenza della sezione frontaliere). Gli altri cantoni no.
   const localNews = isTicinoLocalNewsSection(section);
+  // canton-ti: il testo che decide se una notizia e' del Ticino e' SEMPRE quello ristretto
+  // (`restrictTextToTicino`, un solo passaggio): «Ticino» dentro un toponimo italiano o il
+  // fiume (Marano Ticino) e gli omonimi di confine senza segno chiuso (Gaggiolo, Ponte
+  // Tresa) non sono Ticino. Nessun punto di decisione legge il testo grezzo. Gli altri
+  // cantoni leggono il testo cosi' com'e'.
+  const scoped = (text) => (localNews ? restrictTextToTicino(String(text ?? '')) : text);
+  const isLocalArea = (text) => Boolean(text) && inArea(code, String(scoped(text)));
+  const hasPracticalImpact = (text) => termHits(text, PRACTICAL_IMPACT_TERMS) > 0;
+  const hasFrontalieriSignal = (text) => termHits(scoped(text), FRONTALIERI_TERMS) > 0;
   /** Cronaca locale ammessa: NEL cantone e con impatto pratico (o, in canton-ti, cronaca locale del Ticino). */
-  // canton-ti: il luogo della via «impatto pratico» e' letto con la stessa regola degli
-  // omonimi di confine della cronaca locale (Gaggiolo, Ponte Tresa...): senza segno
-  // chiuso adiacente non sono Ticino, e un fatto del lato italiano non entra per impatto.
-  const isLocalAreaQualified = (text) => isLocalArea(localNews ? maskUnqualifiedBorderNames(String(text || '')) : text);
-  const localAdmits = (text) => (isLocalAreaQualified(text) && hasPracticalImpact(text))
-    || (localNews && isTicinoLocalNews(text));
-  const countTopical = (text) => nationalHits(text, nationalTopical) + termHits(text, topicalTerms);
-  const countAdmission = (text) => nationalHits(text, nationalAdmission) + termHits(text, topicalTerms);
+  const localAdmits = (text) => {
+    const read = scoped(text);
+    return (isLocalArea(read) && hasPracticalImpact(read)) || (localNews && isTicinoLocalNews(read));
+  };
+  const countTopical = (text) => nationalHits(scoped(text), nationalTopical) + termHits(scoped(text), topicalTerms);
+  const countAdmission = (text) => nationalHits(scoped(text), nationalAdmission) + termHits(scoped(text), topicalTerms);
   const sourcePathTokens = cantonSourcePathTokens(code);
-  const hasSourceGroundedLocalEvidence = (text, sourceUrl, cantonFilterBy) => {
+  const hasSourceGroundedLocalEvidence = (rawText, sourceUrl, cantonFilterBy) => {
     if (String(cantonFilterBy || '').trim().toUpperCase() === code) return true;
+    const text = scoped(rawText);
     if (isLocalArea(text) || termHits(text, institutionNames) > 0 || hasFrontalieriSignal(text)) return true;
     // canton-ti: the local-news reader that admits («l'Ambrì batte il Lugano»: a
     // club, which the canton matcher does not read as a place) anchors too, or the

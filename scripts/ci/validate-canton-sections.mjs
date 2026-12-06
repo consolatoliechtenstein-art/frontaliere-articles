@@ -82,9 +82,42 @@ export const TI_SHARED_NEWS_FEEDS = Object.freeze({
   ]),
 });
 
-/** @param {string} code gruppo cantonale @param {string} url fonte news */
+/**
+ * Forma confrontabile di un URL di feed: schema http/https equivalenti, host
+ * minuscolo senza porta di default, barra finale e frammento tolti, parametri
+ * `utm_*` tolti, parametri restanti ordinati. Un valore che non e' un URL resta
+ * com'e' (con gli spazi tolti), cosi' il confronto non lancia mai.
+ *
+ * @param {string} url
+ * @returns {string}
+ */
+export function normalizeFeedUrl(url) {
+  const raw = String(url ?? '').trim();
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return raw;
+  }
+  if (!/^https?:$/u.test(parsed.protocol)) return raw;
+  const params = [...parsed.searchParams.entries()]
+    .filter(([key]) => !/^utm_/iu.test(key))
+    .sort(([a], [b]) => a.localeCompare(b));
+  const query = params.length > 0 ? `?${new URLSearchParams(params).toString()}` : '';
+  const pathname = parsed.pathname.replace(/\/+$/u, '');
+  return `https://${parsed.host.toLowerCase()}${pathname}${query}`;
+}
+
+/**
+ * L'URL e' uno dei feed ammessi per il cantone? Il confronto e' sulla forma
+ * normalizzata (`normalizeFeedUrl`) di ENTRAMBI i lati: schema, maiuscole
+ * dell'host, barra finale e `utm_*` non fanno differenza.
+ *
+ * @param {string} code gruppo cantonale @param {string} url fonte news
+ */
 export function isAllowedSharedNewsFeed(code, url) {
-  return (TI_SHARED_NEWS_FEEDS[code] || []).includes(url);
+  const wanted = normalizeFeedUrl(url);
+  return (TI_SHARED_NEWS_FEEDS[code] || []).some((allowed) => normalizeFeedUrl(allowed) === wanted);
 }
 
 /**
@@ -324,6 +357,8 @@ function expectedBudget(code) {
 export function validateCantonSections(doc, ctx) {
   const errors = [];
   const err = (where, msg) => errors.push(`${where}: ${msg}`);
+  // D6/D12 sulla forma normalizzata: schema, host, barra finale e utm_* non fanno una fonte nuova.
+  const globalNewsNormalized = new Set([...(ctx.globalNewsUrls || [])].map(normalizeFeedUrl));
 
   if (!doc || typeof doc !== 'object') return ['profilo: non e\' un oggetto JSON'];
   if (doc.schemaVersion !== 1) err('profilo', `schemaVersion ${doc.schemaVersion} != 1`);
@@ -482,7 +517,7 @@ export function validateCantonSections(doc, ctx) {
 
     for (const s of news) {
       checkSource(s, 'newsSources', true);
-      if (s?.url && ctx.globalNewsUrls.has(s.url) && !isAllowedSharedNewsFeed(c.code, s.url)) err(where, `newsSources ${s.url}: gia' in NEWS_SOURCES/NEWS_SOURCES_SVIZZERA (D6/D12)`);
+      if (s?.url && globalNewsNormalized.has(normalizeFeedUrl(s.url)) && !isAllowedSharedNewsFeed(c.code, s.url)) err(where, `newsSources ${s.url}: gia' in NEWS_SOURCES/NEWS_SOURCES_SVIZZERA (D6/D12)`);
       if (s?.dataShape !== undefined) err(where, `newsSources ${s.url}: dataShape e' un campo dei soli dati di categoria`);
     }
     for (const cat of CATEGORIES) {

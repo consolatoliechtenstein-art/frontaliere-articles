@@ -23,7 +23,7 @@ import {
   isTicinoLocalNews,
   isTicinoLocalNewsSection,
   joinNewsParts,
-  maskUnqualifiedBorderNames,
+  restrictTextToTicino,
 } from '../scripts/lib/local-news.mjs';
 
 test('local news in Ticino and in the provinces of Varese, Como and VCO', () => {
@@ -263,7 +263,9 @@ test('Ticino only: kind and place still have to belong to the same event', () =>
   assert.equal(isTicinoLocalNews('Arresto a Milano, ricercato anche in Ticino'), false);
   assert.equal(isTicinoLocalNews('Concerto a Zurigo, migliaia di visitatori'), false);
   assert.equal(isTicinoLocalNews('Calcio: il Basilea batte lo Young Boys a Lugano'), false);
-  assert.equal(isTicinoLocalNews('Sport a Lugano: il Lugano chiude la stagione'), true);
+  assert.equal(isTicinoLocalNews('Sport a Lugano: il Lugano batte il Basilea'), true);
+  // Una menzione senza partecipazione alla gara non basta.
+  assert.equal(isTicinoLocalNews('Sport a Lugano: il Lugano chiude la stagione'), false);
   assert.equal(isTicinoLocalNews('Nuovo sportello a Chiasso'), false);
 });
 
@@ -436,17 +438,61 @@ test('Ticino only: sport is a club of the closed list or a named Ticino athlete,
   assert.equal(isLocalNews('Il Lugano pareggia a Basilea nel campionato di calcio'), true);
 });
 
-// Revisione PR #106 (02:45Z): gli omonimi di confine senza segno chiuso si oscurano per il
-// matcher cantonale (via «impatto pratico» di canton-ti); con il segno restano.
-test('maskUnqualifiedBorderNames: oscura Gaggiolo/Ponte Tresa senza segno chiuso, conserva quelli qualificati', () => {
-  const masked = (text) => maskUnqualifiedBorderNames(text);
-  assert.equal(masked('Incidente a Ponte Tresa, disagi al valico').includes('Tresa'), false);
-  assert.equal(masked('Incidente a Ponte Tresa (TI), disagi al valico'), 'Incidente a Ponte Tresa (TI), disagi al valico');
-  assert.equal(masked('Ponte Tresa svizzera, code in dogana'), 'Ponte Tresa svizzera, code in dogana');
-  assert.equal(masked('Disagi a Gaggiolo, nel Mendrisiotto').includes('Gaggiolo'), true);
-  assert.equal(masked('Incidente a Gaggiolo e rissa a Lugano').includes('Gaggiolo'), false);
-  assert.equal(masked('Incidente a Lavena Ponte Tresa').includes('Tresa'), false);
-  assert.equal(masked('Rissa a Lugano'), 'Rissa a Lugano');
-  assert.equal(masked(''), '');
+// Revisione PR #106 (02:45Z e 03:24Z): un solo passaggio di restrizione del testo per canton-ti.
+test('restrictTextToTicino: omonimi di confine senza segno chiuso, «Ticino» dei toponimi italiani e del fiume', () => {
+  const r = (text) => restrictTextToTicino(text);
+  // Omonimi di confine (02:45Z).
+  assert.equal(r('Incidente a Ponte Tresa, disagi al valico').includes('Tresa'), false);
+  assert.equal(r('Incidente a Ponte Tresa (TI), disagi al valico'), 'Incidente a Ponte Tresa (TI), disagi al valico');
+  assert.equal(r('Ponte Tresa svizzera, code in dogana'), 'Ponte Tresa svizzera, code in dogana');
+  assert.equal(r('Disagi a Gaggiolo, nel Mendrisiotto').includes('Gaggiolo'), true);
+  assert.equal(r('Incidente a Gaggiolo e rissa a Lugano').includes('Gaggiolo'), false);
+  assert.equal(r('Incidente a Lavena Ponte Tresa').includes('Tresa'), false);
+  // «Ticino» dentro un toponimo italiano (lista chiusa e pattern generale).
+  for (const text of ['Cantiere a Marano Ticino', 'Cantiere a Bernate Ticino', 'Lavori a Boffalora sopra Ticino',
+    'Lavori a Castelletto sopra Ticino', 'Lavori a Carbonara al Ticino', 'Lavori a Pombia Ticino', 'Lavori a Cassinetta sul Ticino']) {
+    assert.equal(/ticino/i.test(r(text)), false, text);
+  }
+  // Il fiume, il parco e la valle lombardi, la riva e l'argine.
+  for (const text of ['Piena del fiume Ticino a Pavia', 'Escursione nel Parco del Ticino', 'Sulla riva del Ticino a Vigevano', "Lungo l'argine del Ticino a Pavia"]) {
+    assert.equal(/ticino/i.test(r(text)), false, text);
+  }
+  // Il Ticino vero resta leggibile, anche vicino a una parola maiuscola o a una funzione.
+  for (const text of ['Bellinzona, piena del Ticino', 'Nel Ticino scatta l\'allerta', 'Il Ticino vota domenica', 'Il Canton Ticino approva il preventivo',
+    'Radio Ticino e il Corriere del Ticino', 'Rapina a Lugano, polizia cantonale ticinese', 'Cantone Ticino: nuova legge']) {
+    assert.equal(r(text), text, text);
+  }
+  assert.equal(r(''), '');
+  assert.equal(r('Rissa a Lugano'), 'Rissa a Lugano');
   assert.equal(joinNewsParts('Titolo', undefined, ' ', 'Lead'), 'Titolo\nLead');
+  // Gli URL non si toccano e gli scostamenti restano.
+  const withUrl = 'Cantiere a Marano Ticino https://example.test/marano-ticino';
+  assert.equal(r(withUrl).length, withUrl.length);
+  assert.equal(r(withUrl).endsWith('https://example.test/marano-ticino'), true);
+});
+
+// Revisione PR #106 (03:24Z): un club o un atleta e' il soggetto solo se PARTECIPA all'evento.
+test('Ticino sport: il club conta solo se partecipa alla gara (verbo, punteggio o sfida, genitivo di esito)', () => {
+  const cases = [
+    ["Il pubblico dell'HC Lugano celebra la vittoria del Novara", false],
+    ["Tifosi dell'FC Lugano in trasferta a Basilea", false],
+    ["Hockey, la pista dell'HC Lugano ospita il derby", false],
+    ["Calcio: il pubblico dell'FC Lugano batte i tamburi", false],
+    ["Hockey: i sostenitori dell'HC Ambrì-Piotta vincono il premio fedeltà", false],
+    ["Vittoria dell'HC Lugano contro lo Zurigo", true],
+    ["Sconfitta dell'HC Ambrì-Piotta a Davos", true],
+    ["L'Ambrì affronta il Davos", true],
+    ["Hockey: HC Lugano–Zurigo 3-2", true],
+    ['Hockey: Lugano-Ambrì', true],
+    ["Hockey: Zurigo contro l'HC Lugano", true],
+    ['Hockey: HC Lugano vs Zurigo', true],
+    ['Hockey: lo Zurigo supera il Lugano', true],
+    // Un atleta nominato come ticinese: stessa regola.
+    ['Tennis: la ticinese Lara Rossi vince a Sankt Moritz', true],
+    ['Tennis: il ticinese Rossi affronta Federer a Parigi', true],
+    ['Tennis: i tifosi della ticinese Lara Rossi esultano a Lugano', false],
+    ['Tennis: il pubblico del ticinese Rossi applaude a Tenero', false],
+    ['Tennis: Lara Rossi, ticinese, ha un nuovo sponsor', false],
+  ];
+  for (const [text, ticino] of cases) assert.equal(isTicinoLocalNews(text), ticino, text);
 });

@@ -23,6 +23,7 @@ import {
   DAILY_BUDGET_TIERS,
   TI_SHARED_NEWS_FEEDS,
   isAllowedSharedNewsFeed,
+  normalizeFeedUrl,
   isWholeSiteBlock,
   NEWS_KINDS,
   PROFILE_REL,
@@ -266,6 +267,36 @@ test('l\'eccezione vale per il solo cantone TI e per quei soli URL', () => {
   assert.equal(isAllowedSharedNewsFeed('TI', 'https://media.tio.ch/files/domains/tio.ch/rss/rss_home.xml'), false);
   assert.equal(isAllowedSharedNewsFeed('TI', 'https://media.laregione.ch/files/domains/laregione.ch/rss/rss_svizzera.xml'), false);
   assert.deepEqual(Object.keys(TI_SHARED_NEWS_FEEDS), ['TI']);
+});
+
+// Revisione PR #106 (03:24Z): il confronto e' sulla forma normalizzata, da entrambi i lati.
+test('isAllowedSharedNewsFeed normalizza schema, host, barra finale e utm_* da entrambi i lati', () => {
+  const tio = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  for (const variant of [
+    'http://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+    'https://MEDIA.Tio.ch/files/domains/tio.ch/rss/rss_ticino.xml',
+    'https://media.tio.ch:443/files/domains/tio.ch/rss/rss_ticino.xml',
+    `${tio}/`,
+    `${tio}?utm_source=x&utm_medium=rss`,
+    `${tio}#top`,
+    `  ${tio}  `,
+  ]) {
+    assert.equal(isAllowedSharedNewsFeed('TI', variant), true, variant);
+    assert.equal(normalizeFeedUrl(variant), normalizeFeedUrl(tio), variant);
+  }
+  // Un parametro che non e' utm_* e un altro percorso fanno un altro feed.
+  assert.equal(isAllowedSharedNewsFeed('TI', `${tio}?edition=2`), false);
+  assert.equal(isAllowedSharedNewsFeed('TI', 'https://media.tio.ch/files/domains/tio.ch/rss/rss_home.xml'), false);
+  assert.equal(isAllowedSharedNewsFeed('ZH', `${tio}/`), false);
+  assert.equal(normalizeFeedUrl('https://x.test/a?b=2&a=1&utm_x=3'), 'https://x.test/a?a=1&b=2');
+  assert.equal(normalizeFeedUrl('not a url'), 'not a url');
+  // Il lato dell'allowlist: la normalizzazione vale anche per una voce scritta in forma diversa.
+  const original = TI_SHARED_NEWS_FEEDS.TI;
+  assert.ok(original.every((url) => normalizeFeedUrl(url) === url), 'le voci dell\'allowlist sono gia\' in forma normalizzata');
+  // D6/D12: un feed globale ripetuto con schema o utm diversi non sfugge al divieto in un altro cantone.
+  const doc = clone();
+  canton(doc, 'ZH').newsSources.push({ ...firstNews(doc, 'ZH'), url: `http://MEDIA.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml/?utm_source=a` });
+  expectViolation(doc, /ZH: newsSources .*gia' in NEWS_SOURCES/);
 });
 
 test('viola: i feed ticinesi in un altro cantone (zh) restano vietati da D6', () => {

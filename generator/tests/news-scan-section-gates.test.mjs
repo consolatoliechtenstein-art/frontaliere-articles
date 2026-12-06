@@ -743,3 +743,46 @@ test('canton-ti: un omonimo di confine senza segno chiuso non entra per impatto 
   // Per gli altri cantoni nulla cambia.
   assert.equal(ZH.cantonProfile.localAdmits('Zürich: Strasse nach Unfall gesperrt'), true);
 });
+
+// Revisione PR #106 (03:24Z): un'unica restrizione del testo per canton-ti
+// (restrictTextToTicino) letta da ammissione, ancora, evidenza della fonte e impatto pratico.
+test('canton-ti: «Ticino» dentro un toponimo italiano o il fiume non e\' Ticino in nessun punto di decisione', () => {
+  const url = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  const P = TI.cantonProfile;
+  for (const text of ['Cantiere a Marano Ticino', 'Cantiere a Carbonara al Ticino', 'Piena del fiume Ticino a Pavia', 'Chiusa la strada sulla riva del Ticino a Vigevano']) {
+    assert.equal(P.localAdmits(text), false, `localAdmits: ${text}`);
+    assert.equal(P.isLocalArea(text), false, `isLocalArea: ${text}`);
+    assert.equal(P.anchors(text, url), false, `anchors: ${text}`);
+    assert.equal(P.hasSourceGroundedLocalEvidence(text, ''), false, `evidenza: ${text}`);
+    assert.deepEqual(TI.filterByAnchor([{ headline: text, url }]), [], `scan: ${text}`);
+  }
+  // L'ammissione di una cronaca di un toponimo italiano con «Ticino» non scatta per il luogo.
+  assert.equal(P.hasAdmission('Rapina a Marano Ticino, arrestati due uomini'), false);
+  assert.equal(P.hasAdmission('Rapina a Mendrisio, arrestati due uomini'), true);
+  // Un'ancora ticinese vera nella stessa frase resta valida.
+  for (const text of ['Bellinzona, piena del Ticino: chiusa la strada', 'Cantiere a Lugano, chiusa la strada']) {
+    assert.equal(P.localAdmits(text), true, `localAdmits: ${text}`);
+    assert.equal(P.anchors(text, url), true, `anchors: ${text}`);
+    assert.equal(P.hasSourceGroundedLocalEvidence(text, ''), true, `evidenza: ${text}`);
+  }
+  // Gli altri cantoni leggono il testo grezzo come prima.
+  assert.equal(ZH.cantonProfile.isLocalArea('Zürich: Strasse nach Unfall gesperrt'), true);
+});
+
+// Revisione PR #106 (03:24Z): il club conta solo se partecipa alla gara, in tutti e tre i punti.
+test('canton-ti: un club solo nominato (pubblico, tifosi) non e\' sport del Ticino in ammissione, scan e gate finale', () => {
+  const isInCantonArea = (_code, text) => TI.cantonProfile.isLocalArea(text);
+  const url = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  const rows = [
+    ["Calcio: il pubblico dell'FC Lugano celebra la vittoria del Novara", false],
+    ["Calcio: tifosi dell'FC Lugano in trasferta a Basilea", false],
+    ["Calcio: vittoria dell'FC Lugano contro lo Zurigo", true],
+    ["Calcio: l'Ambrì affronta il Davos", true],
+  ];
+  for (const [headline, ticino] of rows) {
+    assert.equal(TI.hasAdmissionSignal(headline), ticino, `ammissione: ${headline}`);
+    assert.equal(TI.filterByAnchor([{ headline, url }]).length === 1, ticino, `scan: ${headline}`);
+    assert.equal(isOffTopicHeadline(headline, { section: 'canton-ti', isInCantonArea }), !ticino, `fuori tema: ${headline}`);
+    assert.equal(classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title: headline, isInCantonArea }).relevant, ticino, `gate finale: ${headline}`);
+  }
+});

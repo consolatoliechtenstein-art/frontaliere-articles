@@ -271,3 +271,16 @@ test('canton-ti: gate finale su titolo + excerpt: il club nel lead basta, il sol
   // Altre sezioni: il lead non salva lo sport.
   assert.throws(() => assertArticleRelevance(article('Hockey: derby deciso ai rigori', "L'HC Lugano batte lo Zurigo"), 'canton-zh', { isInCantonArea }), /fuori-tema/);
 });
+
+// Revisione PR #106 (03:24Z): il gate finale di canton-ti legge il testo ristretto, non quello grezzo.
+test('canton-ti: gate finale, «Ticino» di un toponimo italiano o del fiume non da\' il nesso', () => {
+  const verdict = (title, excerpt = '') => classifyArticleRelevance({ section: 'canton-ti', id: 'lavoro', title, excerpt, isInCantonArea });
+  assert.equal(verdict('Cantiere e lavoro a Marano Ticino').relevant, false);
+  assert.equal(verdict('Cantiere e lavoro a Marano Ticino').rule, 'senza-ancore');
+  assert.equal(verdict('Piena del fiume Ticino a Pavia: chiuse le strade e il lavoro nei campi').relevant, false);
+  // Il Ticino vero, o un'ancora ticinese, dal titolo o dal lead, resta.
+  assert.equal(verdict('Lavoro nel Ticino: nuovo cantiere').relevant, true);
+  assert.equal(verdict('Cantiere e lavoro', 'Bellinzona, piena del Ticino').relevant, true);
+  // Le altre sezioni leggono il testo grezzo.
+  assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'lavoro', title: 'Cantiere e lavoro a Marano Ticino', isInCantonArea }).relevant, true);
+});
