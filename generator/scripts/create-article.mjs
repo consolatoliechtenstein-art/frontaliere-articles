@@ -24049,9 +24049,10 @@ async function main() {
       }
       if (outcome.added.length > 0) {
         const remainingFields = claimedRecord.missingFields.filter((field) => outcome.remaining.includes(field.split('.')[0]));
-        if (outcome.remaining.length === 0) {
-          removePartialResumeRecord(PARTIAL_RESUME_DIR, claimedRecord.articleId);
-        } else {
+        // Il record NON si toglie qui quando la lingua era l'ultima: se lo staging fallisse, un
+        // record gia' tolto dal disco non verrebbe catturato dal recovery e il reset riporterebbe
+        // HEAD senza il tentativo consumato. Si elimina dopo lo staging riuscito (vedi sotto).
+        if (outcome.remaining.length > 0) {
           updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, {
             ...claimedRecord,
             missingLocales: outcome.remaining,
@@ -24072,6 +24073,12 @@ async function main() {
           PARTIAL_RESUME_DIR,
         ];
         execSync(`git add -A -- ${resolveGitAddPaths(PROJECT_ROOT, staged).join(' ')}`, { cwd: PROJECT_ROOT, stdio: 'inherit' });
+        if (outcome.remaining.length === 0) {
+          // Ultima lingua: il record si elimina SOLO a staging riuscito, poi si mette in
+          // stage anche l'eliminazione.
+          removePartialResumeRecord(PARTIAL_RESUME_DIR, claimedRecord.articleId);
+          execSync(`git add -A -- ${resolveGitAddPaths(PROJECT_ROOT, [PARTIAL_RESUME_DIR]).join(' ')}`, { cwd: PROJECT_ROOT, stdio: 'inherit' });
+        }
         console.error(`PARTIAL_RESUME_ADDED section=${SECTION_NAME} article=${claimedRecord.articleId} added=${outcome.added.join(',')} remaining=${outcome.remaining.join(',') || '-'}`);
         const resumedArticle = claimedRecord.draft.data;
         RUN_REPORT.article.id = resumedArticle.id;
