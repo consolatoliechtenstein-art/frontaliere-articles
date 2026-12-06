@@ -119,6 +119,18 @@ export function createRunDeadline({
       if (!converging && elapsed > effectiveSoftMs) return note('soft');
       return false;
     },
+    /**
+     * Quanto tempo resta prima che `newAttemptBlocked()` diventi vero (0 se lo e' gia'): la minore fra la dura e,
+     * se nessuna bozza e' verificata, la morbida. Serve a chi sta per spendere un tempo noto (una lettura di
+     * rete con budget proprio) e vuole saltare PRIMA invece di scoprirlo a meta'.
+     */
+    remainingNewAttemptMs() {
+      if (stopRequested()) return 0;
+      const elapsed = elapsedMs();
+      const hardLeft = hardMs - elapsed;
+      const softLeft = converging ? Number.POSITIVE_INFINITY : effectiveSoftMs - elapsed;
+      return Math.max(0, Math.min(hardLeft, softLeft));
+    },
     /** Quale scadenza ha fermato il run (`soft`, `hard`, `sigterm`) o `null`. */
     get applied() { return applied; },
     snapshot() {

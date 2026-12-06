@@ -23665,6 +23665,9 @@ async function main() {
           section: SECTION_NAME,
           ledger: jobsLedger,
           otherCantonArticles: recentJobsFormatOtherCantonArticles(loadAllSectionSourceUrls(), SECTION_NAME),
+          // Tempo che resta prima del blocco dei nuovi tentativi: con meno del budget di lettura il formato salta
+          // PRIMA di scaricare manifest e shard (fino a 2 minuti), invece di scoprirlo a meta' del download.
+          remainingMs: RUN_DEADLINE.remainingNewAttemptMs(),
         });
         if (!jobsPick.ok) {
           const detail = jobsPick.detail === undefined ? '' : ` detail=${JSON.stringify(jobsPick.detail)}`;
@@ -25926,7 +25929,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // reintrodurre cifre o importi non supportati. Stesso guard sull'articolo
   // FINALE, ultimo gate di testo, dopo ogni mutazione (riparazioni, metadati, link) e
   // prima dell'immagine e di ogni scrittura: se fallisce, nessun file.
-  const jobsFormatFinal = verifyJobsFormatArticle(data, pageContent, { final: true });
+  const jobsFormatFinal = verifyJobsFormatArticle(data, pageContent, { final: true, section: typeof SECTION_NAME === 'string' ? SECTION_NAME : undefined });
   if (jobsFormatFinal.applies && !jobsFormatFinal.ok) {
     const error = qualityRejectError(`[jobs-format-post-repair] ${describeJobsFormatViolations(jobsFormatFinal)}`);
     error.jobsFormatRejectReason = JOBS_FORMAT_POST_REPAIR_REASON;

@@ -29,6 +29,9 @@ import {
   JOBS_FORMAT_GET_RETRIES,
   JOBS_FORMAT_GET_TIMEOUT_MS,
   JOBS_FORMAT_TOTAL_BUDGET_MS,
+  JOBS_FORMAT_MAX_DATA_AGE_MS,
+  assertTrustedShard,
+  datesNotInFacts,
   compareText,
   fetchCantonJobsShard,
   headlineVariants,
@@ -145,7 +148,7 @@ test('create-article: il formato e\' un `if` prima della Fase 2, gated da should
 
 test('guard finale: gira sull\'articolo FINALE, dopo riparazioni e link e prima di immagine e scritture, con motivo dedicato', () => {
   const iRepair = CREATE_ARTICLE.lastIndexOf('await repairGeneratedArticleSourceCopy(');
-  const iFinal = CREATE_ARTICLE.indexOf('verifyJobsFormatArticle(data, pageContent, { final: true })');
+  const iFinal = CREATE_ARTICLE.indexOf('verifyJobsFormatArticle(data, pageContent, { final: true, section:');
   const iImage = CREATE_ARTICLE.indexOf('const imagePath = await generateArticleImage(data');
   const iLock = CREATE_ARTICLE.indexOf('beginRegisterLock(data.id);', iFinal);
   assert.ok(iRepair > 0 && iFinal > iRepair && iImage > iFinal && iLock > iImage, 'ordine: riparazione, guard finale, immagine, scrittura');
@@ -247,7 +250,10 @@ test('download: tetto dell\'attesa CDN di 2 minuti nel caso peggiore (2 GET x 2 
   const seen = [];
   await fetchCantonJobsShard('BE', { getUrl: async (url, opts) => { seen.push(opts); return url.endsWith('manifest.json') ? JSON.stringify({ generatedAt: 'x', counts: { BE: 1 }, cantons: { BE: 1 } }) : '[]'; } }).catch(() => {});
   assert.ok(seen.length >= 1);
-  for (const o of seen) assert.deepEqual(o, { timeoutMs: JOBS_FORMAT_GET_TIMEOUT_MS, retries: JOBS_FORMAT_GET_RETRIES });
+  for (const { signal, ...o } of seen) {
+    assert.deepEqual(o, { timeoutMs: JOBS_FORMAT_GET_TIMEOUT_MS, retries: JOBS_FORMAT_GET_RETRIES });
+    assert.ok(signal instanceof AbortSignal, 'ogni GET porta il signal che annulla la richiesta alla scadenza');
+  }
   assert.ok(2 * 2 * JOBS_FORMAT_GET_TIMEOUT_MS * JOBS_FORMAT_GET_RETRIES / 2 <= 120_000);
 });
 
@@ -276,14 +282,27 @@ test('ledger: una voce con ts nel futuro esce dal confronto recente', () => {
   assert.deepEqual(recentOtherCantonArticles(ledgers, 'canton-be', { now: NOW }).map((x) => x.id).sort(), ['adesso', 'ieri']);
 });
 
-test('guard finale: accetta i link a destinazioni verificate aggiunti dal linker, rifiuta ogni altro bersaglio', async () => {
+test('guard finale: accetta SOLO i link che il linker emette per questo articolo (la destinazione con un\'ancora nel testo)', async () => {
   const r = await pick(freshJobs(14));
-  const destination = Object.values(destinationPaths('it', DEST)).find((t) => typeof t === 'string' && t.startsWith('/'));
-  assert.ok(destination);
-  const withDestination = articleFrom(r.sourceContent, { extraBody: `Vedi [la guida](${destination}).` });
-  assert.equal(verifyJobsFormatArticle(withDestination, r.sourceContent, { final: true }).ok, true);
+  const options = { final: true, section: 'canton-be' };
+  // Il linker porta «offerte di lavoro in Svizzera» alla landing nazionale: quel bersaglio e' suo.
+  const linked = articleFrom(r.sourceContent, { extraBody: 'Vedi le [offerte di lavoro in Svizzera](/cerca-lavoro-svizzera/).' });
+  assert.equal(verifyJobsFormatArticle(linked, r.sourceContent, options).ok, true);
+  // Una destinazione VALIDA di body-link-destinations.json ma senza ancora nel testo non e' un link del linker
+  // (l'avrebbe aggiunta una riparazione): rifiutata, come prima lo era solo quella inesistente.
+  const destination = destinationPaths('it', DEST)['jobs-landing:AG'];
+  assert.equal(destination, '/cerca-lavoro-argovia/');
+  const anchorless = articleFrom(r.sourceContent, { extraBody: `Vedi [la guida](${destination}).` });
+  assert.ok(verifyJobsFormatArticle(anchorless, r.sourceContent, options).violations.some((v) => v.code === 'foreign-link'));
+  // Prima del linker (controllo non finale) nessuna destinazione extra e' ammessa, nemmeno con l'ancora.
+  assert.ok(verifyJobsFormatArticle(linked, r.sourceContent).violations.some((v) => v.code === 'foreign-link'));
   const foreign = articleFrom(r.sourceContent, { extraBody: 'Vedi [qui](/pagina-inventata/).' });
-  assert.ok(verifyJobsFormatArticle(foreign, r.sourceContent, { final: true }).violations.some((v) => v.code === 'foreign-link'));
+  assert.ok(verifyJobsFormatArticle(foreign, r.sourceContent, options).violations.some((v) => v.code === 'foreign-link'));
+  // Per lingua: il bersaglio inglese vale se l'ancora e' nel testo inglese, non per il solo testo italiano.
+  const english = { content: { it: { body1: `Fine.\n\n${jobListOf(r.sourceContent)}` }, en: { body1: `See [job offers in Switzerland](/en/find-jobs-switzerland/).\n\n${jobListOf(r.sourceContent)}` } } };
+  assert.equal(verifyJobsFormatArticle(english, r.sourceContent, options).ok, true);
+  const englishNoAnchor = { content: { it: { body1: `Fine.\n\n${jobListOf(r.sourceContent)}` }, en: { body1: `See [the guide](/en/find-jobs-switzerland/).\n\n${jobListOf(r.sourceContent)}` } } };
+  assert.ok(verifyJobsFormatArticle(englishNoAnchor, r.sourceContent, options).violations.some((v) => v.code === 'foreign-link' && v.detail.startsWith('en.')));
 });
 
 test('futuro: un firstSeenAt dopo `now` (anche di un minuto) e\' escluso da annunci nuovi, elenco, datori e trend', () => {
@@ -331,7 +350,10 @@ test('agenzie: gli enti e le aziende dirette restano', () => {
 
 // ── Soglia ───────────────────────────────────────────────────────────────────
 
-const fetchOf = (jobs) => async () => ({ jobs });
+// Un set integro e fresco, come lo restituisce fetchCantonJobsShard: conteggio uguale e `generatedAt` di 3 ore prima di NOW.
+const FRESH_GENERATED_AT = new Date(NOW - 3 * HOUR).toISOString();
+const trustedShard = (jobs, extra = {}) => ({ jobs, expected: jobs.length, generatedAt: FRESH_GENERATED_AT, shardGeneratedAt: null, rereads: 0, ...extra });
+const fetchOf = (jobs, extra = {}) => async () => trustedShard(jobs, extra);
 const pick = (jobs, extra = {}) => pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: fetchOf(jobs), ...extra });
 
 test('soglia: con 11 annunci nuovi non di agenzia si salta con esito dichiarato, con 12 si pubblica', async () => {
@@ -493,7 +515,7 @@ test('landing: solo quelle che esistono in body-link-destinations.json (professi
 });
 
 test('canton-basilea: la chiave dello shard e\' BASILEA e la landing quella del gruppo', async () => {
-  const r = await pickJobsFormat({ section: 'canton-basilea', now: NOW, fetchShard: async (key) => { assert.equal(key, 'BASILEA'); return { jobs: freshJobs(13, { canton: 'BS' }) }; } });
+  const r = await pickJobsFormat({ section: 'canton-basilea', now: NOW, fetchShard: async (key) => { assert.equal(key, 'BASILEA'); return trustedShard(freshJobs(13, { canton: 'BS' })); } });
   assert.equal(r.ok, true);
   assert.ok(r.sourceContent.includes('/cerca-lavoro-basilea/'));
   assert.deepEqual((await pickJobsFormat({ section: 'frontaliere', now: NOW, fetchShard: fetchOf([]) })).reason, 'unknown-canton');
@@ -702,7 +724,7 @@ test('URL fonte: landing del cantone con il giorno come parametro, chiave del le
  * "giusto"), o nessun hash con `noHash`. Il corpo di ogni lettura e' calcolato una volta, cosi' l'hash e'
  * quello dei byte serviti.
  */
-function shardServer({ expected, lengths, hashIndex = lengths.length - 1, noHash = false, onGet = null }) {
+function shardServer({ expected, lengths, hashIndex = lengths.length - 1, noHash = false, onGet = null, generatedAt = '2026-12-05T09:00:00Z' }) {
   const calls = [];
   const bodies = lengths.map((n) => JSON.stringify(freshJobs(n)));
   let reads = 0;
@@ -711,7 +733,7 @@ function shardServer({ expected, lengths, hashIndex = lengths.length - 1, noHash
     if (onGet) await onGet(url, opts);
     if (url.includes('manifest.json')) {
       return JSON.stringify({
-        generatedAt: '2026-12-05T09:00:00Z',
+        ...(generatedAt === null ? {} : { generatedAt }),
         byCanton: { BE: expected },
         ...(noHash ? {} : { sha256: { 'BE-it': sha256(bodies[hashIndex]) } }),
       });
@@ -959,6 +981,9 @@ test('budget: un GET che non risponde viene tagliato alla scadenza e il formato 
 const numberViolations = (source, text, locale = 'it') => verifyJobsFormatArticle({ content: { [locale]: { body1: `${text}\n\n${jobListOf(source)}` } } }, source)
   .violations.filter((v) => v.code === 'number-not-in-source').map((v) => v.detail);
 
+const dateViolations = (source, text, locale = 'it') => verifyJobsFormatArticle({ content: { [locale]: { body1: `${text}\n\n${jobListOf(source)}` } } }, source)
+  .violations.filter((v) => v.code === 'date-not-in-source').map((v) => v.detail);
+
 test('fatti numerici: 8 offerte nello shard e newCount 3, «8 nuovi annunci» e\' rifiutato, «3 nuovi annunci» passa', () => {
   const jobs = [
     ...Array.from({ length: 3 }, (_, i) => job({ title: `Cuoco ${'ABC'[i]}`, company: `Fresca ${i}`, hoursAgo: 3 + i })),
@@ -986,17 +1011,19 @@ test('fatti numerici: le componenti di una data della fonte non sono numeri libe
   assert.deepEqual(numberViolations(source, 'Sono 12 nuovi annunci.'), ['it.body1: 12']);
   assert.deepEqual(numberViolations(source, 'Sono 5 nuovi annunci.'), ['it.body1: 5']);
   assert.deepEqual(numberViolations(source, 'Sono 2026 nuovi annunci.'), ['it.body1: 2026']);
-  // Una data scritta nel testo che non e' quella della fonte non fa passare «12»: «12.03.2026» resta rifiutata.
-  assert.deepEqual(numberViolations(source, 'Dal 12.03.2026 compaiono 3 annunci.'), ['it.body1: 12, 2026']);
+  // Una data scritta nel testo che non e' quella della fonte e' una DATA inventata (le sue cifre non sono mai conteggi).
+  assert.deepEqual(numberViolations(source, 'Dal 12.03.2026 compaiono 3 annunci.'), []);
+  assert.deepEqual(dateViolations(source, 'Dal 12.03.2026 compaiono 3 annunci.'), ['it.body1: 12.03.2026']);
   // La data intera della fonte, in ogni forma e lingua, e' ammessa.
   for (const text of ['Dal 2026-12-05 compaiono 3 annunci.', 'Il 05.12.2026 alle 12:00.', 'Il 5 dicembre 2026.', 'Il 5 dicembre, alle 12:00.',
     'On December 5, 2026.', 'On 5 December.', 'Am 5. Dezember 2026.', 'Le 5 décembre 2026.', 'Le 6 décembre et le 5 décembre.']) {
-    const violations = numberViolations(source, text);
+    assert.deepEqual(numberViolations(source, text), [], text);
     // «6 décembre» non e' una data della fonte: solo quella riga ha una violazione.
-    assert.deepEqual(violations, text.startsWith('Le 6') ? ['it.body1: 6'] : [], text);
+    assert.deepEqual(dateViolations(source, text), text.startsWith('Le 6') ? ['it.body1: 6 décembre'] : [], text);
   }
-  // Una data che il dato non indica (6 dicembre) e' rifiutata.
-  assert.deepEqual(numberViolations(source, 'Il 6 dicembre 2026.'), ['it.body1: 6, 2026']);
+  // Una data che il dato non indica (6 dicembre) e' rifiutata, come data.
+  assert.deepEqual(numberViolations(source, 'Il 6 dicembre 2026.'), []);
+  assert.deepEqual(dateViolations(source, 'Il 6 dicembre 2026.'), ['it.body1: 6 dicembre 2026']);
 });
 
 test('fatti numerici: ogni fatto ha il suo tipo e i nomi con cifre valgono solo per intero', () => {
@@ -1130,9 +1157,172 @@ test('mesi abbreviati: ammessi solo dentro una data intera del dato, nelle quatt
   for (const text of ['Il 5 dic. compaiono 3 annunci.', 'Il 5 dic compaiono 3 annunci.', 'Le 5 déc. 3 annonces.', 'On Dec 5 and Dec. 5, 2026.', 'Am 5. Dez. 3 Stellen.', 'On 5 Dec.', 'Le 5 déc 2026.']) {
     assert.deepEqual(numberViolations(source, text), [], text);
   }
-  assert.deepEqual(numberViolations(source, 'Il 6 dic. compaiono 3 annunci.'), ['it.body1: 6']);
-  assert.deepEqual(numberViolations(source, 'On Dec 6.'), ['it.body1: 6']);
-  assert.deepEqual(numberViolations(source, 'Am 6. Dez.'), ['it.body1: 6']);
+  assert.deepEqual(dateViolations(source, 'Il 6 dic. compaiono 3 annunci.'), ['it.body1: 6 dic.']);
+  assert.deepEqual(dateViolations(source, 'On Dec 6.'), ['it.body1: Dec 6']);
+  assert.deepEqual(dateViolations(source, 'Am 6. Dez.'), ['it.body1: 6. Dez.']);
   // Un mese abbreviato senza il giorno del dato non autorizza la cifra: 5 gen. non e' la data della run.
-  assert.deepEqual(numberViolations(source, 'Il 5 gen. compaiono 3 annunci.'), ['it.body1: 5']);
+  assert.deepEqual(dateViolations(source, 'Il 5 gen. compaiono 3 annunci.'), ['it.body1: 5 gen.']);
+  // Le cifre di una data non diventano mai numeri liberi: la data rifiutata e' una sola violazione, di data.
+  for (const text of ['Il 6 dic. compaiono 3 annunci.', 'On Dec 6.', 'Am 6. Dez.', 'Il 5 gen. compaiono 3 annunci.']) {
+    assert.deepEqual(numberViolations(source, text), [], text);
+  }
+});
+
+// ── PD-1f: date atomiche, freschezza del dato, allowlist del linker, budget prima del fetch ──
+
+const sourceAt = (nowMs, n = 12) => {
+  // Annunci comparsi 2-7,5 ore prima di `nowMs` (job() li data rispetto a NOW).
+  const jobs = freshJobs(n).map((j) => ({ ...j, firstSeenAt: new Date(Date.parse(j.firstSeenAt) + (nowMs - NOW)).toISOString(), datePosted: new Date(Date.parse(j.datePosted) + (nowMs - NOW)).toISOString() }));
+  const digest = buildJobsDigest({ jobs, shardKey: 'BE', now: nowMs, destinations: DEST });
+  assert.equal(digest.newCount, n);
+  return buildJobsFormatSourceContent(digest);
+};
+
+test('date: «12 dicembre» non nel dato e\' rifiutato come DATA anche con 12 annunci (le sue cifre non sono il conteggio 12)', () => {
+  const source = sourceAt(NOW, 12); // dato letto il 2026-12-05: nessun 12 dicembre
+  assert.match(source, /Annunci nuovi di datori diretti[^\n]*: 12\n/);
+  assert.deepEqual(numberViolations(source, 'Compaiono 12 nuovi annunci.'), []);
+  assert.deepEqual(dateViolations(source, 'Compaiono 12 nuovi annunci.'), []);
+  // La data inventata e' rifiutata in ogni forma e lingua, con o senza anno, intera o abbreviata.
+  const rejected = [
+    ['Dal 12 dicembre 12 nuovi annunci.', 'it', '12 dicembre'],
+    ['Il 12 dicembre compaiono 12 annunci.', 'it', '12 dicembre'],
+    ['Dal 12 dic. compaiono annunci.', 'it', '12 dic.'],
+    ['Dal 4 al 12 dicembre compaiono annunci.', 'it', '4 al 12 dicembre'],
+    ['Il 12 dicembre 2026.', 'it', '12 dicembre 2026'],
+    ['Il 12.12.2026 compaiono annunci.', 'it', '12.12.2026'],
+    ['Il 2026-12-12 compaiono annunci.', 'it', '2026-12-12'],
+    ['Am 12. Dezember neue Stellen.', 'de', '12. Dezember'],
+    ['Seit 12. Dez. neue Stellen.', 'de', '12. Dez.'],
+    ['Bis zum 12.12. neue Stellen.', 'de', '12.12.'],
+    ['On December 12 new jobs appear.', 'en', 'December 12'],
+    ['On Dec. 12th new jobs appear.', 'en', 'Dec. 12th'],
+    ['On 12 December new jobs appear.', 'en', '12 December'],
+    ['On 12/12/2026 new jobs appear.', 'en', '12/12/2026'],
+    ['Le 12 décembre de nouvelles offres.', 'fr', '12 décembre'],
+    ['Depuis le 12 déc. de nouvelles offres.', 'fr', '12 déc.'],
+    ['Le 1er décembre et le 12 décembre.', 'fr', '1er décembre'],
+  ];
+  for (const [text, locale, literal] of rejected) {
+    const found = dateViolations(source, text, locale);
+    assert.ok(found.length === 1 && found[0].includes(literal.split(' ')[0]), `${text} -> ${JSON.stringify(found)}`);
+    // Le cifre della data non arrivano all'estrattore dei numeri: nemmeno come «12» che sarebbe un conteggio del dato.
+    assert.deepEqual(numberViolations(source, text, locale).filter((d) => /: 12(?:,|$)/.test(d)), [], text);
+  }
+  // Il conteggio e le date del dato restano ammessi.
+  for (const [text, locale] of [['Sono 12 nuovi annunci.', 'it'], ['Il 5 dicembre 2026 alle 12:00.', 'it'], ['On December 5.', 'en'], ['Am 5. Dezember.', 'de'], ['Le 5 déc.', 'fr'], ['Dal 5 al 5 dicembre.', 'it']]) {
+    assert.deepEqual([numberViolations(source, text, locale), dateViolations(source, text, locale)], [[], []], text);
+  }
+  // Un intervallo con un estremo inventato e' rifiutato anche se l'altro e' nel dato.
+  assert.equal(dateViolations(source, 'Dal 4 al 5 dicembre.').length, 1);
+});
+
+test('date: «12 dicembre» presente nel dato passa, e «12 nuovi annunci» passa con 12 annunci', () => {
+  const noon12 = Date.parse('2026-12-12T12:00:00Z');
+  const source = sourceAt(noon12, 12);
+  assert.match(source, /letto il 2026-12-12 12:00/);
+  for (const [text, locale] of [['Il 12 dicembre compaiono 12 nuovi annunci.', 'it'], ['Dal 12 dic. 12 nuovi annunci.', 'it'], ['On December 12.', 'en'], ['Am 12. Dezember.', 'de'], ['Le 12 décembre.', 'fr'], ['Il 12.12.2026.', 'it'], ['Il 12.12.', 'it']]) {
+    assert.deepEqual([numberViolations(source, text, locale), dateViolations(source, text, locale)], [[], []], text);
+  }
+  // Ma «13 dicembre» no, e con un anno diverso da quello del dato nemmeno «12 dicembre 2025».
+  assert.equal(dateViolations(source, 'Il 13 dicembre.').length, 1);
+  assert.equal(dateViolations(source, 'Il 12 dicembre 2025.').length, 1);
+});
+
+test('date: un solo tokenizzatore, prima dei numeri: le cifre di una data non sono mai conteggi e un non-data resta un numero', () => {
+  const source = sourceAt(NOW, 12);
+  const facts = jobsFormatFacts(source);
+  // Senza date, «12» e' il conteggio e passa; dentro «12 dicembre» e' una data inventata e non e' un numero.
+  assert.deepEqual(numbersNotInFacts('Sono 12 annunci.', 'it', facts), []);
+  assert.deepEqual(numbersNotInFacts('Dal 12 dicembre, nuovi.', 'it', facts), []);
+  assert.deepEqual(datesNotInFacts('Dal 12 dicembre, nuovi.', 'it', facts), ['12 dicembre']);
+  // Un mese per esteso senza giorno o un conteggio seguito da una parola qualunque non sono date.
+  assert.deepEqual(datesNotInFacts('Sono 12 annunci a dicembre, 12 nuovi di marzo.', 'it', facts), []);
+  // «dicembre 2026» non e' un giorno: l'anno non si legge come giorno del mese.
+  assert.deepEqual(datesNotInFacts('Nel dicembre 2026 ci sono 12 annunci.', 'it', facts), []);
+});
+
+test('freschezza: manifest fresco = ok, piu\' vecchio del limite = saltato (stale-data), senza data o illeggibile = saltato (freshness-missing)', async () => {
+  const hours = (h) => new Date(NOW - h * HOUR).toISOString();
+  const pickWith = (extra) => pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: fetchOf(freshJobs(14), extra) });
+  assert.equal(JOBS_FORMAT_MAX_DATA_AGE_MS, 20 * HOUR);
+  assert.equal((await pickWith({ generatedAt: hours(3) })).ok, true);
+  assert.equal((await pickWith({ generatedAt: hours(19.9) })).ok, true, 'appena sotto il limite');
+  const stale = await pickWith({ generatedAt: hours(20.5) });
+  assert.deepEqual([stale.ok, stale.reason, stale.cause], [false, 'shard-unavailable', 'stale-data']);
+  assert.equal(stale.detail.cause, 'stale-data');
+  assert.equal(stale.detail.maxAgeHours, 20);
+  for (const generatedAt of [null, undefined, '', 'ieri', 12345]) {
+    const missing = await pickWith({ generatedAt });
+    assert.deepEqual([missing.ok, missing.reason, missing.cause], [false, 'shard-unavailable', 'freshness-missing'], String(generatedAt));
+  }
+  // Nel futuro: entro la tolleranza (5 minuti) passa, oltre e' saltato.
+  assert.equal((await pickWith({ generatedAt: new Date(NOW + 4 * 60_000).toISOString() })).ok, true);
+  const future = await pickWith({ generatedAt: new Date(NOW + 10 * 60_000).toISOString() });
+  assert.deepEqual([future.ok, future.reason, future.cause, future.detail.problem], [false, 'shard-unavailable', 'freshness-missing', 'future']);
+  // La data dello shard, se c'e', vale quanto quella del manifest.
+  const shardStale = await pickWith({ generatedAt: hours(2), shardGeneratedAt: hours(30) });
+  assert.deepEqual([shardStale.reason, shardStale.cause], ['shard-unavailable', 'stale-data']);
+  assert.equal((await pickWith({ generatedAt: hours(2), shardGeneratedAt: hours(1) })).ok, true);
+});
+
+test('freschezza: integrita\' e freschezza sono UNA funzione, applicata a qualunque cosa restituisca fetchShard', async () => {
+  // Il conteggio dichiarato diverso o assente e' la stessa porta: non e' integro, quindi non entra.
+  const mismatch = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: fetchOf(freshJobs(14), { expected: 15 }) });
+  assert.deepEqual([mismatch.ok, mismatch.reason], [false, 'shard-incomplete']);
+  const noCount = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: fetchOf(freshJobs(14), { expected: undefined }) });
+  assert.deepEqual([noCount.ok, noCount.reason], [false, 'shard-incomplete']);
+  assert.throws(() => assertTrustedShard({ jobs: 'no', expected: 1, generatedAt: FRESH_GENERATED_AT }, { now: NOW }), /senza un elenco/);
+  assert.equal(assertTrustedShard(trustedShard([]), { now: NOW }).jobs.length, 0);
+  // Con il lettore vero: manifest vecchio di un giorno, hash e conteggio giusti, formato saltato con causa stale-data.
+  const old = shardServer({ expected: 14, lengths: [14], generatedAt: new Date(NOW - 26 * HOUR).toISOString() });
+  const r = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: old.getUrl }) });
+  assert.deepEqual([r.ok, r.reason, r.cause], [false, 'shard-unavailable', 'stale-data']);
+  const none = shardServer({ expected: 14, lengths: [14], generatedAt: null });
+  const r2 = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: none.getUrl }) });
+  assert.deepEqual([r2.reason, r2.cause], ['shard-unavailable', 'freshness-missing']);
+  const fresh = shardServer({ expected: 14, lengths: [14] });
+  assert.equal((await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: fresh.getUrl }) })).ok, true);
+  // Il motivo e' nel log del run: create-article stampa reason e detail (con la causa).
+  assert.match(CREATE_ARTICLE, /CANTON_JOBS_FORMAT_SKIPPED section=\$\{SECTION_NAME\} reason=\$\{jobsPick\.reason\}\$\{detail\}/);
+});
+
+test('budget: alla scadenza la richiesta in volo e\' ANNULLATA (AbortController), non solo abbandonata', async () => {
+  const signals = [];
+  const hang = (url, opts) => new Promise((_, reject) => {
+    signals.push(opts.signal);
+    opts.signal.addEventListener('abort', () => reject(new Error('annullata')), { once: true });
+  });
+  const r = await pickJobsFormat({
+    section: 'canton-be', now: NOW,
+    fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: hang, budgetMs: 40 }),
+  });
+  assert.deepEqual([r.reason, r.cause], ['shard-unavailable', 'budget']);
+  assert.equal(signals.length, 1);
+  assert.equal(signals[0].aborted, true, 'nessuna richiesta residua dopo il salto');
+  // Con il getUrl vero la richiesta annullata non ritenta: un solo fetch.
+  let fetches = 0;
+  const { getRewireUrl } = await import('../scripts/lib/rewire-fetch.mjs');
+  const real = (url, opts) => getRewireUrl(url, { ...opts, retries: 4, fetchImpl: () => { fetches += 1; return new Promise(() => {}); } });
+  const r2 = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard: (key) => fetchCantonJobsShard(key, { getUrl: real, budgetMs: 40 }) });
+  assert.equal(r2.cause, 'budget');
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(fetches, 1);
+});
+
+test('budget residuo: con meno del budget del formato si salta PRIMA del fetch, con abbastanza si legge', async () => {
+  let fetched = 0;
+  const fetchShard = async () => { fetched += 1; return trustedShard(freshJobs(14)); };
+  const short = await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard, remainingMs: JOBS_FORMAT_TOTAL_BUDGET_MS - 1 });
+  assert.deepEqual([short.ok, short.reason], [false, 'wall-budget']);
+  assert.deepEqual(short.detail, { remainingMs: JOBS_FORMAT_TOTAL_BUDGET_MS - 1, requiredMs: JOBS_FORMAT_TOTAL_BUDGET_MS });
+  assert.equal(fetched, 0, 'nessun GET');
+  assert.equal((await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard, remainingMs: 0 })).reason, 'wall-budget');
+  assert.equal((await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard, remainingMs: JOBS_FORMAT_TOTAL_BUDGET_MS })).ok, true);
+  assert.equal(fetched, 1);
+  // Senza `remainingMs` (test e chiamanti che non lo conoscono) nessun limite.
+  assert.equal((await pickJobsFormat({ section: 'canton-be', now: NOW, fetchShard })).ok, true);
+  // create-article passa il residuo vero della scadenza dei nuovi tentativi.
+  const block = CREATE_ARTICLE.slice(CREATE_ARTICLE.indexOf('const jobsGate = shouldRunJobsFormat({'), CREATE_ARTICLE.indexOf('// ── Phase 2: Evergreen fallback'));
+  assert.match(block, /remainingMs: RUN_DEADLINE\.remainingNewAttemptMs\(\)/);
 });

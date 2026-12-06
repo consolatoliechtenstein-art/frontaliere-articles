@@ -54,7 +54,7 @@ import { createHash } from 'node:crypto';
 import '../../../host/cantonSectionsBootstrap.mjs';
 
 import { CANTON_DISPLAY_NAMES as CANTON_DISPLAY_NAMES_I18N } from '../../../engine/shared/cantonDisplayNames.mjs';
-import { cantonCodeOfSection, destinationPaths, loadBodyLinkDestinations } from './body-link-destinations.mjs';
+import { cantonCodeOfSection, createBodyLinkMatcher, destinationPaths, loadBodyLinkDestinations } from './body-link-destinations.mjs';
 import { findTemplateClone } from './canton-nonnews.mjs';
 import { CANTON_DISPLAY_NAMES, parseEnabledCantonSections } from './canton-section-profile.mjs';
 import { matchProfessionTitle, taxonomyEntry } from './profession-taxonomy.mjs';
@@ -101,13 +101,36 @@ export const JOBS_FORMAT_MAX_ATTEMPTS = 2;
  * piu' di un ottavo della scadenza morbida di 30 minuti del run e, con un cap di sezione stretto, di piu'.
  * Ora `JOBS_FORMAT_TOTAL_BUDGET_MS` vale per lettura e rilettura INSIEME (2 minuti): ogni GET riceve
  * `min(JOBS_FORMAT_GET_TIMEOUT_MS, quota del tempo restante)` e la scadenza e' imposta anche sull'attesa del GET
- * (che coi suoi tentativi interni potrebbe superarla). La quota e' meta' del resto per i GET della PRIMA lettura
+ * (che coi suoi tentativi interni potrebbe superarla), e alla scadenza la richiesta in volo e i suoi tentativi sono ANNULLATI
+ * (`AbortController` passato a `getRewireUrl`: non resta nessuna richiesta residua). La quota e' meta' del resto per i GET della PRIMA lettura
  * (una lettura lenta non puo' affamare la rilettura) e tutto il resto per la rilettura. A budget esaurito il formato salta con
  * `shard-unavailable` e causa `budget`; una CDN muta o un set non coerente fanno saltare con le altre cause.
  */
 export const JOBS_FORMAT_GET_TIMEOUT_MS = 30_000;
 export const JOBS_FORMAT_GET_RETRIES = 2;
 export const JOBS_FORMAT_TOTAL_BUDGET_MS = 120_000;
+
+/**
+ * Freschezza del dato: un set integro (hash e conteggio) e' la prova che manifest e shard sono della stessa
+ * build, non che la build sia recente. Un `generatedAt` piu' vecchio del limite (o assente, o illeggibile) fa
+ * saltare il formato con causa `stale-data` / `freshness-missing`, come `hash-mismatch`: l'articolo non
+ * fallisce, la sezione ripiega sul percorso normale.
+ *
+ * Perche' 20 ore. Gli shard `jobs-by-canton/` escono dalla build completa del sito
+ * (`build-plugins/localeJobsSplitPlugin.ts`, `closeBundle`: `generatedAt` e' l'ora della build) e arrivano
+ * sulla CDN con `deploy-publish.yml` (la fast-publish ogni 30 minuti scrive nei repo degli shard per
+ * cantone, non su questa directory). Misura 2026-12-06 sulle esecuzioni riuscite di `deploy-publish.yml`
+ * (`gh run list`, da 2026-11-20: 46 pubblicazioni): mediana 5,0 ore fra due pubblicazioni, p90 16,5 ore, e
+ * un massimo di 67 ore causato dall'interruzione del 28/11-01/12 (corpus sospeso). Nei 3 giorni piu'
+ * recenti (da 2026-12-03) l'intervallo massimo e' 9,7 ore. Piu' la latenza build-pubblicazione (il manifest
+ * letto alle 08:37Z il 2026-12-06 era stato generato alle 04:06Z, 4,5 ore prima). Il limite e' circa 2 volte
+ * l'intervallo massimo del funzionamento normale (2 x 9,7 = 19,4, arrotondato a 20 ore): sopra, il sito non
+ * ha pubblicato per un ciclo intero e l'elenco dei «nuovi» sarebbe sfasato di una giornata o piu'.
+ */
+export const JOBS_FORMAT_MAX_DATA_AGE_MS = 20 * 3_600_000;
+
+/** Un `generatedAt` nel futuro oltre questa tolleranza (scarto di orologio fra build e runner) non prova nulla. */
+export const JOBS_FORMAT_FUTURE_SKEW_MS = 5 * 60_000;
 
 /** Prima riga del SOURCE CONTENT: il gate post-generazione riconosce il formato da qui. */
 export const JOBS_FORMAT_MARKER = '[FORMATO ANNUNCI NUOVI CANTONALE]';
@@ -338,7 +361,8 @@ export class JobsShardIncompleteError extends Error {
  * Salto del formato per una causa dichiarata (`pickJobsFormat` -> `shard-unavailable` con `cause`):
  * `hash-mismatch` (i byte dello shard non sono quelli del manifest, anche dopo la rilettura),
  * `manifest-senza-hash` (il manifest non porta lo sha256 dello shard: fail-closed, niente ripiego sul
- * solo conteggio) e `budget` (scadenza unica di lettura e rilettura esaurita).
+ * solo conteggio), `budget` (scadenza unica di lettura e rilettura esaurita), `stale-data` (data della build oltre
+ * `JOBS_FORMAT_MAX_DATA_AGE_MS`) e `freshness-missing` (data assente, illeggibile o nel futuro): vedi `assertTrustedShard`.
  */
 export class JobsShardUnavailableError extends Error {
   constructor(cause, message, detail) {
@@ -441,10 +465,14 @@ export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, ba
     const remaining = Math.floor((deadline - now()) * share);
     if (remaining <= 0) throw budgetError();
     let timer;
+    // Alla scadenza il formato smette di aspettare E annulla la richiesta (e i suoi tentativi): senza il
+    // signal `getUrl` continuava in background fino a `retries` x `timeout` dopo il salto.
+    const request = new AbortController();
     try {
       return await Promise.race([
-        getUrl(url, { ...opts, timeoutMs: Math.min(opts.timeoutMs, remaining) }),
-        new Promise((_, reject) => { timer = setTimeout(() => reject(budgetError()), remaining); }),
+        getUrl(url, { ...opts, timeoutMs: Math.min(opts.timeoutMs, remaining), signal: request.signal }),
+        // Prima l'esito `budget`, poi l'annullamento: l'abort fa rifiutare `getUrl`, che altrimenti vincerebbe la gara con un errore `fetch`.
+        new Promise((_, reject) => { timer = setTimeout(() => { reject(budgetError()); request.abort(); }, remaining); }),
       ]);
     } finally {
       clearTimeout(timer);
@@ -472,7 +500,52 @@ export async function fetchCantonJobsShard(shardKey, { getUrl = getRewireUrl, ba
     }
   }
   const { manifest } = read;
-  return { jobs: read.jobs, expected: read.expected, generatedAt: typeof manifest.generatedAt === 'string' ? manifest.generatedAt : null, url: read.url, rereads };
+  // `generatedAt` e' quello del manifest (build del sito); lo shard e' un array di annunci e non ha una data propria
+  // (`shardGeneratedAt` resta null: se il sito la aggiungera', `assertTrustedShard` la controlla gia').
+  return { jobs: read.jobs, expected: read.expected, generatedAt: typeof manifest.generatedAt === 'string' ? manifest.generatedAt : null, shardGeneratedAt: null, url: read.url, rereads };
+}
+
+/**
+ * L'UNICO punto d'ingresso dei dati nel formato: un set e' affidabile solo se e' INTEGRO e FRESCO, e una sola
+ * funzione verifica entrambe le cose. `pickJobsFormat` la applica a tutto cio' che `fetchShard` restituisce.
+ *   - integro: `jobs` e' un array e il conteggio e' quello dichiarato (`expected`, intero). La prova dei byte
+ *     (sha256 contro il manifest) e' di `fetchCantonJobsShard`, che e' l'unico lettore e lancia prima di arrivare qui;
+ *   - fresco: la data del manifest (`generatedAt`, obbligatoria) e quella dello shard (`shardGeneratedAt`, se c'e')
+ *     sono leggibili, non nel futuro oltre `futureSkewMs` e non piu' vecchie di `maxAgeMs`.
+ * Lancia `JobsShardIncompleteError` (conteggio), `JobsShardUnavailableError('freshness-missing')` (data assente,
+ * illeggibile o nel futuro) o `JobsShardUnavailableError('stale-data')` (piu' vecchia del limite).
+ *
+ * @returns {object} lo stesso `shard`, verificato
+ */
+export function assertTrustedShard(shard, { shardKey = null, now = Date.now(), maxAgeMs = JOBS_FORMAT_MAX_DATA_AGE_MS, futureSkewMs = JOBS_FORMAT_FUTURE_SKEW_MS } = {}) {
+  const label = shardKey ? `shard ${shardKey}` : 'shard';
+  if (!shard || !Array.isArray(shard.jobs)) throw new Error(`${label} senza un elenco di annunci`);
+  if (!Number.isInteger(shard.expected) || shard.jobs.length !== shard.expected) {
+    throw new JobsShardIncompleteError(
+      `${label} non completo: ${shard.jobs.length} annunci contro ${shard.expected ?? 'nessun conteggio'} dichiarati`,
+      { shard: shardKey, actual: shard.jobs.length, expected: shard.expected ?? null, rereads: shard.rereads ?? 0 },
+    );
+  }
+  const check = (source, value, required) => {
+    if (value === null || value === undefined) {
+      if (!required) return;
+      throw new JobsShardUnavailableError('freshness-missing', `${label}: ${source} assente, la freschezza non e' dimostrata`, { shard: shardKey, source, problem: 'missing' });
+    }
+    const ms = parseTime(value);
+    if (ms === null) {
+      throw new JobsShardUnavailableError('freshness-missing', `${label}: ${source} illeggibile`, { shard: shardKey, source, problem: 'unreadable' });
+    }
+    if (ms - now > futureSkewMs) {
+      throw new JobsShardUnavailableError('freshness-missing', `${label}: ${source} nel futuro (${new Date(ms).toISOString()}), non prova la freschezza`, { shard: shardKey, source, problem: 'future', generatedAt: new Date(ms).toISOString() });
+    }
+    const ageMs = now - ms;
+    if (ageMs > maxAgeMs) {
+      throw new JobsShardUnavailableError('stale-data', `${label}: ${source} di ${Math.round(ageMs / HOUR_MS)} ore fa, oltre il limite di ${Math.round(maxAgeMs / HOUR_MS)}`, { shard: shardKey, source, generatedAt: new Date(ms).toISOString(), ageHours: Math.round(ageMs / HOUR_MS), maxAgeHours: Math.round(maxAgeMs / HOUR_MS) });
+    }
+  };
+  check('generatedAt del manifest', shard.generatedAt, true);
+  check('generatedAt dello shard', shard.shardGeneratedAt, false);
+  return shard;
 }
 
 // ── Selezione ────────────────────────────────────────────────────────────────
@@ -869,8 +942,9 @@ export function recentOtherCantonArticles(ledgersBySection, section, { now = Dat
  * Prepara l'articolo del giorno per la sezione, o dichiara perche' si salta.
  *
  * Esiti `ok: false` (`reason`): `unknown-canton`, `already-published-today`,
- * `shard-unavailable` (con `cause`: `fetch`, `hash-mismatch`, `manifest-senza-hash`, `budget`),
- * `shard-incomplete`, `below-threshold`, `list-too-short`, `no-landing`,
+ * `wall-budget` (il tempo residuo del run e' inferiore al budget di lettura: salta PRIMA del download),
+ * `shard-unavailable` (con `cause`: `fetch`, `hash-mismatch`, `manifest-senza-hash`, `budget`, `stale-data`,
+ * `freshness-missing`), `shard-incomplete`, `below-threshold`, `list-too-short`, `no-landing`,
  * `template-clone`. Mai lancia per un errore di rete: e' un esito.
  *
  * @returns {Promise<{ ok: true, digest: object, headline: string, sourceUrl: string, sourceContent: string, clones: any[] }
@@ -879,7 +953,7 @@ export function recentOtherCantonArticles(ledgersBySection, section, { now = Dat
 export async function pickJobsFormat({
   section, now = Date.now(), ledger = {}, otherCantonArticles = [],
   fetchShard = fetchCantonJobsShard, destinations = loadBodyLinkDestinations(), isAgency = isAgencyEmployer,
-  log = (line) => console.warn(line),
+  log = (line) => console.warn(line), remainingMs = Number.POSITIVE_INFINITY,
 }) {
   const shardKey = cantonCodeOfSection(section);
   if (!shardKey) return { ok: false, reason: 'unknown-canton', detail: section };
@@ -892,13 +966,21 @@ export async function pickJobsFormat({
     return { ok: false, reason: 'already-published-today', detail: dayOf(now) };
   }
 
+  // Il tempo che resta al run (`remainingMs`, dalla scadenza dei nuovi tentativi) si controlla PRIMA del download:
+  // la lettura puo' durare fino a `JOBS_FORMAT_TOTAL_BUDGET_MS` e con meno tempo di cosi' non lascerebbe spazio
+  // all'articolo. Il run prosegue nella catena di prima.
+  if (Number.isFinite(remainingMs) && remainingMs < JOBS_FORMAT_TOTAL_BUDGET_MS) {
+    return { ok: false, reason: 'wall-budget', detail: { remainingMs: Math.max(0, Math.round(remainingMs)), requiredMs: JOBS_FORMAT_TOTAL_BUDGET_MS } };
+  }
+
   let shard;
   try {
-    shard = await fetchShard(shardKey);
+    // Integro E fresco, in un solo punto: qualunque cosa restituisca `fetchShard` passa da qui.
+    shard = assertTrustedShard(await fetchShard(shardKey), { shardKey, now });
   } catch (e) {
     // Set non completo anche dopo la rilettura: deferimento dichiarato, mai un articolo su un sottoinsieme.
     if (e instanceof JobsShardIncompleteError) return { ok: false, reason: 'shard-incomplete', detail: e.detail };
-    // Causa dichiarata (hash-mismatch, manifest-senza-hash, budget): fail-closed, il run prosegue nella catena di prima.
+    // Causa dichiarata (hash-mismatch, manifest-senza-hash, budget, stale-data, freshness-missing): fail-closed, il run prosegue nella catena di prima.
     if (e instanceof JobsShardUnavailableError) return { ok: false, reason: 'shard-unavailable', cause: e.cause, detail: { cause: e.cause, ...e.detail } };
     return { ok: false, reason: 'shard-unavailable', cause: 'fetch', detail: String(e?.message || e) };
   }
@@ -1295,48 +1377,98 @@ const TEXT_DATE_DMY_RX = new RegExp(
 const TEXT_DATE_MDY_RX = new RegExp(`(?<![\\p{L}])(${MONTH_ALT})(?![\\p{L}])\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)(?:,?\\s+(\\d{4})(?!\\d))?`, 'giu');
 const ISO_DATE_RX = /(?<![\d.,/-])(\d{4})-(\d{1,2})-(\d{1,2})(?![\d])/g;
 const SLASH_DATE_RX = /(?<![\d.,/-])(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?![\d])/g;
+/** Giorno e mese con il punto finale e senza anno (`12.12.`): la forma breve tedesca. */
+const SHORT_DATE_RX = /(?<![\d.,/-])(\d{1,2})\.(\d{1,2})\.(?![\d])/g;
 const CLOCK_RX = /(?<![\d.,:])(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])/g;
 
-const ymdOf = (y, m, d) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const monthNumber = (name) => MONTH_BY_NAME.get(foldText(name));
+const isDayMonth = (m, d) => m >= 1 && m <= 12 && d >= 1 && d <= 31;
 
 /**
- * Toglie dal testo le date e gli orari scritti per INTERO che il dato indica (ISO, `05.12.2026`, `5 dicembre
- * 2026`, `December 5`, `9:00`, nelle quattro lingue; con o senza anno, anche «4-5 dicembre»): le loro cifre sono
- * una data della fonte, non numeri liberi. Una data o un orario che il dato non indica restano nel testo, e le
- * loro componenti vengono rifiutate come numeri.
+ * L'UNICO tokenizzatore di date del guard. Riconosce OGNI espressione che ha forma di data, sia che il dato la
+ * indichi sia che no: ISO (`2026-12-05`), numeriche (`05.12.2026`, `05/12/26`, in inglese anche mese/giorno),
+ * brevi (`12.12.`) e testuali nelle quattro lingue (giorno con mese per esteso o abbreviato, con o senza anno,
+ * suffissi `.`, `º`, `er`, `th`, intervalli «4-5 dicembre», «dal 12 al 15 dic.», e mese-giorno «December 12»).
+ * Il riconoscimento viene PRIMA di quello dei numeri e le espressioni sono atomiche: le loro cifre non arrivano
+ * mai all'estrattore dei numeri. Non decide se una data e' ammessa: lo fa `isKnownDate` contro i fatti.
+ * Con letture ambigue (`12/05/2026` in inglese) restituisce tutti i candidati.
+ *
+ * @returns {Array<{ start: number, end: number, text: string, candidates: Array<{ y: number | null, m: number, d: number, from?: number }> }>}
  */
-function withoutSourceDates(text, facts, locale = 'it') {
-  const { dates, times } = facts;
-  const hasMonthDay = (m, d, y = null) => [...dates].some((iso) => {
+function scanDates(text, locale = 'it') {
+  const value = String(text ?? '');
+  const found = [];
+  const add = (match, candidates) => {
+    if (candidates.length) found.push({ start: match.index, end: match.index + match[0].length, text: match[0].trim(), candidates });
+  };
+  for (const m of value.matchAll(ISO_DATE_RX)) {
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    add(m, isDayMonth(mo, d) ? [{ y, m: mo, d }] : []);
+  }
+  // `05.12.2026` e `05/12/2026` sono giorno-mese-anno; solo in inglese `12/05/2026` puo' essere mese-giorno.
+  for (const m of value.matchAll(SLASH_DATE_RX)) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    const candidates = [];
+    if (isDayMonth(b, a)) candidates.push({ y, m: b, d: a });
+    if (locale === 'en' && m[0].includes('/') && isDayMonth(a, b)) candidates.push({ y, m: a, d: b });
+    add(m, candidates);
+  }
+  for (const m of value.matchAll(SHORT_DATE_RX)) {
+    const [d, mo] = [Number(m[1]), Number(m[2])];
+    add(m, isDayMonth(mo, d) ? [{ y: null, m: mo, d }] : []);
+  }
+  for (const m of value.matchAll(TEXT_DATE_DMY_RX)) {
+    const month = monthNumber(m[3]);
+    const [from, d] = [m[1] === undefined ? undefined : Number(m[1]), Number(m[2])];
+    const y = m[4] === undefined ? null : Number(m[4]);
+    add(m, month && isDayMonth(month, d) && (from === undefined || isDayMonth(month, from)) ? [{ y, m: month, d, ...(from === undefined ? {} : { from }) }] : []);
+  }
+  for (const m of value.matchAll(TEXT_DATE_MDY_RX)) {
+    const month = monthNumber(m[1]);
+    const d = Number(m[2]);
+    add(m, month && isDayMonth(month, d) ? [{ y: m[3] === undefined ? null : Number(m[3]), m: month, d }] : []);
+  }
+  // Espressioni sovrapposte (`5 dicembre 2026` e `dicembre 20`): vince la piu' a sinistra, poi la piu' lunga.
+  found.sort((x, y) => x.start - y.start || (y.end - y.start) - (x.end - x.start));
+  const out = [];
+  let end = -1;
+  for (const f of found) {
+    if (f.start < end) continue;
+    out.push(f);
+    end = f.end;
+  }
+  return out;
+}
+
+/** Una data riconosciuta passa solo se il dato indica quel giorno e mese (e quell'anno, se lo scrive; ogni estremo di un intervallo). */
+function isKnownDate(date, facts) {
+  const has = (m, d, y) => [...facts.dates].some((iso) => {
     const [yy, mm, dd] = iso.split('-').map(Number);
     return mm === m && dd === d && (y === null || yy === y);
   });
-  const known = (y, m, d) => dates.has(ymdOf(y, m, d));
-  let out = String(text);
-  out = out.replace(ISO_DATE_RX, (all, y, m, d) => (known(Number(y), Number(m), Number(d)) ? ' ' : all));
-  // `05.12.2026` e `05/12/2026` sono giorno-mese-anno; solo in inglese `12/05/2026` puo' essere mese-giorno.
-  out = out.replace(SLASH_DATE_RX, (all, a, b, y) => {
-    const year = y.length === 2 ? 2000 + Number(y) : Number(y);
-    const sep = all.includes('/') ? '/' : '.';
-    const dmy = known(year, Number(b), Number(a));
-    const mdy = locale === 'en' && sep === '/' && known(year, Number(a), Number(b));
-    return dmy || mdy ? ' ' : all;
-  });
-  out = out.replace(CLOCK_RX, (all, hh, mm, ss) => (times.has(`${hh.padStart(2, '0')}:${mm}`) && (ss === undefined || ss === '00') ? ' ' : all));
-  out = out.replace(TEXT_DATE_DMY_RX, (all, from, d, monthName, y) => {
-    const m = monthNumber(monthName);
-    if (!m) return all;
-    const year = y === undefined ? null : Number(y);
-    if (!hasMonthDay(m, Number(d), year)) return all;
-    if (from !== undefined && !hasMonthDay(m, Number(from), year)) return all;
-    return ' ';
-  });
-  out = out.replace(TEXT_DATE_MDY_RX, (all, monthName, d, y) => {
-    const m = monthNumber(monthName);
-    return m && hasMonthDay(m, Number(d), y === undefined ? null : Number(y)) ? ' ' : all;
-  });
-  return out;
+  return date.candidates.some((c) => has(c.m, c.d, c.y) && (c.from === undefined || has(c.m, c.from, c.y)));
+}
+
+/**
+ * Separa le date dal resto del testo: TUTTE le date riconosciute da `scanDates` escono dal testo (le loro cifre
+ * non sono numeri), quelle che il dato non indica sono restituite in `unknown`. Gli orari indicati dal dato
+ * (`9:00`) escono dal testo; un orario che il dato non indica resta e le sue componenti sono rifiutate come numeri.
+ */
+function splitDates(text, facts, locale = 'it') {
+  const { times } = facts;
+  const value = String(text);
+  let rest = '';
+  let cursor = 0;
+  const unknown = [];
+  for (const date of scanDates(value, locale)) {
+    rest += `${value.slice(cursor, date.start)} `;
+    cursor = date.end;
+    if (!isKnownDate(date, facts)) unknown.push(date.text);
+  }
+  rest += value.slice(cursor);
+  rest = rest.replace(CLOCK_RX, (all, hh, mm, ss) => (times.has(`${hh.padStart(2, '0')}:${mm}`) && (ss === undefined || ss === '00') ? ' ' : all));
+  return { rest, unknown: [...new Set(unknown)] };
 }
 
 /** Toglie dal testo i nomi della fonte che contengono una cifra («Bau 2000 AG», «Elettricista 80-100%»), per intero. */
@@ -1359,10 +1491,11 @@ const YEAR_CONTEXT_RX = /(?:^|[\s(])(?:nel|nell|del|dell|dal|dall|al|all|il|l|in
  * unita' intere: vedi `jobsFormatFacts`). Un numero di 4 cifre senza unita' e' ammesso come ANNO se e' l'anno di una
  * data del dato e sta dopo una preposizione o la parola anno («nel 2026»; «nel 2025» con dati del 2026 e «2026 annunci»
  * no). Ogni altra cifra e' un conteggio e deve essere uno dei conteggi del dato. Percentuali, decimali, intervalli e
- * valori con segno non sono mai fatti del formato.
+ * valori con segno non sono mai fatti del formato. Le date (anche quelle non nel dato) sono tolte PRIMA da `scanDates`:
+ * le loro cifre non sono mai conteggi (una data non ammessa e' rifiutata da `datesNotInFacts`).
  */
 export function numbersNotInFacts(text, locale, facts) {
-  const cleaned = withoutSourceDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale);
+  const cleaned = splitDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale).rest;
   const stray = [];
   for (const { value, after, before } of scanNumbers(cleaned, locale)) {
     let ok;
@@ -1373,6 +1506,17 @@ export function numbersNotInFacts(text, locale, facts) {
     if (!ok) stray.push(value);
   }
   return [...new Set(stray)];
+}
+
+/**
+ * Le date dell'articolo che non sono quelle del dato: ogni espressione con forma di data (`scanDates`: «12 dicembre»,
+ * «dal 12 dic.», «December 12», «12. Dezember», `12.03.2026`...) deve essere una data indicata dal SOURCE CONTENT, altrimenti
+ * e' una data inventata. Complementare a `numbersNotInFacts`, che non vede mai le cifre di una data (ne' ammessa ne' no).
+ *
+ * @returns {string[]} le date trovate, come scritte nel testo
+ */
+export function datesNotInFacts(text, locale, facts) {
+  return splitDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale).unknown;
 }
 
 /** I link Markdown di un testo: `[etichetta](bersaglio)`. */
@@ -1393,6 +1537,9 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *   - `number-not-in-source`: una cifra dell'articolo (in una qualsiasi lingua)
  *     non e' un FATTO NUMERICO del SOURCE CONTENT (`jobsFormatFacts`: conteggi, ore, giorni del suo tipo), ne' una
  *     data, un orario o un nome del dato scritti per intero;
+ *   - `date-not-in-source`: un'espressione con forma di data (`scanDates`: «12 dicembre», «dal 12 dic.»,
+ *     «December 12», «12. Dezember», `12.03.2026`...) che il dato non indica. Le date sono riconosciute PRIMA dei
+ *     numeri e le loro cifre non diventano mai conteggi;
  *   - `currency-amount`: un importo in valuta (mai stipendi);
  *   - `foreign-link` (in ogni lingua, contro i percorsi ammessi della lingua): un link a pagine del sito o a siti esterni che
  *     il SOURCE CONTENT non ha indicato;
@@ -1400,13 +1547,15 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *
  * @param {{ content?: Record<string, Record<string, unknown>> }} data
  * @param {string} pageContent
- * @param {{ final?: boolean, destinations?: object }} [options] `final`: controllo sull'articolo FINALE, dopo
- *   riparazioni e arricchimento. Oltre ai percorsi della fonte accetta i link a
- *   destinazioni di `body-link-destinations.json` (li aggiunge il linker
- *   deterministico, da un elenco verificato); ogni altro bersaglio resta `foreign-link`.
+ * @param {{ final?: boolean, destinations?: object, section?: string }} [options] `final`: controllo sull'articolo FINALE, dopo
+ *   riparazioni e arricchimento. Oltre ai percorsi della fonte accetta SOLO i link che il linker
+ *   deterministico (`createBodyLinkMatcher` della `section`, lo stesso di `enrichArticleInternalLinks`) emette per
+ *   QUESTO articolo: la destinazione di `body-link-destinations.json` che ha un'ancora nel testo della lingua. Una
+ *   destinazione valida ma senza ancora (la aggiungerebbe una riparazione, non il linker) resta `foreign-link`,
+ *   come ogni altro bersaglio.
  * @returns {{ applies: boolean, ok: boolean, violations: Array<{ code: string, detail: string }> }}
  */
-export function verifyJobsFormatArticle(data, pageContent, { final = false, destinations = loadBodyLinkDestinations() } = {}) {
+export function verifyJobsFormatArticle(data, pageContent, { final = false, destinations = loadBodyLinkDestinations(), section = 'frontaliere' } = {}) {
   const source = typeof pageContent === 'string' ? pageContent : '';
   if (!source.startsWith(JOBS_FORMAT_MARKER)) return { applies: false, ok: true, violations: [] };
 
@@ -1415,18 +1564,29 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
   // Percorsi ammessi PER LINGUA. Gli annunci hanno lo stesso percorso in ogni lingua (lo shard e' italiano):
   // si usa quello italiano. Le pagine indicate dalla fonte dipendono dalla lingua: per en/de/fr si usa il
   // percorso della stessa destinazione in quella lingua (da `body-link-destinations.json`), oltre a quello
-  // italiano. Nel controllo finale si aggiungono le destinazioni che il linker deterministico puo' aggiungere.
+  // italiano. Nel controllo finale si aggiungono SOLO le destinazioni che il linker deterministico emette per
+  // questo articolo (un'ancora del testo che il suo matcher porta a quella destinazione), non l'intero elenco.
   const itPaths = destinationPaths('it', destinations);
+  const linkTexts = articleTexts(data?.content);
+  const linkerMatcher = final ? createBodyLinkMatcher({ sectionName: section, destinations }) : null;
+  const linkerIdsFor = (locale) => {
+    const ids = new Set();
+    for (const { locale: l, text } of linkTexts) {
+      if (l === locale) for (const match of linkerMatcher(text, locale)) ids.add(match.id);
+    }
+    return ids;
+  };
   const allowedByLocale = new Map();
   const allowedFor = (locale) => {
     if (allowedByLocale.has(locale)) return allowedByLocale.get(locale);
     const allowed = new Set([...jobPaths, ...pagePaths]);
     const localized = destinationPaths(locale, destinations);
+    const emitted = final ? linkerIdsFor(locale) : new Set();
     for (const [id, itPath] of Object.entries(itPaths)) {
       const target = localized[id];
       if (typeof target !== 'string') continue;
-      if (final || pagePaths.includes(itPath)) allowed.add(target);
-      if (final && typeof itPath === 'string') allowed.add(itPath);
+      if (pagePaths.includes(itPath) || emitted.has(id)) allowed.add(target);
+      if (emitted.has(id) && typeof itPath === 'string') allowed.add(itPath);
     }
     allowedByLocale.set(locale, allowed);
     return allowed;
@@ -1439,13 +1599,14 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
   for (const { locale, field, text } of publishedTexts(data)) {
     const stray = numbersNotInFacts(text, locale, facts);
     if (stray.length) violations.push({ code: 'number-not-in-source', detail: `${locale}.${field}: ${stray.slice(0, 6).join(', ')}` });
+    const strayDates = datesNotInFacts(text, locale, facts);
+    if (strayDates.length) violations.push({ code: 'date-not-in-source', detail: `${locale}.${field}: ${strayDates.slice(0, 4).join(', ')}` });
     const money = moneyAmount(text);
     if (money !== null) violations.push({ code: 'currency-amount', detail: `${locale}.${field}: ${money.slice(0, 24)}` });
   }
 
   // Link: per OGNI lingua presente, contro i percorsi ammessi di quella lingua; e il minimo di annunci linkati
   // si conta per lingua (una traduzione senza link agli annunci e' rifiutata come l'italiano).
-  const linkTexts = articleTexts(data?.content);
   const usedByLocale = new Map();
   for (const { locale, field, text } of linkTexts) {
     const allowed = allowedFor(locale);

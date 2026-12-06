@@ -362,3 +362,22 @@ test('F3.A.5: primo tentativo, report assenti o illeggibili e date non valide va
   }), 0, 'cartella assente');
   assert.equal(priorJobElapsedMs({ attempt: 2, readDir: () => [], readText: () => '', join: () => '', dirname: () => '' }), 0, 'senza CREATE_ARTICLE_REPORT_FILE');
 });
+
+test('remainingNewAttemptMs: la minore fra morbida e dura, solo la dura in convergenza, zero dopo il blocco o un SIGTERM', () => {
+  const run = make();
+  assert.equal(run.deadline.remainingNewAttemptMs(), SOFT_MS);
+  run.c.advance(SOFT_MS - 90_000);
+  assert.equal(run.deadline.remainingNewAttemptMs(), 90_000);
+  // Una bozza verificata: la morbida non vale piu', resta la dura.
+  run.deadline.markConverging();
+  assert.equal(run.deadline.remainingNewAttemptMs(), HARD_MS - (SOFT_MS - 90_000));
+  run.deadline.clearConverging();
+  run.c.advance(5 * MIN);
+  assert.equal(run.deadline.newAttemptBlocked(), true);
+  assert.equal(run.deadline.remainingNewAttemptMs(), 0, 'blocco e residuo dicono la stessa cosa');
+  let stop = false;
+  const stopping = make({ stopRequested: () => stop });
+  assert.equal(stopping.deadline.remainingNewAttemptMs(), SOFT_MS);
+  stop = true;
+  assert.equal(stopping.deadline.remainingNewAttemptMs(), 0);
+});
