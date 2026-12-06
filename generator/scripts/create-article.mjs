@@ -385,6 +385,8 @@ import {
   withCodexTranslationLane,
   codexCallDeadlineMs,
   initialTranslationDeadlineMs,
+  withCodexTranslateScopedDeadline,
+  CODEX_PROCESS_DEADLINE_STOP_REASON,
   CODEX_TRANSLATE_TRANSPORT_RETRIES,
   CODEX_TRANSLATE_MIN_CALL_MS,
   getCascadeStats,
@@ -418,8 +420,20 @@ import {
   writePendingTranslationDraft,
   removePendingTranslationDraft,
   MAX_PENDING_TRANSLATION_ATTEMPTS,
+  parsePendingTranslationResumeMs,
+  resolvePendingTranslationResumeBudget,
+  shouldScanAfterResume,
+  findPendingDraftConflict,
+  headlineSimilarity as sharedHeadlineSimilarity,
+  knownSourceValuesFor,
+  createProviderExhaustionTracker,
+  classifyPendingResumeEnd,
+  captureResumeResidueSnapshot,
+  restoreResumeResidue,
+  recordResumeResidueOverwrite,
 } from './lib/pending-article-translations.mjs';
 import { escapeRegExpLiteral } from './lib/escape-regexp.mjs';
+import { applyArticleTranslateCodexBudget } from './lib/article-translate-budget-env.mjs';
 import {
   isReservedPublishedSlug,
   findArticleIdentityServiceMarkers,
@@ -743,7 +757,7 @@ import {
 // va data da un posto solo (AGENTS.md #6).
 import { SECTIONS as ARTICLE_SURFACES } from '../../scripts/lib/article-surfaces.mjs';
 import { reportStrippedControlChars } from './lib/control-char-write-report.mjs';
-import { createRunDeadline, parseWallMs, DEFAULT_SOFT_WALL_MS } from './lib/run-deadline.mjs';
+import { createRunDeadline, parseWallMs, priorJobElapsedMs, DEFAULT_SOFT_WALL_MS } from './lib/run-deadline.mjs';
 import {
   IRPEF_ANNO_CORRENTE,
   IRPEF_ANNO_PRECEDENTE,
@@ -2445,8 +2459,9 @@ export function computeMaxGenerationAttempts(
 const RUN_REPORT = {
   startedAt: new Date().toISOString(),
   endedAt: null,
-  // F3.A.5: scadenze del run. `draftPassedGates` = una bozza IT ha superato i gate
-  // deterministici (la scadenza morbida non vale piu'); `deadlineApplied` = soft|hard|sigterm|null.
+  // F3.A.5: scadenze del run. `draftPassedGates` = una bozza IT e' stata verificata
+  // (gate deterministici e fact-check LLM: la scadenza morbida non vale piu' finche'
+  // la bozza resta viva); `deadlineApplied` = soft|hard|sigterm|null.
   draftPassedGates: false,
   deadlineApplied: null,
   softWallMs: null,
@@ -4689,18 +4704,37 @@ function isGoogleNewsRssUrl(rawUrl) {
   }
 }
 
-function stripNewsSourceSuffix(title) {
-  return String(title || '')
-    .replace(/\s+-\s+[^-]{2,80}$/u, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+// Una sola implementazione (lib/pending-article-translations.mjs), con la
+// containment limitata ai titoli con almeno 3 token distintivi: serve a
+// `resolveGoogleNewsHeadline` per scegliere QUALE pagina diventa la fonte, e un
+// titolo breve contenuto in uno lungo non e' la stessa notizia.
+function headlineSimilarity(a, b, options) {
+  return sharedHeadlineSimilarity(a, b, options);
 }
 
-function headlineSimilarity(a, b) {
-  const aTokens = filterDistinctive(tokenizeIt(stripNewsSourceSuffix(a)));
-  const bTokens = filterDistinctive(tokenizeIt(stripNewsSourceSuffix(b)));
-  if (aTokens.length === 0 || bTokens.length === 0) return 0;
-  return Math.max(jaccardSim(aTokens, bTokens), containmentSim(aTokens, bTokens), containmentSim(bTokens, aTokens));
+// Le testate configurate della sezione (URL delle fonti): per togliere da un
+// titolo il suffisso «- Fonte» solo quando e' davvero una testata nota.
+function configuredNewsSourceNames() {
+  try {
+    return (SECTION.newsSources || [])
+      .map((entry) => (typeof entry === 'string' ? entry : entry?.url))
+      .filter((value) => typeof value === 'string' && value);
+  } catch {
+    return [];
+  }
+}
+
+// I segnali Trends sono brevi per natura (spesso 0-2 token distintivi dopo la
+// stoplist di dominio): per loro la containment resta incondizionata, e' il
+// comportamento su cui si regge l'aggancio dell'evidenza.
+function trendSignalSimilarity(signal, evidence, options = {}) {
+  return sharedHeadlineSimilarity(signal, evidence, {
+    minContainmentTokens: 0,
+    sources: [
+      ...(Array.isArray(options?.sources) ? options.sources : []),
+      ...configuredNewsSourceNames(),
+    ],
+  });
 }
 
 function isTrendBackedDiscoveryCandidate(candidate) {
@@ -4780,7 +4814,15 @@ function resolveGoogleNewsHeadline(candidate, provenHeadlines) {
   let bestScore = 0;
   for (const h of provenHeadlines || []) {
     if (!h?.url || isGoogleNewsRssUrl(h.url)) continue;
-    const score = headlineSimilarity(candidate.headline, h.headline);
+    // Il suffisso di un titolo si toglie solo se e' la testata nota di uno dei
+    // due (feed, host o fonti configurate): un sottotitolo resta nel titolo.
+    const score = headlineSimilarity(candidate.headline, h.headline, {
+      sources: [
+        ...knownSourceValuesFor(candidate),
+        ...knownSourceValuesFor(h),
+        ...configuredNewsSourceNames(),
+      ],
+    });
     if (score > bestScore) {
       best = h;
       bestScore = score;
@@ -16625,6 +16667,12 @@ function removeFaqPairsWithRejectedControls(content, locale) {
 // qui e non in un secondo parametro per non cambiare la firma della funzione.
 const RESUME_ONLY_MISSING_TRANSLATIONS = new WeakSet();
 
+// Il recupero per campo di translateArticle assorbe gli errori dei provider
+// (un campo resta in attesa e il run continua): qui si raccoglie il segnale di
+// esaurimento perche' la fine della ripresa possa distinguerlo da un rifiuto
+// del contratto del body. Vedi `classifyPendingResumeEnd`.
+const _translationProviderExhaustion = createProviderExhaustionTracker({ isQuotaExhausted: isQuotaExhaustedError });
+
 async function translateArticle(data) {
   const resumeOnlyMissing = RESUME_ONLY_MISSING_TRANSLATIONS.has(data);
   // Il report di recovery è una quota PER ARTICOLO. RUN_REPORT vive più a
@@ -16634,6 +16682,7 @@ async function translateArticle(data) {
   const faqCount = Array.isArray(data?.content?.it?.faq) ? data.content.it.faq.length : 0;
   const bodyFieldCount = Object.keys(collectBodySections(data?.content?.it)).length;
   RUN_REPORT.translation = createFreeMtRecoveryReport({ faqCount, bodyFieldCount });
+  _translationProviderExhaustion.reset();
   resetBodyTranslationPending(data);
   const cascadeStatsBeforeTranslation = getCascadeStats();
   let translationRecoveryCodexCalls = 0;
@@ -16732,7 +16781,18 @@ async function translateArticle(data) {
     };
     let tokens = maxTokens;
     for (let retry = 0; ; retry += 1) {
-      const raw = await call(tokens, retry === 2 ? 0.3 : 0.5);
+      let raw;
+      try {
+        raw = await call(tokens, retry === 2 ? 0.3 : 0.5);
+      } catch (callError) {
+        // Ogni chiamata di traduzione dei provider passa da qui: i catch del
+        // recupero per campo assorbono l'errore (il campo resta in attesa), quindi
+        // l'esaurimento si registra PRIMA, in un punto unico. Il blocco del loop
+        // di troncamento e quelli missing-field sono ritagliati dai test con un
+        // elenco fisso di identificatori iniettati: non vi si aggiungono variabili.
+        _translationProviderExhaustion.note(callError, 'callWithRetry');
+        throw callError;
+      }
       const repaired = repairLlmJson(raw);
       let result;
       try {
@@ -19308,7 +19368,11 @@ ${localizedToponymInstruction(targetLang)}`;
           onCodexCall: () => { translationRecoveryCodexCalls += 1; },
         })
         : translatePendingBodyWithHistoricalChain(itValue, locale, field, options);
-      return Promise.resolve(attempt).then((text) => ({
+      return Promise.resolve(attempt).catch((laneError) => {
+        // La corsia dei body in attesa: lo assorbe `retryPendingBodyTranslations`.
+        _translationProviderExhaustion.note(laneError, 'pending-body-lane');
+        throw laneError;
+      }).then((text) => ({
         text,
         rejections: outcome.rejections.filter((reason) => !['error', 'unusable-text', 'non-string'].includes(reason)),
       }));
@@ -20873,6 +20937,10 @@ function articleImageArea() {
   return IS_CANTON ? CANTON_LINES.title : IS_FRONTALIERE ? 'Ticino e pendolarismo transfrontaliero' : 'Svizzera';
 }
 
+// Fotografia dei residui della ripresa in corso (null fuori dalla ripresa): la
+// copertina che riusa un path gia' presente ne registra i byte prima del rename.
+let _resumeResidueSnapshot = null;
+
 function materializeGovernedArticleImage(result) {
   const record = result?.record;
   const imageUrl = String(record?.imageUrl || '');
@@ -20885,6 +20953,7 @@ function materializeGovernedArticleImage(result) {
   }
   const destination = resolve(`public${imageUrl}`);
   mkdirSync(path.dirname(destination), { recursive: true });
+  recordResumeResidueOverwrite(_resumeResidueSnapshot, destination);
   renameSync(result.filePath, destination);
   return { destination, stagingDir: path.dirname(result.filePath) };
 }
@@ -21994,9 +22063,21 @@ const RUN_WALL_BUDGET_MS = Number.isNaN(CREATE_ARTICLE_MAX_WALL_MS_PARSED)
   : CREATE_ARTICLE_MAX_WALL_MS_PARSED;
 const RUN_START_MS = Date.now();
 // F3.A.5: due scadenze. RUN_WALL_BUDGET_MS e' la DURA (invariata); la MORBIDA
-// chiude solo l'apertura di nuovi tentativi finche' nessuna bozza IT ha superato
-// i gate deterministici (vedi generator/scripts/lib/run-deadline.mjs).
-const RUN_SOFT_WALL_MS = parseWallMs(process.env.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS);
+// chiude solo l'apertura di nuovi tentativi (altro topic, rigenerazione anche
+// dopo un fact-check bocciato) finche' nessuna bozza IT e' stata verificata
+// (vedi generator/scripts/lib/run-deadline.mjs).
+// La morbida e' di JOB: quello che i tentativi precedenti (altra sezione dello
+// stesso step) hanno gia' speso si toglie, altrimenti ogni sezione ripartirebbe
+// da zero. La dura resta per processo, come il cap che il workflow le assegna.
+const RUN_SOFT_WALL_MS = Math.max(1, parseWallMs(process.env.CREATE_ARTICLE_SOFT_WALL_MS, DEFAULT_SOFT_WALL_MS) - priorJobElapsedMs({
+  reportFile: process.env.CREATE_ARTICLE_REPORT_FILE,
+  attempt: process.env.CREATE_ARTICLE_GENERATION_ATTEMPT,
+  nowMs: RUN_START_MS,
+  readDir: (dir) => readdirSync(dir),
+  readText: (file) => readFileSync(file, 'utf8'),
+  join: (dir, name) => path.join(dir, name),
+  dirname: (file) => path.dirname(file),
+}));
 
 /**
  * Margine fra la scadenza del tier di traduzione Codex e il budget wall-clock.
@@ -22147,6 +22228,17 @@ function newAttemptWallExceeded() {
   const blocked = RUN_DEADLINE.newAttemptBlocked();
   if (blocked) syncDeadlineReport();
   return blocked;
+}
+
+/**
+ * Come `newAttemptWallExceeded()`, ma per aprire un NUOVO topic. Se arriviamo
+ * qui la bozza del topic precedente e' stata scartata (altrimenti il run
+ * sarebbe uscito dal ramo di successo): la sua convergenza non protegge il
+ * topic nuovo, che e' di nuovo lavoro non verificato sotto la morbida.
+ */
+function newTopicWallExceeded() {
+  RUN_DEADLINE.clearConverging();
+  return newAttemptWallExceeded();
 }
 
 function syncDeadlineReport() {
@@ -22415,6 +22507,125 @@ async function exitAfterFlush(code) {
   await exitAfterDrain(code);
 }
 
+/**
+ * Bozze in attesa di traduzione che la scansione di QUESTO run non deve
+ * rigenerare: caricate in main() dopo la ripresa, vuote per ogni altro
+ * produttore che importa il modulo.
+ */
+let _pendingDraftsReservedForScan = [];
+
+/**
+ * Riprende una bozza in attesa di traduzione con un tetto di tempo proprio.
+ *
+ * Il tetto restringe le due scadenze di traduzione (il tier Codex e la seconda
+ * corsia dei body) e non sposta la deadline cooperativa del run, che resta il
+ * limite assoluto. Ritorna `{ published: true }` se l'articolo e' uscito (il run
+ * e' gia' finalizzato `generated`: un run pubblica un solo articolo), oppure
+ * `{ published: false, reason, elapsedMs }` quando la ripresa e' finita per un
+ * esito che riguarda LA BOZZA e non il pool dei provider: traduzione ancora
+ * incompleta, rigetto di qualita', duplicato, tetto di tempo. Ogni altro errore
+ * (quota, roster, fact-check, copertina, lock di registrazione, SIGTERM) risale
+ * invariato al catch di livello run, che lo classifica e sceglie l'uscita:
+ * continuare la scansione contro un pool condiviso a terra ripeterebbe solo lo
+ * stesso guasto.
+ */
+async function resumePendingTranslationDraft(claimedDraft, retryContext) {
+  const startedMs = Date.now();
+  const budget = resolvePendingTranslationResumeBudget({
+    nowMs: startedMs,
+    runStartMs: RUN_START_MS,
+    hardWallMs: RUN_WALL_BUDGET_MS,
+    requestedMs: parsePendingTranslationResumeMs(process.env.PENDING_TRANSLATION_RESUME_MAX_MS),
+  });
+  console.error(
+    `TRANSLATION_RESUME_BUDGET section=${SECTION_NAME} article=${claimedDraft.articleId} `
+    + `budgetS=${Math.round(budget.budgetMs / 1000)} requestedS=${Math.round(budget.requestedMs / 1000)} `
+    + `capS=${Math.round(budget.shareCapMs / 1000)} runRemainingS=${Math.round(budget.remainingMs / 1000)}`,
+  );
+  // Prima di questo istante le chiamate di traduzione iniziali (batch, catena
+  // storica) smettono di partire: fino a `budget.deadlineMs` resta solo la
+  // riserva di recupero dei body. Un errore di cascata dopo di esso e' il
+  // tetto di questa ripresa, non un guasto dei provider.
+  const initialStopMs = initialTranslationDeadlineMs(budget.deadlineMs) ?? budget.deadlineMs;
+  const previousBodyDeadlineMs = _pendingBodyCodexDeadlineMs;
+  const appliedBodyDeadlineMs = previousBodyDeadlineMs === null
+    ? null
+    : Math.min(previousBodyDeadlineMs, budget.deadlineMs);
+  if (appliedBodyDeadlineMs !== null) _pendingBodyCodexDeadlineMs = appliedBodyDeadlineMs;
+  const elapsed = () => Date.now() - startedMs;
+  // La copertina e i suoi registri si scrivono PRIMA del lock di registrazione:
+  // una ripresa che fallisce dopo di essa lascerebbe immagine e record nel
+  // working tree, e un articolo pubblicato poi dalla scansione li porterebbe
+  // nel commit. Si fotografano qui e si riportano allo stato di prima solo se
+  // la ripresa finisce senza articolo e il run prosegue.
+  const residueSnapshot = captureResumeResidueSnapshot({
+    files: [
+      resolve('data/generated-image-registry.json'),
+      resolve('data/editorial-image-registry.json'),
+      resolve('data/image-regeneration-queue.json'),
+      resolve('data/image-regeneration-queue-pending.jsonl'),
+    ],
+    directories: [
+      resolve('public/images/blog'),
+      resolve('public/images/generated'),
+    ],
+    // I crediti delle copertine sono record piccoli che la ripresa puo'
+    // sovrascrivere o cancellare: se ne conservano esistenza e byte, non i soli nomi.
+    contentDirectories: [
+      resolve('content/image-credits/blog'),
+    ],
+  });
+  _resumeResidueSnapshot = residueSnapshot;
+  try {
+    await withCodexTranslateScopedDeadline(
+      budget.deadlineMs,
+      () => generateAndValidateArticle(claimedDraft.sourceUrl, retryContext),
+    );
+    return { published: true };
+  } catch (error) {
+    // Letto DOPO la fase: la scadenza di fase che ha fermato il tier e' gia'
+    // stata riaperta, quindi uno stop residuo e' del processo (budget, quota,
+    // fallimenti consecutivi).
+    const codexStopReason = getCascadeStats().codexTranslation?.stopReason || '';
+    const ending = classifyPendingResumeEnd(error, {
+      isQuotaExhausted: isQuotaExhaustedError,
+      codexStopReason,
+      phaseDeadlineStopReason: CODEX_PROCESS_DEADLINE_STOP_REASON,
+      pastInitialStop: Date.now() >= initialStopMs,
+      wallExceeded: wallBudgetExceeded(),
+      isQualityReject: isQualityRejectError(error),
+      isDuplicate: isDuplicateError(error),
+    });
+    if (!ending.resume) {
+      // Guasto dei provider o errore che non riguarda la bozza: lo classifica il
+      // catch di livello run e lo slot si differisce come prima.
+      if (ending.reason !== 'not-a-draft-outcome') {
+        console.error(
+          `TRANSLATION_RESUME_RETHROWN section=${SECTION_NAME} article=${claimedDraft.articleId} `
+          + `reason=${ending.reason} codexStop=${codexStopReason ? 1 : 0}`,
+        );
+      }
+      throw error;
+    }
+    const cleaned = restoreResumeResidue(residueSnapshot);
+    if (cleaned.removed.length > 0 || cleaned.restored.length > 0) {
+      console.error(
+        `TRANSLATION_RESUME_RESIDUE_CLEANED section=${SECTION_NAME} article=${claimedDraft.articleId} `
+        + `removed=${cleaned.removed.length} restored=${cleaned.restored.length}`,
+      );
+    }
+    console.error(
+      `TRANSLATION_RESUME_ENDED section=${SECTION_NAME} article=${claimedDraft.articleId} reason=${ending.reason} `
+      + `error=${safeSignalDiagnosticTextForLog(String(error?.message || '').split('\n')[0].slice(0, 200), retryContext)}`,
+    );
+    return { published: false, reason: ending.reason, elapsedMs: elapsed() };
+  } finally {
+    _resumeResidueSnapshot = null;
+    // Il SIGTERM cooperativo imposta la propria scadenza: non si disfa.
+    if (_pendingBodyCodexDeadlineMs === appliedBodyDeadlineMs) _pendingBodyCodexDeadlineMs = previousBodyDeadlineMs;
+  }
+}
+
 async function main() {
   // Sezione cantonale spenta (D16): `enabled` nel profilo attiva la superficie
   // del corpus, ma la generazione richiede anche CANTON_ARTICLE_SECTIONS_ENABLED
@@ -22576,23 +22787,35 @@ async function main() {
   // consumes its slot instead of creating an unbounded retry loop.
   // Con un URL esplicito (dispatch manuale) vince l'URL: la bozza resta intatta
   // sul disco e riprende al primo run senza URL della stessa sezione.
+  //
+  // La ripresa NON consuma piu' lo slot: ha un tetto di tempo proprio
+  // (`resumePendingTranslationDraft`) e, finita senza pubblicare, il run
+  // prosegue con la scansione se resta tempo. Prima ogni ripresa chiudeva il
+  // run (`return` o uscita dichiarata): 25 slot su 72 misurati il 2026-12-04/05
+  // sono stati spesi cosi', ognuno un quarto della giornata di un cantone.
+  // Invariati: la claim su disco prima della chiamata, il tetto di tentativi,
+  // il re-gate completo e l'idempotenza (la bozza si toglie solo dopo lo staging).
   if (!DRY_RUN_SCAN && PENDING_TRANSLATION_DIR && !url) {
     const drafts = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME);
     const exhaustedDrafts = drafts.filter((draft) => draft.attempts >= MAX_PENDING_TRANSLATION_ATTEMPTS);
+    // Una bozza tolta a budget esaurito resta riservata per la scansione di
+    // QUESTO run: se no la scansione rigenererebbe subito la stessa notizia.
+    const removedDrafts = exhaustedDrafts.slice();
     if (exhaustedDrafts.length > 0) {
       for (const draft of exhaustedDrafts) {
         removePendingTranslationDraft(PENDING_TRANSLATION_DIR, draft.articleId);
       }
       const exhaustedIds = exhaustedDrafts.map((draft) => draft.articleId).join(', ');
-      const note =
-        `Deferred (pending translation recovery exhausted after ${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} attempts; article not published): ${exhaustedIds}`;
-      finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes, note] });
+      // Togliere una bozza a budget esaurito non e' un esito del run: lo slot
+      // non e' suo, la scansione segue.
+      RUN_REPORT.notes.push(
+        `Translation draft removed (pending translation recovery exhausted after ${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} attempts; article not published): ${exhaustedIds}`,
+      );
       console.error(`TRANSLATION_EXHAUSTED section=${SECTION_NAME} attempts=${MAX_PENDING_TRANSLATION_ATTEMPTS}/${MAX_PENDING_TRANSLATION_ATTEMPTS} articles=${exhaustedIds}`);
-      await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
-      return;
     }
     const nextDraft = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME)
       .find((draft) => draft.attempts < MAX_PENDING_TRANSLATION_ATTEMPTS);
+    let resumedDraft = null;
     if (nextDraft) {
       const claimedDraft = claimPendingTranslationDraft(nextDraft);
       if (!claimedDraft) throw new Error(`could not claim pending translation draft ${nextDraft.articleId}`);
@@ -22610,9 +22833,44 @@ async function main() {
         + `attempt=${claimedDraft.attempts}/${MAX_PENDING_TRANSLATION_ATTEMPTS} `
         + `missing=${claimedDraft.missingFields.length}`,
       );
-      await generateAndValidateArticle(claimedDraft.sourceUrl, retryContext);
-      return;
+      const resume = await resumePendingTranslationDraft(claimedDraft, retryContext);
+      if (resume.published) return;
+      resumedDraft = claimedDraft;
+      // Ripresa finita senza articolo: l'esito e' registrato e lo slot prosegue.
+      const afterResume = shouldScanAfterResume({
+        nowMs: Date.now(),
+        runStartMs: RUN_START_MS,
+        hardWallMs: RUN_WALL_BUDGET_MS,
+        minWindowMs: MIN_VIABLE_ATTEMPT_MS,
+        softBlocked: newAttemptWallExceeded(),
+      });
+      const resumeNote =
+        `Translation resume ended without publishing ${claimedDraft.articleId} (${resume.reason}, `
+        + `attempt ${claimedDraft.attempts}/${MAX_PENDING_TRANSLATION_ATTEMPTS}, ${Math.round(resume.elapsedMs / 1000)}s): `
+        + `${afterResume.scan ? 'scan continues in the same slot' : `no scan (${afterResume.reason})`}`;
+      RUN_REPORT.notes.push(resumeNote);
+      console.error(
+        `TRANSLATION_RESUME_OUTCOME section=${SECTION_NAME} article=${claimedDraft.articleId} `
+        + `reason=${resume.reason} elapsedS=${Math.round(resume.elapsedMs / 1000)} `
+        + `scan=${afterResume.scan ? 1 : 0}${afterResume.scan ? '' : ` scanSkipped=${afterResume.reason}`}`,
+      );
+      if (!afterResume.scan) {
+        finalizeRunReport('deferred', { notes: [...RUN_REPORT.notes] });
+        await exitAfterFlush(EXIT_NO_ARTICLE_DECLARED);
+        return;
+      }
     }
+    // La scansione non deve generare la stessa notizia che una bozza rimasta in
+    // attesa pubblichera' alla prossima ripresa (vedi il controllo in
+    // generateAndValidateArticle).
+    // Anche la bozza che la ripresa di QUESTO run ha portato a 3/3: la toglie
+    // `rejectIncompleteTranslation` e non sta ne' sul disco ne' in
+    // `removedDrafts`, ma la sua notizia e' la stessa.
+    const stillPending = listPendingTranslationDrafts(PENDING_TRANSLATION_DIR, SECTION_NAME);
+    if (resumedDraft && !stillPending.some((draft) => draft.articleId === resumedDraft.articleId)) {
+      removedDrafts.push(resumedDraft);
+    }
+    _pendingDraftsReservedForScan = [...stillPending, ...removedDrafts];
   }
 
   // ── Auto-scan mode: no URL provided → scan news sources first, then evergreen fallback ──
@@ -22737,7 +22995,7 @@ async function main() {
       // only Suggest rows have no source. Normalize only the former against
       // BASE_URL, then require a secure URL before article generation; a
       // synthetic discovery:// URL would yield an empty source body.
-      const candidatesWithEvidence = attachTrendEvidenceToCandidates(candidates, headlineSimilarity)
+      const candidatesWithEvidence = attachTrendEvidenceToCandidates(candidates, trendSignalSimilarity)
         .map((candidate) => {
           const url = normalizeDiscoveryPublisherUrl(candidate, candidate?.url);
           return url === candidate?.url ? candidate : { ...candidate, url };
@@ -23050,7 +23308,7 @@ async function main() {
         for (let attempt = 1; attempt <= MAX_DUPLICATE_RETRIES; attempt++) {
           // Wall-clock budget guard: stop starting NEW topic attempts once the
           // global budget is spent (an already-started generation finished above).
-          if (newAttemptWallExceeded()) {
+          if (newTopicWallExceeded()) {
             console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi ${pool.name}; l'articolo è deferito al prossimo run.`);
             break;
           }
@@ -23464,8 +23722,13 @@ async function main() {
             const isDuplicate = isDuplicateError(e);
             if (e?.pendingTranslationIncomplete) throw e;
             if (isDuplicate && e.duplicateSourceContent) {
-              RUN_REPORT.preFilterDrops.urlAlreadyUsed += 1;
-              console.error('   🔗 Testo fonte già usato — provo un’altra headline (non conta come tentativo)');
+              if (e.pendingDraftConflict) {
+                RUN_REPORT.preFilterDrops.pendingDraftConflict = (RUN_REPORT.preFilterDrops.pendingDraftConflict || 0) + 1;
+                console.error('   📝 Fonte già coperta da una bozza in attesa di traduzione — provo un’altra headline (non conta come tentativo)');
+              } else {
+                RUN_REPORT.preFilterDrops.urlAlreadyUsed += 1;
+                console.error('   🔗 Testo fonte già usato — provo un’altra headline (non conta come tentativo)');
+              }
               url = null;
               attempt--;
               continue;
@@ -23694,7 +23957,7 @@ async function main() {
         },
       );
       for (let attempt = 1; attempt <= NONNEWS_MAX_ATTEMPTS; attempt++) {
-        if (newAttemptWallExceeded()) {
+        if (newTopicWallExceeded()) {
           console.error('⏱️  Budget wall-clock superato — interrompo i tentativi non-news; deferito al prossimo run.');
           break;
         }
@@ -23771,8 +24034,17 @@ async function main() {
           } catch { /* ignore */ }
           return; // Success — exit main
         } catch (e) {
-          const isDuplicate = isDuplicateError(e);
           if (e?.pendingTranslationIncomplete) throw e;
+          // La bozza in attesa copre gia' questo argomento: non e' un duplicato
+          // del pubblicato ne' un rigetto del candidato, quindi NIENTE ban e
+          // NIENTE strike (il ledger vale fra un run e l'altro) e il tentativo
+          // non si conta. Prima di `isDuplicate`, che altrimenti lo bandirebbe.
+          if (e?.pendingDraftConflict) {
+            console.error(`\n📝 Argomento non-news ${topic.id} gia' coperto da una bozza in attesa di traduzione — cerco il prossimo (nessun ban, nessuno strike)...\n`);
+            attempt--;
+            continue;
+          }
+          const isDuplicate = isDuplicateError(e);
           if (isDuplicate) captureDuplicateReasons(e.message);
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
@@ -23933,7 +24205,7 @@ async function main() {
         // single cron run blowing well past its intended wall-clock budget
         // (each attempt is ~60-90s plus up to 3×30s fact-check backoff)
         // instead of falling through gracefully to "prosegue senza nuovo articolo".
-        if (newAttemptWallExceeded()) {
+        if (newTopicWallExceeded()) {
           console.error(`⏱️  Budget wall-clock (${RUN_DEADLINE.applied}, ${Math.round((RUN_DEADLINE.applied === 'soft' ? RUN_DEADLINE.softMs : RUN_WALL_BUDGET_MS) / 60000)}min) superato — interrompo i tentativi evergreen; l'articolo è deferito al prossimo run.`);
           break;
         }
@@ -23989,16 +24261,22 @@ async function main() {
           } catch { /* ignore */ }
           return; // Success — exit main
         } catch (e) {
-          const isDuplicate = isDuplicateError(e);
           if (e?.pendingTranslationIncomplete) throw e;
-          if (isDuplicate) captureDuplicateReasons(e.message);
+          // Come nel ciclo non-news: la bozza in attesa copre questa keyword,
+          // che resta valida per i run futuri. Nessun ban (`rememberConfirmed
+          // EvergreenDuplicate` scrive nel ledger fra un run e l'altro), nessuno
+          // strike, tentativo non contato; si passa alla keyword successiva.
+          const pendingDraftConflict = Boolean(e?.pendingDraftConflict);
+          const isDuplicate = isDuplicateError(e);
+          if (isDuplicate && !pendingDraftConflict) captureDuplicateReasons(e.message);
+          if (pendingDraftConflict) attempt--;
           // Fact-check / quality failures → try next keyword instead of crashing.
           // Includes REGOLA #0 topic-gate aborts — same rationale as the proven-pool
           // branch above (~line 5946).
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
           if (!isDuplicate && !isQualityReject) throw e; // Infrastructure error → propagate
-          if ((isDuplicate || isTopicGateAbort) && selectedTopic) {
+          if (!pendingDraftConflict && (isDuplicate || isTopicGateAbort) && selectedTopic) {
             // Cross-run memory (#3138, #3242): persist immediately so a mid-loop
             // wallBudgetExceeded() break can't lose already-confirmed rejections.
             // isTopicGateAbort: REGOLA #0 structural failure — if the LLM cannot
@@ -24037,7 +24315,9 @@ async function main() {
             console.error(`   ⚠️  "${selectedTopic.keyword}": strike ${n}/${_EVERGREEN_STRIKE_LIMIT} (quality reject)`);
           }
 
-          if (isTopicGateAbort) {
+          if (pendingDraftConflict) {
+            console.error('\n📝 Keyword evergreen gia\' coperta da una bozza in attesa di traduzione — cerco prossima keyword (nessun ban, nessuno strike)...\n');
+          } else if (isTopicGateAbort) {
             console.error(`\n⚠️  Keyword evergreen rigettata da topic-gate (REGOLA #0) — cerco prossima keyword...\n`);
           } else if (isQualityReject) {
             console.error(`\n⚠️  Articolo evergreen rigettato per qualità — cerco prossima keyword...\n`);
@@ -24138,10 +24418,42 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // to fix.
   _localFallbackUsedThisHeadline = false;
   _codexWroteThisHeadline = false;
+  // F3.A.5: ogni headline riparte da lavoro non verificato.
+  RUN_DEADLINE.clearConverging();
   if (isGoogleNewsRssUrl(url)) {
     const err = new Error(`topic-gate abort: Google News RSS wrapper senza fonte diretta (${url})`);
     err.topicGateAbort = true;
     throw err;
+  }
+
+  // Una bozza rimasta in attesa di traduzione non va rigenerata dalla scansione
+  // dello stesso slot: la ripresa la pubblichera' (o la lascera' scadere) al
+  // suo turno. Non e' il gate dei duplicati, che confronta col pubblicato e
+  // resta dopo la generazione: qui si evita solo di spendere una generazione su
+  // una fonte o un titolo che la bozza gia' copre. Un candidato scartato cosi'
+  // non conta come tentativo (stessa via di `duplicateSourceContent`).
+  if (!pendingTranslationDraft && _pendingDraftsReservedForScan.length > 0) {
+    const conflict = findPendingDraftConflict(
+      _pendingDraftsReservedForScan,
+      {
+        sourceUrl,
+        headline: sourceContext?.headline || sourceContext?.keyword,
+        sources: [...knownSourceValuesFor(sourceContext), ...configuredNewsSourceNames(), sourceUrl],
+      },
+      { normalizeUrl: normalizeNewsUrl },
+    );
+    if (conflict) {
+      console.error(
+        `TRANSLATION_DRAFT_TOPIC_RESERVED section=${SECTION_NAME} draft=${conflict.articleId} `
+        + `reason=${conflict.reason} score=${conflict.score.toFixed(2)}`,
+      );
+      const err = new Error(
+        `DUPLICATO: la fonte o il titolo coincidono con la bozza in attesa di traduzione ${conflict.articleId} (${conflict.reason})`,
+      );
+      err.duplicateSourceContent = true;
+      err.pendingDraftConflict = conflict;
+      throw err;
+    }
   }
 
   // Step 1: Fetch page content
@@ -24333,6 +24645,27 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   let preTranslationExcerptRepairs = [];
 
   for (let attempt = 1; !pendingTranslationDraft && attempt <= maxAttempts; attempt++) {
+    // F3.A.5, PUNTO COMUNE: ogni tentativo successivo al primo si apre da qui,
+    // qualunque `continue` lo abbia causato (contenuto corto, ripetizione, gate,
+    // fact-check, coerenza, YMYL...). Il primo tentativo del topic e' gia'
+    // coperto da `newTopicWallExceeded()` all'apertura del topic. La bozza
+    // nuova e' di nuovo non verificata, quindi la convergenza si azzera PRIMA
+    // del controllo (la morbida torna a valere); il tentativo bloccato non e'
+    // aperto e non entra nel conto di `factuality.attempts`. Stesso esito dei
+    // controlli puntuali sotto: rifiuto di qualita' dichiarato, nessuna
+    // rigenerazione fino a `maxAttempts` o al tetto duro.
+    if (attempt > 1) {
+      RUN_DEADLINE.clearConverging();
+      if (newAttemptWallExceeded()) {
+        console.error(
+          `  ⏱️  Scadenza morbida (${Math.round(RUN_DEADLINE.softMs / 60000)}min) superata prima del tentativo ${attempt}/${maxAttempts} `
+          + '— niente nuova rigenerazione.',
+        );
+        throw qualityRejectError(
+          `Scadenza morbida superata prima del tentativo ${attempt}/${maxAttempts}: nessuna nuova rigenerazione`,
+        );
+      }
+    }
     // Cost accounting for the rejection ledger. Counted here — at the top of
     // the loop, before any early `continue` — because an attempt abandoned on
     // the wall-clock guard below still consumed the run's budget, and a cost
@@ -24340,6 +24673,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     // pipeline getting cheaper precisely as it started running out of time.
     // Accumulates across headlines: this function runs once per candidate.
     RUN_REPORT.factuality.attempts += 1;
+    // F3.A.5: una rigenerazione produce una bozza nuova, di nuovo non verificata
+    // (la verifica della precedente non la copre).
+    RUN_DEADLINE.clearConverging();
 
     // Wall-clock guard for the local-only cascade (2026-07-06, incident run
     // 28802314827): once local/fallback has generated at least one attempt
@@ -24978,8 +25314,6 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // Gates passed — clear any earlier fact-check rejection carried from a
       // previous attempt; see the headline reset above for why.
       lastFactCheckErrors = null;
-      // F3.A.5: da qui il run e' in convergenza; vale solo la scadenza dura.
-      markRunConverging();
     }
 
     // Step 3a.0b-ter: conteggio parole IT — DETERMINISTICO, GRATIS, E PRIMA
@@ -25050,6 +25384,20 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
             throw err;
           }
         }
+        // F3.A.5: ogni rigenerazione dopo un fact-check bocciato costa 6-9 minuti e
+        // non aveva alcun controllo di orologio: tre bocciature consecutive hanno
+        // portato run senza articolo a 36-47 minuti. Sotto la morbida la
+        // rigenerazione resta permessa; oltre, il rifiuto e' di qualita' (esito
+        // dichiarato, stesso percorso del topic scartato) e il run si ferma
+        // all'apertura del topic successivo.
+        if (attempt < maxAttempts && newAttemptWallExceeded()) {
+          console.error(
+            `  ⏱️  Scadenza morbida (${Math.round(RUN_DEADLINE.softMs / 60000)}min) superata dopo ${attempt}/${maxAttempts} `
+            + 'tentativi bocciati dal fact-check — niente nuova rigenerazione.',
+          );
+          err.qualityReject = true;
+          throw err;
+        }
         if (attempt < maxAttempts) {
           // Feed the flagged claims into the next attempt's prompt so the model
           // fixes exactly what it invented instead of regenerating blind.
@@ -25082,12 +25430,17 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
       // gates already do this above; repeated here since this is a distinct
       // failure source that can set the same field independently).
       lastFactCheckErrors = null;
+      // F3.A.5: la bozza e' VERIFICATA (gate deterministici e fact-check LLM).
+      // Da qui, finche' resta viva, vale solo la scadenza dura: un articolo
+      // verificato non lo ferma la morbida. Prima di questo punto ogni nuovo
+      // tentativo (rigenerazione compresa) risponde alla morbida.
+      markRunConverging();
     } catch (fcErr) {
       // Content rejections retry; an unavailable verifier defers the whole
       // run so every headline does not repeat the same failed cascade.
       if (fcErr.qualityReject === true) throw fcErr;
       if (isFactCheckUnavailableError(fcErr)) throw fcErr;
-      if (attempt < maxAttempts) {
+      if (attempt < maxAttempts && !newAttemptWallExceeded()) {
         console.error(`  🔄 Rigenero per fact-check: ${safeSignalDiagnosticTextForLog(fcErr.message).slice(0, 120)} (${attempt}/${maxAttempts})...`);
         continue;
       }
@@ -25420,6 +25773,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     error.pendingTranslationAttempts = pendingTranslationAttempt;
     error.pendingTranslationArticleId = data.id;
     error.pendingTranslationFields = missingFields;
+    // Esaurimenti dei provider assorbiti dal recupero per campo di questa traduzione.
+    error.providerExhaustion = _translationProviderExhaustion.snapshot();
     throw error;
   };
 
@@ -27119,6 +27474,11 @@ if (invokedDirectly) {
   // Stesso confine dei due handler qui sopra: il tetto di durata e' del
   // processo CLI (CREATE_ARTICLE_MAX_WALL_MS), non di chi importa il modulo.
   installCodexTranslateProcessDeadline();
+  // Budget Codex di traduzione dichiarato da Remote Config per i soli articoli
+  // (ARTICLE_TRANSLATE_CODEX_MAX_CALLS/_MAX_MS): copiato sulle chiavi condivise
+  // solo se il workflow non le ha gia' impostate. Il tier le legge a ogni
+  // chiamata, quindi basta farlo prima di main().
+  applyArticleTranslateCodexBudget();
 
   // When LOCAL_LLM_ENABLED and the model fills the runner disk, even
   // process.stdout/stderr writes fail with ENOSPC — Node.js crashes with an

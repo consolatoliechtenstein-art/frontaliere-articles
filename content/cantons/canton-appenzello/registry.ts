@@ -403,4 +403,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'iniziativa-amministrazione-appenzello',
+ category: 'novita',
+ date: '2026-12-06T01:10:12.339Z',
+ image: '/images/blog/article-iniziativa-amministrazione-appenzello.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['APPENZELLO'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

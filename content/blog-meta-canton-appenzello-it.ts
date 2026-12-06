@@ -111,6 +111,9 @@ const blogMetaCantonAppenzelloIt: Record<string, string> = {
     'blog.article.innerrhoden-giustizia-digitale.title': 'Appenzello Interno partecipa alla giustizia digitale',
     'blog.article.innerrhoden-giustizia-digitale.excerpt': 'Appenzello Interno partecipa alla digitalizzazione della giustizia.',
     'blog.article.innerrhoden-giustizia-digitale.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.iniziativa-amministrazione-appenzello.title': 'Appenzello Esterno: lanciata iniziativa per PA efficiente',
+    'blog.article.iniziativa-amministrazione-appenzello.excerpt': 'La proposta punta a forme durature di collaborazione con i Cantoni vicini e contempla anche compiti sovrani come le attività di polizia.',
+    'blog.article.iniziativa-amministrazione-appenzello.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonAppenzelloIt;

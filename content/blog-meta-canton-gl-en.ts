@@ -54,6 +54,9 @@ const blogMetaCantonGlEn: Record<string, string> = {
     'blog.article.glarona-formazione-gwaerb-ruum.title': 'Landrat wants to invest in education in Glarus',
     'blog.article.glarona-formazione-gwaerb-ruum.excerpt': 'The headline associates 15 million with the Glarner «Gwärb-Ruum»; the Landrat does not want to scale back the government\'s idea for education, despite bleak forecasts.',
     'blog.article.glarona-formazione-gwaerb-ruum.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.glarona-fattorie-calo.title': 'A third of the farms in Glarus have disappeared',
+    'blog.article.glarona-fattorie-calo.excerpt': 'Südostschweiz reports that a third of the farms in the Canton of Glarus have disappeared since the start of the millennium; the lead says that families give up farming every year.',
+    'blog.article.glarona-fattorie-calo.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonGlEn;

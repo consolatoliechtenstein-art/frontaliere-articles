@@ -327,4 +327,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'thielle-pfas-lucci-siluri',
+ category: 'pratico',
+ date: '2026-12-06T03:16:16.786Z',
+ image: '/images/blog/article-thielle-pfas-lucci-siluri.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['NE'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

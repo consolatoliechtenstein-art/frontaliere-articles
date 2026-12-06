@@ -78,6 +78,14 @@ globalThis.fetch = async (url, init = {}) => {
   }
   return { status: 200, json: async () => ({ success: true, errors: [] }) };
 };
+const nativeSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (callback, delay, ...args) => {
+  if (String(delay) === process.env.PURGE_STUB_EXPECTED_SETTLE_MS) {
+    appendFileSync(process.env.PURGE_STUB_SETTLE_LOG, String(delay) + '\\n');
+    return nativeSetTimeout(callback, 0, ...args);
+  }
+  return nativeSetTimeout(callback, delay, ...args);
+};
 `;
 
 function workdir(t) {
@@ -89,8 +97,10 @@ function workdir(t) {
 function runPurge(dir, args, env = {}) {
   const stub = join(dir, 'cloudflare-stub.mjs');
   const log = join(dir, 'calls.jsonl');
+  const settleLog = join(dir, 'settles.txt');
   writeFileSync(stub, CLOUDFLARE_STUB);
   writeFileSync(log, '');
+  writeFileSync(settleLog, '');
   const res = spawnSync(process.execPath, ['--import', pathToFileURL(stub).href, SCRIPT, ...args], {
     cwd: dir,
     encoding: 'utf8',
@@ -102,11 +112,13 @@ function runPurge(dir, args, env = {}) {
       CF_ZONE_ID: 'zona-di-prova',
       CF_PURGE_ORIGINS: VARY_ORIGINS.join(','),
       PURGE_STUB_LOG: log,
+      PURGE_STUB_SETTLE_LOG: settleLog,
       ...env,
     },
   });
   const calls = readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
-  return { ...res, calls };
+  const settles = readFileSync(settleLog, 'utf8').split('\n').filter(Boolean);
+  return { ...res, calls, settles };
 }
 
 // La forma dell'elenco che il workflow costruisce: per ogni articolo la pagina
@@ -203,6 +215,34 @@ test('le due sorgenti danno le stesse chiamate', (t) => {
   assert.deepEqual(fromFile.calls, fromArgument.calls);
 });
 
+test('la purge mirata attende la propagazione solo per chi verifica subito contenuto live', (t) => {
+  const dir = workdir(t);
+  const list = join(dir, 'urls.txt');
+  writeFileSync(list, 'https://frontaliereticino.ch/articoli-frontaliere/\n');
+
+  const defaultMode = runPurge(dir, [`--files-from=${list}`], {
+    CF_PURGE_SETTLE_MS: '37',
+    PURGE_STUB_EXPECTED_SETTLE_MS: '37',
+  });
+  const liveProbeMode = runPurge(dir, [`--files-from=${list}`, '--settle-targeted'], {
+    CF_PURGE_SETTLE_MS: '37',
+    PURGE_STUB_EXPECTED_SETTLE_MS: '37',
+  });
+
+  assert.equal(defaultMode.status, 0, defaultMode.stderr);
+  assert.deepEqual(defaultMode.settles, [], 'la modalita` mirata conserva il no-wait predefinito');
+  assert.equal(liveProbeMode.status, 0, liveProbeMode.stderr);
+  assert.deepEqual(liveProbeMode.settles, ['37'], 'il flag deve attendere usando il valore condiviso');
+
+  const defaultSettle = runPurge(dir, [`--files-from=${list}`, '--settle-targeted'], {
+    CF_PURGE_SETTLE_MS: '',
+    CF_PURGE_API_TIMEOUT_MS: '1234',
+    PURGE_STUB_EXPECTED_SETTLE_MS: '30000',
+  });
+  assert.equal(defaultSettle.status, 0, defaultSettle.stderr);
+  assert.deepEqual(defaultSettle.settles, ['30000'], 'il default copre la finestra di propagazione documentata');
+});
+
 test('righe vuote, spazi e fine riga di Windows non diventano URL', (t) => {
   const dir = workdir(t);
   const urls = publishedUrls(1);
@@ -284,6 +324,7 @@ test('un elenco che manca, vuoto, doppio o con un bersaglio non valido ferma lo 
     { name: 'file che non è UTF-8', args: [`--files-from=${latin1}`], stderr: /non sono URL http\(s\) validi; il primo è alla posizione 1/ },
     { name: 'URL tagliato da una virgola', args: ['--files=https://frontaliereticino.ch/a,b/'], stderr: /il primo è alla posizione 2: "b\/"/ },
     // Un refuso nel nome del flag non deve diventare il purge dell'intera zona.
+    { name: 'flag di settle con un refuso', args: [`--files-from=${some}`, '--settle-target'], stderr: /Argomento non riconosciuto: --settle-target/ },
     { name: 'flag con un refuso', args: [`--file-from=${some}`], stderr: /Argomento non riconosciuto: --file-from=/ },
     { name: 'flag senza valore', args: ['--files-from'], stderr: /Argomento non riconosciuto: --files-from/ },
     { name: 'flag estraneo accanto a uno valido', args: [`--files-from=${some}`, '--tutto'], stderr: /Argomento non riconosciuto: --tutto/ },
@@ -440,5 +481,8 @@ test('tutti i passi di purge di fast-publish-article passano il file che il prim
     '$RUNNER_TEMP/edge-purge-urls.txt',
     '$list',
   ]);
+  assert.match(calls[0], /--settle-targeted/u, 'la purge iniziale deve aspettare prima della prima verifica live');
+  assert.match(calls[1], /--settle-targeted/u, 'la purge di retry deve aspettare prima della seconda verifica live');
+  assert.doesNotMatch(calls[2], /--settle-targeted/u, 'la purge backstop non ha una verifica live successiva');
   assert.match(wf, /list="\$RUNNER_TEMP\/edge-purge-urls\.txt"/, 'il secondo passo legge lo stesso file');
 });

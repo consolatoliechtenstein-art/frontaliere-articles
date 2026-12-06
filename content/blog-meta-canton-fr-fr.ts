@@ -90,6 +90,9 @@ const blogMetaCantonFrFr: Record<string, string> = {
     'blog.article.gruyere-solare-prezzi-mercato.title': 'Gruyère : le solaire payé aux prix du marché',
     'blog.article.gruyere-solare-prezzi-mercato.excerpt': 'À partir du 1er janvier, Gruyère Energie paiera l’électricité solaire injectée dans le réseau.',
     'blog.article.gruyere-solare-prezzi-mercato.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.title': 'Fribourg adopte un cadre pour les risques en forêt',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.excerpt': 'Premier concept-cadre fribourgeois pour les risques liés aux loisirs en forêt.',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonFrFr;

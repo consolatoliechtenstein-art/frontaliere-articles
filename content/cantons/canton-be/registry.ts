@@ -369,4 +369,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'hess-ortopedia-ospedali-fmi',
+ category: 'novita',
+ date: '2026-12-06T00:47:14.548Z',
+ image: '/images/blog/article-hess-ortopedia-ospedali-fmi.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['BE'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];

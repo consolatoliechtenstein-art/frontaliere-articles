@@ -149,13 +149,19 @@
  *   node scripts/ci/scan-generation-health.mjs [--dry-run] [--max-issues N]
  *        [--commit-lookback-hours H] [--max-log-runs N] [--run-lookback-hours H]
  * Env:
- *   GH_TOKEN            necessario per gh. Usare il PAT: una issue aperta dal
- *                       GITHUB_TOKEN non emette `issues: opened` e nasce fuori
- *                       dal triage.
+ *   GH_TOKEN            necessario per gh. Il token di SCRITTURA: deve essere una
+ *                       identita' diversa dal GITHUB_TOKEN (PAT o installation
+ *                       token dell'App), perche' una issue aperta dal GITHUB_TOKEN
+ *                       non emette `issues: opened` e nasce fuori dal triage.
+ *   GH_READ_TOKEN       opzionale. Se impostato, le chiamate `gh` di sola lettura
+ *                       (log delle run, storia dei commit, lettura delle label)
+ *                       usano questo token: il watchdog legge decine di log a
+ *                       passata e non deve consumare il bucket di chi scrive.
  *   GITHUB_REPOSITORY   owner/repo (auto in Actions).
  */
 
 import { execFile, execFileSync } from 'node:child_process';
+import { ghEnvForCall } from './lib/gh-read-token.mjs';
 import { promisify } from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -205,6 +211,41 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
  * 6h è quindi il primo valore che sta sopra il p99 e continua a mordere.
  */
 export const IDLE_HOURS = 6;
+
+/**
+ * Cadenza del watchdog (un cron ogni 4 ore, `44` minuti). Un fermo di 6-8 ore che si
+ * riprende fra due tick non e' visibile dal solo «ultimo articolo»: la finestra
+ * in cui si cerca il buco piu' lungo copre quindi l'intervallo fra due tick PIU'
+ * la soglia, cioe' almeno `SCAN_INTERVAL_HOURS + IDLE_HOURS` ore fino a `now`.
+ */
+export const SCAN_INTERVAL_HOURS = 4;
+
+/**
+ * Il buco piu' lungo fra due articoli consecutivi (qualunque sezione) il cui
+ * termine cade nella finestra `[now - windowHours, now]`. Il fermo in corso
+ * (ultimo articolo -> now) conta come buco. Un buco iniziato prima della finestra
+ * ma terminato dentro conta per intero. Restituisce `null` senza articoli.
+ *
+ * @param {number[]} timestamps millisecondi degli articoli (tutte le sezioni)
+ * @param {number} now
+ * @param {number} windowHours
+ * @param {{includeOngoing?: boolean}} [opts]
+ * @returns {{hours: number, startAt: number, endAt: number, ongoing: boolean}|null}
+ */
+export function longestGenerationGap(timestamps, now, windowHours, { includeOngoing = true } = {}) {
+  const ts = [...new Set((timestamps || []).filter((t) => Number.isFinite(t) && t <= now))].sort((a, b) => a - b);
+  if (!ts.length) return null;
+  const windowStart = now - windowHours * 3_600_000;
+  let best = null;
+  const consider = (startAt, endAt, ongoing) => {
+    if (endAt < windowStart) return;
+    const hours = (endAt - startAt) / 3_600_000;
+    if (!best || hours > best.hours) best = { hours, startAt, endAt, ongoing };
+  };
+  for (let i = 1; i < ts.length; i++) consider(ts[i - 1], ts[i], false);
+  if (includeOngoing) consider(ts[ts.length - 1], now, true);
+  return best;
+}
 
 /**
  * `section-dry` — una sezione ferma MENTRE l'altra produce.
@@ -1676,6 +1717,25 @@ export const CONDITIONS = [
     title: () => 'Watchdog generazione: nessun articolo da nessuna sezione',
     evaluate(m) {
       if (!m.commits.available) return { available: false };
+      // Buchi GIA' CHIUSI (generazione ripartita fra due tick): contano anche se
+      // ora qualcosa e' in corso. La finestra e' `SCAN_INTERVAL_HOURS + IDLE_HOURS`.
+      const allTs = SECTIONS.flatMap((sec) => m.commits.perSection?.[sec]?.timestamps || []);
+      const closed = longestGenerationGap(allTs, m.now, SCAN_INTERVAL_HOURS + IDLE_HOURS, { includeOngoing: false });
+      const closedGap = closed && closed.hours > IDLE_HOURS ? closed : null;
+      if (closedGap) {
+        return {
+          firing: true,
+          body: [
+            `Un buco di **${closedGap.hours.toFixed(1)}h** senza articoli da nessuna delle due sezioni (soglia ${IDLE_HOURS}h),`,
+            `da ${new Date(closedGap.startAt).toISOString()} a ${new Date(closedGap.endAt).toISOString()}: la generazione e' ripartita,`,
+            `ma il buco e' caduto fra due passate del watchdog (una ogni ${SCAN_INTERVAL_HOURS}h) e non sarebbe stato visto dal solo ultimo articolo.`,
+            `Finestra letta: le ultime ${SCAN_INTERVAL_HOURS + IDLE_HOURS}h (intervallo fra due passate piu' soglia).`,
+            '',
+            'Va guardato prima: la quota dei provider LLM, poi `.github/workflows/generate-article.yml` e',
+            '`generator/scripts/create-article.mjs`.',
+          ].join('\n') + footer(REMEASURE.commits),
+        };
+      }
       if ((m.runs?.inFlight || 0) > 0) {
         return { firing: false, reason: 'generazione ancora in corso entro la finestra di grazia' };
       }
@@ -2303,6 +2363,7 @@ function gh(args, fallback = null, { timeout } = {}) {
   try {
     return execFileSync('gh', args, {
       encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], timeout,
+      env: ghEnvForCall(args),
     }).trim();
   } catch (e) {
     console.warn(`[generation-health] gh ${args.slice(0, 3).join(' ')} fallito: ${String(e.message).slice(0, 140)}`);
@@ -2516,19 +2577,23 @@ export async function collectRunLogs(repo, {
   concurrency = 4,
   now = () => Date.now(),
   listWorkflowRunsFn = async (repoName, workflow, limit) => {
-    const { stdout } = await execFileAsync('gh', [
+    const listArgs = [
       'run', 'list', '--repo', repoName, `--workflow=${workflow}`,
       '--limit', String(limit),
       '--json', 'databaseId,conclusion,status,createdAt,updatedAt,displayTitle',
-    ], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 20_000 });
+    ];
+    const { stdout } = await execFileAsync('gh', listArgs, {
+      encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 20_000, env: ghEnvForCall(listArgs),
+    });
     const rows = JSON.parse(stdout || '[]');
     if (!Array.isArray(rows)) throw new Error('workflow run list is not an array');
     return rows;
   },
   readRunLogFn = async (repoName, runId) => {
+    const viewArgs = ['run', 'view', String(runId), '--repo', repoName, '--log'];
     const { stdout } = await execFileAsync(
-      'gh', ['run', 'view', String(runId), '--repo', repoName, '--log'],
-      { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, timeout: 20_000 },
+      'gh', viewArgs,
+      { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, timeout: 20_000, env: ghEnvForCall(viewArgs) },
     );
     return stdout;
   },
