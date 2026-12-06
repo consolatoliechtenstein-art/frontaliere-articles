@@ -166,7 +166,37 @@ test('3. la coppia di valute di un tasso e\' ordinata e deve coincidere', async 
   await accepts('Il cambio USD 0,8328 CHF oggi.', 'The rate USD 0.8328 CHF today.', 'en', 'stessa coppia');
   await accepts('Il cambio USD/CHF 0,83 oggi.', 'The USD/CHF 0.83 rate today.', 'en', 'USD/CHF 0,83 → USD/CHF 0.83');
   await accepts('Il dollaro vale 0,8328 franchi.', 'The dollar is worth 0.8328 francs.', 'en', 'tasso a parole');
-  await accepts('Il cambio USD/CHF 0,83 oggi.', 'The rate 0.83 CHF today.', 'en', 'coppia contro una valuta della coppia');
+  // un tasso mantiene la coppia ordinata anche nella traduzione (sesta review)
+  await rejects('Il cambio USD/CHF 0,83 oggi.', 'The rate 0.83 CHF today.', 'en', 'una sola valuta della coppia');
+  await rejects('Il cambio USD/CHF 0,83 oggi.', 'The rate is 0.83 today.', 'en', 'valute omesse');
+  await rejects('Il cambio USD 0,8328 CHF oggi.', 'The rate is 0.8328 today.', 'en', 'valute omesse (forma con due lati)');
+  await accepts('Costa CHF 5 oggi.', 'It costs 5 today.', 'en', 'un importo singolo puo\' perdere la valuta');
+  await accepts('Costa 5 franchi oggi.', 'It costs CHF 5 today.', 'en', 'un importo singolo puo\' guadagnarla');
+});
+
+test('4. ogni codice ISO 4217 e\' una valuta; le sigle che non lo sono no', async () => {
+  await accepts('Il premio è AUD 5 oggi.', 'The prize is AUD 5 today.', 'en', 'AUD 5 → AUD 5');
+  await rejects('Il premio è AUD 5 oggi.', 'The prize is CAD 5 today.', 'en', 'AUD → CAD');
+  await rejects('Il premio è 5 SEK oggi.', 'The prize is 5 NOK today.', 'en', 'SEK → NOK dopo la cifra');
+  await rejects('Il premio è AUD 5 oggi.', 'The prize is EUR 5 today.', 'en', 'AUD → EUR');
+  await rejects('Il premio è 5 AUD oggi.', 'The prize is USD 5 today.', 'en', 'AUD → USD (sigla scritta come simbolo)');
+  await rejects('Il cambio AUD/CAD 0,91 oggi.', 'The AUD/NZD 0.91 rate today.', 'en', 'coppia con codici ISO');
+  await accepts('Il cambio AUD/CAD 0,91 oggi.', 'The AUD/CAD 0.91 rate today.', 'en', 'stessa coppia');
+  await accepts('La SBB ha 5 treni.', 'The SBB has 5 trains.', 'en', 'SBB non e\' una valuta');
+  await accepts('Il PLR ha 5 seggi.', 'The FDP has 5 seats.', 'en', 'PLR/FDP non sono valute');
+  await accepts('L\'AVS paga 5 rendite.', 'The IVA pays 5 pensions.', 'en', 'AVS/IVA non sono valute');
+  await accepts('La SEM esamina 5 domande.', 'The USI examines 5 requests.', 'en', 'SEM/USI non sono valute');
+  await accepts('Il testo cita top 5 casi.', 'The text cites all 5 cases.', 'en', 'parole minuscole non sono codici');
+});
+
+test('5. ogni unita\' di tempo appartiene a UNA cifra, la piu\' vicina', async () => {
+  await accepts('Ci sono 12 giorni e 5 comuni.', 'There are 12 days and 5 municipalities.', 'en', '12 giorni e 5 comuni');
+  await rejects('Ci sono 12 giorni e 5 comuni.', 'There are 12 municipalities and 5 days.', 'en', 'le unita\' si scambiano di cifra');
+  await rejects('Ci sono 12 giorni e 5 comuni.', 'There are 12 and 5 municipalities, days.', 'en', 'l\'unita\' non e\' piu\' attaccata alla sua cifra');
+  await accepts('Durata in giorni: 12 e 5 comuni.', 'Duration in days: 12 and 5 municipalities.', 'en', 'unita\' scritta prima della cifra');
+  await rejects('Durata in giorni: 12 e 5 comuni.', 'Duration: 12 and 5 days in municipalities.', 'en', 'prima della cifra → dopo un\'altra');
+  await rejects('Ci sono 12 giorni e 5 comuni.', 'Es gibt 12 und 5 Gemeinden an Tagen.', 'de', 'composto/parola lontana dalla cifra');
+  await accepts('Ci sono 12 giorni e 5 comuni.', 'Es gibt 12 Tage und 5 Gemeinden.', 'de', 'tedesco');
 });
 
 test('controcasi del brief: formati equivalenti restano accettati', async () => {

@@ -18573,7 +18573,25 @@ async function translateArticle(data) {
       // The currency written right beside each amount (`CHF 5`, `5 euros`,
       // `5 milioni di franchi`), canonical per unit, for the explicit
       // comparison of the two texts.
-      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$|GBP|£|pounds?|sterlin[ae]|Pfund|livres?\s+sterling|JPY|¥|yen|CNY|RMB|yuan|renminbi)`;
+      // Every active ISO 4217 code, uppercase, beside a figure (`AUD 5`, `5 SEK`)
+      // is a currency, besides the symbols and names below. Three capital
+      // letters that are not on this list (`SBB`, `AVS`, `IVA`, `UDC`, `PLR`,
+      // `SVP`, `FDP`, `BAG`, `SEM`, `USI`) are never one. Measured on the
+      // published corpus: next to a figure only `CHF` and one `SSP` occur. The lowercase form of
+      // a code is a word (`all`, `top`, `try`, `can`), so a code only counts as
+      // written, in capitals.
+      const isoCurrencyCodes = new Set((
+        'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF '
+        + 'CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD '
+        + 'HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD '
+        + 'MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN '
+        + 'PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY '
+        + 'TTD TWD TZS UAH UGX USD UYU UZS VED VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG '
+        // Funds and precious metals of the same standard.
+        + 'BOV CHE CHW CLF COU MXV USN UYI UYW XAG XAU XBA XBB XBC XBD XDR XPD XPT XSU XUA'
+      ).split(' '));
+      const isoCurrencyAlternation = [...isoCurrencyCodes].join('|');
+      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$|GBP|£|pounds?|sterlin[ae]|Pfund|livres?\s+sterling|JPY|¥|yen|CNY|RMB|yuan|renminbi|${isoCurrencyAlternation})`;
       const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}[\s\u00a0\u202f]*$`, 'iu');
       const currencyAfter = new RegExp(
         String.raw`^[\s\u00a0\u202f]*(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
@@ -18585,7 +18603,11 @@ async function translateArticle(data) {
         if (/^(?:gbp|£|pounds?|sterlin[ae]|pfund|livres?\s+sterling)$/iu.test(word)) return 'gbp';
         if (/^(?:jpy|¥|yen)$/iu.test(word)) return 'jpy';
         if (/^(?:cny|rmb|yuan|renminbi)$/iu.test(word)) return 'cny';
-        return 'chf';
+        if (/^(?:chf|sfr\.?|fr\.|franchi|francs?|franken)$/iu.test(word)) return 'chf';
+        // Any other ISO code counts as written, in capitals only: the matcher
+        // is case-insensitive for the names above, so `all 5` or `try 3` land
+        // here too and are dropped.
+        return isoCurrencyCodes.has(word) ? word.toLowerCase() : null;
       };
       // A rate names two currencies around (`dollaro 0,8328 franchi`,
       // `USD 0,8328 CHF`) or before/after (`USD/CHF 0,83`, `0,83 USD/CHF`) one
@@ -18610,11 +18632,11 @@ async function translateArticle(data) {
           : beforeText.match(currencyPairBefore) ?? afterText.match(currencyPairAfter);
         const before = isPercent ? undefined : beforeText.match(currencyBefore)?.[1];
         const after = isPercent ? undefined : afterText.match(currencyAfter)?.[1];
-        const sides = [before, after].filter(Boolean).map(canonicalCurrency);
+        const sides = [before, after].filter(Boolean).map(canonicalCurrency).filter(Boolean);
         entry.currencyPair = null;
         if (pairMatch) {
           const pair = [pairMatch[1], pairMatch[2]].map(canonicalCurrency);
-          if (pair[0] !== pair[1]) entry.currencyPair = pair.join('>');
+          if (pair[0] && pair[1] && pair[0] !== pair[1]) entry.currencyPair = pair.join('>');
         } else if (sides.length === 2 && sides[0] !== sides[1]) {
           entry.currencyPair = sides.join('>');
         }
@@ -18692,16 +18714,76 @@ async function translateArticle(data) {
       // German fuses the unit into a compound (`Streiktage`, `Kalendertage`).
       const timeUnitCompounds = {
         min: String.raw`\p{L}+minuten`,
-        day: String.raw`\p{L}+tage[ns]?`,
+        day: String.raw`\p{L}{3,}tage[ns]?`,
         week: String.raw`\p{L}+wochen`,
         month: String.raw`\p{L}+monate[ns]?`,
         hour: String.raw`\p{L}+stunden`,
       };
+      // Only a German text has them, and a few words that merely end in `tage`
+      // or `wochen` are not units (`Reportage`, `Montage`, `Mittwochen`).
+      const notGermanCompound = /^(?:repor|mon|sabo|percen|vin|cour|bag)tage$|^mittwochen$/iu;
       const timeUnitAnywhere = Object.entries(timeUnitWords)
         .map(([kind, words]) => [kind, new RegExp(
-          String.raw`(?<![\p{L}\p{N}_])(?:${words})(?![\p{L}\p{N}_])|(?<![\p{N}_])(?:${timeUnitCompounds[kind]})(?![\p{L}\p{N}_])`,
-          'iu',
+          String.raw`(?<![\p{L}\p{N}_])(?:${words})(?![\p{L}\p{N}_])`
+          + (locale === 'de' ? String.raw`|(?<![\p{N}_])(?:${timeUnitCompounds[kind]})(?![\p{L}\p{N}_])` : ''),
+          'giu',
         )]);
+      // Each unit word belongs to ONE figure: the nearest one, never across
+      // another figure and never across the end of the proposition, whether the
+      // unit is written after the figure (`12 giorni`, `13 strike days`) or
+      // before it (`Stunden: 25`). On a tie the figure before the word wins. It
+      // is the pairing by proximity the anchors use, so `12 giorni e 5 comuni`
+      // gives the days to `12` and `12 ... 5 days` gives them to `5`.
+      const unitKindsByFigure = numberCandidates.map(() => new Set());
+      for (const [kind, pattern] of timeUnitAnywhere) {
+        for (const unit of value.matchAll(pattern)) {
+          if (notGermanCompound.test(unit[0])) continue;
+          const unitStart = unit.index;
+          const unitEnd = unit.index + unit[0].length;
+          let previous = -1;
+          for (let index = 0; index < numberCandidates.length; index += 1) {
+            if (numberCandidates[index].end <= unitStart) previous = index;
+            else break;
+          }
+          const next = previous + 1 < numberCandidates.length && numberCandidates[previous + 1].start >= unitEnd
+            ? previous + 1
+            : -1;
+          // The unit names the figure only when it sits right against it:
+          // after it with at most one word between (`13 giorni`, `13 strike
+          // days`), or before it with nothing but a colon or a space
+          // (`Stunden: 25`, `ore 25`). A unit further away (`15 in meno sul
+          // mese`, `0,1 punti ... days`) names a period, not the figure.
+          const afterGapText = previous >= 0 ? value.slice(numberCandidates[previous].end, unitStart) : null;
+          const beforeGapText = next >= 0 ? value.slice(unitEnd, numberCandidates[next].start) : null;
+          // At most one content word between the figure and its unit, a plain
+          // space or hyphen on each side; an article, a preposition or an
+          // elided form (`del`, `sul`, `in`, `dell'`) opens a new phrase.
+          const interveningWord = afterGapText?.match(/^(?:[   ]|-)?(?:(\p{L}{1,14})(?:[   ]|-))?$/u);
+          const unitGapStop = (word) => functionWordAnchors.has(word) || /^(?:pro|je|each|every|a)$/u.test(word);
+          // A unit inside a period reference (`mese precedente`, `previous
+          // month`, `ordre du jour`) names the period, not the figure after it.
+          const periodReference = new RegExp(
+            String.raw`(?<![\p{L}])(?:previous|prior|last|next|current|precedente|scors[oa]|prossim[oa]|ultim[oi]|corrente|`
+            + String.raw`vorig\p{L}*|vorherig\p{L}*|letzt\p{L}*|nächst\p{L}*|précédent\p{L}*|dernier|prochain\p{L}*|`
+            + String.raw`du|des|del|dello|della|dei|degli|delle|di|de|of|dell['’]|d['’]|l['’])[\s  ]*$`,
+            'iu',
+          ).test(value.slice(Math.max(0, unitStart - 14), unitStart))
+            || /^[\s  ]*(?:precedente|precedenti|scors[oa]|prossim[oa]|corrente|previous|prior|last|next|current|vorig\p{L}*|vorherig\p{L}*|dernier|précédent\p{L}*|prochain\p{L}*)(?![\p{L}])/iu
+              .test(value.slice(unitEnd, unitEnd + 16));
+          const beforeGap = interveningWord
+            && (!interveningWord[1] || !unitGapStop(interveningWord[1].toLowerCase()))
+            ? afterGapText.length : Infinity;
+          const afterGap = !periodReference && beforeGapText !== null && /^[\s  :：]{0,3}$/u.test(beforeGapText)
+            ? beforeGapText.length : Infinity;
+          if (beforeGap === Infinity && afterGap === Infinity) continue;
+          const owner = beforeGap <= afterGap ? previous : next;
+          // A percentage, a year, an ordinal or a date names no quantity of
+          // time: the unit beside it belongs to nobody.
+          const holder = numberCandidates[owner];
+          if (holder.unit || holder.ordinalSuffix || holder.meridiem || /^(?:19|20)\d{2}$/u.test(holder.unsigned)) continue;
+          unitKindsByFigure[owner].add(kind);
+        }
+      }
       // A time of day written only by a cue in the target: `at 17`, `um 17`,
       // `à 17`, `vers 17`, with no noun after the figure (`at 3 families`, `à
       // 17 ans` are quantities) and an hour a day can have. The cue is not a
@@ -18715,7 +18797,7 @@ async function translateArticle(data) {
         const record = occurrences[index];
         const entry = numberEntries[index];
         record.unitKind = null;
-        record.nearKinds = [];
+        record.nearKinds = [...unitKindsByFigure[index]];
         record.timeStrong = false;
         record.hourDuration = false;
         if (entry.dateOrdinal || entry.calendarYear || candidate.unit || candidate.ordinalSuffix
@@ -18725,12 +18807,6 @@ async function translateArticle(data) {
         }
         const afterFigure = value.slice(candidate.end, candidate.end + 24);
         record.unitKind = timeUnitKinds.find(([, pattern]) => pattern.test(afterFigure))?.[0] ?? null;
-        // The kinds named anywhere around the figure in its own sentence.
-        const around = value.slice(Math.max(0, candidate.start - 30), candidate.end + 30);
-        const sentenceBefore = around.slice(0, candidate.start - Math.max(0, candidate.start - 30)).split(/[;!?\n]|\.(?=\s)/u).pop();
-        const sentenceAfter = around.slice(candidate.end - Math.max(0, candidate.start - 30)).split(/[;!?\n]|\.(?=\s)/u)[0];
-        const window = `${sentenceBefore} ${sentenceAfter}`;
-        record.nearKinds = timeUnitAnywhere.filter(([, pattern]) => pattern.test(window)).map(([kind]) => kind);
         // Hours as a duration, not the `Uhr`/`h` of a time of day.
         record.hourDuration = record.hours && !/^[\s ]*(?:uhr|h)(?![\p{L}\p{N}_])/iu.test(afterFigure);
         const integerHour = /^\d{1,2}$/u.test(candidate.unsigned) && Number(candidate.unsigned) <= 24;
@@ -18759,10 +18835,14 @@ async function translateArticle(data) {
           // A unit of time (minutes, days, weeks, months, years) must be the
           // same kind on both sides, in both directions; hours and times of
           // day form one family (`17 ore`, `alle 17`, `17 Uhr`, `5 pm`).
-          if (record.unitKind && !proof.nearKinds?.includes(record.unitKind)) tags.push('~unit');
-          // The unit the source wrote beside the figure must still be named
-          // around it (`13 giorni di sciopero` → `13 strike days`).
-          if (proof.unitKind && !record.nearKinds?.includes(proof.unitKind)) tags.push('~nounit');
+          // The units each figure carries (see unitKindsByFigure) must be the
+          // same on both sides: one the target adds or moves to another figure
+          // is `~unit`, one the source had and the target no longer attaches to
+          // it is `~nounit`. Hours are judged with the time of day below.
+          const targetKinds = (record.nearKinds ?? []).filter((kind) => kind !== 'hour');
+          const sourceKinds = (proof.nearKinds ?? []).filter((kind) => kind !== 'hour');
+          if (targetKinds.some((kind) => !sourceKinds.includes(kind))) tags.push('~unit');
+          if (sourceKinds.some((kind) => !targetKinds.includes(kind))) tags.push('~nounit');
           if ((record.timeStrong || record.hourDuration) && !sourceHasTime) tags.push('~addtime');
           if (!proof.decade && !candidate.decadeSuffix && /^(?:19|20)\d0$/u.test(candidate.unsigned)
             && decadeContext.test(value.slice(Math.max(0, candidate.start - 32), candidate.start))) tags.push('~adddecade');
@@ -18875,10 +18955,10 @@ async function translateArticle(data) {
     // stricter rule would reject.
     if (sourceNumericContract.entries.length === joinedNumericContract.entries.length) {
       // A rate (`USD 0,8328 CHF`, `USD/CHF 0,83`) has the ORDERED pair of
-      // currencies as its signature: both texts must write the same pair in
-      // the same order. A pair against a single currency needs that currency to
-      // be one of the two; a pair against no currency is a unit left out, which
-      // is not a conflict (see above).
+      // currencies as its signature: the source's pair is mandatory in the
+      // translation, in the same order. A translation that writes a pair where
+      // the source has a single amount needs that currency to be one of the
+      // two; a single amount may lose its currency (see above).
       const signatureOf = (entry) => entry.currencyPair ?? entry.currency;
       const currencyConflict = sourceNumericContract.entries.findIndex((entry, index) => {
         const other = joinedNumericContract.entries[index];
@@ -18886,6 +18966,11 @@ async function translateArticle(data) {
         if (entry.currencyPair || other.currencyPair) {
           const left = signatureOf(entry);
           const right = signatureOf(other);
+          // A RATE (the source names two currencies around the figure) keeps
+          // its ordered pair in the translation: omitting the currencies, or
+          // naming only one, is a different fact. Only a single amount may
+          // lose its currency.
+          if (entry.currencyPair && !other.currencyPair) return true;
           if (!left || !right) return false;
           if (entry.currencyPair && other.currencyPair) return left !== right;
           const pair = (entry.currencyPair || other.currencyPair).split('>');
