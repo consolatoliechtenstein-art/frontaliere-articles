@@ -225,6 +225,15 @@ function ticinoSportReading(title, excerpt) {
 }
 
 /**
+ * Il titolo, da solo, ha un nesso proprio con il Ticino: un club o un atleta ticinese che partecipa
+ * a una partita del titolo, o una notizia locale ticinese del titolo (`ticinoSentenceLocalProof` per
+ * ogni frase). Il lead non entra: questa e' la prova che il titolo porta da se'.
+ */
+function hasOwnTicinoTie(rawTitle) {
+  return newsSentences(rawTitle, '').some((item) => ticinoSentenceLocalProof(item.text));
+}
+
+/**
  * @param {{section?: string, id?: string, title?: string, excerpt?: string, body?: string,
  *   isInCantonArea?: (canton: string, text: string) => boolean}} article testi italiani e matcher pre-caricato
  * @returns {{relevant: true} | {relevant: false, rule: 'fuori-tema'|'senza-ancore', family?: string, term?: string}}
@@ -260,6 +269,19 @@ export function classifyArticleRelevance({ section = 'frontaliere', id: rawId = 
   // gara non e' ticinese: resta fuori tema. Per il resto delle sezioni nulla cambia.
   const ticinoSport = Boolean(sportReading?.sport);
   const ticinoLocalSport = ticinoSport && sportReading.local;
+  // canton-ti: il TITOLO e' la frase che qualifica la notizia. Il lead puo' rafforzarlo, mai
+  // riqualificarlo: un titolo che da solo cade in una famiglia esclusa (esteri, ecc., NON lo sport,
+  // che il lead puo' provare) e non ha un nesso proprio con il Ticino — la partecipazione di un
+  // club o atleta ticinese nel titolo, o un segnale ticinese autonomo nel titolo — resta fuori tema
+  // anche se il lead racconta una partita del Lugano («Attacco in Ucraina» + «HC Lugano batte Zurigo»).
+  if (ticinoSection) {
+    const titleOffTopic = offTopicFamily(declared, { ticino: true, sportTerm: null });
+    if (titleOffTopic && !declaredHasStrongNexus
+      && !(titleOffTopic.family === 'esteri' && BORDER_PROVINCE_RE.test(declared))
+      && !hasOwnTicinoTie(rawTitle)) {
+      return { relevant: false, rule: 'fuori-tema', ...titleOffTopic };
+    }
+  }
   if (ticinoSport && !ticinoLocalSport) {
     return { relevant: false, rule: 'fuori-tema', ...offTopic };
   }

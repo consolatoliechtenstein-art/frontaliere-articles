@@ -2253,11 +2253,20 @@ export const ITEMS7D_STALE_AFTER_DAYS = 7;
 /** Una data di misura nel futuro oltre questa tolleranza (fuso, orologio) non e' affidabile: e' scaduta. */
 export const ITEMS7D_FUTURE_TOLERANCE_DAYS = 1;
 
-/** Una data di CALENDARIO YYYY-MM-DD: «2026-99-99» e «2026-02-30» non lo sono. */
+/** La prima data credibile di una misura di `items7d`: un anno prima del 2000 e' un valore sbagliato, non una misura. */
+const ITEMS7D_MIN_YEAR = 2000;
+
+/**
+ * Una data di CALENDARIO YYYY-MM-DD credibile: «2026-99-99» e «2026-02-30» non lo sono, e nemmeno
+ * un anno prima di `ITEMS7D_MIN_YEAR` (`Date.UTC` rimappa gli anni 0000-0099 in 1900-1999: si
+ * costruisce la data con `setUTCFullYear`, che non lo fa).
+ */
 function isCalendarDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(String(text ?? ''))) return false;
   const [year, month, day] = text.split('-').map(Number);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (year < ITEMS7D_MIN_YEAR) return false;
+  const parsed = new Date(0);
+  parsed.setUTCFullYear(year, month - 1, day);
   return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
 }
 
@@ -2271,9 +2280,12 @@ function wholeDaysBetween(fromDate, toDate) {
  * vecchia fra le fonti che hanno il valore) e la sua eta' rispetto a `referenceDate` (`ageDays`).
  * `stale` e' vero quando la misura ha piu' di `ITEMS7D_STALE_AFTER_DAYS` giorni, quando e' nel futuro
  * oltre `ITEMS7D_FUTURE_TOLERANCE_DAYS`, quando manca o non e' una data di calendario: non si
- * presenta come corrente cio' che non si sa datare. `incomplete` e' vero se una fonte non ha il
- * valore (il totale e' una somma parziale). Sul podio le sezioni con misura corrente precedono
- * quelle `stale`, che restano elencate solo se le correnti sono meno di tre.
+ * presenta come corrente cio' che non si sa datare. Un aggregato e' fresco solo se TUTTE le sue
+ * misure lo sono (fail-closed): una sola `verifiedAt` mancante o non valida azzera `measuredAt` e lo
+ * marca `stale`. `incomplete` e' vero se una fonte non ha il valore (il totale e' una somma
+ * parziale). Sul podio le sezioni con misura corrente precedono quelle `stale`, e a parita' di
+ * fascia le complete precedono le `incomplete`: le scadute o parziali restano elencate solo se
+ * servono a riempire i tre posti.
  *
  * @param {{cantons: object[]}} [profile] @param {string} [referenceDate] YYYY-MM-DD
  */
@@ -2297,7 +2309,7 @@ export function pilotSections(profile = readJson('generator/data/canton-sections
         sourcesMissingItems7d: sources.length - measured.length,
       };
     })
-    .sort((a, b) => Number(a.stale) - Number(b.stale) || b.items7d - a.items7d || a.section.localeCompare(b.section))
+    .sort((a, b) => Number(a.stale) - Number(b.stale) || Number(a.incomplete) - Number(b.incomplete) || b.items7d - a.items7d || a.section.localeCompare(b.section))
     .slice(0, 3);
 }
 

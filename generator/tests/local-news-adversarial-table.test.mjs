@@ -150,6 +150,11 @@ const ROWS = [
   ['sport-estraneo', 'Incidente a Como, mentre Novara batte Monza', '', F, T, T],
   ['sport-estraneo', 'Incidente a Chiasso - Novara batte Monza', '', T, T, F],
   ['sport-estraneo', 'Rapina a Como, mentre Novara batte Monza a Lugano', '', F, T, T],
+  // giro 3: il titolo qualifica la notizia; il lead rafforza, non riqualifica un titolo escluso
+  ['sport-estraneo', 'Attacco in Ucraina', 'HC Lugano batte Zurigo', T, N, T],
+  ['sport-estraneo', 'HC Lugano batte Zurigo', 'Attacco in Ucraina', T, T, F],
+  ['sport-estraneo', 'Derby a Lugano', 'HC Lugano batte Zurigo', T, T, F],
+  ['sport-estraneo', 'Derby a Lugano', 'Novara batte Monza', F, T, T],
   // ── politica e voti: nessuno schema strutturale basta da solo a dire sport ─────────────────────────────
   ['politica', 'Lugano batte Zurigo ai voti sul preventivo', '', F, F, F],
   ['politica', 'Il Lugano batte lo Zurigo ai voti sul preventivo', '', F, F, F],

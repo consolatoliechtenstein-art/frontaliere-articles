@@ -380,3 +380,31 @@ test('canton-ti: l\'ancora geografica del cantone legge il testo grezzo e lo res
   assert.equal(verdict('Lavoro e salari in aumento', 'Assunzioni a Marano Ticino e lungo il fiume Ticino a Pavia').relevant, false);
   assert.equal(verdict('Lavoro e salari in aumento', 'Assunzioni a Bellinzona e nel Mendrisiotto').relevant, true);
 });
+
+// Revisione PR #106 (10:15Z, giro 3): il titolo qualifica la notizia, il lead puo' rafforzarlo e mai riqualificarlo.
+test('canton-ti: il lead con una partita ticinese non riqualifica un titolo che da solo e fuori tema', () => {
+  const read = (title, lead) => ({
+    filter: isOffTopicHeadline(title, { section: 'canton-ti', lead, isInCantonArea }),
+    final: classifyArticleRelevance({ section: 'canton-ti', title, excerpt: lead, isInCantonArea }),
+  });
+  // Titolo escluso (esteri) senza un nesso proprio: il lead non lo salva, ne' al filtro ne' al gate finale.
+  for (const title of ['Attacco in Ucraina', 'Nuovo attacco in Ucraina']) {
+    for (const lead of ['HC Lugano batte Zurigo', 'Il Lugano pareggia a Basilea', "L'Ambri batte il Davos"]) {
+      const got = read(title, lead);
+      assert.equal(got.filter, true, `${title} + ${lead}`);
+      assert.deepEqual([got.final.relevant, got.final.rule, got.final.family], [false, 'fuori-tema', 'esteri'], `${title} + ${lead}`);
+    }
+  }
+  // Il titolo con la partita del Lugano passa con qualunque lead, anche estero.
+  for (const lead of ['', 'Attacco in Ucraina', 'Novara batte Monza']) {
+    assert.equal(read('HC Lugano batte Zurigo', lead).filter, false, `lead: ${lead}`);
+    assert.equal(read('HC Lugano batte Zurigo', lead).final.relevant, true, `lead: ${lead}`);
+  }
+  // Un nesso proprio del titolo (cronaca ticinese) resta valido con una famiglia esclusa nel titolo.
+  assert.equal(read('Guerra in Ucraina, incidente a Lugano', '').final.relevant, true);
+  // Un titolo di sport senza prova puo essere provato dal lead (rafforza), ma non da una partita estranea.
+  assert.equal(read('Derby a Lugano', 'HC Lugano batte Zurigo').final.relevant, true);
+  assert.equal(read('Derby a Lugano', 'Novara batte Monza').final.relevant, false);
+  // Le altre sezioni non cambiano.
+  assert.equal(isOffTopicHeadline('Attacco in Ucraina', { section: 'canton-zh', lead: 'HC Lugano batte Zurigo', isInCantonArea }), true);
+});
