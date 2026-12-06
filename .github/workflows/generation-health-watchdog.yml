@@ -37,6 +37,11 @@ name: Generation health watchdog
 #    `non-misurabile` invece di accendersi quando la finestra ne ha meno; non
 #    producono falsi positivi, ma possono tacere. Se un'allerta resta cieca, il
 #    dispatch manuale accetta `max_log_runs` fino a 60.
+#    `generation-idle` non guarda solo l'ultimo articolo: misura il buco PIU' LUNGO
+#    fra due articoli consecutivi nelle ultime 10 ore (4 di intervallo fra due
+#    passate + 6 di soglia), compreso il fermo in corso. Un fermo di 6-8 ore
+#    ripreso fra due passate apre quindi la issue; il dedup resta quello sul
+#    titolo canonico.
 #
 # ── Chi legge e chi scrive (2026-12-05) ─────────────────────────────────────
 # LETTURE (storia dei commit, elenco e log delle run, label della issue) con il

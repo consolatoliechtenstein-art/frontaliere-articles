@@ -1631,8 +1631,8 @@
       "reason": "Watchdog della pipeline di generazione: apre e richiude issue sulle run che escono `success` senza produrre articoli e sugli esiti persistenti delle copertine (fallback consecutivi o coda anziana). Sul sito non esiste e non deve: dal cutover del 2026-08-02 e il corpus a generarlo, e ogni soglia qui e misurata sui dati DI QUESTO repo (215 intervalli fra articoli, 200 run di generate-article.yml, 3.846 articoli del corpus dopo #184). Portarlo la senza rimisurare darebbe un tasso di falsi positivi diverso. Il fratello `scan-failed-runs.mjs` copre la meta opposta (`conclusion == failure`) ed e registrato a parte.",
       "baseline": {
         "site": null,
-        "corpus": "acb7fad2026ed717",
-        "alignedAt": "2026-12-05"
+        "corpus": "789d508063f71f3a",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1964,11 +1964,11 @@
     {
       "path": ".github/workflows/pr-autorebase.yml",
       "mode": "corpus-only",
-      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch GITHUB_PAT_NANAKO; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push, non li legge mai; niente npm ci; cadenza sfasata (22,52); e nessuna GitHub App per usare la merge queue nativa con l'identita' corretta. Il writer condivide conflict-handoff-writer, repo-wide e non cancellante, con il workflow autonomo conflict-handoff-reconcile.yml per serializzare create, routing e chiusura degli hand-off.",
+      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch: il workflow sceglie la GitHub App frontaliere-automation quando i grant dell'installazione coprono i permessi, con il PAT del proprietario del corpus come ripiego; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push, non li legge mai; niente npm ci; cadenza sfasata (22,52). Il writer condivide conflict-handoff-writer, repo-wide e non cancellante, con il workflow autonomo conflict-handoff-reconcile.yml per serializzare create, routing e chiusura degli hand-off.",
       "baseline": {
         "site": null,
         "corpus": "7b5aa88db3be6720",
-        "alignedAt": "2026-12-05"
+        "alignedAt": "2026-12-06"
       }
     },
     {
