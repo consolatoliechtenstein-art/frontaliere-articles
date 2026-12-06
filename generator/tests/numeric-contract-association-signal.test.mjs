@@ -277,3 +277,70 @@ test('review 09:29Z: il riordino per classe non copre lo scambio di etichette id
   // Lo stesso riordino fra classi, senza etichette identiche scambiate, resta lecito.
   await accepts('Nel 2024 il 30% dei posti è occupato.', '30% of the places are occupied in 2024.', 'en', 'riordino lecito fra classi');
 });
+
+// ── PR #189, review su a71c447 + NUM189-BRIEF ────────────────────────────────
+
+test('review a71c447 #1: «per» non prova un anno, quindi «per 2024 famiglie» non si scambia con «30 imprese»', async () => {
+  await rejects(
+    'Un contributo per 2024 famiglie e 30 imprese.',
+    'A contribution for 30 households and 2024 businesses.',
+    'en',
+    'il conteggio 2024 non e\' un anno: lo scambio con 30 cambia l\'associazione',
+  );
+  await accepts(
+    'Nel 2024 il 30% dei posti è stato assegnato.',
+    '30% of the places were assigned in 2024.',
+    'en',
+    'controllo positivo: con «nel» e\' un anno',
+  );
+});
+
+test('review a71c447 #2: la normalizzazione ordinale non rompe le associazioni (stesso span)', async () => {
+  await accepts(
+    'Il 3° trimestre chiude in positivo.',
+    'Il trimestre 3 chiude in positivo.',
+    'it',
+    '«3° trimestre» -> «trimestre 3»',
+  );
+  await rejects(
+    'Il 3° trimestre chiude in positivo.',
+    'Il trimestre 4 chiude in positivo.',
+    'it',
+    'cifra cambiata dopo la normalizzazione',
+  );
+});
+
+test('NUM189 #1: una valuta tra parentesi lega l\'importo alla sua occorrenza', async () => {
+  await accepts('Costa 75 000 (CHF) al mese.', 'It costs 75,000 (CHF) per month.', 'en', 'stessa valuta con parentesi');
+  await rejects('Costa 75 000 (CHF) al mese.', 'It costs 75,000 (EUR) per month.', 'en', 'valuta cambiata tra parentesi');
+  await rejects('Costa 75 000 (CHF) al mese.', 'It costs 75.000 (CHF) per month.', 'en', 'importo letto con altro separatore');
+  await rejects('L\'oggetto 25.403 (CHF) costa poco.', 'The object 25.403 (CHF) costs little.', 'en', 'importo dopo cue generico con valuta tra parentesi non e\' un identificativo');
+  await rejects('Il 2024 (CHF) costa 5 e la sede 50 (CHF).', 'The 2024 (EUR) costs 5 and the site 50 (CHF).', 'en', 'valuta cambiata su un\'occorrenza tra due uguali in forma');
+});
+
+test('NUM189 #2: la prova di anno e\' per occorrenza, non per cifre (duplicati avversari)', async () => {
+  await rejects(
+    '2024 dipendenti lavorano qui e nel 2024 il 30% è assunto.',
+    'In 2024 30% are hired and 2024 employees work here.',
+    'en',
+    'il conteggio non diventa anno per il cue dell\'altra occorrenza',
+  );
+  await rejects(
+    'Nel 2024, 2024 dipendenti hanno il 30% dei posti.',
+    '30% of the places go to 2024 employees, the 2024 plan.',
+    'en',
+    'due occorrenze con prova diversa: la prova di una non passa all\'altra (allineamento ambiguo)',
+  );
+  await accepts(
+    'Nel 2024 e nel 2024 il 30% dei posti.',
+    '30% of the places in 2024 and in 2024.',
+    'en',
+    'tutte le occorrenze con prova propria restano anni',
+  );
+  await accepts(
+    'Nel 2024 il 30% dei posti è stato assegnato.',
+    '30% of the places were assigned in 2024.',
+    'en',
+    'controllo positivo',
+  );
+});

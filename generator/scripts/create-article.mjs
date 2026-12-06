@@ -19252,6 +19252,11 @@ async function translateArticle(data) {
         for (const [contract, slot] of [[sourceNumericContract, entry], [joinedNumericContract, other]]) {
           slot.value = slot.value.replace(/:ord$/u, ':');
           contract.values[index] = slot.value;
+          // The associations were built from the value before this rewrite:
+          // keep their `number` in step, or `3:ord` would be compared with `3:`.
+          for (const list of [contract.associations, contract.legacyAssociations]) {
+            if (list?.[index]) list[index].number = slot.value;
+          }
         }
         annotated = true;
       }
@@ -19299,7 +19304,7 @@ async function translateArticle(data) {
     // `since`, `en`, `l'anno`, `année`...), or a month next to it, or a year
     // beside it as the other end of a range. A bare number between 1900 and 2099
     // without proof (`2024 voti`) is an ordinary number.
-    const yearCueBefore = /(?<![\p{L}\p{N}_])(?:nel|nell|nello|nella|nei|negli|dal|dall|dallo|dalla|del|dell|dello|della|dei|degli|al|all|allo|alla|per|il|entro|fino|dopo|prima|durante|tra|fra|in|anno|anni|dall'anno|from|since|until|till|by|before|after|during|of|for|between|year|years|im|am|seit|bis|von|ab|vor|nach|für|zwischen|jahr|jahre|jahres|en|depuis|dès|jusqu|avant|après|pour|dans|entre|année|années|an|ans|de|d|du|zum|zur|su|sul|sull|sulla|budget|bilancio|preventivo|consuntivo|piano|programma|rapporto|voranschlag|rechnung|jahresrechnung|haushalt|bilan|plan|report)['’]?\s*$/iu;
+    const yearCueBefore = /(?<![\p{L}\p{N}_])(?:nel|nell|nello|nella|nei|negli|dal|dall|dallo|dalla|del|dell|dello|della|dei|degli|al|all|allo|alla|il|entro|fino|dopo|prima|durante|tra|fra|in|anno|anni|dall'anno|from|since|until|till|by|before|after|during|of|between|year|years|im|am|seit|bis|von|ab|vor|nach|zwischen|jahr|jahre|jahres|en|depuis|dès|jusqu|avant|après|dans|entre|année|années|an|ans|de|d|du|zum|zur|su|sul|sull|sulla|budget|bilancio|preventivo|consuntivo|piano|programma|rapporto|voranschlag|rechnung|jahresrechnung|haushalt|bilan|plan|report)['’]?\s*$/iu;
     const monthNames = '(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|märz|mai|juni|juli|oktober|dezember|janvier|février|fevrier|mars|avril|juin|juillet|août|aout|septembre|octobre|décembre|decembre)';
     const monthBeforeYear = new RegExp(`(?<![\\p{L}\\p{N}_])${monthNames}[\\s,.]*$`, 'iu');
     const monthAfterYear = new RegExp(`^[\\s,.]*${monthNames}(?![\\p{L}\\p{N}_])`, 'iu');
@@ -19342,6 +19347,12 @@ async function translateArticle(data) {
       for (const [digits, joinedList] of occurrencesOf(joinedContract, joinedText)) {
         const sourceList = sourceByDigits.get(digits);
         if (!sourceList || sourceList.length !== joinedList.length) continue;
+        // Proof is bound to the occurrence. With a single occurrence, or with
+        // every occurrence proven, the k-th pairing is unambiguous; when the
+        // source mixes proven and unproven occurrences of the same digits
+        // (`nel 2024 ... 2024 dipendenti`) which one the translation kept is
+        // not provable, so nothing is inherited (fail closed).
+        if (sourceList.length > 1 && !sourceList.every(({ proven }) => proven)) continue;
         for (const [turn, occurrence] of joinedList.entries()) {
           if (sourceList[turn].proven) inherited.add(occurrence.index);
         }
