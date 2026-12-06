@@ -354,13 +354,13 @@ test('il classificatore del topic gate distingue i marker di servizio dagli slug
 test('il writer ripete il guard sull\'identita\' finale prima del lock', () => {
   const primaryBoundary = src.indexOf('data.canton = registryCantonsOrNone(data, url);');
   const primaryGuard = src.indexOf('assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });', primaryBoundary);
-  const primaryLock = src.indexOf('beginRegisterLock(data.id);', primaryBoundary);
+  const primaryLock = src.indexOf('beginRegisterLock(data.id, articleLocales(data));', primaryBoundary);
   assert.ok(primaryBoundary >= 0, 'confine di scrittura primario non trovato');
   assert.ok(primaryGuard > primaryBoundary && primaryGuard < primaryLock, 'guard finale assente prima del lock primario');
 
   const secondaryDerive = src.indexOf('const slugs = deriveAndSanitizeArticleSlugs(data);');
   const secondaryGuard = src.indexOf('assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });', secondaryDerive);
-  const secondaryLock = src.indexOf('beginRegisterLock(data.id);', secondaryDerive);
+  const secondaryLock = src.indexOf('beginRegisterLock(data.id, articleLocales(data));', secondaryDerive);
   assert.ok(secondaryDerive >= 0, 'derivazione secondaria non trovata');
   assert.ok(secondaryGuard > secondaryDerive && secondaryGuard < secondaryLock, 'guard finale assente dopo la derivazione secondaria');
 });

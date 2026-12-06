@@ -4,17 +4,17 @@
   "section": "canton-tg",
   "canton": "TG",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "2197fb9610eeba660cedd89ea4614dc929f57272e180d6e05f9f414e1d59e738",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "b00c2fbd9ee4d8bae87fbdb6866131171cf8a43e6df2ec763caf7527007c1352",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "53",
+          "value": "51",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -37,54 +37,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Freizeitkurse mit Aussicht",
-              "detail": "Kartause Ittingen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/weiningen-tg/freizeitkurse-mit-aussicht_AdyUvur"
-            },
-            {
-              "label": "Fiirobig - Zmorge",
-              "detail": "Haus zum Kreuz, Weinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/fiirobig-zmorge/"
-            },
-            {
-              "label": "Wild Hogs HC Arosa vs. EHC Wilen-Neunforn",
-              "detail": "Sport- und Kongresszentrum Arosa, Neunforn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-hogs-hc-arosa-vs-ehc-wilenneunforn/"
-            },
-            {
-              "label": "Sankt Nikolausaktion Weinfelden",
-              "detail": "Weinfelden — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
-            },
-            {
-              "label": "Café Vergissmeinnicht für Menschen mit und ohne Demenz",
-              "detail": "Restaurant Grüner Baum, Weinfelden — in corso, ultimo giorno: 18 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
-            },
-            {
-              "label": "Öffentliche Führung in der Eisenbibliothek",
-              "detail": "Eisenbibliothek Paradies — in corso, ultimo giorno: 17 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/schlatt-tg/oeffentliche-fuehrung-in-der-eisenbibliothek_A2urnHS"
-            },
-            {
-              "label": "Gesprächsgruppe für Bezugspersonen von Menschen mit Demenz",
-              "detail": "Evangelisches Kirchgemeindehaus, Steckborn — in corso, ultimo giorno: 17 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/steckborn/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AJguFWT"
-            },
-            {
-              "label": "Gesprächsgruppe für Bezugspersonen von Menschen mit Demenz",
-              "detail": "Genossenschaft Alterszentrum, Kreuzlingen — in corso, ultimo giorno: 17 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/kreuzlingen/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AKPV6A5"
-            },
             {
               "label": "Adventskonzert Cantemus \"Disteln und Rosen\"",
               "detail": "Weinfelden",
@@ -96,11 +48,59 @@
               "detail": "Weinfelden",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mostra-di-lettini/"
+            },
+            {
+              "label": "2. Advent - Familiengottesdienst zum Samichlaus",
+              "detail": "Röm.-kath. Kirche St. Johannes, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/2-advent-familiengottesdienst-zum-samichlaus/"
+            },
+            {
+              "label": "Chinderfiir",
+              "detail": "Evang.-ref. Kirchgemeindehaus, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chinderfiir-8/"
+            },
+            {
+              "label": "Gewerbe Dörfli 2026",
+              "detail": "Kreuzlingen",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gewerbe-doerfli-2026/"
+            },
+            {
+              "label": "Zurich Chamber Singers",
+              "detail": "Kloster Fischingen, Fischingen",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/fischingen/zurich-chamber-singers_ASsrWwT"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weinfelder-abendmusikzyklus/"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus - Adventliche Chormusik",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/weinfelden/weinfelder-abendmusikzyklus-adventliche-chormusik_ApXgfFj"
+            },
+            {
+              "label": "Sankt Nikolausaktion Weinfelden",
+              "detail": "Weinfelden — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
+            },
+            {
+              "label": "Café Vergissmeinnicht für Menschen mit und ohne Demenz",
+              "detail": "Restaurant Grüner Baum, Weinfelden — in corso, ultimo giorno: 18 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/turgovia/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -133,7 +133,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/erste-messe-60-plus-trifft-einen-nerv"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -161,7 +161,7 @@
           "url": "/eventi/turgovia/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "TG",
@@ -171,7 +171,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "53",
+          "value": "51",
           "note": "from the site’s events calendar"
         }
       ],
@@ -181,54 +181,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Leisure courses with a view",
-              "detail": "Kartause Ittingen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/weiningen-tg/freizeitkurse-mit-aussicht_AdyUvur"
-            },
-            {
-              "label": "Fiirobig - Zmorge",
-              "detail": "Haus zum Kreuz, Weinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/fiirobig-zmorge/"
-            },
-            {
-              "label": "Wild Hogs HC Arosa vs. EHC Wilen-Neunforn",
-              "detail": "Sport- und Kongresszentrum Arosa, Neunforn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-hogs-hc-arosa-vs-ehc-wilenneunforn/"
-            },
-            {
-              "label": "Sankt Nikolausaktion Weinfelden",
-              "detail": "Weinfelden — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
-            },
-            {
-              "label": "Café Vergissmeinnicht for people with and without dementia",
-              "detail": "Restaurant Grüner Baum, Weinfelden — ongoing, last day: 18 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
-            },
-            {
-              "label": "Öffentliche Führung in der Eisenbibliothek",
-              "detail": "Eisenbibliothek Paradies — ongoing, last day: 17 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/schlatt-tg/oeffentliche-fuehrung-in-der-eisenbibliothek_A2urnHS"
-            },
-            {
-              "label": "Discussion Group for Carers of People with Dementia",
-              "detail": "Evangelisches Kirchgemeindehaus, Steckborn — ongoing, last day: 17 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/steckborn/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AJguFWT"
-            },
-            {
-              "label": "Discussion Group for Carers of People with Dementia",
-              "detail": "Genossenschaft Alterszentrum, Kreuzlingen — ongoing, last day: 17 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/kreuzlingen/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AKPV6A5"
-            },
             {
               "label": "Adventskonzert Cantemus \"Disteln und Rosen\"",
               "detail": "Weinfelden",
@@ -240,11 +192,59 @@
               "detail": "Weinfelden",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mostra-di-lettini/"
+            },
+            {
+              "label": "2. Advent - Familiengottesdienst zum Samichlaus",
+              "detail": "Röm.-kath. Kirche St. Johannes, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/2-advent-familiengottesdienst-zum-samichlaus/"
+            },
+            {
+              "label": "Chinderfiir",
+              "detail": "Evang.-ref. Kirchgemeindehaus, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chinderfiir-8/"
+            },
+            {
+              "label": "Gewerbe Dörfli 2026",
+              "detail": "Kreuzlingen",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gewerbe-doerfli-2026/"
+            },
+            {
+              "label": "Zurich Chamber Singers",
+              "detail": "Kloster Fischingen, Fischingen",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/fischingen/zurich-chamber-singers_ASsrWwT"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weinfelder-abendmusikzyklus/"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus - Adventliche Chormusik",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/weinfelden/weinfelder-abendmusikzyklus-adventliche-chormusik_ApXgfFj"
+            },
+            {
+              "label": "Sankt Nikolausaktion Weinfelden",
+              "detail": "Weinfelden — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
+            },
+            {
+              "label": "Café Vergissmeinnicht for people with and without dementia",
+              "detail": "Restaurant Grüner Baum, Weinfelden — ongoing, last day: 18 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/thurgau/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -277,7 +277,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/erste-messe-60-plus-trifft-einen-nerv"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -305,7 +305,7 @@
           "url": "/en/events/thurgau/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "TG",
@@ -315,7 +315,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "53",
+          "value": "51",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -325,54 +325,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "Freizeitkurs mit Aussicht",
-              "detail": "Kartause Ittingen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/weiningen-tg/freizeitkurse-mit-aussicht_AdyUvur"
-            },
-            {
-              "label": "Fiirobig - Zmorge",
-              "detail": "Haus zum Kreuz, Weinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/fiirobig-zmorge/"
-            },
-            {
-              "label": "Wild Hogs HC Arosa vs. EHC Wilen-Neunforn",
-              "detail": "Sport- und Kongresszentrum Arosa, Neunforn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-hogs-hc-arosa-vs-ehc-wilenneunforn/"
-            },
-            {
-              "label": "Sankt Nikolausaktion Weinfelden",
-              "detail": "Weinfelden — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
-            },
-            {
-              "label": "Café Vergisssmeinno für Menschen mit und ohne Demenz",
-              "detail": "Restaurant Grüner Baum, Weinfelden — läuft, letzter Tag: 18. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
-            },
-            {
-              "label": "Öffentliche Führung in der Eisenbibliothek",
-              "detail": "Eisenbibliothek Paradies — läuft, letzter Tag: 17. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/schlatt-tg/oeffentliche-fuehrung-in-der-eisenbibliothek_A2urnHS"
-            },
-            {
-              "label": "Diskussionsgruppe für Menschen mit Demenz",
-              "detail": "Evangelisches Kirchgemeindehaus, Steckborn — läuft, letzter Tag: 17. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/steckborn/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AJguFWT"
-            },
-            {
-              "label": "Diskussionsgruppe für Menschen mit Demenz",
-              "detail": "Genossenschaft Alterszentrum, Kreuzlingen — läuft, letzter Tag: 17. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/kreuzlingen/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AKPV6A5"
-            },
             {
               "label": "Adventskonzert Cantemus \"Disteln und Rosen\"",
               "detail": "Weinfelden",
@@ -384,11 +336,59 @@
               "detail": "Weinfelden",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mostra-di-lettini/"
+            },
+            {
+              "label": "2. Advent - Familiengottesdienst zum Samichlaus",
+              "detail": "Röm.-kath. Kirche St. Johannes, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/2-advent-familiengottesdienst-zum-samichlaus/"
+            },
+            {
+              "label": "Chinderfiir",
+              "detail": "Evang.-ref. Kirchgemeindehaus, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chinderfiir-8/"
+            },
+            {
+              "label": "Gewerbe Dörfli 2026",
+              "detail": "Kreuzlingen",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gewerbe-doerfli-2026/"
+            },
+            {
+              "label": "Zurich Chamber Singers",
+              "detail": "Kloster Fischingen, Fischingen",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/fischingen/zurich-chamber-singers_ASsrWwT"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weinfelder-abendmusikzyklus/"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus - Adventliche Chormusik",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/weinfelden/weinfelder-abendmusikzyklus-adventliche-chormusik_ApXgfFj"
+            },
+            {
+              "label": "Sankt Nikolausaktion Weinfelden",
+              "detail": "Weinfelden — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
+            },
+            {
+              "label": "Café Vergisssmeinno für Menschen mit und ohne Demenz",
+              "detail": "Restaurant Grüner Baum, Weinfelden — läuft, letzter Tag: 18. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/thurgau/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -421,7 +421,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/erste-messe-60-plus-trifft-einen-nerv"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -449,7 +449,7 @@
           "url": "/de/veranstaltungen/thurgau/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "TG",
@@ -459,7 +459,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "53",
+          "value": "51",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -469,54 +469,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Cours de loisirs avec vue",
-              "detail": "Kartause Ittingen",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/weiningen-tg/freizeitkurse-mit-aussicht_AdyUvur"
-            },
-            {
-              "label": "Fiirobig - Zmorge",
-              "detail": "Haus zum Kreuz, Weinfelden",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/fiirobig-zmorge/"
-            },
-            {
-              "label": "Wild Hogs HC Arosa contre EHC Wilen-Neunforn",
-              "detail": "Sport- und Kongresszentrum Arosa, Neunforn",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wild-hogs-hc-arosa-vs-ehc-wilenneunforn/"
-            },
-            {
-              "label": "Sankt Nikolausaktion Weinfelden",
-              "detail": "Weinfelden — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
-            },
-            {
-              "label": "Café Myosotis pour les personnes atteintes ou non de démence",
-              "detail": "Restaurant Grüner Baum, Weinfelden — en cours, dernier jour : 18 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
-            },
-            {
-              "label": "Öffentliche Führung in der Eisenbibliothek",
-              "detail": "Eisenbibliothek Paradies — en cours, dernier jour : 17 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/schlatt-tg/oeffentliche-fuehrung-in-der-eisenbibliothek_A2urnHS"
-            },
-            {
-              "label": "Groupe de discussion pour les aidants de personnes atteintes de démence",
-              "detail": "Evangelisches Kirchgemeindehaus, Steckborn — en cours, dernier jour : 17 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/steckborn/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AJguFWT"
-            },
-            {
-              "label": "Groupe de discussion pour les aidants de personnes atteintes de démence",
-              "detail": "Genossenschaft Alterszentrum, Kreuzlingen — en cours, dernier jour : 17 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/kreuzlingen/gespraechsgruppe-fuer-bezugspersonen-von-menschen-mit-demenz_AKPV6A5"
-            },
             {
               "label": "Adventskonzert Cantemus \"Disteln und Rosen\"",
               "detail": "Weinfelden",
@@ -528,11 +480,59 @@
               "detail": "Weinfelden",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/mostra-di-lettini/"
+            },
+            {
+              "label": "2. Advent - Familiengottesdienst zum Samichlaus",
+              "detail": "Röm.-kath. Kirche St. Johannes, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/2-advent-familiengottesdienst-zum-samichlaus/"
+            },
+            {
+              "label": "Chinderfiir",
+              "detail": "Evang.-ref. Kirchgemeindehaus, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/chinderfiir-8/"
+            },
+            {
+              "label": "Gewerbe Dörfli 2026",
+              "detail": "Kreuzlingen",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/gewerbe-doerfli-2026/"
+            },
+            {
+              "label": "Zurich Chamber Singers",
+              "detail": "Kloster Fischingen, Fischingen",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/fischingen/zurich-chamber-singers_ASsrWwT"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/weinfelder-abendmusikzyklus/"
+            },
+            {
+              "label": "Weinfelder Abendmusikzyklus - Adventliche Chormusik",
+              "detail": "Evang.-ref. Kirche Weinfelden, Weinfelden",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/weinfelden/weinfelder-abendmusikzyklus-adventliche-chormusik_ApXgfFj"
+            },
+            {
+              "label": "Sankt Nikolausaktion Weinfelden",
+              "detail": "Weinfelden — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/sankt-nikolausaktion-weinfelden-1/"
+            },
+            {
+              "label": "Café Myosotis pour les personnes atteintes ou non de démence",
+              "detail": "Restaurant Grüner Baum, Weinfelden — en cours, dernier jour : 18 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/koerper-geist/weinfelden/cafe-vergissmeinnicht-fuer-menschen-mit-und-ohne-demenz_ATvTden"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/thurgovie/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -565,7 +565,7 @@
               "url": "https://www.kreuzlingen.ch/aktuelles/erste-messe-60-plus-trifft-einen-nerv"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -593,7 +593,7 @@
           "url": "/fr/evenements/thurgovie/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

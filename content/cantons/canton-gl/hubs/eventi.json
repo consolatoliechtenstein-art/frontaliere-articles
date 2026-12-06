@@ -4,12 +4,12 @@
   "section": "canton-gl",
   "canton": "GL",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "61d7be7831e296df62de475322c27370d783304afc2a0feeec6b22c9185abdfb",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "9ea3ec63a39ff3823754cf0cf22338bde09daec39d40e1ff60b15d7d83f7ef74",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "18",
+          "value": "14",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "☆Star d'Epices - Gewürz-Workshop☆",
-              "detail": "Mühlehorn (Kerenzerberg)",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/star-depices-gewuerzworkshop-10/"
-            },
-            {
-              "label": "Briefmarathon mit Kerzenziehen",
-              "detail": "Ennenda",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/briefmarathon-mit-kerzenziehen/"
-            },
-            {
-              "label": "Kulturbühne und Christina Jaccard",
-              "detail": "Seminarhotel Lihn",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/filzbach/kulturbuehne-und-christina-jaccard_A5DCPuf"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Katholische Kirche St. Josef",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/niederurnen/jahreskonzert-glarner-inspirational-singers_Akygu5T"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Niederurnen, Glarus Nord",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-glarner-inspirational-singers/"
-            },
-            {
-              "label": "Kerzenziehen im Anna Göldi Museum",
-              "detail": "Ennenda — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
-            },
-            {
-              "label": "ortsFEST Adventsfenster Niederurnen",
-              "detail": "8867 Niederurnen — in corso, ultimo giorno: 24 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
-            },
-            {
-              "label": "Orange Days: 16 days against violence against women",
-              "detail": "Anna Göldi Museum — in corso, ultimo giorno: 10 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
-            },
-            {
               "label": "Jahreskonzert Glarner Inspirational Singers",
               "detail": "Stadtkirche Glarus, Glarus",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/jahreskonzert-glarner-inspirational-singers_AV5UQcB"
             },
             {
+              "label": "Kerzenziehen im Anna Göldi Museum",
+              "detail": "Ennenda — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
+            },
+            {
+              "label": "ortsFEST Adventsfenster Niederurnen",
+              "detail": "8867 Niederurnen — in corso, ultimo giorno: 24 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
+            },
+            {
+              "label": "Orange Days: 16 days against violence against women",
+              "detail": "Anna Göldi Museum — in corso, ultimo giorno: 10 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
+            },
+            {
               "label": "Wiähnachtsdörfli bim Grichtshuus",
               "detail": "Gerichtshaus, Glarus",
               "date": "2026-12-11",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wiaehnachtsdoerfli-bim-grichtshuus/"
+            },
+            {
+              "label": "Dodo Hug & Ensemble: Der Teufel in der Weihnachtsnacht",
+              "detail": "Fabriktheater",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/schwanden-gl/dodo-hug-und-ensemble-der-teufel-in-der-weihnachtsnacht_AiC1bQR"
+            },
+            {
+              "label": "Kerzenziehen in Glarus",
+              "detail": "Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/events/this-that/glarus/candle-making-in-glarus_A4H62xg"
+            },
+            {
+              "label": "Musik bei Kerzenlicht - Die Weihnachtsgeschichte",
+              "detail": "Stadtkirche Glarus, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/glarus/musik-bei-kerzenlicht-die-weihnachtsgeschichte_ABP1wQS"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/laurent-nicoud-piano-solo_AqdLrfw"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/laurent-nicoud-piano-solo/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/glarona/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/glarona/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "GL",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "18",
+          "value": "14",
           "note": "from the site’s events calendar"
         }
       ],
@@ -138,69 +138,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "☆Star d'Epices - Gewürz-Workshop☆",
-              "detail": "Mühlehorn (Kerenzerberg)",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/star-depices-gewuerzworkshop-10/"
-            },
-            {
-              "label": "Briefmarathon mit Kerzenziehen",
-              "detail": "Ennenda",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/briefmarathon-mit-kerzenziehen/"
-            },
-            {
-              "label": "Kulturbühne und Christina Jaccard",
-              "detail": "Seminarhotel Lihn",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/filzbach/kulturbuehne-und-christina-jaccard_A5DCPuf"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Katholische Kirche St. Josef",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/niederurnen/jahreskonzert-glarner-inspirational-singers_Akygu5T"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Niederurnen, Glarus Nord",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-glarner-inspirational-singers/"
-            },
-            {
-              "label": "Kerzenziehen im Anna Göldi Museum",
-              "detail": "Ennenda — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
-            },
-            {
-              "label": "ortsFEST Adventsfenster Niederurnen",
-              "detail": "8867 Niederurnen — ongoing, last day: 24 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
-            },
-            {
-              "label": "Orange Days: 16 days against violence against women",
-              "detail": "Anna Göldi Museum — ongoing, last day: 10 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
-            },
-            {
               "label": "Jahreskonzert Glarner Inspirational Singers",
               "detail": "Stadtkirche Glarus, Glarus",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/jahreskonzert-glarner-inspirational-singers_AV5UQcB"
             },
             {
+              "label": "Kerzenziehen im Anna Göldi Museum",
+              "detail": "Ennenda — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
+            },
+            {
+              "label": "ortsFEST Adventsfenster Niederurnen",
+              "detail": "8867 Niederurnen — ongoing, last day: 24 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
+            },
+            {
+              "label": "Orange Days: 16 days against violence against women",
+              "detail": "Anna Göldi Museum — ongoing, last day: 10 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
+            },
+            {
               "label": "Wiähnachtsdörfli bim Grichtshuus",
               "detail": "Gerichtshaus, Glarus",
               "date": "2026-12-11",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wiaehnachtsdoerfli-bim-grichtshuus/"
+            },
+            {
+              "label": "Dodo Hug & Ensemble: Der Teufel in der Weihnachtsnacht",
+              "detail": "Fabriktheater",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/schwanden-gl/dodo-hug-und-ensemble-der-teufel-in-der-weihnachtsnacht_AiC1bQR"
+            },
+            {
+              "label": "Candle Making in Glarus",
+              "detail": "Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/events/this-that/glarus/candle-making-in-glarus_A4H62xg"
+            },
+            {
+              "label": "Musik bei Kerzenlicht - Die Weihnachtsgeschichte",
+              "detail": "Stadtkirche Glarus, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/glarus/musik-bei-kerzenlicht-die-weihnachtsgeschichte_ABP1wQS"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/laurent-nicoud-piano-solo_AqdLrfw"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/laurent-nicoud-piano-solo/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/glarus/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/glarus/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "GL",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "18",
+          "value": "14",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -243,69 +243,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "☆Star d'Epices - Gewürz-Workshop☆",
-              "detail": "Mühlehorn (Kerenzerberg)",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/star-depices-gewuerzworkshop-10/"
-            },
-            {
-              "label": "Briefmarathon mit Kerzenziehen",
-              "detail": "Ennenda",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/briefmarathon-mit-kerzenziehen/"
-            },
-            {
-              "label": "Kulturbühne und Christina Jaccard",
-              "detail": "Seminarhotel Lihn",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/filzbach/kulturbuehne-und-christina-jaccard_A5DCPuf"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Katholische Kirche St. Josef",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/niederurnen/jahreskonzert-glarner-inspirational-singers_Akygu5T"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Niederurnen, Glarus Nord",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-glarner-inspirational-singers/"
-            },
-            {
-              "label": "Kerzenziehen im Anna Göldi Museum",
-              "detail": "Ennenda — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
-            },
-            {
-              "label": "ortsFEST Adventsfenster Niederurnen",
-              "detail": "8867 Niederurnen — läuft, letzter Tag: 24. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
-            },
-            {
-              "label": "Orange Days: 16 Tage gegen geschlechtsspezifische Gewalt",
-              "detail": "Anna Göldi Museum — läuft, letzter Tag: 10. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
-            },
-            {
               "label": "Jahreskonzert Glarner Inspirational Singers",
               "detail": "Stadtkirche Glarus, Glarus",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/jahreskonzert-glarner-inspirational-singers_AV5UQcB"
             },
             {
+              "label": "Kerzenziehen im Anna Göldi Museum",
+              "detail": "Ennenda — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
+            },
+            {
+              "label": "ortsFEST Adventsfenster Niederurnen",
+              "detail": "8867 Niederurnen — läuft, letzter Tag: 24. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
+            },
+            {
+              "label": "Orange Days: 16 Tage gegen geschlechtsspezifische Gewalt",
+              "detail": "Anna Göldi Museum — läuft, letzter Tag: 10. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
+            },
+            {
               "label": "Wiähnachtsdörfli bim Grichtshuus",
               "detail": "Gerichtshaus, Glarus",
               "date": "2026-12-11",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wiaehnachtsdoerfli-bim-grichtshuus/"
+            },
+            {
+              "label": "Dodo Hug & Ensemble: Der Teufel in der Weihnachtsnacht",
+              "detail": "Fabriktheater",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/schwanden-gl/dodo-hug-und-ensemble-der-teufel-in-der-weihnachtsnacht_AiC1bQR"
+            },
+            {
+              "label": "Kerzenziehen in Glarus",
+              "detail": "Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/events/this-that/glarus/candle-making-in-glarus_A4H62xg"
+            },
+            {
+              "label": "Musik bei Kerzenlicht - Die Weihnachtsgeschichte",
+              "detail": "Stadtkirche Glarus, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/glarus/musik-bei-kerzenlicht-die-weihnachtsgeschichte_ABP1wQS"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/laurent-nicoud-piano-solo_AqdLrfw"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/laurent-nicoud-piano-solo/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/glarus/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/glarus/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "GL",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "18",
+          "value": "14",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -348,69 +348,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "☆Star d'Epices - Gewürz-Workshop☆",
-              "detail": "Mühlehorn (Kerenzerberg)",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/star-depices-gewuerzworkshop-10/"
-            },
-            {
-              "label": "Briefmarathon mit Kerzenziehen",
-              "detail": "Ennenda",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/briefmarathon-mit-kerzenziehen/"
-            },
-            {
-              "label": "Kulturbühne und Christina Jaccard",
-              "detail": "Seminarhotel Lihn",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/filzbach/kulturbuehne-und-christina-jaccard_A5DCPuf"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Katholische Kirche St. Josef",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/niederurnen/jahreskonzert-glarner-inspirational-singers_Akygu5T"
-            },
-            {
-              "label": "Jahreskonzert Glarner Inspirational Singers",
-              "detail": "Niederurnen, Glarus Nord",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/jahreskonzert-glarner-inspirational-singers/"
-            },
-            {
-              "label": "Kerzenziehen im Anna Göldi Museum",
-              "detail": "Ennenda — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
-            },
-            {
-              "label": "ortsFEST Adventsfenster Niederurnen",
-              "detail": "8867 Niederurnen — en cours, dernier jour : 24 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
-            },
-            {
-              "label": "Orange Days : 16 jours contre la violence envers les femmes",
-              "detail": "Anna Göldi Museum — en cours, dernier jour : 10 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
-            },
-            {
               "label": "Jahreskonzert Glarner Inspirational Singers",
               "detail": "Stadtkirche Glarus, Glarus",
               "date": "2026-12-06",
               "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/jahreskonzert-glarner-inspirational-singers_AV5UQcB"
             },
             {
+              "label": "Kerzenziehen im Anna Göldi Museum",
+              "detail": "Ennenda — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/kerzenziehen-im-anna-goeldi-museum/"
+            },
+            {
+              "label": "ortsFEST Adventsfenster Niederurnen",
+              "detail": "8867 Niederurnen — en cours, dernier jour : 24 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/ortsfest-adventsfenster-niederurnen/"
+            },
+            {
+              "label": "Orange Days : 16 jours contre la violence envers les femmes",
+              "detail": "Anna Göldi Museum — en cours, dernier jour : 10 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/orange-days-16-tage-gegen-geschlechtsspezifische-gewalt/"
+            },
+            {
               "label": "Wiähnachtsdörfli bim Grichtshuus",
               "detail": "Gerichtshaus, Glarus",
               "date": "2026-12-11",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/wiaehnachtsdoerfli-bim-grichtshuus/"
+            },
+            {
+              "label": "Dodo Hug & Ensemble: Der Teufel in der Weihnachtsnacht",
+              "detail": "Fabriktheater",
+              "date": "2026-12-11",
+              "url": "https://www.guidle.com/it/veranstaltungen/kleinkunst/schwanden-gl/dodo-hug-und-ensemble-der-teufel-in-der-weihnachtsnacht_AiC1bQR"
+            },
+            {
+              "label": "Kerzenziehen in Glarus",
+              "detail": "Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/events/this-that/glarus/candle-making-in-glarus_A4H62xg"
+            },
+            {
+              "label": "Musik bei Kerzenlicht - Die Weihnachtsgeschichte",
+              "detail": "Stadtkirche Glarus, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/glarus/musik-bei-kerzenlicht-die-weihnachtsgeschichte_ABP1wQS"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal",
+              "date": "2026-12-12",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/glarus/laurent-nicoud-piano-solo_AqdLrfw"
+            },
+            {
+              "label": "Laurent Nicoud Piano solo",
+              "detail": "Soldenhoff-Saal, Glarus",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/laurent-nicoud-piano-solo/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/glaris/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/glaris/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

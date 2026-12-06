@@ -388,7 +388,7 @@ test('create-article applica il gate dopo validate e marca il rifiuto come quali
   const registrarCantonGate = source.indexOf('cantonBody: data._cantonGuardBodyBeforeCta', registrar);
   assert.ok(registrar > -1 && registrarCantonGate > registrar, 'il registrar deve riusare il body cantonale pre-CTA');
   const registrarHeadingGate = source.indexOf('assertGeneratedArticleQuality(data, {', registrar);
-  const registrarWrite = source.indexOf('beginRegisterLock(data.id);', registrar);
+  const registrarWrite = source.indexOf('beginRegisterLock(data.id, articleLocales(data));', registrar);
   assert.ok(
     registrarHeadingGate > registrar && registrarHeadingGate < registrarWrite,
     'il registrar deve rifiutare il body prima di aprire il lock di scrittura',

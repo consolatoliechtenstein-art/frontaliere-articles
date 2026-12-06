@@ -69,6 +69,7 @@ import { readArticleRegistry } from './lib/registry-image-reader.mjs';
 import { removeSeoEntriesFromSource } from './lib/seo-entry.mjs';
 import { IMAGE_CREDIT_RECORDS_DIR } from './lib/image-credit-records.mjs';
 import { isNewFamilySection } from './lib/corpus-floors.mjs';
+import { parseSlugRowLocales, retiredSlugLocales, retiredSlugsProblem } from './lib/retired-article-slugs.mjs';
 import { coverKey } from '../engine/shared/imageCredits.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -131,19 +132,18 @@ function removeRegistryEntry(file, id) {
   return { changed: true, src: src.slice(0, start) + src.slice(end) };
 }
 
-/** Rimuove la riga `'<id>': { it: …, en: …, de: …, fr: … },` e restituisce gli slug. */
+/**
+ * Rimuove la riga `'<id>': { it: …, en: …, de: …, fr: … },` e restituisce gli
+ * slug. Una riga di pubblicazione parziale non ha le lingue mancanti: si
+ * conservano quelle che ci sono, `it` e' obbligatoria.
+ */
 function removeSlugRow(file, id) {
   const src = read(file);
   const rx = new RegExp(`^[ \\t]*'${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}':\\s*\\{([^}]*)\\}\\s*,?[ \\t]*\\n`, 'm');
   const m = src.match(rx);
   if (!m) return { changed: false, src, slugs: null };
-  const slugs = {};
-  const slugRx = /\b(it|en|de|fr)\s*:\s*'([^']+)'/g;
-  let s;
-  while ((s = slugRx.exec(m[1])) !== null) slugs[s[1]] = s[2];
-  for (const loc of LOCALES) {
-    if (!slugs[loc]) throw new Error(`${file}: la riga di ${id} non ha lo slug ${loc}`);
-  }
+  const slugs = parseSlugRowLocales(m[1]);
+  if (!slugs.it) throw new Error(`${file}: la riga di ${id} non ha lo slug it`);
   return { changed: true, src: src.replace(rx, ''), slugs };
 }
 
@@ -322,14 +322,8 @@ function validateRetirementEntry(entry, label) {
   if (!Array.isArray(entry.duplicateOf) || entry.duplicateOf.some((url) => typeof url !== 'string' || url.trim() === '')) {
     throw new Error(`${label}.duplicateOf deve essere un array di stringhe`);
   }
-  if (!entry.slugs || typeof entry.slugs !== 'object' || Array.isArray(entry.slugs)) {
-    throw new Error(`${label}.slugs deve essere un oggetto`);
-  }
-  for (const locale of LOCALES) {
-    if (typeof entry.slugs[locale] !== 'string' || entry.slugs[locale].trim() === '') {
-      throw new Error(`${label}.slugs.${locale} deve essere una stringa non vuota`);
-    }
-  }
+  const slugsProblem = retiredSlugsProblem(entry.slugs);
+  if (slugsProblem) throw new Error(`${label}.slugs${slugsProblem}`);
   if (entry.imageKey !== undefined && (typeof entry.imageKey !== 'string' || entry.imageKey.trim() === '')) {
     throw new Error(`${label}.imageKey deve essere una stringa non vuota`);
   }
@@ -432,7 +426,7 @@ function main() {
   if (slugRow.changed) {
     slugDataSrc = slugRow.src;
     slugs = slugRow.slugs;
-    planned.push({ file: cfg.slugDataFile, what: `riga slug (${LOCALES.map((l) => slugs[l]).join(', ')})` });
+    planned.push({ file: cfg.slugDataFile, what: `riga slug (${retiredSlugLocales(slugs).map((l) => slugs[l]).join(', ')})` });
   } else if (priorRetirement?.slugs) {
     slugs = priorRetirement.slugs;
     slugDataSrc = read(cfg.slugDataFile);

@@ -4,12 +4,12 @@
   "section": "canton-be",
   "canton": "BE",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "14ccb54e9b2140e22d0d1da446a89830a3d713ebdb6194cce4becc9386963285",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "e9035de8afaf2e7fdf1ec34c2daa3262bd98f7813bc58b0336c49deb603656ee",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
       "carryUntilAt": "2027-01-02T00:00:00.000Z"
     }
@@ -54,11 +54,23 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Rolf Hess opererà a Frutigen e Interlaken",
+          "url": "/articoli-berna/hess-ortopedia-ospedali-fmi/",
+          "excerpt": "Il medico collabora con il Centro di ortopedia dell'Oberland bernese: opererà negli ospedali di Frutigen e Interlaken e visiterà a Thun.",
+          "date": "2026-12-06T00:47:14.548Z"
+        },
+        {
+          "title": "Berna: linea 10 divisa, più treni diretti per Zweisimmen",
+          "url": "/articoli-berna/berna-linea-10-zweisimmen/",
+          "excerpt": "BLS aggiunge treni diretti tra Berna e Zweisimmen e amplia S5, S52 e S31; il titolo annuncia la divisione della linea bus 10.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Gran Consiglio trasmette mozione sui divieti balneari",
           "url": "/articoli-berna/gran-consiglio-divieti-balneari/",
@@ -76,18 +88,6 @@
           "url": "/articoli-berna/risposta-petizione-fisioterapia-berna/",
           "excerpt": "Il Governo del Canton Berna ha preso atto della petizione «Per una fisioterapia garantita e vicina al luogo di domicilio nel Canton Berna», considerandone le richieste nelle procedure tariffarie in corso.",
           "date": "2026-11-27T18:50:20.097Z"
-        },
-        {
-          "title": "Priorità al traffico economico su cinque nuovi tratti a Berna",
-          "url": "/articoli-berna/priorita-traffico-cinque-tratti/",
-          "excerpt": "La decisione del Gemeinderat del 26 novembre 2026 apre cinque nuovi tratti nel 2027, dopo un pilota positivo partito il 1° giugno 2025.",
-          "date": "2026-11-26T12:58:39.923Z"
-        },
-        {
-          "title": "Bienne: soppressi tutti i corrieri salariati",
-          "url": "/articoli-berna/bienne-corrieri-salariati-2026/",
-          "excerpt": "Il titolo pubblicato l'11 novembre 2026 alle 05:55 annuncia a Bienne la soppressione di tutti i corrieri salariati di Just Eat.",
-          "date": "2026-11-12T04:56:56.824Z"
         }
       ],
       "links": [
@@ -100,7 +100,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "BE",
@@ -141,11 +141,23 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Rolf Hess will operate in Frutigen and Interlaken",
+          "url": "/en/bern-articles/hess-orthopaedics-fmi-hospitals/",
+          "excerpt": "The doctor collaborates with the Bernese Oberland Orthopaedics Center: he will operate at the hospitals in Frutigen and Interlaken and see patients in Thun.",
+          "date": "2026-12-06T00:47:14.548Z"
+        },
+        {
+          "title": "Bern: line 10 split, more direct trains to Zweisimmen",
+          "url": "/en/bern-articles/bern-bus-line-10-zweisimmen/",
+          "excerpt": "BLS adds direct trains between Bern and Zweisimmen and expands S5, S52 and S31; the headline announces the split of bus line 10.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Grand Council refers motion on bathing bans",
           "url": "/en/bern-articles/bern-council-temporary-swimming-bans/",
@@ -163,18 +175,6 @@
           "url": "/en/bern-articles/bern-physiotherapy-petition-response/",
           "excerpt": "The Government of the Canton of Bern has taken note of the petition “For guaranteed physiotherapy close to home in the Canton of Bern,” considering its requests in the ongoing tariff procedures.",
           "date": "2026-11-27T18:50:20.097Z"
-        },
-        {
-          "title": "Priority for commercial traffic on five new sections in Bern",
-          "url": "/en/bern-articles/traffic-priority-five-routes/",
-          "excerpt": "The decision of the Gemeinderat of November 26, 2026 opens five new sections in 2027, following a positive pilot launched on June 1, 2025.",
-          "date": "2026-11-26T12:58:39.923Z"
-        },
-        {
-          "title": "Bienne: all salaried couriers eliminated",
-          "url": "/en/bern-articles/biel-salaried-couriers-2026/",
-          "excerpt": "The headline published on November 11, 2026 at 05:55 announces in Biel the elimination of all salaried Just Eat couriers.",
-          "date": "2026-11-12T04:56:56.824Z"
         }
       ],
       "links": [
@@ -187,7 +187,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "BE",
@@ -228,11 +228,23 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Rolf Hess wird in Frutigen und Interlaken operieren",
+          "url": "/de/bern-artikel/hess-orthopaedie-fmi-spitaeler/",
+          "excerpt": "Der Arzt arbeitet mit dem Orthopädiezentrum des Berner Oberlands zusammen: Er wird in den Spitälern von Frutigen und Interlaken operieren und in Thun Sprechstunden abhalten.",
+          "date": "2026-12-06T00:47:14.548Z"
+        },
+        {
+          "title": "Bern: Buslinie 10 geteilt, mehr Direktzüge nach Zweisimmen",
+          "url": "/de/bern-artikel/bern-buslinie-10-zweisimmen/",
+          "excerpt": "BLS fügt zusätzliche Direktzüge zwischen Bern und Zweisimmen hinzu und erweitert das Angebot auf S5, S52 und S31; die Überschrift kündigt die Aufteilung der Buslinie 10 an.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Grosser Rat überweist Motion zu Badeverboten",
           "url": "/de/bern-artikel/bern-badeverbote-hitze/",
@@ -250,18 +262,6 @@
           "url": "/de/bern-artikel/antwort-petition-physiotherapie-bern/",
           "excerpt": "Die Regierung des Kantons Bern hat die Petition «Für eine gesicherte und wohnortnahe Physiotherapie im Kanton Bern» zur Kenntnis genommen und berücksichtigt deren Anliegen in den laufenden Tarifverfahren.",
           "date": "2026-11-27T18:50:20.097Z"
-        },
-        {
-          "title": "Priorität für den Wirtschaftsverkehr auf fünf neuen Strecken in Bern",
-          "url": "/de/bern-artikel/prioritaet-verkehr-fuenf-strecken/",
-          "excerpt": "Die Entscheidung des Gemeinderats vom 26. November 2026 eröffnet 2027 fünf neue Strecken, nach einem positiven Pilotprojekt, das am 1. Juni 2025 gestartet wurde.",
-          "date": "2026-11-26T12:58:39.923Z"
-        },
-        {
-          "title": "Biel: Alle angestellten Kuriere gestrichen",
-          "url": "/de/bern-artikel/biel-angestellte-kuriere-2026/",
-          "excerpt": "Die am 11. November 2026 um 05:55 Uhr veröffentlichte Schlagzeile kündigt in Biel die Streichung aller angestellten Kuriere von Just Eat an.",
-          "date": "2026-11-12T04:56:56.824Z"
         }
       ],
       "links": [
@@ -274,7 +274,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "BE",
@@ -315,11 +315,23 @@
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Rolf Hess opérera à Frutigen et Interlaken",
+          "url": "/fr/articles-berne/hess-orthopedie-hopitaux-fmi/",
+          "excerpt": "Le médecin collabore avec le Centre d’orthopédie de l’Oberland bernois : il opérera dans les hôpitaux de Frutigen et Interlaken et consultera à Thoune.",
+          "date": "2026-12-06T00:47:14.548Z"
+        },
+        {
+          "title": "Berne : ligne 10 divisée, davantage de trains directs pour Zweisimmen",
+          "url": "/fr/articles-berne/berne-ligne-bus-10-zweisimmen/",
+          "excerpt": "BLS ajoute des trains directs entre Berne et Zweisimmen et élargit S5, S52 et S31 ; le titre annonce la division de la ligne de bus 10.",
+          "date": "2026-12-05T18:52:05.116Z"
+        },
         {
           "title": "Le Grand Conseil transmet une motion sur les interdictions de baignade",
           "url": "/fr/articles-berne/berne-interdictions-baignade-chaleur/",
@@ -337,18 +349,6 @@
           "url": "/fr/articles-berne/reponse-petition-physiotherapie-berne/",
           "excerpt": "Le gouvernement du canton de Berne a pris acte de la pétition « Pour une physiothérapie garantie et proche du lieu de domicile dans le canton de Berne », en tenant compte de ses demandes dans les procédures tarifaires…",
           "date": "2026-11-27T18:50:20.097Z"
-        },
-        {
-          "title": "Priorité au trafic économique sur cinq nouveaux tronçons à Berne",
-          "url": "/fr/articles-berne/priorite-trafic-cinq-troncons/",
-          "excerpt": "La décision du Gemeinderat du 26 novembre 2026 ouvre cinq nouveaux tronçons en 2027, après un projet pilote positif lancé le 1er juin 2025.",
-          "date": "2026-11-26T12:58:39.923Z"
-        },
-        {
-          "title": "Bienne : suppression de tous les coursiers salariés",
-          "url": "/fr/articles-berne/bienne-coursiers-salaries-2026/",
-          "excerpt": "Le titre publié le 11 novembre 2026 à 05:55 annonce à Bienne la suppression de tous les coursiers salariés de Just Eat.",
-          "date": "2026-11-12T04:56:56.824Z"
         }
       ],
       "links": [
@@ -361,7 +361,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

@@ -159,8 +159,10 @@ test('the CLI prioritizes stored drafts, skips full locale batches on resume, an
   assert.doesNotMatch(exhaustedBlock, /finalizeRunReport\(/u);
   assert.doesNotMatch(exhaustedBlock, /exitAfterFlush\(/u);
 
-  const finalCompleteness = CREATE_ARTICLE.indexOf('const missingBeforePublish = missingPendingTranslationFields(data);');
-  const firstWriteLock = CREATE_ARTICLE.indexOf('beginRegisterLock(data.id);', finalCompleteness);
+  // `missingNow()` = missingPendingTranslationFields(data) senza le lingue tolte di proposito
+  // dalla pubblicazione parziale (decisione 17); il controllo finale resta prima del writer.
+  const finalCompleteness = CREATE_ARTICLE.indexOf('const missingBeforePublish = missingNow();');
+  const firstWriteLock = CREATE_ARTICLE.indexOf('beginRegisterLock(data.id, articleLocales(data));', finalCompleteness);
   const firstGitStage = CREATE_ARTICLE.indexOf('gitAddAll(data);', firstWriteLock);
   const successfulDraftRemoval = CREATE_ARTICLE.indexOf(
     'removePendingTranslationDraft(PENDING_TRANSLATION_DIR, data.id);',

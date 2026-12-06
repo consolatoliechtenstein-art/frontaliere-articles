@@ -4,17 +4,17 @@
   "section": "canton-lu",
   "canton": "LU",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "23e02c0bf1a22804d2f39ffa1352268e0652e8c388fc0c105cb3976b60da1183",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "425d6aed6e036a02d8c14aa5162cc0f724eb850d8be56434a24903ec7c57522e",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -27,7 +27,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "56",
+          "value": "58",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -37,42 +37,6 @@
           "title": "Eventi dei prossimi 14 giorni",
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
-            {
-              "label": "Repair Café Bourbaki Bar",
-              "detail": "Bourbaki Bar/Bistro",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
-            },
-            {
-              "label": "Claire Huangci Klavierrezital",
-              "detail": "Kloster Sursee, Sursee",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
-            },
-            {
-              "label": "Haben sie einen Vogel?",
-              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — in corso, ultimo giorno: 23 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
-            },
-            {
-              "label": "Theateraufführung 2026 - Die kleine Hexe",
-              "detail": "Wauwil — in corso, ultimo giorno: 13 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
-            },
-            {
-              "label": "ballabile",
-              "detail": "Lucerna — in corso, ultimo giorno: 18 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
-            },
-            {
-              "label": "360° Milonga",
-              "detail": "Bourbaki Panorama — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
-            },
             {
               "label": "Samichlaus-Brunch Schloss Wyher",
               "detail": "Ettiswil",
@@ -96,11 +60,47 @@
               "detail": "Klosterkeller Luthern Bad, Luthern",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
+            },
+            {
+              "label": "Swinging Christmas",
+              "detail": "KKL Luzern, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/lucerne/obrasso-concerts-swinging-christmas_AqCvRTe"
+            },
+            {
+              "label": "Paldauer Weihnachtskonzert 2026",
+              "detail": "Stadthalle Sursee, Sursee",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/sursee/paldauer-weihnachtskonzert-2026_Ah2i6pW"
+            },
+            {
+              "label": "Haben sie einen Vogel?",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — in corso, ultimo giorno: 23 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
+            },
+            {
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
+            },
+            {
+              "label": "ballabile",
+              "detail": "Lucerna — in corso, ultimo giorno: 18 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
+            },
+            {
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/lucerna/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -138,7 +138,7 @@
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -172,7 +172,7 @@
           "url": "/eventi/lucerna/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "LU",
@@ -182,7 +182,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "56",
+          "value": "58",
           "note": "from the site’s events calendar"
         }
       ],
@@ -192,42 +192,6 @@
           "title": "Events in the next 14 days",
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
-            {
-              "label": "Repair Café Bourbaki Bar",
-              "detail": "Bourbaki Bar/Bistro",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
-            },
-            {
-              "label": "Claire Huangci Klavierrezital",
-              "detail": "Kloster Sursee, Sursee",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
-            },
-            {
-              "label": "Haben sie einen Vogel?",
-              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — ongoing, last day: 23 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
-            },
-            {
-              "label": "Theateraufführung 2026 - Die kleine Hexe",
-              "detail": "Wauwil — ongoing, last day: 13 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
-            },
-            {
-              "label": "danceable",
-              "detail": "Lucerna — ongoing, last day: 18 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
-            },
-            {
-              "label": "360° Milonga",
-              "detail": "Bourbaki Panorama — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
-            },
             {
               "label": "Samichlaus-Brunch Schloss Wyher",
               "detail": "Ettiswil",
@@ -251,11 +215,47 @@
               "detail": "Klosterkeller Luthern Bad, Luthern",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
+            },
+            {
+              "label": "Swinging Christmas",
+              "detail": "KKL Luzern, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/lucerne/obrasso-concerts-swinging-christmas_AqCvRTe"
+            },
+            {
+              "label": "Paldauer Weihnachtskonzert 2026",
+              "detail": "Stadthalle Sursee, Sursee",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/sursee/paldauer-weihnachtskonzert-2026_Ah2i6pW"
+            },
+            {
+              "label": "Haben sie einen Vogel?",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — ongoing, last day: 23 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
+            },
+            {
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
+            },
+            {
+              "label": "danceable",
+              "detail": "Lucerna — ongoing, last day: 18 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
+            },
+            {
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/lucerne/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -293,7 +293,7 @@
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/en/events/lucerne/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "LU",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "56",
+          "value": "58",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -347,42 +347,6 @@
           "title": "Veranstaltungen der nächsten 14 Tage",
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
-            {
-              "label": "Repair Café Bourbaki Bar",
-              "detail": "Bourbaki Bar/Bistro",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
-            },
-            {
-              "label": "Claire Huangci Klavierrezital",
-              "detail": "Kloster Sursee, Sursee",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
-            },
-            {
-              "label": "Haben sie einen Vogel?",
-              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — läuft, letzter Tag: 23. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
-            },
-            {
-              "label": "Theateraufführung 2026 - Die kleine Hexe",
-              "detail": "Wauwil — läuft, letzter Tag: 13. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
-            },
-            {
-              "label": "tanzbar",
-              "detail": "Lucerna — läuft, letzter Tag: 18. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
-            },
-            {
-              "label": "360° Milonga",
-              "detail": "Bourbaki Panorama — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
-            },
             {
               "label": "Samichlaus-Brunch Schloss Wyher",
               "detail": "Ettiswil",
@@ -406,11 +370,47 @@
               "detail": "Klosterkeller Luthern Bad, Luthern",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
+            },
+            {
+              "label": "Swinging Christmas",
+              "detail": "KKL Luzern, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/lucerne/obrasso-concerts-swinging-christmas_AqCvRTe"
+            },
+            {
+              "label": "Paldauer Weihnachtskonzert 2026",
+              "detail": "Stadthalle Sursee, Sursee",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/sursee/paldauer-weihnachtskonzert-2026_Ah2i6pW"
+            },
+            {
+              "label": "Haben sie einen Vogel?",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — läuft, letzter Tag: 23. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
+            },
+            {
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
+            },
+            {
+              "label": "tanzbar",
+              "detail": "Lucerna — läuft, letzter Tag: 18. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
+            },
+            {
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/luzern/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -448,7 +448,7 @@
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -482,7 +482,7 @@
           "url": "/de/veranstaltungen/luzern/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "LU",
@@ -492,7 +492,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "56",
+          "value": "58",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -502,42 +502,6 @@
           "title": "Événements des 14 prochains jours",
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
-            {
-              "label": "Repair Café Bourbaki Bar",
-              "detail": "Bourbaki Bar/Bistro",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/luzern/repair-cafe-bourbaki-bar_AidBLwC"
-            },
-            {
-              "label": "Claire Huangci Klavierrezital",
-              "detail": "Kloster Sursee, Sursee",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/klassisch/sursee/claire-huangci-klavierrezital_AbTjvXm"
-            },
-            {
-              "label": "Un Noël avec des plumes",
-              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — en cours, dernier jour : 23 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
-            },
-            {
-              "label": "Theateraufführung 2026 - Die kleine Hexe",
-              "detail": "Wauwil — en cours, dernier jour : 13 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
-            },
-            {
-              "label": "dansant",
-              "detail": "Lucerna — en cours, dernier jour : 18 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
-            },
-            {
-              "label": "360° Milonga",
-              "detail": "Bourbaki Panorama — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
-            },
             {
               "label": "Samichlaus-Brunch Schloss Wyher",
               "detail": "Ettiswil",
@@ -561,11 +525,47 @@
               "detail": "Klosterkeller Luthern Bad, Luthern",
               "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/harfenklaenge-in-luthern-bad/"
+            },
+            {
+              "label": "Swinging Christmas",
+              "detail": "KKL Luzern, Luzern",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/lucerne/obrasso-concerts-swinging-christmas_AqCvRTe"
+            },
+            {
+              "label": "Paldauer Weihnachtskonzert 2026",
+              "detail": "Stadthalle Sursee, Sursee",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/sursee/paldauer-weihnachtskonzert-2026_Ah2i6pW"
+            },
+            {
+              "label": "Un Noël avec des plumes",
+              "detail": "Besuchszentrum Schweizerische Vogelwarte, Sempach — en cours, dernier jour : 23 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/haben-sie-einen-vogel/"
+            },
+            {
+              "label": "Theateraufführung 2026 - Die kleine Hexe",
+              "detail": "Wauwil — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/theaterauffuehrung-2026-die-kleine-hexe/"
+            },
+            {
+              "label": "dansant",
+              "detail": "Lucerna — en cours, dernier jour : 18 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/ballabile/"
+            },
+            {
+              "label": "360° Milonga",
+              "detail": "Bourbaki Panorama — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/veranstaltungen/musik/luzern/360-milonga_A4rSFAh"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/lucerne/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -603,7 +603,7 @@
               "url": "https://www.stadtluzern.ch/_rte/anlass/7801246"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
@@ -637,7 +637,7 @@
           "url": "/fr/evenements/lucerne/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

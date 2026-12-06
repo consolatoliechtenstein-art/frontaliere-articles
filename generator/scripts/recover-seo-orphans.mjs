@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articleRegistryObjectBodies, articleRegistryObjectFields } from '../../engine/shared/articleRegistryObjectBodies.mjs';
 import { parseArticleUrlSlugs } from '../../engine/shared/articleReaderSource.mjs';
+import { articleRowHasLocale } from '../../scripts/lib/corpus-sections.mjs';
 import { findSeoEntryMatches, removeSeoEntriesFromSource } from '../../engine/shared/seo-entry.mjs';
 import { unescapeTsString, tsStringEscapesWithNewlineAs } from './lib/unescape-ts-string.mjs';
 import { metaFieldRegex, unescapeTsValue } from './lib/meta-field-regex.mjs';
@@ -117,10 +118,21 @@ function parseSlugs() {
   return parseArticleUrlSlugs(read(ROUTER_FILE), 'BLOG_SLUGS');
 }
 
-function valuesForArticle(meta, id) {
+/**
+ * Le lingue PUBBLICATE di un articolo: quelle con uno slug nella sua riga (stessa
+ * regola `articleRowHasLocale` dei lettori a valle). Un articolo pubblicato in
+ * parte (decisione 17) non ha meta ne' body per la lingua tolta: pretenderli
+ * farebbe fallire il recupero SEO di un articolo sano. L'italiano e' sempre
+ * richiesto, e senza riga si pretendono tutte e quattro, come prima.
+ */
+export function publishedLocalesOfRow(slugRow) {
+  return LOCALES.filter((locale) => locale === 'it' || articleRowHasLocale(slugRow, locale));
+}
+
+export function valuesForArticle(meta, id, slugRow) {
   const content = {};
   const imageAlt = {};
-  for (const locale of LOCALES) {
+  for (const locale of publishedLocalesOfRow(slugRow)) {
     const fields = meta.get(locale);
     const values = Object.fromEntries(META_FIELDS.map((field) => [field, fields.get(field).get(id)]));
     const missing = META_REQUIRED_FIELDS.filter((field) => typeof values[field] !== 'string' || values[field].trim() === '');
@@ -149,9 +161,9 @@ function imageProvenance(registryEntry) {
 }
 
 function buildRecoveryData(registryEntry, meta, slugs) {
-  const localized = valuesForArticle(meta, registryEntry.id);
   const localizedSlugs = slugs[registryEntry.id];
   if (!localizedSlugs) throw new Error(`${registryEntry.id}: localized slugs missing from ${ROUTER_FILE}`);
+  const localized = valuesForArticle(meta, registryEntry.id, localizedSlugs);
   const data = {
     id: registryEntry.id,
     category: registryEntry.category,

@@ -336,6 +336,17 @@ export const CONTENT_GATES = [
  * silenzio.
  */
 export const NON_SONO_CONTENT_GATES = Object.freeze({
+  'generator/tests/partial-row-downstream-readers.test.mjs':
+    'verifica i lettori a valle della riga slug parziale su fixture inventate in '
+    + 'directory temporanee (content/ scritto li\', non nel checkout); del repository '
+    + 'legge solo sorgenti (workflow, script, engine) come codice sotto test: un '
+    + 'articolo pubblicato non puo\' renderla rossa.',
+  'generator/tests/partial-translation-publish.test.mjs':
+    'verifica la pubblicazione parziale delle traduzioni su fixture inventate in '
+    + 'directory temporanee; di content/ legge solo il SORGENTE dei router '
+    + '(codice sotto test), ci inietta una riga sintetica e asserisce soltanto su '
+    + 'quella, non sul contenuto degli articoli: un articolo pubblicato non '
+    + 'puo\' renderla rossa.',
   'generator/tests/canton-article-workflows.test.mjs':
     'verifica la generazione dei workflow cantonali con YAML e corpi sintetici '
     + 'in directory temporanee; non apre il content/ reale del checkout, quindi '
