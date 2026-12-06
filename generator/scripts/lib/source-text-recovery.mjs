@@ -58,7 +58,8 @@ function htmlToText(fragment) {
  *
  * Fail-closed: due URL distinti non collassano. La porta non di default resta
  * nella chiave (`:8443` != `443`) e la query e' serializzata con nomi e valori
- * codificati (`?a=x%26b%3Dy` != `?a=x&b=y`), ordinata per nome e valore.
+ * codificati (`?a=x%26b%3Dy` != `?a=x&b=y`), ordinata per nome ma non per
+ * valore: l'ordine dei parametri ripetuti di una stessa chiave e' conservato.
  * Non delega a `newsUrlKey`: quella ignora la porta, minuscolizza il percorso
  * e serializza la query senza escaping, scelte giuste per il dedup dei ledger
  * ma non per provare l'identita' di una notizia.
@@ -73,7 +74,9 @@ export function normalizeSourceUrl(raw, base) {
   const params = [...url.searchParams.entries()]
     .filter(([key]) => !isTrackingParam(key))
     .map(([key, value]) => [encodeURIComponent(key), encodeURIComponent(value)])
-    .sort(([ka, va], [kb, vb]) => (ka < kb ? -1 : ka > kb ? 1 : va < vb ? -1 : va > vb ? 1 : 0))
+    // Solo fra chiavi distinte: i valori di una stessa chiave restano nell'ordine
+    // dell'URL (`id=1&id=2` != `id=2&id=1`); `sort` e' stabile.
+    .sort(([ka], [kb]) => (ka < kb ? -1 : ka > kb ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join('&');
   const pathname = url.pathname.replace(/\/+$/, '');
@@ -107,9 +110,15 @@ export function referenceOf(opts = {}) {
   const base = requestedRaw.find((value) => normalizeSourceUrl(value)) || undefined;
   const urls = new Set(requested);
   const finalNorm = typeof opts.finalUrl === 'string' ? normalizeSourceUrl(opts.finalUrl) : '';
-  if (usableFinalUrl(finalNorm, requested)) urls.add(finalNorm);
+  // `redirected`: l'indirizzo scaricato non e' quello richiesto (un `finalUrl`
+  // vuoto o assente = nessun redirect noto). `finalRejected`: il redirect porta
+  // alla radice del sito o a un percorso genitore, quindi la pagina scaricata
+  // non e' la notizia richiesta, qualunque sia la sua lunghezza.
+  const redirected = finalNorm !== '' && !requested.includes(finalNorm);
+  const finalRejected = redirected && !usableFinalUrl(finalNorm, requested);
+  if (redirected && !finalRejected) urls.add(finalNorm);
   const title = normalizeSourceTitle(opts.headline);
-  return { urls, title, base, known: urls.size > 0 || title.length > 0 };
+  return { urls, requested: new Set(requested), title, base, redirected, finalRejected, known: urls.size > 0 || title.length > 0 };
 }
 
 /** URL dichiarati (normalizzabili) fra quelli grezzi dati. */
@@ -168,13 +177,15 @@ function nodeRefersToPage(node, ref) {
   // pagina: conta come identita' solo se combacia, non puo' far rifiutare.
   const idRaw = typeof node['@id'] === 'string' ? node['@id'] : null;
   const idDeclares = idRaw && !idRaw.includes('#');
-  const declared = declaredUrls(ref, [node.url, idDeclares ? idRaw : null, ...entityRefs]);
+  const ownUrls = [node.url, idDeclares ? idRaw : null, ...entityRefs];
   const matching = [node.url, idRaw, ...entityRefs].some((value) => typeof value === 'string' && urlMatches(ref, value));
   // Basta che uno coincida solo se nessun altro URL assoluto dichiarato punta altrove.
-  if (conflictingUrls(ref, [node.url, idDeclares ? idRaw : null, ...entityRefs]).length > 0) return false;
+  if (conflictingUrls(ref, ownUrls).length > 0) return false;
   if (matching) return true;
-  // Un URL dichiarato che non combacia vale piu' del titolo: rifiutato anche a titolo uguale.
-  if (declared.length > 0) return false;
+  // Con l'URL richiesto noto l'identita' e' l'URL: un nodo senza URL che coincide
+  // (o dichiara un URL che non combacia) e' scartato anche a titolo uguale. Il
+  // titolo vale soltanto quando non si conosce nessun URL della notizia.
+  if (ref.urls.size > 0) return false;
   return titleMatches(ref, node.headline);
 }
 
@@ -227,6 +238,8 @@ function pageIdentity(document, ref) {
   if (conflictingUrls(ref, declared).length > 0) return 'mismatch';
   if (declared.some((value) => urlMatches(ref, value))) return 'match';
   if (declaredUrls(ref, declared).length > 0) return 'mismatch';
+  // Dopo un redirect un titolo uguale non prova che la pagina sia la notizia richiesta.
+  if (ref.redirected) return 'unknown';
   const titles = [attr('meta[property="og:title"]', 'content'), document.querySelector('h1')?.textContent];
   return titles.some((value) => titleMatches(ref, value)) ? 'match' : 'unknown';
 }
@@ -297,7 +310,6 @@ export function metaAndParagraphsText(document, ref) {
 }
 
 // ── Feed ─────────────────────────────────────────────────────────────────
-const NS = '(?:[\\w.-]+:)?';
 const ATOM_NS = 'http://www.w3.org/2005/Atom';
 const RDF_NS = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
 
@@ -335,79 +347,143 @@ function isFeedDocument(raw) {
 
 const RSS1_NS = 'http://purl.org/rss/1.0/';
 const CONTENT_NS = 'http://purl.org/rss/1.0/modules/content/';
+const XML_NS = 'http://www.w3.org/XML/1998/namespace';
+const MAX_XML_ELEMENTS = 20000;
+const MAX_XML_DEPTH = 64;
+
+// Un token XML: commento, CDATA, istruzione, DOCTYPE, tag di chiusura (1) o di
+// apertura (2 nome, 3 attributi, 4 chiusura propria). Gli attributi tra apici
+// possono contenere `>`.
+const XML_TOKEN_RX = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE\b(?:[^>[]|\[[\s\S]*?\])*>|<\/([\w.:-]+)\s*>|<([\w.:-]+)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/gi;
+const XML_ATTR_RX = /([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
+function splitQName(qname) {
+  const parts = String(qname).split(':');
+  if (parts.length === 1) return { prefix: '', local: parts[0] };
+  if (parts.length === 2 && parts[0] && parts[1]) return { prefix: parts[0], local: parts[1] };
+  return { prefix: null, local: qname };
+}
 
 /**
- * Dichiarazioni `xmlns` / `xmlns:prefisso` di un tag (o dell'intero documento):
- * prefisso -> insieme degli URI dichiarati ('' e' lo spazio dei nomi predefinito).
+ * Albero minimo di un documento XML con i namespace risolti NELLO SCOPE
+ * EFFETTIVO: ogni elemento eredita le dichiarazioni `xmlns` / `xmlns:p` degli
+ * antenati e puo' ridefinirle. `ns` e' l'URI dell'elemento: '' se non ha
+ * prefisso e nessun namespace predefinito e' in scope (RSS 2.0), `null` se il
+ * prefisso non e' dichiarato (fail-closed: non coincide con nessun URI).
+ * Un tag di chiusura che non coincide chiude l'antenato omonimo (HTML non
+ * chiuso dentro `<description>`), uno senza antenato e' ignorato. Ritorna
+ * `null` se non c'e' un'unica radice.
  */
-function collectNamespaces(text, into = new Map()) {
-  for (const match of String(text || '').matchAll(/\bxmlns(?::([\w.-]+))?\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-    const prefix = match[1] || '';
-    const uri = (match[2] ?? match[3] ?? '').trim();
-    if (!into.has(prefix)) into.set(prefix, new Set());
-    into.get(prefix).add(uri);
+function parseXml(raw) {
+  const text = String(raw || '').replace(/^﻿/, '');
+  const document = { children: [], scope: new Map([['xml', XML_NS]]), qname: null };
+  const stack = [document];
+  let count = 0;
+  for (const match of text.matchAll(XML_TOKEN_RX)) {
+    if (match[1] !== undefined) {
+      let index = stack.length - 1;
+      while (index > 0 && stack[index].qname !== match[1]) index -= 1;
+      if (index === 0) continue;
+      while (stack.length > index) {
+        const closed = stack.pop();
+        closed.inner = text.slice(closed.innerStart, match.index);
+      }
+      continue;
+    }
+    if (match[2] === undefined) continue;
+    count += 1;
+    if (count > MAX_XML_ELEMENTS || stack.length > MAX_XML_DEPTH) return null;
+    const parent = stack[stack.length - 1];
+    const attrs = new Map();
+    for (const attr of match[3].matchAll(XML_ATTR_RX)) attrs.set(attr[1], attr[2] ?? attr[3]);
+    const scope = new Map(parent.scope);
+    for (const [name, value] of attrs) {
+      if (name === 'xmlns') scope.set('', value.trim());
+      else if (name.startsWith('xmlns:')) scope.set(name.slice(6), value.trim());
+    }
+    const { prefix, local } = splitQName(match[2]);
+    const ns = prefix === null ? null : prefix ? (scope.get(prefix) ?? null) : (scope.get('') ?? '');
+    const element = { qname: match[2], local, ns, attrs, scope, children: [], innerStart: match.index + match[0].length, inner: '' };
+    parent.children.push(element);
+    if (!match[4]) stack.push(element);
   }
-  return into;
+  // Elementi rimasti aperti a fine documento: chiusi li'.
+  while (stack.length > 1) { const open = stack.pop(); open.inner = text.slice(open.innerStart); }
+  return document.children.length === 1 ? document.children[0] : null;
+}
+
+/** Valore di un attributo con prefisso nel namespace dato (`rdf:about`), mai il solo nome locale. */
+function namespacedAttr(element, ns, local) {
+  for (const [name, value] of element.attrs) {
+    const { prefix, local: attrLocal } = splitQName(name);
+    if (prefix && attrLocal === local && element.scope.get(prefix) === ns) return value;
+  }
+  return '';
 }
 
 /**
- * Un elemento `link`/`guid`/`id`/`entry`/`item` e' identita' della voce solo se
- * non ha prefisso (RSS 2.0) o se il prefisso e' dichiarato per Atom (o, per i
- * soli contenitori, per RSS 1.0). Un prefisso non dichiarato, ambiguo (piu' URI)
- * o di un'estensione (`foo:link`, `media:id`) non e' identita'.
+ * Tipo di feed dalla radice, con il namespace risolto. Atom: `feed` nel
+ * namespace Atom, e SOLO elementi Atom contano. RSS 2.0: `rss` senza namespace
+ * predefinito, e contano gli elementi senza namespace piu' `content:encoded`
+ * (namespace content, dichiarato nello scope dell'elemento). RSS 1.0/RDF: `RDF`
+ * nel namespace RDF, elementi nel namespace RSS 1.0 piu' `content:encoded`.
+ * Gli altri elementi (`foo:link`, `media:id`, `atom:id` dentro un RSS) sono
+ * estensioni e non provano l'identita' ne' portano il testo della fonte.
  */
-function namespaceResolver(raw, open) {
-  const declared = collectNamespaces(raw);
-  for (const [prefix, uris] of collectNamespaces(open)) declared.set(prefix, uris);
-  return (prefix, allowed) => {
-    if (!prefix) return true;
-    const uris = declared.get(prefix);
-    return Boolean(uris) && uris.size === 1 && allowed.includes([...uris][0]);
-  };
+function feedKindOf(root) {
+  if (!root) return null;
+  if (root.local === 'feed' && root.ns === ATOM_NS) return { kind: 'atom', ns: ATOM_NS, entry: 'entry', content: false };
+  if (root.local === 'rss' && root.ns === '') return { kind: 'rss', ns: '', entry: 'item', content: true };
+  if (root.local === 'RDF' && root.ns === RDF_NS) return { kind: 'rdf', ns: RSS1_NS, entry: 'item', content: true };
+  return null;
 }
 
-function entryIdentity(open, entry, raw = '') {
+function nativeChildren(element, feed, local) {
+  return element.children.filter((child) => child.ns === feed.ns && child.local === local);
+}
+
+function collectEntries(element, feed, out = []) {
+  for (const child of element.children) {
+    if (child.ns === feed.ns && child.local === feed.entry) out.push(child);
+    else collectEntries(child, feed, out);
+  }
+  return out;
+}
+
+function entryIdentity(entry, feed) {
   const urls = [];
-  const inScope = namespaceResolver(raw, open);
-  // Solo `rdf:about` (attributo nello spazio dei nomi RDF, qualunque prefisso
-  // dichiarato): un `about` senza prefisso o di un'estensione non e' identita'.
-  for (const match of open.matchAll(/\b([\w.-]+):about\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
-    const value = match[2] ?? match[3];
-    if (value && inScope(match[1], [RDF_NS])) urls.push(value.replace(/&amp;/g, '&'));
+  // `rdf:about`: attributo nel namespace RDF (qualunque prefisso dichiarato);
+  // un `about` senza prefisso o di un'estensione non e' identita'.
+  if (feed.kind === 'rdf') {
+    const about = namespacedAttr(entry, RDF_NS, 'about');
+    if (about) urls.push(about.replace(/&amp;/g, '&'));
   }
-  for (const match of entry.matchAll(new RegExp(`<(?:([\\w.-]+):)?link\\b([^>]*?)/?>`, 'gi'))) {
-    if (!inScope(match[1], [ATOM_NS])) continue;
-    const attrs = match[2];
-    const rel = /\brel\s*=\s*["']([^"']*)["']/i.exec(attrs)?.[1];
-    const href = /\bhref\s*=\s*["']([^"']*)["']/i.exec(attrs)?.[1];
+  for (const link of nativeChildren(entry, feed, 'link')) {
+    const href = link.attrs.get('href');
+    const rel = link.attrs.get('rel');
     if (href && (!rel || rel === 'alternate')) urls.push(href.replace(/&amp;/g, '&'));
+    const value = unwrapCdata(link.inner).replace(/&amp;/g, '&');
+    if (value) urls.push(value);
   }
-  for (const match of entry.matchAll(new RegExp(`<((?:([\\w.-]+):)?(link|guid|id))\\b([^>]*)>([\\s\\S]*?)</\\1>`, 'gi'))) {
-    if (!inScope(match[2], [ATOM_NS])) continue;
-    const isLink = match[3].toLowerCase() === 'link';
-    const value = unwrapCdata(match[5]).replace(/&amp;/g, '&');
-    if (!value) continue;
-    if (!isLink) {
+  for (const local of ['guid', 'id']) {
+    for (const element of nativeChildren(entry, feed, local)) {
       // `guid` e `id` sono identificatori, non indirizzi: un `guid isPermaLink="false"`
       // e' opaco, e un valore che non e' un URL assoluto («123») non si risolve
       // contro l'URL richiesto, o ogni voce con `guid` uguale all'ultimo segmento
       // passerebbe per la notizia richiesta. L'identita' si prova con i link effettivi.
-      if (/\bisPermaLink\s*=\s*["']false["']/i.test(match[4])) continue;
-      if (!/^https?:\/\//i.test(value)) continue;
+      if (/^false$/i.test(element.attrs.get('isPermaLink') || '')) continue;
+      const value = unwrapCdata(element.inner).replace(/&amp;/g, '&');
+      if (/^https?:\/\//i.test(value)) urls.push(value);
     }
-    urls.push(value);
   }
-  const title = unwrapCdata(new RegExp(`<${NS}title\\b[^>]*>([\\s\\S]*?)</${NS}title>`, 'i').exec(entry)?.[1] || '');
-  return { urls, title: htmlToText(title.includes('&lt;') ? title.replace(/&lt;/g, '<').replace(/&gt;/g, '>') : title) };
+  const rawTitle = unwrapCdata(nativeChildren(entry, feed, 'title')[0]?.inner || '');
+  return { urls, title: htmlToText(rawTitle.includes('&lt;') ? rawTitle.replace(/&lt;/g, '<').replace(/&gt;/g, '>') : rawTitle) };
 }
 
 /** La sola voce del feed che corrisponde alla notizia; null se nessuna o piu' di una. */
-function matchingFeedEntry(raw, ref) {
+function matchingFeedEntry(root, feed, ref) {
   if (!ref.known) return null;
-  const entryRx = new RegExp(`<(${NS}(?:entry|item))\\b([^>]*)>([\\s\\S]*?)</\\1>`, 'gi');
-  const identities = [...raw.matchAll(entryRx)]
-    .filter((match) => namespaceResolver(raw, match[2])(/^([\w.-]+):/.exec(match[1])?.[1], [ATOM_NS, RSS1_NS]))
-    .map((match) => ({ entry: { text: match[3], open: match[2] }, ...entryIdentity(match[2], match[3], raw) }));
+  const identities = collectEntries(root, feed).map((entry) => ({ entry, ...entryIdentity(entry, feed) }));
   // Una voce con un URL assoluto diverso (link giusto, `id` di un'altra notizia) non e' la notizia.
   const byUrl = identities.filter((item) => item.urls.some((value) => urlMatches(ref, value))
     && conflictingUrls(ref, item.urls).length === 0);
@@ -420,23 +496,22 @@ function matchingFeedEntry(raw, ref) {
 /**
  * Testo della SOLA voce di un feed atom/RSS/RDF che corrisponde alla notizia
  * (`opts.sourceUrl` su link/guid/id/rdf:about; il titolo identico solo per una
- * voce senza URL): content, summary, description. Nessuna o piu' voci: ''.
+ * voce senza URL): content, summary, description e `content:encoded`, tutti
+ * figli diretti della voce nel namespace del feed. Nessuna o piu' voci: ''.
  */
 export function extractFeedText(raw, opts = {}) {
   if (!isFeedDocument(raw)) return '';
-  const found = matchingFeedEntry(raw, referenceOf(opts));
+  const root = parseXml(raw);
+  const feed = feedKindOf(root);
+  if (!feed) return '';
+  const found = matchingFeedEntry(root, feed, referenceOf(opts));
   if (!found) return '';
-  const inScope = namespaceResolver(raw, found.open);
   const parts = [];
-  // Solo i campi senza prefisso (RSS 2.0), del namespace Atom dichiarato e
-  // `content:encoded` con il namespace content dichiarato: `media:description`
-  // e ogni altra estensione non sono il testo della fonte.
-  const fieldRx = new RegExp(`<((?:([\\w.-]+):)?(content|summary|description|encoded))(?![\\w:.-])[^>]*>([\\s\\S]*?)</\\1>`, 'gi');
-  for (const match of found.text.matchAll(fieldRx)) {
-    const prefix = match[2];
-    const local = match[3].toLowerCase();
-    if (local === 'encoded' ? !prefix || !inScope(prefix, [CONTENT_NS]) : !inScope(prefix, [ATOM_NS])) continue;
-    const inner = unwrapCdata(match[4]);
+  for (const field of found.children) {
+    const native = field.ns === feed.ns && ['content', 'summary', 'description'].includes(field.local);
+    const encoded = feed.content && field.ns === CONTENT_NS && field.local === 'encoded';
+    if (!native && !encoded) continue;
+    const inner = unwrapCdata(field.inner);
     // Un campo non-CDATA porta markup escapato: lo si decodifica una volta.
     let markup = inner;
     if (inner.includes('&lt;')) {
@@ -446,6 +521,22 @@ export function extractFeedText(raw, opts = {}) {
     if (decoded.length >= MIN_PARAGRAPH_CHARS) parts.push(decoded);
   }
   return [...new Set(parts)].join('\n\n');
+}
+
+/** Il risultato principale ha identita' verificata? Stessi criteri delle estrazioni alternative. */
+function primaryPageVerified(html, ref) {
+  if (!ref.known || typeof html !== 'string' || !html) return false;
+  let identity;
+  try { identity = pageIdentity(quietDom(html).window.document, ref); } catch { return false; }
+  if (identity === 'mismatch') return false;
+  if (identity === 'match') return true;
+  // Nessun canonical/og:url ne' titolo: vale solo l'indirizzo scaricato, che deve
+  // essere quello richiesto (nessun redirect altrove).
+  return ref.requested.size > 0 && !ref.redirected;
+}
+
+function identityRejected(primaryChars) {
+  return { text: '', method: 'identity-rejected', paragraphCount: 0, recovered: false, usable: false, primaryChars };
 }
 
 /**
@@ -472,9 +563,16 @@ export function extractArticleTextRecovering(html, opts = {}) {
       primaryChars: 0,
     };
   }
+  // Il redirect alla radice o a un percorso genitore: la pagina scaricata non e'
+  // la notizia, qualunque cosa contenga.
+  if (ref.finalRejected) return identityRejected(0);
   const primary = extractArticleText(html, opts);
   const primaryChars = String(primary.text || '').length;
   if (primaryChars >= MIN_USEFUL_SOURCE_CHARS) {
+    // La lunghezza e' necessaria, non sufficiente: anche il risultato principale
+    // deve provare di essere la notizia richiesta. Se non lo prova, il testo si
+    // scarta (fail-closed) e la bozza ricade sul percorso senza testo della fonte.
+    if (!primaryPageVerified(html, ref)) return identityRejected(primaryChars);
     return { ...primary, recovered: false, usable: true, primaryChars };
   }
 

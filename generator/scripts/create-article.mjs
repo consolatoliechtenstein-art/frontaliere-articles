@@ -7874,7 +7874,9 @@ ${proofResponseFormat}`
         if (earlier) {
           fcHadNonOutageResult = true;
           droppedDuplicate = true;
-          recordEditorialVote(RUN_REPORT, modelsToQuery[i], 'discarded:already-voted');
+          // Il provider che ha DAVVERO risposto (dopo il fallback), non quello richiesto:
+          // `earlier.servedBy` e' lo stesso di questo voto, per costruzione di addIndependentVote.
+          recordEditorialVote(RUN_REPORT, earlier.servedBy, 'discarded:already-voted');
           console.error(`  ⚠️  LLM fact-check (${modelsToQuery[i]}): servito da ${earlier.servedBy}, che ha già votato per ${earlier.requested} — voto scartato, non è un secondo parere`);
         }
       } else {
@@ -10606,7 +10608,10 @@ async function fetchPageContent(url, sourceContext = null) {
     if (recovered) {
       console.error(`   ♻️  Estrazione principale sotto ${MIN_USEFUL_SOURCE_CHARS} caratteri: recuperato il testo con un'altra estrazione`);
     }
-    if (!usable) lastSourceUnusableChars = text.length;
+    if (!usable) {
+      lastSourceUnusableChars = text.length;
+      if (method === 'identity-rejected') lastSourceUnusableCause = 'identita\' della pagina non verificata (redirect o URL diverso)';
+    }
     return text;
   } catch (e) {
     console.error(`⚠️  Impossibile scaricare la pagina: ${safeSignalDiagnosticTextForLog(e.message, sourceContext)}`);

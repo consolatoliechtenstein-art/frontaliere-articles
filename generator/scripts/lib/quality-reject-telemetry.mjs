@@ -12,6 +12,8 @@
  * di bozza, fonte o motivo.
  */
 
+import { createHash } from 'node:crypto';
+
 const SAFE_NAME_RX = /^[A-Za-z0-9._:/@+\-]{1,80}$/;
 
 function safeName(value, fallback) {
@@ -44,6 +46,10 @@ export function qualityRejectGateOf(error) {
 
 const OTHER_KIND_RX = /^[a-z][a-z0-9_-]{2,40}(?=:)/;
 const MAX_OTHER_KINDS = 20;
+// Chiave dell'eccedenza: inizia con `_`, che `OTHER_KIND_RX` (prima lettera
+// `a-z`) non puo' produrre, quindi non collide con nessuna sigla reale, nemmeno
+// con un rigetto che si chiama davvero `overflow:`.
+export const OTHER_KINDS_OVERFLOW_KEY = '__overflow__';
 
 /**
  * Sigla con cui un rigetto non classificato (`other`) si lascia riconoscere,
@@ -60,7 +66,7 @@ export function qualityRejectOtherKind(error) {
 /**
  * Un rigetto di headline: `qualityRejectsByGate['headline:<gate>'] += 1` e, se il
  * gate e' `other`, anche `qualityRejectOtherKinds[<sigla>] += 1` (al massimo
- * 20 sigle distinte, poi `overflow`).
+ * 20 sigle distinte, poi `__overflow__`, riservata).
  */
 export function recordHeadlineQualityReject(report, error) {
   if (!report || typeof report !== 'object') return;
@@ -70,7 +76,20 @@ export function recordHeadlineQualityReject(report, error) {
   if (!report.qualityRejectOtherKinds || typeof report.qualityRejectOtherKinds !== 'object') report.qualityRejectOtherKinds = {};
   const kinds = report.qualityRejectOtherKinds;
   const kind = qualityRejectOtherKind(error);
-  bump(kinds, kind in kinds || Object.keys(kinds).length < MAX_OTHER_KINDS ? kind : 'overflow');
+  bump(kinds, kind in kinds || Object.keys(kinds).length < MAX_OTHER_KINDS ? kind : OTHER_KINDS_OVERFLOW_KEY);
+}
+
+/**
+ * Chiave di un provider nei voti. Un identificatore ASCII fino a 80 caratteri
+ * resta com'e'; altrimenti `unknown-provider-<hash>`: l'hash corto (8 esadecimali
+ * dell'identificatore, mai il testo) tiene distinti due provider diversi che il
+ * filtro non riconosce, invece di accorparli in un'unica chiave.
+ */
+export function providerKeyOf(provider) {
+  const text = typeof provider === 'string' ? provider.trim() : '';
+  if (SAFE_NAME_RX.test(text)) return text;
+  if (!text) return 'unknown-provider';
+  return `unknown-provider-${createHash('sha256').update(text).digest('hex').slice(0, 8)}`;
 }
 
 /** `qualityRejectsByGate[gate] += 1` (gate = nome, nessun testo). */
@@ -84,9 +103,9 @@ export function recordQualityReject(report, gate) {
 export function recordEditorialVote(report, provider, outcome) {
   if (!report || typeof report !== 'object') return;
   if (!report.editorialVotes || typeof report.editorialVotes !== 'object') report.editorialVotes = {};
-  const key = safeName(provider, 'unknown-provider');
+  const key = providerKeyOf(provider);
   const votes = report.editorialVotes[key] || (report.editorialVotes[key] = {});
   bump(votes, safeName(outcome, 'unknown'));
 }
 
-export default { qualityRejectGateOf, qualityRejectOtherKind, recordHeadlineQualityReject, recordQualityReject, recordEditorialVote };
+export default { providerKeyOf, qualityRejectGateOf, qualityRejectOtherKind, recordHeadlineQualityReject, recordQualityReject, recordEditorialVote };

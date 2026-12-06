@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  providerKeyOf,
   qualityRejectGateOf,
   qualityRejectOtherKind,
   recordEditorialVote,
@@ -89,11 +90,16 @@ test('una classe nuova assorbita da `other` e\' visibile per sigla, senza testo'
   assert.deepEqual(report.qualityRejectOtherKinds, { 'nuovo-gate': 2, 'no-prefix': 1 });
   assert.equal(qualityRejectOtherKind(new Error('Campo body1 troppo corto: x')), 'no-prefix');
   assert.equal(JSON.stringify(report).includes('mario'), false);
-  // Il numero di sigle e' limitato: oltre, `overflow`.
+  // Il numero di sigle e' limitato: oltre, `__overflow__` (riservata, non collide con una sigla reale).
   const many = {};
   for (let index = 0; index < 30; index += 1) recordHeadlineQualityReject(many, new Error(`gate-${String.fromCharCode(97 + (index % 26))}${index}: x`));
   assert.ok(Object.keys(many.qualityRejectOtherKinds).length <= 21);
-  assert.ok(many.qualityRejectOtherKinds.overflow >= 1);
+  assert.ok(many.qualityRejectOtherKinds.__overflow__ >= 1);
+  assert.equal('overflow' in many.qualityRejectOtherKinds, false);
+  // Un rigetto che si chiama davvero `overflow:` e' una sigla ordinaria, distinta dall'eccedenza.
+  assert.equal(qualityRejectOtherKind(new Error('overflow: dettaglio')), 'overflow');
+  // Nessun messaggio puo' produrre la chiave riservata come sigla.
+  assert.equal(qualityRejectOtherKind(new Error('__overflow__: dettaglio')), 'no-prefix');
 });
 
 test('una risposta non parsabile e un provider senza risposta hanno esiti distinti nei voti', () => {
@@ -106,4 +112,26 @@ test('una risposta non parsabile e un provider senza risposta hanno esiti distin
   recordEditorialVote(report, 'codex-cli', 'discarded:malformed:no-json');
   recordEditorialVote(report, 'codex-cli', 'no-response');
   assert.deepEqual(report.editorialVotes, { 'codex-cli': { 'discarded:malformed:no-json': 1, 'no-response': 1 } });
+});
+
+test('un provider fuori dal filtro dei nomi non collassa in un\'unica chiave: hash corto, mai il testo', () => {
+  assert.equal(providerKeyOf('codex-cli:gpt-5.5'), 'codex-cli:gpt-5.5');
+  assert.equal(providerKeyOf(''), 'unknown-provider');
+  assert.equal(providerKeyOf(undefined), 'unknown-provider');
+  const long = `provider/${'x'.repeat(90)}`;
+  const accented = 'modello-più-nuovo';
+  const keys = [providerKeyOf(long), providerKeyOf(accented), providerKeyOf(`${long}y`)];
+  for (const key of keys) assert.match(key, /^unknown-provider-[0-9a-f]{8}$/);
+  assert.equal(new Set(keys).size, 3, 'due provider diversi non si accorpano');
+  assert.equal(providerKeyOf(accented), providerKeyOf(accented), 'la chiave e\' stabile');
+  const report = {};
+  recordEditorialVote(report, accented, 'pass');
+  recordEditorialVote(report, long, 'pass');
+  assert.equal(Object.keys(report.editorialVotes).length, 2);
+  assert.equal(JSON.stringify(report).includes('più'), false);
+});
+
+test('il voto scartato come duplicato e\' attribuito al provider che ha risposto, non a quello richiesto', () => {
+  assert.match(source, /recordEditorialVote\(RUN_REPORT, earlier\.servedBy, 'discarded:already-voted'\);/);
+  assert.doesNotMatch(source, /recordEditorialVote\(RUN_REPORT, modelsToQuery\[i\], 'discarded:already-voted'\)/);
 });

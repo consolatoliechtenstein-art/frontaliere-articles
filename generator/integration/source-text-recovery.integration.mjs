@@ -60,7 +60,7 @@ test('una pagina davvero vuota resta inutilizzabile e non inventa testo', () => 
 
 test('una pagina gia\' sufficiente non passa dal recupero', () => {
   const paragraph = `<p>${FACT}</p>`.repeat(4);
-  const result = extractArticleTextRecovering(`<html><body><article>${paragraph}</article></body></html>`);
+  const result = extractArticleTextRecovering(`<html><head><link rel="canonical" href="${PAGE_URL}"></head><body><article>${paragraph}</article></body></html>`, REF);
   assert.equal(result.recovered, false);
   assert.equal(result.usable, true);
 });
@@ -169,7 +169,7 @@ test('JSON-LD: tipi array, sottotipi e @graph; riferimento via @id o mainEntityO
     ARTICLE_LD({ '@type': ['Thing', 'ReportageNewsArticle'], headline: 'altro', '@id': `${PAGE_URL}#article` .replace('#article', '') }),
     ARTICLE_LD({ '@type': 'BlogPosting', headline: 'altro', mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL } }),
     ARTICLE_LD({ '@type': 'https://schema.org/NewsArticle', headline: 'altro', mainEntityOfPage: PAGE_URL }),
-    ARTICLE_LD({ '@type': 'NewsArticle' }),
+    ARTICLE_LD({ '@type': 'NewsArticle', url: PAGE_URL }),
   ]) {
     const result = extractArticleTextRecovering(ldPage({ '@graph': [node] }), REF);
     assert.equal(result.method, 'recovered:jsonld-description', JSON.stringify(node['@type']));
@@ -192,7 +192,7 @@ test('JSON-LD: senza corrispondenza, di altro tipo o ambiguo e\' rifiutato', () 
   // Senza riferimento della notizia non c'e' prova: rifiutato anche un nodo valido.
   assert.equal(extractArticleTextRecovering(ldPage(ARTICLE_LD({ url: PAGE_URL }))).usable, false);
   // Lo stesso nodo ripetuto non e' ambiguita'.
-  assert.equal(extractArticleTextRecovering(ldPage({ '@graph': [ARTICLE_LD(), ARTICLE_LD()] }), REF).usable, true);
+  assert.equal(extractArticleTextRecovering(ldPage({ '@graph': [ARTICLE_LD({ url: PAGE_URL }), ARTICLE_LD({ url: PAGE_URL })] }), REF).usable, true);
 });
 
 const para = (text) => `<p>${text}</p>`;
@@ -276,9 +276,14 @@ test('JSON-LD: un URL dichiarato che non combacia rifiuta anche a titolo uguale;
   assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': other })), ref), '');
   assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: { '@id': other } })), ref), '');
   assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: other })), ref), '');
-  assert.match(jsonLdText(doc(ARTICLE_LD()), ref), /credito/);
-  // `@id` con frammento nomina un'entita': non e' un URL di pagina dichiarato.
-  assert.match(jsonLdText(doc(ARTICLE_LD({ '@id': 'https://www.example.ch/#article' })), ref), /credito/);
+  // Con l'URL richiesto noto un nodo senza URL e' scartato anche a headline uguale (rilievo 2).
+  assert.equal(jsonLdText(doc(ARTICLE_LD()), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': 'https://www.example.ch/#article' })), ref), '');
+  // Il titolo vale solo quando nessun URL della notizia e' noto.
+  const titleOnly = referenceOf({ headline: HEADLINE });
+  assert.match(jsonLdText(doc(ARTICLE_LD()), titleOnly), /credito/);
+  // `@id` con frammento nomina un'entita': non e' un URL di pagina dichiarato e non fa rifiutare se l'URL combacia.
+  assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, '@id': 'https://www.example.ch/#article' })), ref), /credito/);
 });
 
 test('meta + paragrafi: due articoli senza titolo corrispondente, articleBody doppio o pagina senza radice: nessun paragrafo', () => {
@@ -404,7 +409,9 @@ test('normalizzazione: porta non di default e query codificata non fanno collass
   // Ordine dei parametri e tracciamento restano ignorati.
   assert.equal(normalizeSourceUrl('https://example.ch/n?b=2&a=1&utm_source=x'), normalizeSourceUrl('https://example.ch/n?a=1&b=2'));
   // Un parametro con lo stesso nome e valori diversi resta distinto, in ordine stabile.
-  assert.equal(normalizeSourceUrl('https://example.ch/n?a=2&a=1'), normalizeSourceUrl('https://example.ch/n?a=1&a=2'));
+  // `id=1&id=2` e `id=2&id=1` non sono lo stesso URL (rilievo 3): l'ordine dei valori di una chiave e' conservato.
+  assert.notEqual(normalizeSourceUrl('https://example.ch/n?a=2&a=1'), normalizeSourceUrl('https://example.ch/n?a=1&a=2'));
+  assert.equal(normalizeSourceUrl('https://example.ch/n?a=2&b=1&a=1'), normalizeSourceUrl('https://example.ch/n?b=1&a=2&a=1'));
   assert.notEqual(normalizeSourceUrl('https://example.ch/n?a=1'), normalizeSourceUrl('https://example.ch/n?a=2'));
   // Conseguenza sull'identita': una voce di feed su un'altra porta o con la query ambigua non e' la notizia.
   const otherPort = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>X</title><link href="https://www.example.ch:8443/news/credito-strada-cantonale"/><content type="html">&lt;p&gt;${FACT.repeat(3)}&lt;/p&gt;</content></entry></feed>`;
@@ -506,9 +513,10 @@ test('feed: link/guid/id di un\'estensione non sono identita\', Atom con prefiss
   assert.ok(extractFeedText(prefixed, REF).length > 200);
   const atomIdPrefixed = `<rss version="2.0" xmlns:at="http://www.w3.org/2005/Atom"><channel><item><title>Altra</title><at:id>${PAGE_URL}</at:id>`
     + `<description>${body}</description></item></channel></rss>`;
-  assert.ok(extractFeedText(atomIdPrefixed, REF).length > 200);
+  // Un elemento Atom dentro un RSS 2.0 e' un'estensione: non e' identita' (namespace risolto sul tipo di feed).
+  assert.equal(extractFeedText(atomIdPrefixed, REF), '');
   // rdf:about con prefisso dichiarato per RDF; un `about` di un'estensione non conta.
-  const rdf = (attr) => `<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:foo="http://example.org/ext">`
+  const rdf = (attr) => `<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:foo="http://example.org/ext" xmlns="http://purl.org/rss/1.0/">`
     + `<item ${attr}="${PAGE_URL}"><title>Altra voce</title><description>${body}</description></item></rdf:RDF>`;
   assert.ok(extractFeedText(rdf('rdf:about'), { sourceUrl: PAGE_URL, headline: 'Titolo diverso' }).length > 200);
   assert.equal(extractFeedText(rdf('foo:about'), { sourceUrl: PAGE_URL, headline: 'Titolo diverso' }), '');
@@ -571,4 +579,115 @@ test('feed: solo i campi senza prefisso, Atom dichiarato e content:encoded con i
   const atomText = extractFeedText(atom, REF);
   assert.ok(atomText.length > 200);
   assert.doesNotMatch(atomText, /DIDASCALIA-MEDIA/);
+});
+
+// ── Rilievi della review (01:05Z) ────────────────────────────────────────
+test('feed: i namespace si risolvono nello scope XML effettivo, non sull\'intero documento', () => {
+  const ATOM = 'http://www.w3.org/2005/Atom';
+  const body = FEED_BODY();
+  const OTHER = 'https://www.example.ch/news/altra';
+  // Atom con prefisso valido: ok.
+  const prefixed = `<a:feed xmlns:a="${ATOM}"><a:entry><a:title>X</a:title><a:link href="${PAGE_URL}"/><a:summary>${body}</a:summary></a:entry></a:feed>`;
+  assert.ok(extractFeedText(prefixed, REF).length > 200);
+  // Atom con namespace predefinito: ok.
+  const dflt = `<feed xmlns="${ATOM}"><entry><title>X</title><link href="${PAGE_URL}"/><summary>${body}</summary></entry></feed>`;
+  assert.ok(extractFeedText(dflt, REF).length > 200);
+  // Atom con prefisso: un `link` SENZA prefisso non e' Atom (nessun namespace predefinito), quindi non e' identita'.
+  const bareLink = `<a:feed xmlns:a="${ATOM}"><a:entry><a:title>Altra</a:title><a:link href="${OTHER}"/><link>${PAGE_URL}</link><a:summary>${body}</a:summary></a:entry></a:feed>`;
+  assert.equal(extractFeedText(bareLink, REF), '');
+  // ... ne' un campo di testo senza namespace porta il testo della fonte.
+  const bareText = `<a:feed xmlns:a="${ATOM}"><a:entry><a:title>X</a:title><a:link href="${PAGE_URL}"/><summary>${OTHER_FACT.repeat(3)}</summary></a:entry></a:feed>`;
+  assert.equal(extractFeedText(bareText, REF), '');
+  // Un prefisso dichiarato SOLO fuori scope (su un fratello) non vale per l'elemento che lo usa.
+  const outOfScope = `<a:feed xmlns:a="${ATOM}"><a:entry><a:title>Altra</a:title><a:link href="${OTHER}"/><a:summary>${body}</a:summary></a:entry>`
+    + `<a:entry xmlns:z="${ATOM}"><a:title>X</a:title></a:entry><a:entry><a:title>Y</a:title><z:id>${PAGE_URL}</z:id><a:summary>${body}</a:summary></a:entry></a:feed>`;
+  assert.equal(extractFeedText(outOfScope, REF), '');
+  // Lo stesso prefisso dichiarato sull'antenato diretto vale.
+  const inScope = `<a:feed xmlns:a="${ATOM}"><a:entry xmlns:z="${ATOM}"><a:title>Y</a:title><z:id>${PAGE_URL}</z:id><a:summary>${body}</a:summary></a:entry></a:feed>`;
+  assert.ok(extractFeedText(inScope, REF).length > 200);
+  // Un prefisso ridefinito su un elemento figlio verso un'altro URI non e' piu' Atom.
+  const redefined = `<a:feed xmlns:a="${ATOM}"><a:entry><a:title>Y</a:title><a:link xmlns:a="http://example.org/ext" href="${PAGE_URL}"/><a:summary>${body}</a:summary></a:entry></a:feed>`;
+  assert.equal(extractFeedText(redefined, REF), '');
+  // Atom: content:encoded non e' un campo Atom.
+  const atomEncoded = `<feed xmlns="${ATOM}" xmlns:content="http://purl.org/rss/1.0/modules/content/"><entry><title>X</title><link href="${PAGE_URL}"/>`
+    + `<content:encoded>${body}</content:encoded></entry></feed>`;
+  assert.equal(extractFeedText(atomEncoded, REF), '');
+  // RSS 2.0 con `content:encoded`: ok; con namespace dichiarato solo sull'item: ok; senza dichiarazione o con altro URI: no.
+  const rss = (decl, itemDecl) => `<rss version="2.0" ${decl}><channel><item ${itemDecl}><title>X</title><link>${PAGE_URL}</link>`
+    + `<content:encoded><![CDATA[<p>${body}</p>]]></content:encoded></item></channel></rss>`;
+  const CONTENT = 'http://purl.org/rss/1.0/modules/content/';
+  assert.ok(extractFeedText(rss(`xmlns:content="${CONTENT}"`, ''), REF).length > 200);
+  assert.ok(extractFeedText(rss('', `xmlns:content="${CONTENT}"`), REF).length > 200);
+  assert.equal(extractFeedText(rss('', ''), REF), '');
+  assert.equal(extractFeedText(rss('xmlns:content="http://example.org/altro"', ''), REF), '');
+  // RSS 2.0 con un namespace predefinito diverso: gli elementi non sono piu' senza namespace.
+  const rssDefault = `<rss version="2.0" xmlns="http://example.org/altro"><channel><item><title>X</title><link>${PAGE_URL}</link><description>${body}</description></item></channel></rss>`;
+  assert.equal(extractFeedText(rssDefault, REF), '');
+  // Un `link` annidato in un elemento di estensione della voce non e' il link della voce.
+  const nested = `<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Altra</title><link>${OTHER}</link>`
+    + `<media:group><link>${PAGE_URL}</link></media:group><description>${body}</description></item></channel></rss>`;
+  assert.equal(extractFeedText(nested, REF), '');
+  // Un attributo `href` con `>` tra apici non rompe l'analisi.
+  const gt = `<feed xmlns="${ATOM}"><entry><title>X</title><link title="a > b" href="${PAGE_URL}"/><summary>${body}</summary></entry></feed>`;
+  assert.ok(extractFeedText(gt, REF).length > 200);
+  // HTML non chiuso dentro un campo non-CDATA non sposta la voce.
+  const sloppy = `<rss version="2.0"><channel><item><title>X</title><link>${PAGE_URL}</link><description>${body}<br></description></item>`
+    + `<item><title>Altra</title><link>${OTHER}</link><description>${OTHER_FACT.repeat(3)}</description></item></channel></rss>`;
+  const sloppyText = extractFeedText(sloppy, REF);
+  assert.ok(sloppyText.length > 200);
+  assert.doesNotMatch(sloppyText, /valico/);
+});
+
+test('JSON-LD: con URL richiesto noto serve un URL corrispondente, la sola headline non basta', () => {
+  const doc = (node) => new JSDOM(ldPage(node)).window.document;
+  const ref = referenceOf(REF);
+  // URL corrispondente: ok (url, @id, mainEntityOfPage).
+  assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL })), ref), /credito/);
+  assert.match(jsonLdText(doc(ARTICLE_LD({ '@id': PAGE_URL })), ref), /credito/);
+  assert.match(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: { '@id': PAGE_URL } })), ref), /credito/);
+  // Senza URL, con headline coincidente: scartato; end-to-end la pagina resta inutilizzabile.
+  assert.equal(jsonLdText(doc(ARTICLE_LD()), ref), '');
+  const result = extractArticleTextRecovering(ldPage(ARTICLE_LD()), REF);
+  assert.equal(result.usable, false);
+  assert.ok(!/jsonld/.test(result.method || ''), result.method);
+});
+
+test('URL con parametri ripetuti: `id=1&id=2` e `id=2&id=1` non sono la stessa notizia', () => {
+  const ref = referenceOf({ sourceUrl: 'https://www.example.ch/news?id=1&id=2', headline: 'Titolo diverso' });
+  const ld = (url) => new JSDOM(ldPage(ARTICLE_LD({ url }))).window.document;
+  assert.match(jsonLdText(ld('https://example.ch/news?id=1&id=2&utm_source=x'), ref), /credito/);
+  assert.equal(jsonLdText(ld('https://example.ch/news?id=2&id=1'), ref), '');
+  // Chiavi distinte: l'ordine fra chiavi non conta.
+  const keyed = referenceOf({ sourceUrl: 'https://www.example.ch/news?b=2&a=1', headline: 'Titolo diverso' });
+  assert.match(jsonLdText(ld('https://example.ch/news?a=1&b=2'), keyed), /credito/);
+});
+
+test('risultato principale: la lunghezza non basta, servono identita\' e redirect', () => {
+  const LONG = `<p>${FACT}</p>`.repeat(16);
+  const page = (head, url) => ({ html: `<html><head>${head}</head><body><article>${LONG}</article></body></html>`, ref: { sourceUrl: PAGE_URL, finalUrl: url, headline: HEADLINE } });
+  const run = (head, url) => { const { html, ref } = page(head, url); return extractArticleTextRecovering(html, ref); };
+  // Home (o percorso padre) con 2000+ caratteri ma URL diverso: scartata.
+  const homeResult = run(`<link rel="canonical" href="https://www.example.ch/">`, 'https://www.example.ch/');
+  assert.ok(String(page('', '').html).length > 2000);
+  assert.equal(homeResult.usable, false);
+  assert.equal(homeResult.method, 'identity-rejected');
+  assert.equal(homeResult.text, '');
+  // Redirect alla radice anche senza canonical: scartata.
+  assert.equal(run('', 'https://www.example.ch/').usable, false);
+  assert.equal(run('', 'https://www.example.ch/news/').usable, false);
+  // Canonical di un'altra notizia: scartata.
+  assert.equal(run('<link rel="canonical" href="https://www.example.ch/news/altra">', PAGE_URL).usable, false);
+  assert.equal(run('<meta property="og:url" content="https://www.example.ch/news/altra">', undefined).usable, false);
+  // Redirect altrove (ne' radice ne' padre) senza canonical che lo provi: scartata.
+  assert.equal(run('', 'https://www.example.ch/news/credito-nuovo-slug').usable, false);
+  // Controcasi fedeli: canonical corrispondente, o nessuna dichiarazione ma indirizzo scaricato = richiesto.
+  const ok = run(`<link rel="canonical" href="${PAGE_URL}">`, PAGE_URL);
+  assert.equal(ok.usable, true);
+  assert.equal(ok.recovered, false);
+  assert.equal(run('', PAGE_URL).usable, true);
+  assert.equal(run('', `${PAGE_URL}/?utm_source=x`).usable, true);
+  // Redirect a un altro slug con canonical = URL finale: ok.
+  assert.equal(run('<link rel="canonical" href="https://www.example.ch/news/credito-nuovo-slug">', 'https://www.example.ch/news/credito-nuovo-slug').usable, true);
+  // Senza nessun riferimento alla notizia non c'e' prova: scartata.
+  assert.equal(extractArticleTextRecovering(page('', '').html).usable, false);
 });
