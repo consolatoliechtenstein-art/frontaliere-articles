@@ -502,7 +502,13 @@ test('il ramo NEWS cantonale porta i fatti annuali selezionati dalla cache', () 
   assert.match(pieno.prompt, /FATTI ANNUALI VERIFICATI DEL CANTONE/);
   assert.match(pieno.prompt, /Fisco TI, dataset 2026/);
   assert.match(pieno.prompt, /Previdenza federale, dataset 2026/);
-  const news = newsPrompt({}, 'canton-ti', deps);
+  const profile = buildCantonProfile('canton-ti', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] });
+  const isLocalTicinoNews = cantonLocalNewsPredicate(profile);
+  assert.equal(isLocalTicinoNews(NEWS_PAGE_CONTENT), false, 'la fixture economica non e\' cronaca locale');
+  const news = newsPrompt({}, 'canton-ti', {
+    ...deps,
+    isCantonLocalNewsWithoutFrontaliereAngle: isLocalTicinoNews,
+  });
   assert.doesNotMatch(
     news.prompt,
     /Cronaca locale NEL Canton Ticino: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico/,
