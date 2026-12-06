@@ -78,6 +78,9 @@ const blogMetaCantonGrIt: Record<string, string> = {
     'blog.article.taf-ricorsi-grono-san-vittore.title': 'Taf: ricorsi di Grono e San Vittore accolti in parte',
     'blog.article.taf-ricorsi-grono-san-vittore.excerpt': 'Grono paga CHF 6\'000 di spese e mantiene la manutenzione futura dei due sovrappassaggi; a San Vittore l\'Ustra dovrà rivedere i costi.',
     'blog.article.taf-ricorsi-grono-san-vittore.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.orario-chur-west-bus.title': 'Orario: nuove linee bus a Chur West e più treni notturni',
+    'blog.article.orario-chur-west-bus.excerpt': 'Il nuovo orario entra in vigore il 13 dicembre: nuove linee di bus per Chur West, più treni notturni da Zurigo e alcuni collegamenti in meno.',
+    'blog.article.orario-chur-west-bus.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonGrIt;

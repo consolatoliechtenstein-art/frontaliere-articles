@@ -78,6 +78,9 @@ const blogMetaCantonGrDe: Record<string, string> = {
     'blog.article.taf-ricorsi-grono-san-vittore.title': 'Taf: Rekurse von Grono und San Vittore teilweise gutgeheißen',
     'blog.article.taf-ricorsi-grono-san-vittore.excerpt': 'Grono bezahlt CHF 6\'000 an Verfahrenskosten und bleibt für die künftige Instandhaltung der beiden Überführungen zuständig; in San Vittore muss das Ustra die Kosten überprüfen.',
     'blog.article.taf-ricorsi-grono-san-vittore.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.orario-chur-west-bus.title': 'Fahrplan: neue Buslinien in Chur West und mehr Nachtzüge',
+    'blog.article.orario-chur-west-bus.excerpt': 'Der neue Fahrplan tritt am 13. Dezember in Kraft: neue Buslinien nach Chur West, mehr Nachtzüge ab Zürich und einige Verbindungen weniger.',
+    'blog.article.orario-chur-west-bus.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonGrDe;

@@ -108,6 +108,9 @@ const blogMetaCantonAgIt: Record<string, string> = {
     'blog.article.qps-engineering-eiken-trasferimento.title': 'QPS Engineering si sposta da Stein a Eiken con investimenti',
     'blog.article.qps-engineering-eiken-trasferimento.excerpt': 'L\'azienda prevede un investimento fino a CHF 4 milioni ad Eiken e mira a quasi raddoppiare il numero dei collaboratori.',
     'blog.article.qps-engineering-eiken-trasferimento.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.argovia-uso-gomma-polizia.title': 'Argovia: no al registro sistematico dei colpi di gomma',
+    'blog.article.argovia-uso-gomma-polizia.excerpt': 'Tra il 2023 e il 2025 la polizia argoviese ha usato il Gummischrot cinque volte, sempre in relazione a partite di FC Aarau o FC Baden.',
+    'blog.article.argovia-uso-gomma-polizia.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonAgIt;

@@ -4,21 +4,37 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-vd::https://www.guidedufrontalier.com/actualites/contribution-differentielle-hauts-revenus-frontaliers": {
+    "canton-vd::prespend-relevance:357e4cb1:https://www.ledauphine.com/societe/2026/12/05/top-depart-du-chantier-de-la-future-grande-mosquee-cette-premiere-pierre-c-est-un-peu-pour-nous-un-avenir-de-paix#0122bcfa": {
       "section": "canton-vd",
-      "ts": 1795583997798
+      "ts": 1796492088198
     },
-    "canton-vd::https://www.guidedufrontalier.com/actualites/pret-immobilier-chf-tournant-juridique": {
+    "canton-vd::prespend-relevance:357e4cb1:https://www.ledauphine.com/faits-divers-justice/2026/12/05/le-restaurant-bollywood-ferme-pour-des-raisons-sanitaires-a-gaillard#216ba45c": {
       "section": "canton-vd",
-      "ts": 1795627774290
+      "ts": 1796492088198
     },
-    "canton-vd::https://www.guidedufrontalier.com/actualites/retraite-frontalier-polypensionne": {
+    "canton-vd::prespend-relevance:357e4cb1:https://www.ledauphine.com/insolite/2026/12/05/dix-mois-en-amerique-du-sud-pour-meler-periple-familial-et-recherche-medicale#4bdce2f1": {
       "section": "canton-vd",
-      "ts": 1795671125127
+      "ts": 1796492088198
     },
-    "canton-vd::https://www.guidedufrontalier.com/actualites/declaration-dris-tou-couple-frontalier": {
+    "canton-vd::prespend-relevance:357e4cb1:https://www.ledauphine.com/economie/2026/12/03/effet-leman-express-plus-du-double-de-voyageurs-en-gare-d-annemasse-par-rapport-a-annecy#cae7feb9": {
       "section": "canton-vd",
-      "ts": 1795671141779
+      "ts": 1796492088198
+    },
+    "canton-vd::prespend-relevance:357e4cb1:https://www.ledauphine.com/culture-loisirs/2026/12/05/concert-de-l-ecole-de-musique-melodia#83bcb8f6": {
+      "section": "canton-vd",
+      "ts": 1796492088198
+    },
+    "canton-vd::prespend-relevance:357e4cb1:https://www.24heures.ch/black-lodge-le-bar-rock-dyverdon-ferme-malgre-le-crowdfunding-506784188742#af9d9b8d": {
+      "section": "canton-vd",
+      "ts": 1796492088198
+    },
+    "canton-vd::prespend-relevance:357e4cb1:https://www.24heures.ch/lausanne-sport-le-secteur-visiteurs-finalement-ouvert-pour-le-derby-contre-sion-572888323347#71ff70aa": {
+      "section": "canton-vd",
+      "ts": 1796492088198
+    },
+    "canton-vd::prespend-relevance:357e4cb1:https://www.guidedufrontalier.com/actualites/hebdo-frontalier-4-11-decembre-2026#e2b140c0": {
+      "section": "canton-vd",
+      "ts": 1796492088198
     }
   }
 }

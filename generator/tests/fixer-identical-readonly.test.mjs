@@ -198,7 +198,7 @@ test('il routing usa un titolo stabile/deduplicante e segnala il salto all-ident
 test('il predicato del trasporto lega autore, branch, manifest e perimetro dei file', () => {
   const manifest = fixtureManifest();
   const pr = {
-    author: { login: 'nanakokyobashi-rgb' },
+    author: { login: 'corpus' },
     headRefName: 'transport/identical-twins-123',
     baseRefName: 'main',
     headRepository: { nameWithOwner: 'corpus/repo' },
@@ -244,6 +244,14 @@ test('il predicato del trasporto lega autore, branch, manifest e perimetro dei f
   assert.equal(manifestOnlyGuard.transport, true);
   assert.equal(manifestOnlyGuard.manifestOnly, true);
   assert.deepEqual(manifestOnlyGuard.transportedFiles, []);
+  // L'account sospeso del 2026-11-29 non e' piu' un autore fidato del trasporto.
+  assert.equal(isIdenticalTwinTransportPr({
+    pr: { ...pr, author: { login: 'nanakokyobashi-rgb' } },
+    repository: 'corpus/repo',
+    files: ['same.mjs', 'scripts/ci/loop-sync-manifest.json'],
+    filesComplete: true,
+    manifest,
+  }).transport, false);
 });
 
 test('il guard del trasporto distingue PR superata e PR ancora da attendere', () => {

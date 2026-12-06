@@ -19,3 +19,10 @@ jq -cn \
   --arg source_main_commit "${SOURCE_MAIN_COMMIT:-}" \
   '{section: $section, rendered_head: $rendered_head, stale_handoff: $stale_handoff, stale_handoff_head: $stale_handoff_head, stale_handoff_nonce: $stale_handoff_nonce, stale_handoff_title: $stale_handoff_title, fresh: $fresh, dispatch_nonce: $dispatch_nonce, dispatch_cohort: $dispatch_cohort, coordinated_recovery: $coordinated_recovery, source_commit: $source_commit, source_main_commit: $source_main_commit}' \
   > "$result_file"
+# Finalize consegnato al listener API (FAST_PUBLISH_API_HANDOFF): nessun
+# rendered_head per scelta. Il campo esiste solo in quel caso.
+if [ -f "$RUNNER_TEMP/fast-publish-api-handoff.json" ]; then
+  jq -c --slurpfile handoff "$RUNNER_TEMP/fast-publish-api-handoff.json" \
+    '. + {api_handoff: "true", api_handoff_commit: ($handoff[0].apiCommit // "")}' \
+    "$result_file" > "$result_file.tmp" && mv "$result_file.tmp" "$result_file"
+fi

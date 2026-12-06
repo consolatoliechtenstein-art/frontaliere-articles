@@ -860,7 +860,7 @@ test('il wiring reagisce al completamento dei consumer e rilascia reservation es
   assert.match(workflow, /Authenticate Remote Config \(workload identity\)/);
   assert.match(workflow, /Load secrets from Remote Config/);
   assert.match(workflow, /runtime_pat="\$\{CORPUS_RUNTIME_PAT:-\}"/);
-  assert.match(workflow, /GH_TOKEN="\$runtime_pat" node scripts\/ci\/review-quota-rescuer\.mjs/);
+  assert.match(workflow, /GH_TOKEN="\$rescuer_token" GH_FALLBACK_TOKEN="\$fallback_pat" node scripts\/ci\/review-quota-rescuer\.mjs/);
   const quotaStepStart = workflow.indexOf('- name: Retry tests runs red for GITHUB_TOKEN quota (built-in token only)');
   const generalStepStart = workflow.indexOf('- name: Retry deferred/transient reviews');
   const reportStepStart = workflow.indexOf('- name: Report rate-limit budget');
@@ -870,7 +870,7 @@ test('il wiring reagisce al completamento dei consumer e rilascia reservation es
   assert.match(quotaStep, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
   assert.match(quotaStep, /REVIEW_RATE_LIMIT_ONLY: 'true'/);
   assert.match(quotaStep, /REVIEW_RATE_LIMIT_SCAN: 'true'/);
-  assert.match(quotaStep, /run: env -u CORPUS_RUNTIME_PAT node scripts\/ci\/review-quota-rescuer\.mjs/);
+  assert.match(quotaStep, /run: env -u CORPUS_RUNTIME_PAT -u APP_TOKEN node scripts\/ci\/review-quota-rescuer\.mjs/);
   assert.doesNotMatch(quotaStep, /runtime_pat|Remote Config/);
   assert.match(workflow, /checks: read[\s\S]*actions: write/);
   const generalStep = workflow.slice(
@@ -907,7 +907,7 @@ const rlRun = (over = {}) => ({
 const rlComment = (state, id = 10, over = {}) => ({
   id,
   created_at: rlIso(RL_NOW - 1000 + id),
-  user: { login: 'nanakokyobashi-rgb' },
+  user: { login: 'github-actions[bot]' },
   body: reviewRateLimitRetryBody({
     head: RL_HEAD, sourceRunId: '36105446627', sourceAttempt: 1, resetAt: RL_NOW - 2000, state, runId: '9', issuedAt: RL_NOW - 1000,
   }),

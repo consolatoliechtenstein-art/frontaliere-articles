@@ -282,4 +282,15 @@ export const CANTON_ARTICLES: Article[] = [
  authorSlug: 'redazione',
  authorName: 'Redazione Frontaliere Ticino',
  },
+ {
+ id: 'orario-chur-west-bus',
+ category: 'novita',
+ date: '2026-12-05T20:03:56.549Z',
+ image: '/images/blog/article-orario-chur-west-bus.webp',
+ hasCalculator: true,
+ articleType: 'news',
+ canton: ['GR'],
+ authorSlug: 'redazione',
+ authorName: 'Redazione Frontaliere Ticino',
+ },
 ];
