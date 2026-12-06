@@ -220,12 +220,18 @@ export function verifySourceIdentity(declared, ref) {
   if (!ref?.known) return result('unknown');
   const resolve = (raw) => (typeof raw === 'string' ? normalizeSourceUrl(raw, ref.base) : '');
   const urls = (declared?.urls || []).map(resolve).filter(Boolean);
-  // `@id` con frammento (`https://sito/#article`): puo' coincidere, non puo' smentire.
+  // `@id` con frammento: l'URL senza frammento e' la pagina base. Se la base e' la
+  // radice del sito (`https://sito/#organization`) e' un identificatore di entita':
+  // puo' coincidere, non puo' smentire. Se la base ha un percorso e' una pagina e vale
+  // come ogni altro URL: una pagina base che e' un'altra notizia smentisce, anche col
+  // frammento (`https://sito/altra-notizia-12345#article`).
   const ids = [];
   for (const raw of declared?.ids || []) {
     const normalized = resolve(raw);
     if (!normalized) continue;
-    if (typeof raw === 'string' && raw.includes('#')) ids.push(normalized);
+    const entityOnly = typeof raw === 'string' && raw.includes('#')
+      && sourceUrlPathIdentity(normalized).segments.length === 0;
+    if (entityOnly) ids.push(normalized);
     else urls.push(normalized);
   }
   const titles = (declared?.titles || []).filter((value) => typeof value === 'string');

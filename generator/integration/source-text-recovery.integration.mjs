@@ -612,6 +612,13 @@ test('identita\': un solo URL coincidente non basta se un altro URL assoluto dic
   assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, mainEntityOfPage: PAGE_URL })), ref), /credito/);
   assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, '@id': `${PAGE_URL}#article` })), ref), /credito/);
   assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, '@id': 'https://www.example.ch/#article' })), ref), /credito/);
+  // Review 10:20Z: un `@id` con frammento la cui pagina base e' un'altra notizia smentisce,
+  // anche col titolo uguale e senza altri URL; la radice del sito (entita') no.
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': `${other}#article` })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': [`${other}#article`] })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: { '@id': `${other}#webpage` } })), ref), '');
+  assert.match(jsonLdText(doc(ARTICLE_LD({ '@id': `${PAGE_URL}#article` })), ref), /credito/);
+  assert.match(jsonLdText(doc(ARTICLE_LD({ '@id': 'https://www.example.ch/#article' })), ref), /credito/);
   // Pagina: canonical giusto e og:url di un'altra notizia = mismatch.
   const page = (head) => `<html><head>${head}</head><body><article>${para(FACT)}</article></body></html>`;
   const run = (head) => metaAndParagraphsText(new JSDOM(page(head)).window.document, ref);
