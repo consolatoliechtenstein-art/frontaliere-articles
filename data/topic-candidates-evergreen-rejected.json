@@ -16401,14 +16401,6 @@
     }
   ],
   "topicGateUrls": {
-    "svizzera::https://www.filodiritto.com/firmato-il-nuovo-pacchetto-di-accordi-destinato-rilanciare-e-stabilizzare-le-relazioni-bilaterali": {
-      "section": "svizzera",
-      "ts": 1796374443882
-    },
-    "svizzera::https://www.ilgiorno.it/como/cronaca/polizze-sanitarie-alle-stelle-in-f0a74e0f": {
-      "section": "svizzera",
-      "ts": 1796374637337
-    },
     "svizzera::https://www.tio.ch/ticino/attualita/1966896/una-cassa-malati-pubblica-per-il-ticino": {
       "section": "svizzera",
       "ts": 1796392399921
@@ -16869,10 +16861,6 @@
       "section": "svizzera",
       "ts": 1796490314338
     },
-    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmimwfbvv95cuxochdlwxdsy1u5zllrafp1t0tfbu5pwmzsx202svdtejvzdgxzx0fju3nws3gzb1jumw80aunsrtncrxnpdnrtrw1pdgxlnxvfy3hqznnhde5ztfhwagfgohfovknnuu1tmvrxahnmbxjez0pvn2jjau1hmlg4cmlhmg45qldln2rsm3bpdxdzzkh0ynrqrxdvclk4yw?oc=5#fb040d21": {
-      "section": "svizzera",
-      "ts": 1796490314338
-    },
     "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmipafbvv95cuxqzhrgv3blz3uyu0ttbgfvauf6muzcowdxtnlrqvpftl90ced6m2mtwgv1wegyt1d4wdfmz2njcw12rdq5q3vswuldt1l2ajc3uhdtmi1pwtdwnf81amppajvfnevfrghpevdsddlzaxr0cefxrlrsmnbxev9zaxrnundfcuyyu3zmcnfrwgdslxjvtudod3qtogrknfotz2jvtnpurg?oc=5#a8a8d1b6": {
       "section": "svizzera",
       "ts": 1796490314338
@@ -17277,9 +17265,25 @@
       "section": "svizzera",
       "ts": 1796546938308
     },
+    "frontaliere::prespend-relevance:a014f117:https://news.google.com/rss/articles/cbmitwfbvv95cuxnufrfm3r1mxnxtnb6wmlrvmxtv21fwu01dnm5c0dqvnvhujctvjlhslktdnnpnhnrtui2zzbasxhsngfirzrjuwj4z1hiul9hrvc1qnv4qlnoeuzkbvjjqjdure9urwxzze51b0ngohltqkfnue1fdexwrgtgtndzwdnmvl9ubs1dyw1xwfp5rhjtbdbuvtvwres3qje2v1vbowdpwmk0nzror1jtmhr2uhjmtdezem8?oc=5#d6ea41a6": {
+      "section": "frontaliere",
+      "ts": 1796553612798
+    },
     "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmidefvx3lxtfa0cnrwn2fka05bae1nc0g5m2jptvlsqxp2bvpiturfrulkamlcbnfwse42rxg2bg5vcdfqyzmysfzfuvnmew1qqtjfntjxc3y3ewjprnq2aee2tvfhu1m2y1b1a2mynkrwrzbnegpxyzf4ui1u?oc=5#4b901184": {
       "section": "svizzera",
-      "ts": 1796546938308
+      "ts": 1796554757148
+    },
+    "svizzera::prespend-relevance:ddec2ab0:https://news.google.com/rss/articles/cbmimwfbvv95cuxochdlwxdsy1u5zllrafp1t0tfbu5pwmzsx202svdtejvzdgxzx0fju3nws3gzb1jumw80aunsrtncrxnpdnrtrw1pdgxlnxvfy3hqznnhde5ztfhwagfgohfovknnuu1tmvrxahnmbxjez0pvn2jjau1hmlg4cmlhmg45qldln2rsm3bpdxdzzkh0ynrqrxdvclk4yw?oc=5#fb040d21": {
+      "section": "svizzera",
+      "ts": 1796554757148
+    },
+    "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmiywfbvv95cuxoa3fuovrpq1h4wevjutjnskrmovhzrdzqng9xnwzjrxrssungalb2q3vzynu3ofhpawjxvdewblfaynb6dgjjsm9bumtmbgy4atl6tmfrrw1sufezsdq2sze2vdfetfcyxzhfd0nowfnrztg3zxa5yjrkbvyws2n6rw83snlvoefxmhg3otvhbzqxru9wuklnekxzltzfrhrxrvu1n0fzrvrsmufzc0hpwlfdv3gyd1g1nmnnbmpmu0pvd3pksfd2nk5grq?oc=5#033d9521": {
+      "section": "svizzera",
+      "ts": 1796554757148
+    },
+    "svizzera::prespend-relevance:a698f612:https://news.google.com/rss/articles/cbmitwfbvv95cuxnufrfm3r1mxnxtnb6wmlrvmxtv21fwu01dnm5c0dqvnvhujctvjlhslktdnnpnhnrtui2zzbasxhsngfirzrjuwj4z1hiul9hrvc1qnv4qlnoeuzkbvjjqjdure9urwxzze51b0ngohltqkfnue1fdexwrgtgtndzwdnmvl9ubs1dyw1xwfp5rhjtbdbuvtvwres3qje2v1vbowdpwmk0nzror1jtmhr2uhjmtdezem8?oc=5#d6ea41a6": {
+      "section": "svizzera",
+      "ts": 1796554757148
     }
   }
 }
