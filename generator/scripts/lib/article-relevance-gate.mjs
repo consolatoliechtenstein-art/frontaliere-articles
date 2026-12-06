@@ -56,7 +56,9 @@
  * `scripts/audit-article-relevance.mjs` per il ledger degli articoli esistenti.
  */
 import { normalizeText } from './profession-taxonomy.mjs';
-import { isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, joinNewsParts, restrictTextToTicino } from './local-news.mjs';
+import {
+  isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, joinNewsParts, restrictTextToTicino, sportEventTerm,
+} from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
 const wordStartRe = (stems) => new RegExp(`(?:^| )(?:${stems.join('|')})`);
@@ -150,8 +152,18 @@ function hasCantonLocalAnchor(section, text, isInCantonArea) {
   return isInCantonArea(canton, text);
 }
 
-function offTopicFamily(text) {
+/**
+ * Per canton-ti (`ticino` vero) lo sport lo riconosce SOLO `sportEventTerm`
+ * (local-news.mjs), l'unico punto che decide cosa e' una gara: lo leggono anche
+ * l'ammissione e il filtro di scan, quindi qui l'elenco `SPORT_FAMILY_RE` non si
+ * consulta. Per le altre sezioni vale l'elenco di sempre.
+ */
+function offTopicFamily(text, { ticino = false, sportTerm = null } = {}) {
   for (const [family, re] of Object.entries(OFF_TOPIC_FAMILIES)) {
+    if (family === 'sport' && ticino) {
+      if (sportTerm) return { family, term: sportTerm };
+      continue;
+    }
     const match = re.exec(text);
     if (match) return { family, term: match[0].trim() };
   }
@@ -179,14 +191,18 @@ export function classifyArticleRelevance({ section = 'frontaliere', id: rawId = 
   // locali restano ammesse. Sport e giochi no. Un'ancora generica come «lavoro»
   // non basta a saltare questo deny-list: prima si decide se il titolo e' fuori
   // tema, poi si valuta il nesso forte con Svizzera/confine.
-  const offTopic = offTopicFamily(declared);
+  // canton-ti: lo sport lo riconosce `sportEventTerm` su titolo + lead (punteggio, schema
+  // «Squadra VERBO Squadra», sostantivo, lega o disciplina), lo stesso testo del soggetto.
+  const ticinoSection = isTicinoLocalNewsSection(section);
+  const sportTerm = ticinoSection ? sportEventTerm(joinNewsParts(title, excerpt)) : null;
+  const offTopic = offTopicFamily(declared, { ticino: ticinoSection, sportTerm });
   const declaredHasStrongNexus = hasStrongNexus(declared);
   const declaredHasGenericNexus = hasGenericNexus(declared);
   const foreignLocalException = offTopic?.family === 'esteri' && BORDER_PROVINCE_RE.test(declared);
   // canton-ti: il vincolo sport si applica PRIMA dell'eccezione per ancora forte.
   // «Novara batte Monza a Lugano» ha un'ancora forte (Lugano) ma il soggetto della
   // gara non e' ticinese: resta fuori tema. Per il resto delle sezioni nulla cambia.
-  const ticinoSport = offTopic?.family === 'sport' && isTicinoLocalNewsSection(section);
+  const ticinoSport = ticinoSection && sportTerm !== null;
   // Il soggetto ticinese si valuta su titolo + lead: lo stesso testo con cui l'ammissione
   // ha lasciato passare la notizia (joinNewsParts), non sul solo titolo.
   const ticinoLocalSport = ticinoSport && isTicinoLocalNews(joinNewsParts(title, excerpt));

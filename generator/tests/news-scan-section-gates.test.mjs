@@ -789,3 +789,49 @@ test('canton-ti: un club solo nominato (pubblico, tifosi) non e\' sport del Tici
     assert.equal(classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title: headline, isInCantonArea }).relevant, ticino, `gate finale: ${headline}`);
   }
 });
+
+// Revisione PR #106 (04:07Z): tre CLASSI, una funzione ciascuna, lo stesso verdetto nei tre punti.
+// Sport: `sportEventTerm` riconosce lo sport per struttura e la sede non e' partecipazione;
+// partecipazione: `subjectParticipates`; fiume: il contesto della proposizione.
+test('canton-ti: sport per struttura, atleta e club alla pari, fiume dal contesto, in ammissione, scan e gate finale', () => {
+  const isInCantonArea = (_code, text) => TI.cantonProfile.isLocalArea(text);
+  const url = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';
+  const rows = [
+    // Classe 1: il riconoscimento dello sport e' uno, la sede non e' partecipazione.
+    ['Novara sconfigge Monza a Lugano', false],
+    ['Il Lugano sconfigge il Ginevra 3-1', true],
+    ['Derby: Ambrì travolge il Lugano', true],
+    ['Partita a Lugano tra Como e Varese', false],
+    ['Novara piega Monza alla Cornèr Arena', false],
+    ['Como cede alla Pro Patria a Mendrisio', false],
+    // Classe 2: l'atleta e' trattato come il club.
+    ['La ticinese Lara Rossi vince a Sankt Moritz', true],
+    ['Il ticinese Marco Neri sconfitto in finale', true],
+    ['Tifosi di Lara Rossi a Lugano', false],
+  ];
+  for (const [headline, ticino] of rows) {
+    const item = { headline, lead: '', url };
+    assert.equal(TI.hasAdmissionSignal(joinNewsParts(headline, url)), ticino, `ammissione: ${headline}`);
+    assert.equal(TI.filterByAnchor([item]).length === 1, ticino, `filterByAnchor: ${headline}`);
+    // «Tifosi di Lara Rossi a Lugano» non e' sport (nessun segno di gara): il gate lo lascia passare per la sede.
+    if (!/Tifosi/.test(headline)) {
+      assert.equal(isOffTopicHeadline(headline, { section: 'canton-ti', isInCantonArea }), !ticino, `isOffTopicHeadline: ${headline}`);
+      assert.equal(classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title: headline, isInCantonArea }).relevant, ticino, `gate finale: ${headline}`);
+    }
+  }
+  // Classe 3: il fiume.
+  const river = [
+    ['Piena del Ticino a Pavia', false],
+    ['Il Ticino in piena a Bellinzona: evacuazioni', true],
+    ['Secca del Ticino, a Sesto Calende', false],
+    ['Il Ticino vota sul salario minimo', true],
+  ];
+  for (const [headline, ticino] of river) {
+    assert.equal(TI.hasAdmissionSignal(headline), ticino || false, `ammissione: ${headline}`);
+    assert.equal(TI.cantonProfile.isLocalArea(headline), ticino, `isLocalArea: ${headline}`);
+    assert.equal(TI.cantonProfile.anchors(headline, url), ticino, `anchors: ${headline}`);
+    assert.equal(TI.filterByAnchor([{ headline, url }]).length === 1, ticino, `scan: ${headline}`);
+    const final = classifyArticleRelevance({ section: 'canton-ti', id: 'lavoro', title: `${headline}: il lavoro cambia`, isInCantonArea });
+    assert.equal(final.relevant, ticino, `gate finale: ${headline}`);
+  }
+});

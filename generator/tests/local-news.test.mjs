@@ -22,8 +22,11 @@ import {
   isLocalNews,
   isTicinoLocalNews,
   isTicinoLocalNewsSection,
+  isSportEvent,
   joinNewsParts,
   restrictTextToTicino,
+  sportEventTerm,
+  subjectParticipates,
 } from '../scripts/lib/local-news.mjs';
 
 test('local news in Ticino and in the provinces of Varese, Como and VCO', () => {
@@ -509,4 +512,86 @@ test('Ticino sport: il club conta solo se partecipa alla gara (verbo, punteggio 
     ['Il Chiasso chiude il bilancio', false],
   ];
   for (const [text, ticino] of cases) assert.equal(isTicinoLocalNews(text), ticino, text);
+});
+
+// Review PR #106 (04:07Z), classe 1: il riconoscimento dello sport e' UNO, per struttura.
+test('isSportEvent: punteggio, schema Squadra VERBO Squadra, sostantivo, lega o disciplina; la sede non e\' partecipazione', () => {
+  // Struttura, non un verbo solo: ogni verbo di esito dell'elenco chiuso, flesso.
+  for (const verb of ['batte', 'sconfigge', 'supera', 'travolge', 'piega', 'regola', 'espugna', 'elimina', 'pareggia con',
+    'perde con', 'cede a', 'vince su', 'impatta con', 'rimonta', 'domina', 'schianta', 'liquida', 'sconfiggono', 'battono']) {
+    assert.equal(isSportEvent(`Novara ${verb} Monza a Lugano`), true, verb);
+  }
+  assert.equal(isSportEvent('Il Basilea è stato sconfitto dal Novara'), true);
+  // Punteggio, sostantivo, lega, disciplina.
+  assert.equal(isSportEvent('Esito 3-1 al termine'), true);
+  assert.equal(isSportEvent('Partita a Lugano tra Como e Varese'), true);
+  assert.equal(isSportEvent('Gara di Coppa Svizzera a Locarno'), true);
+  assert.equal(isSportEvent('NLA: la serata alla Cornèr Arena'), true);
+  assert.equal(isSportEvent('Hockey a Lugano'), true);
+  assert.equal(isSportEvent('Gara tra Como e Varese a Lugano'), true);
+  // Non sono sport: orari, date, prezzi, partita IVA, gara d\'appalto, rete elettrica, il governo che supera un voto.
+  for (const text of ['Concerto a Lugano dalle 18-20 in piazza', 'Mercatini a Locarno, 10-12 dicembre', 'Apertura alle 10:30',
+    'Partita IVA: nuove regole a Lugano', "Gara d'appalto per l'ospedale di Locarno", 'Guasto alla rete elettrica a Bellinzona',
+    'Il governo supera il voto in Gran Consiglio', 'Rapina a Chiasso, arrestati due uomini', 'Il Gran Consiglio vota il credito per l\'hockey',
+    'Il Canton Ticino ha aiutato a salvare la boxe olimpica', 'Ciclista investito a Lugano']) {
+    assert.equal(isSportEvent(text), false, text);
+  }
+  assert.equal(sportEventTerm(''), null);
+  assert.equal(sportEventTerm(undefined), null);
+});
+
+test('canton-ti: la sede ticinese non e\' partecipazione, il club o l\'atleta si', () => {
+  for (const [text, ticino] of [
+    ['Novara sconfigge Monza a Lugano', false],
+    ['Il Lugano sconfigge il Ginevra 3-1', true],
+    ['Derby: Ambrì travolge il Lugano', true],
+    ['Partita a Lugano tra Como e Varese', false],
+    ['Novara piega Monza alla Cornèr Arena', false],
+    ['Il Lugano liquida il Novara', true],
+  ]) {
+    assert.equal(isTicinoLocalNews(text), ticino, text);
+  }
+});
+
+// Review PR #106 (04:07Z), classe 2: un solo predicato di partecipazione per club, club senza articolo e atleta.
+test('subjectParticipates: club, club senza articolo e atleta allo stesso modo in ogni ramo', () => {
+  assert.equal(subjectParticipates({ club: true }), true);
+  assert.equal(subjectParticipates({ bareClub: true }), true);
+  assert.equal(subjectParticipates({ athlete: true }), true);
+  assert.equal(subjectParticipates({ club: false, bareClub: false, athlete: false }), false);
+  assert.equal(subjectParticipates(null), false);
+  for (const [text, ticino] of [
+    // Senza uno stem lessicale: il ramo conta anche l'atleta.
+    ['La ticinese Lara Rossi vince a Sankt Moritz', true],
+    ['Il ticinese Marco Neri sconfitto in finale', true],
+    ['Tifosi di Lara Rossi a Lugano', false],
+    // Con uno stem sportivo: club, club bare e atleta contano allo stesso modo.
+    ['Tennis: la ticinese Lara Rossi vince a Sankt Moritz', true],
+    ['Calcio: il Lugano vince a Zurigo', true],
+    ['Calcio: Ambrì vince a Zurigo', true],
+    ['Calcio: Zurigo vince a Basilea', false],
+    ["Hockey: l'HC Lugano batte lo Zurigo", true],
+  ]) {
+    assert.equal(isTicinoLocalNews(text), ticino, text);
+  }
+});
+
+// Review PR #106 (04:07Z), classe 3: «Ticino» e' il fiume se lo dice il CONTESTO, non una lista di forme.
+test('restrictTextToTicino: il fiume si decide sul contesto della proposizione', () => {
+  const kept = (text) => /ticino/i.test(restrictTextToTicino(text));
+  // Fiume: articolo o preposizione articolata + sostantivo idrico, o luogo italiano del bacino senza luoghi del cantone.
+  for (const text of ['Piena del Ticino a Pavia', 'Secca del Ticino, a Sesto Calende', 'Le acque del Ticino a Vigevano', 'Magra del Ticino: allarme a Turbigo',
+    'Esondazione del Ticino a Novara', 'Livello del Ticino in calo', 'Il Ticino in secca', 'Ponte sul Ticino chiuso a Abbiategrasso',
+    'Il Ticino a Bereguardo: nuova diga', 'Portata del Ticino ai minimi, Lombardia in allerta', 'Fiume Ticino a Cuggiono', 'Il Ticino a Oleggio']) {
+    assert.equal(kept(text), false, text);
+  }
+  // Cantone: nessun contesto idrico, o un luogo del cantone nella stessa proposizione.
+  for (const text of ['Il Ticino in piena a Bellinzona: evacuazioni', 'Il Ticino vota sul salario minimo', 'Il Ticino chiede a livello federale più fondi',
+    "Il Ticino e la Lombardia firmano l'accordo sui frontalieri", 'Il Consiglio di Stato del Ticino incontra il Piemonte',
+    'Fiume Ticino: livello in crescita a Locarno', 'Magadino: piena del Ticino', 'Il Ticino a Pavia per la fiera del turismo, governo in visita',
+    'Piena del Ticino a Pavia, e a Gordola evacuazioni']) {
+    assert.equal(kept(text), true, text);
+  }
+  // Il «Ticino» di un'altra proposizione non si oscura per un fiume altrove.
+  assert.equal(kept('Piena del Ticino a Pavia. Il Ticino vota sul salario minimo.'), true);
 });

@@ -284,3 +284,23 @@ test('canton-ti: gate finale, «Ticino» di un toponimo italiano o del fiume non
   // Le altre sezioni leggono il testo grezzo.
   assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'lavoro', title: 'Cantiere e lavoro a Marano Ticino', isInCantonArea }).relevant, true);
 });
+
+// Revisione PR #106 (04:07Z): per canton-ti lo sport lo riconosce una sola funzione
+// (`sportEventTerm`), per struttura: l'ancora forte «Lugano» non salva una gara senza club ticinese.
+test('canton-ti: gara riconosciuta per struttura, la sede ticinese non e\' partecipazione', () => {
+  const verdict = (title, excerpt = '') => classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title, excerpt, isInCantonArea });
+  for (const title of ['Novara sconfigge Monza a Lugano', 'Partita a Lugano tra Como e Varese', 'Novara liquida Monza alla Cornèr Arena']) {
+    const result = verdict(title);
+    assert.equal(result.relevant, false, title);
+    assert.equal(result.rule, 'fuori-tema', title);
+    assert.equal(result.family, 'sport', title);
+  }
+  for (const title of ['Il Lugano sconfigge il Ginevra 3-1', 'Derby: Ambrì travolge il Lugano']) assert.equal(verdict(title).relevant, true, title);
+  // Il lead con il club ticinese salva il titolo, come in ammissione.
+  assert.equal(verdict('Gara decisa ai rigori', "L'HC Lugano batte lo Zurigo").relevant, true);
+  assert.equal(verdict('Gara decisa ai rigori', 'Novara sconfigge Monza a Lugano').relevant, false);
+  // Cronaca ticinese che nomina una partita non e' sport.
+  assert.equal(verdict('Incidente a Lugano dopo il derby Novara-Monza').relevant, true);
+  // Le altre sezioni non leggono la nuova struttura: «Novara sconfigge Monza a Lugano» passa come prima.
+  assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'sport', title: 'Novara sconfigge Monza a Lugano', isInCantonArea }).relevant, true);
+});
