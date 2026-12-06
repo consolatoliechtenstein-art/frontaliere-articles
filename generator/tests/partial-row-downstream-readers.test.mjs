@@ -60,7 +60,7 @@ import {
 } from '../../scripts/lib/retired-article-slugs.mjs';
 import { expectedLocaleArticleIds } from '../../scripts/ci/expected-locale-articles.mjs';
 import { articleReleasePages, archiveReleasePages } from '../../scripts/publish-section-pages.mjs';
-import { isArticleLocaleEmitted, parseArticleUrlSlugs } from '../../engine/shared/articleReaderSource.mjs';
+import { parseArticleUrlSlugs } from '../../engine/shared/articleReaderSource.mjs';
 import { buildSectionFeeds, RSS_SECTIONS } from '../../engine/rssFeeds.mjs';
 import { relativeImportClosure } from './lib/reachable-source.mjs';
 
@@ -472,7 +472,8 @@ test('RSS: l\'articolo parziale e\' nei feed delle lingue pubblicate e in nessun
   assert.match(feed.get(section.feedFile('fr')), /bonus-mobilite-canton-exemple/);
 });
 
-test('ticker: l\'articolo parziale non entra nel payload, che porta una slug per lingua', needsLockstepEngine, () => {
+test('ticker: l\'articolo parziale non entra nel payload, che porta una slug per lingua', needsLockstepEngine, async () => {
+  const { isArticleLocaleEmitted } = await import('../../engine/shared/articleReaderSource.mjs');
   // Il filtro e' quello dell'engine del lockstep: tutte le lingue del ticker devono avere la pagina.
   const ticker = read('engine/newsTickerDataPlugin.ts');
   assert.match(ticker, /HUB_LOCALES\.every\(\(locale\) => isArticleLocaleEmitted\(urlSlugs\[article\.id\], locale, article\.id, bodyIds\)\)/);
