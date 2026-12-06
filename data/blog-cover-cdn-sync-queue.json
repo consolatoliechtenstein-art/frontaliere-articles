@@ -1,13 +1,4 @@
 {
   "schema": 1,
-  "items": [
-    {
-      "path": "public/images/blog/article-thielle-pfas-lucci-siluri.webp",
-      "sha256": "0d07d9eeb4539ebf06fe00d9ea76d77009917e9f48427e5d5e2b559ec4e8daca"
-    },
-    {
-      "path": "public/images/blog/thumbnails/article-thielle-pfas-lucci-siluri-480w.webp",
-      "sha256": "5bc1c02ae52810c13229f65d383bc348db25b6a847ebcbf7441381701c733434"
-    }
-  ]
+  "items": []
 }
