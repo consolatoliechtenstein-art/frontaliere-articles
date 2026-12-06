@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parseArticleUrlSlugs } from '../../engine/shared/articleReaderSource.mjs';
 import { ARTICLE_SECTION_CORE, ARTICLE_SECTION_CORE_ALL, ARTICLE_SECTION_CORE_LIST } from '../../engine/shared/articleSectionCore.mjs';
 import { cantonTopicHubPath } from '../../engine/shared/cantonSectionCopy.mjs';
 import { CORPUS_ROUTE_OWNER_META_TAG } from '../../engine/shared/corpusRouteOwner.mjs';
@@ -1906,6 +1907,63 @@ test('publisher: un articolo dell\'elenco legacy senza corpo tiene le pagine in 
     [['orfano', 'en'], ['orfano', 'de'], ['orfano', 'fr']],
     'dell\'elenco legacy non esce nessuna URL',
   );
+});
+
+test('publisher: snapshot PRECEDENTE (da git) con una riga senza de: ripiego storico sull\'id, e la vecchia URL esce dal CDN', (t) => {
+  // Le righe parziali le accetta solo il parser dell'engine del lockstep piu'
+  // recente; quello di main le rifiuta (e allora nessuna release precedente ne
+  // contiene). Il caso si prova dove il parser le legge; il predicato e' coperto
+  // dal test `historicalIdFallback` qui sotto.
+  try {
+    parseArticleUrlSlugs("export const S = { 'x': { it: 'x-it', en: 'x-en', fr: 'x-fr' } };", 'S');
+  } catch {
+    t.skip('il parser dell\'engine corrente rifiuta le righe senza una lingua');
+    return;
+  }
+  const source = sectionSourceSurfaces('canton-ti');
+  const root = mkdtempSync(path.join(tmpdir(), 'release-prev-fallback-'));
+  try {
+    const write = (rel, text) => { mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); writeFileSync(path.join(root, rel), text); };
+    write(source.registryFile, "export const CANTON_ARTICLES: Article[] = [\n  { id: 'a', date: '2026-12-01' },\n  { id: 'b', date: '2026-12-02' },\n];\n");
+    // Release precedente, senza manifest: la riga di `b` non ha de.
+    write(source.slugFile, `export const CANTON_SLUGS = {
+  'a': { it: 'a-it', en: 'a-en', de: 'a-de', fr: 'a-fr' },
+  'b': { it: 'b-it', en: 'b-en', fr: 'b-fr' },
+};
+`);
+    execFileSync('git', ['init', '--quiet', '--initial-branch=main'], { cwd: root });
+    execFileSync('git', ['add', source.registryFile, source.slugFile], { cwd: root });
+    execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--quiet', '-m', 'release fixture'], { cwd: root });
+    const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    const tail = (page) => page.canonicalPath.split('/').filter(Boolean).pop();
+
+    const previous = articleReleaseSnapshot(root, 'canton-ti', revision);
+    assert.deepEqual(previous.filter((page) => page.id === 'b').map((page) => [page.locale, tail(page)]), [
+      ['it', 'b-it'], ['en', 'b-en'], ['de', 'b'], ['fr', 'b-fr'],
+    ], 'main emetteva /de/b/ (ripiego sull\'id): lo snapshot precedente la descrive');
+
+    // Release corrente: stessi dati, regola nuova (nessun ripiego): de sparisce.
+    const current = articleReleaseSnapshot(root, 'canton-ti');
+    assert.deepEqual(current.filter((page) => page.id === 'b').map((page) => page.locale), ['it', 'en', 'fr']);
+    assert.deepEqual(
+      obsoleteArticlePages(previous, current).map((page) => [page.id, page.locale, tail(page)]),
+      [['b', 'de', 'b']],
+      'la URL con l\'id per de e\' obsoleta e viene tolta dal CDN',
+    );
+    // Stessi dati su entrambi i lati e riga completa: niente da togliere.
+    assert.deepEqual(obsoleteArticlePages(previous.filter((p) => p.id === 'a'), current.filter((p) => p.id === 'a')), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('publisher: historicalIdFallback ripiega sull\'id per la lingua mancante, la regola nuova no', () => {
+  const slugs = { b: { it: 'b-it', en: 'b-en', fr: 'b-fr' } };
+  const historic = articleReleasePages('canton-ti', { ids: ['b'], slugs, historicalIdFallback: true });
+  const current = articleReleasePages('canton-ti', { ids: ['b'], slugs });
+  assert.deepEqual(historic.map((page) => page.locale), ['it', 'en', 'de', 'fr']);
+  assert.deepEqual(current.map((page) => page.locale), ['it', 'en', 'fr']);
+  assert.ok(historic.find((page) => page.locale === 'de').canonicalPath.endsWith('/b/'));
 });
 
 test('publisher: lo snapshot della release corrente usa i corpi del working tree; senza corpi resta lo slug', () => {

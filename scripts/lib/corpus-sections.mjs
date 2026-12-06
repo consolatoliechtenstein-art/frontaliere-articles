@@ -452,7 +452,10 @@ export function sectionForBodyPath(rel, coreList = activeCorpusCoreEntries()) {
 //   - un articolo dell'ELENCO CHIUSO dei legacy
 //     (`engine/shared/legacy-fallback-body-articles.json`: nessun corpo in
 //     nessuna lingua, serviti dal renderer di ripiego, pagine vive) segue lo
-//     slug in tutte le lingue: toglierle e' una decisione del proprietario;
+//     slug in tutte le lingue: toglierle e' una decisione del proprietario.
+//     Se il file dell'elenco MANCA (engine di main, prima che l'elenco arrivi)
+//     vale la regola precedente: ogni articolo senza corpo in nessuna lingua
+//     resta sullo slug, quindi nessuna pagina viva sparisce prima dell'elenco;
 //   - un articolo SENZA riga nella mappa slug non e' descritto dal registro:
 //     resta incluso, come fanno gli emettitori d'archivio (nessun cambio per
 //     dati completi).
@@ -482,19 +485,27 @@ export function isArticleLocalePageEmitted(slug, hasLocaleBody, treeHasBodies, i
 /** L'elenco chiuso dei legacy, mirrorato dal sito sotto `engine/shared/`. */
 export const LEGACY_FALLBACK_BODY_ARTICLES_FILE = path.join(ROOT, 'engine', 'shared', 'legacy-fallback-body-articles.json');
 
+/** Un id d'articolo canonico: minuscole, cifre e trattini, senza spazi ai bordi. */
+const CANONICAL_ARTICLE_ID_RE = /^[a-z0-9-]+$/;
+
 /**
  * Gli id dell'elenco legacy, stesso contratto di `readLegacyFallbackBodyArticleIds`
- * dell'engine (che qui puo' non esserci ancora: su main prima del lockstep il
- * file manca). File assente = elenco vuoto, e lo dice nel log; file presente ma
- * malformato = errore, perche' un elenco vuoto toglierebbe pagine vive.
+ * dell'engine, ma con una differenza voluta sull'assenza: qui il file puo'
+ * mancare (engine di main, prima del lockstep) e il lettore restituisce `null`,
+ * NON un elenco vuoto. `null` significa «nessun elenco: vale la regola
+ * PRECEDENTE», cioe' ogni articolo senza corpo in nessuna lingua resta sullo
+ * slug (vedi `isLegacyFallbackArticle`); un elenco vuoto toglierebbe le pagine
+ * vive dei legacy prima che l'elenco arrivi. Un file presente ma malformato, o
+ * con un id non canonico (spazi ai bordi, caratteri fuori da `[a-z0-9-]`), e'
+ * un errore: un id che non combacia con nessun articolo toglierebbe pagine vive.
  *
  * @param {{ file?: string, log?: (line: string) => void }} [options]
- * @returns {ReadonlySet<string>}
+ * @returns {ReadonlySet<string> | null} `null` se il file manca
  */
 export function readLegacyFallbackBodyArticleIds({ file = LEGACY_FALLBACK_BODY_ARTICLES_FILE, log = console.log } = {}) {
   if (!existsSync(file)) {
-    log(`[corpus-sections] ${path.relative(ROOT, file)} assente (engine senza elenco legacy): elenco vuoto, nessun articolo senza corpo resta sullo slug`);
-    return new Set();
+    log(`[corpus-sections] ${path.relative(ROOT, file)} assente (engine senza elenco legacy): vale la regola precedente, ogni articolo senza corpo in nessuna lingua resta sullo slug`);
+    return null;
   }
   const parsed = JSON.parse(readFileSync(file, 'utf8'));
   if (!parsed || !Array.isArray(parsed.articles)) {
@@ -505,17 +516,20 @@ export function readLegacyFallbackBodyArticleIds({ file = LEGACY_FALLBACK_BODY_A
     if (typeof row?.id !== 'string' || !row.id.trim() || typeof row?.reason !== 'string' || !row.reason.trim()) {
       throw new Error(`${path.relative(ROOT, file)}: riga senza id/reason: ${JSON.stringify(row)}`);
     }
+    if (row.id !== row.id.trim() || !CANONICAL_ARTICLE_ID_RE.test(row.id)) {
+      throw new Error(`${path.relative(ROOT, file)}: id non canonico ${JSON.stringify(row.id)} (solo [a-z0-9-], senza spazi ai bordi)`);
+    }
     if (ids.has(row.id)) throw new Error(`${path.relative(ROOT, file)}: id duplicato ${row.id}`);
     ids.add(row.id);
   }
   return ids;
 }
 
-/** @type {ReadonlySet<string> | undefined} */
+/** @type {ReadonlySet<string> | null | undefined} */
 let defaultLegacyIds;
-/** L'elenco del checkout, letto una volta per processo (e loggato una volta). */
+/** L'elenco del checkout (`null` se il file manca), letto una volta per processo (e loggato una volta). */
 function defaultLegacyFallbackIds() {
-  defaultLegacyIds ??= readLegacyFallbackBodyArticleIds();
+  if (defaultLegacyIds === undefined) defaultLegacyIds = readLegacyFallbackBodyArticleIds();
   return defaultLegacyIds;
 }
 
@@ -555,15 +569,33 @@ export function createBodyPresence(fs, np, root, bodyDir, locales) {
 }
 
 /**
+ * L'articolo e' un legacy (resta sullo slug in ogni lingua)? Con l'elenco
+ * presente: e' nell'elenco. Senza elenco (`null`, file assente): e' ogni
+ * articolo senza corpo in nessuna lingua, che e' la regola di main prima di
+ * questa PR.
+ *
+ * @param {string} articleId
+ * @param {(locale: string, articleId: string) => boolean} hasBody
+ * @param {ReadonlySet<string> | null} legacyIds
+ * @returns {boolean}
+ */
+function isLegacyFallbackArticle(articleId, hasBody, legacyIds) {
+  if (legacyIds) return legacyIds.has(articleId);
+  return !SECTION_LOCALES.some((locale) => hasBody(locale, articleId));
+}
+
+/**
  * Se l'articolo ha la pagina in `locale`. Un `hasBody` senza `treeHasBodies`
  * (una funzione qualunque) conta come albero con corpi: la regola rigorosa.
  * `legacyIds` e' l'elenco chiuso dei legacy (default: il file del checkout).
+ * `null` (file assente) = regola precedente: un articolo senza corpo in nessuna
+ * lingua conta come legacy e resta sullo slug.
  *
  * @param {string} articleId
  * @param {string} locale
  * @param {Readonly<Record<string, Partial<Record<string, string>>>>} urlSlugs mappa slug della sezione
  * @param {((locale: string, articleId: string) => boolean) & { treeHasBodies?: boolean }} hasBody
- * @param {ReadonlySet<string>} [legacyIds]
+ * @param {ReadonlySet<string> | null} [legacyIds]
  * @returns {boolean}
  */
 export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody, legacyIds = defaultLegacyFallbackIds()) {
@@ -574,7 +606,7 @@ export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody, legac
     row[locale],
     hasBody(locale, articleId),
     hasBody.treeHasBodies !== false,
-    legacyIds.has(articleId),
+    isLegacyFallbackArticle(articleId, hasBody, legacyIds),
   );
 }
 
@@ -585,12 +617,13 @@ export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody, legac
  * @param {Readonly<Record<string, Partial<Record<string, string>>>>} urlSlugs
  * @param {string} locale
  * @param {(locale: string, articleId: string) => boolean} hasBody
+ * @param {ReadonlySet<string> | null} [legacyIds] default: l'elenco del checkout
  * @returns {Set<string>}
  */
-export function archiveSlugsForLocale(union, urlSlugs, locale, hasBody) {
+export function archiveSlugsForLocale(union, urlSlugs, locale, hasBody, legacyIds = defaultLegacyFallbackIds()) {
   const out = new Set();
   for (const id of union) {
-    if (articleHasLocalePage(id, locale, urlSlugs, hasBody)) out.add(id);
+    if (articleHasLocalePage(id, locale, urlSlugs, hasBody, legacyIds)) out.add(id);
   }
   return out;
 }
@@ -607,17 +640,18 @@ export function archiveSlugsForLocale(union, urlSlugs, locale, hasBody) {
  *   locales: readonly string[],
  *   pageSize: number,
  *   hasBody: (locale: string, articleId: string) => boolean,
+ *   legacyIds?: ReadonlySet<string> | null,
  * }} args
  * @returns {Record<string, number>}
  */
-export function archivePagesByLocale({ union, urlSlugs, locales, pageSize, hasBody }) {
+export function archivePagesByLocale({ union, urlSlugs, locales, pageSize, hasBody, legacyIds = defaultLegacyFallbackIds() }) {
   if (!Number.isInteger(pageSize) || pageSize < 1) {
     throw new Error(`archivePagesByLocale: pageSize non valido (${pageSize})`);
   }
   const all = [...union];
   return Object.fromEntries(
     locales.map((locale) => {
-      const total = archiveSlugsForLocale(all, urlSlugs, locale, hasBody).size;
+      const total = archiveSlugsForLocale(all, urlSlugs, locale, hasBody, legacyIds).size;
       return [locale, Math.max(1, Math.ceil(total / pageSize))];
     }),
   );

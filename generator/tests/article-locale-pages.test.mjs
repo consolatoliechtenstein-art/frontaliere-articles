@@ -39,6 +39,14 @@ const hubWriter = fs.readFileSync(path.join(ROOT, 'scripts', 'refresh-hub-landin
 
 const LOCALES = ['it', 'en', 'de', 'fr'];
 
+/**
+ * Elenco legacy PRESENTE e senza l'articolo in prova. I test della regola «slug e
+ * corpo» lo passano esplicitamente: senza l'argomento vale l'elenco del checkout
+ * (o, se il file manca, la regola precedente), e il risultato cambierebbe col
+ * file sul disco.
+ */
+const NO_LEGACY_LIST = new Set();
+
 /** Fixture: id, quali lingue hanno slug e quali hanno il corpo. */
 function fixture(rows) {
   const urlSlugs = {};
@@ -81,10 +89,10 @@ test('un articolo senza corpo in NESSUNA lingua, in un albero che ha i corpi, no
     { id: 'completo' },
     { id: 'orfano', bodies: [] },
   ]);
-  assert.equal(articleHasLocalePage('orfano', 'it', urlSlugs, hasBody), true, 'la pagina IT nasce dalla voce SEO');
+  assert.equal(articleHasLocalePage('orfano', 'it', urlSlugs, hasBody, NO_LEGACY_LIST), true, 'la pagina IT nasce dalla voce SEO');
   for (const locale of ['en', 'de', 'fr']) {
-    assert.equal(articleHasLocalePage('orfano', locale, urlSlugs, hasBody), false, locale);
-    assert.equal(articleHasLocalePage('completo', locale, urlSlugs, hasBody), true, locale);
+    assert.equal(articleHasLocalePage('orfano', locale, urlSlugs, hasBody, NO_LEGACY_LIST), false, locale);
+    assert.equal(articleHasLocalePage('completo', locale, urlSlugs, hasBody, NO_LEGACY_LIST), true, locale);
   }
 });
 
@@ -95,14 +103,14 @@ test('articleHasLocalePage: slug mancante, corpo mancante, riga assente, italian
     { id: 'senza-slug-fr', slugs: ['it', 'en', 'de'] },
     { id: 'solo-it', slugs: ['it'], bodies: ['it'] },
   ]);
-  assert.equal(articleHasLocalePage('completo', 'de', urlSlugs, hasBody), true);
-  assert.equal(articleHasLocalePage('senza-corpo-de', 'de', urlSlugs, hasBody), false);
-  assert.equal(articleHasLocalePage('senza-corpo-de', 'en', urlSlugs, hasBody), true);
-  assert.equal(articleHasLocalePage('senza-slug-fr', 'fr', urlSlugs, hasBody), false);
-  assert.equal(articleHasLocalePage('solo-it', 'it', urlSlugs, hasBody), true);
-  assert.equal(articleHasLocalePage('solo-it', 'en', urlSlugs, hasBody), false);
+  assert.equal(articleHasLocalePage('completo', 'de', urlSlugs, hasBody, NO_LEGACY_LIST), true);
+  assert.equal(articleHasLocalePage('senza-corpo-de', 'de', urlSlugs, hasBody, NO_LEGACY_LIST), false);
+  assert.equal(articleHasLocalePage('senza-corpo-de', 'en', urlSlugs, hasBody, NO_LEGACY_LIST), true);
+  assert.equal(articleHasLocalePage('senza-slug-fr', 'fr', urlSlugs, hasBody, NO_LEGACY_LIST), false);
+  assert.equal(articleHasLocalePage('solo-it', 'it', urlSlugs, hasBody, NO_LEGACY_LIST), true);
+  assert.equal(articleHasLocalePage('solo-it', 'en', urlSlugs, hasBody, NO_LEGACY_LIST), false);
   // Articolo che il registro slug non descrive: invariato (incluso).
-  assert.equal(articleHasLocalePage('fuori-registro', 'de', urlSlugs, hasBody), true);
+  assert.equal(articleHasLocalePage('fuori-registro', 'de', urlSlugs, hasBody, NO_LEGACY_LIST), true);
 });
 
 test('createBodyPresence legge un elenco per lingua e tollera una cartella assente', () => {
@@ -174,13 +182,15 @@ test('checkout senza alcun corpo: resta la regola dello slug, come nell\'engine'
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-pages-sparse-'));
   try {
     const noBodies = createBodyPresence(fs, path, root, 'content/blog-body', LOCALES);
-    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', noBodies).size, 3);
+    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', noBodies, NO_LEGACY_LIST).size, 3);
     // Un albero con corpi ma non quelli di questi articoli li giudica completi.
     fs.mkdirSync(path.join(root, 'content', 'blog-body', 'de'), { recursive: true });
     fs.writeFileSync(path.join(root, 'content', 'blog-body', 'de', 'altro.ts'), 'export {};\n');
     const someBodies = createBodyPresence(fs, path, root, 'content/blog-body', LOCALES);
-    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', someBodies).size, 0);
-    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'it', someBodies).size, 3);
+    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', someBodies, NO_LEGACY_LIST).size, 0);
+    // Senza il file dell'elenco (engine di main) vale la regola precedente: nessun corpo dei 3 in nessuna lingua, restano sullo slug.
+    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'de', someBodies, null).size, 3);
+    assert.equal(archiveSlugsForLocale(union, urlSlugs, 'it', someBodies, NO_LEGACY_LIST).size, 3);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -243,7 +253,7 @@ test('hub: nessuna card /de/ per un articolo senza corpo de, e il successivo pre
   const limit = 2;
   const sortedAll = [...registry].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const cardsFor = (locale) => sortedAll
-    .filter((art) => articleHasLocalePage(art.id, locale, urlSlugs, hasBody))
+    .filter((art) => articleHasLocalePage(art.id, locale, urlSlugs, hasBody, NO_LEGACY_LIST))
     .slice(0, limit)
     .map((art) => `/${locale}/sezione/${urlSlugs[art.id][locale]}/`);
 
@@ -266,7 +276,7 @@ const sitemapFixture = () => {
   return {
     entries: SITEMAP_ROWS.map(({ id }) => ({ id, date: '2026-12-01' })),
     urlSlugs,
-    hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, urlSlugs, hasBody),
+    hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, urlSlugs, hasBody, NO_LEGACY_LIST),
   };
 };
 
@@ -310,7 +320,7 @@ test('sitemap di famiglia: nessun <loc> ne\' alternate per la lingua senza corpo
   const completeEntries = [{ id: 'a', date: '2026-12-01' }, { id: 'b', date: '2026-12-01' }];
   const args = { entries: completeEntries, slugMap: complete.urlSlugs };
   assert.equal(
-    run({ ...args, hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, complete.urlSlugs, complete.hasBody) }).xml,
+    run({ ...args, hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, complete.urlSlugs, complete.hasBody, NO_LEGACY_LIST) }).xml,
     run(args).xml,
   );
 });
@@ -327,24 +337,38 @@ test('publishedArticleLocales: il predicato non tocca l\'italiano e senza predic
 
 const LEGACY_IDS = ['permesso-g-pro-contro-2026', 'iniziativa-salari-ticino', 'cantieri-traffico-a9-ticino'];
 
-test('elenco legacy: file valido, assente (elenco vuoto e riga di log), malformato (errore)', () => {
+test('elenco legacy: file valido, assente (null e riga di log, NON elenco vuoto), malformato o con id non canonico (errore)', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'legacy-list-'));
   try {
     const file = path.join(dir, 'legacy.json');
     const lines = [];
     const log = (line) => lines.push(line);
-    assert.deepEqual([...readLegacyFallbackBodyArticleIds({ file, log })], []);
+    assert.equal(readLegacyFallbackBodyArticleIds({ file, log }), null, 'file assente: nessun elenco, non un elenco vuoto');
     assert.equal(lines.length, 1, 'l\'assenza si scrive nel log');
-    assert.match(lines[0], /assente.*elenco vuoto/);
+    assert.match(lines[0], /assente.*regola precedente/);
 
     fs.writeFileSync(file, JSON.stringify({ articles: [{ id: 'a', reason: 'x' }, { id: 'b', reason: 'y' }] }));
     assert.deepEqual([...readLegacyFallbackBodyArticleIds({ file, log })], ['a', 'b']);
     assert.equal(lines.length, 1);
 
-    for (const bad of ['{}', '{"articles":[{"id":"a"}]}', '{"articles":[{"id":"a","reason":"x"},{"id":"a","reason":"y"}]}']) {
+    const bads = [
+      '{}',
+      '{"articles":[{"id":"a"}]}',
+      '{"articles":[{"id":"a","reason":"x"},{"id":"a","reason":"y"}]}',
+      // id non canonici: non combacerebbero con nessun articolo e toglierebbero pagine vive
+      '{"articles":[{"id":"a b","reason":"x"}]}',
+      '{"articles":[{"id":" a","reason":"x"}]}',
+      '{"articles":[{"id":"a ","reason":"x"}]}',
+      '{"articles":[{"id":"A","reason":"x"}]}',
+      '{"articles":[{"id":"a_b","reason":"x"}]}',
+      '{"articles":[{"id":"a/b","reason":"x"}]}',
+    ];
+    for (const bad of bads) {
       fs.writeFileSync(file, bad);
       assert.throws(() => readLegacyFallbackBodyArticleIds({ file, log }), bad);
     }
+    fs.writeFileSync(file, '{"articles":[{"id":"permesso-g-2026","reason":"x"}]}');
+    assert.deepEqual([...readLegacyFallbackBodyArticleIds({ file, log })], ['permesso-g-2026'], 'id canonico con cifre e trattini');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -369,6 +393,41 @@ test('elenco legacy: un articolo dell\'elenco senza corpo ha le pagine in 4 ling
   assert.equal(isArticleLocalePageEmitted('slug', false, true), false);
 });
 
+test('elenco legacy: file ASSENTE (engine di main) = regola precedente: senza corpo in nessuna lingua resta lo slug, in 4 lingue', () => {
+  const { urlSlugs, hasBody } = fixture([
+    { id: 'completo' },
+    { id: 'parziale', bodies: ['it', 'en'] },
+    { id: 'senza-corpo', bodies: [] },
+  ]);
+  // `null` e' cio' che restituisce il lettore quando il file manca.
+  for (const locale of LOCALES) {
+    assert.equal(articleHasLocalePage('senza-corpo', locale, urlSlugs, hasBody, null), true, `senza corpo ${locale}`);
+    assert.equal(articleHasLocalePage('completo', locale, urlSlugs, hasBody, null), true, `completo ${locale}`);
+  }
+  // Un articolo con almeno un corpo e' giudicato lingua per lingua anche senza elenco.
+  assert.equal(articleHasLocalePage('parziale', 'en', urlSlugs, hasBody, null), true);
+  assert.equal(articleHasLocalePage('parziale', 'de', urlSlugs, hasBody, null), false);
+  assert.equal(articleHasLocalePage('parziale', 'fr', urlSlugs, hasBody, null), false);
+  // L'elenco PRESENTE senza quell'id: solo l'IT (la regola dell'engine con l'elenco).
+  for (const locale of LOCALES) {
+    assert.equal(articleHasLocalePage('senza-corpo', locale, urlSlugs, hasBody, new Set()), locale === 'it', `elenco senza l'id ${locale}`);
+  }
+  // Mai uno slug che non c'e'.
+  assert.equal(articleHasLocalePage('senza-corpo', 'de', { 'senza-corpo': { it: 'x' } }, hasBody, null), false);
+});
+
+test('elenco legacy: file assente, la sitemap annuncia le 4 lingue dell\'articolo senza corpo; file presente senza l\'id, solo l\'IT', () => {
+  const rows = [{ id: 'completo' }, { id: 'senza-corpo', bodies: [] }];
+  const { urlSlugs, hasBody } = fixture(rows);
+  const entries = rows.map(({ id }) => ({ id, date: '2026-12-01' }));
+  const countsFor = (legacyIds) => buildFamilySectionSitemap({
+    section: 'canton-ti', entries, slugMap: urlSlugs, meta: {}, pageSize: 20,
+    hasLocalePage: (id, locale) => articleHasLocalePage(id, locale, urlSlugs, hasBody, legacyIds),
+  }).articleLocaleCounts;
+  assert.deepEqual(countsFor(null), { it: 2, en: 2, de: 2, fr: 2 }, 'file assente: pagine in 4 lingue');
+  assert.deepEqual(countsFor(new Set(['altro'])), { it: 2, en: 1, de: 1, fr: 1 }, 'file presente senza l\'id: solo IT');
+});
+
 test('elenco legacy: la sitemap annuncia le 4 lingue del legacy e solo l\'IT di un articolo fuori elenco', () => {
   const rows = [{ id: 'completo' }, { id: 'legacy', bodies: [] }, { id: 'orfano', bodies: [] }];
   const { urlSlugs, hasBody } = fixture(rows);
@@ -383,14 +442,14 @@ test('elenco legacy: la sitemap annuncia le 4 lingue del legacy e solo l\'IT di 
   assert.deepEqual(alternatesOf(blockOf('orfano')).map((row) => row.split(' ')[0]), ['it', 'x-default']);
 });
 
-test("elenco legacy: il file del checkout, quando c'e', e' l'elenco dei 3 articoli; senza, la lista e' vuota", () => {
+test("elenco legacy: il file del checkout, quando c'e', e' l'elenco dei 3 articoli; senza, il lettore da' null", () => {
   const logged = [];
   const ids = readLegacyFallbackBodyArticleIds({ log: (line) => logged.push(line) });
   if (fs.existsSync(LEGACY_FALLBACK_BODY_ARTICLES_FILE)) {
     assert.deepEqual([...ids].sort(), [...LEGACY_IDS].sort());
     assert.equal(logged.length, 0);
   } else {
-    assert.deepEqual([...ids], [], 'su main prima del lockstep il file manca: elenco vuoto');
+    assert.equal(ids, null, 'su main prima del lockstep il file manca: nessun elenco, vale la regola precedente');
     assert.equal(logged.length, 1);
   }
 });

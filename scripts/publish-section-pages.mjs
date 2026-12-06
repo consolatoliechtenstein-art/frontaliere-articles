@@ -657,15 +657,21 @@ function readGitFile(rootDir, revision, rel) {
  * pagina e `obsoleteArticlePages` ne toglie la vecchia URL. `hasLocalePage`
  * (opzionale, `(id, locale) => boolean`) aggiunge la regola «pagina emessa»
  * (slug E corpo della lingua, corpus-sections.mjs); senza, vale lo slug.
+ *
+ * `historicalIdFallback: true` e' la regola STORICA, quella di main prima di
+ * questa PR: una riga senza la lingua ripiega comunque sull'id. Serve per lo
+ * snapshot della release PRECEDENTE, che deve descrivere le URL che il codice
+ * di allora emetteva davvero, altrimenti `obsoleteArticlePages` non le vede e
+ * non le toglie dal CDN. La regola nuova vale solo per lo snapshot corrente.
  */
-export function articleReleasePages(section, { ids, slugs, hasLocalePage = null }) {
+export function articleReleasePages(section, { ids, slugs, hasLocalePage = null, historicalIdFallback = false }) {
   const routes = new Map(normalizedSectionRoutes(section).map((route) => [route.locale, route]));
   const pages = [];
   for (const id of ids) {
     const row = slugs[id];
-    const hasRow = row !== undefined && row !== null;
+    const hasRow = !historicalIdFallback && row !== undefined && row !== null;
     for (const locale of RELEASE_LOCALES) {
-      const slug = hasRow ? row[locale] : id;
+      const slug = hasRow ? row[locale] : (row?.[locale] ?? id);
       if (typeof slug !== 'string' || !slug.trim()) continue;
       if (hasRow && hasLocalePage !== null && !hasLocalePage(id, locale)) continue;
       const route = routes.get(locale);
@@ -754,15 +760,18 @@ export function articleReleaseSnapshot(rootDir, section, revision = null) {
   if (!ids.length) {
     throw new Error(`${section}: release ${revision ?? 'working tree'} ha registry/slugs incoerenti (registro vuoto, slug non vuoti)`);
   }
-  // La regola «pagina emessa» si applica alla release CORRENTE (albero di
-  // lavoro, dove stanno i corpi). Una release precedente letta da git resta
-  // sulla sola regola dello slug: e' un insieme piu' largo, e chi la confronta
-  // (`obsoleteArticlePages`) toglie solo cio' che la corrente non annuncia piu'.
+  // La regola «pagina emessa» (slug e corpo, niente ripiego sull'id per una
+  // lingua mancante di una riga) si applica alla release CORRENTE (albero di
+  // lavoro, dove stanno i corpi). La release PRECEDENTE, letta da git, usa la
+  // regola STORICA di main (ripiego sull'id): e' l'insieme di URL che il codice
+  // di allora ha emesso, e `obsoleteArticlePages` toglie solo cio' che la
+  // corrente non annuncia piu'.
   const hasBody = revision ? null : createBodyPresence(fs, path, rootDir, source.bodyDir, RELEASE_LOCALES);
   return articleReleasePages(section, {
     ids,
     slugs,
     hasLocalePage: hasBody ? (id, locale) => articleHasLocalePage(id, locale, slugs, hasBody) : null,
+    historicalIdFallback: Boolean(revision),
   });
 }
 
