@@ -2394,8 +2394,8 @@
       "reason": "Test del filtro `approvedAutoMergeSkipsMainMerge` di scripts/ci/pr-autorebase.mjs: una PR approvata sulla HEAD (criterio del gate nativo), con auto-merge attivo, mergeable e ruleset di main non strict non riceve il merge di main; conflitto, review non approvante, ruleset strict o illeggibile e stuck-red restano sul percorso di prima. Dal 2026-12-06 copre anche il ramo gemello `importantOpenOnHead`/`openImportantFixerRouting`: una PR con 🔴 Important aperto sulla HEAD non riceve il merge di main e va al fixer. Il sito non ha l'autorebase custom (passato alla merge queue nativa) ne' questo filtro, quindi non esiste un gemello da trasportare.",
       "baseline": {
         "site": null,
-        "corpus": "78302b6bb510372d",
-        "alignedAt": "2026-12-05"
+        "corpus": "e711b6a2438d3172",
+        "alignedAt": "2026-12-06"
       }
     },
     {
