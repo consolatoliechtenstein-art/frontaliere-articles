@@ -263,17 +263,19 @@ test('instradamento al fixer: al piu\' un dispatch per HEAD, fail-closed su lett
   assert.equal(openImportantMarker(HEAD), `<!-- AUTOREBASE_OPEN_IMPORTANT head=${HEAD.slice(0, 12)} -->`);
 });
 
-test('wiring: il ramo 🔴 aperto sta dopo il conflitto, prima del filtro approvato e del merge, e esclude lo stuck-red', () => {
-  const conflict = SOURCE.indexOf("if (mc === 'CONFLICTING') {");
+test('wiring: il ramo 🔴 aperto precede ogni merge di main (anche la risoluzione del conflitto) e esclude lo stuck-red', () => {
   const guard = SOURCE.indexOf('importantOpenOnHead({ reviews: prReviews, head, reviewRevision })');
+  const conflict = SOURCE.indexOf("if (mc === 'CONFLICTING') {");
   const approved = SOURCE.indexOf('const approvedSkip = approvedAutoMergeSkipsMainMerge(');
-  const mergeMain = SOURCE.lastIndexOf("'merge', '--no-edit', 'origin/main'");
-  assert.ok(conflict > 0 && guard > conflict, 'dopo la gestione del conflitto (necessaria, resta fuori)');
+  const merges = [...SOURCE.matchAll(/'merge', '--no-edit', 'origin\/main'/g)].map((m) => m.index);
+  assert.equal(merges.length, 2, 'i due merge di main: conflitto additivo e percorso MERGEABLE');
+  assert.ok(guard > 0 && conflict > guard, 'prima della gestione del conflitto');
   assert.ok(approved > guard, 'prima del filtro delle PR approvate');
-  assert.ok(mergeMain > guard, 'prima del merge di main del percorso MERGEABLE');
+  for (const at of merges) assert.ok(at > guard, 'prima di ogni merge di main');
   assert.match(SOURCE.slice(guard - 40, guard), /!stuckRedReason && $/);
-  const branch = SOURCE.slice(guard, SOURCE.indexOf('// SKIP rebase delle PR già pronte al merge'));
-  assert.match(branch, /routeOpenImportantToFixer\(num, branch, head, labels\);\s+return;/);
+  const branch = SOURCE.slice(guard, SOURCE.indexOf('// CONFLITTO con main: va gestito PRIMA dello skip wave-11'));
+  // HEAD e body riletti subito prima del dispatch.
+  assert.match(branch, /if \(!reviewInputContextStillCurrent\(num, head, reviewRevision\)\) \{[\s\S]*?return;\s+\}\s+routeOpenImportantToFixer\(num, branch, head, labels\);\s+return;/);
   // Nessuna scrittura sul branch dentro il ramo: ne' merge, ne' push.
   assert.doesNotMatch(branch, /pushBranch|'merge'|git\(/);
   // Un solo dispatch del fixer, con il numero della PR come input `pr` del workflow.

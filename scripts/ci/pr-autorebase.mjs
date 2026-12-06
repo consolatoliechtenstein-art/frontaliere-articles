@@ -60,7 +60,8 @@
  *     l'Important mai corretto (corpus #95, #183). La PR va a
  *     `pr-redflag-fixer.yml` (al più un dispatch per HEAD, marker + run
  *     esistenti); dopo il commit del fixer la HEAD cambia e questo ramo non
- *     scatta più. Resta fuori il solo conflitto, che va risolto comunque.
+ *     scatta più. Vale anche per la risoluzione additiva del conflitto (anch'essa
+ *     un merge di main).
  *   Cap: ~10 PR/run; logga le skippate per cap (AGENTS.md no-silent-cap).
  *
  * Uso:  node scripts/ci/pr-autorebase.mjs [--dry-run]
@@ -2155,6 +2156,28 @@ async function processPR(pr) {
     }
     return;
   }
+  // 🔴 Important APERTO sulla HEAD: nessun merge di `main` (2026-12-06), nemmeno
+  // quello della risoluzione additiva del conflitto qui sotto. Il merge cambia la
+  // HEAD, la review successiva è incrementale sul solo delta e dà `## LGTM` con
+  // l'Important della review completa mai corretto: corpus #95 e #183 (mergiata
+  // con un `[regression]` aperto). La PR va al fixer; dopo il suo commit la HEAD
+  // cambia, la review su quella vecchia non conta più (`importantOpenOnHead` →
+  // false) e il percorso è quello di sempre. Il conflitto resta segnalato da
+  // `reportMainConflict` (label `has-conflicts`) e si risolve sulla HEAD del fix.
+  // Lo stuck-red non passa di qui, come per il filtro sotto. Le PR senza
+  // Important aperto non cambiano di una riga: nessuna attesa aggiunta, nessun
+  // gate di review stretto.
+  if (!stuckRedReason && importantOpenOnHead({ reviews: prReviews, head, reviewRevision })) {
+    // HEAD e body riletti subito prima del dispatch: se la PR si è mossa durante
+    // lo sweep il verdetto non è più quello letto e si rinvia al tick dopo.
+    if (!reviewInputContextStillCurrent(num, head, reviewRevision)) {
+      console.log(`PR #${num}: HEAD o body cambiati durante lo sweep — 🔴 aperto non più verificato, nessun dispatch (ritento al prossimo tick).`);
+      return;
+    }
+    routeOpenImportantToFixer(num, branch, head, labels);
+    return;
+  }
+
   // CONFLITTO con main: va gestito PRIMA dello skip wave-11. Senza questo, una
   // PR lgtm+verde+CONFLICTING veniva skippata (lo skip presume "auto-merge la
   // mergia così com'è" — ma auto-merge NON mergia un conflitto) → restava stuck
@@ -2199,21 +2222,6 @@ async function processPR(pr) {
       }
       return;
     }
-  }
-
-  // 🔴 Important APERTO sulla HEAD: nessun merge di `main` (2026-12-06). Il merge
-  // cambia la HEAD, la review successiva è incrementale sul solo delta e dà
-  // `## LGTM` con l'Important della review completa mai corretto: corpus #95 e
-  // #183 (mergiata con un `[regression]` aperto). La PR va al fixer; dopo il suo
-  // commit la HEAD cambia, la review su quella vecchia non conta più
-  // (`importantOpenOnHead` → false) e il percorso è quello di sempre. Il conflitto
-  // (sopra) resta fuori per scelta: senza risolverlo la PR non può né essere
-  // rivista né mergiata. Lo stuck-red non passa di qui, come per il filtro sotto.
-  // Le PR senza Important aperto non cambiano di una riga: nessuna attesa
-  // aggiunta, nessun gate stretto.
-  if (!stuckRedReason && importantOpenOnHead({ reviews: prReviews, head, reviewRevision })) {
-    routeOpenImportantToFixer(num, branch, head, labels);
-    return;
   }
 
   // SKIP rebase delle PR già pronte al merge (2026-06-15): main NON richiede
