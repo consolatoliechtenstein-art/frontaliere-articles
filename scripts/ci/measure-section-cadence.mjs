@@ -2248,17 +2248,39 @@ export async function collectM6Supplement(endDate, {
   };
 }
 
-function pilotSections() {
-  const profile = readJson('generator/data/canton-sections.json');
+/** `items7d` e' una misura di una settimana: dopo questa soglia il report la segnala scaduta. */
+export const ITEMS7D_STALE_AFTER_DAYS = 7;
+
+function wholeDaysBetween(fromDate, toDate) {
+  return Math.round((Date.parse(`${toDate}T00:00:00Z`) - Date.parse(`${fromDate}T00:00:00Z`)) / 86_400_000);
+}
+
+/**
+ * I tre piloti per `items7d`. `items7d` del profilo e' una misura STATICA presa nel giorno
+ * `verifiedAt` della fonte: il report la presenta con la data di misura (`measuredAt`, la piu'
+ * vecchia fra le fonti che hanno il valore) e la sua eta' rispetto a `referenceDate` (`ageDays`),
+ * e dopo `ITEMS7D_STALE_AFTER_DAYS` giorni la segna `stale: true`. Senza una data di misura la
+ * misura e' `stale` per costruzione: non si presenta come corrente cio' che non si sa datare.
+ *
+ * @param {{cantons: object[]}} [profile] @param {string} [referenceDate] YYYY-MM-DD
+ */
+export function pilotSections(profile = readJson('generator/data/canton-sections.json'), referenceDate = new Date().toISOString().slice(0, 10)) {
   return profile.cantons
     .map((section) => {
       const sources = Array.isArray(section.newsSources) ? section.newsSources : [];
-      const items7d = sources.reduce((sum, source) => sum + (Number.isFinite(source.items7d) ? source.items7d : 0), 0);
+      const measured = sources.filter((source) => Number.isFinite(source.items7d));
+      const items7d = measured.reduce((sum, source) => sum + source.items7d, 0);
+      const dates = measured.map((source) => source.verifiedAt).filter((date) => /^\d{4}-\d{2}-\d{2}$/u.test(String(date ?? ''))).sort();
+      const measuredAt = dates.length === measured.length && dates.length > 0 ? dates[0] : null;
+      const ageDays = measuredAt ? wholeDaysBetween(measuredAt, referenceDate) : null;
       return {
         section: `canton-${String(section.code).toLowerCase()}`,
         items7d,
+        measuredAt,
+        ageDays,
+        stale: ageDays === null || ageDays > ITEMS7D_STALE_AFTER_DAYS,
         sources: sources.length,
-        sourcesMissingItems7d: sources.filter((source) => !Number.isFinite(source.items7d)).length,
+        sourcesMissingItems7d: sources.length - measured.length,
       };
     })
     .sort((a, b) => b.items7d - a.items7d || a.section.localeCompare(b.section))
@@ -2597,7 +2619,7 @@ async function collectBaseline(args) {
       m6DedupRuntimeLogCoverage: m6RuntimeLogCoverageBySection,
       pageVerificationFailures: topFailures(pageResults),
     },
-    pilots: pilotSections(),
+    pilots: pilotSections(undefined, args.to),
     actionsCapacity: capacity,
     M3Summary: {
       fastPublishRunsCreated: publish.runCount,

@@ -542,7 +542,7 @@ const NOT_A_TOPONYM_HEAD = new Set([
   'rockets', 'hc', 'fc', 'ac', 'sav', 'sam', 'fiume', 'nord', 'sud', 'est', 'ovest', 'basso', 'alto',
 ]);
 const ITALIAN_TICINO_TOPONYM_LIST_RE = new RegExp(`(?<![\\p{L}])(?:${ITALIAN_TICINO_COMUNI.map((name) => name.replace(/ /g, '[\\s-]+')).join('|')})(?![\\p{L}])`, 'giu');
-const ITALIAN_TICINO_TOPONYM_PATTERN_RE = /(?<![\p{L}])(\p{Lu}[\p{L}'’]+(?:\s+(?:[Ss]opra|[Ss]ul|[Aa]l|[Ss]otto))?)\s+(Ticino)(?![\p{L}])/gu;
+const ITALIAN_TICINO_TOPONYM_PATTERN_RE = /(?<![\p{L}])(\p{Lu}[\p{L}'’]+(?:\s+(?:[Ss]opra|[Ss]ul|[Aa]l|[Ss]otto))?)\s+([Tt][Ii][Cc][Ii][Nn][Oo])(?![\p{L}])/gu;
 
 /**
  * THE case rule of the restriction: a segment written ALL IN CAPITALS (or nearly:
@@ -624,8 +624,12 @@ const TICINO_CANTON_PLACES_RE = namesRegExp([
   'bellinzona', 'locarno', 'biasca', 'magadino', 'ascona', 'riviera', 'leventina', 'piano di magadino', 'gordola',
   'tenero', 'giubiasco',
 ]);
-/** The clause speaks of the canton as an institution: the word is the canton, not the river. */
-const CANTON_INSTITUTION_RE = /\b(?:cantone|canton|cantonale|cantonali|governo|consiglio di stato|gran consiglio|frontalier\w*|ticinesi|ticinese)\b/;
+/**
+ * The clause speaks of the canton as an institution: the word is the canton, not the river.
+ * A DEMONYM (ticinese, ticinesi) is NOT an institution: it proves nothing about which «Ticino»
+ * the clause names («Piena del Ticino a Pavia, allerta per i ticinesi» is the river).
+ */
+const CANTON_INSTITUTION_RE = /\b(?:cantone|canton|cantonale|cantonali|governo|consiglio di stato|gran consiglio|frontalier\w*)\b/;
 
 function riverTicinoMasks(plain) {
   const masks = [];
@@ -1022,6 +1026,27 @@ function nextToScore(sentence, from, to) {
   return false;
 }
 
+/**
+ * Where a club or an athlete and a match verb are the same clause and the same predicate. The
+ * link holds only if (1) NO clause break lies between the mention and the verb — a colon, a
+ * semicolon, a comma, a dash or the end of the sentence: «HC Lugano protesta: Novara batte
+ * Monza» — and (2) what lies between them is only what a verb phrase carries: articles,
+ * auxiliaries, adverbs, the negation, the preposition of the complement («sconfitto dal
+ * Lugano», «pareggia con il Lugano»), or the other names of a COORDINATED subject («HC Lugano
+ * e Novara battono Monza»). Any other word starts another phrase and the verb is not the
+ * mention's.
+ */
+const CLAUSE_BREAK_RE = /[:;,–—|.!?]|\s-\s/u;
+const VERB_PHRASE_FILLERS = new Set([...ARTICLE_WORDS, ...BY_WORDS, ...ADVERB_WORDS, ...FINITE_AUXILIARIES, ...PASSIVE_AUXILIARIES, 'ha', 'hanno', 'si', 'non', 'ai', 'agli']);
+const COORDINATORS = new Set(['e', 'ed']);
+function matchVerbAttaches(tokens, sentence, span, verb) {
+  const [from, to] = verb < span.start ? [verb, span.start] : [span.end, verb];
+  if (CLAUSE_BREAK_RE.test(sentence.slice(tokens[from].end, tokens[to].start))) return false;
+  const between = tokens.slice(from + 1, to);
+  const coordinated = between.some((t) => COORDINATORS.has(t.norm));
+  return between.every((t) => VERB_PHRASE_FILLERS.has(t.norm) || /mente$/u.test(t.norm) || (coordinated && t.upper));
+}
+
 function participates(span, tokens, sentence) {
   // A club named with its prefix is one mention: «i sostenitori dell'HC Ambrì-Piotta».
   const start = CLUB_PREFIXES.has(tokens[span.start - 1]?.norm) ? span.start - 1 : span.start;
@@ -1037,10 +1062,11 @@ function participates(span, tokens, sentence) {
     if (CROWD_OR_PLACE_NOUNS.has(tokens[p].norm)) return false;
     if (OUTCOME_NOUNS.has(tokens[p].norm)) return true; // (c)
   }
-  // (a) a match verb within 3 words of the mention, before or after it.
+  // (a) a match verb within 3 words of the mention, before or after it, that the mention is the
+  // subject or the complement of (`matchVerbAttaches`), never one that only sits near it.
   for (let k = Math.max(0, start - MATCH_VERB_WINDOW); k <= Math.min(tokens.length - 1, end + MATCH_VERB_WINDOW); k += 1) {
     if (k >= start && k <= end) continue;
-    if (MATCH_VERB_RE.test(tokens[k].norm)) return true;
+    if (MATCH_VERB_RE.test(tokens[k].norm) && matchVerbAttaches(tokens, sentence, { start, end }, k)) return true;
   }
   // (b) a challenge word right before or after, or a name joined by a dash.
   if (p >= 0 && CHALLENGE_WORDS.has(tokens[p].norm)) return true;
@@ -1051,8 +1077,31 @@ function participates(span, tokens, sentence) {
   if (before?.upper && DASH_GAP_RE.test(sentence.slice(before.end, tokens[start].start))) return true;
   // (b') a side of a score: «FC Lugano 2-1 sul Basilea», «Ambrì 3-1».
   if (nextToScore(sentence, tokens[start].start, tokens[end].end)) return true;
-  // (d) the grammatical subject of its clause.
-  return isClauseSubject(start, end, tokens, sentence, { bare: Boolean(span.bare) });
+  // (d) the grammatical subject of its clause — unless ANOTHER clause of the sentence carries the
+  // match («HC Lugano protesta: Novara batte Monza»): then the subject of «protesta» is not a side.
+  return isClauseSubject(start, end, tokens, sentence, { bare: Boolean(span.bare) })
+    && !matchSchemaInOtherClause(sentence, tokens[start].start);
+}
+
+/**
+ * Does a clause of the sentence OTHER than the one holding the offset carry a match of its own —
+ * a score or a «Nome verbo-di-esito Nome» schema? The clauses are cut on `: ; , – — |` and « - ».
+ */
+function matchSchemaInOtherClause(sentence, offset) {
+  const cuts = [...sentence.matchAll(/[:;,–—|]|\s-\s/gu)];
+  if (cuts.length === 0) return false;
+  let from = 0;
+  const clauses = [];
+  for (const cut of cuts) {
+    clauses.push([from, cut.index]);
+    from = cut.index + cut[0].length;
+  }
+  clauses.push([from, sentence.length]);
+  return clauses.some(([a, b]) => {
+    if (offset >= a && offset <= b) return false;
+    const term = sportEventTerm(sentence.slice(a, b));
+    return term !== null && (term === 'punteggio' || OUTCOME_VERB_RE.test(term));
+  });
 }
 
 function ticinoSportSubject(tokens, area, sentence = '') {
@@ -1191,6 +1240,14 @@ function hasScoreClue(tokens, norm, sentence) {
  * their own.
  */
 function sentenceSportTerm(sentence, tokens, norm, institutional, political = false) {
+  const { schema, sides } = outcomeSchema(tokens);
+  const independent = independentSportTerm(tokens, norm, institutional);
+  if (schema && !political && (independent || hasClubClue(tokens, norm, sides))) return schema;
+  return independent;
+}
+
+/** The first «Nome verbo-di-esito Nome» of a sentence: the verb and the token indexes of the two sides. */
+function outcomeSchema(tokens) {
   let schema = null;
   const sides = [];
   for (let k = 1; k < tokens.length && !schema; k += 1) {
@@ -1206,9 +1263,7 @@ function sentenceSportTerm(sentence, tokens, norm, institutional, political = fa
       sides.push(l, r);
     }
   }
-  const independent = independentSportTerm(tokens, norm, institutional);
-  if (schema && !political && (independent || hasClubClue(tokens, norm, sides))) return schema;
-  return independent;
+  return { schema, sides };
 }
 
 /** The sport terms that stand on their own: sport nouns, a league, a discipline, a sport stem. */
@@ -1370,6 +1425,57 @@ function localStemHits(text, area = AREAS.local) {
   return count;
 }
 
+/**
+ * THE proof of participation of a sentence: a club or an athlete of Ticino that takes part in
+ * the event. It is read ONCE, whatever else the sentence holds (an accident, a place, a culture
+ * word), and it is void when the only sport in the sentence is a STRUCTURAL schema next to a
+ * political signal («Il Lugano batte lo Zurigo ai voti sul preventivo»).
+ */
+function sentenceParticipation(subject, sentence) {
+  return subjectParticipates(subject)
+    && (!hasPoliticalSignal(sentence) || sportEventTerm(sentence) !== null);
+}
+
+/**
+ * Does a sentence TELL a match as its own event — a «Nome verbo-di-esito Nome» schema that
+ * `sportEventTerm` accepts as sport («Novara batte Monza», also with a score) — rather than name a
+ * sport word as the occasion of another event («Incidente a Lugano dopo la partita Novara-Monza»)?
+ * The reading is the same as the one of `sportEventTerm`: no schema next to a political signal.
+ *
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function tellsMatch(text) {
+  if (!text || typeof text !== 'string') return false;
+  for (const sentence of sentencesOf(text)) {
+    const tokens = tokensOf(sentence);
+    const { schema, sides } = outcomeSchema(tokens);
+    if (!schema || hasPoliticalSignal(sentence)) continue;
+    const norm = tokens.map((t) => t.norm);
+    const institutional = SPORT_POLICY_ACTOR_RE.test(norm.join(' '));
+    if (independentSportTerm(tokens, norm, institutional) || hasClubClue(tokens, norm, sides)) return true;
+  }
+  return false;
+}
+
+/**
+ * The ONE proof of locality of a MATCH sentence of canton-ti: a club or an athlete of Ticino
+ * takes part in it (`participates`). A local event of another kind in the same sentence — «Novara
+ * batte Monza a Lugano dopo un incidente a Lugano» — is never the proof: the incident is Ticino's,
+ * the match is not. Reads the raw text through the restriction of the canton, like
+ * `isTicinoLocalNews`, and a shouted sentence in the better of its two readings.
+ *
+ * @param {string} text raw text, one or more sentences
+ * @returns {boolean}
+ */
+export function ticinoSportParticipation(text) {
+  if (!text || typeof text !== 'string') return false;
+  const read = (sentence) => sentenceParticipation(ticinoSportSubject(tokensOf(sentence), AREAS.ticino, sentence), sentence);
+  return sentencesOf(restrictTicinoWord(text)).some((sentence) => (isShouted(sentence)
+    ? read(sentence) || read(sentenceCaseView(sentence))
+    : read(sentence)));
+}
+
 /** Stem occurrences of ONE sentence whose event is placed in the area. */
 function sentenceStemHits(sentence, area) {
   let count = 0;
@@ -1377,12 +1483,7 @@ function sentenceStemHits(sentence, area) {
   const hits = stemHits(tokens);
   // canton-ti sport: the subject of the match decides, never the venue.
   const subject = area.strictSport ? ticinoSportSubject(tokens, area, sentence) : null;
-  // THE proof of participation of the sentence: a club or an athlete of Ticino that takes part in
-  // the event. It is read ONCE, whatever else the sentence holds (an accident, a place, a
-  // culture word), and it is void when the only sport in the sentence is a STRUCTURAL schema next
-  // to a political signal («Il Lugano batte lo Zurigo ai voti sul preventivo»).
-  const participation = subjectParticipates(subject)
-    && (!hasPoliticalSignal(sentence) || sportEventTerm(sentence) !== null);
+  const participation = sentenceParticipation(subject, sentence);
   if (hits.length === 0) {
     // A club of the closed list that PARTICIPATES is itself a sport word («L'AC Bellinzona
     // batte il Chiasso», «L'Ambrì affronta il Davos»).

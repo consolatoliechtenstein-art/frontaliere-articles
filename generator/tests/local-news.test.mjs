@@ -32,6 +32,8 @@ import {
   restrictTextToTicino,
   sportEventTerm,
   subjectParticipates,
+  tellsMatch,
+  ticinoSportParticipation,
 } from '../scripts/lib/local-news.mjs';
 
 test('local news in Ticino and in the provinces of Varese, Como and VCO', () => {
@@ -746,3 +748,53 @@ test('sport: un verbo di esito accanto al punteggio conta solo con un club, due 
   assert.equal(sportEventTerm('Il Lugano vince 3-1'), 'punteggio');
 });
 
+
+test('giro 11 / classe sport: la prova di una frase sportiva e la partecipazione, nella STESSA clausola', () => {
+  // Il verbo di gara e il club devono stare nella stessa clausola e il club ne e soggetto o complemento.
+  for (const text of [
+    'HC Lugano protesta: Novara batte Monza', 'HC Lugano protesta, Novara batte Monza', 'Dopo il Lugano, Novara batte Monza',
+    'Il Lugano protesta, Novara batte Monza',
+  ]) {
+    assert.equal(ticinoSportParticipation(text), false, text);
+  }
+  for (const text of [
+    'Il Lugano batte il Novara', 'Il Lugano ha battuto il Novara', 'Sconfitto dal Lugano il Novara', 'HC Lugano e Novara battono Monza',
+    'Il pubblico protesta: Novara batte il Lugano', 'Hockey: il Lugano non batte piu il Davos', 'Il Lugano batte a sorpresa il Davos',
+  ]) {
+    assert.equal(ticinoSportParticipation(text), true, text);
+  }
+});
+
+test('giro 11 / classe sport: un evento locale di un altro genere nella stessa frase non e la prova', () => {
+  // Il gate legge questa funzione per una partita raccontata: l'incidente e del Ticino, la partita no.
+  const text = 'Novara batte Monza a Lugano dopo un incidente a Lugano';
+  assert.equal(isTicinoLocalNews(text), true);
+  assert.equal(tellsMatch(text), true);
+  assert.equal(ticinoSportParticipation(text), false);
+  // Una parola di sport che nomina solo l'occasione resta cronaca: l'incidente e la notizia.
+  assert.equal(tellsMatch('Incidente a Lugano dopo la partita Novara-Monza'), false);
+  assert.equal(tellsMatch('Il Municipio di Lugano batte il Municipio di Chiasso ai voti sul preventivo'), false);
+});
+
+test('giro 11 / classe fiume: un demonimo non e un\'istituzione e non spegne la maschera del fiume', () => {
+  for (const text of ['Piena del Ticino a Pavia, allerta per i ticinesi', 'Piena del Ticino a Pavia: il ticinese osserva il fiume']) {
+    assert.doesNotMatch(restrictTextToTicino(text), /Ticino/, text);
+  }
+  // L'istituzione lo protegge ancora, anche con un demonimo accanto.
+  for (const text of ['Il governo del Ticino presenta un piano per la piena, ticinesi in allerta', 'Il Consiglio di Stato del Ticino a Pavia']) {
+    assert.match(restrictTextToTicino(text), /Ticino/, text);
+  }
+});
+
+test('giro 11 / classe toponimo: «Ticino» in un toponimo italiano vale in ogni scrittura del token', () => {
+  const masked = (text) => restrictTextToTicino(text).replace(/\s+/g, ' ').trim();
+  const expected = masked('Incidente a Cassinetta sul Ticino, due feriti');
+  assert.doesNotMatch(expected, /ticino/i);
+  assert.equal(masked('Incidente a Cassinetta sul TICINO, due feriti'), expected);
+  assert.equal(masked('Incidente a Cassinetta sul ticino, due feriti'), expected);
+  assert.equal(masked('Incidente a Marano TICINO'), masked('Incidente a Marano Ticino'));
+  // Il cantone non cambia, comunque sia scritto.
+  for (const text of ['Incidente in Ticino', 'Incidente nel Ticino: strada chiusa a Locarno', 'Cantone Ticino: incidente a Biasca', 'Governo Ticino: incidente a Biasca']) {
+    assert.equal(restrictTextToTicino(text), text);
+  }
+});

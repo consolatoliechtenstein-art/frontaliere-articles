@@ -128,6 +128,20 @@ const ROWS = [
   ['sport-estraneo', 'Hockey: derby deciso ai rigori', "L'HC Lugano batte lo Zurigo", T, T, F],
   ['sport-estraneo', 'Hockey: HC Lugano batte il Berna', 'Alla Cornèr Arena di Lugano', T, T, F],
   ['sport-estraneo', 'Calcio', 'Amichevole a Lugano: FC Lugano – Como 1-1', T, T, F],
+  // giro 11: la prova di una frase SPORTIVA e' la partecipazione di un club o atleta ticinese nella STESSA clausola
+  ['sport-estraneo', 'Novara batte Monza a Lugano dopo un incidente a Lugano', '', T, T, T],
+  ['sport-estraneo', 'Novara batte Monza a Lugano dopo un incidente a Lugano', 'Due feriti', T, T, T],
+  ['sport-estraneo', 'HC Lugano protesta: Novara batte Monza', '', F, T, T],
+  ['sport-estraneo', 'HC Lugano protesta, Novara batte Monza', '', F, T, T],
+  ['sport-estraneo', 'Novara batte Monza 3-1 a Lugano dopo un incidente a Lugano', '', T, T, T],
+  // il punto e virgola e' una frase nuova: «HC Lugano protesta» e' cronaca di un club ticinese, la partita estranea e' un'altra frase
+  ['sport-estraneo', 'HC Lugano protesta; Novara batte Monza 3-1', '', T, T, F],
+  ['sport-estraneo', 'Hockey: HC Lugano protesta, il Davos batte il Kloten', '', F, T, T],
+  ['sport-estraneo', 'Il pubblico protesta: Novara batte il Lugano', '', T, T, F],
+  ['sport-estraneo', 'HC Lugano e Novara battono Monza', '', T, T, F],
+  ['sport-estraneo', 'Il Lugano ha battuto il Novara', '', T, N, F],
+  ['sport-estraneo', 'Sconfitto dal Lugano il Novara', '', T, N, F],
+  ['sport-estraneo', 'Hockey: il Lugano non batte piu il Davos', '', T, T, F],
   // ── politica e voti: nessuno schema strutturale basta da solo a dire sport ─────────────────────────────
   ['politica', 'Lugano batte Zurigo ai voti sul preventivo', '', F, F, F],
   ['politica', 'Il Lugano batte lo Zurigo ai voti sul preventivo', '', F, F, F],
@@ -147,6 +161,15 @@ const ROWS = [
   ['fiume', 'Rapina a Locarno, arrestati due uomini', '', T, F, F],
   ['fiume', 'Incidente a Gaggiolo', '', F, F, F],
   ['fiume', 'Incidente al valico di Gaggiolo, lato svizzero: due feriti', '', T, F, F],
+  // giro 11: un demonimo («ticinesi») non e' un'istituzione, e «TICINO» vale «Ticino»
+  ['fiume', 'Piena del Ticino a Pavia, allerta', '', F, F, F],
+  ['fiume', 'Piena del Ticino a Pavia: i ticinesi sul fiume', '', F, F, F],
+  ['fiume', 'Incidente a Cassinetta sul TICINO, due feriti', '', F, F, F],
+  ['fiume', 'Incidente a Cassinetta sul Ticino, due feriti', '', F, F, F],
+  ['fiume', 'incidente a cassinetta sul ticino, due feriti', '', F, F, F],
+  ['fiume', 'Incidente a Marano TICINO, due feriti', '', F, F, F],
+  ['fiume', 'Rapina a Carbonara al TICINO', '', F, F, F],
+  ['fiume', 'Incidente nel Ticino: strada chiusa a Locarno, allerta per i ticinesi', '', T, F, F],
   // ── istituzioni ───────────────────────────────────────────────────────────────────────────────────────
   ['istituzioni', 'Il governo del Ticino presenta un piano per la piena', '', F, F, F],
   ['istituzioni', 'Ospedale Civico di Lugano: furto in reparto', '', T, F, F],

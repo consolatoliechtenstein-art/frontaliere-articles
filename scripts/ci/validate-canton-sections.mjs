@@ -123,7 +123,9 @@ export function normalizeFeedUrl(url) {
  */
 export function isAllowedSharedNewsFeed(code, url) {
   const wanted = normalizeFeedUrl(url);
-  return (TI_SHARED_NEWS_FEEDS[code] || []).some((allowed) => normalizeFeedUrl(allowed) === wanted);
+  // Il codice viene dal profilo, cioe' da un file: `__proto__` o `constructor` non sono una chiave dell'allowlist.
+  const allowedFeeds = Object.hasOwn(TI_SHARED_NEWS_FEEDS, code) ? TI_SHARED_NEWS_FEEDS[code] : [];
+  return allowedFeeds.some((allowed) => normalizeFeedUrl(allowed) === wanted);
 }
 
 /**
@@ -407,7 +409,8 @@ export function validateCantonSections(doc, ctx) {
     const where = c?.code || '<senza code>';
     if (!c || typeof c !== 'object') { err(where, 'voce non oggetto'); continue; }
     if (c.section !== `canton-${String(c.code).toLowerCase()}`) err(where, `section "${c.section}" != "canton-${String(c.code).toLowerCase()}"`);
-    const members = ctx.slugs.cantonGroups?.[c.code]?.members || [c.code];
+    const groups = ctx.slugs.cantonGroups;
+    const members = (groups && Object.hasOwn(groups, c.code) ? groups[c.code]?.members : null) || [c.code];
     if (JSON.stringify(c.members) !== JSON.stringify(members)) err(where, `members ${JSON.stringify(c.members)} != ${JSON.stringify(members)} (${SLUGS_REL})`);
     if (!Array.isArray(c.languages) || !c.languages.length || !c.languages.every((l) => LANGUAGES.has(l))) err(where, `languages non valide: ${JSON.stringify(c.languages)}`);
     if (typeof c.enabled !== 'boolean') err(where, 'enabled deve essere boolean');

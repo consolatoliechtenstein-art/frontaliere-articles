@@ -29,6 +29,7 @@ import {
   m4MetricsAvailability,
   m6MetricIsAvailable,
   nearDuplicateThresholdForPair,
+  pilotSections,
   parseGenerationAttempts,
   parseGenerationMarkers,
   parseLlmMetricMarkers,
@@ -1011,4 +1012,24 @@ test('viewRun conta le richieste, salta i log dei run skipped e usa la cache su 
     setMeasureCacheDir(null);
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// Revisione PR #106 (08:57Z, giro 11): `items7d` e' una misura statica, il report la presenta con la sua data.
+test('pilotSections: items7d porta la data di misura e viene segnato scaduto dopo sette giorni o senza data', () => {
+  const profile = {
+    cantons: [
+      { code: 'AA', newsSources: [{ items7d: 50, verifiedAt: '2026-12-05' }, { items7d: 10, verifiedAt: '2026-12-01' }] },
+      { code: 'BB', newsSources: [{ items7d: 40, verifiedAt: '2026-12-05' }] },
+      { code: 'CC', newsSources: [{ items7d: 30 }, { verifiedAt: '2026-12-05' }] },
+      { code: 'DD', newsSources: [{ items7d: 5, verifiedAt: '2026-12-05' }] },
+    ],
+  };
+  const byName = Object.fromEntries(pilotSections(profile, '2026-12-08').map((pilot) => [pilot.section, pilot]));
+  // La data di misura e' la piu' vecchia fra le fonti che hanno il valore.
+  assert.deepEqual([byName['canton-aa'].items7d, byName['canton-aa'].measuredAt, byName['canton-aa'].ageDays, byName['canton-aa'].stale], [60, '2026-12-01', 7, false]);
+  assert.equal(byName['canton-bb'].stale, false);
+  // Una fonte con il valore e senza data: non si sa datare, quindi non e' corrente.
+  assert.deepEqual([byName['canton-cc'].measuredAt, byName['canton-cc'].ageDays, byName['canton-cc'].stale, byName['canton-cc'].sourcesMissingItems7d], [null, null, true, 1]);
+  assert.equal(pilotSections(profile, '2026-12-09')[0].stale, true, 'otto giorni dopo la misura piu vecchia');
+  assert.equal(pilotSections(profile, '2026-12-09')[0].measuredAt, '2026-12-01');
 });

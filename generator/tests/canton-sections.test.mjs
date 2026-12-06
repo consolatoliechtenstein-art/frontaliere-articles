@@ -269,6 +269,23 @@ test('l\'eccezione vale per il solo cantone TI e per quei soli URL', () => {
   assert.deepEqual(Object.keys(TI_SHARED_NEWS_FEEDS), ['TI']);
 });
 
+// Revisione PR #106 (08:57Z, giro 11): il codice viene dal file del profilo, non da una chiave nota.
+test('un code ereditato dal prototipo (__proto__, constructor) non lancia: e un errore di schema raccolto', () => {
+  const url = [...CTX.globalNewsUrls][0];
+  for (const code of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+    assert.equal(isAllowedSharedNewsFeed(code, url), false, code);
+    const doc = clone();
+    const odd = structuredClone(canton(doc, 'ZH'));
+    odd.code = code;
+    odd.newsSources = [{ ...odd.newsSources[0], url }];
+    doc.cantons.push(odd);
+    let errors;
+    assert.doesNotThrow(() => { errors = validateCantonSections(doc, CTX); }, code);
+    assert.ok(errors.some((e) => e.includes(`gruppi non presenti`) && e.includes(code)), `${code}: ${errors.join(' | ')}`);
+    assert.ok(errors.some((e) => e.includes('D6/D12')), `${code}: il feed globale resta una violazione`);
+  }
+});
+
 // Revisione PR #106 (03:24Z): il confronto e' sulla forma normalizzata, da entrambi i lati.
 test('isAllowedSharedNewsFeed normalizza schema, host, barra finale e utm_* da entrambi i lati', () => {
   const tio = 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml';

@@ -57,7 +57,7 @@
  */
 import { normalizeText } from './profession-taxonomy.mjs';
 import {
-  hasPoliticalSignal, isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm,
+  hasPoliticalSignal, isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm, tellsMatch, ticinoSportParticipation,
 } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
@@ -201,7 +201,7 @@ function sportTermOfSentence(sentence) {
 
 /**
  * canton-ti: lo sport e la prova della partecipazione ticinese (un club o un
- * atleta, `subjectParticipates` dentro `isTicinoLocalNews`) stanno nella STESSA
+ * atleta, `ticinoSportParticipation` per una partita raccontata) stanno nella STESSA
  * frase. Il titolo e' diviso su `. ! ? ;`, il lead anche su « – » e « - ».
  * La notizia sportiva e' del Ticino se almeno UNA frase sportiva ha la prova;
  * l'ancora geografica di un'altra frase non salva una frase sportiva estranea.
@@ -215,7 +215,13 @@ function ticinoSportReading(title, excerpt) {
   const sport = sentences.filter((item) => item.term);
   if (sport.length === 0) return { sport: false, local: false, term: null };
   const titleHasSport = sport.some((item) => item.from === 'title');
-  const local = sport.some((item) => isTicinoLocalNews(item.text))
+  // A sentence that tells a MATCH as its own event («Novara batte Monza…») has ONE proof of
+  // locality: a club or an athlete of Ticino takes part in it. A local event of another kind in the
+  // same sentence («… a Lugano dopo un incidente a Lugano») never is. A sport word that only names
+  // the occasion of another event («Incidente a Lugano dopo la partita Novara-Monza») keeps the
+  // plain local reading, where the incident is the story.
+  const proves = (item) => (tellsMatch(item.text) ? ticinoSportParticipation(item.text) : isTicinoLocalNews(item.text));
+  const local = sport.some(proves)
     || (!titleHasSport && sentences.some((item) => item.from === 'title' && isTicinoLocalNews(item.text)));
   return { sport: true, local, term: sport[0].term };
 }
