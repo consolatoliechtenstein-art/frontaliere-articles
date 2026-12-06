@@ -114,7 +114,8 @@
             "q": "What does the source report about the INPS data?",
             "a": "The European platform for sharing information about family allowances received in the country of origin has been active since October 2021. According to Quadri’s complaint, the Lombardy section of INPS is not entering the data correctly. The source does not quantify the families affected or any excess payments, and does not report a new procedure agreed between Rome and Bern or a technical solution."
           }
-        ]
+        ],
+        "body2": "## How the amount is determined\n\nThe criterion stated in the source is the priority of the children's state of residence. When a cross-border worker's family is already receiving an allowance in its country of origin, Switzerland should not automatically pay the full amount provided for by its own system: it should pay only the difference compared with the benefit already received. Applying this criterion requires up-to-date information about the allowance paid in Italy. Without that information, the Ticino Social Insurance Institute cannot reliably calculate the Swiss portion.\n\nThe two systems also have different rules regarding recipients and amounts. In Italy, the Single and Universal Allowance, established by legislative decree of 29 December 2021 and entering into force on the first of March 2022, is intended for a broad range of people: employees and self-employed workers, freelancers, pensioners and unemployed people. It is paid by INPS by monthly bank deposit for each dependent child, from the seventh week of pregnancy until the age of 21. The amount depends on ISEE, an indicator of the overall economic situation of the family unit.\n\nFor 2026, the source indicates a maximum of 203,80 euros and a minimum of 58,30 euros per month per child. The arithmetic difference between these two values is 145,50 euros per month: this is a range, not the amount every family receives. The actual amount depends on ISEE.\n\n### Amounts and criteria compared\n\nIn Switzerland, according to the text, allowances are available to employees and self-employed workers and, in some cases, also to people who are not working and have modest incomes. They are paid by the employer or a Compensation Fund. Since 2025, the federal minimum has been 215 francs per month for each child up to 16 years of age; for young people in education, the minimum amount rises to 268 francs per month, with entitlement up to the age of 25. The difference between the two minimum amounts is 53 francs per month, but applies to categories with different age limits and conditions. In Canton Ticino, the federal minimums apply; other cantons may set higher amounts.\n\nSwiss amounts are fixed and do not depend on family income; for each child, the allowance is paid only once, even if both parents work. The Italian and Swiss figures do not, on their own, make it possible to establish which system is more generous: they are expressed in euros and francs and refer to different criteria and brackets. The source does not provide an exchange rate or a like-for-like comparison between families. For this reason, calculating the difference payable by Switzerland depends first and foremost on individual data about the Italian amount, not on a direct comparison between the minimum amounts in the two countries."
       },
       "de": {
         "title": "Bern lehnt den Stopp der Zulagen für Grenzgänger ab",
@@ -154,7 +155,8 @@
             "q": "Que rapporte la source au sujet des données de l’INPS ?",
             "a": "La plateforme européenne permettant de partager les informations sur les allocations familiales perçues dans le pays d’origine est active depuis octobre 2021. Selon la contestation de Quadri, la section Lombardie de l’INPS ne renseignerait pas correctement les données. La source ne quantifie ni les familles concernées ni les éventuels paiements excédentaires et ne fait état ni d’une nouvelle procédure convenue entre Rome et Berne ni d’une solution technique."
           }
-        ]
+        ],
+        "body2": "## Comment est déterminé le montant\n\nLe critère indiqué dans la source est la priorité de l’État de résidence des enfants. Lorsque la famille d’un frontalier perçoit déjà une allocation dans le pays d’origine, la Svizzera ne devrait pas verser automatiquement la totalité du montant prévu par son système : elle ne doit verser que la différence par rapport à la prestation déjà perçue. Pour appliquer ce critère, des informations à jour sur l’allocation versée en Italia sont nécessaires. Sans cette donnée, l’Istituto delle assicurazioni sociali ticinese ne peut pas calculer de manière fiable la part suisse.\n\nLes deux systèmes ont également des règles différentes concernant les bénéficiaires et les montants. En Italia, l’Assegno Unico e Universale, institué par le décret législatif du 29 décembre 2021 et entré en vigueur le premier mars 2022, s’adresse à un large public : salariés et travailleurs indépendants, professions libérales, retraités et chômeurs. Il est versé par l’INPS par virement bancaire mensuel pour chaque enfant à charge, à partir de la septième semaine de grossesse jusqu’à l’âge de 21 ans. Le montant dépend de l’ISEE, indicateur de la situation économique globale du foyer familial.\n\nPour 2026, la source indique un montant maximal de 203,80 euros et un montant minimal de 58,30 euros par mois et par enfant. La différence arithmétique entre ces deux valeurs est de 145,50 euros par mois : il s’agit d’un intervalle, et non du montant que chaque famille reçoit. Le montant effectif dépend de l’ISEE.\n\n### Montants et critères comparés\n\nEn Svizzera, selon le texte, les allocations sont dues aux salariés et aux travailleurs indépendants et, dans certains cas, également aux personnes sans emploi ayant des revenus modestes. Elles sont versées par l’employeur ou par une Caisse de compensation. À partir de 2025, le minimum fédéral est de 215 francs par mois pour chaque enfant jusqu’à 16 ans ; pour les jeunes en formation, le montant minimum passe à 268 francs par mois, avec un droit jusqu’à l’âge de 25 ans. La différence entre les deux minima est de 53 francs par mois, mais elle concerne des catégories dont les limites d’âge et les conditions sont différentes. Dans le Canton Ticino, les minima fédéraux s’appliquent ; d’autres cantons peuvent fixer des montants supérieurs.\n\nLes montants suisses sont fixes et ne dépendent pas du revenu familial ; pour chaque enfant, l’allocation est attribuée une seule fois, même si les deux parents travaillent. Les chiffres italiens et suisses ne permettent pas, à eux seuls, de déterminer quel système est le plus généreux : ils sont exprimés en euros et en francs et se rapportent à des critères et à des tranches différents. La source ne fournit ni taux de change ni comparaison homogène entre les familles. C’est pourquoi le calcul de la différence due par la Svizzera dépend avant tout des données individuelles sur le montant italien, et non d’une comparaison directe entre les minima des deux pays."
       }
     },
     "seo": {
@@ -172,14 +174,12 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body2",
-    "de.body2",
-    "fr.body2"
+    "de.body2"
   ],
   "createdAt": "2026-12-06T10:48:00.461Z",
-  "updatedAt": "2026-12-06T10:57:15.126Z",
+  "updatedAt": "2026-12-06T11:29:52.585Z",
   "verifiedAt": "2026-12-06T10:48:00.461Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -187,6 +187,7 @@
     "en.title",
     "en.excerpt",
     "en.body1",
+    "en.body2",
     "en.body3",
     "en.faq[0].q",
     "en.faq[0].a",
@@ -207,6 +208,7 @@
     "fr.title",
     "fr.excerpt",
     "fr.body1",
+    "fr.body2",
     "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",
