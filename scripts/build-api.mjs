@@ -143,6 +143,9 @@ import {
 import {
   API_SECTIONS,
   PUBLISHED_API_SECTIONS,
+  archivePageLocs,
+  archivePagesByLocale,
+  createBodyPresence,
   activeApiFamilies,
   sectionRssLayout,
   assertActiveSectionsPublishable,
@@ -970,6 +973,10 @@ if (familySitemapRows.length > 0) {
 // `ARCHIVE_ALL_SLUG` viene da build-sitemap.mjs, la stessa tabella che usa la
 // sitemap di famiglia.
 const { readArticleArchiveUnionSlugs } = await load('engine/shared/articleArchiveUnion.ts');
+// Il conteggio per lingua usa la regola «pagina emessa» (slug della lingua e, se
+// non e' `it`, corpo della lingua) implementata nel corpus: funziona con l'engine
+// di main e con quello del lockstep che la porta. Vedi corpus-sections.mjs.
+const { readBlogUrlSlugs } = await load('engine/shared/articleReaders.ts');
 // This script runs through tsx, so use the engine's policy-owned append helper
 // rather than keeping a second guard beside the sitemap mutation below.
 const { pushPaginationSitemapEntry } = await load('engine/shared/paginationIndexPolicy.ts');
@@ -986,7 +993,8 @@ function buildArchiveSitemap() {
   const urls = [];
   const familyRows = [];
   for (const section of API_SECTIONS.map(({ section: id }) => id)) {
-    const total = readArticleArchiveUnionSlugs(fs, path, ROOT, section).size;
+    const unionSlugs = readArticleArchiveUnionSlugs(fs, path, ROOT, section);
+    const total = unionSlugs.size;
     // Per una sezione di famiglia `sectionFloor` vale 0 (sezione nuova): il
     // troncamento si giudica sulla famiglia, dopo il loop.
     const floor = sectionFloor(ROOT, section);
@@ -998,7 +1006,22 @@ function buildArchiveSitemap() {
           `— refusing to publish a truncated archive sitemap`,
       );
     }
+    // Catena HTML dell'unione (= quella italiana, dove ogni articolo ha la sua
+    // pagina): e' il numero che il gate qui sotto e `verify-api-floors` misurano
+    // contro la sorgente, e quello che il manifest dichiara.
     const pages = Math.max(1, Math.ceil(total / ARTICLES_PAGE_SIZE));
+    // Per lingua: l'emettitore dell'archivio impagina solo gli articoli che hanno
+    // una pagina in QUELLA lingua. Una lingua che perde articoli parziali puo'
+    // scendere di una pagina: annunciare la page-N che non esiste sarebbe un URL
+    // morto in sitemap.
+    const sectionConfig = ARTICLE_SECTIONS[section];
+    const pagesByLocale = archivePagesByLocale({
+      union: unionSlugs,
+      urlSlugs: readBlogUrlSlugs(fs, path, ROOT, sectionConfig.slugDataFile, sectionConfig.slugConst),
+      locales: LOCALES,
+      pageSize: ARTICLES_PAGE_SIZE,
+      hasBody: createBodyPresence(fs, path, ROOT, `services/locales/${sectionConfig.bodyDir}`, LOCALES),
+    });
     const sourceHtmlPages = countSourceArchiveHtmlPages(ROOT, section);
     if (pages !== sourceHtmlPages) {
       throw new Error(
@@ -1007,30 +1030,26 @@ function buildArchiveSitemap() {
       );
     }
     archiveHtmlPages[section] = pages;
-    archiveSources[section] = { total, floor, pages };
-    for (const locale of LOCALES) {
-      for (let page = 1; page <= pages; page++) {
-        const base = archiveBase(section, locale);
-        const loc = page === 1 ? base : `${base.slice(0, -1)}/page-${page}/`;
-        const parts = [`  <url>`, `    <loc>${SITE}${loc}</loc>`];
-        // Alternates on page 1 only — that is where the emitted page carries
-        // hreflang (buildHtml gates them the same way). Declaring alternates
-        // the page itself does not serve is its own SEO defect.
-        if (page === 1) {
-          for (const alt of LOCALES) {
-            parts.push(
-              `    <xhtml:link rel="alternate" hreflang="${alt}" href="${SITE}${archiveBase(section, alt)}" />`,
-            );
-          }
+    archiveSources[section] = { total, floor, pages, pagesByLocale };
+    for (const { locale, page, loc } of archivePageLocs(pagesByLocale, (l) => archiveBase(section, l))) {
+      const parts = [`  <url>`, `    <loc>${SITE}${loc}</loc>`];
+      // Alternates on page 1 only — that is where the emitted page carries
+      // hreflang (buildHtml gates them the same way). Declaring alternates
+      // the page itself does not serve is its own SEO defect.
+      if (page === 1) {
+        for (const alt of LOCALES) {
           parts.push(
-            `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${archiveBase(section, 'it')}" />`,
+            `    <xhtml:link rel="alternate" hreflang="${alt}" href="${SITE}${archiveBase(section, alt)}" />`,
           );
         }
-        parts.push(`    <changefreq>daily</changefreq>`);
-        parts.push(`    <priority>${page === 1 ? '0.6' : '0.4'}</priority>`);
-        parts.push(`  </url>`);
-        pushPaginationSitemapEntry(urls, page, parts.join('\n'));
+        parts.push(
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${archiveBase(section, 'it')}" />`,
+        );
       }
+      parts.push(`    <changefreq>daily</changefreq>`);
+      parts.push(`    <priority>${page === 1 ? '0.6' : '0.4'}</priority>`);
+      parts.push(`  </url>`);
+      pushPaginationSitemapEntry(urls, page, parts.join('\n'));
     }
   }
   if (familyRows.length > 0) {
@@ -1058,7 +1077,11 @@ sitemapCounts.archive = writeXml(ARCHIVE_SITEMAP, buildArchiveSitemap());
 console.log(
   `[build-api] ${ARCHIVE_SITEMAP}: ${sitemapCounts.archive} urls ` +
     `(pages derived from ${Object.entries(archiveSources)
-      .map(([section, { total, floor, pages }]) => `${section}=${total} entries/${floor} floor/${pages} pages`)
+      .map(([section, { total, floor, pages, pagesByLocale }]) =>
+        `${section}=${total} entries/${floor} floor/${pages} pages` +
+        (Object.values(pagesByLocale).some((n) => n !== pages)
+          ? ` (per lingua: ${Object.entries(pagesByLocale).map(([l, n]) => `${l}=${n}`).join(' ')})`
+          : ''))
       .join(', ')})`,
 );
 
