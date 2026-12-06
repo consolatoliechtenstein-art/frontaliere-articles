@@ -394,8 +394,9 @@ test('soglia: «nuovo» e\' firstSeenAt nelle ultime 48 ore, non datePosted ne\'
   assert.equal(ok.digest.newCount, 12);
 });
 
-test('soglia: i doppioni (stesso datore, titolo e comune) contano una volta', async () => {
-  const dup = () => job({ title: 'Stesso titolo', company: 'Stesso datore', comune: 'Thun' });
+test('soglia: i doppioni (stessa fonte e stesso id) contano una volta', async () => {
+  const original = job({ title: 'Stesso titolo', company: 'Stesso datore', comune: 'Thun' });
+  const dup = () => ({ ...original });
   // 10 distinti + 3 copie dello stesso annuncio = 11 annunci, non 13.
   const below = await pick([...freshJobs(10), dup(), dup(), dup()]);
   assert.equal(below.reason, 'below-threshold');
@@ -1059,7 +1060,7 @@ test('deduplicazione unica: lo stesso annuncio due volte non cambia conteggi, tr
   const week = (title, count, startHours) => Array.from({ length: count }, (_, i) => job({ title: `${title} ${i % 2 ? 'diplomato' : 'diplomata'}`, company: `${title}-${startHours}-${i}`, hoursAgo: startHours + i }));
   // Cuoco: solo 2 annunci distinti (sotto la soglia di crescita di 3); il doppione ne farebbe 3.
   const clean = [...week('Infermiere', 6, 2), ...week('Infermiere', 2, 24 * 8), ...week('Cuoco', 2, 5)];
-  const twin = (raw) => ({ ...raw, id: `${raw.id}-bis`, slug: `${raw.slug}-bis` });
+  const twin = (raw) => ({ ...raw });
   const doubled = [...clean, twin(clean[0]), twin(clean[6]), twin(clean[9])];
   const a = digestOf(clean);
   const b = digestOf(doubled);
@@ -1491,4 +1492,41 @@ test('numerali in lettere: anche le durate e le date usano le regole di sempre',
   assert.deepEqual(numberViolations(source, 'Pubblicati nelle ultime due settimane.'), numberViolations(source, 'Pubblicati nelle ultime 2 settimane.'));
   assert.equal(dateViolations(source, 'Il dodici dicembre.').length, dateViolations(source, 'Il 12 dicembre.').length);
   assert.equal(dateViolations(source, 'Il dodici dicembre.').length, 1, 'una data che non e\' nel dato resta rifiutata anche in lettere');
+});
+
+// ── PD-1i: l'identita' di un annuncio e' fonte + id; datore, titolo e comune servono solo senza id ──
+
+test('identita\' dell\'annuncio: id diversi non si fondono mai, lo stesso id si', () => {
+  const base = { title: 'Magazziniere', company: 'Logistica Alfa SA', comune: 'Thun', hoursAgo: 3 };
+  const withoutId = (raw) => { const { id, ...rest } = raw; void id; return rest; };
+  const others = freshJobs(4);
+  const count = (extra) => digestOf([...others, ...extra]).newCount;
+  const a = job(base);
+  const b = job(base);
+  assert.notEqual(a.id, b.id);
+  assert.equal(count([a, b]), others.length + 2, 'due annunci con id diversi e stessi tre campi sono due');
+  assert.equal(count([a, { ...a }]), others.length + 1, 'lo stesso id due volte e\' uno');
+  assert.equal(count([withoutId(a), withoutId(b)]), others.length, 'senza id e con gli stessi tre campi si fondono (e senza id non entrano nell\'elenco)');
+  const agencyA = job({ ...base, company: 'Opus Personal AG' });
+  const agencyB = job({ ...base, company: 'Opus Personal AG' });
+  assert.equal(digestOf([...others, agencyA, agencyB]).agencyNewCount, 2);
+  assert.equal(digestOf([...others, agencyA, { ...agencyA }]).agencyNewCount, 1);
+  assert.equal(digestOf([...others, withoutId(agencyA), withoutId(agencyB)]).agencyNewCount, 1);
+  // Id presente su uno solo: non si fondono (l'assenza dell'id non prova che sia lo stesso annuncio).
+  assert.equal(digestOf([...others, agencyA, withoutId(agencyB)]).agencyNewCount, 2);
+  // Stesso id ma fonte diversa: due annunci.
+  assert.equal(digestOf([...others, { ...agencyA, source: 'a' }, { ...agencyA, source: 'b' }]).agencyNewCount, 2);
+  assert.equal(digestOf([...others, { ...agencyA, source: 'a' }, { ...agencyA, source: 'A ' }]).agencyNewCount, 1);
+});
+
+test('identita\' dell\'annuncio: i due annunci distinti arrivano a elenco, link e trend', () => {
+  const base = { title: 'Infermiere diplomato', company: 'Ospedale Beta', comune: 'Thun' };
+  const twins = [job({ ...base, hoursAgo: 2 }), job({ ...base, hoursAgo: 3 })];
+  const others = freshJobs(6);
+  const digest = digestOf([...others, ...twins]);
+  assert.equal(digest.newCount, 8);
+  assert.equal(digest.listed.filter((j) => j.title === base.title).length, 2, 'entrambi sono nell\'elenco, con link propri');
+  assert.equal(new Set(digest.listed.map((j) => j.slug)).size, digest.listed.length);
+  assert.equal(digest.topEmployer?.name, 'Ospedale Beta');
+  assert.equal(digest.topEmployer?.count, 2);
 });

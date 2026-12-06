@@ -584,17 +584,24 @@ function normalizeJob(raw, { now, canonicalize }) {
 }
 
 /**
- * L'identita' di un annuncio grezzo: datore, titolo e comune (canonico) a testo normalizzato. Se manca una
- * delle tre parti l'annuncio non e' identificabile per contenuto: vale il suo `id`, e senza `id` e' unico.
+ * L'identita' di un annuncio grezzo, UNA sola funzione per tutto il formato (conteggi, elenco, trend, link):
+ *   - con un `id` stabile della fonte l'identita' e' fonte + id: due annunci con id diversi non si fondono MAI,
+ *     anche se datore, titolo e comune coincidono (sono due annunci distinti, per esempio due posti nello stesso
+ *     comune); due righe con la stessa fonte e lo stesso id sono lo stesso annuncio;
+ *   - senza `id` vale la chiave canonica datore + titolo + comune (testo normalizzato), per deduplicare i record
+ *     che non hanno un identificatore; mancando anche una di queste parti l'annuncio e' unico (la sua riga);
+ *   - un annuncio con `id` non si fonde con uno senza `id`, anche se i tre campi coincidono: l'assenza dell'id di
+ *     uno dei due non prova che siano lo stesso annuncio.
  */
 function adIdentity(raw, index, canonicalize) {
+  const id = cleanText(raw?.id);
+  if (id) return `id|${foldText(cleanText(raw?.source))}|${id}`;
   const company = foldText(cleanText(raw?.company));
   const title = foldText(cleanText(raw?.title));
   const comuneRaw = resolveComune(raw);
   const comune = comuneRaw ? foldText(canonicalize(comuneRaw)) : '';
   if (company && title && comune) return `ad|${company}|${title}|${comune}`;
-  const id = cleanText(raw?.id);
-  return id ? `id|${id}` : `row|${index}`;
+  return `row|${index}`;
 }
 
 /**
