@@ -247,10 +247,13 @@ test('trim per scadenza: oltre il tetto cade la voce piu\' vecchia, non la piu\'
   const url = (i) => `https://esempio.ch/o/${i}`;
   const key = (i) => `svizzera::prespend-relevance:${url(i)}`;
   // Ordine di inserimento NON cronologico: la voce piu' recente e' la prima del file.
-  let base = recordPrespendRejectedUrls({}, [url(0)], 'svizzera', NOW);
-  for (let i = 1; i <= PRESPEND_RELEVANCE_URL_MAX; i += 1) {
-    base = recordPrespendRejectedUrls(base, [url(i)], 'svizzera', NOW - 1000 - i);
-  }
+  const topicGateUrls = Object.fromEntries([
+    [key(0), { section: 'svizzera', ts: NOW }],
+    ...Array.from({ length: PRESPEND_RELEVANCE_URL_MAX }, (_, i) => [
+      key(i + 1), { section: 'svizzera', ts: NOW - 1000 - i },
+    ]),
+  ]);
+  const base = { keywords: [], strikes: {}, topicGateUrls };
   assert.equal(Object.keys(base.topicGateUrls)[0], key(0));
   const next = recordPrespendRejectedUrls(base, ['https://esempio.ch/o/new'], 'svizzera', NOW);
   const left = Object.keys(next.topicGateUrls);
@@ -269,8 +272,8 @@ test('un URL con molte revisioni di titolo occupa una sola voce: la nuova sostit
   assert.equal(keys.length, 1);
   assert.ok(keys[0].endsWith(`#${contentFingerprint('Titolo rev 49', '')}`));
   // Un altro URL e un'altra sezione non sono toccati.
-  tracker = recordPrespendRejectedUrls(tracker, [memoUrlKey('https://esempio.ch/altro', 'aaaaaaaa')], 'svizzera', NOW);
-  tracker = recordPrespendRejectedUrls(tracker, [memoUrlKey(url, 'bbbbbbbb')], 'frontaliere', NOW);
+  tracker = recordPrespendRejectedUrls(tracker, [memoUrlKey('https://esempio.ch/altro', 'aaaaaaaa')], 'svizzera', NOW + 50);
+  tracker = recordPrespendRejectedUrls(tracker, [memoUrlKey(url, 'bbbbbbbb')], 'frontaliere', NOW + 51);
   assert.equal(Object.keys(tracker.topicGateUrls).length, 3);
 });
 
