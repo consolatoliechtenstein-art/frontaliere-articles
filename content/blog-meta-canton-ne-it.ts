@@ -90,6 +90,9 @@ const blogMetaCantonNeIt: Record<string, string> = {
     'blog.article.alloggi-chaux-de-fonds-2027.title': 'La Chaux-de-Fonds cerca alloggi per il 2027',
     'blog.article.alloggi-chaux-de-fonds-2027.excerpt': 'Nel 2027 la città spera in un milione di visitatori: tra i progetti, 15 tende e una sauna, oltre a un\'auberge municipale con 11 camere tematiche.',
     'blog.article.alloggi-chaux-de-fonds-2027.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.thielle-pfas-lucci-siluri.title': 'Thielle: lucci e siluri sconsigliati a bambini e gestanti',
+    'blog.article.thielle-pfas-lucci-siluri.excerpt': 'Le autorità sconsigliano lucci e siluri a bambini e donne incinte; nuove analisi dovranno guidare il risanamento.',
+    'blog.article.thielle-pfas-lucci-siluri.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonNeIt;

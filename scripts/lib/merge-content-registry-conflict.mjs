@@ -90,6 +90,7 @@ import { readFileSync, writeFileSync, unlinkSync, existsSync, realpathSync } fro
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { retiredSlugsProblem } from './retired-article-slugs.mjs';
 
 // ── Analizzatore ────────────────────────────────────────────────────────────
 // Non e' un parser TypeScript completo e non deve esserlo: deve sapere dove
@@ -667,14 +668,10 @@ export function readRetiredIds(root = process.cwd()) {
     if (!Array.isArray(entry.duplicateOf) || entry.duplicateOf.some((url) => typeof url !== 'string' || url.trim() === '')) {
       throw new Error(`${label}.duplicateOf deve essere un array di stringhe`);
     }
-    if (!entry.slugs || typeof entry.slugs !== 'object' || Array.isArray(entry.slugs)) {
-      throw new Error(`${label}.slugs deve essere un oggetto`);
-    }
-    for (const locale of ['it', 'en', 'de', 'fr']) {
-      if (typeof entry.slugs[locale] !== 'string' || entry.slugs[locale].trim() === '') {
-        throw new Error(`${label}.slugs.${locale} deve essere una stringa non vuota`);
-      }
-    }
+    // `it` obbligatoria, le altre facoltative: una riga di pubblicazione
+    // parziale ritirata conserva solo gli slug che sono esistiti.
+    const slugsProblem = retiredSlugsProblem(entry.slugs);
+    if (slugsProblem) throw new Error(`${label}.slugs${slugsProblem}`);
     if (ids.has(entry.id)) throw new Error(`${file}: id ritirato duplicato '${entry.id}'`);
     ids.add(entry.id);
   }

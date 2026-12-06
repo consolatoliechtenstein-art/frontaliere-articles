@@ -4,12 +4,12 @@
   "section": "canton-vs",
   "canton": "VS",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "ee255045ce90c0f70cbed4a4077625c3b96ad496a77172b7d70ea6567baaacb0",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "a8756f83d9f80683f78ef9d41ead1aa50552dea18a2f0d9b0781056c49fda51f",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "65",
+          "value": "60",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "The 2026 Christmas Market",
-              "detail": "Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
+              "label": "Sacred Art Festival",
+              "detail": "Sion / Sitten, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/festival-dart-sacre-1/"
             },
             {
-              "label": "Tuba-Christmas Zermatt",
-              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
+              "label": "St-Nicholas' Day in Zinal",
+              "detail": "Zinal, Anniviers",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stnicholas-day-in-zinal/"
             },
             {
-              "label": "Night trike Fiesch-Fieschertal",
-              "detail": "Fiesch, Fieschertal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
+              "label": "Saint Nicholas in Leukerbad",
+              "detail": "3954 Leukerbad, Leukerbad",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/saint-nicholas-in-leukerbad/"
             },
             {
-              "label": "Eritrean Evening",
-              "detail": "Ville de Sierre, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
+              "label": "Concert \"Avant Noël\" avec le Choeur Novantiqua de Sion",
+              "detail": "Temple du Sentier, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/le-sentier/concert-avant-noel-avec-le-choeur-novantiqua-de-sion_AZiF3Mh"
             },
             {
-              "label": "ANALOG SOCIETY",
-              "detail": "Savièse",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
-            },
-            {
-              "label": "Anach Cuan [CH-VS] – Captain Zak [CH-VS]",
-              "detail": "Hacienda, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
-            },
-            {
-              "label": "Lost in Kyiv - TBA",
-              "detail": "Le Manoir de la Ville de Martigny, Martigny",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
-            },
-            {
-              "label": "IMMERSIVE MEDIEVAL EVENING – SION",
-              "detail": "Sion / Sitten, Sion — in corso, ultimo giorno: 5 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
+              "label": "Nachttrichjie",
+              "detail": "3997 Bellwald, Bellwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/nachttrichjie/"
             },
             {
               "label": "Briger Chrischchindlimärt",
               "detail": "Stadtplatz — in corso, ultimo giorno: 8 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
               "label": "Continental Cup",
               "detail": "3985 Geschinen, Goms — in corso, ultimo giorno: 6 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
+            },
+            {
+              "label": "Grange à Emile : InsTant T [EN]",
+              "detail": "Martigny — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grange-a-emile-instant-t-en/"
+            },
+            {
+              "label": "X-mas SONGS",
+              "detail": "MEbU - Münster Earport, Goms — in corso, ultimo giorno: 13 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+            },
+            {
+              "label": "Workshop: Chocolat Matterhorn Praline",
+              "detail": "Zermatt — in corso, ultimo giorno: 28 dicembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-chocolat-matterhorn-praline/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/vallese/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -117,7 +117,7 @@
           "url": "/eventi/vallese/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "VS",
@@ -127,7 +127,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "65",
+          "value": "60",
           "note": "from the site’s events calendar"
         }
       ],
@@ -138,69 +138,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "The 2026 Christmas Market",
-              "detail": "Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
+              "label": "Sacred Art Festival",
+              "detail": "Sion / Sitten, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/festival-dart-sacre-1/"
             },
             {
-              "label": "Tuba-Christmas Zermatt",
-              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
+              "label": "St-Nicholas' Day in Zinal",
+              "detail": "Zinal, Anniviers",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stnicholas-day-in-zinal/"
             },
             {
-              "label": "Night trike Fiesch-Fieschertal",
-              "detail": "Fiesch, Fieschertal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
+              "label": "Saint Nicholas in Leukerbad",
+              "detail": "3954 Leukerbad, Leukerbad",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/saint-nicholas-in-leukerbad/"
             },
             {
-              "label": "Eritrean Evening",
-              "detail": "Ville de Sierre, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
+              "label": "Concert \"Avant Noël\" avec le Choeur Novantiqua de Sion",
+              "detail": "Temple du Sentier, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/le-sentier/concert-avant-noel-avec-le-choeur-novantiqua-de-sion_AZiF3Mh"
             },
             {
-              "label": "ANALOG SOCIETY",
-              "detail": "Savièse",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
-            },
-            {
-              "label": "Anach Cuan [CH-VS] - Captain Zak [CH-VS]",
-              "detail": "Hacienda, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
-            },
-            {
-              "label": "Lost in Kyiv - TBA",
-              "detail": "Le Manoir de la Ville de Martigny, Martigny",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
-            },
-            {
-              "label": "IMMERSIVE MEDIEVAL EVENING – SION",
-              "detail": "Sion / Sitten, Sion — ongoing, last day: 5 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
+              "label": "Nachttrichjie",
+              "detail": "3997 Bellwald, Bellwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/nachttrichjie/"
             },
             {
               "label": "Briger Chrischchindlimärt",
               "detail": "Stadtplatz — ongoing, last day: 8 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
               "label": "Continental Cup",
               "detail": "3985 Geschinen, Goms — ongoing, last day: 6 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
+            },
+            {
+              "label": "Grange à Emile : InsTant T [EN]",
+              "detail": "Martigny — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grange-a-emile-instant-t-en/"
+            },
+            {
+              "label": "X-mas SONGS",
+              "detail": "MEbU - Münster Earport, Goms — ongoing, last day: 13 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+            },
+            {
+              "label": "Workshop: Chocolat Matterhorn Praline",
+              "detail": "Zermatt — ongoing, last day: 28 December 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-chocolat-matterhorn-praline/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/valais/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -222,7 +222,7 @@
           "url": "/en/events/valais/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "VS",
@@ -232,7 +232,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "65",
+          "value": "60",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -243,69 +243,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Der Weihnachtsmarkt 2026",
-              "detail": "Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
+              "label": "Festival für sakrale Kunst",
+              "detail": "Sion / Sitten, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/festival-dart-sacre-1/"
             },
             {
-              "label": "Tuba-Christmas Zermatt",
-              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
+              "label": "Nikolaustag in Zinal",
+              "detail": "Zinal, Anniviers",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stnicholas-day-in-zinal/"
             },
             {
-              "label": "Night trike Fiesch-Fieschertal",
-              "detail": "Fiesch, Fieschertal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
+              "label": "Nikolaus in Leukerbad",
+              "detail": "3954 Leukerbad, Leukerbad",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/saint-nicholas-in-leukerbad/"
             },
             {
-              "label": "Eritreischer Abend",
-              "detail": "Ville de Sierre, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
+              "label": "Concert \"Avant Noël\" avec le Choeur Novantiqua de Sion",
+              "detail": "Temple du Sentier, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/le-sentier/concert-avant-noel-avec-le-choeur-novantiqua-de-sion_AZiF3Mh"
             },
             {
-              "label": "ANALOG SOCIETY",
-              "detail": "Savièse",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
-            },
-            {
-              "label": "Anach Cuan [CH-VS] – Captain Zak [CH-VS]",
-              "detail": "Hacienda, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
-            },
-            {
-              "label": "Lost in Kyiv - TBA",
-              "detail": "Le Manoir de la Ville de Martigny, Martigny",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
-            },
-            {
-              "label": "EIN TAUCHERLEBNIS IN DAS MITTELALTER – SION",
-              "detail": "Sion / Sitten, Sion — läuft, letzter Tag: 5. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
+              "label": "Nachttrichjie",
+              "detail": "3997 Bellwald, Bellwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/nachttrichjie/"
             },
             {
               "label": "Briger Chrischchindlimärt",
               "detail": "Stadtplatz — läuft, letzter Tag: 8. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
               "label": "Continental Cup",
               "detail": "3985 Geschinen, Goms — läuft, letzter Tag: 6. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
+            },
+            {
+              "label": "Grange à Emile : InsTant T [DE]",
+              "detail": "Martigny — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grange-a-emile-instant-t-en/"
+            },
+            {
+              "label": "X-mas SONGS",
+              "detail": "MEbU - Münster Earport, Goms — läuft, letzter Tag: 13. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+            },
+            {
+              "label": "Workshop: Chocolat Matterhörnli® Praline",
+              "detail": "Zermatt — läuft, letzter Tag: 28. Dezember 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-chocolat-matterhorn-praline/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/wallis/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -327,7 +327,7 @@
           "url": "/de/veranstaltungen/wallis/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "VS",
@@ -337,7 +337,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "65",
+          "value": "60",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -348,69 +348,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Le marché de Noël 2026",
-              "detail": "Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/the-2026-christmas-market/"
+              "label": "Festival d'Art Sacré",
+              "detail": "Sion / Sitten, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/festival-dart-sacre-1/"
             },
             {
-              "label": "Tuba-Christmas Zermatt",
-              "detail": "Kirchplatz & Pfarrkirche St.Mauritius Zermatt, Zermatt",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/zermatt/brauchtum--fest/tuba-christmas-zermatt_Aset1sU"
+              "label": "Saint-Nicolas à Zinal",
+              "detail": "Zinal, Anniviers",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/stnicholas-day-in-zinal/"
             },
             {
-              "label": "Night trike Fiesch-Fieschertal",
-              "detail": "Fiesch, Fieschertal",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/night-trike-fiesch-fieschertal/"
+              "label": "Le Saint Nicolas à Loèche-les-Bains",
+              "detail": "3954 Leukerbad, Leukerbad",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/saint-nicholas-in-leukerbad/"
             },
             {
-              "label": "Soirée érythréenne",
-              "detail": "Ville de Sierre, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/eritrean-evening/"
+              "label": "Concert \"Avant Noël\" avec le Choeur Novantiqua de Sion",
+              "detail": "Temple du Sentier, Sion",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/music/le-sentier/concert-avant-noel-avec-le-choeur-novantiqua-de-sion_AZiF3Mh"
             },
             {
-              "label": "ANALOG SOCIETY",
-              "detail": "Savièse",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/experiences/events/analog-society/"
-            },
-            {
-              "label": "Anach Cuan [CH-VS] - Captain Zak [CH-VS]",
-              "detail": "Hacienda, Sierre",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/musik/siders/anach-cuan-ch-vs-captain-zak-ch-vs_ASsAEAZ"
-            },
-            {
-              "label": "Lost in Kyiv - TBA",
-              "detail": "Le Manoir de la Ville de Martigny, Martigny",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/evenements/musique/martigny/lost-in-kyiv-tba_AUG2GCj"
-            },
-            {
-              "label": "SOIRÉE IMMERSIVE MÉDIÉVALE – SION",
-              "detail": "Sion / Sitten, Sion — en cours, dernier jour : 5 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/soiree-immersive-medievale-sion/"
+              "label": "Nachttrichjie",
+              "detail": "3997 Bellwald, Bellwald",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/nachttrichjie/"
             },
             {
               "label": "Le marché aux puces de Brigue",
               "detail": "Stadtplatz — en cours, dernier jour : 8 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/briger-chrischchindlimaert/"
             },
             {
               "label": "Continental Cup",
               "detail": "3985 Geschinen, Goms — en cours, dernier jour : 6 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/en-ch/experiences/events/continental-cup/"
+            },
+            {
+              "label": "Grange à Emile : InsTant T",
+              "detail": "Martigny — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/grange-a-emile-instant-t-en/"
+            },
+            {
+              "label": "X-mas SONGS",
+              "detail": "MEbU - Münster Earport, Goms — en cours, dernier jour : 13 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/en-ch/experiences/events/x-mas-songs/"
+            },
+            {
+              "label": "Atelier : Praline Chocolat Matterhorn",
+              "detail": "Zermatt — en cours, dernier jour : 28 décembre 2026",
+              "date": "2026-12-06",
+              "url": "https://www.myswitzerland.com/it-ch/experiences/events/workshop-chocolat-matterhorn-praline/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/valais/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -432,7 +432,7 @@
           "url": "/fr/evenements/valais/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

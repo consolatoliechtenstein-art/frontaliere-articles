@@ -4,8 +4,8 @@
   "section": "canton-ag",
   "canton": "AG",
   "topic": "servizi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "4c44821a33b1e7180204438a42c95aa14d2c133c3ec3073011a67692cab4ca76",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "b39bfad6b7c923c74c1456d17f0cd9f30337cef6904747be8062486039d032b3",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -14,17 +14,17 @@
     },
     {
       "id": "aste-targhe",
-      "updatedAt": "2026-12-05T07:42:41.981Z",
+      "updatedAt": "2026-12-05T20:28:48.727Z",
       "keyFacts": 1
     },
     {
       "id": "meteo",
-      "updatedAt": "2026-12-05T08:08:31.797Z",
+      "updatedAt": "2026-12-06T01:52:01.762Z",
       "keyFacts": 0
     },
     {
       "id": "avvisi-ufficiali",
-      "updatedAt": "2026-12-04T19:56:36.657Z",
+      "updatedAt": "2026-12-05T23:31:04.826Z",
       "keyFacts": 0
     }
   ],
@@ -92,7 +92,7 @@
           ],
           "sourceName": "Ufficio cantonale della circolazione",
           "sourceUrl": "https://www.auktion-ag.ch/de/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -101,12 +101,12 @@
           "items": [
             {
               "label": "Aarau",
-              "value": "0 °C",
+              "value": "-1 °C",
               "detail": "oggi da -2 a 2 °C"
             }
           ],
           "sourceName": "Meteo di Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -144,10 +144,16 @@
               "url": "https://www.kantonsspitalbaden.ch/news/linearbeschleuniger-ksb-verzichtet-auf-rekurs"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Argovia: rientri gratis e domanda premi entro il 2026",
+          "url": "/articoli-argovia/argovia-servizi-premi-2027/",
+          "excerpt": "Il portale offre servizi online del Cantone e dei Comuni argoviesi.",
+          "date": "2026-12-06T07:36:17.177Z"
+        },
         {
           "title": "Fislisbach: il 5 novembre incontro sulla scuola Leematten",
           "url": "/articoli-argovia/fislisbach-sondaggio-leematten/",
@@ -189,12 +195,6 @@
           "url": "/articoli-svizzera/argovia-sussidi-cassa-malati-2026/",
           "excerpt": "Scopri come funzionano i premi dell'assicurazione malattia in Argovia, le franchigie disponibili e come richiedere la riduzione attraverso i sussidi cantonali.",
           "date": "2026-09-02T06:54:26.361Z"
-        },
-        {
-          "title": "Velo nelle scuole argoviesi: diritti e costituzione",
-          "url": "/articoli-svizzera/parlamento-svizzero-velo-divieto-diritti/",
-          "excerpt": "Il Parlamento di Argovia ha votato per vietare il velo nelle scuole pubbliche fino ai 16 anni con 78 sì e 54 no, ma il Tribunale federale mette in dubbio la legalità della misura.",
-          "date": "2026-08-25T23:47:24.519Z"
         }
       ],
       "latestCantonArticles": [],
@@ -224,7 +224,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "AG",
@@ -289,7 +289,7 @@
           ],
           "sourceName": "Cantonal road traffic office",
           "sourceUrl": "https://www.auktion-ag.ch/de/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -298,12 +298,12 @@
           "items": [
             {
               "label": "Aarau",
-              "value": "0 °C",
+              "value": "-1 °C",
               "detail": "today from -2 to 2 °C"
             }
           ],
           "sourceName": "Frontaliere Ticino weather",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -341,10 +341,16 @@
               "url": "https://www.kantonsspitalbaden.ch/news/linearbeschleuniger-ksb-verzichtet-auf-rekurs"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Aargau: free rides home and premium application by 2026",
+          "url": "/en/aargau-articles/aargau-services-premium-subsidy-2027/",
+          "excerpt": "The portal offers online services from the Canton and Aargau municipalities.",
+          "date": "2026-12-06T07:36:17.177Z"
+        },
         {
           "title": "Fislisbach: November 5 meeting about Leematten school",
           "url": "/en/aargau-articles/fislisbach-leematten-survey/",
@@ -386,12 +392,6 @@
           "url": "/en/swiss-articles/aargau-health-insurance-premium-subsidies/",
           "excerpt": "Find out how health insurance premiums work in Aargau, what deductibles are available, and how to apply for a reduction through cantonal subsidies.",
           "date": "2026-09-02T06:54:26.361Z"
-        },
-        {
-          "title": "Veil in Argovian schools: rights and constitution",
-          "url": "/en/swiss-articles/swiss-parliament-veil-ban-rights/",
-          "excerpt": "The Parliament of Aargau voted to ban the veil in public schools until the age of 16 with 78 yes and 54 no, but the Federal Court questions the legality of the measure.",
-          "date": "2026-08-25T23:47:24.519Z"
         }
       ],
       "latestCantonArticles": [],
@@ -417,7 +417,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "AG",
@@ -482,7 +482,7 @@
           ],
           "sourceName": "Kantonales Strassenverkehrsamt",
           "sourceUrl": "https://www.auktion-ag.ch/de/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -491,12 +491,12 @@
           "items": [
             {
               "label": "Aarau",
-              "value": "0 °C",
+              "value": "-1 °C",
               "detail": "heute -2 bis 2 °C"
             }
           ],
           "sourceName": "Wetter von Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -534,10 +534,16 @@
               "url": "https://www.kantonsspitalbaden.ch/news/linearbeschleuniger-ksb-verzichtet-auf-rekurs"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Aargau: kostenlose Heimfahrten und Antrag auf Prämienverbilligung bis 2026",
+          "url": "/de/aargau-artikel/aargau-dienste-praemienverbilligung-2027/",
+          "excerpt": "Das Portal bietet Online-Dienste des Kantons und der Aargauer Gemeinden.",
+          "date": "2026-12-06T07:36:17.177Z"
+        },
         {
           "title": "Fislisbach: Am 5. November Treffen zur Schule Leematten",
           "url": "/de/aargau-artikel/fislisbach-leematten-umfrage/",
@@ -579,12 +585,6 @@
           "url": "/de/schweiz-artikel/aargau-krankenkasse-praemienzuschuesse/",
           "excerpt": "Erfahren Sie, wie die Krankenkassenprämien im Kanton Aargau funktionieren, welche Franchisen es gibt und wie Sie eine Prämienermäßigung durch kantonale Zuschüsse beantragen können.",
           "date": "2026-09-02T06:54:26.361Z"
-        },
-        {
-          "title": "Velo in den Aargauer Schulen: Rechte und Verfassung",
-          "url": "/de/schweiz-artikel/schweizer-parlament-kopftuch-verbot/",
-          "excerpt": "Das Aargauer Parlament hat mit 78 Ja und 54 Nein für ein Kopftuchverbot in öffentlichen Schulen bis 16 Jahre gestimmt, doch das Bundesgericht stellt die Rechtmässigkeit der Massnahme in Frage.",
-          "date": "2026-08-25T23:47:24.519Z"
         }
       ],
       "latestCantonArticles": [],
@@ -610,7 +610,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "AG",
@@ -675,7 +675,7 @@
           ],
           "sourceName": "Office cantonal de la circulation",
           "sourceUrl": "https://www.auktion-ag.ch/de/",
-          "updatedAt": "2026-12-05T07:42:41.981Z"
+          "updatedAt": "2026-12-05T20:28:48.727Z"
         },
         {
           "id": "meteo",
@@ -684,12 +684,12 @@
           "items": [
             {
               "label": "Aarau",
-              "value": "0 °C",
+              "value": "-1 °C",
               "detail": "aujourd’hui de -2 à 2 °C"
             }
           ],
           "sourceName": "Météo de Frontaliere Ticino",
-          "updatedAt": "2026-12-05T08:08:31.797Z"
+          "updatedAt": "2026-12-06T01:52:01.762Z"
         },
         {
           "id": "avvisi-ufficiali",
@@ -727,10 +727,16 @@
               "url": "https://www.kantonsspitalbaden.ch/news/linearbeschleuniger-ksb-verzichtet-auf-rekurs"
             }
           ],
-          "updatedAt": "2026-12-04T19:56:36.657Z"
+          "updatedAt": "2026-12-05T23:31:04.826Z"
         }
       ],
       "curatedArticles": [
+        {
+          "title": "Argovie : retours gratuits et demande de primes d’ici 2026",
+          "url": "/fr/articles-argovie/argovie-services-reduction-primes-2027/",
+          "excerpt": "Le portail propose des services en ligne du Canton et des communes argoviennes.",
+          "date": "2026-12-06T07:36:17.177Z"
+        },
         {
           "title": "Fislisbach : le 5 novembre, rencontre au sujet de l’école Leematten",
           "url": "/fr/articles-argovie/fislisbach-sondage-leematten/",
@@ -772,12 +778,6 @@
           "url": "/fr/articles-suisse/argovie-subventions-primes-sante/",
           "excerpt": "Découvrez comment fonctionnent les primes d'assurance maladie en Argovie, les franchises disponibles et comment demander une réduction grâce aux aides cantonales.",
           "date": "2026-09-02T06:54:26.361Z"
-        },
-        {
-          "title": "Voile dans les écoles argoviennes : droits et constitution",
-          "url": "/fr/articles-suisse/parlement-suisse-voile-interdiction/",
-          "excerpt": "Le Parlement d'Argovie a voté pour interdire le voile dans les écoles publiques jusqu'à 16 ans avec 78 oui et 54 non, mais le Tribunal fédéral met en doute la légalité de la mesure.",
-          "date": "2026-08-25T23:47:24.519Z"
         }
       ],
       "latestCantonArticles": [],
@@ -799,7 +799,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

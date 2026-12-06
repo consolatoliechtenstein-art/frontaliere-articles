@@ -961,7 +961,7 @@ test('il gate bounded invoca il controllo prima della scrittura e mantiene attiv
   const decodePosition = registerSource.indexOf('decodeArticleEntities(data);');
   const slugPosition = registerSource.indexOf('const slugs = deriveAndSanitizeArticleSlugs(data);');
   const gatePosition = registerSource.indexOf('assertArticlePassesFactualityGates(data');
-  const lockPosition = registerSource.indexOf('beginRegisterLock(data.id)');
+  const lockPosition = registerSource.indexOf('beginRegisterLock(data.id, articleLocales(data))');
   assert.ok(decodePosition >= 0 && slugPosition > decodePosition && gatePosition > slugPosition
     && lockPosition > gatePosition,
   'le entità HTML vanno decodificate prima degli slug, poi il gate precede il lock');

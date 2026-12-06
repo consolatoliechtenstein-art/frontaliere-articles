@@ -613,10 +613,10 @@ describe('campo canton nel registry', () => {
     const assignments = [...src.matchAll(/data\.canton = registryCantonsOrNone\([^)]*\);/gu)];
     assert.equal(assignments.length, 2);
     for (const { index } of assignments) {
-      const lockIndex = src.indexOf('beginRegisterLock(data.id);', index);
+      const lockIndex = src.indexOf('beginRegisterLock(data.id, articleLocales(data));', index);
       assert.notEqual(lockIndex, -1);
-      const beforeLock = src.slice(index, lockIndex + 'beginRegisterLock(data.id);'.length);
-      assert.match(beforeLock, /assertNoArticleIdentityServiceMarkers\(data, \{ qualityReject: true \}\);\s*beginRegisterLock\(data\.id\);/u);
+      const beforeLock = src.slice(index, lockIndex + 'beginRegisterLock(data.id, articleLocales(data));'.length);
+      assert.match(beforeLock, /assertNoArticleIdentityServiceMarkers\(data, \{ qualityReject: true \}\);\s*beginRegisterLock\(data\.id, articleLocales\(data\)\);/u);
     }
     assert.match(src, /import \{[^}]*\bregistryCantonsForArticle\b[^}]*\} from '\.\/lib\/canton-classifier\.mjs';/u);
   });

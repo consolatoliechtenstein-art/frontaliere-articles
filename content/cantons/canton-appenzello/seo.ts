@@ -1406,6 +1406,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-iniziativa-amministrazione-appenzello': {
+    title: 'Appenzello Esterno: lanciata iniziativa per PA efficiente',
+    description: 'La proposta punta a collaborazioni durature tra Appenzello Esterno e Cantoni vicini, includendo possibili compiti di polizia condivisi.',
+    keywords: 'frontalieri, ticino, svizzera, italia, appenzello, esterno, lanciata, iniziativa',
+    ogTitle: 'Appenzello Esterno, iniziativa per la collaborazione cantonale',
+    ogDescription: 'Un\'iniziativa formulata come proposta generale punta a forme durature di collaborazione per Appenzello Esterno, soprattutto con i Cantoni vicini.',
+    canonicalPath: '/articoli-appenzello/iniziativa-amministrazione-appenzello/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Appenzello Esterno: lanciata iniziativa per PA efficiente",
+      "description": "La proposta punta a collaborazioni durature tra Appenzello Esterno e Cantoni vicini, includendo possibili compiti di polizia condivisi.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-iniziativa-amministrazione-appenzello.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-06T01:10:12+00:00",
+      "dateModified": "2026-12-06T01:10:12+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-appenzello/iniziativa-amministrazione-appenzello/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;

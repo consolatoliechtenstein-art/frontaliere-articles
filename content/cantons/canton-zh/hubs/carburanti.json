@@ -4,14 +4,14 @@
   "section": "canton-zh",
   "canton": "ZH",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "6c484370d8830141a68b55be9d8ab3188096d1cf9c669d6970f3efca2cc263c0",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "c637e004600fa36e855d7cdc4457b5fb8ca52789314a6e9ff7d1ad9ed9e2e748",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-11T15:17:45.096Z"
+      "carryUntilAt": "2026-12-12T15:54:29.241Z"
     }
   ],
   "locales": {
@@ -54,19 +54,19 @@
             },
             {
               "label": "Benzina 95 — Germania",
-              "value": "1,919 EUR/l",
+              "value": "1,921 EUR/l",
               "detail": "media regionale: minimo 1,890 EUR/l, 9 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Germania",
-              "value": "2,169 EUR/l",
-              "detail": "media regionale: minimo 2,149 EUR/l, 9 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2,166 EUR/l",
+              "detail": "media regionale: minimo 2,129 EUR/l, 9 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -88,7 +88,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "ZH",
@@ -129,19 +129,19 @@
             },
             {
               "label": "Petrol 95 — Germany",
-              "value": "1.919 EUR/l",
+              "value": "1.921 EUR/l",
               "detail": "regional average: lowest 1.890 EUR/l, 9 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Germany",
-              "value": "2.169 EUR/l",
-              "detail": "regional average: lowest 2.149 EUR/l, 9 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2.166 EUR/l",
+              "detail": "regional average: lowest 2.129 EUR/l, 9 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -163,7 +163,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "ZH",
@@ -204,19 +204,19 @@
             },
             {
               "label": "Benzin 95 — Deutschland",
-              "value": "1.919 EUR/l",
+              "value": "1.921 EUR/l",
               "detail": "regionaler Durchschnitt: tiefster Preis 1.890 EUR/l, 9 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Deutschland",
-              "value": "2.169 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.149 EUR/l, 9 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2.166 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 2.129 EUR/l, 9 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -238,7 +238,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "ZH",
@@ -279,19 +279,19 @@
             },
             {
               "label": "Essence 95 — Allemagne",
-              "value": "1,919 EUR/l",
+              "value": "1,921 EUR/l",
               "detail": "moyenne régionale : prix le plus bas 1,890 EUR/l, 9 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Allemagne",
-              "value": "2,169 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,149 EUR/l, 9 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2,166 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 2,129 EUR/l, 9 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [
@@ -313,7 +313,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

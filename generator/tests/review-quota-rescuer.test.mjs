@@ -816,7 +816,14 @@ test('il wiring reagisce al completamento dei consumer e rilascia reservation es
   assert.match(workflow, /PR ❌ check fixer \(bounded, check richiesto rosso su PR bot\)/);
   assert.match(workflow, /review-quota-rescuer\.mjs/);
   assert.match(workflow, /github\.event\.workflow_run\.conclusion != 'skipped'[\s\S]*github\.event\.workflow_run\.conclusion != 'cancelled'/);
-  assert.match(workflow, /concurrency:\n\s+group: review-quota-rescuer\n\s+cancel-in-progress: false/);
+  assert.match(workflow, /concurrency:\n\s+group: review-quota-rescuer-\$\{\{ github\.event_name == 'workflow_run' && 'wr' \|\| 'scan' \}\}\n\s+cancel-in-progress: false/);
+  // schedule/dispatch (scansione rate-limit) non condividono il gruppo con workflow_run.
+  const groupExpr = workflow.match(/group: (review-quota-rescuer-\$\{\{[^\n]*\}\})/)[1];
+  const groupFor = (eventName) => groupExpr.replace(/\$\{\{([\s\S]*)\}\}/, (_m, expr) => (
+    eval(expr.replace(/github\.event_name/g, JSON.stringify(eventName))) // eslint-disable-line no-eval
+  ));
+  assert.notEqual(groupFor('schedule'), groupFor('workflow_run'));
+  assert.equal(groupFor('schedule'), groupFor('workflow_dispatch'));
   assert.match(tests, /HEAD_SHA: \$\{\{ steps\.resolve\.outputs\.head_sha \}\}/);
   assert.match(tests, /Pre-flight — Codex lane quota telemetry/);
   assert.match(tests, /CODEX_FALLBACK_MODE: '1'/);

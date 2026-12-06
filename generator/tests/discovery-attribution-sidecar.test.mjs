@@ -63,7 +63,7 @@ test('selected signal-led discovery attribution reaches the run report and artic
   assert.match(createArticleSource, /RUN_REPORT\.topicCandidateAttribution = null;/);
   assert.match(createArticleSource, /function isTrendBackedDiscoveryCandidate\(candidate\)/);
   assert.match(createArticleSource, /candidate\?\.source === 'trends'/);
-  assert.match(createArticleSource, /attachTrendEvidenceToCandidates\(candidates, headlineSimilarity\)/);
+  assert.match(createArticleSource, /attachTrendEvidenceToCandidates\(candidates, trendSignalSimilarity\)/);
   assert.match(createArticleSource, /Number\(pool\.perSource\?\.trends\)/);
   assert.match(createArticleSource, /Number\(pool\.perSource\?\.trendSignals\)/);
   assert.equal((createArticleSource.match(/trends=\$\{trendsWithEvidence\} trendSignals=\$\{trendSignals\}/gu) || []).length, 2);

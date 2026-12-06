@@ -4,12 +4,12 @@
   "section": "canton-ti",
   "canton": "TI",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "6ae3c1dba8db60f34bd89d6a19fb2efbd585664d12e9674d737e82cc8e6f4557",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "738784a27db571b98214e392375a1e068f04a5d68210b46249420ea7e4c1da50",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "193",
+          "value": "201",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,69 +33,69 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "Winter Season Opening",
-              "detail": "Fiore di pietra, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64186"
+              "label": "AperòJazz - Alfredo Ferrario Trio",
+              "detail": "Ristorante Teatro Dimitri, Locarno",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65281"
             },
             {
-              "label": "Mercatino benefico di Mario",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65123"
+              "label": "Too good to die - Second hand market",
+              "detail": "Bellini Bar, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65164"
             },
             {
-              "label": "La magia del Natale arriva a Tenero-Contra!",
-              "detail": "Piazza Canevascini, Tenero-Contra",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65082"
-            },
-            {
-              "label": "Ultra – oltre l'arte e il design",
-              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65161"
-            },
-            {
-              "label": "Le spampezie di Prato Leventina",
-              "detail": "Museo di Leventina, Giornico",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65173"
-            },
-            {
-              "label": "Aline d'Auria - Mai più, tra poco, spesso, un tempo.",
-              "detail": "Casa Rotonda",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64617"
-            },
-            {
-              "label": "Planetario",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63445"
-            },
-            {
-              "label": "Robot - Esposizione interattiva",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63442"
-            },
-            {
-              "label": "Basquiat: atmosfere natalizie - Atelier",
+              "label": "Escape room... con Cézanne! - Evento speciale",
               "detail": "Museo in erba, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65226"
             },
             {
-              "label": "Sake Discovery Day",
-              "detail": "Antico Grotto Ticino, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64732"
+              "label": "Dune - Torna al cinema!",
+              "detail": "Cinema Iride, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65213"
+            },
+            {
+              "label": "Treno di San Nicolao",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/64188"
+            },
+            {
+              "label": "Jambo san Nicolao",
+              "detail": "Sala teatro parrocchia, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65291"
+            },
+            {
+              "label": "Concerto dell'attesa",
+              "detail": "Centro Cittadella, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65150"
+            },
+            {
+              "label": "Il maghetto",
+              "detail": "Teatro Tan, Biasca",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65244"
+            },
+            {
+              "label": "A cena dal Maestro",
+              "detail": "Cinema Teatro, Chiasso",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65198"
+            },
+            {
+              "label": "Concerto di Gala Civica Filarmonica di Bellinzona",
+              "detail": "Teatro Sociale, Bellinzona",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65032"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/ticino/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -142,10 +142,10 @@
           "date": "2026-09-16T01:17:21.635Z"
         },
         {
-          "title": "Teatro di Locarno: chiesti più fondi agli enti pubblici",
-          "url": "/articoli-frontaliere/teatro-locarno-fondi-pubblici/",
-          "excerpt": "A Locarno, l’assemblea annuale dell’Associazione «Amici del Teatro di Locarno» ha riunito giovedì sera oltre cento soci nel teatro cittadino.",
-          "date": "2026-10-09T23:43:17.647Z"
+          "title": "Sagra dell'uva a Mendrisio: bilancio positivo",
+          "url": "/articoli-frontaliere/sagra-uva-mendrisio-bilancio/",
+          "excerpt": "Bilancio positivo per la 70ª Sagra dell'uva di Mendrisio: stimate 20-25mila persone e nessun intervento di rilievo per la sicurezza.",
+          "date": "2026-09-27T18:44:48.773Z"
         }
       ],
       "latestCantonArticles": [],
@@ -163,7 +163,7 @@
           "url": "/articoli-frontaliere/eventi-weekend-ticino/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "TI",
@@ -173,7 +173,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "193",
+          "value": "201",
           "note": "from the site’s events calendar"
         }
       ],
@@ -184,69 +184,69 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "Inter Season Opening",
-              "detail": "Fiore di pietra, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64186"
+              "label": "AperòJazz – Alfredo Ferrario Trio",
+              "detail": "Ristorante Teatro Dimitri, Locarno",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65281"
             },
             {
-              "label": "Mario's charity market",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65123"
+              "label": "Too good to die – Second-hand market",
+              "detail": "Bellini Bar, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65164"
             },
             {
-              "label": "The magic of Christmas is coming to Tenero-Contra!",
-              "detail": "Piazza Canevascini, Tenero-Contra",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65082"
-            },
-            {
-              "label": "Ultra – beyond art and design",
-              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65161"
-            },
-            {
-              "label": "The “Spampezie” of Prato Leventina",
-              "detail": "Museo di Leventina, Giornico",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65173"
-            },
-            {
-              "label": "Aline d 'Auria - Never again, soon, often, once.",
-              "detail": "Casa Rotonda",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64617"
-            },
-            {
-              "label": "Planetarium",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63445"
-            },
-            {
-              "label": "Robot - Interactive Display",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63442"
-            },
-            {
-              "label": "Basquiat: Christmas vibes – Workshop",
+              "label": "Escape room... with Cézanne! - Special event",
               "detail": "Museo in erba, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65226"
             },
             {
-              "label": "Sake Discover Da",
-              "detail": "Antico Grotto Ticino, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64732"
+              "label": "Dune – Back to the cinema!",
+              "detail": "Cinema Iride, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65213"
+            },
+            {
+              "label": "San Nicolao Train",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/64188"
+            },
+            {
+              "label": "Hello, St. Nicholas",
+              "detail": "Sala teatro parrocchia, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65291"
+            },
+            {
+              "label": "Concert of Expectation",
+              "detail": "Centro Cittadella, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65150"
+            },
+            {
+              "label": "The Little Wizard",
+              "detail": "Teatro Tan, Biasca",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65244"
+            },
+            {
+              "label": "Dinner with the Maestro",
+              "detail": "Cinema Teatro, Chiasso",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65198"
+            },
+            {
+              "label": "Gala Concert by the Bellinzona Civic Philharmonic Orchestra",
+              "detail": "Teatro Sociale, Bellinzona",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65032"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/ticino/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -293,10 +293,10 @@
           "date": "2026-09-16T01:17:21.635Z"
         },
         {
-          "title": "Teatro di Locarno: more funding sought from public authorities",
-          "url": "/en/cross-border-articles/locarno-theatre-public-funding/",
-          "excerpt": "After the artistic presentation, the discussion focused on the prospects for the programming of Teatro di Locarno.",
-          "date": "2026-10-09T23:43:17.647Z"
+          "title": "Grape Festival in Mendrisio: positive outcome",
+          "url": "/en/cross-border-articles/mendrisio-grape-festival-results/",
+          "excerpt": "Positive outcome for the 70th Mendrisio Grape Festival: an estimated 20,000–25,000 people and no major security interventions.",
+          "date": "2026-09-27T18:44:48.773Z"
         }
       ],
       "latestCantonArticles": [],
@@ -314,7 +314,7 @@
           "url": "/en/cross-border-articles/weekend-events-ticino/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "TI",
@@ -324,7 +324,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "193",
+          "value": "201",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -335,69 +335,69 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "Eröffnung der Wintersaison",
-              "detail": "Fiore di pietra, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64186"
+              "label": "AperòJazz – Alfredo Ferrario Trio",
+              "detail": "Ristorante Teatro Dimitri, Locarno",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65281"
             },
             {
-              "label": "Marios Wohltätigkeitsmarkt",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65123"
+              "label": "Too good to die – Second-Hand-Markt",
+              "detail": "Bellini Bar, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65164"
             },
             {
-              "label": "Die Magie von Weihnachten kommt nach Tenero-Contra!",
-              "detail": "Piazza Canevascini, Tenero-Contra",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65082"
-            },
-            {
-              "label": "Ultra – Jenseits von Kunst und Design",
-              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65161"
-            },
-            {
-              "label": "Die Spampezzien aus Prato Leventina",
-              "detail": "Museo di Leventina, Giornico",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65173"
-            },
-            {
-              "label": "Aline d 'Auria - Nie wieder, bald, oft, einst.",
-              "detail": "Casa Rotonda",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64617"
-            },
-            {
-              "label": "Planetarium",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63445"
-            },
-            {
-              "label": "Roboter - Interaktive Ausstellung",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63442"
-            },
-            {
-              "label": "Basquiat: Weihnachtsstimmung – Atelier",
+              "label": "Escape Room … mit Cézanne! – Sonderveranstaltung",
               "detail": "Museo in erba, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65226"
             },
             {
-              "label": "Sake-Entdeckungstag",
-              "detail": "Antico Grotto Ticino, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64732"
+              "label": "Dune – Zurück ins Kino!",
+              "detail": "Cinema Iride, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65213"
+            },
+            {
+              "label": "Zug von San Nicolao",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/64188"
+            },
+            {
+              "label": "Jambo, Sankt Nikolaus",
+              "detail": "Sala teatro parrocchia, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65291"
+            },
+            {
+              "label": "Konzert der Erwartung",
+              "detail": "Centro Cittadella, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65150"
+            },
+            {
+              "label": "Der kleine Zauberer",
+              "detail": "Teatro Tan, Biasca",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65244"
+            },
+            {
+              "label": "Zum Abendessen beim Meister",
+              "detail": "Cinema Teatro, Chiasso",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65198"
+            },
+            {
+              "label": "Galakonzert der Stadtphilharmonie von Bellinzona",
+              "detail": "Teatro Sociale, Bellinzona",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65032"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/tessin/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -444,10 +444,10 @@
           "date": "2026-09-16T01:17:21.635Z"
         },
         {
-          "title": "Teatro di Locarno: Mehr Mittel von den öffentlichen Stellen gefordert",
-          "url": "/de/grenzgaenger-artikel/theater-locarno-oeffentliche-gelder/",
-          "excerpt": "Nach der künstlerischen Präsentation konzentrierte sich die Diskussion auf die Perspektiven der Programmgestaltung des Teatro di Locarno.",
-          "date": "2026-10-09T23:43:17.647Z"
+          "title": "Traubenfest in Mendrisio: positive Bilanz",
+          "url": "/de/grenzgaenger-artikel/traubenfest-mendrisio-bilanz/",
+          "excerpt": "Positive Bilanz für das 70. Traubenfest von Mendrisio: schätzungsweise 20-25 Tausend Personen und kein nennenswerter Sicherheitseinsatz.",
+          "date": "2026-09-27T18:44:48.773Z"
         }
       ],
       "latestCantonArticles": [],
@@ -465,7 +465,7 @@
           "url": "/de/grenzgaenger-artikel/wochenend-veranstaltungen-tessin/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "TI",
@@ -475,7 +475,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "193",
+          "value": "201",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -486,69 +486,69 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "Ouverture de la saison d’hiver",
-              "detail": "Fiore di pietra, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64186"
+              "label": "ApéroJazz - Alfredo Ferrario Trio",
+              "detail": "Ristorante Teatro Dimitri, Locarno",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65281"
             },
             {
-              "label": "Boutique caritative de Mario",
-              "detail": "Via Lavizzari 10, Bellinzona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65123"
+              "label": "Too good to die - Marché de l’occasion",
+              "detail": "Bellini Bar, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65164"
             },
             {
-              "label": "La magie de Noël arrive à Tenero-Contra !",
-              "detail": "Piazza Canevascini, Tenero-Contra",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65082"
-            },
-            {
-              "label": "Ultra – au-delà de l’art et du design",
-              "detail": "Galleria Sacchetti c/o Centro di Cultura e d'Arte Ascona, Ascona",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65161"
-            },
-            {
-              "label": "Les « spampezie » de Prato Leventina",
-              "detail": "Museo di Leventina, Giornico",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65173"
-            },
-            {
-              "label": "Aline d'Auria - Plus jamais, bientôt, souvent, depuis longtemps.",
-              "detail": "Casa Rotonda",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64617"
-            },
-            {
-              "label": "Planétarium",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63445"
-            },
-            {
-              "label": "Robot - Exposition interactive",
-              "detail": "L'ideatorio, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/63442"
-            },
-            {
-              "label": "Basquiat : atmosphères de Noël - Atelier",
+              "label": "Escape room... avec Cézanne ! - Événement spécial",
               "detail": "Museo in erba, Lugano",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/65225"
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65226"
             },
             {
-              "label": "Journée de découverte du saké",
-              "detail": "Antico Grotto Ticino, Mendrisio",
-              "date": "2026-12-05",
-              "url": "https://www.tio.ch/agenda/day/20261205/64732"
+              "label": "Dune - Retour au cinéma !",
+              "detail": "Cinema Iride, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65213"
+            },
+            {
+              "label": "Train de San Nicolao",
+              "detail": "Fiore di pietra, Mendrisio",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/64188"
+            },
+            {
+              "label": "Bonjour, Saint-Nicolas !",
+              "detail": "Sala teatro parrocchia, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65291"
+            },
+            {
+              "label": "Concert de l’attente",
+              "detail": "Centro Cittadella, Lugano",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65150"
+            },
+            {
+              "label": "\"le Sorcier\".",
+              "detail": "Teatro Tan, Biasca",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65244"
+            },
+            {
+              "label": "Dîner chez le Maestro",
+              "detail": "Cinema Teatro, Chiasso",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65198"
+            },
+            {
+              "label": "Concert de gala de l’Orchestre philharmonique de Bellinzone",
+              "detail": "Teatro Sociale, Bellinzona",
+              "date": "2026-12-06",
+              "url": "https://www.tio.ch/agenda/day/20261206/65032"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/tessin/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -595,10 +595,10 @@
           "date": "2026-09-16T01:17:21.635Z"
         },
         {
-          "title": "Théâtre de Locarno : vous avez demandé plus de fonds aux organismes publics",
-          "url": "/fr/articles-frontalier/theatre-locarno-fonds-publics/",
-          "excerpt": "A Locarno, la réunion annuelle de l'association «Amis du Théâtre de Locarno» a réuni jeudi soir plus d'une centaine de membres au théâtre municipal.",
-          "date": "2026-10-09T23:43:17.647Z"
+          "title": "Fête du raisin à Mendrisio : bilan positif",
+          "url": "/fr/articles-frontalier/fete-raisin-mendrisio-bilan/",
+          "excerpt": "Bilan positif pour la 70e Fête du raisin de Mendrisio : 20-25 mille personnes estimées et aucune intervention notable pour la sécurité.",
+          "date": "2026-09-27T18:44:48.773Z"
         }
       ],
       "latestCantonArticles": [],
@@ -616,7 +616,7 @@
           "url": "/fr/articles-frontalier/evenements-week-end-tessin/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

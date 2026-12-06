@@ -180,9 +180,18 @@ function readLocaleMap(source, open, label) {
     fail(label, `separatore mancante dopo ${property.key}`);
   }
 
-  const missing = ARTICLE_SLUG_LOCALES.filter((locale) => !Object.prototype.hasOwnProperty.call(fields, locale));
-  if (missing.length > 0) fail(label, `locali mancanti: ${missing.join(', ')}`);
-  return { fields: Object.fromEntries(ARTICLE_SLUG_LOCALES.map((locale) => [locale, fields[locale]])), end: index };
+  // L'italiano e' la lingua sorgente e resta obbligatorio. Le altre possono
+  // mancare in un articolo pubblicato in parte (decisione 17: dopo 3 tentativi
+  // falliti si pubblica l'IT con le lingue verificate): la riga porta solo le
+  // lingue che esistono, e chi la legge non deve indovinare le altre.
+  if (!Object.prototype.hasOwnProperty.call(fields, 'it')) fail(label, 'locali mancanti: it');
+  return {
+    fields: Object.fromEntries(
+      ARTICLE_SLUG_LOCALES.filter((locale) => Object.prototype.hasOwnProperty.call(fields, locale))
+        .map((locale) => [locale, fields[locale]]),
+    ),
+    end: index,
+  };
 }
 
 /**

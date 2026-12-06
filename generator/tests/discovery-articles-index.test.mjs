@@ -54,6 +54,8 @@ function publishedSection(overrides = {}) {
     registry,
     paths,
     slugMap: slugs,
+    // Obbligatorio: i test che non riguardano i corpi dichiarano «ogni pagina esiste».
+    hasLocalePage: () => true,
     fallbackReasons: {
       'fallback-locale': { de: 'provisional fallback' },
     },
@@ -124,6 +126,28 @@ function publishedSection(overrides = {}) {
 }
 
 describe('discovery article index projection', () => {
+  test('an article with a de slug and meta but no de body is not announced in de; without the predicate the build throws', () => {
+    const base = publishedSection();
+    // Esempio inventato: il corpo de manca solo per `trend-article`.
+    const hasLocalePage = (id, locale) => !(id === 'trend-article' && locale === 'de');
+    const build = (section) => buildDiscoveryArticlesIndex({
+      commit: 'a'.repeat(40),
+      generatedAt: '2026-11-05T10:00:00.000Z',
+      sections: [section],
+    });
+    const trend = build({ ...base, hasLocalePage }).articles.find((article) => article.id === 'trend-article');
+    assert.ok(trend, 'l\'articolo resta annunciato nelle altre lingue');
+    assert.deepEqual(Object.keys(trend.url).sort(), ['en', 'fr', 'it']);
+    assert.equal(trend.title.de, undefined);
+    assert.equal(trend.excerpt.de, undefined);
+    const full = build(base).articles.find((article) => article.id === 'trend-article');
+    assert.deepEqual(Object.keys(full.url).sort(), ['de', 'en', 'fr', 'it'], 'con tutte le pagine la proiezione e\' quella di prima');
+
+    const { hasLocalePage: _dropped, ...withoutPredicate } = base;
+    assert.throws(() => build(withoutPredicate), /hasLocalePage e' obbligatorio/);
+    assert.throws(() => build({ ...base, hasLocalePage: null }), /hasLocalePage e' obbligatorio/);
+  });
+
   test('includes only published, attributed articles with genuinely localized fields', () => {
     const payload = buildDiscoveryArticlesIndex({
       commit: 'a'.repeat(40),

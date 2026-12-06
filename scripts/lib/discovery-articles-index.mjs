@@ -224,6 +224,9 @@ function safeLocalizedFields(section, article, slugRows, localeRows) {
     slugRows,
     section.shadowed instanceof Set ? section.shadowed : new Set(),
     fallbackReasons,
+    // Obbligatorio (lancia se manca): regola «pagina emessa», costruita per
+    // sezione da `sectionLocalePagePredicate`.
+    section.hasLocalePage,
   );
 
   for (const { locale, prefix, slug } of publishedLocales) {
@@ -249,7 +252,8 @@ function safeLocalizedFields(section, article, slugRows, localeRows) {
  *
  * Each section has:
  *   { name, registry, sidecars: Map<id, sidecar>, paths, slugMap,
- *     fallbackReasons, metaByLocale: { it/en/de/fr: Map<id, {title,excerpt}> } }
+ *     fallbackReasons, hasLocalePage(articleId, locale) (obbligatorio),
+ *     metaByLocale: { it/en/de/fr: Map<id, {title,excerpt}> } }
  *
  * @param {object} input
  * @param {string} input.commit

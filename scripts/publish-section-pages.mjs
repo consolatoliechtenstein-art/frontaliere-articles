@@ -85,7 +85,7 @@ import { scanTopLevelArticleRecords } from './lib/article-registry-reader.mjs';
 import { createEngineCorpusView } from './lib/engine-corpus-view.mjs';
 import { sanitizeHtmlDocument } from './lib/sanitize-control-chars.mjs';
 import { reportStrippedControlChars } from '../generator/scripts/lib/control-char-write-report.mjs';
-import { activeCorpusCoreMap, sectionSourceSurfaces } from './lib/corpus-sections.mjs';
+import { activeCorpusCoreMap, archiveSlugsForLocale, articleHasLocalePage, createBodyPresence, sectionSourceSurfaces } from './lib/corpus-sections.mjs';
 import { assertHubLocaleSlug, assertHubTopicEntries } from './lib/assert-hub-locale-slug.mjs';
 import { EDGE_SECTION_REGISTRY_FILE, SECTION_REGISTRY_FILE, sectionRoutes, validateEdgeSectionRegistry } from './lib/section-registry.mjs';
 import {
@@ -648,14 +648,32 @@ function readGitFile(rootDir, revision, rel) {
   });
 }
 
-/** URL canonici articolo di una release, derivati da registry + slug map. */
-export function articleReleasePages(section, { ids, slugs }) {
+/**
+ * URL canonici articolo di una release, derivati da registry + slug map.
+ *
+ * Una lingua e' una pagina solo se la riga dell'articolo ha il suo slug: il
+ * ripiego sull'id vale SOLO per un articolo senza riga nella mappa (il registro
+ * non lo descrive). Se la riga c'e' e la lingua manca, quella lingua non ha
+ * pagina e `obsoleteArticlePages` ne toglie la vecchia URL. `hasLocalePage`
+ * (opzionale, `(id, locale) => boolean`) aggiunge la regola «pagina emessa»
+ * (slug E corpo della lingua, corpus-sections.mjs); senza, vale lo slug.
+ *
+ * `historicalIdFallback: true` e' la regola STORICA, quella di main prima di
+ * questa PR: una riga senza la lingua ripiega comunque sull'id. Serve per lo
+ * snapshot della release PRECEDENTE, che deve descrivere le URL che il codice
+ * di allora emetteva davvero, altrimenti `obsoleteArticlePages` non le vede e
+ * non le toglie dal CDN. La regola nuova vale solo per lo snapshot corrente.
+ */
+export function articleReleasePages(section, { ids, slugs, hasLocalePage = null, historicalIdFallback = false }) {
   const routes = new Map(normalizedSectionRoutes(section).map((route) => [route.locale, route]));
   const pages = [];
   for (const id of ids) {
+    const row = slugs[id];
+    const hasRow = !historicalIdFallback && row !== undefined && row !== null;
     for (const locale of RELEASE_LOCALES) {
-      const slug = slugs[id]?.[locale] ?? id;
+      const slug = hasRow ? row[locale] : (row?.[locale] ?? id);
       if (typeof slug !== 'string' || !slug.trim()) continue;
+      if (hasRow && hasLocalePage !== null && !hasLocalePage(id, locale)) continue;
       const route = routes.get(locale);
       const canonicalPath = `${route.prefix}/${slug}/`.replace(/\/+/g, '/');
       if (!/^\/[a-z0-9][a-z0-9/-]*\/$/.test(canonicalPath) || canonicalPath.includes('..')) {
@@ -742,9 +760,18 @@ export function articleReleaseSnapshot(rootDir, section, revision = null) {
   if (!ids.length) {
     throw new Error(`${section}: release ${revision ?? 'working tree'} ha registry/slugs incoerenti (registro vuoto, slug non vuoti)`);
   }
+  // La regola «pagina emessa» (slug e corpo, niente ripiego sull'id per una
+  // lingua mancante di una riga) si applica alla release CORRENTE (albero di
+  // lavoro, dove stanno i corpi). La release PRECEDENTE, letta da git, usa la
+  // regola STORICA di main (ripiego sull'id): e' l'insieme di URL che il codice
+  // di allora ha emesso, e `obsoleteArticlePages` toglie solo cio' che la
+  // corrente non annuncia piu'.
+  const hasBody = revision ? null : createBodyPresence(fs, path, rootDir, source.bodyDir, RELEASE_LOCALES);
   return articleReleasePages(section, {
     ids,
     slugs,
+    hasLocalePage: hasBody ? (id, locale) => articleHasLocalePage(id, locale, slugs, hasBody) : null,
+    historicalIdFallback: Boolean(revision),
   });
 }
 
@@ -763,16 +790,36 @@ function archiveArticleIds(metaSource, slugSource, slugConst) {
 
 /** Archive `/tutti/` + page-N URLs emitted by the shared archive renderer. */
 export function archiveReleasePages(section, input) {
-  const articleIds = Array.isArray(input)
-    ? new Set(input.map((page) => page.id).filter(Boolean))
+  // Per lingua: l'archivio impagina solo gli articoli che hanno una pagina in
+  // QUELLA lingua. Una lingua che perde articoli parziali puo' scendere di una
+  // pagina, e annunciare la page-N che non esiste sarebbe una 404 nella release.
+  const articleIdsByLocale = Array.isArray(input)
+    ? (() => {
+      const byLocale = new Map(RELEASE_LOCALES.map((locale) => [locale, new Set()]));
+      for (const page of input) {
+        if (!page.id) continue;
+        // Una voce senza lingua (un semplice `{ id }`) vale per tutte.
+        for (const locale of byLocale.has(page.locale) ? [page.locale] : RELEASE_LOCALES) byLocale.get(locale).add(page.id);
+      }
+      return byLocale;
+    })()
     : (() => {
       if (input.slugSource === null) throw new Error(`${section}: archivio senza slug map`);
-      return archiveArticleIds(input.metaSource, input.slugSource, input.slugConst);
+      const ids = archiveArticleIds(input.metaSource, input.slugSource, input.slugConst);
+      const rows = isEmptySlugMap(input.slugSource, input.slugConst)
+        ? {}
+        : parseArticleUrlSlugs(input.slugSource, input.slugConst);
+      // Solo la riga slug: i corpi non sono leggibili da una release in git, e
+      // nascono insieme allo slug (vedi articleRowHasLocale).
+      return new Map(RELEASE_LOCALES.map((locale) => [
+        locale,
+        archiveSlugsForLocale(ids, rows, locale, () => true),
+      ]));
     })();
-  const totalPages = Math.max(1, Math.ceil(articleIds.size / ARTICLES_PAGE_SIZE));
   const routes = new Map(normalizedSectionRoutes(section).map((route) => [route.locale, route]));
   return RELEASE_LOCALES.flatMap((locale) => {
     const route = routes.get(locale);
+    const totalPages = Math.max(1, Math.ceil(articleIdsByLocale.get(locale).size / ARTICLES_PAGE_SIZE));
     return Array.from({ length: totalPages }, (_, index) => {
       const page = index + 1;
       const suffix = page === 1 ? `/${CANTON_ARCHIVE_ALL_SLUG[locale]}/` : `/${CANTON_ARCHIVE_ALL_SLUG[locale]}/page-${page}/`;

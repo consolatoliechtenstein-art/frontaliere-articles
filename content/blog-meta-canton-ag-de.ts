@@ -111,6 +111,9 @@ const blogMetaCantonAgDe: Record<string, string> = {
     'blog.article.argovia-uso-gomma-polizia.title': 'Aargau: Nein zur systematischen Erfassung von Gummischrot-Einsätzen',
     'blog.article.argovia-uso-gomma-polizia.excerpt': 'Zwischen 2023 und 2025 setzte die Aargauer Polizei Gummischrot fünfmal ein, stets im Zusammenhang mit Spielen des FC Aarau oder des FC Baden.',
     'blog.article.argovia-uso-gomma-polizia.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.argovia-servizi-premi-2027.title': 'Aargau: kostenlose Heimfahrten und Antrag auf Prämienverbilligung bis 2026',
+    'blog.article.argovia-servizi-premi-2027.excerpt': 'Das Portal bietet Online-Dienste des Kantons und der Aargauer Gemeinden.',
+    'blog.article.argovia-servizi-premi-2027.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonAgDe;

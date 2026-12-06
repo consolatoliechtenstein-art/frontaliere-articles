@@ -109,8 +109,19 @@ jobs:
     # A livello di JOB e non di workflow: un job saltato dall'`if` sopra non
     # entra nel gruppo, quindi non puo' sfrattare la run pending di un trigger
     # utile (con `cancel-in-progress: false` GitHub ne tiene una sola).
+    #
+    # Un gruppo PER TRIGGER: con un gruppo unico ogni `workflow_run` in coda
+    # sfrattava il tick `schedule` pending (GitHub tiene una sola run in
+    # attesa per gruppo), e la scansione rate-limit, che gira solo su
+    # schedule/dispatch, non partiva mai (schedule 47607570018 `cancelled`,
+    # PR #96/#106/#140 rimaste rosse). Il parallelo fra i due gruppi e' sicuro:
+    # ogni rerun del rescuer generale e' preceduto da `runQuotaLease` (lease
+    # per PR esclusivo) e dal marker `requested` per HEAD; la scansione
+    # rate-limit non e' mai eseguita dal percorso `workflow_run`, ha i suoi
+    # marker per HEAD e un `gh run rerun` su una run gia' rilanciata fallisce
+    # senza effetti (e' gestito come `failed`).
     concurrency:
-      group: review-quota-rescuer
+      group: review-quota-rescuer-${{ github.event_name == 'workflow_run' && 'wr' || 'scan' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10

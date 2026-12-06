@@ -4,12 +4,12 @@
   "section": "canton-appenzello",
   "canton": "APPENZELLO",
   "topic": "eventi",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "d5411dcea0bb8518d8545aad67f1c6e714b4c61c5ecab46bf890b9a69f1f2649",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "8336d01a166d602e7cb5b7785d7ef3e6188e6f48d447c666863f14e289d1d490",
   "blocks": [
     {
       "id": "prossimi-eventi",
-      "updatedAt": "2026-12-04T12:37:38.762Z",
+      "updatedAt": "2026-12-05T23:23:08.635Z",
       "keyFacts": 1
     }
   ],
@@ -22,7 +22,7 @@
       "keyFacts": [
         {
           "label": "Eventi in calendario nei prossimi 14 giorni",
-          "value": "19",
+          "value": "17",
           "note": "dall’agenda eventi del sito"
         }
       ],
@@ -33,46 +33,34 @@
           "description": "Appuntamenti in calendario sul territorio, dall’agenda eventi del sito, in ordine di data.",
           "items": [
             {
-              "label": "40° Mercatino dell'Avvento di Trogen",
-              "detail": "Landsgemeindeplatz, Trogen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+              "label": "Municipio di Schwänberg - Visita guidata gratuita",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
               "label": "Mercatino di Natale a Windegg, Herisau",
-              "detail": "Windegg, Herisau",
-              "date": "2026-12-05",
+              "detail": "Windegg, Herisau — in corso, ultimo giorno: 6 dicembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
-            },
-            {
-              "label": "Konzert mit \"Flückigers & Huber\"",
-              "detail": "Urwaldhaus, Rehetobel",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
             },
             {
               "label": "Finestra d'Avvento",
               "detail": "Urnäsch — in corso, ultimo giorno: 24 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
             },
             {
               "label": "Degustazione notturna",
               "detail": "Wienacht — in corso, ultimo giorno: 13 dicembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — in corso, ultimo giorno: 9 dicembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
-            },
-            {
-              "label": "Municipio di Schwänberg - Visita guidata gratuita",
-              "detail": "Altes Rathaus Schwänberg, Herisau",
               "date": "2026-12-06",
-              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
               "label": "Maria Empfängnis",
@@ -90,11 +78,23 @@
               "detail": "Appenzell",
               "date": "2026-12-10",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
+            },
+            {
+              "label": "Simon Enzler",
+              "detail": "Teufen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/simon-enzler-2/"
+            },
+            {
+              "label": "Kunz Live in Appenzell",
+              "detail": "Schulhaus Gringel, Appenzell",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kunz-live-in-appenzell/"
             }
           ],
           "sourceName": "Agenda eventi di Frontaliere Ticino",
           "sourceUrl": "/eventi/appenzello/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -122,7 +122,7 @@
           "url": "/eventi/appenzello/questo-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "APPENZELLO",
@@ -132,7 +132,7 @@
       "keyFacts": [
         {
           "label": "Events scheduled in the next 14 days",
-          "value": "19",
+          "value": "17",
           "note": "from the site’s events calendar"
         }
       ],
@@ -143,46 +143,34 @@
           "description": "Upcoming events in the area, from the site’s events calendar, in date order.",
           "items": [
             {
-              "label": "40th Trogen Advent Market",
-              "detail": "Landsgemeindeplatz, Trogen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+              "label": "Old Town Hall Schwänberg - Free tour",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
               "label": "Christchindli Market in Windegg, Herisau",
-              "detail": "Windegg, Herisau",
-              "date": "2026-12-05",
+              "detail": "Windegg, Herisau — ongoing, last day: 6 December 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
-            },
-            {
-              "label": "Konzert mit \"Flückigers & Huber\"",
-              "detail": "Urwaldhaus, Rehetobel",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
             },
             {
               "label": "Advent window",
               "detail": "Urnäsch — ongoing, last day: 24 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
             },
             {
               "label": "How(h)night tasting",
               "detail": "Wienacht — ongoing, last day: 13 December 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — ongoing, last day: 9 December 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
-            },
-            {
-              "label": "Old Town Hall Schwänberg - Free tour",
-              "detail": "Altes Rathaus Schwänberg, Herisau",
               "date": "2026-12-06",
-              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
               "label": "Immaculate Conception",
@@ -200,11 +188,23 @@
               "detail": "Appenzell",
               "date": "2026-12-10",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
+            },
+            {
+              "label": "Simon Enzler",
+              "detail": "Teufen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/simon-enzler-2/"
+            },
+            {
+              "label": "Kunz Live in Appenzell",
+              "detail": "Schulhaus Gringel, Appenzell",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kunz-live-in-appenzell/"
             }
           ],
           "sourceName": "Frontaliere Ticino events calendar",
           "sourceUrl": "/en/events/appenzell/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -232,7 +232,7 @@
           "url": "/en/events/appenzell/this-weekend/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "APPENZELLO",
@@ -242,7 +242,7 @@
       "keyFacts": [
         {
           "label": "Veranstaltungen in den nächsten 14 Tagen",
-          "value": "19",
+          "value": "17",
           "note": "aus dem Veranstaltungskalender der Website"
         }
       ],
@@ -253,46 +253,34 @@
           "description": "Anstehende Termine im Gebiet aus dem Veranstaltungskalender der Website, nach Datum geordnet.",
           "items": [
             {
-              "label": "40. Trogener Adventsmarkt",
-              "detail": "Landsgemeindeplatz, Trogen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+              "label": "Altes Rathaus Schwänberg - Freie Besichtigung",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
               "label": "Christchindlimarkt in der Windegg Herisau",
-              "detail": "Windegg, Herisau",
-              "date": "2026-12-05",
+              "detail": "Windegg, Herisau — läuft, letzter Tag: 6. Dezember 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
-            },
-            {
-              "label": "Konzert mit \"Flückigers & Huber\"",
-              "detail": "Urwaldhaus, Rehetobel",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
             },
             {
               "label": "Adventsfenster",
               "detail": "Urnäsch — läuft, letzter Tag: 24. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
             },
             {
               "label": "Wie(h)nachts-Degustation",
               "detail": "Wienacht — läuft, letzter Tag: 13. Dezember 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — läuft, letzter Tag: 9. Dezember 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
-            },
-            {
-              "label": "Altes Rathaus Schwänberg - Freie Besichtigung",
-              "detail": "Altes Rathaus Schwänberg, Herisau",
               "date": "2026-12-06",
-              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
               "label": "Mariä Empfängnis",
@@ -310,11 +298,23 @@
               "detail": "Appenzell",
               "date": "2026-12-10",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
+            },
+            {
+              "label": "Simon Enzler",
+              "detail": "Teufen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/simon-enzler-2/"
+            },
+            {
+              "label": "Kunz Live in Appenzell",
+              "detail": "Schulhaus Gringel, Appenzell",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kunz-live-in-appenzell/"
             }
           ],
           "sourceName": "Veranstaltungskalender von Frontaliere Ticino",
           "sourceUrl": "/de/veranstaltungen/appenzell/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -342,7 +342,7 @@
           "url": "/de/veranstaltungen/appenzell/dieses-wochenende/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "APPENZELLO",
@@ -352,7 +352,7 @@
       "keyFacts": [
         {
           "label": "Événements prévus dans les 14 prochains jours",
-          "value": "19",
+          "value": "17",
           "note": "d’après l’agenda du site"
         }
       ],
@@ -363,46 +363,34 @@
           "description": "Rendez-vous à venir sur le territoire, tirés de l’agenda du site, par ordre de date.",
           "items": [
             {
-              "label": "40e marché de l'Avent de Trogen",
-              "detail": "Landsgemeindeplatz, Trogen",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/40-mercatino-dellavvento-di-trogen/"
+              "label": "Ancienne mairie de Schwänberg - Visite libre",
+              "detail": "Altes Rathaus Schwänberg, Herisau",
+              "date": "2026-12-06",
+              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
             },
             {
               "label": "Marché de Noël de Windegg à Herisau",
-              "detail": "Windegg, Herisau",
-              "date": "2026-12-05",
+              "detail": "Windegg, Herisau — en cours, dernier jour : 6 décembre 2026",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/christchindlimarkt-in-der-windegg-herisau/"
-            },
-            {
-              "label": "Konzert mit \"Flückigers & Huber\"",
-              "detail": "Urwaldhaus, Rehetobel",
-              "date": "2026-12-05",
-              "url": "https://www.myswitzerland.com/en-ch/experiences/events/konzert-mit-flueckigers-huber/"
             },
             {
               "label": "Fenêtre de l'Avent",
               "detail": "Urnäsch — en cours, dernier jour : 24 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/finestra-davvento/"
             },
             {
               "label": "Dégustation de vin",
               "detail": "Wienacht — en cours, dernier jour : 13 décembre 2026",
-              "date": "2026-12-05",
+              "date": "2026-12-06",
               "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/degustazione-notturna/"
             },
             {
               "label": "Öffentliche Führung durch das 400-jährige Frauenkloster Maria der Engel",
               "detail": "Kloster Maria der Engel — en cours, dernier jour : 9 décembre 2026",
-              "date": "2026-12-05",
-              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
-            },
-            {
-              "label": "Ancienne mairie de Schwänberg - Visite libre",
-              "detail": "Altes Rathaus Schwänberg, Herisau",
               "date": "2026-12-06",
-              "url": "https://www.guidle.com/it/events/herisau/open-day-at-the-old-town-hall-in-schwaenberg_ADeLcft"
+              "url": "https://www.guidle.com/it/veranstaltungen/dies-das/appenzell/oeffentliche-fuehrung-durch-das-400-jaehrige-frauenkloster-maria-der-engel_ACfAq9n"
             },
             {
               "label": "L'Immaculée Conception",
@@ -420,11 +408,23 @@
               "detail": "Appenzell",
               "date": "2026-12-10",
               "url": "https://www.myswitzerland.com/it-ch/experiences/events/vergabe-werkbeitrag-2026-der-innerrhoder-kunststiftung/"
+            },
+            {
+              "label": "Simon Enzler",
+              "detail": "Teufen",
+              "date": "2026-12-11",
+              "url": "https://www.myswitzerland.com/it-ch/scoprire-la-svizzera/manifestazioni/simon-enzler-2/"
+            },
+            {
+              "label": "Kunz Live in Appenzell",
+              "detail": "Schulhaus Gringel, Appenzell",
+              "date": "2026-12-12",
+              "url": "https://www.myswitzerland.com/de-ch/erlebnisse/veranstaltungen/kunz-live-in-appenzell/"
             }
           ],
           "sourceName": "Agenda des événements de Frontaliere Ticino",
           "sourceUrl": "/fr/evenements/appenzell/",
-          "updatedAt": "2026-12-04T12:37:38.762Z"
+          "updatedAt": "2026-12-05T23:23:08.635Z"
         }
       ],
       "curatedArticles": [
@@ -452,7 +452,7 @@
           "url": "/fr/evenements/appenzell/ce-week-end/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

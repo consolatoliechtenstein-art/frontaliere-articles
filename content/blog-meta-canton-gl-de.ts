@@ -54,6 +54,9 @@ const blogMetaCantonGlDe: Record<string, string> = {
     'blog.article.glarona-formazione-gwaerb-ruum.title': 'Der Landrat will in die Bildung in Glarus investieren',
     'blog.article.glarona-formazione-gwaerb-ruum.excerpt': 'Die Überschrift verbindet 15 Millionen mit dem Glarner «Gwärb-Ruum»; der Landrat will trotz düsterer Prognosen nicht bei der Regierungsidee für die Bildung sparen.',
     'blog.article.glarona-formazione-gwaerb-ruum.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.glarona-fattorie-calo.title': 'Ein Drittel der Bauernhöfe im Kanton Glarus ist verschwunden',
+    'blog.article.glarona-fattorie-calo.excerpt': 'Die Südostschweiz berichtet, dass seit Beginn des Jahrtausends ein Drittel der Bauernhöfe im Kanton Glarus verschwunden ist; der Lead spricht von Betriebsaufgaben jedes Jahr.',
+    'blog.article.glarona-fattorie-calo.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonGlDe;

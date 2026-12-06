@@ -114,6 +114,16 @@
       "requestedAt": "2026-12-05T16:42:33.953Z",
       "lastFailureAt": "2026-12-05T16:42:33.953Z",
       "retryHint": "no-text"
+    },
+    {
+      "articleId": "argovia-servizi-premi-2027",
+      "title": "Argovia: rientri gratis e domanda premi entro il 2026",
+      "fallbackImage": "/images/blog/article-riduzione-premi-argovia-2027.webp",
+      "reason": "All image providers failed for article-argovia-servizi-premi-2027: openai-codex (vision gate rejected image: A generic person is clearly visible in the foreground, facing away; thi",
+      "status": "queued",
+      "failureCount": 0,
+      "requestedAt": "2026-12-06T07:36:17.653Z",
+      "lastFailureAt": "2026-12-06T07:36:17.653Z"
     }
   ]
 }

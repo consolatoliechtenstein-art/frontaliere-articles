@@ -111,6 +111,9 @@ const blogMetaCantonAppenzelloEn: Record<string, string> = {
     'blog.article.innerrhoden-giustizia-digitale.title': 'Appenzell Innerrhoden participates in digital justice',
     'blog.article.innerrhoden-giustizia-digitale.excerpt': 'Appenzell Innerrhoden participates in the digitalization of justice.',
     'blog.article.innerrhoden-giustizia-digitale.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.iniziativa-amministrazione-appenzello.title': 'Appenzell Ausserrhoden: initiative launched for efficient public administration',
+    'blog.article.iniziativa-amministrazione-appenzello.excerpt': 'The proposal aims for lasting forms of collaboration with neighboring cantons and also includes sovereign tasks such as police activities.',
+    'blog.article.iniziativa-amministrazione-appenzello.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonAppenzelloEn;

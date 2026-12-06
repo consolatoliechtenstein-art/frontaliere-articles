@@ -4,14 +4,14 @@
   "section": "canton-sg",
   "canton": "SG",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "09a62c6275fac960fb0fb90c9c669ccbfed37d51c656cfca6a0dbbc723d639d5",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "98c0d44d1c1fa11b84d7f7edeb9d4c2a9a8c97ff68e2ccdc9ee0d1ada7067b8d",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-11T15:17:45.096Z"
+      "carryUntilAt": "2026-12-12T15:54:29.241Z"
     }
   ],
   "locales": {
@@ -56,33 +56,39 @@
               "label": "Benzina 95 — Germania",
               "value": "2,019 EUR/l",
               "detail": "media regionale: minimo 2,019 EUR/l, 3 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Germania",
               "value": "2,269 EUR/l",
               "detail": "media regionale: minimo 2,269 EUR/l, 3 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Benzina 95 — Austria",
-              "value": "1,677 EUR/l",
-              "detail": "media regionale: minimo 1,673 EUR/l, 10 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,644 EUR/l",
+              "detail": "media regionale: minimo 1,637 EUR/l, 18 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "2,003 EUR/l",
-              "detail": "media regionale: minimo 1,944 EUR/l, 10 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,947 EUR/l",
+              "detail": "media regionale: minimo 1,937 EUR/l, 11 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "San Gallo: mandato per una legge sui cellulari a scuola",
+          "url": "/articoli-san-gallo/san-gallo-mandato-cellulari-scuola/",
+          "excerpt": "Il Consiglio cantonale incarica il governo di preparare una legge per vietare i cellulari nell'intero perimetro delle scuole dell'obbligo.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "Nuova legge per fermate autobus: baie separate su strade cantonali",
           "url": "/articoli-san-gallo/cambio-legge-fermate-autobus-san-gallo/",
@@ -106,12 +112,6 @@
           "url": "/articoli-san-gallo/votazione-fondo-rete-gas-wil/",
           "excerpt": "Il 29 novembre 2026 si terrà la votazione popolare sul regolamento che istituisce il fondo per la dismissione e lo smantellamento della rete del gas delle aziende tecniche di Wil, le TBW.",
           "date": "2026-11-13T12:14:26.742Z"
-        },
-        {
-          "title": "Due incidenti sulla A1: code a Goldach e St.Gallen",
-          "url": "/articoli-san-gallo/incidenti-a1-goldach-san-gallo/",
-          "excerpt": "L'11 novembre 2026 due incidenti sulla A1, a Goldach e St.Gallen, hanno causato forti rallentamenti e code nel traffico serale.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "links": [
@@ -124,7 +124,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "SG",
@@ -167,33 +167,39 @@
               "label": "Petrol 95 — Germany",
               "value": "2.019 EUR/l",
               "detail": "regional average: lowest 2.019 EUR/l, 3 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Germany",
               "value": "2.269 EUR/l",
               "detail": "regional average: lowest 2.269 EUR/l, 3 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Petrol 95 — Austria",
-              "value": "1.677 EUR/l",
-              "detail": "regional average: lowest 1.673 EUR/l, 10 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.644 EUR/l",
+              "detail": "regional average: lowest 1.637 EUR/l, 18 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Austria",
-              "value": "2.003 EUR/l",
-              "detail": "regional average: lowest 1.944 EUR/l, 10 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.947 EUR/l",
+              "detail": "regional average: lowest 1.937 EUR/l, 11 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "St. Gallen: mandate for a law on mobile phones at school",
+          "url": "/en/st-gallen-articles/st-gallen-school-phone-ban/",
+          "excerpt": "The Cantonal Council instructs the government to prepare a law to ban mobile phones throughout the grounds of compulsory schools.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "New law for bus stops: separate bays on cantonal roads",
           "url": "/en/st-gallen-articles/bus-stop-law-change-st-gallen/",
@@ -217,12 +223,6 @@
           "url": "/en/st-gallen-articles/wil-gas-network-fund-vote/",
           "excerpt": "On November 29, 2026, a popular vote will be held on the regulation establishing the fund for the decommissioning and dismantling of the gas network of Wil’s technical services, TBW.",
           "date": "2026-11-13T12:14:26.742Z"
-        },
-        {
-          "title": "Two accidents on the A1: traffic jams in Goldach and St.Gallen",
-          "url": "/en/st-gallen-articles/a1-crashes-goldach-st-gallen/",
-          "excerpt": "On November 11, 2026, two accidents on the A1, in Goldach and St.Gallen, caused heavy delays and traffic queues during the evening commute.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "links": [
@@ -235,7 +235,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "SG",
@@ -278,33 +278,39 @@
               "label": "Benzin 95 — Deutschland",
               "value": "2.019 EUR/l",
               "detail": "regionaler Durchschnitt: tiefster Preis 2.019 EUR/l, 3 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Deutschland",
               "value": "2.269 EUR/l",
               "detail": "regionaler Durchschnitt: tiefster Preis 2.269 EUR/l, 3 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Benzin 95 — Österreich",
-              "value": "1.677 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.673 EUR/l, 10 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.644 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.637 EUR/l, 18 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Österreich",
-              "value": "2.003 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.944 EUR/l, 10 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.947 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.937 EUR/l, 11 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "St. Gallen: Auftrag für ein Gesetz zu Mobiltelefonen an Schulen",
+          "url": "/de/st-gallen-artikel/st-gallen-handyverbot-schulen/",
+          "excerpt": "Der Kantonsrat beauftragt die Regierung, ein Gesetz vorzubereiten, das Mobiltelefone im gesamten Bereich der obligatorischen Schulen verbietet.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "Neues Gesetz für Bushaltestellen: separate Busbuchten auf Kantonsstraßen",
           "url": "/de/st-gallen-artikel/busstop-law-change-st-gallen/",
@@ -328,12 +334,6 @@
           "url": "/de/st-gallen-artikel/abstimmung-fonds-gasnetz-wil/",
           "excerpt": "Am 29. November 2026 findet die Volksabstimmung über das Reglement statt, mit dem der Fonds für die Stilllegung und den Rückbau des Gasnetzes der Technischen Betriebe Wil (TBW) eingerichtet wird.",
           "date": "2026-11-13T12:14:26.742Z"
-        },
-        {
-          "title": "Zwei Unfälle auf der A1: Staus in Goldach und St.Gallen",
-          "url": "/de/st-gallen-artikel/unfaelle-a1-goldach-st-gallen/",
-          "excerpt": "Am 11. November 2026 haben zwei Unfälle auf der A1 in Goldach und St.Gallen im Abendverkehr starke Verkehrsbehinderungen und Staus verursacht.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "links": [
@@ -346,7 +346,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "SG",
@@ -389,33 +389,39 @@
               "label": "Essence 95 — Allemagne",
               "value": "2,019 EUR/l",
               "detail": "moyenne régionale : prix le plus bas 2,019 EUR/l, 3 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Allemagne",
               "value": "2,269 EUR/l",
               "detail": "moyenne régionale : prix le plus bas 2,269 EUR/l, 3 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Essence 95 — Autriche",
-              "value": "1,677 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,673 EUR/l, 10 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,644 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,637 EUR/l, 18 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Autriche",
-              "value": "2,003 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,944 EUR/l, 10 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,947 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,937 EUR/l, 11 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de); E-Control Spritpreisrechner",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
       "latestCantonArticles": [
+        {
+          "title": "Saint-Gall : mandat pour une loi sur les téléphones portables à l’école",
+          "url": "/fr/articles-saint-gall/saint-gall-interdiction-telephones-ecoles/",
+          "excerpt": "Le Conseil cantonal charge le gouvernement de préparer une loi visant à interdire les téléphones portables dans l’ensemble du périmètre des écoles de la scolarité obligatoire.",
+          "date": "2026-12-05T16:42:33.480Z"
+        },
         {
           "title": "Nouvelle loi pour les arrêts de bus : baies séparées sur les routes cantonales",
           "url": "/fr/articles-saint-gall/changement-loi-arrets-bus-saint-gall/",
@@ -439,12 +445,6 @@
           "url": "/fr/articles-saint-gall/vote-fonds-reseau-gaz-wil/",
           "excerpt": "Le 29 novembre 2026 aura lieu la votation populaire sur le règlement instituant le fonds pour la mise hors service et le démantèlement du réseau de gaz des entreprises techniques de Wil, les TBW.",
           "date": "2026-11-13T12:14:26.742Z"
-        },
-        {
-          "title": "Deux accidents sur l’A1 : des embouteillages à Goldach et St.Gallen",
-          "url": "/fr/articles-saint-gall/accidents-a1-goldach-saint-gall/",
-          "excerpt": "Le 11 novembre 2026, deux accidents sur l’A1, à Goldach et St.Gallen, ont causé d’importants ralentissements et des embouteillages dans la circulation du soir.",
-          "date": "2026-11-13T11:54:52.366Z"
         }
       ],
       "links": [
@@ -457,7 +457,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }

@@ -297,8 +297,8 @@
       "reason": "Piano D22 per promuovere in modo idempotente una sezione cantonale da draft a live dopo articolo proprio, sei hub e bootstrap R2 verificati; il workflow apre una PR e non esiste un producer equivalente nel sito. 2026-10-15: #2744 adotta il guard ESM canonico via realpath coerente con #2740/#2742/#2743 e aggiunge la regressione offline import/symlink in `generator/tests/auto-live-canton-sections-main-guard.test.mjs`.",
       "baseline": {
         "site": null,
-        "corpus": "2964a09ec968c6c2",
-        "alignedAt": "2026-10-07"
+        "corpus": "87ca4de6bbdc7a63",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -657,8 +657,8 @@
       "reason": "Ricontrollo post-rebase di id globale, slug localizzato, fonte, copertura topic e contenuto, eseguito da generate-article.yml e generate-article-core.yml prima del push. Il controllo slug intercetta anche due run che partono dalla stessa mappa e scelgono la stessa traduzione prima di unirsi col rebase. Esiste solo qui perche' il push con rebase degli articoli generati vive solo nel corpus: il sito non genera articoli. Le sezioni vengono dal core, i ledger da article-surfaces.mjs.",
       "baseline": {
         "site": null,
-        "corpus": "62674c6e39e9c622",
-        "alignedAt": "2026-11-04"
+        "corpus": "6308e0559ec99b10",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1080,8 +1080,8 @@
       "reason": "Fa girare su `main` il sottoinsieme MISURATO dei gate che leggono `content/**`, e su offender apre UNA issue deduplicata sul titolo invece di rendere rossa una run. Non ha gemello sul sito e non puo' averlo: il difetto che chiude e' la scrittura diretta su `main` dei produttori di QUESTO repo (`generate-article.yml` e i suoi fratelli fanno `git push HEAD:main` — 88 articoli nelle ultime 24h), mentre sul sito il contenuto non e' versionato e nessun bot scrive su `main`. Anche la lista `CONTENT_GATES` e' topologia locale: sono file sotto `generator/tests/`, cartella che sul sito non esiste. La guardia ESM/main confronta il realpath per mantenere attiva la CLI anche via symlink; `generator/tests/content-gates-main-entrypoint.test.mjs` ne verifica offline l'import inerte e l'avvio. Non e' `corpus-only-pending` — non c'e' niente da portare di la'.",
       "baseline": {
         "site": null,
-        "corpus": "5b6c199197731c83",
-        "alignedAt": "2026-11-05"
+        "corpus": "aa1047aacf20bb12",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1601,8 +1601,8 @@
       "reason": "Il sito apre le issue di fallimento con uno step dentro ognuno dei suoi 135 workflow. Qui la scansione e' centrale: modificare i workflow di generazione (il core operativo del repo) per una preoccupazione che non e' la loro lascerebbe comunque scoperto ogni workflow nuovo. Il sito e' gia' arrivato alla stessa conclusione per il lato che CHIUDE (close-recovered, 'without wiring a per-workflow step into ~300 YAML files'): questa e' la meta' simmetrica, ed e' un candidato a risalire. Dal trasporto #1971 il monitor dichiara l'opt-in a un budget realtime bounded di 3 giorni sul filtro `created`, sufficiente a includere il queueing e le approvazioni; il workflow lo fissa esplicitamente a 4320 minuti per vincolare il budget operativo al default del detector; un deep scan retention-complete usa un override esplicito senza questo budget.",
       "baseline": {
         "site": null,
-        "corpus": "60a4ea3dc256edcd",
-        "alignedAt": "2026-09-28"
+        "corpus": "4c305d8e489cb740",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -1631,8 +1631,8 @@
       "reason": "Watchdog della pipeline di generazione: apre e richiude issue sulle run che escono `success` senza produrre articoli e sugli esiti persistenti delle copertine (fallback consecutivi o coda anziana). Sul sito non esiste e non deve: dal cutover del 2026-08-02 e il corpus a generarlo, e ogni soglia qui e misurata sui dati DI QUESTO repo (215 intervalli fra articoli, 200 run di generate-article.yml, 3.846 articoli del corpus dopo #184). Portarlo la senza rimisurare darebbe un tasso di falsi positivi diverso. Il fratello `scan-failed-runs.mjs` copre la meta opposta (`conclusion == failure`) ed e registrato a parte.",
       "baseline": {
         "site": null,
-        "corpus": "976f4273dd9ea766",
-        "alignedAt": "2026-08-14"
+        "corpus": "789d508063f71f3a",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1964,11 +1964,11 @@
     {
       "path": ".github/workflows/pr-autorebase.yml",
       "mode": "corpus-only",
-      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch GITHUB_PAT_NANAKO; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push, non li legge mai; niente npm ci; cadenza sfasata (22,52); e nessuna GitHub App per usare la merge queue nativa con l'identita' corretta. Il writer condivide conflict-handoff-writer, repo-wide e non cancellante, con il workflow autonomo conflict-handoff-reconcile.yml per serializzare create, routing e chiusura degli hand-off.",
+      "reason": "Rimosso sul sito in PR #6584 'ci: richiedi LGTM prima dell'auto-merge nativo' (2026-08-26): il sito e' passato dall'autorebase custom alla merge queue nativa di GitHub. Qui resta necessario: identita' di push/dispatch: il workflow sceglie la GitHub App frontaliere-automation quando i grant dell'installazione coprono i permessi, con il PAT del proprietario del corpus come ripiego; sparse-checkout sui path pesanti di QUESTO repo (content/ con 14.888 file, dist/, public/) invece di public/images del sito — il job fa solo merge e push, non li legge mai; niente npm ci; cadenza sfasata (22,52). Il writer condivide conflict-handoff-writer, repo-wide e non cancellante, con il workflow autonomo conflict-handoff-reconcile.yml per serializzare create, routing e chiusura degli hand-off.",
       "baseline": {
         "site": null,
-        "corpus": "ef98da20f76c33d0",
-        "alignedAt": "2026-08-31"
+        "corpus": "7b5aa88db3be6720",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1977,8 +1977,8 @@
       "reason": "Workflow autonomo schedule/workflow_dispatch e consumer unico degli hand-off di conflitto del corpus: riconcilia quelli risolti e promuove gli altri solo dopo una prova merge-tree fresca sulla stessa HEAD. Condivide il mutex repo-wide non cancellante conflict-handoff-writer con pr-autorebase, ma resta separato dal followup-drainer issue-triggered: cosi' gli eventi issues irrilevanti non occupano o sostituiscono la sola pending globale prima del filtro del job. Esporta CI_JOB_DEADLINE_EPOCH coerente col timeout reale per lasciare la riserva di runBudgetFromEnv. Il checkout è full-history (`fetch-depth: 0`) ma blobless/sparse sui tre alberi pesanti: merge-tree vede la base comune senza materializzare il corpus. Il sito non ha l'autorebase custom corpus né questa coppia di writer.",
       "baseline": {
         "site": null,
-        "corpus": "a56ea6c2d671096e",
-        "alignedAt": "2026-11-26"
+        "corpus": "d99ee6a48ffddf27",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -2786,8 +2786,8 @@
       "reason": "Le sezioni articolo viste dal pubblicatore: superfici sorgente derivate da ARTICLE_SECTION_CORE (+ corpusPath), nomi della superficie pubblicata in dist/api per tipo, politica dei pavimenti per tipo. Corpus-only perche' build-api, i pavimenti e la superficie dist/api esistono solo in questo repo; il sito consuma i JSON via HTTP.",
       "baseline": {
         "site": null,
-        "corpus": "580f18b97f61fe7e",
-        "alignedAt": "2026-10-06"
+        "corpus": "31800543da8b5596",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2956,8 +2956,8 @@
       "reason": "Legge dall'API pubblicata (manifest, slugs, meta e sitemap per sezione) gli articoli delle ALTRE sezioni e li passa a renderArticlePages come candidati dei correlati cross-sezione (F6.3a). Corpus-only: e' l'adattatore HTTP del repo pubblicatore; il sito non ha un render per sezione da nutrire e l'engine riceve i candidati come input esplicito, senza import fra i repo.",
       "baseline": {
         "site": null,
-        "corpus": "cd5481799bc8e849",
-        "alignedAt": "2026-12-05"
+        "corpus": "f9d865c1c0a34b91",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2966,8 +2966,8 @@
       "reason": "La sorgente unica dei pavimenti anti-troncamento, condivisa fra verify-api-floors.mjs e build-blog-index.mjs. Il conteggio immagini copre il catalogo e le copertine governate sotto public/images/blog, oltre agli eventuali asset governati sotto public/images/generated. Corpus-only per lo stesso motivo: i pavimenti sono derivati dai file sorgente degli articoli, che esistono solo in questo repo.",
       "baseline": {
         "site": null,
-        "corpus": "08b806da4017d729",
-        "alignedAt": "2026-10-06"
+        "corpus": "457a616d2b03511e",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2985,9 +2985,9 @@
       "mode": "identical",
       "reason": "Configura l'identità PAT/App esplicita per i push diretti a main e delega a clear-checkout-git-credentials.sh la rimozione degli extraheader di actions/checkout.",
       "baseline": {
-        "site": "34e65376f84e62cd",
-        "corpus": "34e65376f84e62cd",
-        "alignedAt": "2026-10-01"
+        "site": "92424069ef5fee7f",
+        "corpus": "92424069ef5fee7f",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3013,9 +3013,9 @@
       "path": "scripts/lib/main-push-guard.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "94d48b761db18e45",
-        "corpus": "94d48b761db18e45",
-        "alignedAt": "2026-10-20"
+        "site": "647ef04fa419d811",
+        "corpus": "647ef04fa419d811",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3073,8 +3073,8 @@
       "reason": "Resolver per-record dei conflitti sui registri append-only del corpus (#255, #281, #285). Il sito non ha un file omonimo: la' l'append-only si ripara con scripts/lib/resolve-append-conflicts.sh, che toglie i marker e tiene ENTRAMBI i lati e poi valida — una politica che qui sarebbe sbagliata, perche' sul boundary che git produce davvero (a meta' entry, misurato) quel 'tieni entrambi' salda due articoli in un oggetto solo. Questo unisce i RECORD confrontando i due documenti interi e rifiuta di scrivere cio' che non sa dimostrare sano. Se un giorno il sito volesse la stessa politica, si porta e diventa `identical`.",
       "baseline": {
         "site": null,
-        "corpus": "51e0fe627ad6fae0",
-        "alignedAt": "2026-08-14"
+        "corpus": "23673552a64a63f1",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3734,8 +3734,8 @@
       "reason": "La sezione cantonale vista da create-article.mjs (P6b del piano sezioni cantonali): voci di ARTICLE_SECTION_CONFIGS per le 24 sezioni `kind: canton` del core (path di registro, slug, meta e corpi da ARTICLE_SECTION_CORE_ALL, profilo da generator/data/canton-sections.json), gate D16 (`enabled` nel profilo o CANTON_ARTICLE_SECTIONS_ENABLED da Remote Config), stato per sezione D18 sotto data/sections/<id>/ e i suoi argomenti per rebase-onto-remote.sh, scheletri dei file al primo articolo, lessico di ammissione DE/FR e testi di prompt del cantone. Corpus-only: la generazione e il profilo editoriale vivono solo qui; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "3ba3bca3b1d68c07",
-        "alignedAt": "2026-11-28"
+        "corpus": "744d232ece7f593e",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -4970,9 +4970,9 @@
       "mode": "identical",
       "reason": "Trasporto dal main del sito delle due regole contestuali aggiunte dopo la baseline: attesa alla dogana di Chiasso e concorsi pubblici nel Ticino. Il gemello resta identical e viene verificato byte-per-byte; il digest del SiteShellContract viene riallineato nello stesso cambiamento.",
       "baseline": {
-        "site": "db57b2b00b178d67",
-        "corpus": "db57b2b00b178d67",
-        "alignedAt": "2026-10-25"
+        "site": "935cbf4ce4f89a53",
+        "corpus": "935cbf4ce4f89a53",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -5001,7 +5001,7 @@
         "sitePath": "tests/articles-shell-contract-fingerprint.json",
         "corpusPath": "host/shell-contract-fingerprint.json",
         "scalarFields": 23,
-        "sha256": "542453af7b836d2a0e3bbfe6a4a4407d5264a030edcf6bc2eb28d104c6dd1435"
+        "sha256": "012dcc8c58203d204b3fa306859f946443424bdc07936b8d4a3cf42b9a25144e"
       }
     },
     {
@@ -5218,9 +5218,10 @@
       "mode": "adapted",
       "reason": "Impronta SHA-256 dei 23 campi scalari di SiteShellContract, prodotta e verificata da host/tests/shell-contract-fingerprint.test.mjs. Il gemello del sito e' tests/articles-shell-contract-fingerprint.json, ma i digest differiscono intenzionalmente: il sito registra gli URL globali stabili e la shell host include i nomi content-addressed degli asset. La dichiarazione scalarFingerprint su host/constants.ts confronta separatamente entrambi i valori.",
       "baseline": {
-        "site": "07dff33436897cea",
-        "corpus": "3315ded6873f0829",
-        "alignedAt": "2026-12-01"
+        "site": "b404c146b86eb562",
+        "corpus": "d73e28ab7b940156",
+        "alignedAt": "2026-12-06",
+        "forcedAt": "2026-12-06T01:52:11.422Z"
       }
     },
     {
@@ -5404,8 +5405,8 @@
       "reason": "Sitemap-XML builder estratto da scripts/build-api.mjs (issue #138 item 1), cosi' e' importabile sotto un node --test puro (nessun import .ts) per un test comportamentale reale. Il sito non ha un file omonimo: costruisce le sue sitemap con un renderer diverso (build-plugins/ogPagesPlugin.ts), non con questo script.",
       "baseline": {
         "site": null,
-        "corpus": "5feedc1fc12196a5",
-        "alignedAt": "2026-10-06"
+        "corpus": "0563d00dfc9e2ca3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6220,8 +6221,8 @@
       "reason": "Gate fail-closed della completezza dei body localizzati: confronta ogni file e campo EN/DE/FR con la sorgente italiana prima della pubblicazione. Vive solo nel corpus perché la sorgente content/blog-body/** non viene trasportata come file nel sito; il sito riceve il JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "ffdcbf4f356fa1cb",
-        "alignedAt": "2026-09-30"
+        "corpus": "e8f252f31f6dace2",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6380,8 +6381,8 @@
       "reason": "Il lock di transazione delle 9 scritture di `registerArticleFiles()` (issue #562). Nasce qui e resta qui per due ragioni indipendenti. (1) Il difetto e' operativo SOLO su questo repo: dopo il cutover del 2026-08-02 il gemello del sito `scripts/create-article.mjs` non produce piu' articoli, quindi la' non esiste una registrazione multi-file che un kill possa spezzare a meta' — stessa premessa gia' argomentata per `source-url-ledger.mjs`, e per la stessa ragione NON e' `corpus-only-pending`: non c'e' un lavoro da tracciare sul sito, e una issue li' aprirebbe una PR del fixer su un percorso morto. (2) I bersagli che il lock confronta sono i path del CORPUS (`SECTION.slugDataFile`, `SECTION.registryFile`, `services/locales/...` riscritti da `corpusPath()`): sul sito quei path sono il repo stesso. Il modulo e' tenuto puro — solo builtin `node:fs`/`node:path`, nessun import da create-article.mjs — quindi resta copiabile senza adattamenti se un giorno il sito tornasse a generare. La meta' che vive dentro `create-article.mjs` (`registerLockTargets`/`resolveRegisterLockAtStartup`) e' li' perche' dipende da `SECTION`, e quel file e' gia' `adapted`.",
       "baseline": {
         "site": null,
-        "corpus": "d2b40f5b6c230d3c",
-        "alignedAt": "2026-09-04"
+        "corpus": "aa44916682b35a37",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6451,8 +6452,8 @@
       "reason": "Parser statico e controllo fail-closed della mappa degli slug localizzati, riusati dal writer, dal repair degli esonimi, dal gate post-rebase, dal fast-publisher per preservare il proprietario corrente delle URL e dai test del corpus. La mappa e' mutata solo dalla pipeline del corpus; il sito consuma i JSON HTTP e non esegue questi writer. Modulo builtin-Node per mantenere i gate eseguibili senza npm ci.",
       "baseline": {
         "site": null,
-        "corpus": "9b61003d228e4f6a",
-        "alignedAt": "2026-11-04"
+        "corpus": "96621b4666ddc208",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6589,8 +6590,8 @@
       "reason": "Workflow zero-Claude che osserva la fine dei consumer e il cron per riattivare le review PR differite dal lease condiviso. Il sito non possiede questo lease ne' questo consumer, quindi non esiste un gemello da portare. Dal 2026-09-25 passa `REVIEW_RATE_LIMIT_SCAN` per limitare la lettura dei run `tests` rossi per rate limit ai tick cron/dispatch e ai completamenti di `tests`. Dal 2026-10-16 lo scan quota e' separato dal rescuer PAT: gira solo su cron/dispatch con `GITHUB_TOKEN` built-in, `checks:read` e `actions:write`; il rescuer generale non esegue lo scan quota. Prima delle API legge `rate_limit` (fuori quota) e, se `core` o `graphql` sono a zero, rinvia lo scan al tick successivo usando i reset reali. 2026-12-05: il completamento `success` di `tests` non avvia piu' il job (solo `failure`/`timed_out`); le altre sorgenti restano su ogni conclusione utile perche' il loro completamento libera lo slot di review. 2026-12-05: il rescuer usa il token d'installazione della GitHub App (conio solo su `main`, scelto solo se concede `actions` e `contents`+`pull_requests` in scrittura) con il PAT come riserva per run e, su un rifiuto del token, per singola chiamata; il giro con il solo `GITHUB_TOKEN` non eredita ne' PAT ne' App.",
       "baseline": {
         "site": null,
-        "corpus": "ff79e948968f99dc",
-        "alignedAt": "2026-12-05"
+        "corpus": "5a26832c41bb82f3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7608,9 +7609,9 @@
       "path": "scripts/ci/guard-main-tree-shrink.mjs",
       "mode": "identical",
       "baseline": {
-        "site": "6e5b0eecb97ac3e8",
-        "corpus": "6e5b0eecb97ac3e8",
-        "alignedAt": "2026-10-19"
+        "site": "622c6da6e0b72b0f",
+        "corpus": "622c6da6e0b72b0f",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7690,8 +7691,38 @@
       "reason": "Persistenza e recovery per sezione delle traduzioni mancanti dopo che la bozza italiana ha superato il fact-check. Il generatore e il suo stato vivono nel corpus; il sito riceve solo articoli completi attraverso l’API JSON e non esegue questo helper.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-28"
+        "corpus": "5d6591b59257aef0",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "scripts/lib/retired-article-slugs.mjs",
+      "mode": "corpus-only",
+      "reason": "Slug localizzati di un articolo ritirato (it obbligatoria, le altre lingue facoltative): unica definizione per il comando di ritiro e per il lettore delle tombstone, cosi' un articolo pubblicato in parte (decisione 17) si ritira con gli slug che ha davvero. Vive nel corpus: il ritiro e' un comando del repo pubblicatore, il sito non lo esegue.",
+      "baseline": {
+        "site": null,
+        "corpus": "86df814fc478d12c",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "scripts/ci/expected-locale-articles.mjs",
+      "mode": "corpus-only",
+      "reason": "Atteso per lingua del passo «Validate what was rendered» di fast-publish-article: ricava dalla riga slug e dai body quali articoli devono avere la pagina in ciascuna lingua (regola «pagina = slug + body»), cosi' una pubblicazione parziale non pretende la pagina della lingua mancante. Vive nel corpus: lo usa solo il workflow del repo pubblicatore.",
+      "baseline": {
+        "site": null,
+        "corpus": "ef65412748ef9fc1",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/partial-translation-publish.mjs",
+      "mode": "corpus-only",
+      "reason": "Pubblicazione parziale delle traduzioni (decisione 17): piano, strip della lingua incompleta, record di ripresa con backoff 1h/6h/24h/giorno e scadenza a 7 giorni, «aggiungi lingua» sulla riga slug esistente. Il generatore e il suo stato vivono nel corpus; il sito riceve solo l'API JSON e legge una riga parziale come «lingua non pubblicata» (nessuna pagina, nessun hreflang).",
+      "baseline": {
+        "site": null,
+        "corpus": "04bfb37d6bcb1663",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7700,8 +7731,8 @@
       "reason": "Checkpoint temporaneo e ripristino/staging dei soli draft traduzione validati quando generate-article.yml o generate-article-core.yml scartano il checkout dopo timeout o errore. Il checkpoint vive in RUNNER_TEMP, mentre il draft validato rientra nello stato per-sezione del corpus; il sito non esegue questo recovery.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-28"
+        "corpus": "38fdbeae0d23fb7a",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7912,8 +7943,8 @@
       "reason": "Proiezione publisher che legge registry e sidecar del corpus e pubblica l’indice localizzato degli articoli discovery. Il sito consuma l’artefatto HTTP e non importa questo modulo.",
       "baseline": {
         "site": null,
-        "corpus": "233c1dea7dab4923",
-        "alignedAt": "2026-11-05"
+        "corpus": "1fd30721aa5b73f2",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7975,6 +8006,26 @@
         "site": null,
         "corpus": "34f5aa88c285dcea",
         "alignedAt": "2026-12-01"
+      }
+    },
+    {
+      "path": "scripts/ci/select-github-token.mjs",
+      "mode": "corpus-only",
+      "reason": "Sceglie per un workflow il token di scrittura o lettura: l'installation token della GitHub App frontaliere-automation se i permessi concessi dall'installazione (APP_TOKEN_PERMISSIONS, scritti da mint-app-token.mjs) coprono quelli richiesti, altrimenti il PAT operativo CORPUS_RUNTIME_PAT con un warning nel log, mai un fallimento del job. Serve a spostare dal bucket REST del PAT dell'owner i consumatori che non hanno bisogno della sua identita'. Sul sito non esiste: li' gli APP_TOKEN sono usati direttamente con GITHUB_TOKEN come ripiego, e il gate sender di issue-fix accetta l'App, qui no.",
+      "baseline": {
+        "site": null,
+        "corpus": "17b6a2d71a2b44ad",
+        "alignedAt": "2026-12-05"
+      }
+    },
+    {
+      "path": "scripts/ci/lib/gh-read-token.mjs",
+      "mode": "corpus-only",
+      "reason": "Instrada le chiamate gh di sola lettura su GH_READ_TOKEN lasciando le mutazioni su GH_TOKEN (allow-list: nel dubbio e' una scrittura). Usato da scan-generation-health e reconcile-conflict-handoffs, che leggono molto e per cui la scrittura richiede l'identita' dell'owner o un evento issues che il GITHUB_TOKEN non emette.",
+      "baseline": {
+        "site": null,
+        "corpus": "6b394eb422a2babd",
+        "alignedAt": "2026-12-05"
       }
     },
     {
