@@ -4,14 +4,14 @@
   "section": "canton-basilea",
   "canton": "BASILEA",
   "topic": "carburanti",
-  "updatedAt": "2026-12-05T13:03:56.566Z",
-  "contentHash": "3968fddce5427bec801c86a3b83ce56a957ec2671518d5ceb9031323e5bedcbb",
+  "updatedAt": "2026-12-06T09:25:21.311Z",
+  "contentHash": "ea1d82a272f38f27070917fa52057ad8daec01fc89f3a1b9566170e3c4fc8f85",
   "blocks": [
     {
       "id": "prezzi-carburanti",
-      "updatedAt": "2026-12-04T15:17:45.096Z",
+      "updatedAt": "2026-12-05T15:54:29.241Z",
       "keyFacts": 2,
-      "carryUntilAt": "2026-12-11T13:48:19.000Z"
+      "carryUntilAt": "2026-12-12T10:31:08.000Z"
     }
   ],
   "locales": {
@@ -55,30 +55,30 @@
             {
               "label": "Benzina 95 — Francia",
               "value": "1,961 EUR/l",
-              "detail": "media regionale: minimo 1,879 EUR/l, 97 stazioni rilevate",
-              "date": "2026-12-04T13:48:19.000Z"
+              "detail": "media regionale: minimo 1,879 EUR/l, 94 stazioni rilevate",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Diesel — Francia",
-              "value": "2,080 EUR/l",
-              "detail": "media regionale: minimo 1,979 EUR/l, 105 stazioni rilevate",
-              "date": "2026-12-04T13:48:19.000Z"
+              "value": "2,079 EUR/l",
+              "detail": "media regionale: minimo 1,980 EUR/l, 103 stazioni rilevate",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Benzina 95 — Germania",
-              "value": "1,885 EUR/l",
-              "detail": "media regionale: minimo 1,859 EUR/l, 7 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,912 EUR/l",
+              "detail": "media regionale: minimo 1,899 EUR/l, 7 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Germania",
-              "value": "2,109 EUR/l",
-              "detail": "media regionale: minimo 2,079 EUR/l, 7 stazioni rilevate",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2,123 EUR/l",
+              "detail": "media regionale: minimo 2,099 EUR/l, 7 stazioni rilevate",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
@@ -124,7 +124,7 @@
           "url": "/compara-servizi/cambio-franco-euro/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "en": {
       "canton": "BASILEA",
@@ -166,30 +166,30 @@
             {
               "label": "Petrol 95 — France",
               "value": "1.961 EUR/l",
-              "detail": "regional average: lowest 1.879 EUR/l, 97 stations surveyed",
-              "date": "2026-12-04T13:48:19.000Z"
+              "detail": "regional average: lowest 1.879 EUR/l, 94 stations surveyed",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2.080 EUR/l",
-              "detail": "regional average: lowest 1.979 EUR/l, 105 stations surveyed",
-              "date": "2026-12-04T13:48:19.000Z"
+              "value": "2.079 EUR/l",
+              "detail": "regional average: lowest 1.980 EUR/l, 103 stations surveyed",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Petrol 95 — Germany",
-              "value": "1.885 EUR/l",
-              "detail": "regional average: lowest 1.859 EUR/l, 7 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.912 EUR/l",
+              "detail": "regional average: lowest 1.899 EUR/l, 7 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Germany",
-              "value": "2.109 EUR/l",
-              "detail": "regional average: lowest 2.079 EUR/l, 7 stations surveyed",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2.123 EUR/l",
+              "detail": "regional average: lowest 2.099 EUR/l, 7 stations surveyed",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
@@ -235,7 +235,7 @@
           "url": "/en/service-comparison/chf-eur-exchange-rate/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "de": {
       "canton": "BASILEA",
@@ -277,30 +277,30 @@
             {
               "label": "Benzin 95 — Frankreich",
               "value": "1.961 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.879 EUR/l, 97 erfasste Tankstellen",
-              "date": "2026-12-04T13:48:19.000Z"
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.879 EUR/l, 94 erfasste Tankstellen",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Diesel — Frankreich",
-              "value": "2.080 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.979 EUR/l, 105 erfasste Tankstellen",
-              "date": "2026-12-04T13:48:19.000Z"
+              "value": "2.079 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.980 EUR/l, 103 erfasste Tankstellen",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Benzin 95 — Deutschland",
-              "value": "1.885 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 1.859 EUR/l, 7 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1.912 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 1.899 EUR/l, 7 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Deutschland",
-              "value": "2.109 EUR/l",
-              "detail": "regionaler Durchschnitt: tiefster Preis 2.079 EUR/l, 7 erfasste Tankstellen",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2.123 EUR/l",
+              "detail": "regionaler Durchschnitt: tiefster Preis 2.099 EUR/l, 7 erfasste Tankstellen",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
@@ -346,7 +346,7 @@
           "url": "/de/service-vergleich/chf-eur-wechselkurs/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     },
     "fr": {
       "canton": "BASILEA",
@@ -388,30 +388,30 @@
             {
               "label": "Essence 95 — France",
               "value": "1,961 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,879 EUR/l, 97 stations relevées",
-              "date": "2026-12-04T13:48:19.000Z"
+              "detail": "moyenne régionale : prix le plus bas 1,879 EUR/l, 94 stations relevées",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Diesel — France",
-              "value": "2,080 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,979 EUR/l, 105 stations relevées",
-              "date": "2026-12-04T13:48:19.000Z"
+              "value": "2,079 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,980 EUR/l, 103 stations relevées",
+              "date": "2026-12-05T10:31:08.000Z"
             },
             {
               "label": "Essence 95 — Allemagne",
-              "value": "1,885 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 1,859 EUR/l, 7 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "1,912 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 1,899 EUR/l, 7 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             },
             {
               "label": "Diesel — Allemagne",
-              "value": "2,109 EUR/l",
-              "detail": "moyenne régionale : prix le plus bas 2,079 EUR/l, 7 stations relevées",
-              "date": "2026-12-04T15:17:45.096Z"
+              "value": "2,123 EUR/l",
+              "detail": "moyenne régionale : prix le plus bas 2,099 EUR/l, 7 stations relevées",
+              "date": "2026-12-05T15:54:29.241Z"
             }
           ],
           "sourceName": "BFS/UST — LIK prezzi medi di energia e carburanti (OPEN-BY; attribuzione obbligatoria); prix-carburants.gouv.fr — flux instantané (Licence Ouverte); Tankerkönig / MTS-K — CC BY 4.0 (https://creativecommons.tankerkoenig.de)",
-          "updatedAt": "2026-12-04T15:17:45.096Z"
+          "updatedAt": "2026-12-05T15:54:29.241Z"
         }
       ],
       "curatedArticles": [],
@@ -457,7 +457,7 @@
           "url": "/fr/comparaison-services/taux-change-chf-eur/"
         }
       ],
-      "updatedAt": "2026-12-05T13:03:56.566Z"
+      "updatedAt": "2026-12-06T09:25:21.311Z"
     }
   }
 }
