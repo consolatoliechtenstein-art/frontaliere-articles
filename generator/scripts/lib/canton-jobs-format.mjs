@@ -1108,15 +1108,16 @@ export function numericExpressions(text, locale = 'it') {
 
 /**
  * Come `numericExpressions`, ma ogni espressione porta anche `after`: i caratteri che la seguono nel testo
- * (per leggerne l'unita': «48 ore», «7 giorni»). Le componenti di date e orari non hanno `after`.
+ * (per leggerne l'unita': «48 ore», «7 giorni») e `before`: quelli che la precedono (per leggere «nel 2026»).
+ * Le componenti di date e orari non hanno ne' `after` ne' `before`.
  *
- * @returns {Array<{ value: string, after: string }>}
+ * @returns {Array<{ value: string, after: string, before: string }>}
  */
 function scanNumbers(text, locale = 'it') {
   const out = [];
   const thousandsSep = locale === 'en' ? ',' : '.';
   const value = String(text ?? '').replace(DATE_TIME_RX, (match) => {
-    for (const part of match.match(/\d+/g)) out.push({ value: stripLeadingZeros(part), after: '' });
+    for (const part of match.match(/\d+/g)) out.push({ value: stripLeadingZeros(part), after: '', before: '' });
     return ' ';
   });
 
@@ -1173,10 +1174,10 @@ function scanNumbers(text, locale = 'it') {
     const b = rendered[i + 1];
     if (b && !b.signed && /^\s*[–—-]\s*$/.test(value.slice(a.end, b.start))) {
       const unit = a.percent || b.percent ? '%' : '';
-      out.push({ value: `${a.number}-${b.number}${unit}`, after: value.slice(b.end, b.end + 16) });
+      out.push({ value: `${a.number}-${b.number}${unit}`, after: value.slice(b.end, b.end + 16), before: value.slice(Math.max(0, a.start - 24), a.start) });
       i += 1;
     } else {
-      out.push({ value: `${a.number}${a.percent ? '%' : ''}`, after: value.slice(a.end, a.end + 16) });
+      out.push({ value: `${a.number}${a.percent ? '%' : ''}`, after: value.slice(a.end, a.end + 16), before: value.slice(Math.max(0, a.start - 24), a.start) });
     }
   }
   return out;
@@ -1190,8 +1191,11 @@ const intOf = (digits) => stripLeadingZeros(String(digits));
  * I FATTI NUMERICI del formato, letti dalle sole righe-dato del SOURCE CONTENT (le stesse che
  * `buildJobsFormatSourceContent` scrive dal digest), ciascuno col suo tipo:
  *   - `counts`: conteggi di annunci (nuovi, di agenzia, mostrati, per comune, professione, datore, crescita, soglie);
- *   - `hours`: la durata del periodo osservato, in ore;
- *   - `days`: i giorni del confronto di crescita;
+ *   - `hours`, `days`, `weeks`: le DURATE dichiarate dal dato, ciascuna nella sua unita': la finestra osservata
+ *     (in ore, e in giorni se e' un multiplo di 24) e i giorni del confronto di crescita con il periodo che
+ *     coprono insieme (7 + 7 = 14 giorni); ogni durata e' convertita solo in unita' intere («168 ore» = 7 giorni
+ *     = 1 settimana, «14 giorni» = 2 settimane). Altre durate non sono fatti;
+ *   - `years`: gli anni delle date del dato (la data della run e quelle degli annunci);
  *   - `dates` (`YYYY-MM-DD`) e `times` (`HH:MM`): le sole date e ore indicate dal dato;
  *   - `names`: i nomi (titoli, datori, comuni, professioni) che contengono una cifra.
  * Le cifre del TESTO della fonte che non sono fatti (indici dell'elenco, componenti di date, parti di nomi)
@@ -1199,13 +1203,14 @@ const intOf = (digits) => stripLeadingZeros(String(digits));
  * data o un nome della fonte scritti per intero.
  *
  * @param {string} source
- * @returns {{ counts: Set<string>, hours: Set<string>, days: Set<string>, dates: Set<string>, times: Set<string>, names: string[] }}
+ * @returns {{ counts: Set<string>, hours: Set<string>, days: Set<string>, weeks: Set<string>, years: Set<string>, dates: Set<string>, times: Set<string>, names: string[] }}
  */
 export function jobsFormatFacts(source) {
   const text = String(source ?? '');
   const counts = new Set();
   const hours = new Set();
   const days = new Set();
+  const weeks = new Set();
   const dates = new Set();
   const times = new Set();
   const names = new Set();
@@ -1231,7 +1236,6 @@ export function jobsFormatFacts(source) {
   for (const m of text.matchAll(/^ {2}- (.+): (\d+) contro (\d+)$/gm)) { addName(m[1]); addCount(m[2]); addCount(m[3]); }
   for (const m of text.matchAll(/^ {2}- (.+): (\d+) (?:annuncio|annunci)$/gm)) { addName(m[1]); addCount(m[2]); }
   const trend = first(/^- Professioni in crescita rispetto alla settimana prima \(annunci ancora attivi comparsi negli ultimi (\d+) giorni contro i (\d+) precedenti\):$/m);
-  if (trend) { days.add(intOf(trend[1])); days.add(intOf(trend[2])); }
 
   const read = first(/^Dato: .* letto il (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2}) \(UTC\)$/m);
   if (read) { dates.add(read[1]); addTime(read[2], read[3]); }
@@ -1247,28 +1251,40 @@ export function jobsFormatFacts(source) {
     addName(m[1]); addName(m[2]); addName(m[3]);
     dates.add(m[4]);
   }
-  return { counts, hours, days, dates, times, names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) };
+
+  // Le durate dichiarate (in giorni, per le conversioni): la finestra e i periodi del confronto di crescita,
+  // piu' il periodo che coprono insieme. Convertite solo quando il risultato e' un intero.
+  const spanDays = new Set();
+  if (period && Number(period[7]) % 24 === 0) spanDays.add(Number(period[7]) / 24);
+  const trendDays = trend ? [Number(trend[1]), Number(trend[2])] : [];
+  for (const d of trendDays) spanDays.add(d);
+  if (trendDays.length) spanDays.add(trendDays[0] + trendDays[1]);
+  for (const d of spanDays) {
+    days.add(String(d));
+    hours.add(String(d * 24));
+    if (d % 7 === 0) weeks.add(String(d / 7));
+  }
+  const years = new Set([...dates].map((iso) => String(Number(iso.slice(0, 4)))));
+  return { counts, hours, days, weeks, years, dates, times, names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) };
 }
 
+// Nomi interi e abbreviati dei mesi in it, en, de, fr, con e senza accento (la chiave di confronto e' `foldText`).
 const MONTH_NAMES = {
-  1: ['gennaio', 'january', 'januar', 'janner', 'janvier'],
-  2: ['febbraio', 'february', 'februar', 'fevrier'],
-  3: ['marzo', 'march', 'marz', 'mars'],
-  4: ['aprile', 'april', 'avril'],
-  5: ['maggio', 'may', 'mai'],
-  6: ['giugno', 'june', 'juni', 'juin'],
-  7: ['luglio', 'july', 'juli', 'juillet'],
-  8: ['agosto', 'august', 'aout'],
-  9: ['settembre', 'september', 'septembre'],
-  10: ['ottobre', 'october', 'oktober', 'octobre'],
-  11: ['novembre', 'november'],
-  12: ['dicembre', 'december', 'dezember', 'decembre'],
+  1: ['gennaio', 'gen', 'january', 'jan', 'januar', 'jänner', 'janner', 'jän', 'janvier', 'janv'],
+  2: ['febbraio', 'feb', 'february', 'februar', 'février', 'fevrier', 'févr', 'fevr'],
+  3: ['marzo', 'mar', 'march', 'märz', 'marz', 'mär', 'mrz', 'mars'],
+  4: ['aprile', 'apr', 'april', 'avril', 'avr'],
+  5: ['maggio', 'mag', 'may', 'mai'],
+  6: ['giugno', 'giu', 'june', 'jun', 'juni', 'juin'],
+  7: ['luglio', 'lug', 'july', 'jul', 'juli', 'juillet', 'juil'],
+  8: ['agosto', 'ago', 'august', 'aug', 'août', 'aout'],
+  9: ['settembre', 'set', 'september', 'sep', 'sept', 'septembre'],
+  10: ['ottobre', 'ott', 'october', 'oct', 'oktober', 'okt', 'octobre'],
+  11: ['novembre', 'nov', 'november'],
+  12: ['dicembre', 'dic', 'december', 'dec', 'dezember', 'dez', 'décembre', 'decembre', 'déc'],
 };
-const MONTH_BY_NAME = new Map(Object.entries(MONTH_NAMES).flatMap(([n, names]) => names.map((name) => [name, Number(n)])));
-// I nomi dei mesi con e senza accento (`février`/`fevrier`, `März`/`Marz`, `août`/`aout`, `Jänner`/`Janner`).
-const MONTH_ALT = [...MONTH_BY_NAME.keys()]
-  .flatMap((name) => [name, name.replace('fevrier', 'février').replace('aout', 'août').replace('marz', 'märz').replace('janner', 'jänner').replace('decembre', 'décembre')])
-  .filter((v, i, a) => a.indexOf(v) === i)
+const MONTH_BY_NAME = new Map(Object.entries(MONTH_NAMES).flatMap(([n, names]) => names.map((name) => [foldText(name), Number(n)])));
+const MONTH_ALT = Object.values(MONTH_NAMES).flat()
   .sort((a, b) => b.length - a.length)
   .join('|');
 const DAY_SUFFIX = '(?:\\.|º|°|er|st|nd|rd|th)?';
@@ -1276,7 +1292,7 @@ const TEXT_DATE_DMY_RX = new RegExp(
   `(?<![\\d.,/-])(?:(\\d{1,2})${DAY_SUFFIX}\\s*(?:-|–|—|al|bis|au|to|and|e|et)\\s+)?(\\d{1,2})${DAY_SUFFIX}\\s+(?:of\\s+|di\\s+|de\\s+)?(${MONTH_ALT})(?![\\p{L}])\\.?(?:,?\\s+(\\d{4})(?!\\d))?`,
   'giu',
 );
-const TEXT_DATE_MDY_RX = new RegExp(`(?<![\\p{L}])(${MONTH_ALT})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)(?:,?\\s+(\\d{4})(?!\\d))?`, 'giu');
+const TEXT_DATE_MDY_RX = new RegExp(`(?<![\\p{L}])(${MONTH_ALT})(?![\\p{L}])\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)(?:,?\\s+(\\d{4})(?!\\d))?`, 'giu');
 const ISO_DATE_RX = /(?<![\d.,/-])(\d{4})-(\d{1,2})-(\d{1,2})(?![\d])/g;
 const SLASH_DATE_RX = /(?<![\d.,/-])(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?![\d])/g;
 const CLOCK_RX = /(?<![\d.,:])(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])/g;
@@ -1332,19 +1348,29 @@ function withoutSourceNames(text, facts) {
 
 const HOUR_UNIT_RX = /^[\s-]*(?:ore|ora|h|std|stunden?|hours?|heures?)(?![\p{L}])/iu;
 const DAY_UNIT_RX = /^[\s-]*(?:giorni|giorno|tage|tagen|tag|days?|jours?)(?![\p{L}])/iu;
+const WEEK_UNIT_RX = /^[\s-]*(?:settimane|settimana|wochen|woche|weeks?|semaines?)(?![\p{L}])/iu;
+// «nel 2026», «dal 2026», «im Jahr 2026», «in 2026», «since 2026», «l'anno 2026», «en 2026», «depuis 2026».
+const YEAR_CONTEXT_RX = /(?:^|[\s(])(?:nel|nell|del|dell|dal|dall|al|all|il|l|in|im|en|de|du|dans|depuis|dès|since|seit|von|ab|bis|until|by|for|fino al|entro il|per il|jusqu'en|fin|anno|year|jahr|jahres|année|annee|an)['’]?\s*(?:(?:anno|year|jahr|année|annee)\s+)?$/iu;
 
 /**
  * Le cifre dell'articolo che non sono un fatto del SOURCE CONTENT, secondo la loro unita': seguite da «ore» (o
- * hours, Stunden, heures) devono essere la durata del periodo; da «giorni» (days, Tage, jours) i giorni del
- * confronto; ogni altra e' un conteggio e deve essere uno dei conteggi del dato. Percentuali, decimali,
- * intervalli e valori con segno non sono mai fatti del formato.
+ * hours, Stunden, heures) devono essere una durata in ore del dato; da «giorni» (days, Tage, jours) una durata in
+ * giorni; da «settimane» (weeks, Wochen, semaines) una durata in settimane (le durate del dato, convertite solo in
+ * unita' intere: vedi `jobsFormatFacts`). Un numero di 4 cifre senza unita' e' ammesso come ANNO se e' l'anno di una
+ * data del dato e sta dopo una preposizione o la parola anno («nel 2026»; «nel 2025» con dati del 2026 e «2026 annunci»
+ * no). Ogni altra cifra e' un conteggio e deve essere uno dei conteggi del dato. Percentuali, decimali, intervalli e
+ * valori con segno non sono mai fatti del formato.
  */
 export function numbersNotInFacts(text, locale, facts) {
   const cleaned = withoutSourceDates(withoutSourceNames(proseWithoutTargets(text), facts), facts, locale);
   const stray = [];
-  for (const { value, after } of scanNumbers(cleaned, locale)) {
-    const pool = HOUR_UNIT_RX.test(after) ? facts.hours : DAY_UNIT_RX.test(after) ? facts.days : facts.counts;
-    if (!pool.has(value)) stray.push(value);
+  for (const { value, after, before } of scanNumbers(cleaned, locale)) {
+    let ok;
+    if (HOUR_UNIT_RX.test(after)) ok = facts.hours.has(value);
+    else if (DAY_UNIT_RX.test(after)) ok = facts.days.has(value);
+    else if (WEEK_UNIT_RX.test(after)) ok = facts.weeks.has(value);
+    else ok = facts.counts.has(value) || (/^\d{4}$/.test(value) && facts.years.has(value) && YEAR_CONTEXT_RX.test(before));
+    if (!ok) stray.push(value);
   }
   return [...new Set(stray)];
 }

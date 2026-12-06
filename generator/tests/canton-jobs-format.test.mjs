@@ -1008,8 +1008,11 @@ test('fatti numerici: ogni fatto ha il suo tipo e i nomi con cifre valgono solo 
   for (const n of [digest.newCount, digest.agencyNewCount, digest.listed.length, digest.leaderProfession.count, ...digest.growingProfessions.flatMap((p) => [p.current, p.previous]), ...digest.topComuni.map((c) => c.count)]) {
     assert.ok(facts.counts.has(String(n)), `conteggio ${n}`);
   }
-  assert.deepEqual([...facts.hours], [String(digest.windowHours)]);
-  assert.deepEqual([...facts.days].sort(), ['7']);
+  assert.equal(digest.windowHours, 48);
+  assert.deepEqual([...facts.hours].sort((a, b) => a - b), ['48', '168', '336']);
+  assert.deepEqual([...facts.days].sort((a, b) => a - b), ['2', '7', '14']);
+  assert.deepEqual([...facts.weeks].sort(), ['1', '2']);
+  assert.deepEqual([...facts.years], ['2026']);
   assert.ok(facts.dates.has('2026-12-05') && facts.times.has('12:00'));
   assert.deepEqual(facts.names.filter((n) => /Bau|Elettricista/.test(n)).sort(), ['Bau 2000 AG', 'Elettricista 80-100%']);
   assert.equal(facts.counts.has('2000'), false, 'la cifra di un nome non e\' un conteggio');
@@ -1085,4 +1088,51 @@ test('agenzie: un\'azienda con un ufficio del personale resta diretta, le forme 
   for (const company of ['XY Personalvermittlung AG', 'Beispiel Personaldienstleistungen GmbH', 'Muster Personalberatung AG', 'Alfa Personal SA', 'Personalleasing Nord', 'Beispiel Personalverleih AG']) {
     assert.equal(isAgencyEmployer({ company }), true, company);
   }
+});
+
+// ── PD-1e, ritocco: anni, durate e mesi abbreviati sono fatti tipizzati del dato ─
+
+const growthSource = () => {
+  const week = (title, count, startHours) => Array.from({ length: count }, (_, i) => job({ title: `${title} ${i % 2 ? 'diplomato' : 'diplomata'}`, company: `${title}-${startHours}-${i}`, hoursAgo: startHours + i }));
+  return buildJobsFormatSourceContent(digestOf([...week('Infermiere', 6, 2), ...week('Infermiere', 2, 24 * 8), ...week('Cuoco', 4, 5)]));
+};
+const plainSource = () => buildJobsFormatSourceContent(digestOf(['Cuoco', 'Infermiere', 'Muratore'].map((title, i) => job({ title, company: `Fresca ${i}`, hoursAgo: 3 + i }))));
+
+test('anno da solo: ammesso se e\' l\'anno di una data del dato dopo una preposizione, ogni altro anno resta rifiutato', () => {
+  const source = plainSource();
+  for (const text of ['Compaiono annunci nel 2026.', 'Dal 2026 i dati.', 'In 2026 there are jobs.', 'Im Jahr 2026 neue Stellen.', 'Depuis 2026.', 'Nell\'anno 2026.']) {
+    assert.deepEqual(numberViolations(source, text), [], text);
+  }
+  assert.deepEqual(numberViolations(source, 'Compaiono annunci nel 2025.'), ['it.body1: 2025'], 'un anno diverso da quelli del dato');
+  assert.deepEqual(numberViolations(source, 'Compaiono 2026 annunci.'), ['it.body1: 2026'], 'un anno non e\' un conteggio');
+  assert.deepEqual(numberViolations(source, 'Annunci 2026 nuovi.'), ['it.body1: 2026'], 'senza preposizione non e\' un anno');
+  assert.deepEqual(numberViolations(source, 'Nel 2027 arriveranno.'), ['it.body1: 2027']);
+});
+
+test('durata: ammessa solo se e\' la finestra del dato o il confronto dichiarato, con unita\' e conversione intere', () => {
+  const source = growthSource();
+  for (const text of ['Negli ultimi 7 giorni.', 'Nelle ultime 48 ore.', 'In 2 giorni.', 'Nelle ultime 2 settimane.', 'In 1 settimana.', 'Negli ultimi 14 giorni.', 'In 168 ore.', 'In the last 2 weeks and 7 days.', 'In den letzten 14 Tagen und 2 Wochen.', 'Ces 2 semaines.']) {
+    assert.deepEqual(numberViolations(source, text), [], text);
+  }
+  assert.deepEqual(numberViolations(source, 'Nelle ultime 3 settimane.'), ['it.body1: 3']);
+  assert.deepEqual(numberViolations(source, 'Negli ultimi 5 giorni.'), ['it.body1: 5']);
+  assert.deepEqual(numberViolations(source, 'Nelle ultime 24 ore.'), ['it.body1: 24']);
+  assert.deepEqual(numberViolations(source, 'Nelle ultime 2 ore.'), ['it.body1: 2'], 'giorni e ore non si scambiano');
+  // Senza la sezione di crescita il dato non dichiara ne' 7 giorni ne' settimane; resta la finestra di 48 ore (2 giorni).
+  const plain = plainSource();
+  assert.deepEqual(numberViolations(plain, 'Nelle ultime 48 ore, cioe\' 2 giorni.'), []);
+  assert.deepEqual(numberViolations(plain, 'Nelle ultime 2 settimane.'), ['it.body1: 2']);
+  assert.deepEqual(numberViolations(plain, 'Negli ultimi 7 giorni.'), ['it.body1: 7']);
+});
+
+test('mesi abbreviati: ammessi solo dentro una data intera del dato, nelle quattro lingue', () => {
+  const source = plainSource();
+  for (const text of ['Il 5 dic. compaiono 3 annunci.', 'Il 5 dic compaiono 3 annunci.', 'Le 5 déc. 3 annonces.', 'On Dec 5 and Dec. 5, 2026.', 'Am 5. Dez. 3 Stellen.', 'On 5 Dec.', 'Le 5 déc 2026.']) {
+    assert.deepEqual(numberViolations(source, text), [], text);
+  }
+  assert.deepEqual(numberViolations(source, 'Il 6 dic. compaiono 3 annunci.'), ['it.body1: 6']);
+  assert.deepEqual(numberViolations(source, 'On Dec 6.'), ['it.body1: 6']);
+  assert.deepEqual(numberViolations(source, 'Am 6. Dez.'), ['it.body1: 6']);
+  // Un mese abbreviato senza il giorno del dato non autorizza la cifra: 5 gen. non e' la data della run.
+  assert.deepEqual(numberViolations(source, 'Il 5 gen. compaiono 3 annunci.'), ['it.body1: 5']);
 });
