@@ -517,3 +517,58 @@ test('feed: link/guid/id di un\'estensione non sono identita\', Atom con prefiss
     + `<guid isPermaLink="false">${PAGE_URL}</guid><description>${body}</description></item></channel></rss>`;
   assert.equal(extractFeedText(opaque, REF), '');
 });
+
+test('identita\': un solo URL coincidente non basta se un altro URL assoluto dichiarato punta a un\'altra notizia', () => {
+  const doc = (node) => new JSDOM(ldPage(node)).window.document;
+  const ref = referenceOf(REF);
+  const other = 'https://www.example.ch/news/altra';
+  // JSON-LD: `url` giusto, `mainEntityOfPage` (stringa, @id, url) di un'altra notizia.
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, mainEntityOfPage: other })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, mainEntityOfPage: { '@id': other } })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, mainEntityOfPage: { url: other } })), ref), '');
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': PAGE_URL, url: other })), ref), '');
+  // Tutto coerente, o `@id` con frammento della stessa pagina: accettato.
+  assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, mainEntityOfPage: PAGE_URL })), ref), /credito/);
+  assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, '@id': `${PAGE_URL}#article` })), ref), /credito/);
+  assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL, '@id': 'https://www.example.ch/#article' })), ref), /credito/);
+  // Pagina: canonical giusto e og:url di un'altra notizia = mismatch.
+  const page = (head) => `<html><head>${head}</head><body><article>${para(FACT)}</article></body></html>`;
+  const run = (head) => metaAndParagraphsText(new JSDOM(page(head)).window.document, ref);
+  assert.equal(run(`<link rel="canonical" href="${PAGE_URL}"><meta property="og:url" content="${other}">`), '');
+  assert.match(run(`<link rel="canonical" href="${PAGE_URL}"><meta property="og:url" content="${PAGE_URL}?utm_source=x">`), /credito/);
+  // Feed: `link` giusto e `id` URL di un'altra notizia = voce rifiutata.
+  const atom = (id) => `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>X</title><id>${id}</id><link href="${PAGE_URL}"/><summary>${FEED_BODY()}</summary></entry></feed>`;
+  assert.equal(extractFeedText(atom(other), REF), '');
+  assert.ok(extractFeedText(atom(PAGE_URL), REF).length > 200);
+  // Un `id` che non e' un URL non e' un conflitto.
+  assert.ok(extractFeedText(atom('tag:example.ch,2026:123'), REF).length > 200);
+  const rss = (guid) => `<rss version="2.0"><channel><item><title>X</title><link>${PAGE_URL}</link><guid>${guid}</guid><description>${FEED_BODY()}</description></item></channel></rss>`;
+  assert.equal(extractFeedText(rss(other), REF), '');
+  assert.ok(extractFeedText(rss(PAGE_URL), REF).length > 200);
+});
+
+test('feed: solo i campi senza prefisso, Atom dichiarato e content:encoded con il suo namespace', () => {
+  const CONTENT = 'http://purl.org/rss/1.0/modules/content/';
+  const caption = 'DIDASCALIA-MEDIA ' + OTHER_FACT.repeat(2);
+  const rss = (nsDecl, fields) => `<rss version="2.0" ${nsDecl}><channel><item><title>X</title><link>${PAGE_URL}</link>${fields}</item></channel></rss>`;
+  const own = `<description>${FEED_BODY()}</description>`;
+  // media:description esclusa.
+  const media = extractFeedText(rss('xmlns:media="http://search.yahoo.com/mrss/"', `${own}<media:description>${caption}</media:description>`), REF);
+  assert.ok(media.length > 200);
+  assert.doesNotMatch(media, /DIDASCALIA-MEDIA/);
+  assert.equal(extractFeedText(rss('xmlns:media="http://search.yahoo.com/mrss/"', `<media:description>${caption}</media:description><media:content>${caption}</media:content>`), REF), '');
+  // content:encoded con namespace dichiarato: accettato, anche con un altro prefisso.
+  assert.ok(extractFeedText(rss(`xmlns:content="${CONTENT}"`, `<content:encoded><![CDATA[<p>${FEED_BODY()}</p>]]></content:encoded>`), REF).length > 200);
+  assert.ok(extractFeedText(rss(`xmlns:ce="${CONTENT}"`, `<ce:encoded><![CDATA[<p>${FEED_BODY()}</p>]]></ce:encoded>`), REF).length > 200);
+  // Prefisso non dichiarato o mappato su un altro URI: escluso.
+  assert.equal(extractFeedText(rss('', `<content:encoded><![CDATA[<p>${FEED_BODY()}</p>]]></content:encoded>`), REF), '');
+  assert.equal(extractFeedText(rss('xmlns:content="http://example.org/altro"', `<content:encoded><![CDATA[<p>${FEED_BODY()}</p>]]></content:encoded>`), REF), '');
+  // Un `encoded` senza prefisso non e' content:encoded.
+  assert.equal(extractFeedText(rss('', `<encoded>${FEED_BODY()}</encoded>`), REF), '');
+  // Atom con prefisso dichiarato: summary/content accettati.
+  const atom = `<a:feed xmlns:a="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><a:entry><a:title>X</a:title><a:link href="${PAGE_URL}"/>`
+    + `<a:summary>${FEED_BODY()}</a:summary><media:description>${caption}</media:description></a:entry></a:feed>`;
+  const atomText = extractFeedText(atom, REF);
+  assert.ok(atomText.length > 200);
+  assert.doesNotMatch(atomText, /DIDASCALIA-MEDIA/);
+});

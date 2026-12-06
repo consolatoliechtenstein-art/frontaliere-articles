@@ -120,6 +120,20 @@ function declaredUrls(ref, rawValues) {
     .filter(Boolean);
 }
 
+/**
+ * Fra gli URL dichiarati, quelli http(s) ASSOLUTI che non portano alla notizia
+ * richiesta. Un identificatore che non e' un URL assoluto («123», `#article`,
+ * un percorso relativo) non e' un conflitto: «basta che uno coincida» non
+ * deve far passare un nodo i cui altri URL indicano un'altra notizia.
+ */
+function conflictingUrls(ref, rawValues) {
+  return rawValues.filter((value) => {
+    if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) return false;
+    const normalized = normalizeSourceUrl(value);
+    return normalized !== '' && !ref.urls.has(normalized);
+  });
+}
+
 function urlMatches(ref, raw) {
   const normalized = normalizeSourceUrl(raw, ref.base);
   return normalized !== '' && ref.urls.has(normalized);
@@ -156,6 +170,8 @@ function nodeRefersToPage(node, ref) {
   const idDeclares = idRaw && !idRaw.includes('#');
   const declared = declaredUrls(ref, [node.url, idDeclares ? idRaw : null, ...entityRefs]);
   const matching = [node.url, idRaw, ...entityRefs].some((value) => typeof value === 'string' && urlMatches(ref, value));
+  // Basta che uno coincida solo se nessun altro URL assoluto dichiarato punta altrove.
+  if (conflictingUrls(ref, [node.url, idDeclares ? idRaw : null, ...entityRefs]).length > 0) return false;
   if (matching) return true;
   // Un URL dichiarato che non combacia vale piu' del titolo: rifiutato anche a titolo uguale.
   if (declared.length > 0) return false;
@@ -208,6 +224,7 @@ const RELATED_SELECTOR = [
 function pageIdentity(document, ref) {
   const attr = (selector, name) => document.querySelector(selector)?.getAttribute(name) || '';
   const declared = [attr('link[rel="canonical"]', 'href'), attr('meta[property="og:url"]', 'content')];
+  if (conflictingUrls(ref, declared).length > 0) return 'mismatch';
   if (declared.some((value) => urlMatches(ref, value))) return 'match';
   if (declaredUrls(ref, declared).length > 0) return 'mismatch';
   const titles = [attr('meta[property="og:title"]', 'content'), document.querySelector('h1')?.textContent];
@@ -317,6 +334,7 @@ function isFeedDocument(raw) {
 }
 
 const RSS1_NS = 'http://purl.org/rss/1.0/';
+const CONTENT_NS = 'http://purl.org/rss/1.0/modules/content/';
 
 /**
  * Dichiarazioni `xmlns` / `xmlns:prefisso` di un tag (o dell'intero documento):
@@ -389,8 +407,10 @@ function matchingFeedEntry(raw, ref) {
   const entryRx = new RegExp(`<(${NS}(?:entry|item))\\b([^>]*)>([\\s\\S]*?)</\\1>`, 'gi');
   const identities = [...raw.matchAll(entryRx)]
     .filter((match) => namespaceResolver(raw, match[2])(/^([\w.-]+):/.exec(match[1])?.[1], [ATOM_NS, RSS1_NS]))
-    .map((match) => ({ entry: match[3], ...entryIdentity(match[2], match[3], raw) }));
-  const byUrl = identities.filter((item) => item.urls.some((value) => urlMatches(ref, value)));
+    .map((match) => ({ entry: { text: match[3], open: match[2] }, ...entryIdentity(match[2], match[3], raw) }));
+  // Una voce con un URL assoluto diverso (link giusto, `id` di un'altra notizia) non e' la notizia.
+  const byUrl = identities.filter((item) => item.urls.some((value) => urlMatches(ref, value))
+    && conflictingUrls(ref, item.urls).length === 0);
   if (byUrl.length > 0) return byUrl.length === 1 ? byUrl[0].entry : null;
   // Il titolo vale solo per una voce che non dichiara alcun URL.
   const byTitle = identities.filter((item) => declaredUrls(ref, item.urls).length === 0 && titleMatches(ref, item.title));
@@ -404,12 +424,19 @@ function matchingFeedEntry(raw, ref) {
  */
 export function extractFeedText(raw, opts = {}) {
   if (!isFeedDocument(raw)) return '';
-  const entry = matchingFeedEntry(raw, referenceOf(opts));
-  if (!entry) return '';
+  const found = matchingFeedEntry(raw, referenceOf(opts));
+  if (!found) return '';
+  const inScope = namespaceResolver(raw, found.open);
   const parts = [];
-  const fieldRx = new RegExp(`<(content:encoded|${NS}(?:content|summary|description))(?![\\w:.-])[^>]*>([\\s\\S]*?)</\\1>`, 'gi');
-  for (const match of entry.matchAll(fieldRx)) {
-    const inner = unwrapCdata(match[2]);
+  // Solo i campi senza prefisso (RSS 2.0), del namespace Atom dichiarato e
+  // `content:encoded` con il namespace content dichiarato: `media:description`
+  // e ogni altra estensione non sono il testo della fonte.
+  const fieldRx = new RegExp(`<((?:([\\w.-]+):)?(content|summary|description|encoded))(?![\\w:.-])[^>]*>([\\s\\S]*?)</\\1>`, 'gi');
+  for (const match of found.text.matchAll(fieldRx)) {
+    const prefix = match[2];
+    const local = match[3].toLowerCase();
+    if (local === 'encoded' ? !prefix || !inScope(prefix, [CONTENT_NS]) : !inScope(prefix, [ATOM_NS])) continue;
+    const inner = unwrapCdata(match[4]);
     // Un campo non-CDATA porta markup escapato: lo si decodifica una volta.
     let markup = inner;
     if (inner.includes('&lt;')) {
