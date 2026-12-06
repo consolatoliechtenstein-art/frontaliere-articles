@@ -719,7 +719,10 @@ const ZUG_GENERIC_INSTITUTION_WORDS_RE = new RegExp(
   'iu',
 );
 function institutionalAfterSeparator(rest, { generic = false } = {}) {
-  const head = rest.split(/\s+/u).filter(Boolean).slice(0, 5).join(' ');
+  // Solo la frase del titolo dopo il separatore: il lead e' un'altra frase (`joinHeadlineAndLead`) e un'istituzione
+  // del lead non puo' dare il legame a «Zug:» mentre il suo marcatore estero resta fuori dalla menzione.
+  const clause = rest.split(/[.!?…](?:\s|$)|\n/u)[0];
+  const head = clause.split(/\s+/u).filter(Boolean).slice(0, 5).join(' ');
   return INSTITUTION_WORDS_RE.test(head) || (generic && ZUG_GENERIC_INSTITUTION_WORDS_RE.test(head))
     || ZUG_INSTITUTIONAL_VERB_RE.test(` ${head}`) || FR_INSTITUTIONAL_VERB_RE.test(` ${head}`);
 }
@@ -1010,6 +1013,11 @@ export function findCantonNewsAnchor(code, text) {
     hay = hay.replace(/(?<![\p{L}\p{N}-])Zuger\s+Zug(?![\p{L}\p{N}-])/giu, (m, off) => (
       zugIsTrain(prepared, hay, off + m.length - 3, 3, { demonym: true, headStart: off }) ? ' '.repeat(m.length) : m
     ));
+    // «Zuger Zugfahrt», «Zuger Zugverbindung»: il demonimo e' attaccato a una parola ferroviaria, quindi e' il treno.
+    // «Zuger Regierung» (anche con una «Zugverbindung» altrove nella frase) resta un'ancora: conta solo la parola subito dopo.
+    hay = hay.replace(/(?<![\p{L}\p{N}-])Zuger(?:in|innen|n|s)?(?=\s+(\p{L}[\p{L}\p{N}-]*))/giu, (m, next, off) => (
+      zugTrainContext(next) ? ' '.repeat(m.length) : m
+    ));
   }
   for (const term of def.terms) {
     if (!term.guarded) {
@@ -1019,7 +1027,7 @@ export function findCantonNewsAnchor(code, text) {
     }
     // Comune con la sigla («Cham ZG»): ambiguo quanto il toponimo del cantone, lo annullano i marcatori esteri della sua frase.
     const guard = AMBIGUOUS_TOPONYMS[def.guard];
-    for (const m of hay.matchAll(new RegExp(term.re.source, 'giu'))) {
+    for (const m of hay.matchAll(new RegExp(term.re.source, `g${term.re.flags.replace('g', '')}`))) {
       if (!mentionIsForeign(guard, prepared, m.index, m[0].length)) return { term: m[0], kind: term.kind };
     }
   }

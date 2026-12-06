@@ -1396,3 +1396,18 @@ test('principio di classe (F4-C): locativi veri per i toponimi-parola comune, gi
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburg: Kantonspolizei sucht Zeugen'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Polizei sucht Zeugen'), true);
 });
+
+test('review 08:52Z: demonimo + parola ferroviaria, flag delle forme case-sensitive, istituzione del lead', () => {
+  // «Zuger» attaccato a una parola ferroviaria e' il treno; «Zuger Regierung» resta un'ancora, anche con una «Zugverbindung» altrove.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Zugfahrt fällt aus'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Zugverbindung gestrichen'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Regierung streicht die Zugverbindung'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Regierung beschliesst Budget'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Der Zuger Zug fährt nicht'), false);
+  // Le forme dichiarate case-sensitive restano tali anche nel percorso dei comuni con sigla: «bulle FR» minuscolo non e' Bulle.
+  assert.equal(hasCantonNewsAnchor('FR', 'une bulle FR dans la phrase'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Bulle FR: nouvelle école'), true);
+  // L'istituzione dopo «Zug:» si cerca nella frase del titolo, non nel lead.
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Zug: Entscheid vertagt', 'Gemeinde in Bayern streitet weiter.')), false);
+  assert.equal(hasCantonNewsAnchor('ZG', withLead('Zug: Gemeinde beschliesst Budget', 'Mehr dazu.')), true);
+});
