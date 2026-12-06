@@ -122,7 +122,7 @@ test('review-quota-rescuer: concurrency a livello di job, cosi\' un job saltato 
   const src = read('.github/workflows/review-quota-rescuer.yml');
   assert.doesNotMatch(src, /^concurrency:/m);
   const job = src.slice(src.indexOf('\n  rescue:\n'));
-  assert.match(job, /\n {4}concurrency:\n {6}group: review-quota-rescuer\n {6}cancel-in-progress: false\n/);
+  assert.match(job, /\n {4}concurrency:\n {6}group: review-quota-rescuer-\$\{\{ github\.event_name == 'workflow_run' && 'wr' \|\| 'scan' \}\}\n {6}cancel-in-progress: false\n/);
 });
 
 test('orphan-push-warn: push esclude main e i branch ledger dei bot', () => {

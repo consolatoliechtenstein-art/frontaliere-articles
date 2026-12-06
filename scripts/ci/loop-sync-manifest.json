@@ -6570,8 +6570,8 @@
       "reason": "Workflow zero-Claude che osserva la fine dei consumer e il cron per riattivare le review PR differite dal lease condiviso. Il sito non possiede questo lease ne' questo consumer, quindi non esiste un gemello da portare. Dal 2026-09-25 passa `REVIEW_RATE_LIMIT_SCAN` per limitare la lettura dei run `tests` rossi per rate limit ai tick cron/dispatch e ai completamenti di `tests`. Dal 2026-10-16 lo scan quota e' separato dal rescuer PAT: gira solo su cron/dispatch con `GITHUB_TOKEN` built-in, `checks:read` e `actions:write`; il rescuer generale non esegue lo scan quota. Prima delle API legge `rate_limit` (fuori quota) e, se `core` o `graphql` sono a zero, rinvia lo scan al tick successivo usando i reset reali. 2026-12-05: il completamento `success` di `tests` non avvia piu' il job (solo `failure`/`timed_out`); le altre sorgenti restano su ogni conclusione utile perche' il loro completamento libera lo slot di review. 2026-12-05: il rescuer usa il token d'installazione della GitHub App (conio solo su `main`, scelto solo se concede `actions` e `contents`+`pull_requests` in scrittura) con il PAT come riserva per run e, su un rifiuto del token, per singola chiamata; il giro con il solo `GITHUB_TOKEN` non eredita ne' PAT ne' App.",
       "baseline": {
         "site": null,
-        "corpus": "ff79e948968f99dc",
-        "alignedAt": "2026-12-05"
+        "corpus": "5a26832c41bb82f3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
