@@ -534,11 +534,11 @@
     {
       "path": "generator/scripts/lib/run-deadline.mjs",
       "mode": "corpus-only",
-      "reason": "Scadenze di un run di generazione (F3.A.5): la morbida (CREATE_ARTICLE_SOFT_WALL_MS) chiude l'apertura di nuovi tentativi finche' nessuna bozza IT ha superato i gate deterministici, la dura resta il tetto storico. Usato solo da create-article.mjs del corpus, che esegue i workflow di generazione; il sito non li ha.",
+      "reason": "Scadenze di un run di generazione (F3.A.5): la morbida (CREATE_ARTICLE_SOFT_WALL_MS, 900 s di job) chiude l'apertura di nuovi tentativi (altro topic, rigenerazione dopo fact-check bocciato) finche' nessuna bozza IT e' stata verificata (gate deterministici e fact-check LLM), la dura resta il tetto storico. Usato solo da create-article.mjs del corpus, che esegue i workflow di generazione; il sito non li ha.",
       "baseline": {
         "site": null,
-        "corpus": "e7f5c270a5083136",
-        "alignedAt": "2026-11-28"
+        "corpus": "074a870be3b0e41d",
+        "alignedAt": "2026-12-06"
       }
     },
     {
