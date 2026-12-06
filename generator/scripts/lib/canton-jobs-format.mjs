@@ -869,7 +869,7 @@ export function buildJobsFormatSourceContent(digest) {
     'REGOLE DI QUESTO FORMATO (valgono al posto delle regole generali dove le contraddicono):',
     '- Usa SOLO titoli, datori, comuni, date e cifre scritti qui sotto: non aggiungere annunci, requisiti, orari, stipendi o altre cifre. Se un dato non c\'e\', non dirlo.',
     '- Nessuno stipendio, nessuna cifra in franchi: il dataset non contiene retribuzioni verificate.',
-    '- Elenca TUTTI gli annunci dell\'ELENCO con titolo, datore e comune. Ogni titolo e\' un link Markdown al percorso indicato, ad esempio [titolo](/percorso/dell-annuncio/): per questo formato i percorsi del sito indicati qui sotto sono link ammessi.',
+    '- Elenca TUTTI gli annunci dell\'ELENCO, uno per riga, in questo formato Markdown: - [titolo](/percorso/dell-annuncio/), datore, comune. Usa i nomi e il percorso della singola offerta in ogni lingua.',
     '- I segnali dal dato vanno spiegati in prosa con i numeri indicati; i confronti riguardano solo gli annunci ancora attivi.',
     '- Non nominare agenzie di collocamento e non citare altri siti.',
     '',
@@ -1552,9 +1552,7 @@ export function jobsFormatFacts(source) {
     dates.add(period[4]); addTime(period[5], period[6]);
     hours.add(intOf(period[7]));
   }
-  // L'elenco: `N. titolo | Datore: x | Comune: y | Comparso il: data | Link: /percorso`. I campi si leggono
-  // dalla coda (il titolo puo' contenere a sua volta un separatore).
-  for (const m of text.matchAll(/^\d+\. (.+) \| Datore: (.+) \| Comune: (.+) \| Comparso il: (\d{4}-\d{2}-\d{2}) \| Link: \/\S+$/gm)) {
+  for (const m of text.matchAll(SOURCE_OFFER_ROW_RX)) {
     addName(m[1]); addName(m[2]); addName(m[3]);
     dates.add(m[4]);
   }
@@ -1852,22 +1850,27 @@ export function countMeasureVerdict(value, after, before, facts) {
 }
 
 
-/** I link Markdown di un testo: `[etichetta](bersaglio)`. */
-function linkTargets(text) {
-  return [...String(text).matchAll(/\[[^\]]*\]\(([^)\s]*)\)/g)].map((m) => m[1]);
-}
+// Il titolo della fonte puo' contenere a sua volta un separatore.
+const SOURCE_OFFER_ROW_RX = /^\d+\. (.+) \| Datore: (.+) \| Comune: (.+) \| Comparso il: (\d{4}-\d{2}-\d{2}) \| Link: (\/\S+)$/gm;
+const MARKDOWN_LINK_RX = /\[([^\]]*)\]\(([^)\s]*)\)/g;
+const OFFER_ITEM_RX = /^[ \t]*(?:[-+*]|\d+[.)])[ \t]+[*_~]*\[([^\]\r\n]*)\]\(([^)\s]*)\)[*_~]*[ \t]*,(.+)$/gm;
 
-/** I link Markdown con la loro etichetta: `{ label, target }`. */
-function linkPairs(text) {
-  return [...String(text).matchAll(/\[([^\]]*)\]\(([^)\s]*)\)/g)].map((m) => ({ label: m[1], target: m[2] }));
-}
-
-/** Titolo confrontabile: senza enfasi Markdown, maiuscole, accenti, punteggiatura e spazi multipli. */
-const titleKey = (value) => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+/** Nome confrontabile: senza enfasi Markdown, maiuscole, accenti, punteggiatura e spazi multipli. */
+const offerNameKey = (value) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[*_`~]+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 const isSiteTarget = (target) => /^\/(?!\/)/.test(target) || /^https?:\/\/(?:www\.)?frontaliereticino\.ch(?:[/?#]|$)/i.test(target);
 const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereticino\.ch/i, '').replace(/[?#].*$/, '');
+
+function offerDetailsMatch(details, offer) {
+  // Il linker puo' collegare un nome nella stessa voce. Conta solo il suo testo visibile.
+  const names = details.replace(MARKDOWN_LINK_RX, '$1');
+  // Anche i nomi stessi possono contenere virgole: verifica entrambi i campi al separatore.
+  return [...names.matchAll(/,/g)].some(({ index }) => (
+    offerNameKey(names.slice(0, index)) === offer.company
+    && offerNameKey(names.slice(index + 1)) === offer.comune
+  ));
+}
 
 /**
  * Verifica l'articolo generato contro il SOURCE CONTENT del formato. Se la fonte
@@ -1886,7 +1889,7 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *   - `foreign-link` (in ogni lingua, contro i percorsi ammessi della lingua): un link a pagine del sito o a siti esterni che
  *     il SOURCE CONTENT non ha indicato;
  *   - `missing-job-links` (in ogni lingua presente): meno annunci dell'elenco linkati del minimo; un annuncio e' linkato
- *     solo da un link `[titolo](percorso)` con il suo titolo nell'etichetta e il suo percorso come bersaglio.
+ *     solo da una voce `[titolo](percorso), datore, comune` che corrisponde alla stessa offerta della fonte.
  *
  * @param {{ content?: Record<string, Record<string, unknown>> }} data
  * @param {string} pageContent
@@ -1948,29 +1951,29 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
     if (money !== null) violations.push({ code: 'currency-amount', detail: `${locale}.${field}: ${money.slice(0, 24)}` });
   }
 
-  // Link: per OGNI lingua presente, contro i percorsi ammessi di quella lingua; e il minimo di annunci linkati
-  // si conta per lingua (una traduzione senza link agli annunci e' rifiutata come l'italiano).
-  // L'annuncio conta come linkato solo se QUALCHE link ha come bersaglio il suo percorso E come etichetta il suo
-  // titolo (il formato produce `[titolo](/percorso/)`): URL sparsi in un footer o in un altro campo, senza il titolo
-  // nell'etichetta, non legano nulla. Gli annunci gemelli (stesso titolo) si distinguono per percorso.
-  const titleByPath = new Map();
-  for (const m of source.matchAll(/^\d+\. (.+) \| Datore: .+ \| Comune: .+ \| Comparso il: \d{4}-\d{2}-\d{2} \| Link: (\/\S+)\s*$/gm)) {
-    titleByPath.set(m[2], titleKey(m[1]));
+  // Ogni lingua deve riportare la singola offerta con tutti i campi nella stessa voce.
+  const offersByPath = new Map();
+  for (const [, title, company, comune, , path] of source.matchAll(SOURCE_OFFER_ROW_RX)) {
+    offersByPath.set(path, { title: offerNameKey(title), company: offerNameKey(company), comune: offerNameKey(comune) });
   }
   const usedByLocale = new Map();
   for (const { locale, field, text } of linkTexts) {
     const allowed = allowedFor(locale);
     if (!usedByLocale.has(locale)) usedByLocale.set(locale, new Set());
-    for (const { label, target } of linkPairs(text)) {
+    for (const [, , target] of text.matchAll(MARKDOWN_LINK_RX)) {
       if (/^nav:[a-z0-9-]+$/.test(target)) continue;
       const path = isSiteTarget(target) ? sitePath(target) : null;
-      if (path !== null && allowed.has(path)) {
-        const title = titleByPath.get(path);
-        // Senza titolo noto (riga d'elenco non standard) vale il solo percorso; con titolo, l'etichetta deve corrispondere.
-        if (title === undefined || (title && titleKey(label) === title)) usedByLocale.get(locale).add(path);
-        continue;
-      }
+      if (path !== null && allowed.has(path)) continue;
       violations.push({ code: 'foreign-link', detail: `${locale}.${field}: ${target.slice(0, 80)}` });
+    }
+    if (!/^body\d+$/.test(field)) continue;
+    for (const [, label, target, details] of text.matchAll(OFFER_ITEM_RX)) {
+      if (!isSiteTarget(target)) continue;
+      const path = sitePath(target);
+      const offer = offersByPath.get(path);
+      if (offer?.title && offer.title === offerNameKey(label) && offerDetailsMatch(details, offer)) {
+        usedByLocale.get(locale).add(path);
+      }
     }
   }
   // L'elenco ha 8-15 offerte e il prompt chiede TUTTI gli annunci: il minimo e' il numero di annunci in elenco.

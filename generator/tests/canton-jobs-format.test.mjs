@@ -1599,6 +1599,50 @@ test('link: ogni annuncio e\' legato al SUO titolo in ogni lingua; URL sparsi in
   }
 });
 
+test('link: titolo, datore, comune e percorso devono stare nella stessa offerta in ogni lingua', async () => {
+  const r = await pick(freshJobs(14));
+  const listed = r.digest.listed;
+  assert.notEqual(listed[0].company, listed[1].company);
+  assert.notEqual(listed[0].comune, listed[1].comune);
+  const list = jobListOf(r.sourceContent);
+  const lines = list.split('\n');
+  const locales = ['it', 'en', 'de', 'fr'];
+  const original = { content: Object.fromEntries(locales.map((locale) => [locale, { body1: list }])) };
+  const { title, path, company, comune } = listed[0];
+  const styled = structuredClone(original);
+  styled.content.it.body1 = [`- **[${title}](${path})**, **${company}**, *${comune}*`, ...lines.slice(1)]
+    .map((row, i) => row.replace(/^- /, `${i + 1}. `)).join('\n');
+  const variants = [
+    { name: 'datori scambiati', company: true, comune: false },
+    { name: 'comuni scambiati', company: false, comune: true },
+    { name: 'datori e comuni scambiati', company: true, comune: true },
+  ];
+  for (const final of [false, true]) {
+    assert.deepEqual(verifyJobsFormatArticle(original, r.sourceContent, { final }).violations, []);
+    assert.deepEqual(verifyJobsFormatArticle(styled, r.sourceContent, { final }).violations, []);
+    for (const locale of locales) {
+      for (const variant of variants) {
+        const article = structuredClone(original);
+        article.content[locale].body1 = lines.map((row, i) => {
+          if (i > 1) return row;
+          const offer = listed[i];
+          const other = listed[1 - i];
+          return `- [${offer.title}](${offer.path}), ${variant.company ? other.company : offer.company}, ${variant.comune ? other.comune : offer.comune}`;
+        }).join('\n');
+        const verdict = verifyJobsFormatArticle(article, r.sourceContent, { final });
+        assert.deepEqual(verdict.violations.map((v) => [v.code, v.detail.split(':')[0]]), [['missing-job-links', locale]], variant.name);
+      }
+
+      for (const details of [`- ${company}, ${comune}`, `  , ${company}, ${comune}`]) {
+        const split = structuredClone(original);
+        split.content[locale].body1 = [`- [${title}](${path})`, details, ...lines.slice(1)].join('\n');
+        const verdict = verifyJobsFormatArticle(split, r.sourceContent, { final });
+        assert.deepEqual(verdict.violations.map((v) => [v.code, v.detail.split(':')[0]]), [['missing-job-links', locale]], 'dati su un’altra riga');
+      }
+    }
+  }
+});
+
 test('importi: ₹ e ₽ e gli altri simboli di valuta sono importi, in entrambi gli ordini', () => {
   for (const t of ['₹ 500', '₹500', '500 ₹', '500₹', '₽ 3000', '₽3000', '3000 ₽', '3.000₽', '₩ 900', '₺ 40', '₪ 12', '₴ 50', '₦ 100', '฿ 20', '₱ 20', '₫ 1000', '2 Mio ₹', '100k ₽']) {
     assert.notEqual(moneyAmount(`Paga ${t} al mese`), null, t);
