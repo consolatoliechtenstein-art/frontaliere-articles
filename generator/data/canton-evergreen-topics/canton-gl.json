@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "gl.ch"
+  ],
+  "section": "canton-gl",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali del Canton Glarona (gl.ch).",
+  "topics": [
+    {
+      "id": "gl-migrazione-permessi-di-soggiorno",
+      "format": "guida",
+      "keyword": "Canton Glarona: chi rilascia, rinnova o revoca i permessi di soggiorno degli stranieri",
+      "angle": "Quale ufficio cantonale decide sui permessi di soggiorno a Glarona e che altri compiti ha in materia di stranieri e asilo.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/migration.html/1215",
+        "publisher": "Abteilung Migration Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'ufficio è competente per rilascio, rinnovo o revoca dei permessi di soggiorno degli stranieri nel cantone.",
+          "evidence": "zuständig für die Erteilung, die Verlängerung oder den Entzug von Anwesenheitsbewilligungen von ausländischen Personen im Kanton Glarus"
+        },
+        {
+          "claim": "Dispone anche le misure coercitive nel settore degli stranieri e dell'asilo.",
+          "evidence": "für die Anordnung von Zwangsmassnahmen im Ausländer- und Asylbereich"
+        },
+        {
+          "claim": "Per orari ridotti si rimanda alle informazioni attuali sul sito.",
+          "evidence": "Bitte beachten Sie die reduzierten Öffnungszeiten"
+        }
+      ]
+    },
+    {
+      "id": "gl-ricongiungimento-familiare",
+      "format": "guida",
+      "keyword": "Ricongiungimento familiare a Glarona: requisiti per cittadini UE/AELE e di Stati terzi",
+      "angle": "Quali condizioni valgono per portare coniuge e figli, con la regola sul numero minimo di stanze.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/migration/familiennachzug.html/1213",
+        "publisher": "Abteilung Migration Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I cittadini UE/AELE possono far venire i familiari se si mantengono con mezzi propri, indipendentemente dal tipo di permesso.",
+          "evidence": "unabhängig von der Art der ihnen erteilten Aufenthaltsbewilligung ihre Familienangehörigen nachziehen"
+        },
+        {
+          "claim": "Serve un alloggio adeguato: numero di persone meno 1 uguale al numero di camere, più cucina e bagno.",
+          "evidence": "Formel: Anzahl Personen -1 = benötigte Zimmeranzahl plus Küche und Bad"
+        },
+        {
+          "claim": "Per Stati terzi possono venire coniuge e figli celibi o nubili sotto i 18 anni.",
+          "evidence": "Ehegatten und ledige Kinder unter 18 Jahren"
+        }
+      ]
+    },
+    {
+      "id": "gl-permesso-biometrico-per-stranieri",
+      "format": "guida",
+      "keyword": "Permesso per stranieri biometrico in Svizzera: formato carta di credito e viaggi nello spazio Schengen",
+      "angle": "Cosa attesta il permesso biometrico per cittadini di Stati terzi e quando permette di viaggiare senza visto.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/migration/wissenswertes.html/1214",
+        "publisher": "Abteilung Migration Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 2011 la Svizzera rilascia ai cittadini di Stati terzi un permesso biometrico.",
+          "evidence": "seit Anfang 2011 einen biometrischen Ausländerausweis aus"
+        },
+        {
+          "claim": "Ha il formato di una carta di credito e attesta lo statuto di soggiorno.",
+          "evidence": "in Form einer Kreditkarte weist den ausländerrechtlichen Status in der Schweiz aus"
+        },
+        {
+          "claim": "Con un passaporto nazionale valido consente di viaggiare senza visto nello spazio Schengen.",
+          "evidence": "zusammen mit einem gültigen nationalen Reisepass zum visumfreien Reiseverkehr im Schengen-Raum"
+        }
+      ]
+    },
+    {
+      "id": "gl-visita-di-turisti-e-lettera-di-garanzia",
+      "format": "guida",
+      "keyword": "Invitare qualcuno in Svizzera: visto, lettera d'invito e dichiarazione d'impegno a Glarona",
+      "angle": "Come funziona la procedura per le visite di breve durata e cosa verifica l'ufficio sulla garanzia finanziaria.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/migration/besucher-und-touristenaufenthalt.html/1211",
+        "publisher": "Abteilung Migration Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per accelerare la procedura chi ospita può scrivere una lettera d'invito per la rappresentanza svizzera all'estero.",
+          "evidence": "kann ein Garant in der Schweiz einen Einladungsbrief zuhanden der Schweizer Auslandvertretung und des Gesuchstellers verfassen"
+        },
+        {
+          "claim": "L'ufficio esamina la dichiarazione d'impegno.",
+          "evidence": "Die Verpflichtungserklärung wird anschliessend durch die Abteilung Migration geprüft"
+        },
+        {
+          "claim": "Si valuta se chi ospita può davvero assumere l'impegno finanziario.",
+          "evidence": "Es wird beurteilt, ob der Garant die finanzielle Verpflichtung tatsächlich übernehmen kann"
+        }
+      ]
+    },
+    {
+      "id": "gl-lavorare-in-svizzera-da-straniero",
+      "format": "guida",
+      "keyword": "Lavorare in Svizzera da straniero: requisiti per UE/AELE, distacco, Stati terzi e asilo (Glarona)",
+      "angle": "Come cambiano le condizioni di lavoro secondo nazionalità, statuto di soggiorno, durata e tipo di attività.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/wirtschaft-und-arbeit/arbeit/inspektorat-arbeitsmarkt/erwerbstaetigkeit-auslaendischer-staatsangehoeriger.html/3887",
+        "publisher": "Inspektorat Arbeitsmarkt Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le condizioni dipendono da nazionalità, statuto di soggiorno, durata e tipo di attività.",
+          "evidence": "je nach Staatsangehörigkeit, Aufenthaltsstatus, Dauer und Art der Tätigkeit unterschiedliche Voraussetzungen"
+        },
+        {
+          "claim": "Le categorie sono: UE/AELE, distacco e prestazioni transfrontaliere, Stati terzi, asilo.",
+          "evidence": "EU/EFTA-Staatsangehörige Entsendung und grenzüberschreitende Dienstleistungen Drittstaatsangehörige Personen aus dem Asylbereich"
+        },
+        {
+          "claim": "La pagina porta alla categoria adatta.",
+          "evidence": "Wählen Sie die passende Kategorie"
+        }
+      ]
+    },
+    {
+      "id": "gl-acquisto-immobili-da-parte-di-stranieri",
+      "format": "guida",
+      "keyword": "Comprare casa in Svizzera da straniero: permesso B, domicilio e un solo alloggio (Lex Koller a Glarona)",
+      "angle": "Quando serve un'autorizzazione per acquistare un immobile e quali condizioni valgono per la residenza principale.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/wirtschaft-und-arbeit/arbeit/arbeitsamt/grundstueckerwerb-durch-personen-im-ausland.html/1010",
+        "publisher": "Arbeitsamt Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'acquirente deve avere un permesso di soggiorno valido, di regola il permesso B, e prendere effettivamente domicilio.",
+          "evidence": "über eine gültige Aufenthaltsbewilligung (in der Regel Ausländerausweis B) verfügen und tatsächlich Wohnsitz nehmen"
+        },
+        {
+          "claim": "Si può acquistare una sola unità abitativa, da usare esclusivamente come abitazione propria.",
+          "evidence": "Es darf nur eine Wohneinheit erworben werden"
+        },
+        {
+          "claim": "L'iscrizione a registro fondiario avviene solo dopo il passaggio in giudicato della decisione.",
+          "evidence": "kann der Grundbucheintrag erst nach Rechtskraft der Verfügung vorgenommen werden"
+        }
+      ]
+    },
+    {
+      "id": "gl-disoccupazione-primi-passi",
+      "format": "guida",
+      "keyword": "Perdere il lavoro a Glarona: iscrizione al RAV, Job-Room e domanda alla cassa disoccupazione entro sette giorni",
+      "angle": "Quali passi fare dopo una disdetta e quali documenti caricare per il RAV e la cassa.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/wirtschaft-und-arbeit/regionales-arbeitsvermittlungs-zentrum-rav/arbeitslos-was-tun.html/992",
+        "publisher": "RAV Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ci si registra nel Job-Room.",
+          "evidence": "registrieren Sie sich im Job-Room"
+        },
+        {
+          "claim": "Alla cassa di disoccupazione ci si annuncia online entro sette giorni dall'inizio della disoccupazione.",
+          "evidence": "innert sieben Tage nach Beginn der Arbeitslosigkeit an"
+        },
+        {
+          "claim": "Prima del primo colloquio si caricano lettera di disdetta, ultimo contratto e curriculum.",
+          "evidence": "Kündigungsschreiben Letzter Arbeitsvertrag oder Lehrvertrag Aktueller Lebenslauf und Bewerbungsunterlagen"
+        }
+      ]
+    },
+    {
+      "id": "gl-diritto-all-indennita-di-disoccupazione",
+      "format": "guida",
+      "keyword": "Indennità di disoccupazione: 12 mesi di contributi, idoneità al collocamento e giorni di sospensione",
+      "angle": "Quali condizioni deve soddisfare chi chiede l'indennità e cosa sono i giorni di sospensione.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/wirtschaft-und-arbeit/regionales-arbeitsvermittlungs-zentrum-rav/kurz-erklaert.html/5739",
+        "publisher": "RAV Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Servono almeno 12 mesi di contributi nei due anni precedenti la disoccupazione.",
+          "evidence": "innerhalb der letzten zwei Jahre vor Arbeitslosigkeit während mindestens 12 Monaten Beiträge in die Arbeitslosenversicherung einbezahlt haben"
+        },
+        {
+          "claim": "La cassa di disoccupazione si sceglie liberamente.",
+          "evidence": "Ihre Arbeitslosenkasse wählen Sie frei"
+        },
+        {
+          "claim": "I giorni di sospensione sono giorni in cui l'indennità non viene versata.",
+          "evidence": "Einstelltage sind Tage, an denen Taggelder gestrichen werden"
+        }
+      ]
+    },
+    {
+      "id": "gl-assicurazioni-durante-la-disoccupazione",
+      "format": "approfondimento",
+      "keyword": "Malattia, maternità e paternità durante la disoccupazione: cosa copre la cassa a Glarona",
+      "angle": "Come funzionano le indennità giornaliere di malattia e i congedi per chi percepisce l'indennità di disoccupazione.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/wirtschaft-und-arbeit/regionales-arbeitsvermittlungs-zentrum-rav/versicherungen-waehrend-der-arbeitslosigkeit.html/5618",
+        "publisher": "RAV Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "In caso di malattia la cassa versa indennità giornaliere per al massimo 30 giorni di calendario.",
+          "evidence": "während maximal 30 Kalendertagen Krankentaggelder"
+        },
+        {
+          "claim": "Nel termine quadro si possono versare al massimo 44 indennità giornaliere di malattia.",
+          "evidence": "maximal 44 Krankentaggelder entrichtet werden"
+        },
+        {
+          "claim": "Dopo il parto spetta un congedo maternità retribuito di 14 settimane.",
+          "evidence": "bezahlten Mutterschaftsurlaub während 14 Wochen nach der Geburt"
+        }
+      ]
+    },
+    {
+      "id": "gl-indennita-per-intemperie",
+      "format": "guida",
+      "keyword": "Indennità per intemperie in Svizzera: elenco dei settori ammessi (edilizia, giardinaggio, pesca e altri)",
+      "angle": "Quali settori possono ricevere l'indennità per maltempo e quali sono esclusi.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/wirtschaft-und-arbeit/arbeit/arbeitsamt/schlechtwetter.html/1008",
+        "publisher": "Arbeitsamt Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'indennità può essere versata solo in settori determinati, con elenco esaustivo.",
+          "evidence": "nur in bestimmten Erwerbszweigen ausgerichtet werden (abschliessende Aufzählung)"
+        },
+        {
+          "claim": "Tra i settori figurano edilizia e genio civile, falegnameria, cave e posa di binari.",
+          "evidence": "Hoch- und Tiefbau, Zimmerei-, Steinhauer- und Steinbruchgewerbe"
+        },
+        {
+          "claim": "Rientra anche la pesca professionale.",
+          "evidence": "Berufsfischerei"
+        }
+      ]
+    },
+    {
+      "id": "gl-riduzione-dei-premi",
+      "format": "guida",
+      "keyword": "Riduzione dei premi di cassa malati a Glarona: domanda entro il 31 gennaio e pagamento all'assicuratore",
+      "angle": "Chi gestisce la riduzione dei premi, entro quando va presentata la domanda e a chi viene versata.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/finanzen-und-gesundheit/steuern/individuelle-praemienverbilligung-ipv.html/502",
+        "publisher": "Kantonale Steuerverwaltung Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La competenza è dell'amministrazione cantonale delle imposte.",
+          "evidence": "Für die Individuelle Prämienverbilligung ist die Kantonale Steuerverwaltung zuständig"
+        },
+        {
+          "claim": "La domanda va presentata entro il 31 gennaio dell'anno di versamento con il modulo prescritto.",
+          "evidence": "Der Antrag auf Prämienverbilligung ist für das Auszahlungsjahr bis am 31. Januar mit dem vorgeschriebenen Formular einzureichen"
+        },
+        {
+          "claim": "La riduzione viene versata sempre senza contanti all'assicuratore malattia.",
+          "evidence": "bargeldlos an den Krankenversicherer der versicherten Person überwiesen"
+        }
+      ]
+    },
+    {
+      "id": "gl-assicurazione-malattia-obbligatoria",
+      "format": "guida",
+      "keyword": "Assicurazione malattia obbligatoria a Glarona: libera scelta dell'assicuratore e chi controlla l'obbligo",
+      "angle": "Chi vigila sull'obbligo di assicurarsi, cosa succede a chi non lo rispetta e come si chiede l'esenzione.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/finanzen-und-gesundheit/gesundheit/krankenversicherung.html/534",
+        "publisher": "Gesundheitsabteilung Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nel cantone sono i comuni a vigilare sul rispetto dell'obbligo di assicurazione.",
+          "evidence": "überwachen die Gemeinden die Einhaltung der Versicherungspflicht"
+        },
+        {
+          "claim": "Chi non adempie l'obbligo viene assegnato a un assicuratore.",
+          "evidence": "werden einem Krankenversicherer zugewiesen"
+        },
+        {
+          "claim": "Ogni persona obbligata può scegliere liberamente l'assicuratore.",
+          "evidence": "Jede versicherungspflichtige Person kann ihren Krankenversicherer frei wählen"
+        }
+      ]
+    },
+    {
+      "id": "gl-patente-straniera-validita-un-anno",
+      "format": "guida",
+      "keyword": "Guidare in Svizzera con patente straniera: validità di un anno e guida di controllo per lo scambio",
+      "angle": "Per quanto tempo si può guidare con una patente straniera e quando lo scambio richiede una guida di controllo.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/strassenverkehrsamt/strassenverkehr/fuehrerzulassung/auslaendischer-ausweis.html/402",
+        "publisher": "Strassenverkehrsamt Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per un anno si possono compiere viaggi non professionali con una patente nazionale o internazionale valida.",
+          "evidence": "dürfen in der Schweiz während eines Jahres nichtberufsmässige Fahrten durchführen"
+        },
+        {
+          "claim": "Serve una patente nazionale o internazionale valida.",
+          "evidence": "wenn sie einen gültigen nationalen oder internationalen Führerausweis besitzen"
+        },
+        {
+          "claim": "Secondo la nazionalità allo scambio può servire una guida di controllo.",
+          "evidence": "müssen Sie beim Umtausch Ihres ausländischen Führerausweises eine Kontrollfahrt absolvieren"
+        }
+      ]
+    },
+    {
+      "id": "gl-scambio-patente-estera",
+      "format": "guida",
+      "keyword": "Scambio della patente straniera in Svizzera: Paesi esentati dalla guida di controllo e destino del documento",
+      "angle": "Quali Paesi sono esentati dalla guida di controllo, cosa succede alla patente UE/AELE ritirata e a quelle di rifugiati.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/strassenverkehrsamt/strassenverkehr/fuehrerzulassung/auslaendischer-ausweis/umtausch.html/401",
+        "publisher": "Strassenverkehrsamt Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le patenti UE/AELE vengono ritirate dopo lo scambio e rispedite all'autorità che le ha rilasciate.",
+          "evidence": "werden nach dem Austausch eingezogen und an die Ausstellungsbehörde zurückgesandt"
+        },
+        {
+          "claim": "Le patenti di persone con permesso F o N sono inviate alla Segreteria di Stato della migrazione.",
+          "evidence": "Ausländer-Bewilligungen F oder N werden ans Staatssekretariat für Migration (SEM) gesandt"
+        },
+        {
+          "claim": "Per alcuni Paesi, come Giappone e USA, è esentata solo la guida di controllo.",
+          "evidence": "Nur von der Kontrollfahrt nach Artikel 44 Absatz 1 VZV befreit sind Inhaber und Inhaberinnen ausländischer Führerausweise aus"
+        }
+      ]
+    },
+    {
+      "id": "gl-cambio-di-indirizzo-e-di-cantone-veicolo",
+      "format": "guida",
+      "keyword": "Nuova residenza a Glarona: i 14 giorni per aggiornare patente e libretto del veicolo",
+      "angle": "Entro quando annunciare cambi di indirizzo e nome e cosa portare allo sportello in caso di cambio di cantone.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/strassenverkehrsamt/strassenverkehr/fuehrerzulassung/adress-namensaenderungen-und-kantonswechsel.html/4610",
+        "publisher": "Strassenverkehrsamt Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Cambi di indirizzo e di nome vanno annunciati entro 14 giorni.",
+          "evidence": "Adress- und Namensänderungen sind innert 14 Tagen zu melden"
+        },
+        {
+          "claim": "Con il cambio di cantone la targa precedente viene inviata al cantone di provenienza, con 10 franchi di spese postali.",
+          "evidence": "Ihr bisheriges Kontrollschild (wird dem entsprechenden Kanton zuzüglich Portokosten von 10.- zugestellt"
+        },
+        {
+          "claim": "Serve anche il permesso per stranieri rilasciato da Glarona.",
+          "evidence": "Ausländerausweis (ausgestellt durch den Kt. Glarus)"
+        }
+      ]
+    },
+    {
+      "id": "gl-lavori-di-poca-entita-conteggio-semplificato",
+      "format": "guida",
+      "keyword": "Colf e piccoli lavori in Svizzera: procedura di conteggio semplificata e lavoro nero a Glarona",
+      "angle": "Come dichiarare correttamente personale di pulizia o domestico con la procedura semplificata.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/wirtschaft-und-arbeit/arbeit/inspektorat-arbeitsmarkt/schwarzarbeit.html/3886",
+        "publisher": "Inspektorat Arbeitsmarkt Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per rapporti di lavoro di piccola entità esiste una procedura di conteggio semplificata.",
+          "evidence": "Für kleinere Arbeitsverhältnisse steht ein vereinfachtes Abrechnungsverfahren zur Verfügung"
+        },
+        {
+          "claim": "La procedura riduce l'onere amministrativo dei datori di lavoro.",
+          "evidence": "Das vereinfachte Abrechnungsverfahren reduziert den administrativen Aufwand für Arbeitgebende"
+        },
+        {
+          "claim": "È adatta, ad esempio, a chi impiega una persona per le pulizie o aiuto domestico.",
+          "evidence": "eine Reinigungs- oder Haushaltshilfe"
+        }
+      ]
+    },
+    {
+      "id": "gl-aiuto-sociale",
+      "format": "guida",
+      "keyword": "Aiuto sociale a Glarona: chi può presentare domanda e come si calcola il diritto",
+      "angle": "Chi può chiedere l'aiuto sociale nel cantone e in base a cosa viene calcolato.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/volkswirtschaft-und-inneres/soziales/sozialhilfe.html/978",
+        "publisher": "Soziale Dienste Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Può chiederlo chi non riesce a provvedere per sé e per i familiari con lo stesso domicilio nel cantone.",
+          "evidence": "finanziell nicht oder nicht vollständig und rechtzeitig aufkommen kann, hat die Möglichkeit, ein Gesuch um Sozialhilfe einzureichen"
+        },
+        {
+          "claim": "Il diritto è calcolato individualmente in base alle basi legali.",
+          "evidence": "Der Anspruch wird individuell und unter Berücksichtigung der gesetzlichen Grundlagen berechnet"
+        },
+        {
+          "claim": "Il cantone sostiene la Carta dell'aiuto sociale svizzero.",
+          "evidence": "Der Kanton Glarus unterstützt die Charta Sozialhilfe Schweiz"
+        }
+      ]
+    },
+    {
+      "id": "gl-nascita-e-registrazione",
+      "format": "guida",
+      "keyword": "Nascita a Glarona: a chi comunica la nascita l'ufficio dello stato civile, anche per genitori italiani",
+      "angle": "Chi viene informato dopo una nascita e cosa succede quando il genitore è italiano, tedesco o austriaco.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/sicherheit-und-justiz/justiz/zivilstands-und-buergerrechtsdienst-des-kantons-glarus/geburt.html/1226",
+        "publisher": "Zivilstands- und Bürgerrechtsdienst Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La nascita è comunicata al comune di domicilio dei genitori per l'aggiornamento del registro degli abitanti.",
+          "evidence": "Wohnort von Vater und Mutter (zur Nachführung der Einwohnerregister)"
+        },
+        {
+          "claim": "Se un genitore è italiano, tedesco o austriaco l'ufficio informa le autorità di stato civile di quei Paesi.",
+          "evidence": "Sind Vater und/oder Mutter deutsche, italienische oder österreichische Staatsangehörige, sendet das Zivilstandsamt eine Mitteilung zuhanden der Personenstandsbehörden dieser Länder"
+        },
+        {
+          "claim": "Se i genitori non sono sposati è informata l'autorità di protezione del minore del domicilio della madre.",
+          "evidence": "Kindesschutzbehörde des Wohnortes der Mutter, sofern die Eltern nicht verheiratet sind"
+        }
+      ]
+    },
+    {
+      "id": "gl-etax",
+      "format": "guida",
+      "keyword": "Dichiarazione d'imposta online a Glarona: eTax.GL, invio senza carta e crittografia",
+      "angle": "Quali vantaggi dichiara il cantone per la dichiarazione elettronica con eTax.GL.",
+      "source": {
+        "url": "https://www.gl.ch/verwaltung/finanzen-und-gesundheit/steuern/etax.html/5815",
+        "publisher": "Steuerverwaltung Glarus",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'invio avviene senza carta.",
+          "evidence": "Papierlose Einreichung"
+        },
+        {
+          "claim": "La trasmissione è crittografata.",
+          "evidence": "Verschlüsselte Übermittlung"
+        },
+        {
+          "claim": "Si può stampare un PDF per i propri archivi.",
+          "evidence": "PDF-Ausdruck für Ihre Akten möglich"
+        }
+      ]
+    },
+    {
+      "id": "gl-popolazione",
+      "format": "dati",
+      "keyword": "Popolazione del Canton Glarona: tre comuni, oltre 40 000 abitanti e densità nel fondovalle",
+      "angle": "Cifre di base sulla popolazione del cantone secondo il ritratto ufficiale.",
+      "source": {
+        "url": "https://www.gl.ch/portrait/bevoelkerung.html/201",
+        "publisher": "Kanton Glarus, Portrait",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone ha tre comuni: Glarus Nord, Glarus e Glarus Süd.",
+          "evidence": "Die drei Gemeinden des Kantons Glarus, Glarus Nord, Glarus und Glarus Süd"
+        },
+        {
+          "claim": "Ospitano poco più di 40 000 persone.",
+          "evidence": "gut 40'000 Personen Heimat"
+        },
+        {
+          "claim": "Il fondovalle supera chiaramente i 400 abitanti per chilometro quadrato.",
+          "evidence": "deutlich über 400 Einwohnern je Quadratkilometer"
+        }
+      ]
+    }
+  ]
+}

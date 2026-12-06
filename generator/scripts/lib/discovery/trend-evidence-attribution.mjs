@@ -24,6 +24,12 @@ function firstSecureUrl(...values) {
   return values.find(isSecureHttpsUrl) || null;
 }
 
+function evidenceSources(candidate) {
+  const meta = candidate?.meta && typeof candidate.meta === 'object' ? candidate.meta : {};
+  return [meta.sourceName, meta.publisherHost, meta.evidencePublisher]
+    .filter((value) => typeof value === 'string' && value.trim());
+}
+
 function trendSignal(candidate) {
   return candidate?.source === TREND_SOURCE || candidate?.meta?.signalProvider === 'google-trends';
 }
@@ -90,7 +96,11 @@ export function attachTrendEvidenceToCandidates(candidates, headlineSimilarity) 
     for (const evidence of newsEvidence) {
       let score = 0;
       try {
-        score = Number(headlineSimilarity(candidate.headline, evidence.candidate.headline));
+        // Il suffisso «- Testata» del titolo RSS si toglie solo se la testata e'
+        // nota: la passiamo dall'evidenza, come fanno gli altri chiamanti.
+        score = Number(headlineSimilarity(candidate.headline, evidence.candidate.headline, {
+          sources: evidenceSources(evidence.candidate),
+        }));
       } catch {
         continue;
       }

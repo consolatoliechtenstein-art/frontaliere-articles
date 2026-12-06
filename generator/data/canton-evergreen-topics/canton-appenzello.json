@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "ai.ch",
+    "ar.ch"
+  ],
+  "section": "canton-appenzello",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali dei Cantoni di Appenzello Interno (ai.ch) e Appenzello Esterno (ar.ch).",
+  "topics": [
+    {
+      "id": "appenzello-ar-migrazione-e-permessi",
+      "format": "guida",
+      "keyword": "Appenzello Esterno: chi rilascia i permessi di soggiorno e quali compiti ha la sezione migrazione",
+      "angle": "Quale ufficio di Appenzello Esterno applica la legge sugli stranieri e l'integrazione e cosa fa per permessi, visti e asilo.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-inneres-und-sicherheit/amt-fuer-inneres/abteilung-migration/",
+        "publisher": "Abteilung Migration Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La sezione migrazione è l'autorità cantonale e applica la legge federale sugli stranieri e l'integrazione (LStrI).",
+          "evidence": "Die Abteilung Migration ist die kantonale Migrationsbehörde und vollzieht das Ausländer- und Integrationsgesetz (AIG)"
+        },
+        {
+          "claim": "È competente per il rilascio o il rinnovo dei permessi di soggiorno.",
+          "evidence": "Sie ist zuständig für die Erteilung oder Verlängerung von ausländerrechtlichen Bewilligungen"
+        },
+        {
+          "claim": "Collabora anche alla concessione dei visti e svolge compiti nel settore dell'asilo.",
+          "evidence": "wirkt die Abteilung Migration bei der Visumerteilung mit und übernimmt im Bereich des Asyls verschiedene Aufgaben"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-lavorare-con-permesso",
+      "format": "guida",
+      "keyword": "Appenzello Interno: permesso per lavorare o restare più di tre mesi, tipi di permesso e annuncio entro otto giorni",
+      "angle": "Quando serve un permesso, quali tipi esistono e quanto tempo si ha per annunciarsi al controllo abitanti.",
+      "source": {
+        "url": "https://www.ai.ch/themen/auslaender/arbeiten",
+        "publisher": "Fachbereich Bevölkerungsdienste Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi lavora in Svizzera o vi resta più di tre mesi ha bisogno di un permesso dell'ufficio migrazione cantonale.",
+          "evidence": "oder sich länger als drei Monate in der Schweiz aufhält, benötigt eine Bewilligung des kantonalen Migrationsamtes"
+        },
+        {
+          "claim": "Si distinguono permessi di breve durata (meno di un anno), di dimora (a termine) e di domicilio (a tempo indeterminato).",
+          "evidence": "Kurzaufenthalts- (weniger als ein Jahr), Aufenthalts-(befristet) und Niederlassungsbewilligung (unbefristet)"
+        },
+        {
+          "claim": "Gli stranieri devono annunciarsi entro otto giorni al controllo abitanti del comune di dimora.",
+          "evidence": "Ausländer müssen sich zudem innert acht Tagen bei der Einwohnerkontrolle ihrer Aufenthaltsgemeinde anmelden"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-entrata-e-soggiorno-domande",
+      "format": "guida",
+      "keyword": "Appenzello Interno: dove presentare la domanda di entrata e soggiorno se si vive all'estero o già in Svizzera",
+      "angle": "Chi presenta la domanda di permesso e a quale ufficio, a seconda che ci si trovi all'estero o già in Svizzera.",
+      "source": {
+        "url": "https://www.ai.ch/themen/auslaender/einreise-und-aufenthalt",
+        "publisher": "Fachbereich Bevölkerungsdienste Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi vive all'estero presenta la domanda direttamente al servizio Bevölkerungsdienste.",
+          "evidence": "reichen das Gesuch um Erteilung einer Einreise-, Aufenthalts- und/oder Arbeitsbewilligung direkt beim Fachbereich Bevölkerungsdienste ein"
+        },
+        {
+          "claim": "Chi è già in Svizzera presenta la domanda al controllo abitanti competente.",
+          "evidence": "reichen das Gesuch bei der zuständigen Einwohnerkontrolle ein"
+        },
+        {
+          "claim": "La maggior parte dei moduli può essere compilata sullo schermo.",
+          "evidence": "Die meisten Gesuchs-Formulare können am Bildschirm ausgefüllt werden"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-notifica-per-lavoro-di-breve-durata",
+      "format": "guida",
+      "keyword": "Notifica per attività di breve durata in Appenzello Esterno: lavoratori UE/AELE entro 90 giorni e otto giorni di preavviso",
+      "angle": "Quando basta una notifica invece di un permesso per lavoratori distaccati e prestatori di servizi UE/AELE.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-bau-und-volkswirtschaft/amt-fuer-wirtschaft-und-arbeit/arbeitsinspektorat/meldeverfahren-flankierende-massnahmen/",
+        "publisher": "Amt für Wirtschaft und Arbeit Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La notifica è obbligatoria quando non c'è obbligo di permesso o non c'è un permesso.",
+          "evidence": "Eine Meldepflicht für die Entsendung von Mitarbeitenden besteht dann, wenn keine Bewilligungspflicht oder keine Bewilligung vorliegt"
+        },
+        {
+          "claim": "I datori di lavoro stranieri devono annunciare i dipendenti UE/AELE almeno 8 giorni prima dell'inizio del lavoro.",
+          "evidence": "mindestens 8 Tage vor Arbeitsbeginn zu melden"
+        },
+        {
+          "claim": "La procedura vale solo per attività che non superano 90 giorni lavorativi per anno civile.",
+          "evidence": "nicht länger als 90 Arbeitstage pro Kalenderjahr dauern"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-lavoro-nero",
+      "format": "approfondimento",
+      "keyword": "Lavoro nero in Appenzello Esterno: cosa si intende, quali obblighi si violano e chi collabora ai controlli",
+      "angle": "Come la legge federale definisce il lavoro nero e quali autorità collaborano con l'organo di controllo cantonale.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-bau-und-volkswirtschaft/amt-fuer-wirtschaft-und-arbeit/arbeitsbedingungen/schwarzarbeit/",
+        "publisher": "Amt für Wirtschaft und Arbeit Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La legge federale contro il lavoro nero (LLN) ne descrive diverse forme.",
+          "evidence": "Das Bundesgesetz über Massnahmen zur Bekämpfung von Schwarzarbeit (BGSA) umschreibt verschiedene Formen von Schwarzarbeit"
+        },
+        {
+          "claim": "Tra le forme figurano contributi sociali non versati, permessi di lavoro non richiesti e imposta alla fonte non conteggiata.",
+          "evidence": "unrechtmässig Arbeitslosengelder bezogen oder keine Quellensteuer abgerechnet"
+        },
+        {
+          "claim": "L'organo di controllo collabora con casse di compensazione, uffici AI, assicuratori contro gli infortuni e uffici della migrazione.",
+          "evidence": "mit Ausgleichskassen, IV-Stellen, Unfallversicherern, Migrationsämtern usw. zusammen"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-sorveglianza-mercato-del-lavoro",
+      "format": "approfondimento",
+      "keyword": "Sorveglianza del mercato del lavoro in Appenzello Esterno: commissione tripartita, salari abusivi e contratti normali di lavoro",
+      "angle": "Chi osserva salari e condizioni di lavoro nel cantone e cosa succede in caso di sottoccupazione salariale.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-bau-und-volkswirtschaft/amt-fuer-wirtschaft-und-arbeit/arbeitsbedingungen/arbeitsmarktaufsicht/",
+        "publisher": "Amt für Wirtschaft und Arbeit Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ogni cantone deve istituire una commissione tripartita che osserva il mercato del lavoro.",
+          "evidence": "Jeder Kanton ist gemäss Art. 360b OR verpflichtet eine tripartite Kommission (TPK) zu bestellen"
+        },
+        {
+          "claim": "La commissione interviene se constata salari abusivi.",
+          "evidence": "bei Feststellung von missbräuchlichen Löhnen einzuschreiten"
+        },
+        {
+          "claim": "Esistono attualmente due contratti normali di lavoro nel cantone.",
+          "evidence": "existieren z. Z. zwei Normalarbeitsverträge (NAV)"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-cassa-di-disoccupazione",
+      "format": "guida",
+      "keyword": "Cassa di disoccupazione di Appenzello Esterno: chi è competente, libera scelta fra casse e prestazioni",
+      "angle": "Cosa fa la cassa cantonale di disoccupazione, quando si può scegliere una cassa privata e quali indennità calcola.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-bau-und-volkswirtschaft/arbeitslosenversicherung-ar/kantonale-arbeitslosenkasse-alk/",
+        "publisher": "Arbeitslosenkasse Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ogni cantone deve gestire una cassa cantonale di disoccupazione.",
+          "evidence": "Jeder Kanton ist zur Führung einer kantonalen Arbeitslosenkasse verpflichtet"
+        },
+        {
+          "claim": "Gli assicurati sono in linea di principio liberi di scegliere la cassa.",
+          "evidence": "Die Versicherten sind in der Wahl ihrer Kasse grundsätzlich frei"
+        },
+        {
+          "claim": "La cassa calcola e versa l'indennità di disoccupazione e quella per insolvenza.",
+          "evidence": "Berechnung und Auszahlung von Arbeitslosenentschädigung Berechnung und Auszahlung von Insolvenzentschädigung"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-obbligo-assicurazione-malattia-frontalieri",
+      "format": "guida",
+      "keyword": "Assicurazione malattia obbligatoria in Appenzello Interno: tre mesi, frontalieri e domanda di esenzione",
+      "angle": "Chi deve assicurarsi, entro quando e quali moduli esistono per i frontalieri di Austria, Germania e Italia.",
+      "source": {
+        "url": "https://www.ai.ch/themen/gesundheit-alter-und-soziales/krankenversicherungspflicht",
+        "publisher": "Gesundheitsamt Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi vive o lavora in Svizzera deve assicurarsi entro tre mesi da nascita, domicilio o inizio dell'attività.",
+          "evidence": "innerhalb von drei Monaten seit Geburt, Wohnsitznahme oder Aufnahme der Erwerbstätigkeit bei einer Schweizer Krankenkasse zu versichern"
+        },
+        {
+          "claim": "L'assicurazione va stipulata il giorno in cui inizia l'attività lavorativa.",
+          "evidence": "Die Krankenversicherung muss am Tag der Aufnahme der Erwerbstätigkeit abgeschlossen werden"
+        },
+        {
+          "claim": "Esiste un modulo di domanda di esenzione per frontalieri da Austria, Germania e Italia.",
+          "evidence": "Befreiungsgesuch für Grenzgänger aus AT/DE/IT"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-riduzione-dei-premi",
+      "format": "guida",
+      "keyword": "Riduzione dei premi di cassa malati in Appenzello Interno: calcolo automatico e nessuna domanda",
+      "angle": "Come funziona la riduzione individuale dei premi in Appenzello Interno e chi ne informa gli aventi diritto.",
+      "source": {
+        "url": "https://www.ai.ch/themen/gesundheit-alter-und-soziales/individuelle-praemienverbilligung",
+        "publisher": "Gesundheitsamt Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Chi vive in condizioni economiche modeste riceve una riduzione dei premi dell'assicurazione obbligatoria delle cure.",
+          "evidence": "werden den Versicherten in bescheidenen wirtschaftlichen Verhältnissen Prämienverbilligungen für die obligatorische Krankenpflegeversicherung gewährt"
+        },
+        {
+          "claim": "L'Ufficio della sanità individua automaticamente gli aventi diritto e li informa dell'importo.",
+          "evidence": "werden durch das Gesundheitsamt automatisch ermittelt und über die Höhe der Prämienverbilligung informiert"
+        },
+        {
+          "claim": "Non occorre presentare una domanda.",
+          "evidence": "Es muss kein Antrag gestellt werden"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-passaporto",
+      "format": "guida",
+      "keyword": "Passaporto in Appenzello Esterno: costo di 145 franchi, validità e rilevamento dei dati biometrici",
+      "angle": "Come chiedere il passaporto svizzero a Herisau, con tariffe e validità per adulti e minori.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/kantonskanzlei/kanzleidienste/passbuero/pass/",
+        "publisher": "Passbüro Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La rilevazione dei dati biometrici allo sportello è in ogni caso obbligatoria.",
+          "evidence": "Die Erfassung der biometrischen Daten vor Ort im Passbüro ist in jedem Fall zwingend notwendig"
+        },
+        {
+          "claim": "Il passaporto per adulti costa 145 franchi.",
+          "evidence": "Fr. 145.- für Erwachsene"
+        },
+        {
+          "claim": "Per gli adulti il passaporto vale 10 anni.",
+          "evidence": "10 Jahre bei Erwachsenen"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-permesso-biometrico-per-stranieri",
+      "format": "guida",
+      "keyword": "Permesso di dimora biometrico in Appenzello Esterno: chi lo riceve e dove si rilevano i dati",
+      "angle": "Come funziona il documento biometrico per stranieri extra UE/AELE (L, B, C) e come prenotare il rilevamento.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/kantonskanzlei/kanzleidienste/passbuero/biometrischer-auslaenderausweis/",
+        "publisher": "Passbüro Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dal 2011 i cittadini di Stati terzi ricevono un documento biometrico (L, B o C).",
+          "evidence": "Seit 2011 erhalten Angehörige von Staaten ausserhalb der EU/EFTA (Drittstaaten) für den Aufenthalt in der Schweiz einen biometrischen Ausländerausweis (L, B oder C)"
+        },
+        {
+          "claim": "L'ufficio passaporti rileva i dati di chi risiede nel cantone.",
+          "evidence": "nimmt das Passbüro vor"
+        },
+        {
+          "claim": "Serve un appuntamento.",
+          "evidence": "Für eine Biometrieerfassung ist vorgängig eine Terminvereinbarung nötig"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-tassa-di-circolazione",
+      "format": "guida",
+      "keyword": "Tassa di circolazione in Appenzello Esterno: come si calcola, rimborsi e importi minimi",
+      "angle": "Da cosa dipende l'imposta sui veicoli e quando i crediti vengono rimborsati.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-inneres-und-sicherheit/strassenverkehrsamt/steuern-und-gebuehren/",
+        "publisher": "Strassenverkehrsamt Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'imposta dipende dai giorni di immatricolazione e dal peso totale del veicolo.",
+          "evidence": "Sie bemisst sich nach der Anzahl Tage der Zulassung zum Verkehr und dem Gesamtgewicht des Fahrzeuges"
+        },
+        {
+          "claim": "L'importo si può calcolare con il calcolatore online.",
+          "evidence": "Die Höhe der Strassenverkehrssteuer kann mittels Online-Steuerrechner ermittelt werden"
+        },
+        {
+          "claim": "Crediti e debiti inferiori a dieci franchi non sono né addebitati né rimborsati.",
+          "evidence": "unter zehn Franken werden weder belastet noch zurückerstattet"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-fattura-provvisoria-imposte",
+      "format": "guida",
+      "keyword": "Fattura provvisoria delle imposte in Appenzello Esterno: tassazione annuale e richiesta di adeguamento",
+      "angle": "Perché si riceve una fattura provvisoria e come chiedere di adeguarla per evitare grossi conguagli.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-finanzen/steuerverwaltung/steuerbezug/gesuch-um-anpassung-der-vorlaeufigen-steuerrechnung/",
+        "publisher": "Steuerverwaltung Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Con la tassazione annuale postnumerando si riceve una fattura provvisoria per l'anno in corso.",
+          "evidence": "Im System der einjährigen Gegenwartsbesteuerung erhalten Sie für das laufende Steuerjahr eine vorläufige Rechnung"
+        },
+        {
+          "claim": "La fattura definitiva arriva l'anno dopo, dopo la dichiarazione.",
+          "evidence": "Erst im Folgejahr, nachdem Sie die Steuererklärung eingereicht haben, können wir Ihnen eine definitive Schlussrechnung zustellen"
+        },
+        {
+          "claim": "Si consiglia di chiedere un adeguamento in base al reddito e al patrimonio previsti.",
+          "evidence": "empfehlen wir Ihnen, eine Anpassung der vorläufigen Steuerrechnung aufgrund des voraussichtlichen steuerbaren Einkommens und/oder Vermögens zu verlangen"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-fatturazione-imposte",
+      "format": "guida",
+      "keyword": "Pagare le imposte in Appenzello Interno: fattura provvisoria in maggio, rate e polizze di versamento",
+      "angle": "Quando arriva la fattura provvisoria, quali scadenze valgono per le rate e chi riscuote le imposte.",
+      "source": {
+        "url": "https://www.ai.ch/themen/steuern/steuerbezug",
+        "publisher": "Kantonale Steuerverwaltung Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le imposte cantonali, distrettuali, comunali e federali sono riscosse centralmente dall'amministrazione cantonale delle imposte.",
+          "evidence": "Der Bezug aller Kantons- und Gemeindesteuern wie auch Bundessteuern erfolgt zentral durch die Kantonale Steuerverwaltung Appenzell Innerrhoden"
+        },
+        {
+          "claim": "La fattura provvisoria si può pagare in un'unica soluzione al 31 agosto o in tre rate (30 giugno, 31 agosto, 31 ottobre).",
+          "evidence": "gesamthaft per 31. August oder in drei Raten (30. Juni, 31. August, 31. Oktober) bezahlt werden"
+        },
+        {
+          "claim": "La fattura provvisoria viene inviata a maggio.",
+          "evidence": "Diese wird jeweils im Mai versandt"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-tariffa-ostwind",
+      "format": "approfondimento",
+      "keyword": "Comunità tariffale Ostwind: zone, biglietti e abbonamenti in Appenzello, Glarona, San Gallo e Turgovia",
+      "angle": "Come funziona la comunità tariffale integrale Ostwind e quali cantoni vi partecipano.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-bau-und-volkswirtschaft/departementssekretariat/fachstelle-oeffentlicher-verkehr/tarifverbund-ostwind/",
+        "publisher": "Fachstelle öffentlicher Verkehr Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Ostwind è un compito comune dei cantoni AR, AI, GL, SG e TG e delle imprese di bus e treno.",
+          "evidence": "Gemeinschaftsaufgabe der Kantone Appenzell Ausserrhoden, Appenzell Innerrhoden, Glarus, St.Gallen und Thurgau"
+        },
+        {
+          "claim": "Il prezzo del biglietto dipende dal numero di zone attraversate, non dalla distanza.",
+          "evidence": "Der Preis der Fahrausweise berechnet sich nicht nach der Strecke, sondern nach der Anzahl der durchfahrenen Zonen"
+        },
+        {
+          "claim": "Il Bodensee-Ticket vale su oltre 4000 chilometri di rete nella regione dei tre Paesi.",
+          "evidence": "Auf über 4.000 Streckenkilometern reist man mit dem Bodensee Ticket in der Dreiländerregion"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-festivi-e-giorni-di-riposo",
+      "format": "dati",
+      "keyword": "Festivi in Appenzello Interno 2026: San Maurizio, Ognissanti, Immacolata e giorni di chiusura",
+      "angle": "Quali giorni sono festivi e quali no secondo la legge sul riposo e il diritto del lavoro in Appenzello Interno.",
+      "source": {
+        "url": "https://www.ai.ch/themen/wirtschaft-und-arbeit/feiertage-ruhetage",
+        "publisher": "Kanton Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "San Maurizio cade martedì 22 settembre 2026.",
+          "evidence": "St. Mauritius Dienstag, 22.09.2026"
+        },
+        {
+          "claim": "L'amministrazione cantonale è chiusa il 2 gennaio, il venerdì dopo l'Ascensione, il 24 e il 31 dicembre.",
+          "evidence": "2. Januar Freitag nach Auffahrt 24. Dezember 31. Dezember"
+        },
+        {
+          "claim": "Quattro festivi locali valgono come giorni feriali dal punto di vista del diritto del lavoro.",
+          "evidence": "Die übrigen lokalen Feiertage gelten arbeitgesetzlich als Werktage"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-borse-di-studio",
+      "format": "guida",
+      "keyword": "Borse di studio in Appenzello Interno: costi scolastici, prestiti e documenti da presentare",
+      "angle": "Cosa copre il cantone per le formazioni riconosciute e come chiedere borse di studio o prestiti.",
+      "source": {
+        "url": "https://www.ai.ch/themen/bildung/stipendien",
+        "publisher": "Stipendienstelle Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il cantone paga le tasse scolastiche per formazioni riconosciute regolate da convenzioni intercantonali.",
+          "evidence": "übernimmt die Schulgeldkosten für anerkannte Ausbildungen, sofern diese durch interkantonale Vereinbarungen geregelt sind"
+        },
+        {
+          "claim": "Le borse dipendono dalla situazione finanziaria della persona in formazione e dei genitori.",
+          "evidence": "richtet sich nach den finanziellen Verhältnissen der Person in Ausbildung sowie deren Eltern"
+        },
+        {
+          "claim": "Il modulo richiede una firma originale.",
+          "evidence": "eine Originalunterschrift vorhanden ist"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ai-traslocare-ed-eumzug",
+      "format": "guida",
+      "keyword": "Cambiare domicilio in Appenzello Interno: annuncio di arrivo, partenza e servizio online eUmzug",
+      "angle": "Come annunciare un trasloco da e verso il cantone e a chi rivolgersi in caso di controversie sull'affitto.",
+      "source": {
+        "url": "https://www.ai.ch/themen/persoenliches/wohnen-und-umziehen",
+        "publisher": "Bevölkerungsdienste Appenzell Innerrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Un trasloco nel cantone, all'interno o fuori richiede un annuncio di arrivo, partenza o cambio di indirizzo.",
+          "evidence": "ist eine An- oder Abmeldung respektive eine Umzugsmeldung notwendig"
+        },
+        {
+          "claim": "Dal 2020 si può annunciare un trasloco online con eUmzug, indipendentemente dagli orari di sportello.",
+          "evidence": "Seit 2020 können im Kanton Appenzell I.Rh. Um-, Weg- und Zuzüge neu unabhängig von den Schalteröffnungszeiten auf der Onlineplattform eUmzug gemeldet werden"
+        },
+        {
+          "claim": "Per le controversie di locazione esiste un ufficio di conciliazione.",
+          "evidence": "Zur Schlichtung von Streitigkeiten aus Miete und Pacht von Wohn- und Geschäftsräumen steht die Schlichtungsstelle zur Verfügung"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-stato-civile-nascita-e-matrimonio",
+      "format": "guida",
+      "keyword": "Stato civile in Appenzello Esterno: dove si registrano nascita, morte, matrimonio e riconoscimento",
+      "angle": "Quale ufficio dello stato civile è competente per eventi e dichiarazioni, in base a luogo dell'evento o domicilio.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-inneres-und-sicherheit/amt-fuer-inneres/abteilung-buergerrecht-und-zivilstand/zivilstandswesen/zivilstandsereignisse-im-inland/",
+        "publisher": "Abteilung Bürgerrecht und Zivilstand Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per registrare nascita, riconoscimento, morte e matrimonio in Svizzera sono competenti gli uffici regionali dello stato civile.",
+          "evidence": "Für die Beurkundung von Geburt, Kindesanerkennung, Tod und Eheschliessung im Inland sind die regionalen Zivilstandsämter zuständig"
+        },
+        {
+          "claim": "Nascita e morte sono registrate dall'ufficio del luogo dell'evento.",
+          "evidence": "werden vom zuständigen Zivilstandsamt des Ereignisortes beurkundet"
+        },
+        {
+          "claim": "Le dichiarazioni come la preparazione del matrimonio vanno all'ufficio del domicilio dei richiedenti.",
+          "evidence": "nimmt das für den Wohnort der Gesuchsteller zuständige Zivilstandsamt entgegen"
+        }
+      ]
+    },
+    {
+      "id": "appenzello-ar-naturalizzazione",
+      "format": "guida",
+      "keyword": "Naturalizzazione in Appenzello Esterno: ordinaria, agevolata, reintegrazione e test di civica",
+      "angle": "Come si acquista la cittadinanza svizzera e quali procedure di naturalizzazione esistono nel cantone.",
+      "source": {
+        "url": "https://ar.ch/verwaltung/departement-inneres-und-sicherheit/amt-fuer-inneres/abteilung-buergerrecht-und-zivilstand/einbuergerungen/",
+        "publisher": "Abteilung Bürgerrecht und Zivilstand Appenzell Ausserrhoden",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La cittadinanza si acquista per discendenza, per decisione dell'autorità (naturalizzazione) o per adozione da parte di un genitore svizzero.",
+          "evidence": "durch väterliche oder mütterliche Abstammung, einen behördlichen Beschluss (Einbürgerung) oder Adoption durch einen schweizerischen Elternteil erworben werden"
+        },
+        {
+          "claim": "Esistono la naturalizzazione agevolata, la reintegrazione e quella ordinaria.",
+          "evidence": "Erleichterte Einbürgerung Ordentliche Einbürgerung Wiedereinbürgerung"
+        },
+        {
+          "claim": "Esiste una pagina dedicata al test di educazione civica.",
+          "evidence": "Informationen zum Staatskundetest"
+        }
+      ]
+    }
+  ]
+}

@@ -1768,7 +1768,8 @@ test('publish-api: osserva tutta la chiusura degli import del publisher, e pubbl
   assert.doesNotMatch(wf, /engine host scripts generator\/scripts generator\/data/);
   assert.match(wf, /ref: \$\{\{ needs\.source_preflight\.outputs\.source_commit \}\}/);
   assert.match(wf, /Verify publish source is current main/);
-  assert.match(wf, /gh api "repos\/\$REPOSITORY\/git\/ref\/heads\/main"/);
+  assert.match(wf, /git ls-remote origin refs\/heads\/main \| cut -f1/);
+  assert.doesNotMatch(wf, /gh api "repos\/\$REPOSITORY\/git\/ref\/heads\/main"/);
   assert.match(wf, /PREFLIGHT_SOURCE_COMMIT: \$\{\{ needs\.source_preflight\.outputs\.source_commit \}\}/);
   assert.match(wf, /publish superato coalesced: main=\$current_main contiene input API/);
   assert.match(wf, /git fetch --no-tags origin main/);

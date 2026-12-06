@@ -4,9 +4,45 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-be::https://www.hauptstadt.be/a/alles-wichtige-zur-kantonalen-budgetdebatte?articleid=01a231d3-b249-7904-bc90-4b9076f90ac6": {
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/gluehwein-im-test-die-besten-staende-in-bern-und-thun-458449607043#259c6fda": {
       "section": "canton-be",
-      "ts": 1796343754761
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/kulturschaffende-warum-37-prozent-ans-aufhoeren-denken-556550629002#9e7c2252": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/lehre-in-bern-so-sah-die-berufsausbildung-frueher-aus-791029392566#0748dd35": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/bern-so-sah-die-kindheit-frueher-aus-487422861656#07195e4c": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/wohnen-in-bern-von-der-falkenburg-zum-tscharnergut-449655269517#c74897a5": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/walterswil-autofahrer-nach-selbstunfall-schwer-verletzt-378244610663#dc85080c": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/katja-frueh-was-mein-20-jaehriges-ich-ueber-das-alter-staunt-917274610325#20cd7e19": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/bildungsjahr-hauswirtschaft-einziger-mann-im-kanton-bern-319829184033#c6be634a": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/elon-musk-x-loescht-schweizer-briefkastenfirma-698005902405#f73fbff6": {
+      "section": "canton-be",
+      "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/helfen-ergonomische-bueromoebel-wirklich-gegen-schmerzen-836971168741#79165778": {
+      "section": "canton-be",
+      "ts": 1796517556584
     }
   }
 }

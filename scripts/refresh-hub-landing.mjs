@@ -77,7 +77,7 @@ import {
   readStructuredSeoDescriptionState,
 } from '../engine/shared/seo-entry.mjs';
 import { readCanonicalPath } from './lib/seo-canonical-path.mjs';
-import { CORPUS_SECTIONS } from './lib/corpus-sections.mjs';
+import { CORPUS_SECTIONS, articleHasLocalePage, createBodyPresence } from './lib/corpus-sections.mjs';
 import { patchHubLandingMetadata } from './lib/hub-landing-meta.mjs';
 import { rewriteGenericImageRefs } from './lib/article-render-pipeline.mjs';
 
@@ -93,6 +93,8 @@ const SUMMARY = argOf('--summary', '');
 const ONLY_SECTION = argOf('--section', '');
 const LOCALES = argOf('--locales', 'it,en,de,fr').split(',').map((s) => s.trim()).filter(Boolean);
 const RELEASED_ARTICLES_FILE = argOf('--released-articles-file', '');
+// Body directories are read for every locale: the page rule compares a locale's body with the Italian one.
+const BODY_LOCALES = ['it', 'en', 'de', 'fr'];
 
 function readReleasedArticles(file) {
   if (!file) return [];
@@ -175,6 +177,7 @@ const SECTIONS = SHARD_SECTIONS.map((section) => ({
   registryExport: section.registryExport,
   slugFile: section.slugFile,
   slugExport: section.slugExport,
+  bodyDir: section.bodyDir,
   metaPrefix: path.basename(section.metaPrefix),
 })).filter((s) => !ONLY_SECTION || s.name === ONLY_SECTION);
 
@@ -379,7 +382,13 @@ for (const section of SECTIONS) {
   // way before slicing. Sorting here rather than trusting registry order is
   // the whole point: articles are APPENDED to the registry, so its own order
   // puts the newest last.
-  const sorted = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const sortedAll = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  // Which articles have a PAGE in a given locale: slug in the locale AND, for a
+  // non-Italian locale, its body (the engine's «page emitted» rule, restated in
+  // corpus-sections.mjs). An article published in Italian plus only some
+  // languages has no page, so no card, in the others.
+  const hasBody = createBodyPresence(fs, path, ROOT, section.bodyDir, BODY_LOCALES);
 
   for (const locale of LOCALES) {
     const slug = shardSlugs[section.shardKey]?.[locale];
@@ -416,10 +425,19 @@ for (const section of SECTIONS) {
       missing++;
       return null;
     };
+    // Filter here, before the engine slices `limit` cards: a card for a page that
+    // is not emitted would be a dead link, and filtering first lets the next
+    // article take its place so the grid still has `limit` cards.
+    const hasLocalePage = (id) => articleHasLocalePage(id, locale, slugMap, hasBody);
+    const sorted = sortedAll.filter((art) => hasLocalePage(art.id));
     const candidateLimit = Math.min(ARTICLE_HUB_CARD_LIMIT, sorted.length);
 
     let cards = renderArticleHubCards({
       articles: sorted,
+      // Also hand the engine the predicate. The engine that has `hasLocalePage`
+      // applies the same rule itself; the older one ignores the extra argument,
+      // and `sorted` is already filtered, so both produce the same grid.
+      hasLocalePage,
       locale,
       sectionSlug: slug,
       limit: ARTICLE_HUB_CARD_LIMIT,

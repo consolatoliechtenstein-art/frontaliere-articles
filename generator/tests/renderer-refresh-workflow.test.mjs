@@ -55,7 +55,7 @@ test('il refresh registra un handoff durevole prima del dispatch', () => {
   assert.match(workflow, /^concurrency:\n  group: refresh-shared-renderer\n  queue: max\n  cancel-in-progress: false/m);
   assert.match(workflow, /^  workflow_dispatch:[\s\S]*?after_cursor:[\s\S]*?source_commit:/m);
   assert.match(workflow, /git merge-base --is-ancestor "\$source_commit" "\$GITHUB_SHA"/);
-  assert.match(workflow, /renderer-refresh-plan\.mjs[\s\S]*?--after-cursor "\$REFRESH_AFTER_CURSOR"/);
+  assert.match(workflow, /renderer-refresh-plan\.mjs[\s\S]*?--after-cursor "\$after_cursor"/);
   assert.match(workflow, /Record renderer refresh handoff[\s\S]*?steps\.plan\.outputs\.live == 'true'[\s\S]*?read-main-head\.sh/);
   assert.match(workflow, /Upload renderer refresh handoff[\s\S]*?if-no-files-found: error[\s\S]*?Dispatch one bounded batch/);
   assert.match(workflow, /inputs\[article_ids\]=\$article_ids/);

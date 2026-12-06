@@ -15,7 +15,7 @@ name: Generation health watchdog
 # costo di quota Claude è nullo.
 #
 # ── Cadenza, e perché questa ────────────────────────────────────────────────
-# :44, ogni due ore.
+# :44, ogni quattro ore (era ogni due fino al 2026-12-05).
 #
 #  · Il minuto. I due repo colpiscono la STESSA quota API GitHub, quindi il cron
 #    va tenuto lontano da quelli del sito (:15/:17/:20/:23) e da quelli già
@@ -26,25 +26,48 @@ name: Generation health watchdog
 #    congestionato, e questo repo ha già misurato sei slot consecutivi persi
 #    (vedi l'intestazione di `generate-article.yml`).
 #
-#  · Le due ore. La condizione con la finestra più stretta è `generation-idle`,
-#    a 6h: una passata ogni 2h la rileva entro un terzo della sua finestra. Più
-#    spesso non anticiperebbe nulla e costerebbe di più: ogni passata scarica
-#    fino a 60 log core più una run cantonale per ciascuna sezione (24), circa
-#    300 KB per log, per leggere i marker e diagnosticare i divari.
+#  · Le quattro ore. La condizione con la finestra più stretta è `generation-idle`,
+#    a 6h: una passata ogni 4h la rileva entro due terzi della sua finestra, cioè
+#    prima che scada, e con la cadenza reale del cron di GitHub (4-5 tick al giorno
+#    su questo repo) la differenza con le 2h nominali pesa poco. Ogni passata
+#    scarica fino a 20 log core (erano 60) più una run cantonale per ciascuna
+#    sezione (24), circa 300 KB per log, per leggere i marker e diagnosticare i
+#    divari. Il campione più piccolo ha un costo dichiarato: le soglie con un
+#    minimo di run (`SATURATION_MIN_RUNS`, `TOTAL_REJECTION_MIN_GATE_RUNS`) diventano
+#    `non-misurabile` invece di accendersi quando la finestra ne ha meno; non
+#    producono falsi positivi, ma possono tacere. Se un'allerta resta cieca, il
+#    dispatch manuale accetta `max_log_runs` fino a 60.
+#    `generation-idle` non guarda solo l'ultimo articolo: misura il buco PIU' LUNGO
+#    fra due articoli consecutivi nelle ultime 10 ore (4 di intervallo fra due
+#    passate + 6 di soglia), compreso il fermo in corso. Un fermo di 6-8 ore
+#    ripreso fra due passate apre quindi la issue; il dedup resta quello sul
+#    titolo canonico.
 #
-# ── Perché il PAT per aprire ────────────────────────────────────────────────
-# Una issue creata dal GITHUB_TOKEN NON emette l'evento `issues: opened`
-# (anti-ricorsione GitHub), quindi nascerebbe fuori dal triage event-driven e
-# resterebbe orfana fino allo sweep periodico. Col PAT il triage la classifica
-# subito. Senza PAT il degrado è morbido, non silenzioso: le issue si aprono
-# comunque e le raccoglie lo sweep.
+# ── Chi legge e chi scrive (2026-12-05) ─────────────────────────────────────
+# LETTURE (storia dei commit, elenco e log delle run, label della issue) con il
+# `GITHUB_TOKEN` del job: sono decine di chiamate a passata e non hanno bisogno
+# di nessuna identità, quindi non devono consumare il bucket del PAT dell'owner.
+# Il token arriva allo scanner come `GH_READ_TOKEN`; `scripts/ci/lib/gh-read-token.mjs`
+# instrada solo le chiamate `gh` di sola lettura.
 #
-# Lo stesso PAT serve alla label di routing: un evento `labeled` emesso dal
-# GITHUB_TOKEN non fa partire né il fixer né il drainer.
+# SCRITTURE (aprire/commentare/chiudere la issue, label di routing) con
+# l'installation token della GitHub App `frontaliere-automation`, coniato da
+# `mint-app-token.mjs` e scelto da `select-github-token.mjs` solo se
+# l'installazione concede `issues:write`; altrimenti ripiego sul PAT, scritto nel
+# log come warning, e in mancanza anche di quello sul GITHUB_TOKEN.
+#
+# Perché una scrittura non può usare il GITHUB_TOKEN: una issue creata dal
+# GITHUB_TOKEN NON emette l'evento `issues: opened` (anti-ricorsione GitHub),
+# quindi nascerebbe fuori dal triage event-driven e resterebbe orfana fino allo
+# sweep periodico; e un evento `labeled` emesso dal GITHUB_TOKEN non fa partire
+# il drainer. L'App è un'identità diversa e i suoi eventi partono. Il PAT
+# dell'owner non serve: la label applicata qui è `agent:fix-queued`, che il
+# drainer (nessun gate sul sender) raccoglie; la promozione a `agent:fix`,
+# l'unica che il gate di `issue-fix.yml` limita all'owner, la fa il drainer.
 
 on:
   schedule:
-    - cron: '44 */2 * * *'
+    - cron: '44 */4 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -53,9 +76,9 @@ on:
         type: boolean
         default: false
       max_log_runs:
-        description: 'Cap sui log core di generate-article (default 60); una run cantonale per sezione è aggiunta separatamente'
+        description: 'Cap sui log core di generate-article (default 20, era 60 fino al 2026-12-05); una run cantonale per sezione è aggiunta separatamente'
         required: false
-        default: '60'
+        default: '20'
       run_lookback_hours:
         description: 'Finestra sui log delle run, in ore (default 12 — TARATA insieme alle soglie, vedi lo scanner)'
         required: false
@@ -120,6 +143,19 @@ jobs:
           CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
+      - name: Mint App token (identità di scrittura, ripiego sul PAT)
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/mint-app-token.mjs
+
+      # Non fallisce mai: se l'App non basta ripiega sul PAT e lo scrive nel log.
+      - name: Select write token (GitHub App, PAT fallback)
+        continue-on-error: true
+        run: node scripts/ci/select-github-token.mjs --out GH_WRITE_TOKEN --need issues:write
+
       # Se il controllo delle label fallisce, il job si ferma prima di aprire
       # issue che non potrebbero essere instradate. Idempotente.
       - name: Ensure loop labels exist (idempotente)
@@ -131,12 +167,17 @@ jobs:
       - name: Scan generation health (apre e richiude nella stessa passata)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Letture sul GITHUB_TOKEN del job (vedi «Chi legge e chi scrive»).
+          GH_READ_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          runtime_pat="${CORPUS_RUNTIME_PAT:-}"
-          export GH_TOKEN="${runtime_pat:-$GH_TOKEN}"
+          # Scrittura: App se concede `issues:write`, altrimenti il PAT (già
+          # segnalato dallo step di selezione), in ultima istanza GITHUB_TOKEN.
+          write_token="${GH_WRITE_TOKEN:-${CORPUS_RUNTIME_PAT:-}}"
+          export GH_TOKEN="${write_token:-$GH_TOKEN}"
+          echo "[token] scritture: ${GH_WRITE_TOKEN_SOURCE:-none}; letture: GITHUB_TOKEN"
           args=(
-            --max-log-runs "${{ github.event.inputs.max_log_runs || '60' }}"
+            --max-log-runs "${{ github.event.inputs.max_log_runs || '20' }}"
             --run-lookback-hours "${{ github.event.inputs.run_lookback_hours || '12' }}"
             --commit-lookback-hours "${{ github.event.inputs.commit_lookback_hours || '48' }}"
           )

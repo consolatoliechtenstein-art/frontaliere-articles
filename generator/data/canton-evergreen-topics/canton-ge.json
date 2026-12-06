@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "ge.ch"
+  ],
+  "section": "canton-ge",
+  "sourceLanguage": "fr",
+  "verifiedAt": "2026-11-28",
+  "scopeNote": "Fonti ufficiali della Repubblica e Cantone di Ginevra (ge.ch e sottodomini).",
+  "topics": [
+    {
+      "id": "ge-permesso-g-frontalieri-attivita-3-mesi",
+      "format": "guida",
+      "keyword": "Permesso G a Ginevra: autorizzazione per frontalieri, attività breve sotto 3 mesi e cambio di datore",
+      "angle": "Quando serve l'autorizzazione di lavoro frontaliero e quando basta la procedura di annuncio per attività di breve durata.",
+      "source": {
+        "url": "https://www.ge.ch/demander-permis-travail-frontalier",
+        "publisher": "Office cantonal de la population et des migrations de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi lavora a Ginevra senza risiedervi deve ottenere un'autorizzazione di lavoro frontaliera presso l'OCPM.",
+          "evidence": "vous devez obtenir une autorisation de travail frontalière auprès de l'office cantonal de la population et des migrations (OCPM)"
+        },
+        {
+          "claim": "Per un'attività di durata massima 3 mesi per anno civile basta una procedura di annuncio senza spese.",
+          "evidence": "vous devez effectuer une procédure d'annonce (sans frais) pour activité de courte durée"
+        },
+        {
+          "claim": "Oltre i 3 mesi per un cittadino UE/AELS occorre domandare il permesso G.",
+          "evidence": "Vous devez déposer une demande d'autorisation de travail frontalière (permis G)"
+        }
+      ]
+    },
+    {
+      "id": "ge-formulario-pdu1-disoccupazione-frontalieri",
+      "format": "guida",
+      "keyword": "Modulo PDU1 per frontalieri a Ginevra: come ottenerlo e quali documenti servono",
+      "angle": "Come far valere in Francia i periodi di contribuzione svizzeri tramite il PDU1 rilasciato dalle casse di disoccupazione ginevrine.",
+      "source": {
+        "url": "https://www.ge.ch/frontaliers-obtenir-formulaire-pdu1",
+        "publisher": "Office cantonal de l'emploi de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il PDU1 permette alle autorità di disoccupazione del paese di residenza di considerare i periodi contributivi svizzeri.",
+          "evidence": "Le formulaire PDU1 permet aux autorités de chômage de votre pays de résidence"
+        },
+        {
+          "claim": "Si contatta una delle casse di disoccupazione del cantone, che rilascia il PDU1.",
+          "evidence": "Choisissez et contactez l'une des caisses de chômage du canton"
+        },
+        {
+          "claim": "Servono tra l'altro le ultime 6 buste paga.",
+          "evidence": "6 dernières fiches de salaire"
+        }
+      ]
+    },
+    {
+      "id": "ge-diritto-di-opzione-assicurazione-malattia-frontalieri",
+      "format": "guida",
+      "keyword": "Diritto di opzione fra LAMal e sistema francese per i frontalieri di Ginevra: scelta definitiva entro tre mesi",
+      "angle": "Come scegliere fra LAMal e sistema francese e perché la scelta è definitiva.",
+      "source": {
+        "url": "https://www.ge.ch/assurance-maladie-frontaliers-residant-france",
+        "publisher": "Service de l'assurance-maladie de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi vive in Francia e lavora a Ginevra ha tre mesi per scegliere fra assicurazione malattia svizzera o francese.",
+          "evidence": "ont trois mois pour choisir entre le système d'assurance-maladie suisse ou français"
+        },
+        {
+          "claim": "La scelta è definitiva.",
+          "evidence": "ce choix est définitif!"
+        },
+        {
+          "claim": "Chi sceglie la LAMal può forse ottenere sussidi sui premi in base al reddito.",
+          "evidence": "vous pouvez peut-être bénéficier de subsides afin de réduire le montant des primes"
+        }
+      ]
+    },
+    {
+      "id": "ge-salario-minimo-24-59-franchi-2027",
+      "format": "dati",
+      "keyword": "Quanto si guadagna al minimo a Ginevra: tariffa oraria lorda di 24.59 franchi, indicizzata ogni anno",
+      "angle": "Gli importi del salario minimo cantonale, l'indicizzazione annuale e le regole sul 13° mese.",
+      "source": {
+        "url": "https://www.ge.ch/appliquer-salaire-minimum-genevois/montant-calcul-du-salaire-minimum",
+        "publisher": "Office cantonal de l'emploi de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Nel 2026 il salario minimo ginevrino è di 24.59 franchi lordi l'ora.",
+          "evidence": "le montant du salaire minimum genevois est de 24.59 fr. de l'heure"
+        },
+        {
+          "claim": "Nel 2027 salirà a 24.73 franchi.",
+          "evidence": "Il s'élèvera à 24.73 fr. en 2027"
+        },
+        {
+          "claim": "All'introduzione, il 1° novembre 2020, era di 23 franchi l'ora.",
+          "evidence": "23 fr. de l'heure à son introduction le 1er novembre 2020"
+        },
+        {
+          "claim": "Ogni anno è indicizzato al costo della vita.",
+          "evidence": "Chaque année, le salaire minimum est indexé au coût de la vie"
+        }
+      ]
+    },
+    {
+      "id": "ge-iscrizione-disoccupazione-ricerche-8-al-mese",
+      "format": "guida",
+      "keyword": "Iscriversi alla disoccupazione a Ginevra: OCE, cassa di disoccupazione e almeno 8 ricerche al mese",
+      "angle": "I passi dell'iscrizione all'Ufficio cantonale dell'impiego e perché conviene documentare le ricerche.",
+      "source": {
+        "url": "https://www.ge.ch/inscrire-au-chomage",
+        "publisher": "Office cantonal de l'emploi de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "All'iscrizione si sceglie una cassa di disoccupazione.",
+          "evidence": "il vous sera demandé de choisir une caisse de chômage"
+        },
+        {
+          "claim": "Prima di ricorrere alle prestazioni vanno fatte almeno 8 ricerche d'impiego al mese.",
+          "evidence": "au minimum 8 par mois"
+        },
+        {
+          "claim": "Si può ottenere una carta d'iscrizione con riduzioni in vari istituti ginevrini.",
+          "evidence": "Carte d'inscription au chômage"
+        }
+      ]
+    },
+    {
+      "id": "ge-indennita-disoccupazione-70-80-per-cento",
+      "format": "dati",
+      "keyword": "Indennità di disoccupazione a Ginevra: 70 % o 80 % del guadagno assicurato e limiti",
+      "angle": "Come si calcola il guadagno assicurato e quando l'indennità sale all'80 %.",
+      "source": {
+        "url": "https://www.ge.ch/indemnites-chomage/toucher-ses-indemnites-combien-pendant-combien-temps",
+        "publisher": "Office cantonal de l'emploi de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "L'importo lordo mensile è in genere il 70 % del guadagno assicurato.",
+          "evidence": "correspond en général à 70% de votre gain assuré"
+        },
+        {
+          "claim": "In alcuni casi, come un figlio a carico sotto i 25 anni, sale all'80 %.",
+          "evidence": "80% de votre gain assuré"
+        },
+        {
+          "claim": "Il guadagno assicurato è compreso fra 500 e 12'350 franchi.",
+          "evidence": "entre 500.- francs au minimum et 12'350.- francs au maximum"
+        }
+      ]
+    },
+    {
+      "id": "ge-barema-c-imposta-alla-fonte-coniugi",
+      "format": "guida",
+      "keyword": "Barème C dell'imposta alla fonte a Ginevra: coniugi con due redditi e richiesta di barème adattato",
+      "angle": "Come funziona il barème C, chi lo riguarda e come chiedere la rettifica.",
+      "source": {
+        "url": "https://www.ge.ch/bareme-c-impot-source",
+        "publisher": "Administration fiscale cantonale de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il barème C considera per il coniuge un reddito teorico uguale al proprio, al massimo 70'500 franchi.",
+          "evidence": "au maximum de 70'500 francs"
+        },
+        {
+          "claim": "Il datore applica C0 senza figli a carico e C1 con un figlio.",
+          "evidence": "C0 sans enfant à charge, C1 avec un enfant à charge"
+        },
+        {
+          "claim": "L'anno dopo si può chiedere la rettifica DRIS o la tassazione ordinaria ulteriore.",
+          "evidence": "demande de rectification de l'impôt à la source (DRIS)"
+        }
+      ]
+    },
+    {
+      "id": "ge-quasi-residente-90-per-cento-redditi",
+      "format": "guida",
+      "keyword": "Statuto di quasi-residente a Ginevra: la soglia del 90 % dei redditi mondiali",
+      "angle": "Chi può chiedere la tassazione ordinaria ulteriore da non residente e come verificare la soglia.",
+      "source": {
+        "url": "https://www.ge.ch/demande-rectification-taxation-ordinaire-ulterieure/determiner-statut-quasi-resident",
+        "publisher": "Administration fiscale cantonale de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Serve che almeno il 90 % dei redditi lordi mondiali sia imponibile in Svizzera.",
+          "evidence": "Au minimum 90% de vos revenus bruts mondiaux doivent être imposables en Suisse"
+        },
+        {
+          "claim": "I non residenti devono presentare la richiesta ogni anno.",
+          "evidence": "doivent en faire la demande chaque année"
+        },
+        {
+          "claim": "Per i coniugi si sommano i redditi mondiali.",
+          "evidence": "les revenus mondiaux des conjoints doivent être additionnés"
+        }
+      ]
+    },
+    {
+      "id": "ge-scambio-patente-estera-12-mesi",
+      "format": "guida",
+      "keyword": "Scambiare la patente estera a Ginevra: 12 mesi, costi 150 e 200 franchi e documenti",
+      "angle": "Termini, costi e documenti per lo scambio della licenza straniera e novità dal 2024 per frontalieri professionisti.",
+      "source": {
+        "url": "https://www.ge.ch/echanger-son-permis-conduire-etranger",
+        "publisher": "Service des permis de conduire de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Lo scambio va fatto entro 12 mesi dalla presa di domicilio in Svizzera.",
+          "evidence": "Dans les 12 mois dès la prise de domicile en Suisse"
+        },
+        {
+          "claim": "Costa 150 franchi, 200 per le categorie C, C1 e D.",
+          "evidence": "Echange d'un permis de conduire étranger catégories C, C1, D: CHF 200.-"
+        },
+        {
+          "claim": "Serve un'attestazione di ottico riconosciuto di meno di 24 mesi.",
+          "evidence": "Attestation d'opticien agréé datant de moins de 24 mois"
+        },
+        {
+          "claim": "Dal 1° marzo 2024 i frontalieri professionisti con licenza UE/AELS non devono più ottenere quella svizzera.",
+          "evidence": "Dès le 1er mars 2024, les frontaliers qui conduisent à titre professionnel"
+        }
+      ]
+    },
+    {
+      "id": "ge-imposta-veicoli-bonus-elettrici-1-dicembre",
+      "format": "guida",
+      "keyword": "Imposta sui veicoli a Ginevra: rimborso, targhe riconsegnate e bonus per elettrici dal 2025",
+      "angle": "Quando si ha diritto a un rimborso e cosa prevede il bonus del 50 % per veicoli elettrici o a idrogeno.",
+      "source": {
+        "url": "https://www.ge.ch/impot-vehicules",
+        "publisher": "Office cantonal des véhicules de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi riconsegna le targhe dopo il 1° dicembre non ha diritto al rimborso dell'imposta.",
+          "evidence": "Si vous déposez vos plaques après le 1er décembre, vous n'avez pas le droit à un remboursement d'impôt"
+        },
+        {
+          "claim": "Dal 1.1.2025 furgoni, camion e moto 100 % elettrici o a idrogeno hanno un bonus del 50 %.",
+          "evidence": "bénéficient d'un bonus de 50 %"
+        },
+        {
+          "claim": "Si può aderire alla fattura elettronica senza spese.",
+          "evidence": "inscrivez-vous sans frais"
+        }
+      ]
+    },
+    {
+      "id": "ge-immatricolare-veicolo-libretto-grigio",
+      "format": "guida",
+      "keyword": "Immatricolare un veicolo a Ginevra: cantone di immatricolazione, assicurazione RC e documenti",
+      "angle": "Dove immatricolare, quali documenti servono e il caso dei detentori non domiciliati.",
+      "source": {
+        "url": "https://www.ge.ch/immatriculer-vehicule-obtenir-carte-grise",
+        "publisher": "Office cantonal des véhicules de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il veicolo va immatricolato nel cantone dove è parcheggiato di notte.",
+          "evidence": "Le véhicule doit être immatriculé dans le canton où il est garé la nuit"
+        },
+        {
+          "claim": "I detentori non domiciliati a Ginevra compilano la dichiarazione del luogo di stazionamento.",
+          "evidence": "remplir la déclaration du lieu de stationnement"
+        },
+        {
+          "claim": "Serve un'attestazione di assicurazione RC inviata dall'assicuratore per via elettronica.",
+          "evidence": "Attestation d'assurance RC, à demander à votre assureur"
+        }
+      ]
+    },
+    {
+      "id": "ge-vacanze-scolastiche-giorni-festivi",
+      "format": "dati",
+      "keyword": "Vacanze scolastiche di Ginevra e festivi ufficiali: calendario fissato fino al 2030",
+      "angle": "Chi fissa il calendario e dove consultare date e festivi ufficiali.",
+      "source": {
+        "url": "https://www.ge.ch/vacances-scolaires-jours-feries",
+        "publisher": "République et canton de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le date delle vacanze scolastiche sono fissate fino al 2030.",
+          "evidence": "Les dates des vacances scolaires sont fixées jusqu'à 2030"
+        },
+        {
+          "claim": "Il Consiglio di Stato fissa il calendario per scuole primarie e secondarie.",
+          "evidence": "Le Conseil d'Etat fixe le calendrier des vacances scolaires"
+        },
+        {
+          "claim": "Il calendario è coordinato con quelli degli altri cantoni romandi.",
+          "evidence": "la coordination avec les vacances des autres cantons romands"
+        }
+      ]
+    },
+    {
+      "id": "ge-sussidio-alloggio-affitti",
+      "format": "guida",
+      "keyword": "Sussidio per l'alloggio a Ginevra: chi può chiederlo e perché è imponibile",
+      "angle": "Condizioni dell'aiuto per affitti troppo alti e differenze fra HBM, HLM e HM.",
+      "source": {
+        "url": "https://www.ge.ch/allocation-logement",
+        "publisher": "Office cantonal du logement et de la planification foncière de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il sussidio è un aiuto per i locatari il cui affitto pesa troppo sul budget.",
+          "evidence": "aux locataires dont le loyer représente une part trop importante de leur budget"
+        },
+        {
+          "claim": "Il locatario deve dimostrare che la ricerca di un alloggio più economico è stata vana.",
+          "evidence": "ses recherches d'un logement moins cher sont restées vaines"
+        },
+        {
+          "claim": "Come ogni reddito, il sussidio è imponibile.",
+          "evidence": "Comme tout revenu, l'allocation de logement est imposable"
+        }
+      ]
+    },
+    {
+      "id": "ge-premi-cassa-malati-2027",
+      "format": "dati",
+      "keyword": "Premi di cassa malati 2027 a Ginevra: confronti per fasce d'età e modelli",
+      "angle": "Dove confrontare i premi 2027 degli assicuratori riconosciuti a Ginevra.",
+      "source": {
+        "url": "https://www.ge.ch/affiliation-obligatoire-caisse-assurance-maladie/primes-assurance-maladie-geneve",
+        "publisher": "Service de l'assurance-maladie de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Sono pubblicati i premi 2027 di tutti gli assicuratori riconosciuti a Ginevra.",
+          "evidence": "l'ensemble des primes 2027 des assureurs agréés à Genève"
+        },
+        {
+          "claim": "Tutti i salariati in Svizzera sono obbligatoriamente assicurati contro gli infortuni.",
+          "evidence": "sont obligatoirement assurées contre les accidents"
+        },
+        {
+          "claim": "Esistono confronti per le fasce 0-18, 19-25 e 26 anni e più.",
+          "evidence": "Comparatif des primes pour les 19-25 ans"
+        }
+      ]
+    },
+    {
+      "id": "ge-ricongiungimento-familiare",
+      "format": "guida",
+      "keyword": "Ricongiungimento familiare a Ginevra: UE/AELS, Stati terzi, svizzeri e permesso F",
+      "angle": "Le vie del ricongiungimento e l'accesso al lavoro dei familiari.",
+      "source": {
+        "url": "https://www.ge.ch/demander-permis-sejour-ma-famille-regroupement-familial",
+        "publisher": "Office cantonal de la population et des migrations de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Le condizioni cambiano secondo nazionalità, legami familiari e statuto in Svizzera.",
+          "evidence": "sont différentes selon votre nationalité, vos liens familiaux et votre statut en Suisse"
+        },
+        {
+          "claim": "Esiste una pratica per il concubino non UE/AELS.",
+          "evidence": "Demande de permis de séjour pour concubin non UE/AELE"
+        },
+        {
+          "claim": "Una sezione tratta l'accesso all'impiego dei familiari.",
+          "evidence": "Accès à l'emploi des personnes en regroupement familial"
+        }
+      ]
+    },
+    {
+      "id": "ge-iscrizione-ciclo-di-orientamento",
+      "format": "guida",
+      "keyword": "Iscrivere un figlio al ciclo di orientamento a Ginevra: dopo l'ottava e se non si risiede nel cantone",
+      "angle": "Come funziona l'iscrizione al CO, di tre anni, anche per alunni domiciliati fuori cantone.",
+      "source": {
+        "url": "https://www.ge.ch/inscrire-mon-enfant-au-cycle-orientation",
+        "publisher": "Département de l'instruction publique de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Dopo la scuola primaria si frequenta per tre anni il ciclo di orientamento.",
+          "evidence": "suivent le cycle d'orientation (CO) pour une période de trois ans"
+        },
+        {
+          "claim": "C'è una procedura per gli alunni domiciliati fuori dal cantone.",
+          "evidence": "Inscrire mon enfant domicilié hors canton"
+        },
+        {
+          "claim": "C'è una procedura per gli alunni che non parlano francese.",
+          "evidence": "Elève ne parlant pas français"
+        }
+      ]
+    },
+    {
+      "id": "ge-secondario-ii-collegio-ecg-apprendistato",
+      "format": "guida",
+      "keyword": "Scuole secondarie II a Ginevra: collegio, scuola di cultura generale e apprendistato",
+      "angle": "Le due vie dopo il ciclo di orientamento e il concorso di ammissione.",
+      "source": {
+        "url": "https://www.ge.ch/inscription-enseignement-secondaire-ii",
+        "publisher": "Département de l'instruction publique de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Si può proseguire dopo l'undicesimo anno del CO o una scolarità equivalente (dai 15 anni).",
+          "evidence": "Après la 11 e année du cycle d’orientation ou une scolarité équivalente (dès 15 ans)"
+        },
+        {
+          "claim": "La formazione generale passa dal Collège o dall'ECG.",
+          "evidence": "Formation générale : Collège ou Ecole de culture générale (ECG)"
+        },
+        {
+          "claim": "In alcuni casi l'accesso richiede un concorso di ammissione.",
+          "evidence": "l'accès à la filière est conditionné par un concours d'admission"
+        }
+      ]
+    },
+    {
+      "id": "ge-riconoscimento-diploma-estero",
+      "format": "guida",
+      "keyword": "Riconoscimento del diploma estero a Ginevra: professioni regolamentate e altre",
+      "angle": "Quando il riconoscimento è obbligatorio e dove informarsi.",
+      "source": {
+        "url": "https://www.ge.ch/faire-reconnaitre-diplome-etranger",
+        "publisher": "Département de l'instruction publique de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Il riconoscimento è obbligatorio solo per alcune professioni regolamentate.",
+          "evidence": "est obligatoire uniquement pour certaines professions dites réglementées"
+        },
+        {
+          "claim": "Per le altre professioni non è obbligatorio.",
+          "evidence": "Pour les autres métiers, la reconnaissance n’est pas obligatoire"
+        },
+        {
+          "claim": "Il sito reconnaissance.swiss indica se serve il riconoscimento.",
+          "evidence": "reconnaissance.swiss"
+        }
+      ]
+    },
+    {
+      "id": "ge-cambio-indirizzo-14-giorni-ocpm",
+      "format": "guida",
+      "keyword": "Annunciare un cambio di indirizzo a Ginevra: 14 giorni, anche per frontalieri con permesso G",
+      "angle": "Termini di annuncio per residenti, locatari e frontalieri con permesso G.",
+      "source": {
+        "url": "https://www.ge.ch/annoncer-changement-adresse-geneve",
+        "publisher": "Office cantonal de la population et des migrations de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "Chi cambia indirizzo nel cantone ha 14 giorni per annunciare il trasloco all'OCPM.",
+          "evidence": "vous avez 14 jours pour annoncer votre déménagement à l'OCPM"
+        },
+        {
+          "claim": "I frontalieri ancora attivi che cambiano indirizzo all'estero lo annunciano entro 14 giorni.",
+          "evidence": "vous devez annoncer votre déménagement dans un délai de 14 jours"
+        },
+        {
+          "claim": "Anche i proprietari devono annunciare l'entrata dei locatari entro 14 giorni.",
+          "evidence": "vous devez annoncer l'entrée de vos locataires dans un délai de 14 jours"
+        }
+      ]
+    },
+    {
+      "id": "ge-arrivare-a-ginevra-cinque-pratiche",
+      "format": "guida",
+      "keyword": "Arrivare a Ginevra: le cinque pratiche indispensabili e i termini UE e Stati terzi",
+      "angle": "Cosa fare dopo l'arrivo, con termini di 3 mesi per UE e 14 giorni per Stati terzi.",
+      "source": {
+        "url": "https://www.ge.ch/arriver-dans-canton-geneve-toutes-informations-pratiques",
+        "publisher": "Office cantonal de la population et des migrations de Genève",
+        "language": "fr"
+      },
+      "facts": [
+        {
+          "claim": "La pagina elenca le 5 pratiche indispensabili.",
+          "evidence": "Les 5 démarches indispensables"
+        },
+        {
+          "claim": "I cittadini UE con i requisiti si annunciano all'OCPM entro 3 mesi.",
+          "evidence": "doivent s'annoncer auprès de l'OCPM dans les 3 mois suivant leur arrivée"
+        },
+        {
+          "claim": "I cittadini di Stati terzi si annunciano di persona entro 14 giorni.",
+          "evidence": "doivent s'annoncer personnellement à l'OCPM dans les 14 jours suivant leur arrivée"
+        }
+      ]
+    }
+  ]
+}

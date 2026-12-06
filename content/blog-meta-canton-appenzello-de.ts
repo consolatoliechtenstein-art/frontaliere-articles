@@ -108,6 +108,12 @@ const blogMetaCantonAppenzelloDe: Record<string, string> = {
     'blog.article.voto-polizia-appenzello.title': 'Das Polizeigesetz von Appenzell Ausserrhoden kommt zur Abstimmung',
     'blog.article.voto-polizia-appenzello.excerpt': 'Der Kantonsrat hat die Revision am 24. August genehmigt; die Regierung hat das Referendum bestätigt.',
     'blog.article.voto-polizia-appenzello.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.innerrhoden-giustizia-digitale.title': 'Appenzell Innerrhoden beteiligt sich an der digitalen Justiz',
+    'blog.article.innerrhoden-giustizia-digitale.excerpt': 'Appenzell Innerrhoden beteiligt sich an der Digitalisierung der Justiz.',
+    'blog.article.innerrhoden-giustizia-digitale.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.iniziativa-amministrazione-appenzello.title': 'Appenzell Ausserrhoden: Effizienz-Initiative lanciert',
+    'blog.article.iniziativa-amministrazione-appenzello.excerpt': 'Der Vorschlag zielt auf dauerhafte Formen der Zusammenarbeit mit den Nachbarkantonen ab und umfasst auch hoheitliche Aufgaben wie polizeiliche Tätigkeiten.',
+    'blog.article.iniziativa-amministrazione-appenzello.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonAppenzelloDe;

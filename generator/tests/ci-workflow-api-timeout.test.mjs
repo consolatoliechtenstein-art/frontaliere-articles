@@ -19,8 +19,8 @@ test('le letture GitHub dei workflow CI hanno un limite di 60 secondi', () => {
   const source = sources.join('\n');
   assert.equal(
     (source.match(/timeout --kill-after=1s 60s gh api/g) || []).length,
-    24,
-    'tutte le ventiquattro chiamate gh api del gruppo devono essere bounded',
+    21,
+    'tutte le ventuno chiamate gh api del gruppo devono essere bounded (la lettura del ref main di issue-fix e publish-api usa git ls-remote)',
   );
   assert.doesNotMatch(
     source,
