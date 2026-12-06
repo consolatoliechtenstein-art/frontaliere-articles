@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "section": "frontaliere",
+  "articleId": "ticino-deduzioni-figli-gennaio",
+  "sourceUrl": "https://www.ilgiorno.it/como/cronaca/frontalieri-stangata-canton-ticino-rfcopvsu",
+  "sourceContext": {
+    "headline": "Stangata in vista per i frontalieri: da gennaio il Canton Ticino cancella le deduzioni per i figli - Il Giorno",
+    "url": "https://www.ilgiorno.it/como/cronaca/frontalieri-stangata-canton-ticino-rfcopvsu",
+    "source": "news",
+    "relatedHeadlines": [
+      {
+        "headline": "Sorpresa di Capodanno: gli stipendi dei frontalieri dal 2027 visibili al Fisco - Il Giorno",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQZHRGV3BlZ3UyU0ttbGFVaUF6MUZCOWdxTnlrQVpfTl90cEd6M2MtWGV1WEgyT1d4WDFMZ2NJcW12RDQ5Q3VsWUlDT1l2ajc3UHdtMi1pWTdwNF81ampPajVFNEVfRGhPeVdsdDlZaXR0cEFXRlRsMnBXeV9ZaXRNUndfcUYyU3ZMcnFrWGdsLXJvTUdod3QtOGRKNFotZ2JvTnpURg?oc=5"
+      },
+      {
+        "headline": "La Svizzera trasmette a Roma i dati dei redditi percepiti nel 2025: i vecchi frontalieri in allarme - Il Giorno",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQTlRjYWRtXzZfc0tBMWJUaU9YR2NndWo0eW56V2JOTGZuT2J5NFV3YnU0bWlYQVk4ZmdMZlR4WUFuZi1EUHBOVVg1TExIekhtTzl0Z2d2bTZ6OTBhdWhXSHJ1ZnkycHJjZUdNSExFZDJRd29qalNXTUhWWTdTbDJnNWlWVlZBdVQzbm1pc1EtaVJnZw?oc=5"
+      },
+      {
+        "headline": "Pensioni svizzere tassate al 5% anche se pagate all’estero - QuotidianoPiù",
+        "source": "news",
+        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQdy1TVEZaV2dITUpjN0lZQzlVdkdBYWljc21OTjFrNU93RGZjN3VMQnZQRkVNb0FwRG5fWldhSTFlSVppMXgzTVUxTENCblVaVEk5TDBDb2NzSTB1eUQzcTNodFMxcTExVmdzUllNQlBEMVFaa1Z5Y1RQMXRsQzBzYTJvY0xIZ01sUXlMaHFHNFZtcTV5aUNWcUtqemJUYzBpcWVHTWdCUGkwZkdwcVVhN21qUQ?oc=5"
+      }
+    ],
+    "_discoveryId": "discovery::news::stangata in vista per i frontalieri: da gennaio il canton ticino cancella le deduzioni per i figli - il giorno",
+    "_discoveryCandidate": {
+      "headline": "Stangata in vista per i frontalieri: da gennaio il Canton Ticino cancella le deduzioni per i figli - Il Giorno",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPamRzNGw2NmFGc1FraFBIcWJ6dmM3MUotT1lBOEhUU0xQVEVJY3k1ZHRTM2JJS0pvaEVSMk11ZkZObzc1aGdQQS0tZTdKQ2gzcDVFR1duVG9YLVhQd2RMX2tGMVZBYlg1a0tpWmxwM3lTTVlqM3ZWanNGMGdXZmNuSE16WEppY28?oc=5",
+      "source": "news",
+      "meta": {
+        "ageHours": 78.44262277777777,
+        "sourceUrl": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPamRzNGw2NmFGc1FraFBIcWJ6dmM3MUotT1lBOEhUU0xQVEVJY3k1ZHRTM2JJS0pvaEVSMk11ZkZObzc1aGdQQS0tZTdKQ2gzcDVFR1duVG9YLVhQd2RMX2tGMVZBYlg1a0tpWmxwM3lTTVlqM3ZWanNGMGdXZmNuSE16WEppY28?oc=5",
+        "sourceName": "Il Giorno",
+        "publisherHost": "ilgiorno.it",
+        "pubDate": "Thu, 03 Dec 2026 01:01:00 GMT",
+        "seed": "imposta alla fonte frontalieri Ticino"
+      },
+      "_scoreBreakdown": {
+        "stage": "discovery",
+        "source": "news",
+        "rawScore": 100,
+        "confidence": 0.7,
+        "freshnessFactor": 1,
+        "finalScore": 70,
+        "cluster": "generic"
+      },
+      "_discoveryScore": 70
+    },
+    "_publisherHost": "ilgiorno.it",
+    "_needsGoogleNewsDecode": true,
+    "_batchReason": "La cancellazione delle deduzioni per i figli in Ticino dal 2027 può ridurre il netto in busta paga dei frontalieri con figli. È una novità fiscale concreta e non ancora trattata negli articoli pubblicati.",
+    "_resolvedFromGoogleNewsRss": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPamRzNGw2NmFGc1FraFBIcWJ6dmM3MUotT1lBOEhUU0xQVEVJY3k1ZHRTM2JJS0pvaEVSMk11ZkZObzc1aGdQQS0tZTdKQ2gzcDVFR1duVG9YLVhQd2RMX2tGMVZBYlg1a0tpWmxwM3lTTVlqM3ZWanNGMGdXZmNuSE16WEppY28?oc=5"
+  },
+  "pageContent": "",
+  "sourceDate": "",
+  "sourceTitle": "",
+  "data": {
+    "id": "ticino-deduzioni-figli-gennaio",
+    "category": "fiscale",
+    "image": "bellinzona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "Photorealistic DSLR editorial still life of family documents and a closed tax folder on a desk, with a softly blurred Ticino town visible through the window. Natural Swiss daylight, restrained colors, no readable text or logos.",
+    "imageAlt": {
+      "it": "Documenti fiscali e familiari su una scrivania con uno sfondo urbano ticinese",
+      "en": "Tax and family documents on a desk with a softly blurred Ticino town behind them",
+      "de": "Steuer- und Familiendokumente auf einem Schreibtisch vor unscharfer Tessiner Stadtkulisse",
+      "fr": "Documents fiscaux et familiaux sur un bureau devant un paysage urbain tessinois flou"
+    },
+    "slugs": {
+      "it": "ticino-deduzioni-figli-gennaio",
+      "en": "ticino-child-deductions-january",
+      "de": "tessin-kinderabzuege-januar",
+      "fr": "tessin-deductions-enfants-janvier"
+    },
+    "content": {
+      "it": {
+        "title": "Ticino cancella le deduzioni per i figli da gennaio",
+        "excerpt": "Il Giorno riferisce che il Canton Ticino cancella da gennaio le deduzioni per i figli; il titolo non indica anno, importi o platea.",
+        "body1": "## In breve\n- Il Giorno segnala la cancellazione delle deduzioni per i figli.\n- La misura è riferita al Canton Ticino.\n- La decorrenza indicata è da gennaio.\n\n## Fatti chiave\n- Cosa: cancellazione delle deduzioni per i figli\n- Dove: Canton Ticino\n- Quando: da gennaio\n\nIl [Giorno](https://www.ilgiorno.it/como/cronaca/frontalieri-stangata-canton-ticino-rfcopvsu) riferisce che il Canton Ticino cancella da gennaio le deduzioni per i figli e presenta la novità come una stangata per i frontalieri. Il dato pubblicato nel titolo identifica il cantone, la voce fiscale e il mese di decorrenza, ma non aggiunge un importo o un anno. La notizia indica dunque una modifica annunciata, non una misura che si possa tradurre in un valore di imposta o in una riduzione netta quantificata.\n\n### La misura annunciata\nPer il frontaliere, l'informazione puntuale riguarda l'eliminazione delle deduzioni legate ai figli nel Canton Ticino. Il titolo non specifica il passaggio fiscale interessato e non spiega se l'espressione riguardi un calcolo dell'imposta alla fonte o un diverso regime di deduzione. Non indica neppure soglie, requisiti familiari, né se la modifica si applichi nello stesso modo a tutti i lavoratori transfrontalieri. Senza questi elementi non è possibile misurare quanto cambi la tassazione di una famiglia o confrontare due buste paga. La definizione di stangata è quella scelta nel titolo del Giorno; il dato verificabile resta la cancellazione da gennaio, senza importi né dettagli attuativi.",
+        "body2": "Per interpretare il possibile rilievo fiscale della notizia occorre separare la cancellazione delle deduzioni dalle regole generali sull'imposizione. Il [Foglio informativo AFC](https://m4.ti.ch/fileadmin/DFE/DC/DOC-IF/nuovo_accordo/nuovo_accordo_foglio_informativo_FAQ.pdf) descrive i regimi del Nuovo Accordo Frontalieri: per i nuovi frontalieri la Svizzera preleva fino all'80% dell'imposta sul reddito da lavoro, mentre l'Italia tassa il reddito e riconosce un credito d'imposta nel quadro CE del 730 per eliminare la doppia imposizione. I vecchi frontalieri dell'articolo 9 sono tassati soltanto in Svizzera.\n\n### Regimi diversi, misura non quantificata\nQueste categorie riguardano i lavoratori che rientrano nell'articolo 2: comune di residenza entro 20 km dal confine, lavoro in Ticino, Grigioni o Vallese e rientro quotidiano. Fuori da tali requisiti non si applica l'accordo: valgono la Convenzione del 1976 e la tassazione italiana con credito d'imposta, come riepiloga anche l'[Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). Sono regole fiscali di contesto, non una spiegazione del taglio ai figli: dal titolo non si può dedurre quale categoria pagherà di più o quanto.",
+        "body3": "Il titolo, preso da solo, non consente di definire la portata concreta del cambiamento. Indica gennaio come decorrenza ma non l'anno, non dà la misura delle deduzioni eliminate e non identifica una norma, un'aliquota o una soglia. Non dice neppure se l'espressione riguardi tutte le famiglie con figli o una platea individuata da requisiti ulteriori. Senza una cifra iniziale e una regola di applicazione non esiste una base verificabile per calcolare la differenza d'imposta.\n\nPer lo stesso motivo, il titolo non permette di collegare la misura a un determinato gruppo del Nuovo Accordo Frontalieri, né di stimare un importo netto per un frontaliere. Non fornisce indicazioni sul permesso G e non consente quindi di associare la deduzione a quel permesso. I dati fiscali generali illustrati sopra aiutano a distinguere i regimi, ma non sostituiscono i parametri della deduzione. L'unico dato specifico attribuibile al Giorno resta l'annuncio di una cancellazione in Canton Ticino, da gennaio; una stima più precisa non è ricavabile dal titolo.",
+        "faq": [
+          {
+            "q": "Che cosa cancella il Canton Ticino da gennaio?",
+            "a": "Secondo il titolo del Giorno, il Canton Ticino cancellerà da gennaio le deduzioni per i figli. Il titolo non fornisce importi, criteri familiari o una norma di riferimento; non permette quindi di dire quanto cambierebbe il prelievo o quali specifiche situazioni familiari verrebbero incluse. Non offre nemmeno una base per ricostruire una simulazione individuale."
+          },
+          {
+            "q": "Da quale data entrerebbe in vigore la cancellazione?",
+            "a": "La decorrenza indicata è da gennaio, ma il titolo non specifica l'anno. Non sono riportati una data completa, una fase transitoria o un dettaglio su quando la cancellazione verrebbe applicata al calcolo. L'unico riferimento temporale verificabile nella formulazione disponibile resta il mese di gennaio, come indicato dal Giorno."
+          },
+          {
+            "q": "Quali frontalieri sono interessati dalla misura?",
+            "a": "Il titolo presenta la misura come una stangata per i frontalieri, ma non indica se riguardi nuovi, vecchi o tutti i lavoratori transfrontalieri. Queste categorie hanno regimi fiscali distinti nel Nuovo Accordo Frontalieri; la notizia non specifica a quale di esse si riferisca la cancellazione, né quantifica un impatto. Non è quindi possibile attribuire l'effetto a una categoria precisa."
+          }
+        ]
+      },
+      "en": {
+        "title": "Ticino cancels child deductions starting in January",
+        "excerpt": "Il Giorno reports that Canton Ticino is cancelling child deductions from January; the headline does not indicate the year, amounts, or affected population.",
+        "body1": "## TL;DR\n- Il Giorno reports the cancellation of child deductions.\n- The measure is reported for Canton Ticino.\n- The effective date indicated is from January.\n\n## Key facts\n- What: cancellation of deductions for children\n- Where: Canton of Ticino\n- When: from January\n\nIl [Giorno](https://www.ilgiorno.it/como/cronaca/frontalieri-stangata-canton-ticino-rfcopvsu) reports that the Canton of Ticino will cancel deductions for children from January and presents the change as a blow to cross-border workers. The information published in the headline identifies the canton, the tax item, and the month it takes effect, but does not add an amount or a year. The news therefore indicates an announced change, not a measure that can be translated into a tax amount or a quantified net reduction.\n\n### The announced measure\nFor cross-border workers, the specific information concerns the elimination of deductions related to children in the Canton of Ticino. The headline does not specify the tax step affected and does not explain whether the expression refers to a withholding tax calculation or a different deduction regime. It also does not indicate thresholds, family requirements, or whether the change applies in the same way to all cross-border workers. Without these elements, it is not possible to measure how much a family's taxation changes or compare two payslips. The term “blow” is the one chosen in Il Giorno's headline; the verifiable information remains the cancellation from January, without amounts or implementation details.",
+        "body2": "To interpret the possible tax significance of the news, it is necessary to distinguish the cancellation of deductions from the general rules on taxation. The [FTA information sheet](https://m4.ti.ch/fileadmin/DFE/DC/DOC-IF/nuovo_accordo/nuovo_accordo_foglio_informativo_FAQ.pdf) describes the regimes under the New Cross-Border Commuter Agreement: for new cross-border commuters, Switzerland withholds up to 80% of income tax on employment income, while Italy taxes the income and grants a tax credit in section CE of form 730 to eliminate double taxation. Old cross-border commuters under Article 9 are taxed only in Switzerland.\n\n### Different regimes, unquantified measure\nThese categories concern workers who fall under Article 2: municipality of residence within 20 km of the border, work in Ticino, Graubünden or Valais, and daily return. Outside these requirements, the agreement does not apply: the 1976 Convention and Italian taxation with a tax credit apply, as also summarized by the [Italian Revenue Agency](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). These are contextual tax rules, not an explanation of the child deduction cut: from the headline it is not possible to infer which category will pay more or by how much.",
+        "body3": "The headline, taken on its own, does not make it possible to define the concrete scope of the change. It indicates January as the effective date but not the year, gives neither the amount of the deductions eliminated nor identifies a law, a tax rate, or a threshold. It does not even say whether the expression refers to all families with children or to a population identified by additional requirements. Without an initial figure and an application rule, there is no verifiable basis for calculating the difference in tax.\n\nFor the same reason, the headline does not make it possible to link the measure to a specific group under the New Cross-Border Commuter Agreement, or to estimate a net amount for a cross-border commuter. It provides no information about the G permit and therefore does not make it possible to associate the deduction with that permit. The general tax data outlined above help distinguish the regimes but do not replace the parameters of the deduction. The only specific data attributable to Il Giorno remains the announcement of a cancellation in Canton Ticino, from January; a more precise estimate cannot be derived from the headline.",
+        "faq": [
+          {
+            "q": "What is Canton Ticino abolishing starting in January?",
+            "a": "According to Il Giorno's headline, the Canton of Ticino will eliminate deductions for children starting in January. The headline provides no amounts, family criteria or reference provision; it therefore does not allow us to say how much the tax burden would change or which specific family situations would be included. Nor does it provide a basis for reconstructing an individual simulation."
+          },
+          {
+            "q": "From what date would the abolition take effect?",
+            "a": "The stated effective date is January, but the headline does not specify the year. No full date, transitional phase, or detail on when the cancellation would be applied to the calculation is reported. The only verifiable time reference in the available wording remains the month of January, as indicated by Il Giorno."
+          },
+          {
+            "q": "Which cross-border commuters are affected by the measure?",
+            "a": "The headline presents the measure as a harsh blow for cross-border workers, but does not indicate whether it concerns new, existing, or all cross-border workers. These categories have distinct tax regimes under the New Cross-Border Agreement; the news item does not specify which of them the cancellation refers to, nor quantify an impact. It is therefore not possible to attribute the effect to a specific category."
+          }
+        ]
+      },
+      "de": {
+        "title": "Tessin streicht ab Januar die Kinderabzüge",
+        "excerpt": "Il Giorno berichtet, dass der Kanton Tessin ab Januar die Kinderabzüge streicht; die Überschrift nennt weder das Jahr noch Beträge oder den betroffenen Personenkreis.",
+        "body1": "## Auf einen Blick\n- Il Giorno meldet die Streichung der Kinderabzüge.\n- Die Maßnahme betrifft den Kanton Tessin.\n- Als Beginn wird Januar angegeben.\n\n## Wichtige Fakten\n- Was: Streichung der Kinderabzüge\n- Wo: Kanton Tessin\n- Wann: ab Januar\n\nIl [Giorno](https://www.ilgiorno.it/como/cronaca/frontalieri-stangata-canton-ticino-rfcopvsu) berichtet, dass der Kanton Tessin ab Januar die Kinderabzüge streicht, und stellt die Neuerung als schwere Belastung für Grenzgänger dar. Die in der Überschrift veröffentlichte Angabe benennt den Kanton, die Steuerposition und den Monat des Inkrafttretens, fügt aber weder einen Betrag noch ein Jahr hinzu. Die Nachricht weist daher auf eine angekündigte Änderung hin, nicht auf eine Maßnahme, die sich in einen Steuerbetrag oder eine bezifferte Nettominderung umrechnen lässt.\n\n### Die angekündigte Maßnahme\nFür Grenzgänger betrifft die konkrete Information die Streichung der kinderbezogenen Abzüge im Kanton Tessin. Die Überschrift nennt nicht den betroffenen steuerlichen Vorgang und erläutert nicht, ob sich der Ausdruck auf eine Berechnung der Quellensteuer oder eine andere Abzugsregelung bezieht. Sie nennt auch weder Schwellenwerte noch familiäre Voraussetzungen und gibt nicht an, ob die Änderung für alle Grenzgänger auf dieselbe Weise gilt. Ohne diese Angaben lässt sich nicht beziffern, wie sich die Besteuerung einer Familie ändert oder wie sich zwei Lohnabrechnungen vergleichen lassen. Die Bezeichnung als schwere Belastung stammt aus der Überschrift von Il Giorno; die überprüfbare Angabe bleibt die Streichung ab Januar, ohne Beträge oder Einzelheiten zur Umsetzung.",
+        "body2": "Um die mögliche steuerliche Entlastung der Nachricht auszulegen, muss die Streichung der Abzüge von den Allgemeinen Besteuerungsregeln getrennt werden. Das [EFZ - Informationsblatt](https://m4.ti.ch/fileadmin/DFE/DC/DOC-IF/nuovo_accordo/nuovo_accordo_foglio_informativo_FAQ.pdf) beschreibt die Regelungen des neuen Grenzgängerabkommens: für neue Grenzgänger erhebt die Schweiz bis zu 80% der Einkommensteuer, während Italien das Einkommen besteuert und eine Steuergutschrift im Rahmen der EG von 730 anerkennt, um die Doppelbesteuerung zu beseitigen. Die alten Grenzgänger des Artikels 9 werden nur in der Schweiz besteuert.\n\n### Unterschiedliche regimen, nicht quantifizierte Maßnahme\nDiese Kategorien betreffen Arbeitnehmer, die unter Artikel 2 Fallen: Wohngemeinde innerhalb von 20 km von der Grenze, Arbeit im Tessin, Graubünden oder Wallis und tägliche Rückkehr. Außerhalb dieser Anforderungen gilt das Abkommen nicht: es gelten das Übereinkommen von 1976 und die italienische Besteuerung mit Steuergutschrift, wie auch die [Agentur der Entrate](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). Sie sind kontextsteuerregeln, keine Erklärung für die Kürzung von Kindern: aus dem Titel kann nicht abgeleitet werden, welche Kategorie mehr oder wie viel zahlt.",
+        "body3": "Der Titel allein erlaubt es nicht, den konkreten Umfang der Änderung zu bestimmen. Er nennt Januar als Zeitpunkt des Inkrafttretens, aber nicht das Jahr, gibt nicht die Höhe der gestrichenen Abzüge an und benennt weder eine Rechtsnorm noch einen Steuersatz oder einen Schwellenwert. Er sagt auch nicht, ob der Ausdruck alle Familien mit Kindern oder eine anhand zusätzlicher Voraussetzungen bestimmte Gruppe betrifft. Ohne einen Ausgangsbetrag und eine Anwendungsregel gibt es keine überprüfbare Grundlage, um die Steuerdifferenz zu berechnen.\n\nAus demselben Grund erlaubt der Titel es nicht, die Maßnahme einer bestimmten Gruppe des neuen Grenzgängerabkommens zuzuordnen oder einen Nettobetrag für einen Grenzgänger zu schätzen. Er enthält keine Angaben zur G-Bewilligung und erlaubt daher nicht, den Abzug dieser Bewilligung zuzuordnen. Die oben dargestellten allgemeinen Steuerdaten helfen dabei, die Steuerregime zu unterscheiden, ersetzen jedoch nicht die Parameter des Abzugs. Die einzige konkrete Angabe, die dem Giorno zugeschrieben werden kann, bleibt die Ankündigung einer Streichung im Kanton Tessin ab Januar; eine genauere Schätzung lässt sich dem Titel nicht entnehmen.",
+        "faq": [
+          {
+            "q": "Was schafft der Kanton Tessin ab Januar ab?",
+            "a": "Laut der Schlagzeile des Giorno wird der Kanton Tessin ab Januar die Kinderabzüge streichen. Die Schlagzeile nennt weder Beträge noch Familienkriterien oder eine Referenznorm; daher lässt sich nicht sagen, wie sich die Steuerbelastung ändern würde oder welche konkreten Familiensituationen einbezogen würden. Sie bietet auch keine Grundlage, um eine individuelle Simulation zu erstellen."
+          },
+          {
+            "q": "Ab welchem Datum würde die Abschaffung in Kraft treten?",
+            "a": "Der angegebene Beginn ist im Januar, aber die Schlagzeile nennt kein Jahr. Es werden weder ein vollständiges Datum noch eine Übergangsphase oder Einzelheiten dazu genannt, wann die Streichung bei der Berechnung angewendet würde. Der einzige überprüfbare zeitliche Bezug in der verfügbaren Formulierung bleibt der Monat Januar, wie vom Giorno angegeben."
+          },
+          {
+            "q": "Welche Grenzgänger sind von der Maßnahme betroffen?",
+            "a": "Die Schlagzeile stellt die Maßnahme als einen schweren Schlag für die Grenzgänger dar, gibt aber nicht an, ob sie neue, bereits beschäftigte oder alle Grenzgänger betrifft. Diese Kategorien unterliegen im Neuen Grenzgängerabkommen unterschiedlichen Steuerregelungen; die Nachricht gibt nicht an, auf welche davon sich die Streichung bezieht, und beziffert auch keine Auswirkung. Daher lässt sich die Wirkung keiner bestimmten Kategorie zuordnen."
+          }
+        ]
+      },
+      "fr": {
+        "title": "Le Tessin supprime les déductions pour enfants à partir de janvier",
+        "excerpt": "Il Giorno rapporte que le canton du Tessin supprime à partir de janvier les déductions pour enfants ; le titre n’indique ni année, ni montants, ni public concerné.",
+        "body1": "## En bref\n- Il Giorno signale la suppression des déductions pour enfants.\n- La mesure concerne le canton du Tessin.\n- La date d’entrée en vigueur indiquée est en janvier.\n\n## Faits clés\n- Quoi : suppression des déductions pour enfants\n- Où : canton du Tessin\n- Quand : à partir de janvier\n\nLe [Giorno](https://www.ilgiorno.it/como/cronaca/frontalieri-stangata-canton-ticino-rfcopvsu) rapporte que le canton du Tessin supprime à partir de janvier les déductions pour enfants et présente cette nouveauté comme un coup dur pour les travailleurs frontaliers. La donnée publiée dans le titre identifie le canton, la rubrique fiscale et le mois d'entrée en vigueur, mais n'ajoute ni montant ni année. L'information indique donc une modification annoncée, et non une mesure que l'on puisse traduire en une valeur d'impôt ou en une réduction nette chiffrée.\n\n### La mesure annoncée\nPour le travailleur frontalier, l'information précise porte sur la suppression des déductions liées aux enfants dans le canton du Tessin. Le titre ne précise pas la phase fiscale concernée et n'explique pas si l'expression désigne un calcul de l'impôt à la source ou un autre régime de déduction. Il n'indique pas non plus de seuils, de conditions familiales, ni si la modification s'applique de la même manière à tous les travailleurs transfrontaliers. Sans ces éléments, il n'est pas possible de mesurer dans quelle mesure la fiscalité d'une famille change ou de comparer deux fiches de paie. La qualification de coup dur est celle choisie dans le titre du Giorno ; la donnée vérifiable reste la suppression à partir de janvier, sans montants ni détails de mise en œuvre.",
+        "body2": "Pour interpréter l’éventuelle portée fiscale de cette information, il faut distinguer la suppression des déductions des règles générales d’imposition. La [Fiche d’information AFC](https://m4.ti.ch/fileadmin/DFE/DC/DOC-IF/nuovo_accordo/nuovo_accordo_foglio_informativo_FAQ.pdf) décrit les régimes du Nouvel accord sur les frontaliers : pour les nouveaux frontaliers, la Suisse prélève jusqu’à 80 % de l’impôt sur le revenu du travail, tandis que l’Italie impose le revenu et reconnaît un crédit d’impôt dans le cadre CE du 730 pour éliminer la double imposition. Les anciens frontaliers de l’article 9 sont imposés uniquement en Suisse.\n\n### Régimes différents, mesure non quantifiée\nCes catégories concernent les travailleurs qui relèvent de l’article 2 : commune de résidence située à 20 km au plus de la frontière, travail au Tessin, dans les Grisons ou en Valais, et retour quotidien. En dehors de ces conditions, l’accord ne s’applique pas : la Convention de 1976 et l’imposition italienne avec crédit d’impôt s’appliquent, comme le récapitule également l’[Agence italienne des recettes](https://www.agenziaentrate.gov.it/portale/norme-per-i-pendolari-transfrontalieri-dei-paesi-confinanti). Il s’agit de règles fiscales contextuelles, et non d’une explication de la suppression des déductions pour enfants : le titre ne permet pas de déduire quelle catégorie paiera davantage ni dans quelle mesure.",
+        "body3": "Le titre, pris isolément, ne permet pas de définir la portée concrète du changement. Il indique janvier comme date d’entrée en vigueur, mais pas l’année, ne précise pas le montant des déductions supprimées et n’identifie ni une norme, ni un taux, ni un seuil. Il ne dit pas non plus si l’expression concerne toutes les familles avec enfants ou un groupe défini par des critères supplémentaires. Sans montant initial et sans règle d’application, il n’existe aucune base vérifiable pour calculer la différence d’impôt.\n\nPour la même raison, le titre ne permet pas de rattacher la mesure à un groupe déterminé du Nouvel Accord sur les frontaliers, ni d’estimer un montant net pour un travailleur frontalier. Il ne fournit aucune indication sur le permis G et ne permet donc pas d’associer la déduction à ce permis. Les données fiscales générales présentées ci-dessus aident à distinguer les régimes, mais ne remplacent pas les paramètres de la déduction. La seule donnée spécifique attribuable au Giorno reste l’annonce d’une suppression dans le canton du Tessin, à partir de janvier ; une estimation plus précise ne peut être tirée du titre.",
+        "faq": [
+          {
+            "q": "Que supprime le canton du Tessin à partir de janvier ?",
+            "a": "Selon le titre du Giorno, le canton du Tessin supprimera dès janvier les déductions pour enfants. Le titre ne fournit ni montants, ni critères familiaux, ni disposition de référence ; il ne permet donc pas de dire dans quelle mesure l’impôt changerait ni quelles situations familiales précises seraient incluses. Il n’offre pas non plus de base pour établir une simulation individuelle."
+          },
+          {
+            "q": "À partir de quelle date la résiliation entrerait-elle en vigueur ?",
+            "a": "La prise d’effet indiquée est en janvier, mais le titre ne précise pas l’année. Aucune date complète, aucune phase transitoire ni aucun détail sur le moment où la suppression serait appliquée au calcul ne sont indiqués. Le seul repère temporel vérifiable dans la formulation disponible reste le mois de janvier, comme indiqué par Giorno."
+          },
+          {
+            "q": "Quels travailleurs frontaliers sont concernés par la mesure ?",
+            "a": "Le titre présente la mesure comme un coup dur pour les frontaliers, mais n’indique pas si elle concerne les nouveaux, les anciens ou tous les travailleurs transfrontaliers. Ces catégories relèvent de régimes fiscaux distincts dans le Nouvel Accord sur les frontaliers ; l’article ne précise pas à laquelle d’entre elles se rapporte la suppression, ni ne quantifie un impact. Il n’est donc pas possible d’attribuer l’effet à une catégorie précise."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Ticino cancella le deduzioni per i figli da gennaio",
+      "description": "Il Giorno riferisce che il Canton Ticino cancella da gennaio le deduzioni per i figli; il titolo non indica anno, importi o platea.",
+      "keywords": "frontalieri, ticino, svizzera, italia, cancella, deduzioni, figli, gennaio",
+      "ogTitle": "Ticino cancella le deduzioni per i figli da gennaio",
+      "ogDescription": "Il titolo del Giorno annuncia che il Canton Ticino cancella da gennaio le deduzioni per i figli e presenta la misura come una stangata per i frontalieri. Non indica però anno, importi o criteri per identificare i lavoratori interessati.",
+      "headline": "Ticino cancella le deduzioni per i figli da gennaio",
+      "breadcrumbName": "Deduzioni figli"
+    },
+    "abort_topical_relevance": false,
+    "reason": null,
+    "author": {
+      "slug": "marco-ferrari",
+      "name": "Marco Ferrari",
+      "linkedinUrl": "https://www.linkedin.com/in/marco-ferrari-frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [],
+  "createdAt": "2026-12-06T07:40:18.564Z",
+  "updatedAt": "2026-12-06T07:42:49.415Z",
+  "verifiedAt": "2026-12-06T07:40:18.564Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body1",
+    "en.body2",
+    "en.body3",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "de.title",
+    "de.excerpt",
+    "de.body1",
+    "de.body2",
+    "de.body3",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body1",
+    "fr.body2",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a"
+  ]
+}
