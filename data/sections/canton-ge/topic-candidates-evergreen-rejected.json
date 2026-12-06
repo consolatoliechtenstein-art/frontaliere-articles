@@ -19,6 +19,14 @@
     "canton-ge::https://www.ge.ch/node/45749": {
       "section": "canton-ge",
       "ts": 1796390251636
+    },
+    "canton-ge::prespend-relevance:3363139f:https://www.hesge.ch/actualites/la-releve-professionnelle-honneur#5c0e2f55": {
+      "section": "canton-ge",
+      "ts": 1796520862777
+    },
+    "canton-ge::prespend-relevance:3363139f:https://www.rts.ch/info/regions/geneve/2026/article/geneve-les-cambriolages-de-caves-bondissent-de-60-29429302.html?rts_source=rss_t#220f7506": {
+      "section": "canton-ge",
+      "ts": 1796520862777
     }
   }
 }
