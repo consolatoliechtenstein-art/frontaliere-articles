@@ -498,11 +498,14 @@ const CANONICAL_ARTICLE_ID_RE = /^[a-z0-9-]+$/;
  * vive dei legacy prima che l'elenco arrivi. Un file presente ma malformato, o
  * con un id non canonico (spazi ai bordi, caratteri fuori da `[a-z0-9-]`), e'
  * un errore: un id che non combacia con nessun articolo toglierebbe pagine vive.
+ * L'avviso del file assente va su stderr (`console.warn`): lo stdout di un test
+ * e' la pipe dei frame del runner, e quello di uno script puo' essere un output
+ * letto da altri.
  *
  * @param {{ file?: string, log?: (line: string) => void }} [options]
  * @returns {ReadonlySet<string> | null} `null` se il file manca
  */
-export function readLegacyFallbackBodyArticleIds({ file = LEGACY_FALLBACK_BODY_ARTICLES_FILE, log = console.log } = {}) {
+export function readLegacyFallbackBodyArticleIds({ file = LEGACY_FALLBACK_BODY_ARTICLES_FILE, log = console.warn } = {}) {
   if (!existsSync(file)) {
     log(`[corpus-sections] ${path.relative(ROOT, file)} assente (engine senza elenco legacy): vale la regola precedente, ogni articolo senza corpo in nessuna lingua resta sullo slug`);
     return null;
@@ -616,6 +619,25 @@ export function articleHasLocalePage(articleId, locale, urlSlugs, hasBody, legac
     hasBody.treeHasBodies !== false,
     isLegacyFallbackArticle(articleId, hasBody, legacyIds),
   );
+}
+
+/**
+ * La stessa regola, per chi legge SOLO la riga della mappa slug e non ha i corpi
+ * sotto mano (la release di una sezione letta da git, il gate prima di accendere
+ * una sezione, il riconciliatore delle landing). Il corpo di una lingua nasce
+ * insieme al suo slug (`create-article`, «aggiungi lingua»), quindi qui basta lo
+ * slug: una riga SENZA lo slug di quella lingua non ha pagina, ne' link, ne'
+ * hreflang, e la URL ripiegata sull'id di chi non guarda la riga e' una 404.
+ * Un articolo senza riga resta incluso, come in `articleHasLocalePage`.
+ *
+ * @param {Partial<Record<string, string>> | undefined} row riga della mappa slug
+ * @param {string} locale
+ * @returns {boolean}
+ */
+export function articleRowHasLocale(row, locale) {
+  if (!row) return true;
+  // Il corpo nasce con lo slug: qui la lingua c'e' se c'e' il suo slug.
+  return isArticleLocalePageEmitted(row[locale], true, true);
 }
 
 /**

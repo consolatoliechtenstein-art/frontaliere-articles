@@ -408,10 +408,34 @@ import {
   resetBodyTranslationPending,
   markBodyTranslationPending,
   isBodyTranslationPending,
+  pendingBodyTranslations,
   retryPendingBodyTranslations,
   pendingBodyCorrection,
   assertNoPendingBodyTranslations,
 } from './lib/free-mt-recovery.mjs';
+import {
+  partialTranslationPublishEnabled,
+  partialResumeDirFor,
+  planPartialPublish,
+  stripLocalesFromArticle,
+  articleLocales,
+  missingLocalesOf,
+  contentByPublishedLocale,
+  buildPartialResumeRecord,
+  listPartialResumeRecords,
+  resolvePartialResumeCandidate,
+  claimPartialResumeAttempt,
+  updatePartialResumeRecord,
+  removePartialResumeRecord,
+  writePartialResumeRecord,
+  removeStrayPartialResumeTempFiles,
+  addLocaleToSlugRow,
+  readSlugRow,
+  strippedImageAltOf,
+  restoreImageAltForLocales,
+  missingPublicationFields,
+  fallbackImageAlt,
+} from './lib/partial-translation-publish.mjs';
 import {
   listPendingTranslationDrafts,
   missingPendingTranslationFields,
@@ -659,6 +683,8 @@ import { corpusPath, resolveGitAddPaths } from './lib/corpus-paths.mjs';
 import {
   ARTICLE_SLUG_LOCALES,
   assertLocalizedSlugCandidateUnique,
+  findLocalizedSlugOwner,
+  parseLocalizedArticleSlugMap,
 } from '../../scripts/lib/article-slug-uniqueness.mjs';
 import { activeCorpusCoreMap } from '../../scripts/lib/corpus-sections.mjs';
 import { familySourceTransitionState } from '../../scripts/lib/section-registry.mjs';
@@ -771,6 +797,7 @@ import {
   REGISTER_LOCK_KIND_ARTICLE_REFRESH,
   resolveRegisterLock as resolveRegisterLockImpl,
   registerLockFile,
+  normalizeRegisterLockLocales,
   assertSectionConfigKeys,
   RegisterLockError,
   isRegisterLockError,
@@ -3932,7 +3959,7 @@ function ensureCantonSectionFiles() {
   }
 }
 
-function beginRegisterLock(id) {
+function beginRegisterLock(id, locales) {
   // SECTION_NAME travels INTO the lock file: `generate-article.yml` runs the
   // two sections in the same checkout (the retry chain alternates them), so
   // the process that later resolves the lock is routinely running as the
@@ -3940,7 +3967,7 @@ function beginRegisterLock(id) {
   // for a svizzera id in the frontaliere files, find it nowhere, and clear
   // the marker as "nothing written" over a split corpus.
   ensureCantonSectionFiles();
-  return beginRegisterLockImpl(PROJECT_ROOT, id, SECTION_NAME);
+  return beginRegisterLockImpl(PROJECT_ROOT, id, SECTION_NAME, { locales });
 }
 
 function endRegisterLock() {
@@ -4005,7 +4032,7 @@ export function endExistingArticleRefreshLock() {
 // them, so a genuinely split corpus would be classified `nothing-written` and
 // the marker cleared. An unknown recorded section is a hard error: silently
 // falling back to the current one is exactly the mis-comparison above.
-function registerLockTargets(id, sectionName = SECTION_NAME) {
+function registerLockTargets(id, sectionName = SECTION_NAME, locales) {
   const section = ARTICLE_SECTION_CONFIGS[sectionName];
   if (!section) {
     // `RegisterLockError` e non `Error`: questo throw esce da dentro
@@ -4054,7 +4081,9 @@ function registerLockTargets(id, sectionName = SECTION_NAME) {
     { label: corpusPath(section.registryFile), absPath: resolve(section.registryFile), needle: `id: '${id}'` },
     { label: corpusPath(section.seoFile), absPath: resolve(section.seoFile), needle: `'blog-${id}':` },
   ];
-  for (const locale of ['it', 'en', 'de', 'fr']) {
+  // Solo le lingue effettivamente pubblicate (registrate nel lock): una lingua
+  // parziale non ha meta ne' body, e aspettarli darebbe uno SPLIT inesistente.
+  for (const locale of normalizeRegisterLockLocales(locales)) {
     const metaFile = `services/locales/${section.metaPrefix}-${locale}.ts`;
     const bodyFile = `services/locales/${section.bodyDir}/${locale}/${id}.ts`;
     targets.push({ label: corpusPath(metaFile), absPath: resolve(metaFile), needle: `blog.article.${id}.` });
@@ -4383,6 +4412,9 @@ const SOURCE_URLS_FILE = SECTION.sourceUrlsFile;
 // i path di sempre. Gli wrapper tengono i nomi dei call site storici.
 const SECTION_STATE_PATHS = SECTION.statePaths || null;
 const PENDING_TRANSLATION_DIR = SECTION.pendingTranslationDir;
+// Record di ripresa della pubblicazione parziale (decisione 17): accanto alle
+// bozze pending, fuori da `dist/api`. `null` se la sezione non ha bozze.
+const PARTIAL_RESUME_DIR = partialResumeDirFor(PENDING_TRANSLATION_DIR);
 function sectionStateOpts(key) {
   return SECTION_STATE_PATHS ? { path: SECTION_STATE_PATHS[key] } : {};
 }
@@ -16667,6 +16699,40 @@ function removeFaqPairsWithRejectedControls(content, locale) {
 // qui e non in un secondo parametro per non cambiare la firma della funzione.
 const RESUME_ONLY_MISSING_TRANSLATIONS = new WeakSet();
 
+// Pubblicazione parziale (decisione 17): gli articoli per cui, al terzo
+// tentativo, una lingua incompleta si toglie invece di scartare la bozza. La
+// marca e' una proprieta' NON enumerabile di `data` (non entra in JSON ne' nei
+// file) e si imposta solo con `PARTIAL_TRANSLATION_PUBLISH` acceso e a budget
+// esaurito. Non e' un binding del modulo: il blocco della seconda corsia dei
+// body si esegue isolato nei test e deve restare autosufficiente a flag spento.
+const PARTIAL_PUBLISH_ALLOWED_KEY = '_partialPublishAllowed';
+
+/**
+ * Toglie dall'articolo le lingue con campi mancanti e ne ricorda il motivo
+ * (`_partialPlan`, non enumerabile) per il record di ripresa. Falso se non si
+ * puo' pubblicare senza di esse (manca l'italiano o non manca niente).
+ */
+function applyPartialPublish(data, missingFields) {
+  const plan = planPartialPublish(data, missingFields);
+  if (!plan.ok) return false;
+  stripLocalesFromArticle(data, plan.missingLocales);
+  const previous = data._partialPlan || { missingLocales: [], missingFields: [] };
+  Object.defineProperty(data, '_partialPlan', {
+    value: {
+      missingLocales: [...new Set([...previous.missingLocales, ...plan.missingLocales])],
+      missingFields: [...new Set([...previous.missingFields, ...missingFields])],
+    },
+    configurable: true,
+    writable: true,
+    enumerable: false,
+  });
+  console.error(
+    `PARTIAL_PUBLISH section=${SECTION_NAME} article=${safeSignalTextForLog(data.id, null, '[signal article id redacted]')} `
+    + `missing=${plan.missingLocales.join(',')} published=${articleLocales(data).join(',')}`,
+  );
+  return true;
+}
+
 // Il recupero per campo di translateArticle assorbe gli errori dei provider
 // (un campo resta in attesa e il run continua): qui si raccoglie il segnale di
 // esaurimento perche' la fine della ripresa possa distinguerlo da un rifiuto
@@ -20501,6 +20567,13 @@ ${localizedToponymInstruction(targetLang)}`;
     log: (message) => console.error(message),
   });
 
+  // Terzo tentativo con la pubblicazione parziale accesa: una lingua con body
+  // in attesa si toglie invece di rigettare l'articolo. Qui e' il punto giusto
+  // (e non nel chiamante) perche' i passi che seguono — tetto dei titoli,
+  // toponimi, microcopy — devono comunque girare sulle lingue che restano.
+  if (data._partialPublishAllowed === true && pendingBodyTranslations(data).length > 0) {
+    applyPartialPublish(data, missingPendingTranslationFields(data));
+  }
   assertNoPendingBodyTranslations(data);
 
   // ── Title length cap on translated locales (Semrush ≤ 60 chars gate) ──
@@ -21020,12 +21093,9 @@ function validate(data, opts = {}) {
   }
   if (!data.imageAlt || typeof data.imageAlt !== 'object') {
     const itTitle = (data.content.it || data.content).title || data.id;
-    data.imageAlt = {
-      it: `Immagine editoriale relativa a: ${itTitle}`,
-      en: `Editorial image related to: ${itTitle}`,
-      de: `Redaktionelles Bild zu: ${itTitle}`,
-      fr: `Image éditoriale relative à: ${itTitle}`,
-    };
+    data.imageAlt = Object.fromEntries(
+      ['it', 'en', 'de', 'fr'].map((locale) => [locale, fallbackImageAlt(locale, itTitle)]),
+    );
   }
   // Guard against a shouting imageAlt slipping through when the LLM returns
   // it directly (imageAlt is a required schema field, so the fallback above
@@ -21201,6 +21271,33 @@ function validate(data, opts = {}) {
 
   return data;
 }
+/**
+ * Pulizia dei body tradotti: URL interni trapelati, tag <a> grezzi, link nav:
+ * non validi. Una funzione sola per la pipeline di generazione e per la ripresa
+ * della lingua mancante, cosi' le due non divergono.
+ */
+function sanitizeTranslatedBodies(data, locales = ['en', 'de', 'fr']) {
+  for (const locale of locales) {
+    for (const field of ['body1', 'body2', 'body3']) {
+      if (data.content[locale]?.[field]) {
+        let text = data.content[locale][field];
+        // Strip leaked evergreen:// URLs
+        text = text.replace(/\n*📅[^\n]*evergreen:\/\/[^\n]*/g, '');
+        // Remove raw <a> tags
+        text = text.replace(/<a\s+href="[^"]*"[^>]*>(.*?)<\/a>/gi, '$1');
+        text = sanitizeArticleMarkdownLinks(text, locale);
+        // Validate nav: links
+        text = text.replace(/\[([^\]]+)\]\(nav:([a-z-]+)\)/g, (_m, linkText, action) => {
+          if (VALID_NAV_ACTIONS.has(action)) return _m;
+          console.error(`  ⚠️  Link invalido [${linkText}](nav:${action}) in ${locale}.${field} — rimosso`);
+          return linkText;
+        });
+        if (text !== data.content[locale][field]) data.content[locale][field] = text;
+      }
+    }
+  }
+}
+
 // Programmatic enforcement: strip excess **bold** from body content.
 // Rules: max 3 bold spans per body field; each span max 5 words;
 // never bold numbers with currency (e.g. **350 CHF**), case/scenario labels,
@@ -21973,6 +22070,9 @@ function checkForDuplicates(data, {
  * passed this preflight against the same older snapshot.
  */
 function checkTranslatedSlugCollisions(data, { locales = ARTICLE_SLUG_LOCALES } = {}) {
+  // Una lingua tolta dalla pubblicazione parziale non ha slug da controllare.
+  const publishedLocales = articleLocales(data);
+  locales = locales.filter((locale) => publishedLocales.includes(locale));
   const sourceState = cantonSectionSourceState();
   const slugFile = resolve(corpusPath(SECTION_SLUG_DATA_FILE));
   const sectionSlugSrc = existsSync(slugFile) ? readSectionSlugData() : null;
@@ -22263,7 +22363,9 @@ function modifyRouterTs(data) {
   // Indentation: frontaliere historically appended new SLUGS entries with TWO
   // leading spaces (kept byte-identical); svizzera uses ONE to match its file.
   const slugIndent = SECTION.updateRouterUnion ? '  ' : ' ';
-  const newSlugEntry = `${slugIndent}'${data.id}': { it: '${data.slugs.it}', en: '${data.slugs.en}', de: '${data.slugs.de}', fr: '${data.slugs.fr}' },`;
+  // Solo le lingue pubblicate: una pubblicazione parziale non ha slug per la
+  // lingua mancante (ne' pagina, ne' hreflang) finche' la ripresa non la aggiunge.
+  const newSlugEntry = `${slugIndent}'${data.id}': { ${articleLocales(data).map((locale) => `${locale}: '${data.slugs[locale]}'`).join(', ')} },`;
 
   if (existingIds.length === 0) {
     // Empty map — insert the first entry right after the map's opening brace.
@@ -22312,7 +22414,8 @@ function modifyRouterTs(data) {
     }
     const fallbackByLocale = new Map(
       fallbackRecords
-        .filter((record) => record && ['en', 'de', 'fr'].includes(record.locale))
+        .filter((record) => record && ['en', 'de', 'fr'].includes(record.locale)
+          && articleLocales(data).includes(record.locale))
         .map((record) => [record.locale, record]),
     );
     const fallbackFields = ['en', 'de', 'fr']
@@ -23002,9 +23105,10 @@ function buildSectionSitemapUrls(data) {
   const itLoc = `${BASE_URL}/${hub.it}/${data.slugs.it}/`;
   const alternates = [
     `    <xhtml:link rel="alternate" hreflang="it" href="${BASE_URL}/${hub.it}/${data.slugs.it}/" />`,
-    `    <xhtml:link rel="alternate" hreflang="en" href="${BASE_URL}/en/${hub.en}/${data.slugs.en}/" />`,
-    `    <xhtml:link rel="alternate" hreflang="de" href="${BASE_URL}/de/${hub.de}/${data.slugs.de}/" />`,
-    `    <xhtml:link rel="alternate" hreflang="fr" href="${BASE_URL}/fr/${hub.fr}/${data.slugs.fr}/" />`,
+    // Mai un hreflang verso una lingua senza pagina (pubblicazione parziale).
+    ...['en', 'de', 'fr']
+      .filter((locale) => articleLocales(data).includes(locale))
+      .map((locale) => `    <xhtml:link rel="alternate" hreflang="${locale}" href="${BASE_URL}/${locale}/${hub[locale]}/${data.slugs[locale]}/" />`),
     `    <xhtml:link rel="alternate" hreflang="x-default" href="${BASE_URL}/${hub.it}/${data.slugs.it}/" />`,
   ].join('\n');
   return { itLoc, alternates };
@@ -23064,14 +23168,10 @@ function gitAddAll(data) {
     ...(SECTION.updateRouterUnion ? ['packages/articles/content/blogArticleIds.ts'] : []),
     SECTION.slugDataFile,
     SECTION.registryFile,
-    `services/locales/${SECTION.metaPrefix}-it.ts`,
-    `services/locales/${SECTION.metaPrefix}-en.ts`,
-    `services/locales/${SECTION.metaPrefix}-de.ts`,
-    `services/locales/${SECTION.metaPrefix}-fr.ts`,
-    `services/locales/${SECTION.bodyDir}/it/${data.id}.ts`,
-    `services/locales/${SECTION.bodyDir}/en/${data.id}.ts`,
-    `services/locales/${SECTION.bodyDir}/de/${data.id}.ts`,
-    `services/locales/${SECTION.bodyDir}/fr/${data.id}.ts`,
+    ...articleLocales(data).flatMap((locale) => [
+      `services/locales/${SECTION.metaPrefix}-${locale}.ts`,
+      `services/locales/${SECTION.bodyDir}/${locale}/${data.id}.ts`,
+    ]),
     SECTION.seoFile,
     // services/seoService.ts is NOT staged any more (issue #4974 item 3): this
     // script no longer writes it — the per-article breadcrumb entries it used
@@ -23133,6 +23233,7 @@ function gitAddAll(data) {
     .filter((entry) => entry.startsWith(pendingQueuePrefix) && entry.endsWith('.pending'))) {
     files.push(path.join('data', name));
   }
+  if (PARTIAL_RESUME_DIR && existsSync(resolve(PARTIAL_RESUME_DIR))) files.push(PARTIAL_RESUME_DIR);
   execSync(`git add ${resolveGitAddPaths(PROJECT_ROOT, files).join(' ')}`, { cwd: PROJECT_ROOT, stdio: 'inherit' });
   console.error('  ✅ Tutti i file modificati aggiunti a git');
 }
@@ -23890,6 +23991,117 @@ async function main() {
   // DEDUP_GATE_UNAVAILABLE) e la catena si ferma.
   if (!DRY_RUN_SCAN) {
     await prepareSectionDedupStore(SECTION);
+  }
+
+  // ── Ripresa della lingua mancante di un articolo pubblicato in parte ──
+  // (decisione 17). Con l'interruttore SPENTO non si fa nulla: i record gia'
+  // scritti restano fermi dov'erano. Il tentativo si consuma su disco PRIMA della
+  // chiamata (un run ucciso lo perde, come per le bozze) e si calendarizza col
+  // backoff 1 h / 6 h / 24 h / giornaliero; a 7 giorni il record si chiude e
+  // l'articolo resta con le lingue pubblicate. Un record scaduto si toglie qui.
+  if (!DRY_RUN_SCAN && PARTIAL_RESUME_DIR && !url && partialTranslationPublishEnabled()) {
+    // Un record illeggibile non ferma la sezione: si scarta quel solo record (avviso
+    // su stderr, e un conteggio nelle note del report) e si continua con gli altri.
+    // Un'interruzione puo' lasciare un `.tmp` nella cartella dei record: va tolto
+    // prima di qualunque staging, o `git add -A` lo porterebbe nel commit.
+    removeStrayPartialResumeTempFiles(PARTIAL_RESUME_DIR);
+    const discardedPartialRecords = [];
+    const { expired, due } = resolvePartialResumeCandidate(listPartialResumeRecords(PARTIAL_RESUME_DIR, SECTION_NAME, {
+      onInvalid: (name, error) => {
+        discardedPartialRecords.push(name);
+        console.warn(`PARTIAL_RESUME_RECORD_INVALID section=${SECTION_NAME} file=${name} discarded: ${error?.message ?? error}`);
+      },
+    }));
+    if (discardedPartialRecords.length > 0) {
+      RUN_REPORT.notes.push(`Partial publish resume: ${discardedPartialRecords.length} unreadable record(s) discarded (${discardedPartialRecords.join(', ')})`);
+    }
+    for (const record of expired) {
+      removePartialResumeRecord(PARTIAL_RESUME_DIR, record.articleId);
+      RUN_REPORT.notes.push(`Partial publish resume closed (expired after ${record.attempts} attempts): ${record.articleId} stays without ${record.missingLocales.join(', ')}`);
+      console.error(`PARTIAL_RESUME_EXPIRED section=${SECTION_NAME} article=${record.articleId} attempts=${record.attempts} missing=${record.missingLocales.join(',')}`);
+    }
+    // Un articolo ritirato (o la cui riga slug non c'e' piu') non ha una lingua
+    // da aggiungere: il record si chiude qui, senza pagare il provider.
+    let resumable = due;
+    if (due && !readSlugRow(read(SECTION.slugDataFile), due.articleId).it) {
+      removePartialResumeRecord(PARTIAL_RESUME_DIR, due.articleId);
+      RUN_REPORT.notes.push(`Partial publish resume closed (no slug row, article retired?): ${due.articleId}`);
+      console.error(`PARTIAL_RESUME_CLOSED section=${SECTION_NAME} article=${due.articleId} reason=no-slug-row`);
+      resumable = null;
+    }
+    const claimedRecord = resumable ? claimPartialResumeAttempt(resumable) : null;
+    if (claimedRecord) {
+      // Il tentativo si scrive su disco SOLO quando parte la chiamata al provider
+      // (`consumeAttempt`, dentro resumePartialPublishRecord): un run ucciso prima
+      // non lo perde, uno ucciso durante la chiamata si' (stessa regola delle bozze).
+      console.error(
+        `PARTIAL_RESUME section=${SECTION_NAME} article=${claimedRecord.articleId} attempt=${claimedRecord.attempts} `
+        + `missing=${claimedRecord.missingLocales.join(',')} nextAttemptAt=${claimedRecord.nextAttemptAt}`,
+      );
+      let outcome = { added: [], remaining: claimedRecord.missingLocales, reason: 'rejected' };
+      try {
+        outcome = await resumePartialPublishRecord(claimedRecord, {
+          consumeAttempt: () => updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, claimedRecord),
+        });
+      } catch (error) {
+        if (!(isQualityRejectError(error) || isDuplicateError(error) || error?.pendingBodyTranslations)) throw error;
+        outcome.reason = `rejected:${error?.name || 'Error'}`;
+      }
+      if (outcome.added.length > 0) {
+        const remainingFields = claimedRecord.missingFields.filter((field) => outcome.remaining.includes(field.split('.')[0]));
+        if (outcome.remaining.length === 0) {
+          removePartialResumeRecord(PARTIAL_RESUME_DIR, claimedRecord.articleId);
+        } else {
+          updatePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, {
+            ...claimedRecord,
+            missingLocales: outcome.remaining,
+            missingFields: remainingFields,
+            draft: {
+              ...claimedRecord.draft,
+              data: outcome.draftData ?? claimedRecord.draft.data,
+              partialImageAlt: outcome.partialImageAlt ?? claimedRecord.draft.partialImageAlt ?? {},
+            },
+          });
+        }
+        const staged = [
+          SECTION.slugDataFile,
+          ...outcome.added.flatMap((locale) => [
+            `services/locales/${SECTION.metaPrefix}-${locale}.ts`,
+            `services/locales/${SECTION.bodyDir}/${locale}/${claimedRecord.articleId}.ts`,
+          ]),
+          PARTIAL_RESUME_DIR,
+        ];
+        execSync(`git add -A -- ${resolveGitAddPaths(PROJECT_ROOT, staged).join(' ')}`, { cwd: PROJECT_ROOT, stdio: 'inherit' });
+        console.error(`PARTIAL_RESUME_ADDED section=${SECTION_NAME} article=${claimedRecord.articleId} added=${outcome.added.join(',')} remaining=${outcome.remaining.join(',') || '-'}`);
+        const resumedArticle = claimedRecord.draft.data;
+        RUN_REPORT.article.id = resumedArticle.id;
+        RUN_REPORT.article.url = `${BASE_URL}/${SECTION.hubSlug.it}/${resumedArticle.id}/`;
+        RUN_REPORT.article.title = resumedArticle.content?.it?.title || null;
+        // L'articolo esiste gia': questa e' una lingua aggiunta, non un articolo
+        // prodotto: chi a valle annuncia o conta articoli nuovi deve leggere
+        // `kind` (oggi nessun passo del corpus annuncia da questi output).
+        RUN_REPORT.article.kind = 'language-added';
+        RUN_REPORT.notes.push(`Partial publish resume: added ${outcome.added.join(', ')} to ${resumedArticle.id}`);
+        const ghOutput = process.env.GITHUB_OUTPUT;
+        if (ghOutput) {
+          const { appendFileSync } = await import('fs');
+          appendFileSync(ghOutput, `kind=language-added\n`);
+          appendFileSync(ghOutput, `article_id=${resumedArticle.id}\n`);
+          appendFileSync(ghOutput, `article_url=${RUN_REPORT.article.url}\n`);
+          appendFileSync(ghOutput, `section=${SECTION_NAME}\n`);
+          appendFileSync(ghOutput, `source_url=${claimedRecord.draft.sourceUrl}\n`);
+          if (RUN_REPORT.article.title) appendFileSync(ghOutput, `article_title=${String(RUN_REPORT.article.title).replace(/\r?\n/g, ' ')}\n`);
+          appendFileSync(ghOutput, `create_article_report=${CREATE_ARTICLE_REPORT_FILE}\n`);
+        }
+        finalizeRunReport('generated');
+        return;
+      }
+      RUN_REPORT.notes.push(
+        `Partial publish resume ended without adding a language for ${claimedRecord.articleId} `
+        + `(${outcome.reason}, attempt ${claimedRecord.attempts}); next attempt not before ${claimedRecord.nextAttemptAt}`,
+      );
+      console.error(`PARTIAL_RESUME_OUTCOME section=${SECTION_NAME} article=${claimedRecord.articleId} reason=${outcome.reason} added=0`);
+    }
   }
 
   // A verified Italian draft has priority over a new candidate. Claim the next
@@ -26866,8 +27078,24 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     pendingTranslationState = state;
     return state;
   };
-  const rejectIncompleteTranslation = (missingFields, cause = null) => {
+  // Pubblicazione parziale (decisione 17): al terzo tentativo, con l'interruttore
+  // acceso, l'articolo esce con l'italiano e le lingue verificate invece di
+  // essere scartato. Spento = comportamento di sempre (la bozza esaurita cade).
+  // Mai in ripresa di un articolo gia' pubblicato: li' il fallimento resta un
+  // tentativo consumato, non una seconda pubblicazione.
+  const partialPublishAllowed = pendingTranslationAttempt >= MAX_PENDING_TRANSLATION_ATTEMPTS
+    && !sourceContext?._partialResumeRecord
+    && partialTranslationPublishEnabled();
+  const missingNow = () => missingPendingTranslationFields(data, {
+    excludeLocales: Array.isArray(data._partialLocales) ? data._partialLocales : [],
+  });
+  // Ritorna true SOLO se ha tolto le lingue incomplete (`allowPartial`);
+  // altrimenti lancia come sempre.
+  const rejectIncompleteTranslation = (missingFields, cause = null, { allowPartial = false } = {}) => {
     const exhausted = pendingTranslationAttempt >= MAX_PENDING_TRANSLATION_ATTEMPTS;
+    if (exhausted && allowPartial && partialPublishAllowed && applyPartialPublish(data, missingFields)) {
+      return true;
+    }
     if (exhausted) {
       removePendingTranslationDraft(PENDING_TRANSLATION_DIR, data.id);
     } else {
@@ -26912,6 +27140,9 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   }
 
   // Step 3b: Translate to EN/DE/FR (only runs if not a duplicate)
+  if (partialPublishAllowed) {
+    Object.defineProperty(data, PARTIAL_PUBLISH_ALLOWED_KEY, { value: true, configurable: true, enumerable: false });
+  }
   if (pendingTranslationDraft) RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
   try {
     await translateArticle(data);
@@ -26922,8 +27153,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
     }
     throw translationError;
   }
-  const missingTranslations = missingPendingTranslationFields(data);
-  if (missingTranslations.length > 0) rejectIncompleteTranslation(missingTranslations);
+  const missingTranslations = missingNow();
+  if (missingTranslations.length > 0) rejectIncompleteTranslation(missingTranslations, null, { allowPartial: true });
   // Keep the full translated candidate with the verified IT source while the
   // remaining quality gates run. The state is removed only after the
   // publication writer completes successfully.
@@ -26960,32 +27191,14 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // translateArticle() call existed — an acronym that survives translation
   // unchanged (it did, byte-identical, for apprendistato-urie-2024-2025)
   // was never re-checked on the en/de/fr output.
-  assertNoFabricatedNormAcronyms({ en: data.content.en, de: data.content.de, fr: data.content.fr });
+  assertNoFabricatedNormAcronyms(contentByPublishedLocale(data));
   // La traduzione puo' reintrodurre un'affermazione che l'italiano non ha.
-  assertNoFiscalErrorsInLocales({ en: data.content.en, de: data.content.de, fr: data.content.fr });
+  assertNoFiscalErrorsInLocales(contentByPublishedLocale(data));
 
   // Step 3c: Sanitize bold + URLs + nav links on translated content
   console.error('✂️  Sanitizzazione grassetto (traduzioni):');
   sanitizeBoldFormatting(data);
-  for (const locale of ['en', 'de', 'fr']) {
-    for (const field of ['body1', 'body2', 'body3']) {
-      if (data.content[locale]?.[field]) {
-        let text = data.content[locale][field];
-        // Strip leaked evergreen:// URLs
-        text = text.replace(/\n*📅[^\n]*evergreen:\/\/[^\n]*/g, '');
-        // Remove raw <a> tags
-        text = text.replace(/<a\s+href="[^"]*"[^>]*>(.*?)<\/a>/gi, '$1');
-        text = sanitizeArticleMarkdownLinks(text, locale);
-        // Validate nav: links
-        text = text.replace(/\[([^\]]+)\]\(nav:([a-z-]+)\)/g, (_m, linkText, action) => {
-          if (VALID_NAV_ACTIONS.has(action)) return _m;
-          console.error(`  ⚠️  Link invalido [${linkText}](nav:${action}) in ${locale}.${field} — rimosso`);
-          return linkText;
-        });
-        if (text !== data.content[locale][field]) data.content[locale][field] = text;
-      }
-    }
-  }
+  sanitizeTranslatedBodies(data);
 
   // Step 3a.1: Reject/repair prompt-schema placeholders leaked into any
   // published field (title/excerpt/body1-3/imageAlt/seo.*), same guard
@@ -27084,12 +27297,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   });
   assertNoFabricatedReferences(data.content.it);
   assertNoFabricatedLaborOfficeCrossLocale(data);
-  assertNoFabricatedNormAcronyms({
-    it: data.content.it,
-    en: data.content.en,
-    de: data.content.de,
-    fr: data.content.fr,
-  });
+  assertNoFabricatedNormAcronyms({ it: data.content.it, ...contentByPublishedLocale(data) });
 
   Object.defineProperty(data, '_localNewsSource', {
     value: IS_FRONTALIERE && isLocalNewsWithoutFrontaliereAngle(pageContent),
@@ -27173,12 +27381,7 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // Entity decoding is the last content normalization before the write path.
   // Re-run the fiscal guard on every locale here: the earlier check ran before
   // the final source-copy repair and deterministic postconditions.
-  assertNoFiscalErrorsInLocales({
-    it: data.content.it,
-    en: data.content.en,
-    de: data.content.de,
-    fr: data.content.fr,
-  });
+  assertNoFiscalErrorsInLocales({ it: data.content.it, ...contentByPublishedLocale(data) });
   // YMYL also inspects SEO fields and must run after every final metadata/body
   // mutation, immediately before the primary write path.
   assertYmylPublishable(data, { sourceUrl: url });
@@ -27259,8 +27462,8 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // nessun file deve essere gia' stato scritto. Sovrascrive di proposito un
   // eventuale `articleType` arrivato dal payload del modello.
   data.articleType = registryArticleTypeForRun(RUN_REPORT.selectedArticleType, url);
-  const missingBeforePublish = missingPendingTranslationFields(data);
-  if (missingBeforePublish.length > 0) rejectIncompleteTranslation(missingBeforePublish);
+  const missingBeforePublish = missingNow();
+  if (missingBeforePublish.length > 0) rejectIncompleteTranslation(missingBeforePublish, null, { allowPartial: true });
   persistPendingTranslationState([]);
   data.canton = registryCantonsOrNone(data, url);
   assertSeoEntryNotRegistered(data.id);
@@ -27272,13 +27475,14 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
   preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  beginRegisterLock(data.id);
+  beginRegisterLock(data.id, articleLocales(data));
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
   modifyI18nTs(data);
-  modifyLocaleFile(data, 'en');
-  modifyLocaleFile(data, 'de');
-  modifyLocaleFile(data, 'fr');
+  // Solo le lingue pubblicate: niente meta ne' body per una lingua parziale.
+  for (const locale of ['en', 'de', 'fr']) {
+    if (articleLocales(data).includes(locale)) modifyLocaleFile(data, locale);
+  }
   modifySeoService(data);
   modifySitemap(data);
   modifySitemapNews(data);
@@ -27319,6 +27523,50 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
 
   // Track source URL for future duplicate prevention
   recordSourceUrl(sourceUrl, data.id, pageContent);
+
+  // Pubblicazione parziale: il record di ripresa si scrive DOPO la
+  // registrazione (il tema e' gia' nel ledger delle fonti: non verra' ripescato)
+  // e porta l'articolo cosi' com'e' stato pubblicato, senza le lingue mancanti.
+  // Idempotente: un record gia' presente per lo stesso id non si duplica.
+  if (data._partialPlan && PARTIAL_RESUME_DIR) {
+    removeStrayPartialResumeTempFiles(PARTIAL_RESUME_DIR);
+    const now = new Date().toISOString();
+    const publishedDraft = {
+      schema: 1,
+      section: SECTION_NAME,
+      articleId: data.id,
+      sourceUrl,
+      sourceContext: sourceContextForDraft,
+      pageContent,
+      sourceDate: lastSourcePublishedAt || '',
+      sourceTitle: lastSourcePageTitle || '',
+      data: structuredClone(data),
+      // Gli alt delle lingue tolte (non sono campi tradotti dalla ripresa).
+      partialImageAlt: strippedImageAltOf(data),
+      attempts: 1,
+      missingFields: data._partialPlan.missingFields,
+      createdAt: pendingTranslationState?.createdAt || now,
+      updatedAt: now,
+      verifiedAt: pendingTranslationState?.verifiedAt || now,
+    };
+    const written = writePartialResumeRecord(PARTIAL_RESUME_DIR, SECTION_NAME, buildPartialResumeRecord({
+      section: SECTION_NAME,
+      articleId: data.id,
+      missingLocales: data._partialPlan.missingLocales,
+      missingFields: data._partialPlan.missingFields,
+      attemptsSpent: pendingTranslationAttempt,
+      draft: publishedDraft,
+    }));
+    console.error(
+      `PARTIAL_PUBLISH_RECORD section=${SECTION_NAME} article=${safeSignalTextForLog(data.id, sourceContext, '[signal article id redacted]')} `
+      + `written=${written.written ? 1 : 0} missing=${written.record.missingLocales.join(',')} `
+      + `nextAttemptAt=${written.record.nextAttemptAt} expiresAt=${written.record.expiresAt}`,
+    );
+    RUN_REPORT.notes.push(
+      `Partial publish (decision 17): ${data.id} published without ${data._partialPlan.missingLocales.join(', ')}; `
+      + `resume scheduled from ${written.record.nextAttemptAt}`,
+    );
+  }
 
   // Step 5: Git add
   console.error('\n📦 Staging file:');
@@ -27396,6 +27644,170 @@ async function generateAndValidateArticle(sourceUrl, sourceContext = null) {
   // `finalizeRunReport()`, non da qui: questo ramo e' il solo che pubblica un
   // articolo, e un riepilogo emesso solo da lui non e' un denominatore.
   finalizeRunReport('generated');
+}
+
+/**
+ * Stesso gate fattuale del percorso principale (campi scratch `_source*` letti
+ * dal gate e cancellati anche se rigetta), per la ripresa di una pubblicazione
+ * parziale. Il blocco del percorso principale resta inline: lo pinna
+ * evergreen-final-gate-source.test.mjs.
+ */
+function assertFactualityGatesWithScratch(article, { url, pageContent, sourceDate }) {
+  Object.defineProperties(article, {
+    _sourceUrl: { value: url, configurable: true },
+    _sourceText: { value: factualityGateSourceText(url, pageContent), configurable: true },
+    _sourceDate: { value: sourceDate, configurable: true, enumerable: false },
+  });
+  try {
+    assertArticlePassesFactualityGates(article);
+  } finally {
+    delete article._sourceUrl;
+    delete article._sourceText;
+    delete article._sourceDate;
+  }
+}
+
+/**
+ * Ripresa della lingua mancante di un articolo gia' pubblicato in parte
+ * (decisione 17, C2). NON rientra nella pipeline di generazione: l'articolo
+ * esiste gia' (id, slug, registro, SEO, copertina, ledger), quindi i gate di
+ * duplicato, d'identita' e di registrazione sono per costruzione non
+ * applicabili. Si ritraducono SOLO i campi mancanti, si fanno girare sulle
+ * lingue appena tradotte gli stessi gate di contenuto della pipeline, e
+ * «aggiungi lingua» scrive meta e body della lingua e AGGIORNA la riga slug
+ * esistente. Le lingue gia' pubblicate non si riscrivono mai.
+ *
+ * @returns {Promise<{ added: string[], remaining: string[], reason: string }>}
+ */
+async function resumePartialPublishRecord(claimedRecord, { consumeAttempt }) {
+  const draft = claimedRecord.draft;
+  const data = structuredClone(draft.data);
+  const url = draft.sourceUrl;
+  const pageContent = draft.pageContent;
+  const targets = [...claimedRecord.missingLocales];
+  // Il tentativo conta quando la chiamata al provider PARTE, non al claim: un run
+  // ucciso prima non lo spreca. Se la preparazione locale lancia, lo si consuma
+  // comunque prima di rilanciare, cosi' un record rovinato non gira all'infinito.
+  let attemptConsumed = false;
+  const consume = () => {
+    if (attemptConsumed) return;
+    attemptConsumed = true;
+    consumeAttempt();
+  };
+  try {
+    // Le URL gia' pubblicate sono la verita': lo slug di una lingua viva non si cambia.
+    const publishedRow = readSlugRow(read(SECTION.slugDataFile), data.id);
+    data.slugs = { ...(data.slugs || {}), ...publishedRow };
+    for (const locale of targets) delete data.slugs[locale];
+    clearPendingTranslationFields(data, claimedRecord.missingFields);
+    RESUME_ONLY_MISSING_TRANSLATIONS.add(data);
+  } catch (error) {
+    consume();
+    throw error;
+  }
+  consume();
+  try {
+    await translateArticle(data);
+  } catch (error) {
+    if (!(error?.pendingBodyTranslations || error?.qualityReject)) throw error;
+  }
+  const stillMissing = missingLocalesOf(missingPendingTranslationFields(data));
+  const added = targets.filter((locale) => !stillMissing.includes(locale));
+  const remaining = targets.filter((locale) => stillMissing.includes(locale));
+  if (added.length === 0) return { added: [], remaining, reason: 'translation-incomplete' };
+  // Le lingue ancora incomplete non entrano nei gate ne' nei file.
+  const partialImageAlt = { ...(draft.partialImageAlt || {}) };
+  stripLocalesFromArticle(data, remaining);
+  // Una lingua diventa visibile solo con tutti i campi dell'articolo completo:
+  // l'alt tolto con la lingua si rimette PRIMA dei gate di metadati (toponimi,
+  // comuni) e la validazione sotto lo richiede.
+  const noAlt = restoreImageAltForLocales(data, added, partialImageAlt);
+  if (noAlt.length > 0) return { added: [], remaining: targets, reason: `image-alt-missing:${noAlt[0]}` };
+
+  const slugI18n = relocalizeSlugsAfterTranslation(data, {
+    isTaken: sectionLocaleSlugTaken,
+    onEvent: reportSlugI18nEvent,
+  });
+  for (const locale of added) {
+    // Uno slug che ripiega sull'italiano non si pubblica: build-sitemap lo
+    // scarta come «fallback» e la URL non e' quella che la pagina dichiara.
+    if (slugI18n.stillItalian.some((record) => record.locale === locale) || !data.slugs[locale]) {
+      return { added: [], remaining: targets, reason: `slug-not-localizable:${locale}` };
+    }
+    const owner = findLocalizedSlugOwner(
+      parseLocalizedArticleSlugMap(readSectionSlugData(), SECTION.slugsConstName, { sourceLabel: corpusPath(SECTION.slugDataFile) }),
+      locale,
+      data.slugs[locale],
+      data.id,
+    );
+    if (owner) {
+      const error = new Error(`Slug ${locale} gia' occupato da un altro articolo (${owner})`);
+      error.qualityReject = true;
+      throw error;
+    }
+  }
+
+  assertNoFabricatedLaborOfficeCrossLocale(data);
+  assertNoFabricatedNormAcronyms(contentByPublishedLocale(data));
+  assertNoFiscalErrorsInLocales(contentByPublishedLocale(data));
+  sanitizeBoldFormatting(data);
+  sanitizeTranslatedBodies(data, added);
+  sanitizePromptPlaceholders(data);
+  assertGeneratedArticleQuality(data);
+  validateAndEnforceCTA(data);
+  enforceStrongInternalLinks(data);
+  appendSourceCitation(data, url);
+  const sourceCopyMode = getSourceCopyMode();
+  const sourceCopySource = sourceCopyInputText(pageContent);
+  for (const locale of added) {
+    const result = await repairGeneratedArticleSourceCopy(
+      data.content[locale], sourceCopySource, { articleId: data.id, locale, mode: sourceCopyMode },
+    );
+    data.content[locale] = result.article;
+    if (result.rejected) {
+      throw new SourceCopyError(
+        `Anti-copia strutturale in ripresa (${locale}): overlap massimo ${result.verdict.maxWords} parole consecutive`,
+        result.verdict,
+        { retries: result.passes },
+      );
+    }
+  }
+  sanitizePromptPlaceholders(data);
+  sanitizeBoldFormatting(data);
+  assertGeneratedArticleQuality(data, { cantonBody: bodyTextForCantonPostcondition(data) });
+  decodeArticleEntities(data);
+  repairGeneratedArticleDescriptions(data);
+  preserveMunicipalityNamesInMetadata(data);
+  assertArticleDescriptionsArePlain(data);
+  assertNoFiscalErrorsInLocales({ it: data.content.it, ...contentByPublishedLocale(data) });
+  assertYmylPublishable(data, { sourceUrl: url });
+  assertFactualityGatesWithScratch(data, { url, pageContent, sourceDate: draft.sourceDate || undefined });
+  const missingAtWrite = missingPendingTranslationFields(data, { excludeLocales: remaining });
+  if (missingAtWrite.length > 0) return { added: [], remaining: targets, reason: 'missing-before-write' };
+  // Validazione prima di rendere visibile la lingua (slug + body + meta): titolo,
+  // estratto, body, FAQ e alt come nell'articolo completo.
+  const missingVisibility = missingPublicationFields(data, added);
+  if (missingVisibility.length > 0) {
+    return { added: [], remaining: targets, reason: `missing-visibility-field:${missingVisibility[0]}` };
+  }
+
+  // «Aggiungi lingua»: scrittura (idempotente) di body+meta e riga slug.
+  const slugFile = SECTION.slugDataFile;
+  let slugSrc = read(slugFile);
+  for (const locale of added) {
+    const bodyFile = `services/locales/${SECTION.bodyDir}/${locale}/${data.id}.ts`;
+    const alreadyWritten = existsSync(resolve(bodyFile));
+    if (!alreadyWritten) modifyLocaleFile(data, locale);
+    slugSrc = addLocaleToSlugRow(slugSrc, data.id, locale, data.slugs[locale]);
+  }
+  write(slugFile, slugSrc);
+  console.error(`  ✅ ${corpusPath(slugFile)}`);
+  // `draftData`: la bozza con le lingue appena aggiunte (le ancora mancanti restano
+  // tolte, come nella bozza del primo publish). Chi tiene un record con altre lingue
+  // in attesa la salva, cosi' il run dopo non ricrea vuota una lingua gia' pubblicata
+  // e il gate `missingAtWrite` non scarta la nuova lingua per quella vuota.
+  const remainingImageAlt = Object.fromEntries(remaining.filter((locale) => partialImageAlt[locale]).map((locale) => [locale, partialImageAlt[locale]]));
+  return { added, remaining, reason: 'added', draftData: data, partialImageAlt: remainingImageAlt };
 }
 
 /** Strip a string down to a URL-safe slug segment: lowercase, diacritics
@@ -27769,6 +28181,9 @@ export function relocalizeSlugsAfterTranslation(data, opts = {}) {
   const previousFallbacks = Array.isArray(data._slugI18nFallbacks) ? data._slugI18nFallbacks : [];
 
   for (const locale of ['en', 'de', 'fr']) {
+    // Lingua esclusa dalla pubblicazione parziale: nessuno slug da derivare,
+    // e MAI il ripiego sullo slug italiano (sarebbe una pagina inesistente).
+    if (Array.isArray(data._partialLocales) && data._partialLocales.includes(locale)) continue;
     const current = String(data.slugs[locale] || '');
     const needsWork = provisional.includes(locale) || !current || current === itSlug;
     if (!needsWork) continue;
@@ -28482,13 +28897,14 @@ export async function registerArticleFiles(data, opts = {}) {
   // registrazione parziale. Il controllo d'identita' resta l'ultimo prima del lock.
   preflightSeoEntryBudgets(data);
   assertNoArticleIdentityServiceMarkers(data, { qualityReject: true });
-  beginRegisterLock(data.id);
+  beginRegisterLock(data.id, articleLocales(data));
   modifyRouterTs(data);
   modifyBlogArticlesTsx(data);
   modifyI18nTs(data);
-  modifyLocaleFile(data, 'en');
-  modifyLocaleFile(data, 'de');
-  modifyLocaleFile(data, 'fr');
+  // Solo le lingue pubblicate: niente meta ne' body per una lingua parziale.
+  for (const locale of ['en', 'de', 'fr']) {
+    if (articleLocales(data).includes(locale)) modifyLocaleFile(data, locale);
+  }
   modifySeoService(data);
   modifySitemap(data);
   if (!opts.skipNews) modifySitemapNews(data);

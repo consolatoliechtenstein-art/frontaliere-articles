@@ -74,6 +74,7 @@ on:
       - 'scripts/publish-article-fast.mjs'
       - 'scripts/ci/fast-publish-section.mjs'
       - 'scripts/ci/verify-served-fingerprint.mjs'
+      - 'scripts/ci/expected-locale-articles.mjs'
       - 'scripts/lib/article-shard-origin.mjs'
       - 'scripts/lib/section-shard-owners.json'
       - 'scripts/ci/fast-publish-apex-verification.sh'
@@ -980,18 +981,32 @@ jobs:
           # design), so size alone is not enough — the archive must also list
           # something.
           fail=0
+          # L'atteso per lingua viene dal SORGENTE, non dal riepilogo del
+          # renderer. Un articolo pubblicato in modo parziale (italiano con le
+          # lingue verificate, la lingua che manca e' in ripresa) non ha la
+          # pagina di quella lingua: richiederla fermerebbe ogni pubblicazione
+          # parziale. Un articolo completo da' l'atteso di sempre in tutte e
+          # quattro le lingue. Fallisce chiuso: set -e ferma il passo.
+          expected_by_locale="$(node scripts/ci/expected-locale-articles.mjs \
+            --section "${{ matrix.target.section }}" --ids "$expected_ids")"
           for loc in it en de fr; do
             article_n="$(jq -r --arg l "$loc" '.shards[] | select(.locale==$l) | .articlePaths | length' "$summary")"
             bridge_n="$(jq -r --arg l "$loc" '.shards[] | select(.locale==$l) | .bridgePaths | length' "$summary")"
             hub_n="$(jq -r --arg l "$loc" '.shards[] | select(.locale==$l) | .hubPaths | length' "$summary")"
             article_ids="$(jq -c --arg l "$loc" '[.shards[] | select(.locale==$l) | .articleIds[]?] | sort' "$summary")"
             bridge_ids="$(jq -c --arg l "$loc" '[.shards[] | select(.locale==$l) | .bridgeIds[]?] | sort' "$summary")"
-            if [ "${article_n:-0}" -ne "$article_count" ] || [ "$article_ids" != "$expected_ids" ]; then
-              echo "::error::locale $loc has ${article_n:-0} article path(s) or the wrong article IDs (expected $article_count paths for $expected_ids; got $article_ids)"
+            loc_expected_ids="$(jq -c --arg l "$loc" '.[$l] | sort' <<<"$expected_by_locale")"
+            loc_count="$(jq -r --arg l "$loc" '.[$l] | length' <<<"$expected_by_locale")"
+            if [ "$loc" = "it" ] && [ "$loc_expected_ids" != "$expected_ids" ]; then
+              echo "::error::the Italian page set must be every published ID: expected $expected_ids, source says $loc_expected_ids"
               fail=1
             fi
-            if [ "${bridge_n:-0}" -ne "$article_count" ] || [ "$bridge_ids" != "$expected_ids" ]; then
-              echo "::error::locale $loc has ${bridge_n:-0} bridge path(s) or the wrong bridge IDs (expected $article_count paths for $expected_ids; got $bridge_ids)"
+            if [ "${article_n:-0}" -ne "$loc_count" ] || [ "$article_ids" != "$loc_expected_ids" ]; then
+              echo "::error::locale $loc has ${article_n:-0} article path(s) or the wrong article IDs (expected $loc_count paths for $loc_expected_ids; got $article_ids)"
+              fail=1
+            fi
+            if [ "${bridge_n:-0}" -ne "$loc_count" ] || [ "$bridge_ids" != "$loc_expected_ids" ]; then
+              echo "::error::locale $loc has ${bridge_n:-0} bridge path(s) or the wrong bridge IDs (expected $loc_count paths for $loc_expected_ids; got $bridge_ids)"
               fail=1
             fi
             if [ "$aggregate_pages" = "true" ]; then

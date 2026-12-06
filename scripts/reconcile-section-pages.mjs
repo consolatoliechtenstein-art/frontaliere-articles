@@ -116,6 +116,10 @@ function renderableCantonLandingRows(rows, slugs, locale) {
     // `renderCantonSectionLanding` falls back to the article id when a
     // localized slug is absent; use the same path so a valid fallback card
     // does not look stale to the reconciler.
+    // La landing non linka un articolo pubblicato in modo parziale nella lingua
+    // che gli manca (la riga slug non ne ha lo slug): niente card, niente pagina.
+    // (solo la chiave ASSENTE: un valore vuoto o nullo resta il ripiego di sempre).
+    if (id && slugs?.[id] && !Object.prototype.hasOwnProperty.call(slugs[id], locale)) continue;
     const slug = slugs?.[id]?.[locale] ?? id;
     if (id && typeof slug === 'string' && slug) articleRows.push({ id, path: `${slug}/` });
   }
