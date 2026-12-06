@@ -2292,10 +2292,19 @@ test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti in
 
   const swappedAssociationSource = 'IPC: 0,3 %; Indice: 101,4 points.';
   const swappedAssociationFrench = 'Indice: 0,3 %; IPC: 101,4 points.';
+  // Limite noto per scelta (PR concatenata sulle ancore, NUM-6): con la stessa
+  // sequenza di valori e la stessa firma di tipo in ogni posizione, lo scambio
+  // dei label non e' piu' un rifiuto ma un segnale nel log. Una cifra cambiata,
+  // persa o aggiunta resta rifiutata (casi sopra e sotto).
   assert.equal(
     await makeTranslator(() => swappedAssociationFrench, 50, 'fr')(swappedAssociationSource),
+    swappedAssociationFrench,
+    'con la stessa sequenza di valori il riordino dei label e\' un segnale, non un rifiuto',
+  );
+  assert.equal(
+    await makeTranslator(() => swappedAssociationFrench.replace('101,4', '101,5'), 50, 'fr')(swappedAssociationSource),
     null,
-    'il riordino dei label deve restare rifiutato anche con la stessa sequenza di valori',
+    'i label riordinati con una cifra cambiata restano rifiutati',
   );
 
   const frenchLocativeSource = "All'Université de Genève si contano 12 richieste; all'Université de Lausanne si contano 18 richieste.";
@@ -2303,7 +2312,7 @@ test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti in
     const target = `À l${apostrophe}Université de Genève, on compte 12 demandes; à l${apostrophe}Université de Lausanne, on compte 18 demandes.`;
     const swapped = `À l${apostrophe}Université de Lausanne, on compte 12 demandes; à l${apostrophe}Université de Genève, on compte 18 demandes.`;
     assert.equal(await makeTranslator(() => target, 80)(frenchLocativeSource), target);
-    assert.equal(await makeTranslator(() => swapped, 80)(frenchLocativeSource), null);
+    assert.equal(await makeTranslator(() => swapped, 80)(frenchLocativeSource), swapped, 'toponimi scambiati: segnale, limite noto');
   }
 
   const repeatedFrenchLocativeSource = "All'Université de Genève si contano 12 richieste; l’Université de Genève ne ha esaminate 18.";
@@ -2315,7 +2324,11 @@ test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti in
 
   const twoPlacesSource = 'A Zugo il contributo è di 12 franchi; a Baar il contributo è di 18 franchi.';
   const swappedPlaces = 'In Baar, the contribution is 12 francs; in Zugo, the contribution is 18 francs.';
-  assert.equal(await makeTranslator(() => swappedPlaces, 50)(twoPlacesSource), null);
+  // Limite noto per scelta (PR concatenata sulle ancore): stessa sequenza di valori e stessa
+  // firma di tipo in ogni posizione = segnale nel log, non rifiuto. Gli scambi di toponimo qui
+  // sotto passano; le cifre cambiate, perse o aggiunte restano rifiutate.
+  assert.equal(await makeTranslator(() => swappedPlaces, 50)(twoPlacesSource), swappedPlaces);
+  assert.equal(await makeTranslator(() => swappedPlaces.replace('18 francs', '19 francs'), 50)(twoPlacesSource), null, 'toponimi scambiati e cifra cambiata');
 
   for (const [source, target, swapped] of [
     [
@@ -2405,7 +2418,7 @@ test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti in
     ],
   ]) {
     assert.equal(await makeTranslator(() => target, 80)(source), target);
-    assert.equal(await makeTranslator(() => swapped, 80)(source), null);
+    assert.equal(await makeTranslator(() => swapped, 80)(source), swapped, 'toponimi scambiati: segnale, limite noto');
   }
 
   const mixedAnchorsTarget = 'Lugano: 100 applications; the response arrives after 12 days.';
@@ -2429,15 +2442,15 @@ test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti in
 
   assert.equal(
     await makeTranslator(() => 'Beta 10; Alpha 10', 50)('Alpha 10; Beta 10'),
-    null,
-    'due fatti con testo e valore identici per anchor non possono scambiarsi posizione',
+    'Beta 10; Alpha 10',
+    'due fatti con valore identico: lo scambio di posizione non e\' osservabile nei valori (segnale, limite noto)',
   );
   assert.equal(
     await makeTranslator(() => 'Beta 1. Januar; Alpha 1. Januar.', 50)(
       'Alpha 1 gennaio; Beta 1 gennaio.',
     ),
-    null,
-    'anche due date identiche devono restare nei rispettivi slot',
+    'Beta 1. Januar; Alpha 1. Januar.',
+    'due date identiche scambiate di slot: segnale, limite noto',
   );
 
   const decimalAmountSource = 'Il prezzo è CHF 12,50 a Lugano; Lugano: 80 richieste e Bellinzona: 17 richieste.';
@@ -2449,8 +2462,8 @@ test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti in
   );
   assert.equal(
     await makeTranslator(() => 'The price is CHF 12.50 in Bellinzona; Lugano: 80 applications and Bellinzona: 17 applications.', 50)(decimalAmountSource),
-    null,
-    'la conversione del separatore numerico non autorizza a scambiare i toponimi',
+    'The price is CHF 12.50 in Bellinzona; Lugano: 80 applications and Bellinzona: 17 applications.',
+    'toponimi scambiati con la stessa sequenza di valori: segnale, limite noto',
   );
 
   const currencyOrderSource = 'Lugano registra CHF 12,50; Bellinzona registra CHF 20,00.';
@@ -2462,15 +2475,15 @@ test('il joiner protegge i numeri e ammette la punteggiatura locale dei fatti in
   );
   assert.equal(
     await makeTranslator(() => 'CHF 12.50 was recorded in Bellinzona; CHF 20.00 was recorded in Lugano.', 50)(currencyOrderSource),
-    null,
-    'il riordino della valuta non consente di spostare i valori tra toponimi',
+    'CHF 12.50 was recorded in Bellinzona; CHF 20.00 was recorded in Lugano.',
+    'valori tra toponimi scambiati con la stessa sequenza: segnale, limite noto',
   );
   assert.equal(
     await makeTranslator(() => 'CHF 12.50 more was paid by Bellinzona than by Lugano.', 50)(
       'Lugano ha pagato CHF 12,50 più di Bellinzona.',
     ),
-    null,
-    'l’ordine delle due parti di un confronto monetario deve restare invariato',
+    'CHF 12.50 more was paid by Bellinzona than by Lugano.',
+    'parti di un confronto monetario scambiate con la stessa sequenza: segnale, limite noto',
   );
 
   const signedSource = 'Prima -12% dopo altre parole da spezzare ancora oggi.';

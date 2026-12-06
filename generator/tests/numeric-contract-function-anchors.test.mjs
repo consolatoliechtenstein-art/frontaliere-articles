@@ -127,18 +127,26 @@ test('le parole funzionali a inizio frase non sono ancore (La/La, In/In)', async
   );
 });
 
-test('un nome proprio resta un\'ancora: il numero associato a un\'altra ancora e\' rigettato', async () => {
-  await rejects(
+test('un nome proprio scambiato con la STESSA sequenza di cifre e\' un segnale, non un rigetto (limite noto)', async () => {
+  // Prima della PR concatenata sulle ancore (NUM-6) questi due casi erano
+  // rigettati dal confronto delle ancore. Con la sequenza dei valori identica
+  // e la stessa firma di tipo in ogni posizione il disaccordo delle parole
+  // ancora e' solo un segnale (TRANSLATION_NUMBER_ASSOCIATION_SIGNAL): misurato
+  // sulle traduzioni pubblicate era un falso allarme 14 volte su 14. Resta un
+  // limite noto: lo scambio dei nomi non viene piu' fermato dal contratto
+  // numerico. Una cifra cambiata, persa o aggiunta e una valuta cambiata
+  // restano rigettate (test sotto).
+  await accepts(
     'Alfa ha 40 posti. La proposta di Beta prevede 12 aule. Il Comune conferma.',
     'Beta a 40 places. La proposition d’Alfa prévoit 12 salles. La commune confirme.',
     'fr',
-    'Alfa e Beta scambiate fra le due cifre',
+    'Alfa e Beta scambiate fra le due cifre: segnale, limite noto',
   );
-  await rejects(
+  await accepts(
     'In Alfa il tetto è di 40 posti. In Beta la proposta prevede 12 aule.',
     'In Beta the cap is 40 places. In Alfa the proposal provides for 12 classrooms.',
     'en',
-    'stesse aperture «In», ancore Alfa/Beta scambiate',
+    'stesse aperture «In», ancore Alfa/Beta scambiate: segnale, limite noto',
   );
 });
 
