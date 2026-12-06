@@ -28,6 +28,8 @@ import {
   articleHasLocalePage,
   createBodyPresence,
   isArticleLocalePageEmitted,
+  LEGACY_FALLBACK_BODY_ARTICLES_FILE,
+  readLegacyFallbackBodyArticleIds,
 } from '../../scripts/lib/corpus-sections.mjs';
 import { buildFamilySectionSitemap, buildSitemap, publishedArticleLocales, SECTION_PATHS } from '../../scripts/lib/build-sitemap.mjs';
 
@@ -319,4 +321,94 @@ test('publishedArticleLocales: il predicato non tocca l\'italiano e senza predic
   const orfano = entries.find((e) => e.id === 'orfano');
   assert.deepEqual(publishedArticleLocales(orfano, paths, urlSlugs, new Set(), {}, hasLocalePage).map((r) => r.locale), ['it']);
   assert.deepEqual(publishedArticleLocales(orfano, paths, urlSlugs).map((r) => r.locale), ['it', 'en', 'de', 'fr']);
+});
+
+// ── Elenco chiuso dei legacy: nessun corpo in nessuna lingua, pagine vive ────
+
+const LEGACY_IDS = ['permesso-g-pro-contro-2026', 'iniziativa-salari-ticino', 'cantieri-traffico-a9-ticino'];
+
+test('elenco legacy: file valido, assente (elenco vuoto e riga di log), malformato (errore)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'legacy-list-'));
+  try {
+    const file = path.join(dir, 'legacy.json');
+    const lines = [];
+    const log = (line) => lines.push(line);
+    assert.deepEqual([...readLegacyFallbackBodyArticleIds({ file, log })], []);
+    assert.equal(lines.length, 1, 'l\'assenza si scrive nel log');
+    assert.match(lines[0], /assente.*elenco vuoto/);
+
+    fs.writeFileSync(file, JSON.stringify({ articles: [{ id: 'a', reason: 'x' }, { id: 'b', reason: 'y' }] }));
+    assert.deepEqual([...readLegacyFallbackBodyArticleIds({ file, log })], ['a', 'b']);
+    assert.equal(lines.length, 1);
+
+    for (const bad of ['{}', '{"articles":[{"id":"a"}]}', '{"articles":[{"id":"a","reason":"x"},{"id":"a","reason":"y"}]}']) {
+      fs.writeFileSync(file, bad);
+      assert.throws(() => readLegacyFallbackBodyArticleIds({ file, log }), bad);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('elenco legacy: un articolo dell\'elenco senza corpo ha le pagine in 4 lingue, uno fuori elenco solo l\'IT', () => {
+  const { urlSlugs, hasBody } = fixture([
+    { id: 'completo' },
+    { id: 'legacy', bodies: [] },
+    { id: 'orfano', bodies: [] },
+  ]);
+  const legacy = new Set(['legacy']);
+  for (const locale of LOCALES) {
+    assert.equal(articleHasLocalePage('legacy', locale, urlSlugs, hasBody, legacy), true, `legacy ${locale}`);
+    assert.equal(articleHasLocalePage('completo', locale, urlSlugs, hasBody, legacy), true, `completo ${locale}`);
+    assert.equal(articleHasLocalePage('orfano', locale, urlSlugs, hasBody, legacy), locale === 'it', `orfano ${locale}`);
+  }
+  // L'elenco non presta uno slug che non c'e'.
+  const row = { legacy: { it: 'l-it' } };
+  assert.equal(articleHasLocalePage('legacy', 'de', row, hasBody, legacy), false);
+  assert.equal(isArticleLocalePageEmitted('slug', false, true, true), true);
+  assert.equal(isArticleLocalePageEmitted('slug', false, true), false);
+});
+
+test('elenco legacy: la sitemap annuncia le 4 lingue del legacy e solo l\'IT di un articolo fuori elenco', () => {
+  const rows = [{ id: 'completo' }, { id: 'legacy', bodies: [] }, { id: 'orfano', bodies: [] }];
+  const { urlSlugs, hasBody } = fixture(rows);
+  const legacy = new Set(['legacy']);
+  const entries = rows.map(({ id }) => ({ id, date: '2026-12-01' }));
+  const hasLocalePage = (id, locale) => articleHasLocalePage(id, locale, urlSlugs, hasBody, legacy);
+  const family = buildFamilySectionSitemap({ section: 'canton-ti', entries, slugMap: urlSlugs, meta: {}, pageSize: 20, hasLocalePage });
+  assert.deepEqual(family.articleLocaleCounts, { it: 3, en: 2, de: 2, fr: 2 });
+  const historic = buildSitemap(entries, 'frontaliere', urlSlugs, {}, new Set(), {}, hasLocalePage).xml;
+  const blockOf = (id) => historic.match(/<url>[\s\S]*?<\/url>/g).find((b) => b.includes(`it-${id}/`));
+  assert.equal(alternatesOf(blockOf('legacy')).length, 5);
+  assert.deepEqual(alternatesOf(blockOf('orfano')).map((row) => row.split(' ')[0]), ['it', 'x-default']);
+});
+
+test("elenco legacy: il file del checkout, quando c'e', e' l'elenco dei 3 articoli; senza, la lista e' vuota", () => {
+  const logged = [];
+  const ids = readLegacyFallbackBodyArticleIds({ log: (line) => logged.push(line) });
+  if (fs.existsSync(LEGACY_FALLBACK_BODY_ARTICLES_FILE)) {
+    assert.deepEqual([...ids].sort(), [...LEGACY_IDS].sort());
+    assert.equal(logged.length, 0);
+  } else {
+    assert.deepEqual([...ids], [], 'su main prima del lockstep il file manca: elenco vuoto');
+    assert.equal(logged.length, 1);
+  }
+});
+
+test('elenco legacy: i 3 id esistono nel registro e non hanno corpo (dati reali, se il checkout ha content/)', (t) => {
+  const registry = path.join(ROOT, 'content', 'blog-articles-data.ts');
+  const bodyRoot = path.join(ROOT, 'content', 'blog-body');
+  const real = fs.existsSync(registry) && fs.existsSync(path.join(bodyRoot, 'it'))
+    && fs.readdirSync(path.join(bodyRoot, 'it')).length > 1000;
+  if (!real) {
+    t.skip('checkout sparse senza content/: il controllo sui dati reali gira dove il corpus c\'e\'');
+    return;
+  }
+  const source = fs.readFileSync(registry, 'utf8');
+  for (const id of LEGACY_IDS) {
+    assert.ok(source.includes(`'${id}'`), `${id} nel registro`);
+    for (const locale of LOCALES) {
+      assert.ok(!fs.existsSync(path.join(bodyRoot, locale, `${id}.ts`)), `${id} ha un corpo ${locale}: va tolto dall'elenco`);
+    }
+  }
 });

@@ -1888,6 +1888,26 @@ test('publisher: la regola «pagina emessa» (slug e corpo) toglie la lingua sen
   assert.deepEqual(obsoleteArticlePages(previous, current).map((page) => page.canonicalPath.split('/').filter(Boolean).pop()), ['senza-de-de']);
 });
 
+test('publisher: un articolo dell\'elenco legacy senza corpo tiene le pagine in 4 lingue, uno fuori elenco no', () => {
+  const full = (prefix) => Object.fromEntries(['it', 'en', 'de', 'fr'].map((l) => [l, `${prefix}-${l}`]));
+  const slugs = { completo: full('completo'), legacy: full('legacy'), orfano: full('orfano') };
+  const bodies = new Set(['it', 'en', 'de', 'fr'].map((l) => `${l}/completo`));
+  const hasBody = Object.assign((locale, id) => bodies.has(`${locale}/${id}`), { treeHasBodies: true });
+  const legacyIds = new Set(['legacy']);
+  const hasLocalePage = (id, locale) => articleHasLocalePage(id, locale, slugs, hasBody, legacyIds);
+  const pages = articleReleasePages('canton-ti', { ids: ['completo', 'legacy', 'orfano'], slugs, hasLocalePage });
+  const locales = (id) => pages.filter((page) => page.id === id).map((page) => page.locale);
+  assert.deepEqual(locales('completo'), ['it', 'en', 'de', 'fr']);
+  assert.deepEqual(locales('legacy'), ['it', 'en', 'de', 'fr']);
+  assert.deepEqual(locales('orfano'), ['it']);
+  const previous = articleReleasePages('canton-ti', { ids: ['completo', 'legacy', 'orfano'], slugs });
+  assert.deepEqual(
+    obsoleteArticlePages(previous, pages).map((page) => [page.id, page.locale]),
+    [['orfano', 'en'], ['orfano', 'de'], ['orfano', 'fr']],
+    'dell\'elenco legacy non esce nessuna URL',
+  );
+});
+
 test('publisher: lo snapshot della release corrente usa i corpi del working tree; senza corpi resta lo slug', () => {
   const source = sectionSourceSurfaces('canton-ti');
   const root = mkdtempSync(path.join(tmpdir(), 'release-bodies-'));
