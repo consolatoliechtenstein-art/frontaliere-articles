@@ -478,9 +478,11 @@ const zugTrainContext = (sentence) => ZUG_TRAIN_WORD_RE.test(sentence) || ZUG_TR
 export const LOCAL_WORDS = 6;
 /** Finestra piu' larga per il secondo segnale di un legame («Stadt X», «X:») nella stessa proposizione: titolo e lead incollati. */
 export const POSITIVE_WORDS = 10;
-const SENTENCE_BREAK_RE = /[.!?…]\s+|\n/u;
+/** Virgolette e parentesi di CHIUSURA che possono stare fra il terminatore e lo spazio: «In Zug.“ Bayern…». */
+const CLOSERS = '["\'»“”’)\\]]*';
+const SENTENCE_BREAK_RE = new RegExp(`[.!?…]${CLOSERS}\\s+|\\n`, 'u');
 /** Proposizione per il segnale di «Zug»: fine frase e punto e virgola; virgole e due punti NO («Zug, Baar und Cham», «Zug: Baar baut»). */
-const ZUG_CLAUSE_BREAK_RE = /[.!?…;]\s+|\n/u;
+const ZUG_CLAUSE_BREAK_RE = new RegExp(`[.!?…;]${CLOSERS}\\s+|\\n`, 'u');
 
 /**
  * Il contesto locale di una menzione in `text[start, end)`: la sua frase,
@@ -499,6 +501,8 @@ const WORD_BEFORE_RE = /([\p{L}\p{N}]+)[\s,;:–—-]*$/u;
 const WORD_AFTER_RE = /^[\s,;]*([\p{L}\p{N}]+)/u;
 /** «Zug mit (5 Minuten) Verspätung»: il ritardo che segue SUBITO e' del treno (la parola «Verspätung» da sola non prova nulla). */
 const ZUG_WITH_DELAY_RE = /^[\s,;]*(?:mit|ohne)\s+(?:\d+\s+\p{L}+\s+)?(?:versp[aä]tung|verz[oö]gerung)(?![\p{L}\p{N}])/iu;
+/** «Zug hat (20 Minuten) Verspätung»: la costruzione COMPLETA del ritardo ferroviario (verbo + al piu' due parole di misura + «Verspätung»). */
+const ZUG_HAS_DELAY_RE = /^[\s,;]*(?:hat|hatte|hatten)\s+(?:(?:heute|gestern|erneut|wieder|schon|bereits|grosse|grossen|starke|erhebliche|\d+\s+\p{L}+)\s+){0,2}(?:versp[aä]tung|verz[oö]gerung)(?![\p{L}\p{N}])/iu;
 const ZUG_UM_ZUG_RE = /^[\s,;]*um\s+Zug(?![\p{L}\p{N}-])/iu;
 /** Forme direzionali del treno dopo «Zug»: «in Richtung X», «aus X fährt/kommt…». Le altre preposizioni («auf Platz eins») non bloccano. */
 const ZUG_DIRECTIONAL_RE = /^[\s,;]*(?:in\s+richtung\s|aus\s+(?:\p{L}+\s+){1,2}(?:f[aä]hrt|fuhr|kommt|kam|rollt|trifft|traf|erreicht|erreichte|verl[aä]sst|verliess|verlie[sß])(?![\p{L}\p{N}]))/iu;
@@ -640,6 +644,8 @@ function zugGrammarIsTrain(text, index, length, { demonym = false, headStart = i
   }
   if (next && ZUG_BLOCK_AFTER.has(next)) return true;
   if (ZUG_DIRECTIONAL_RE.test(after) || ZUG_WITH_DELAY_RE.test(after)) return true;
+  // «Zug hat Verspätung»; «Kanton Zug hat …» e' un'altra costruzione: il demonimo («Zuger Zug») la ammette, il cantone esplicito no.
+  if (ZUG_HAS_DELAY_RE.test(after) && (demonym || !CANTON_BEFORE_RE.test(before))) return true;
   // Unica preposizione ancora bloccata: la locuzione «Zug um Zug».
   if (ZUG_UM_ZUG_RE.test(after)) return true;
   if (lead.trim() === '' && ZUG_TITLE_START_RE.test(after) && zugTrainAfterSeparator(after.replace(ZUG_TITLE_SEPARATOR_RE, ''))) return true;
@@ -693,7 +699,7 @@ const FR_INSTITUTIONAL_VERBS = [
 ];
 const FR_INSTITUTIONAL_VERB_RE = new RegExp(`^\\s+(?:(?:aussi|d[eé]sormais|bient[oô]t|encore|toujours|enfin)\\s+)?(?:${FR_INSTITUTIONAL_VERBS.join('|')})(?![\\p{L}\\p{N}-])`, 'iu');
 /** Frase che inizia (o dopo «:»/trattino): il soggetto e' il toponimo. */
-const SENTENCE_OR_CLAUSE_START_RE = /(?:^|[.!?…]\s+|\n|[:–—]\s+)\s*$/u;
+const SENTENCE_OR_CLAUSE_START_RE = new RegExp(`(?:^|[.!?…]${CLOSERS}\\s+|\\n|[:–—]\\s+)\\s*$`, 'u');
 
 /**
  * Sostantivi ISTITUZIONALI di un elenco chiuso: la «forma istituzionale» dopo «Zug:»,
@@ -722,7 +728,7 @@ const ZUG_GENERIC_INSTITUTION_WORDS_RE = new RegExp(
 function institutionalAfterSeparator(rest, { generic = false } = {}) {
   // Solo la frase del titolo dopo il separatore: il lead e' un'altra frase (`joinHeadlineAndLead`) e un'istituzione
   // del lead non puo' dare il legame a «Zug:» mentre il suo marcatore estero resta fuori dalla menzione.
-  const clause = rest.split(/[.!?…](?:\s|$)|[;\n]/u)[0];
+  const clause = rest.split(new RegExp(`[.!?…]${CLOSERS}(?:\\s|$)|[;\\n]`, 'u'))[0];
   const head = clause.split(/\s+/u).filter(Boolean).slice(0, 5).join(' ');
   return INSTITUTION_WORDS_RE.test(head) || (generic && ZUG_GENERIC_INSTITUTION_WORDS_RE.test(head))
     || ZUG_INSTITUTIONAL_VERB_RE.test(` ${head}`) || FR_INSTITUTIONAL_VERB_RE.test(` ${head}`);
@@ -791,7 +797,10 @@ function namedToponymLink(text, index, term, { siglaAfter, secondSignal, french 
   if (CANTON_BEFORE_RE.test(before) || siglaAfter.test(after) || ATTACHED_INSTITUTION_BEFORE_RE.test(before)) return 'attached';
   const clause = localContext(text, index, index + length, POSITIVE_WORDS, ZUG_CLAUSE_BREAK_RE);
   if (CITY_BEFORE_RE.test(before)) return secondSignal(clause) ? 'city+signal' : null;
-  if (SENTENCE_OR_CLAUSE_START_RE.test(before) && institutionalVerbAfter(after)) return 'locative';
+  // Il verbo istituzionale a inizio frase NON basta per «Freiburg»/«Friburgo»: «Freiburg plant neue Wohnungen» e' anche Friburgo
+  // in Brisgovia (come «Freiburg: Polizei…», niente prefisso cantonale ne' sigla ne' segnale specifico = nessun legame).
+  // Resta valido per «Fribourg» (grafia francese, omonimo con marcatore Brisgau) e per «Neuenburg» (omonimo «am Rhein» gia' marcatore estero).
+  if (SENTENCE_OR_CLAUSE_START_RE.test(before) && !/^(?:freiburg|friburgo)$/iu.test(term) && institutionalVerbAfter(after)) return 'locative';
   if (before.trim() === '' && ZUG_TITLE_START_RE.test(after)) {
     // La grafia francese «Fribourg:» a inizio titolo e' lo stile di cronaca della stampa romanda e non ha l'omonimo ferroviario di «Zug:».
     const frenchTitle = french && /^fribourg$/iu.test(term);
@@ -891,7 +900,7 @@ export function joinHeadlineAndLead(headline, lead) {
   const l = String(lead ?? '').trim();
   if (!l) return h;
   if (!h) return l;
-  return /[.!?…]$/u.test(h) ? `${h} ${l}` : `${h}. ${l}`;
+  return new RegExp(`[.!?…]${CLOSERS}$`, 'u').test(h) ? `${h} ${l}` : `${h}. ${l}`;
 }
 
 /**

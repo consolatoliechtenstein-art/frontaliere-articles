@@ -538,12 +538,17 @@ test('«Freiburg»: serve un LEGAME positivo non ambiguo; la co-presenza di un c
     'Freiburg: Grosser Rat beschliesst das Budget',
     'Freiburg – Grosser Rat beschliesst das Budget',
     'Freiburg: Staatsrat erhöht die Prämienverbilligung',
-    'Freiburg will die Steuern senken',
     'Fribourg: le Conseil d\'Etat adopte son budget',
     'Fribourg: neues Quartier geplant, Gemeinderat entscheidet',
   ]) {
     assert.equal(hasCantonNewsAnchor('FR', text), true, text);
   }
+  // Review 10:26Z (1): il verbo istituzionale a inizio frase non e' un legame per la grafia tedesca «Freiburg» (Brisgovia).
+  for (const text of ['Freiburg will die Steuern senken', 'Freiburg plant neue Wohnungen', 'Freiburg beschliesst ein neues Budget']) {
+    assert.equal(hasCantonNewsAnchor('FR', text), false, text);
+  }
+  assert.equal(hasCantonNewsAnchor('FR', "Fribourg lance un nouveau quartier"), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburg plant neue Wohnungen im Kanton Freiburg'), true);
   // Il legame non scavalca i marcatori esteri, ovunque nel testo.
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Spieler in der Bundesliga, ein Schweizer Trainer'), false);
   assert.equal(hasCantonNewsAnchor('FR', 'Freiburg: Grosser Rat beschliesst das Budget für Baden-Württemberg'), false);
@@ -1433,4 +1438,24 @@ test('review 09:56Z: un comune con omonimo estero («Bösingen») non e\' un sec
   assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Düdingen: Gemeinderat tagt'), true);
   // Con la sigla del cantone «Bösingen FR» resta un comune di Friburgo.
   assert.equal(hasCantonNewsAnchor('FR', 'Neue Schule in Bösingen FR eröffnet'), true);
+});
+
+test('review 10:26Z (2): «Zuger Zug hat Verspätung» è il treno; «Zuger Regierung hat…» e il cantone restano ancore', () => {
+  for (const text of ['Zuger Zug hat Verspätung', 'Zuger Zug hat 20 Minuten Verspätung', 'Zuger Zug hatte heute Verspätung', 'Der Zuger Zug hat Verspätung']) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zuger Regierung hat Verspätung beim Budget'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Kanton Zug hat Verspätung bei der Steuererklärung'), true);
+});
+
+test('review 10:26Z (3): le virgolette e le parentesi di chiusura non impediscono il confine di frase', () => {
+  // «Bayern» e «Deutschland» sono un'altra frase: non annullano il legame locativo svizzero di «in Zug».
+  for (const text of [
+    '„Neue Wohnungen in Zug.“ Bayern meldet neue Zahlen',
+    'Neue Wohnungen in Zug.“ Bayern meldet neue Zahlen',
+    'Bauen in Zug.» Deutschland meldet neue Zahlen',
+    'Er sagte: «Wir investieren in Zug.» Deutschland zieht nach',
+  ]) assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  // Nella stessa frase il marcatore estero continua ad annullare.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Neue Wohnungen in Zug und Bayern'), false);
 });
