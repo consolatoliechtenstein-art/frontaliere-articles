@@ -351,7 +351,6 @@ test('«Freiburg» debole: serve un segnale POSITIVO svizzero o cantonale nel co
     'Freiburger Regierung erhöht die Gebühren im Kanton',
     'Freiburger Fussballer überzeugen in Bulle',
     'Freiburger Verein in Düdingen feiert Jubiläum',
-    'Stadt Freiburg plant ein neues Quartier mit 40 Millionen CHF',
     'Freiburger Gemeinden im Sensebezirk fusionieren',
     'Freiburger Staatsrat beschliesst das Budget',
     'Freiburger Bauern in Murten klagen über die Preise',
@@ -520,4 +519,14 @@ test('«Fribourg-en-Brisgau»: i trattini Unicode (U+2010-U+2015, U+2212) valgon
   }
   // Il cantone resta ancorato quando nominato altrove nello stesso testo.
   assert.equal(hasCantonNewsAnchor('FR', 'Fribourg‑en‑Brisgau: nouveau stade. Le canton de Fribourg réagit'), true);
+});
+
+test('review RV-3: CHF non prova Friburgo, «Zug» seguito da preposizione resta ancorabile', () => {
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Verein zahlt 5000 CHF für das Stadion'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg plant ein neues Quartier mit 40 Millionen CHF'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg plant ein neues Quartier in Düdingen mit 40 Millionen CHF'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf Platz eins im Steuervergleich'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug aus dem Steuerranking gestrichen'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'der Zug aus Zürich hatte Verspätung'), false);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug um Zug zum Erfolg'), false);
 });

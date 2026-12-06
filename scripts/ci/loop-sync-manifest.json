@@ -3744,8 +3744,8 @@
       "reason": "Ancora geografica dedicata allo scan delle notizie cantonali (F4-A del piano cadenza 20 articoli per sezione): riconosce nome, demonimi e aggettivi in tedesco e francese (Zuger, Zürcher, St. Galler, genevois, neuchâtelois, fribourgeois…) e le forme «Kanton X», «Stadt X», «canton de X», «ville de X», con i falsi amici gestiti (Zug treno, Bern/Bundesbern federale, Jura massiccio, Freiburg im Breisgau, Basel III, Genfer Konvention, Uri Geller). Lo somma in OR `buildCantonProfile(...).anchors` di canton-section-profile.mjs; `isInCantonArea` di canton-classifier.mjs, che alimenta il campo `canton` del registro e gli hub, resta invariata. Corpus-only: le sezioni cantonali, il loro profilo e la scansione delle fonti vivono solo qui; il sito legge le sezioni come JSON pubblicato. Solo builtin: `generator/tests/canton-news-anchor.test.mjs` la importa senza `npm ci`.",
       "baseline": {
         "site": null,
-        "corpus": "299ebdada9b4d032",
-        "alignedAt": "2026-12-05"
+        "corpus": "ed2174834efc477d",
+        "alignedAt": "2026-12-06"
       }
     },
     {

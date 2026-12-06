@@ -105,7 +105,7 @@ const FRIBOURG_SWISS_SIGNAL_RE = new RegExp(
   `${BEFORE}(?:fribourg\\p{L}*|kanton\\p{L}*|canton\\p{L}*|staatsrat|conseil\\s+d['’]?[eé]tat|grossrat|grosser\\s+rat|`
   + 'grand\\s+conseil|sense(?:bezirk)?|saane(?:bezirk)?|seebezirk|greyerz(?:bezirk)?|gruy[eè]re|broye|gl[aâ]ne|veveyse|'
   + 'bulle|murten|morat|d[uü]dingen|romont|estavayer|t[aä]fers|kerzers|plaffeien|schmitten|'
-  + 'schweiz\\p{L}*|suisse|swiss|svizzera|eidgen[oö]ss\\p{L}*|chf|romandie|westschweiz|welschland|'
+  + 'schweiz\\p{L}*|suisse|swiss|svizzera|eidgen[oö]ss\\p{L}*|romandie|westschweiz|welschland|'
   + `bundesrat|conseil\\s+f[eé]d[eé]ral|hfr|hocheyfrib)${AFTER}`,
   'iu',
 );
@@ -294,7 +294,7 @@ const ZUG_BLOCK_BEFORE = new Set([
 
 /** Parole che, subito DOPO «Zug», lo fanno treno o locuzione («Zug nach», «Zug entgleist»). */
 const ZUG_BLOCK_AFTER = new Set([
-  'nach', 'von', 'um', 'auf', 'aus', 'über', 'ueber', 'richtung', 'fährt', 'faehrt', 'fuhr', 'steht',
+  'nach', 'von', 'richtung', 'fährt', 'faehrt', 'fuhr', 'steht',
   'hält', 'haelt', 'hielt', 'rast', 'kollidiert', 'prallt', 'entgleist', 'erfasst', 'verspätet',
   'verspaetet', 'fällt', 'faellt', 'fallen', 'der',
 ]);
@@ -360,6 +360,7 @@ const WORD_BEFORE_RE = /([\p{L}\p{N}]+)[\s,;:–—-]*$/u;
 // La punteggiatura che apre un secondo segmento del titolo non rende il suo
 // primo articolo una parola immediatamente successiva a «Zug».
 const WORD_AFTER_RE = /^[\s,;]*([\p{L}\p{N}]+)/u;
+const ZUG_UM_ZUG_RE = /^[\s,;]*um\s+Zug(?![\p{L}\p{N}-])/iu;
 const RUND_UM_ZUG_RE = /(?:^|[^\p{L}\p{N}])rund\s+um[\s,;–—-]*$/iu;
 
 /**
@@ -377,6 +378,8 @@ function bareZug(text) {
     if (prev && ZUG_BLOCK_BEFORE.has(prev)
       && !(prev === 'um' && RUND_UM_ZUG_RE.test(text.slice(0, m.index)))) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
+    // Unica preposizione ancora bloccata: la locuzione «Zug um Zug».
+    if (ZUG_UM_ZUG_RE.test(text.slice(m.index + m[0].length))) continue;
     const ctx = localContext(text, m.index, m.index + m[0].length);
     if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
     return m[0];
