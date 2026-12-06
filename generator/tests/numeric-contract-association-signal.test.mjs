@@ -309,6 +309,32 @@ test('review a71c447 #2: la normalizzazione ordinale non rompe le associazioni (
   );
 });
 
+for (const cue of ['su', 'tra', 'fra']) {
+  test(`review #189: «${cue} 2024 famiglie» resta un conteggio e non si scambia con «30 imprese»`, async () => {
+    await rejects(
+      `Il sondaggio ${cue} 2024 famiglie e 30 imprese è finito.`,
+      'The survey covered 30 households and 2024 businesses.',
+      'en',
+      'i conteggi scambiati devono restare nella stessa classe',
+    );
+  });
+}
+
+test('review #189: «nel 2024» e gli intervalli fra anni consentono il riordino per classe', async () => {
+  await accepts(
+    'Nel 2024 il 30% dei posti è stato assegnato.',
+    '30% of the places were assigned in 2024.',
+    'en',
+    '«nel 2024» prova un anno',
+  );
+  await accepts(
+    'Tra 2024 e 2026 il 30% dei posti viene assegnato.',
+    '30% of the places are assigned between 2024 and 2026.',
+    'en',
+    'i due estremi provano un intervallo',
+  );
+});
+
 test('NUM189 #1: una valuta tra parentesi lega l\'importo alla sua occorrenza', async () => {
   await accepts('Costa 75 000 (CHF) al mese.', 'It costs 75,000 (CHF) per month.', 'en', 'stessa valuta con parentesi');
   await rejects('Costa 75 000 (CHF) al mese.', 'It costs 75,000 (EUR) per month.', 'en', 'valuta cambiata tra parentesi');

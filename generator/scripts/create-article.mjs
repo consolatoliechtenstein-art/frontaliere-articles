@@ -19304,7 +19304,9 @@ async function translateArticle(data) {
     // `since`, `en`, `l'anno`, `année`...), or a month next to it, or a year
     // beside it as the other end of a range. A bare number between 1900 and 2099
     // without proof (`2024 voti`) is an ordinary number.
-    const yearCueBefore = /(?<![\p{L}\p{N}_])(?:nel|nell|nello|nella|nei|negli|dal|dall|dallo|dalla|del|dell|dello|della|dei|degli|al|all|allo|alla|il|entro|fino|dopo|prima|durante|tra|fra|in|anno|anni|dall'anno|from|since|until|till|by|before|after|during|of|between|year|years|im|am|seit|bis|von|ab|vor|nach|zwischen|jahr|jahre|jahres|en|depuis|dès|jusqu|avant|après|dans|entre|année|années|an|ans|de|d|du|zum|zur|su|sul|sull|sulla|budget|bilancio|preventivo|consuntivo|piano|programma|rapporto|voranschlag|rechnung|jahresrechnung|haushalt|bilan|plan|report)['’]?\s*$/iu;
+    // Italian `su`, `tra` and `fra` can introduce counts (`tra 2024 famiglie`).
+    // An interval such as `tra 2024 e 2026` is proven by the two endpoints.
+    const yearCueBefore = /(?<![\p{L}\p{N}_])(?:nel|nell|nello|nella|nei|negli|dal|dall|dallo|dalla|del|dell|dello|della|dei|degli|al|all|allo|alla|il|entro|fino|dopo|prima|durante|in|anno|anni|dall'anno|from|since|until|till|by|before|after|during|of|between|year|years|im|am|seit|bis|von|ab|vor|nach|zwischen|jahr|jahre|jahres|en|depuis|dès|jusqu|avant|après|dans|entre|année|années|an|ans|de|d|du|zum|zur|sul|sull|sulla|budget|bilancio|preventivo|consuntivo|piano|programma|rapporto|voranschlag|rechnung|jahresrechnung|haushalt|bilan|plan|report)['’]?\s*$/iu;
     const monthNames = '(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|märz|mai|juni|juli|oktober|dezember|janvier|février|fevrier|mars|avril|juin|juillet|août|aout|septembre|octobre|décembre|decembre)';
     const monthBeforeYear = new RegExp(`(?<![\\p{L}\\p{N}_])${monthNames}[\\s,.]*$`, 'iu');
     const monthAfterYear = new RegExp(`^[\\s,.]*${monthNames}(?![\\p{L}\\p{N}_])`, 'iu');
