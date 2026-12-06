@@ -630,7 +630,10 @@ function effectiveBase(inherited, declared) {
   if (inherited && /^[a-z][a-z0-9+.-]*:/i.test(inherited)) {
     try { return new URL(value, inherited).href; } catch { return value; }
   }
-  return value || inherited;
+  // Dichiarata (anche vuota) senza antenato assoluto: XML Base la risolve contro
+  // l'antenato, quindi resta non assoluta. '.' e' il marcatore non assoluto: mai ''
+  // (= nessuna base), che lascerebbe il link grezzo al confronto con `ref.base`.
+  return value || inherited || '.';
 }
 
 /** Link assoluto secondo `xml:base`; null se la base e' dichiarata ma non assoluta/valida. */

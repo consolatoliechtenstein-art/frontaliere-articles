@@ -1045,4 +1045,17 @@ test('atom xml:base: feed, voce e discendente rendono assoluti i link relativi p
   // ne' sul titolo uguale a quello richiesto.
   const unresolved = atom(`<entry><title>${HEADLINE}</title><link rel="alternate" href="news/credito-strada-cantonale"/>${body(OTHER_FACT)}</entry>`, 'relativa/');
   assert.equal(extractFeedText(unresolved, REF), '');
+  // xml:base vuoto (XML Base: eredita dall'antenato, non e' 'assente').
+  // Con base assoluta sul feed resta valida; senza base assoluta il link relativo
+  // non si completa mai con la base dell'articolo richiesto (verdetto unknown).
+  const emptyOnEntry = atom(`<entry xml:base=""><title>A</title><link rel="alternate" href="news/credito-strada-cantonale"/>${body(FACT)}</entry>`
+    + `<entry xml:base=""><title>B</title><link rel="alternate" href="news/altra"/>${body(OTHER_FACT)}</entry>`);
+  assert.match(extractFeedText(emptyOnEntry, requested), /credito di 120 000 franchi/);
+  assert.doesNotMatch(extractFeedText(emptyOnEntry, requested), /valico|camion/);
+  const emptyOnFeed = atom(`<entry><title>${HEADLINE}</title><link rel="alternate" href="credito-strada-cantonale"/>${body(OTHER_FACT)}</entry>`, '');
+  assert.equal(extractFeedText(emptyOnFeed, REF), '');
+  const emptyBoth = atom(`<entry xml:base=""><title>${HEADLINE}</title><link rel="alternate" xml:base="" href="credito-strada-cantonale"/>${body(OTHER_FACT)}</entry>`, '');
+  assert.equal(extractFeedText(emptyBoth, REF), '');
+  const noBaseAtAll = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry xml:base=""><title>${HEADLINE}</title><link rel="alternate" href="credito-strada-cantonale"/>${body(OTHER_FACT)}</entry></feed>`;
+  assert.equal(extractFeedText(noBaseAtAll, REF), '');
 });
