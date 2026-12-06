@@ -3704,8 +3704,8 @@
       "reason": "Rilevatore puro dei fatti chiave senza valore nelle quattro lingue. Lo scanner di #1054 usa la forma di riferimento per misurare 53 file-locale/29 articoli; il gate di #1055 rimuove una coppia solo se restano almeno tre fatti e rifiuta il payload sotto soglia. E' una libreria del generatore del corpus e non ha gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "99eabee159860b13",
-        "alignedAt": "2026-12-05"
+        "corpus": "1a04ec6a7d6d22c3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -4442,8 +4442,8 @@
       "reason": "Testa la misura #1054, il parser nelle quattro lingue e la regola #1055 che rimuove i fatti vuoti sopra soglia e rifiuta quelli sotto soglia. E' una suite node:test del generatore del corpus, senza gemello operativo sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "a97d64d76c8e73e4",
-        "alignedAt": "2026-12-05"
+        "corpus": "6f48b1c5d39e7279",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -4452,8 +4452,8 @@
       "reason": "Recupero del testo della fonte quando l'estrazione principale rende meno di 400 caratteri utili (menu al posto del testo, feed a 0 caratteri): prova JSON-LD, meta e paragrafi, campi del feed, senza toccare l'estrattore condiviso `extract-article-text.mjs` (mode identical). E' usato solo dal generatore del corpus e il sito non lo importa.",
       "baseline": {
         "site": null,
-        "corpus": "62d46fb75adff675",
-        "alignedAt": "2026-12-05"
+        "corpus": "2e8417317361bc46",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -4472,8 +4472,8 @@
       "reason": "Suite node:test (corsia con dipendenze di generator-ci, usa jsdom) del recupero della fonte (menu, feed, pagina vuota) e del cablaggio che scarta la headline senza ricordare l'URL nel tracker 48 h. Generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "3fc25a8dd77ed83e",
-        "alignedAt": "2026-12-05"
+        "corpus": "0066a29dd1e477a1",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -4482,8 +4482,8 @@
       "reason": "Suite node:test dei contatori `qualityRejectsByGate`/`editorialVotes` e del loro cablaggio in create-article. Generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "019815a2fb1e12d7",
-        "alignedAt": "2026-12-05"
+        "corpus": "214085ffc958f3fb",
+        "alignedAt": "2026-12-06"
       }
     },
     {

@@ -67,7 +67,9 @@ test('i due tipi di conteggio hanno prefissi distinti e uniti diversi (voto per 
   // originalityFailures); `headline:<gate>` = una per headline chiusa da un rigetto di qualita'.
   assert.match(source, /for \(const \{ assessment \} of originalityFailures\) \{\s+recordQualityReject\(RUN_REPORT, `editorial_originality:\$\{assessment\.classification\}`\)/);
   const headlineSites = source.match(/recordHeadlineQualityReject\(RUN_REPORT, e\)/g) || [];
-  assert.equal(headlineSites.length, 2, 'un sito per ciascun ramo del ciclo headline');
+  assert.equal(headlineSites.length, 3, 'un sito per ciascun ramo del ciclo headline e uno per il catch non-news');
+  // Il catch di canton-nonnews registra il gate subito dopo aver riconosciuto il rigetto di qualita'.
+  assert.match(source, /if \(!isDuplicate && !isQualityReject\) throw e; \/\/ Infrastructure error → propagate\n\s+if \(isQualityReject\) recordHeadlineQualityReject\(RUN_REPORT, e\);\n\s+const now = Date\.now\(\);/);
   const report = {};
   recordQualityReject(report, 'editorial_originality:source_restatement');
   recordQualityReject(report, `headline:${qualityRejectGateOf(new Error('originalita'))}`);

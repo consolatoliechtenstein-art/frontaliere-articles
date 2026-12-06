@@ -15,6 +15,7 @@ import {
   findReferenceVacuousFacts,
   findVacuousFacts,
   factValueOf,
+  findLabellessKeyFacts,
   findOrphanedKeyFactsList,
   restoreDraftKeyFactsHeading,
   matchesVacuousValue,
@@ -374,6 +375,20 @@ test('la riparazione ri-applica il gate: valori segnaposto o TL;DR assente lasci
   assert.equal(restoreDraftKeyFactsHeading(placeholder), placeholder);
   const noTldr = '- **Importo**: CHF 12\n- **Comune**: Lugano\n- **Anno**: 2026\n\nProsa.';
   assert.equal(restoreDraftKeyFactsHeading(noTldr), noTldr);
+});
+
+test('un fatto con etichetta vuota o di soli spazi non e\' riparabile ne\' passa il gate finale', () => {
+  const lead = '## In breve\n- Riepilogo\n\n\n';
+  for (const bad of ['- : valore', '-   : valore', '- **  **: valore', '- **:** valore']) {
+    const body = `${lead}${bad}\n- Comune: Lugano\n- Anno: 2026`;
+    assert.equal(restoreDraftKeyFactsHeading(body), body, bad);
+  }
+  const good = `${lead}- Importo: CHF 12\n- Comune: Lugano\n- Anno: 2026`;
+  assert.notEqual(restoreDraftKeyFactsHeading(good), good);
+  // Il gate sulla lista rifiuta la stessa forma anche su un corpo con il titolo gia' presente.
+  const withHeading = '## Fatti chiave\n- : valore\n- Comune: Lugano\n- Anno: 2026\n';
+  assert.equal(findLabellessKeyFacts(withHeading).length, 1);
+  assert.equal(findLabellessKeyFacts('## Fatti chiave\n- Comune: Lugano\n- **Anno**: 2026\n- Ente \u2192 Cantone\n').length, 0);
 });
 
 test('create-article applica il gate dopo validate e marca il rifiuto come qualita\'', () => {

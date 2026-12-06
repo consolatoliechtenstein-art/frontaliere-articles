@@ -481,3 +481,39 @@ test('create-article: nessun ritorno vuoto di fetchPageContent arriva al prompt 
   assert.ok(guard > fetchCall);
   assert.match(source.slice(fetchCall, guard), /cause\s*\?\s*`source-unusable: \$\{cause\}`/);
 });
+
+test('feed: link/guid/id di un\'estensione non sono identita\', Atom con prefisso dichiarato si', () => {
+  const body = FEED_BODY();
+  const ext = (tag) => `<?xml version="1.0"?><rss version="2.0" xmlns:foo="http://example.org/ext"><channel><item><title>Altra notizia</title>`
+    + `<link>https://www.example.ch/news/altra</link><${tag}>${PAGE_URL}</${tag}><description>${body}</description></item></channel></rss>`;
+  for (const tag of ['foo:link', 'foo:id', 'foo:guid']) {
+    assert.equal(extractFeedText(ext(tag), REF), '', tag);
+  }
+  // L'estensione con href non e' un link Atom.
+  const extHref = `<rss version="2.0" xmlns:foo="http://example.org/ext"><channel><item><title>Altra notizia</title>`
+    + `<link>https://www.example.ch/news/altra</link><foo:link href="${PAGE_URL}"/><description>${body}</description></item></channel></rss>`;
+  assert.equal(extractFeedText(extHref, REF), '');
+  // Un prefisso non dichiarato non e' Atom.
+  const undeclared = `<rss version="2.0"><channel><item><title>Altra notizia</title><link>https://www.example.ch/news/altra</link>`
+    + `<atom:id>${PAGE_URL}</atom:id><description>${body}</description></item></channel></rss>`;
+  assert.equal(extractFeedText(undeclared, REF), '');
+  // rss 2.0 senza prefisso: valido.
+  const plain = `<rss version="2.0"><channel><item><title>X</title><link>${PAGE_URL}</link><description>${body}</description></item></channel></rss>`;
+  assert.ok(extractFeedText(plain, REF).length > 200);
+  // Atom con prefisso dichiarato (anche diverso da `atom`) e radice prefissata: valido.
+  const prefixed = `<?xml version="1.0"?><a:feed xmlns:a="http://www.w3.org/2005/Atom"><a:entry><a:title>X</a:title>`
+    + `<a:link href="${PAGE_URL}"/><a:summary>${body}</a:summary></a:entry></a:feed>`;
+  assert.ok(extractFeedText(prefixed, REF).length > 200);
+  const atomIdPrefixed = `<rss version="2.0" xmlns:at="http://www.w3.org/2005/Atom"><channel><item><title>Altra</title><at:id>${PAGE_URL}</at:id>`
+    + `<description>${body}</description></item></channel></rss>`;
+  assert.ok(extractFeedText(atomIdPrefixed, REF).length > 200);
+  // rdf:about con prefisso dichiarato per RDF; un `about` di un'estensione non conta.
+  const rdf = (attr) => `<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:foo="http://example.org/ext">`
+    + `<item ${attr}="${PAGE_URL}"><title>Altra voce</title><description>${body}</description></item></rdf:RDF>`;
+  assert.ok(extractFeedText(rdf('rdf:about'), { sourceUrl: PAGE_URL, headline: 'Titolo diverso' }).length > 200);
+  assert.equal(extractFeedText(rdf('foo:about'), { sourceUrl: PAGE_URL, headline: 'Titolo diverso' }), '');
+  // Il comportamento di RV-1 resta: guid con isPermaLink="false" e guid non-URL ignorati.
+  const opaque = `<rss version="2.0"><channel><item><title>Altra</title><link>https://www.example.ch/news/altra</link>`
+    + `<guid isPermaLink="false">${PAGE_URL}</guid><description>${body}</description></item></channel></rss>`;
+  assert.equal(extractFeedText(opaque, REF), '');
+});

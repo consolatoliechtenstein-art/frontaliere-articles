@@ -316,26 +316,65 @@ function isFeedDocument(raw) {
   return local === 'rss';
 }
 
-function entryIdentity(open, entry) {
+const RSS1_NS = 'http://purl.org/rss/1.0/';
+
+/**
+ * Dichiarazioni `xmlns` / `xmlns:prefisso` di un tag (o dell'intero documento):
+ * prefisso -> insieme degli URI dichiarati ('' e' lo spazio dei nomi predefinito).
+ */
+function collectNamespaces(text, into = new Map()) {
+  for (const match of String(text || '').matchAll(/\bxmlns(?::([\w.-]+))?\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    const prefix = match[1] || '';
+    const uri = (match[2] ?? match[3] ?? '').trim();
+    if (!into.has(prefix)) into.set(prefix, new Set());
+    into.get(prefix).add(uri);
+  }
+  return into;
+}
+
+/**
+ * Un elemento `link`/`guid`/`id`/`entry`/`item` e' identita' della voce solo se
+ * non ha prefisso (RSS 2.0) o se il prefisso e' dichiarato per Atom (o, per i
+ * soli contenitori, per RSS 1.0). Un prefisso non dichiarato, ambiguo (piu' URI)
+ * o di un'estensione (`foo:link`, `media:id`) non e' identita'.
+ */
+function namespaceResolver(raw, open) {
+  const declared = collectNamespaces(raw);
+  for (const [prefix, uris] of collectNamespaces(open)) declared.set(prefix, uris);
+  return (prefix, allowed) => {
+    if (!prefix) return true;
+    const uris = declared.get(prefix);
+    return Boolean(uris) && uris.size === 1 && allowed.includes([...uris][0]);
+  };
+}
+
+function entryIdentity(open, entry, raw = '') {
   const urls = [];
-  const about = /\b(?:[\w.-]+:)?about\s*=\s*["']([^"']*)["']/i.exec(open)?.[1];
-  if (about) urls.push(about.replace(/&amp;/g, '&'));
-  for (const match of entry.matchAll(new RegExp(`<${NS}link\\b([^>]*?)/?>`, 'gi'))) {
-    const attrs = match[1];
+  const inScope = namespaceResolver(raw, open);
+  // Solo `rdf:about` (attributo nello spazio dei nomi RDF, qualunque prefisso
+  // dichiarato): un `about` senza prefisso o di un'estensione non e' identita'.
+  for (const match of open.matchAll(/\b([\w.-]+):about\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    const value = match[2] ?? match[3];
+    if (value && inScope(match[1], [RDF_NS])) urls.push(value.replace(/&amp;/g, '&'));
+  }
+  for (const match of entry.matchAll(new RegExp(`<(?:([\\w.-]+):)?link\\b([^>]*?)/?>`, 'gi'))) {
+    if (!inScope(match[1], [ATOM_NS])) continue;
+    const attrs = match[2];
     const rel = /\brel\s*=\s*["']([^"']*)["']/i.exec(attrs)?.[1];
     const href = /\bhref\s*=\s*["']([^"']*)["']/i.exec(attrs)?.[1];
     if (href && (!rel || rel === 'alternate')) urls.push(href.replace(/&amp;/g, '&'));
   }
-  for (const match of entry.matchAll(new RegExp(`<(${NS}(?:link|guid|id))\\b([^>]*)>([\\s\\S]*?)</\\1>`, 'gi'))) {
-    const isLink = /^(?:[\w.-]+:)?link$/i.test(match[1]);
-    const value = unwrapCdata(match[3]).replace(/&amp;/g, '&');
+  for (const match of entry.matchAll(new RegExp(`<((?:([\\w.-]+):)?(link|guid|id))\\b([^>]*)>([\\s\\S]*?)</\\1>`, 'gi'))) {
+    if (!inScope(match[2], [ATOM_NS])) continue;
+    const isLink = match[3].toLowerCase() === 'link';
+    const value = unwrapCdata(match[5]).replace(/&amp;/g, '&');
     if (!value) continue;
     if (!isLink) {
       // `guid` e `id` sono identificatori, non indirizzi: un `guid isPermaLink="false"`
       // e' opaco, e un valore che non e' un URL assoluto («123») non si risolve
       // contro l'URL richiesto, o ogni voce con `guid` uguale all'ultimo segmento
       // passerebbe per la notizia richiesta. L'identita' si prova con i link effettivi.
-      if (/\bisPermaLink\s*=\s*["']false["']/i.test(match[2])) continue;
+      if (/\bisPermaLink\s*=\s*["']false["']/i.test(match[4])) continue;
       if (!/^https?:\/\//i.test(value)) continue;
     }
     urls.push(value);
@@ -348,7 +387,9 @@ function entryIdentity(open, entry) {
 function matchingFeedEntry(raw, ref) {
   if (!ref.known) return null;
   const entryRx = new RegExp(`<(${NS}(?:entry|item))\\b([^>]*)>([\\s\\S]*?)</\\1>`, 'gi');
-  const identities = [...raw.matchAll(entryRx)].map((match) => ({ entry: match[3], ...entryIdentity(match[2], match[3]) }));
+  const identities = [...raw.matchAll(entryRx)]
+    .filter((match) => namespaceResolver(raw, match[2])(/^([\w.-]+):/.exec(match[1])?.[1], [ATOM_NS, RSS1_NS]))
+    .map((match) => ({ entry: match[3], ...entryIdentity(match[2], match[3], raw) }));
   const byUrl = identities.filter((item) => item.urls.some((value) => urlMatches(ref, value)));
   if (byUrl.length > 0) return byUrl.length === 1 ? byUrl[0].entry : null;
   // Il titolo vale solo per una voce che non dichiara alcun URL.

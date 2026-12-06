@@ -23839,6 +23839,7 @@ async function main() {
           const isTopicGateAbort = e.topicGateAbort === true || /topic-gate abort/i.test(e.message);
           const isQualityReject = isQualityRejectError(e);
           if (!isDuplicate && !isQualityReject) throw e; // Infrastructure error → propagate
+          if (isQualityReject) recordHeadlineQualityReject(RUN_REPORT, e);
           const now = Date.now();
           if (isDuplicate || isTopicGateAbort) {
             nonNewsTracker = _persistEvergreenRejectedTracker(

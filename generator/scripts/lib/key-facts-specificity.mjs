@@ -480,7 +480,26 @@ export function findOrphanedKeyFactsList(body1, locale = 'it') {
  * `- Etichetta: valore` o `- **Etichetta:** valore`. Una voce senza coppia
  * etichetta/valore non e' un fatto chiave e non va promossa.
  */
-const NEAR_FACT_FORMAT_RX = /^\s*-\s+(?:\*\*)?[^:*\n]{1,80}(?:\*\*)?:(?:\*\*)?\s+\S/u;
+const NEAR_FACT_FORMAT_RX = /^\s*-\s+(?:\*\*)?(?=[^:*\n]{0,80}[^\s:*])[^:*\n]{1,80}(?:\*\*)?:(?:\*\*)?\s+\S/u;
+
+/**
+ * Bullet con separatore `:` o freccia ma etichetta vuota o fatta di soli
+ * spazi (`- : valore`, `- **  **: valore`): non e' un fatto chiave.
+ */
+export function findLabellessKeyFacts(body) {
+  const hits = [];
+  for (const section of parseAiSearchSections(body)) {
+    for (const bullet of section.bullets) {
+      const clean = bullet.raw.replace(/\*\*/gu, '').replace(/^[\s>*\u2022-]+/u, '');
+      const separator = /:|\s*(?:\u2192|->)/u.exec(clean);
+      if (!separator) continue;
+      if (!clean.slice(0, separator.index).trim()) {
+        hits.push({ heading: section.heading, kind: 'labelless-fact', text: bullet.raw.trim() });
+      }
+    }
+  }
+  return hits;
+}
 
 /**
  * Restore a missing template heading for a draft whose TL;DR is a plain list
@@ -506,6 +525,7 @@ export function restoreDraftKeyFactsHeading(body1, locale = 'it') {
   // Re-apply the gates on the repaired body.
   if (findOrphanedKeyFactsList(restored, locale)) return body1;
   if (stripVacuousFacts(restored).rejected || findVacuousFacts(restored).length > 0) return body1;
+  if (findLabellessKeyFacts(restored).length > 0) return body1;
   return restored;
 }
 
@@ -523,6 +543,7 @@ export default {
   factValueOf,
   parseAiSearchSections,
   findVacuousFacts,
+  findLabellessKeyFacts,
   findReferenceVacuousFacts,
   stripVacuousFacts,
 };
