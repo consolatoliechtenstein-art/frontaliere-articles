@@ -643,7 +643,8 @@ test('prova positiva: il segnale deve stare nella STESSA proposizione di «Zug»
 });
 
 test('prova positiva: un omonimo di un altro paese non e\' il segnale', () => {
-  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Cham in Bayern: Neue Strasse eröffnet'), true); // limite noto: Cham bavarese accanto a Zug
+  // Guardia di geografia contraddittoria (review 02:43Z): Cham accanto a un riferimento estero non lega «Zug».
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Cham in Bayern: Neue Strasse eröffnet'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Cham in Bayern: Neue Strasse eröffnet'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Baar im Schwarzwald: Neue Strasse eröffnet'), false);
 });
@@ -750,4 +751,110 @@ test('«Zug» a inizio frase + verbo istituzionale di un elenco chiuso', () => {
   // Il verbo dev'essere subito dopo (al piu' un avverbio): «Zug auf der Strecke fällt aus».
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug auf der Strecke fällt aus; ÖV betroffen'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Heute wird Zug im Radio erwähnt und will mehr'), false);
+});
+
+test('review 02:43Z (1): «Zug:» e «Zug –» a inizio titolo applicano le guardie ferroviarie al testo dopo il separatore', () => {
+  for (const text of [
+    'Zug: fällt aus',
+    'Zug – fällt aus',
+    'Zug: fällt heute aus',
+    'Zug: fällt komplett aus',
+    'Zug: steht still',
+    'Zug – steht seit Stunden still',
+    'Zug: entgleist bei der Einfahrt',
+    'Zug: verspätet sich',
+    'Zug: hält nicht mehr',
+    'Zug: verkehrt nur bis Zürich',
+    'Zug: fährt später ab',
+    'Zug: rollt ohne Lokführer',
+    'Zug: bremst abrupt',
+    'Zug: kollidiert mit Auto',
+    'Zug: Ausfall am Morgen',
+    'Zug: Störung im Pendlerverkehr',
+    'Zug: Verspätung wegen Weichenstörung',
+    'Zug: Weiche defekt',
+    'Zug: Gleis gesperrt',
+    'Zug: Lokführer fehlen',
+    'Zug: Zugbegleiter streiken',
+    'Zug: Fahrplan wird angepasst',
+    'Zug: Perron wird gesperrt',
+    'Zug: Bahnsteig wird umgebaut',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  for (const text of [
+    'Zug: Regierungsrat beschliesst neue Steuern',
+    'Zug – Regierungsrat beschliesst neue Steuern',
+    'Zug: Budget fällt besser aus als erwartet',
+    'Zug: Gemeinde hält am Steuerfuss fest',
+    'Zug: Der Stadtrat plant neue Wohnungen',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+});
+
+test('review 02:43Z (2): geografia contraddittoria nella stessa proposizione invalida un segnale che e\' anche un toponimo estero', () => {
+  for (const text of [
+    'Zug und Cham in Bayern',
+    'Zug und Cham im Landkreis Cham in der Oberpfalz',
+    'Zug und Cham in Deutschland',
+    'Zug und Cham in Österreich',
+    'Zug und Menzingen in Baden-Württemberg',
+    'Zug und Cham in Frankreich',
+    'Zug und Cham in der Lombardei',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // Un segnale non ambiguo resta valido anche con un riferimento estero nella proposizione.
+  for (const text of [
+    'Zug, Baar und Cham in Bayern',
+    'Zug und Baar in Deutschland',
+    'Zug und Steinhausen in Österreich',
+    'Zug, Kantonspolizei Zug und Bayern',
+    'Zug und Cham',
+    'Zug und Menzingen',
+    'Zug und Cham in der Deutschschweiz',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // Il riferimento estero in un'ALTRA proposizione non invalida il segnale.
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Cham verteilen Geld; in Bayern ist es anders'), true);
+  // Vale anche per Friburgo: «Bösingen» e' anche un comune tedesco.
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans in Bösingen feiern in Deutschland'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans in Bösingen feiern in Österreich'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Freiburger Fans in Bösingen feiern'), true);
+});
+
+test('review 02:43Z (3): avverbi e determinativi in -e/-er/-en non sono aggettivi davanti a «Zug»', () => {
+  for (const text of [
+    'heute in Zug wird gespart',
+    'gestern in Zug eröffnet',
+    'morgen in Zug abgestimmt',
+    'Es wird heute Zug: Regierungsrat plant, Baar baut',
+    'Die Gemeinde baut gerne Zug und Baar aus',
+    'Sie wollen alle Zug und Baar sparen',
+    'Beide Zug und Baar sparen',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // Un aggettivo vero davanti a «Zug» lo fa treno anche se il segnale e' vicino.
+  for (const text of [
+    'Es fährt ein schneller Zug nach Baar',
+    'Der vollbesetzte Zug nach Baar',
+    'voller Zug in Baar',
+    'Ein langsamer Zug und Baar',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+});
+
+test('review 02:43Z (4): guardia e segnale di «Freiburg» si giudicano sulla stessa proposizione', () => {
+  // Il segnale svizzero e la guardia tedesca in proposizioni diverse: ciascuna menzione si giudica dalla sua.
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern, in der Bundesliga siegt der SC'), true);
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern; im Schwarzwald schneit es'), true);
+  // Nella stessa proposizione la guardia prevale.
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern in Baden-Württemberg'), false);
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg und Murten feiern die Bundesliga'), false);
+  // Il segnale svizzero in un'altra proposizione non basta, come prima.
+  assert.equal(hasCantonNewsAnchor('FR', 'Stadt Freiburg baut ein Schulhaus, in Murten wird gefeiert'), false);
 });

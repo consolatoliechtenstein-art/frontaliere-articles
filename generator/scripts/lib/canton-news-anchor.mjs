@@ -140,7 +140,28 @@ const FRIBOURG_SWISS_SIGNAL_RE = new RegExp(
   'iu',
 );
 
-const FRIBOURG_BREISGAU_RE = /breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]dbaden|sc\s+freiburg|bundesliga|deutschland|brisgau/iu;
+/**
+ * GUARDIA DI GEOGRAFIA CONTRADDITTORIA, generale: un riferimento esplicito fuori
+ * dalla Svizzera nella STESSA proposizione. Un segnale che e' anche un toponimo
+ * estero («Cham» in Baviera, «Freiburg» in Germania, «Menzingen» nel
+ * Baden-Wuerttemberg) non prova il cantone se la proposizione dice che si parla
+ * d'altro; un segnale non ambiguo («Baar», «Kanton Zug») resta valido.
+ * «Deutschschweiz»/«deutschsprachig» non sono Germania: «deutsch» conta solo da
+ * parola intera o flessa («deutsche Gemeinde», «deutschen»), «Deutschland» e
+ * derivati sempre.
+ */
+const FOREIGN_GEOGRAPHY_RE = new RegExp(
+  `${BEFORE}(?:bayern|bayerisch\\p{L}*|bavi[eè]re|oberpfalz|landkreis|deutschland\\p{L}*|allemagne|`
+  + 'deutsch(?:e[rnsm]?)?(?![\\p{L}\\p{N}])|baden-w[uü]rttemberg|[oö]sterreich\\p{L}*|oesterreich\\p{L}*|autriche|'
+  + 'vorarlberg\\p{L}*|\\p{L}*tirol\\p{L}*|frankreich|elsass|alsace|haute-savoie|italien|italia|italie|lombardei|lombardia|'
+  + `breisgau|brisgau|schwarzwald|s[uü]dbaden)${AFTER}`,
+  'iu',
+);
+
+const FRIBOURG_BREISGAU_RE = new RegExp(
+  `breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]dbaden|sc\\s+freiburg|bundesliga|deutschland|brisgau|${FOREIGN_GEOGRAPHY_RE.source}`,
+  'iu',
+);
 
 /**
  * Definizioni per gruppo URL (le 24 chiavi di `CANTON_DISPLAY_NAMES`).
@@ -152,8 +173,8 @@ const FRIBOURG_BREISGAU_RE = /breisgau|baden-w[uü]rttemberg|schwarzwald|s[uü]d
  *     guardia (nessun controllo di contesto);
  *   - `weakRequire`: segnale POSITIVO richiesto nel contesto locale (piu' largo,
  *     `POSITIVE_WORDS`) perche' un match `weak` valga;
- *   - `weakGuard`: se il CONTESTO LOCALE della menzione (la frase, ±`POSITIVE_WORDS`
- *     parole, la stessa finestra di `weakRequire`) lo soddisfa, il match dei termini marcati `weak` salta;
+ *   - `weakGuard`: se il CONTESTO LOCALE della menzione (la proposizione, ±`POSITIVE_WORDS`
+ *     parole, la stessa unita' e finestra di `weakRequire`) lo soddisfa, il match dei termini marcati `weak` salta;
  *   - `strip`: frasi che nominano il luogo senza parlarne, cancellate prima.
  * Tutti i pattern sono minuscoli e senza flag: i flag li decide `compile`.
  */
@@ -348,7 +369,7 @@ const ZUG_TRAIN_STEMS = [
   // rete, materiale rotabile, personale (le desinenze e i composti seguono)
   'bahn', 'eisenbahn', 'gleis', 'lokf[uü]hrer', 'zugf[uü]hrer', 'zugbegleit', 'lokomotiv', 'triebwagen',
   'doppelstock', 'perron', 'schiene', 'fahrleitung', 'intercity', 'interregio', 'eurocity', 'railjet',
-  'wag(?:g)?on',
+  'wag(?:g)?on', 'bahnsteig', 'weichenst[oö]rung',
   'regio-?express', 'schnellzug', 'regionalzug', 'fernzug', 'nachtzug', 'g[uü]terzug', 'personenzug',
   'pendlerzug', 'sonderzug', 'entgleis', 'versp[aä]t', 'fahrg[aä]st', 'passagier', 'reisende',
   // servizio ferroviario
@@ -360,10 +381,11 @@ const ZUG_TRAIN_STEMS = [
   'ferroviaire', 'voyageurs', 'd[eé]raill',
 ];
 /** Sigle e parole brevi: solo intere (o con un composto a trattino, «SBB-Fahrplan»): «Lokale», «Trainer» no. */
-const ZUG_TRAIN_WORDS = ['sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'gare', 'gares'];
+const ZUG_TRAIN_WORDS = ['weiche', 'sbb', 'bls', 'zb', 'sob', 'rhb', 'ice', 'tgv', 's-bahn', 'lok', 'train', 'trains', 'cff', 'gare', 'gares'];
 /** Orari e ritardi: «später»/«hält»/«kommt» generici NO («Entscheid kommt später»), con quantita' o moto («kommt ... an», «20 Minuten später») si'. */
 const ZUG_TRAIN_PHRASES_RE = new RegExp(
   `${BEFORE}(?:\\d+\\s*(?:minuten|min\\.?|stunden|std\\.?)\\s+(?:sp[aä]ter|versp[aä]tung|verz[oö]gerung)|`
+  + 'f[aä]llt\\s+aus|steht\\s+still|'
   + '(?:kommt|trifft|f[aä]hrt|h[aä]lt|steht|rollt)\\s+(?:\\p{L}+\\s+){0,4}(?:an|ab|ein|aus|pünktlich|puenktlich)|'
   + `h[aä]lt\\s+(?:in|an|nicht|bei)|halt\\s+auf\\s+verlangen)${AFTER}`,
   'iu',
@@ -415,12 +437,18 @@ const RUND_UM_ZUG_RE = /(?:^|[^\p{L}\p{N}])rund\s+um[\s,;–—-]*$/iu;
  * «Kantonsrat» generici NON bastano (valgono per ogni cantone).
  */
 const ZUG_SIGNAL_RE = new RegExp(
-  `${BEFORE}(?:baar|cham|risch|rotkreuz|h[uü]nenberg|huenenberg|menzingen|neuheim|ober[aä]geri|unter[aä]geri|`
+  `${BEFORE}(?:baar|risch|rotkreuz|h[uü]nenberg|huenenberg|neuheim|ober[aä]geri|unter[aä]geri|`
   + 'oberaegeri|unteraegeri|[aä]gerital|aegerital|steinhausen|walchwil|zugersee|zugerberg|crypto[\\s-]+valley|'
   + '(?:ev|fc)\\s+zug|(?:kantonspolizei|staatsanwaltschaft|kantonalbank|kantonsgericht|obergericht|strafgericht|'
   + `verwaltungsgericht|kantonsspital|regierungsrat|kantonsrat|stadtrat)\\s+zug)${AFTER}`,
   'iu',
 );
+/**
+ * Segnali che sono ANCHE toponimi esteri («Cham» in Baviera, «Menzingen» nel
+ * Baden-Wuerttemberg): validi solo se la proposizione non contiene un
+ * riferimento esplicito fuori dalla Svizzera (`FOREIGN_GEOGRAPHY_RE`).
+ */
+const ZUG_HOMONYM_SIGNAL_RE = new RegExp(`${BEFORE}(?:cham|menzingen)${AFTER}`, 'iu');
 /** «Zug ZG», «Zug (ZG)»: la sigla del cantone va in maiuscolo, quindi senza flag `i`. */
 const ZUG_SIGLA_RE = /(?<![\p{L}\p{N}-])Zug\s*(?:\(\s*ZG\s*\)|ZG(?![\p{L}\p{N}]))/u;
 
@@ -448,9 +476,48 @@ const ZUG_SIGLA_RE = /(?<![\p{L}\p{N}-])Zug\s*(?:\(\s*ZG\s*\)|ZG(?![\p{L}\p{N}])
 const ZUG_LOCATIVE_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:in|nach|aus|bei|um|ab|für|fuer)\s+$/iu;
 const ZUG_UM_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])Zug\s+um\s+$/iu;
 const ZUG_TITLE_START_RE = /^(?:\s*:|\s+[–—-]\s)/u;
+// Il separatore stesso, da saltare per giudicare il testo dopo «Zug:» / «Zug –».
+const ZUG_TITLE_SEPARATOR_RE = /^(?:\s*:|\s+[–—-])\s*/u;
+/**
+ * Dopo «Zug:» o «Zug –» a inizio titolo il testo seguente e' un'altra proposizione: le
+ * guardie sul treno valgono anche li'. Verbo di moto o di stato del treno (o un nome di
+ * disservizio) come PRIMA parola («Zug: fällt aus», «Zug: entgleist», «Zug – Störung»),
+ * o «fällt … aus» a soggetto sottinteso («Zug: fällt heute aus»). «Zug: Budget fällt
+ * besser aus» (un soggetto, esito del conto) NON e' un disservizio.
+ */
+const ZUG_AFTER_SEPARATOR_BLOCK = new Set([
+  'fällt', 'faellt', 'steht', 'entgleist', 'verspätet', 'verspaetet', 'hält', 'haelt', 'hielt', 'verkehrt', 'fährt', 'faehrt', 'fuhr',
+  'rollt', 'bremst', 'kollidiert', 'prallt', 'rast', 'erfasst', 'ausfall', 'ausfälle', 'ausfaelle', 'störung', 'stoerung', 'störungen',
+  'stoerungen', 'verspätung', 'verspaetung', 'verspätungen', 'verspaetungen', 'gleis', 'gleise', 'weiche', 'lokführer', 'lokfuehrer',
+  'zugbegleiter', 'zugbegleiterin', 'fahrplan', 'perron', 'bahnsteig',
+]);
+const ZUG_AFTER_SEPARATOR_FALLS_OUT_RE = /^\s*(?:(?:heute|morgen|gestern|erneut|schon|wieder|komplett|ganz|ersatzlos|teilweise)\s+)?f[aä]llt\s+(?:\p{L}+\s+){0,3}aus(?![\p{L}\p{N}])/iu;
+function zugTrainAfterSeparator(rest) {
+  const first = WORD_AFTER_RE.exec(rest)?.[1]?.toLowerCase();
+  if (first && ZUG_AFTER_SEPARATOR_BLOCK.has(first)) return true;
+  return ZUG_AFTER_SEPARATOR_FALLS_OUT_RE.test(rest);
+}
 const ZUG_APPOSITION_RE = /^\s*(?:$|[.;!?:–—]|-\s)/u;
 /** Parola minuscola che finisce come un aggettivo flesso («schneller Zug»): non e' la citta'. */
 const ZUG_ADJECTIVE_RE = /^\p{Ll}{2,}(?:e|er|en|em|es)$/u;
+/** Avverbi di tempo e di luogo e determinativi che finiscono in -e/-er/-en/-es ma non qualificano «Zug» («heute Zug», «gestern in Zug»). */
+const ZUG_ADVERB_NOT_ADJECTIVE = new Set([
+  'heute', 'gestern', 'morgen', 'vorgestern', 'übermorgen', 'uebermorgen', 'gerne', 'gern', 'alle', 'beide', 'diese', 'jene',
+  'seine', 'ihre', 'unsere', 'eure', 'meine', 'deine', 'immer', 'wieder', 'weiter', 'später', 'spaeter', 'früher', 'frueher',
+  'schon', 'bereits', 'dort', 'hier', 'oben', 'unten', 'vorne', 'hinten', 'innen', 'aussen', 'draussen', 'drinnen', 'nie',
+  'oft', 'selten', 'kürzlich', 'kuerzlich', 'neulich', 'bisher', 'sonst', 'eben', 'sogar', 'etwa', 'ebenso', 'ausserdem',
+  'anschliessend', 'danach', 'davor', 'darüber', 'daruber', 'dabei', 'wegen', 'ausserhalb', 'innerhalb',
+]);
+/** Articolo o determinativo prima dell'aggettivo: «ein schneller Zug», «der letzte Zug». */
+const ZUG_DETERMINER_RE = /(?:^|[^\p{L}\p{N}-])(?:der|die|das|den|dem|des|ein|eine|einen|einem|einer|kein|keine|keinen|jeder|jeden|jedem|dieser|diesem|diesen|dieses|mit|im|vom|zum|am|beim|auf|bei|per|für|fuer|durch)\s+\p{Ll}+$/u;
+/** Aggettivi che qualificano un treno anche senza articolo («voller Zug», «schneller Zug»). */
+const ZUG_KNOWN_ADJECTIVE_RE = /^(?:schnell|langsam|voll|leer|lang|kurz|alt|neu|gross|klein|fr[uü]h|sp[aä]t|letzt|erst|n[aä]chst|zweit|dritt|halb|ganz|rot|gelb|blau|gr[uü]n|wei[sß]|schwarz|fahrend|haltend|verspätet|versp[aä]tet|vollbesetzt|überf[uü]llt|[uü]berf[uü]llt)(?:e|er|en|em|es)$/u;
+function zugAdjectiveBefore(before) {
+  const adjacent = /(\p{L}+)\s*$/u.exec(before)?.[1];
+  if (!adjacent || !ZUG_ADJECTIVE_RE.test(adjacent)) return false;
+  if (ZUG_NOT_ADJECTIVE.has(adjacent) || ZUG_BLOCK_BEFORE.has(adjacent) || ZUG_ADVERB_NOT_ADJECTIVE.has(adjacent)) return false;
+  return ZUG_KNOWN_ADJECTIVE_RE.test(adjacent) || ZUG_DETERMINER_RE.test(before);
+}
 /** Preposizioni in -e/-er/-en che NON sono aggettivi. */
 const ZUG_NOT_ADJECTIVE = new Set([
   'ohne', 'gegen', 'wegen', 'neben', 'über', 'ueber', 'unter', 'hinter', 'ausser', 'außer', 'trotzdem',
@@ -485,6 +552,12 @@ function zugLocativeForm(before, after) {
   return false;
 }
 
+/** Segnale cantonale nella proposizione; un omonimo estero (Cham) non vale accanto a un riferimento fuori dalla Svizzera. */
+function zugSignalInClause(clause) {
+  if (ZUG_SIGNAL_RE.test(clause) || ZUG_SIGLA_RE.test(clause)) return true;
+  return ZUG_HOMONYM_SIGNAL_RE.test(clause) && !FOREIGN_GEOGRAPHY_RE.test(clause);
+}
+
 function bareZug(text) {
   const re = /(?<![\p{L}\p{N}-])Zug(?![\p{L}\p{N}-])/gu;
   for (let m = re.exec(text); m; m = re.exec(text)) {
@@ -495,16 +568,16 @@ function bareZug(text) {
     // «um Zug» e' locativo («rund um Zug», «um Zug» senza articolo), non la locuzione «Zug um Zug».
     const umLocative = prev === 'um' && (RUND_UM_ZUG_RE.test(before) || !ZUG_UM_BEFORE_RE.test(before));
     if (prev && ZUG_BLOCK_BEFORE.has(prev) && !umLocative) continue;
-    const adjacent = /(\p{L}+)\s*$/u.exec(before)?.[1];
-    if (adjacent && ZUG_ADJECTIVE_RE.test(adjacent) && !ZUG_NOT_ADJECTIVE.has(adjacent) && !ZUG_BLOCK_BEFORE.has(adjacent)) continue;
+    if (zugAdjectiveBefore(before)) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
     if (ZUG_DIRECTIONAL_RE.test(text.slice(m.index + m[0].length))) continue;
     // Unica preposizione ancora bloccata: la locuzione «Zug um Zug».
     if (ZUG_UM_ZUG_RE.test(text.slice(m.index + m[0].length))) continue;
+    if (before.trim() === '' && ZUG_TITLE_START_RE.test(after) && zugTrainAfterSeparator(after.replace(ZUG_TITLE_SEPARATOR_RE, ''))) continue;
     const ctx = localContext(text, m.index, m.index + m[0].length);
     if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
     const clause = localContext(text, m.index, m.index + m[0].length, POSITIVE_WORDS, ZUG_CLAUSE_BREAK_RE);
-    if (!zugLocativeForm(before, after) && !ZUG_SIGNAL_RE.test(clause) && !ZUG_SIGLA_RE.test(clause)) continue;
+    if (!zugLocativeForm(before, after) && !zugSignalInClause(clause)) continue;
     return m[0];
   }
   return null;
@@ -577,10 +650,10 @@ export function findCantonNewsAnchor(code, text) {
     const global = new RegExp(term.re.source, `${term.re.flags}g`);
     for (const m of hay.matchAll(global)) {
       const end = m.index + m[0].length;
-      // La guardia vale sulla stessa finestra larga del segnale positivo: un indizio
+      // La guardia vale sulla stessa unita' (la proposizione) e finestra del segnale positivo: un indizio
       // tedesco a 7-10 parole non puo' essere ignorato mentre un segnale svizzero
       // alla stessa distanza viene accettato.
-      const wide = localContext(hay, m.index, end, POSITIVE_WORDS);
+      const wide = localContext(hay, m.index, end, POSITIVE_WORDS, CLAUSE_BREAK_RE);
       if (def.weakGuard.test(wide)) continue;
       // Segnale positivo: l'assenza di indizi tedeschi non prova il cantone.
       if (def.weakRequire && !def.weakRequire.test(localContext(hay, m.index, end, POSITIVE_WORDS, CLAUSE_BREAK_RE))) continue;
