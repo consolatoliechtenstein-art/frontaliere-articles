@@ -54,6 +54,13 @@
  *   - CONFLITTO (CONFLICTING o merge nonzero) → `git merge --abort`; assicura
  *     label `stale-review` (così rescuer/recycle gestiscono); commenta UNA volta
  *     (dedup via marker `<!-- AUTOREBASE_CONFLICT -->`). Niente loop.
+ *   - 🔴 Important APERTO sulla HEAD (ultima review gestita sulla HEAD corrente,
+ *     `importantOpenOnHead`): NIENTE merge di main. Il merge cambia la HEAD, la
+ *     review successiva è incrementale sul solo delta e dà `## LGTM` con
+ *     l'Important mai corretto (corpus #95, #183). La PR va a
+ *     `pr-redflag-fixer.yml` (al più un dispatch per HEAD, marker + run
+ *     esistenti); dopo il commit del fixer la HEAD cambia e questo ramo non
+ *     scatta più. Resta fuori il solo conflitto, che va risolto comunque.
  *   Cap: ~10 PR/run; logga le skippate per cap (AGENTS.md no-silent-cap).
  *
  * Uso:  node scripts/ci/pr-autorebase.mjs [--dry-run]
@@ -68,6 +75,7 @@ import { ghWithRateLimitRetry, GitHubRateLimitError } from './lib/gh-rate-limit.
 import {
   VITEST_CHECK_NAME,
   VITEST_EXECUTION_JOB_NAME,
+  REDFLAG_IMPORTANT_RE,
   isManagedReview,
 } from './lib/constants.mjs';
 import { flattenReviewPages, isTerminalReviewState } from './lib/pr-review-admission.mjs';
@@ -478,14 +486,28 @@ function pushBranch(branch) {
  *   oppure review gestite presenti ma nessuna in stato terminale.
  */
 export function latestReviewerVerdict(reviews, head, reviewRevision) {
-  if (!Array.isArray(reviews) || !reviewRevision) return 'unknown';
+  const selected = selectLatestVerdictReview(reviews, head, reviewRevision);
+  if (selected.status !== 'ok') return selected.status;
+  return String(selected.review.body || '').includes('## LGTM') ? 'lgtm' : 'blocking';
+}
+
+/**
+ * Selezione dell'ultima review gestita e terminale della revisione body
+ * corrente, condivisa da `latestReviewerVerdict` e da `importantOpenOnHead`
+ * così le due letture non possono divergere. Preferisce le review sulla HEAD;
+ * senza nessuna sulla HEAD ripiega sulle precedenti (`onHead: false`).
+ *
+ * @returns {{status: 'unknown'|'none'|'ok', review?: object, onHead?: boolean}}
+ */
+function selectLatestVerdictReview(reviews, head, reviewRevision) {
+  if (!Array.isArray(reviews) || !reviewRevision) return { status: 'unknown' };
   const managed = reviews
     .map((review, index) => ({ review, index }))
     .filter(({ review }) => review && isManagedReview(review)
       && reviewHasInputRevision(review.body, reviewRevision));
-  if (!managed.length) return 'none';
+  if (!managed.length) return { status: 'none' };
   const submitted = managed.filter(({ review }) => isTerminalReviewState(review.state));
-  if (!submitted.length) return 'unknown';
+  if (!submitted.length) return { status: 'unknown' };
   const current = String(head || '').toLowerCase();
   const onHead = submitted.filter(({ review }) => current
     && String(review.commit_id || '').toLowerCase() === current);
@@ -497,7 +519,57 @@ export function latestReviewerVerdict(reviews, head, reviewRevision) {
   // Ordine per `submitted_at`; a parità (o se manca a entrambe) vince la
   // posizione successiva nell'API, che è già cronologica.
   const latest = pool.reduce((best, cur) => (at(cur) - at(best) < 0 ? best : cur));
-  return String(latest.review.body || '').includes('## LGTM') ? 'lgtm' : 'blocking';
+  return { status: 'ok', review: latest.review, onHead: onHead.length > 0 };
+}
+
+/**
+ * `true` quando l'ultima review gestita SULLA HEAD CORRENTE (revisione body
+ * corrente) porta un 🔴 Important reale (`REDFLAG_IMPORTANT_RE`, la stessa
+ * definizione del gate e del rescuer).
+ *
+ * Una PR così non va unita a `main`: il merge cambia la HEAD, la review
+ * successiva diventa incrementale sul solo delta e può dare `## LGTM` con
+ * l'Important mai corretto (corpus #95 e #183, quest'ultima mergiata con un
+ * `[regression]` aperto). Il rimedio è il fixer, non un altro giro di review.
+ *
+ * Il "fix già pushato" non richiede una lettura a parte: dopo un commit del
+ * fixer la HEAD cambia, la review dell'Important resta su un commit vecchio
+ * (`onHead: false`) e qui si risponde `false`, cioè il comportamento di prima.
+ * Un 🔴 citato in prosa («zero 🔴 Important») non conta: lo stesso regex.
+ */
+export function importantOpenOnHead({ reviews, head, reviewRevision } = {}) {
+  const selected = selectLatestVerdictReview(reviews, head, reviewRevision);
+  if (selected.status !== 'ok' || selected.onHead !== true) return false;
+  // Niente scorciatoia su `## LGTM`: come in `reviewHasZeroFindings` un
+  // Important reale in una review che dice anche LGTM resta bloccante.
+  REDFLAG_IMPORTANT_RE.lastIndex = 0;
+  return REDFLAG_IMPORTANT_RE.test(String(selected.review.body || ''));
+}
+
+/**
+ * Decisione di instradamento al `pr-redflag-fixer` per una PR con 🔴 aperto
+ * sulla HEAD. Pura. Idempotente per costruzione: al più UN dispatch per HEAD,
+ * perché qualunque run del fixer su quella HEAD (qualunque stato: in volo,
+ * finita con un fix procedurale, fallita) o il marker già scritto vietano il
+ * successivo, e una HEAD nuova è per definizione un fatto nuovo. Lettura
+ * delle run illeggibile (`null`) = nessun dispatch (fail-closed): la PR resta
+ * comunque ferma, e la classe E dello stale-pr-rescuer la riprende.
+ *
+ * @returns {{dispatch: boolean, reason: string}}
+ */
+export function openImportantFixerRouting({ head, fixerRuns, labels = [], alreadyRouted = false } = {}) {
+  const no = (reason) => ({ dispatch: false, reason });
+  if (alreadyRouted) return no('instradamento già registrato su questa HEAD');
+  const names = labels.map((label) => (typeof label === 'string' ? label : label?.name));
+  if (names.includes('needs-human')) return no('needs-human: veto terminale, il fixer è al cap o escalato');
+  if (!Array.isArray(fixerRuns)) return no('run del fixer non leggibili (fail-closed)');
+  const sha = String(head || '').toLowerCase();
+  if (!sha) return no('HEAD non verificabile');
+  const onHead = fixerRuns.find((run) => String(run?.head_sha || run?.headSha || '').toLowerCase() === sha);
+  if (onHead) {
+    return no(`pr-redflag-fixer ha già una run sulla HEAD (${onHead.status || 'stato ignoto'})`);
+  }
+  return { dispatch: true, reason: 'nessuna run di pr-redflag-fixer sulla HEAD con 🔴 aperto' };
 }
 
 /**
@@ -1159,6 +1231,63 @@ function dispatchTests(num, branch) {
     console.log(`::warning::PR #${num}: 'gh workflow run tests.yml --ref ${branch}' fallito — vitest potrebbe non ripartire sull'head; verifica scope actions:write del PAT.`);
     return false;
   }
+}
+
+/** Marker one-shot per HEAD: l'instradamento al fixer è già stato eseguito. */
+export const OPEN_IMPORTANT_MARKER_PREFIX = '<!-- AUTOREBASE_OPEN_IMPORTANT';
+
+export function openImportantMarker(head) {
+  return `${OPEN_IMPORTANT_MARKER_PREFIX} head=${String(head).slice(0, 12)} -->`;
+}
+
+/** Run di `pr-redflag-fixer.yml` sul branch (ultime 30, qualunque stato); la
+ * selezione per HEAD la fa `openImportantFixerRouting` (pura). `null` = lettura
+ * fallita: nessun dispatch. */
+function fixerRunsForBranch(branch) {
+  const out = gh(
+    ['api', `repos/${REPO}/actions/workflows/pr-redflag-fixer.yml/runs?branch=${encodeURIComponent(branch)}&per_page=30`],
+    { allowFail: true });
+  return (out && Array.isArray(out.workflow_runs)) ? out.workflow_runs : null;
+}
+
+/**
+ * PR con 🔴 Important aperto sulla HEAD: niente merge di `main` (vedi
+ * `importantOpenOnHead`); la si manda al `pr-redflag-fixer`. Stessa maniglia
+ * della classe E dello stale-pr-rescuer (`workflow_dispatch` con `pr=N`), con
+ * gli stessi gate del fixer; qui in più al più un dispatch per HEAD (nessuna
+ * run del fixer su quella HEAD + marker nel thread), così il passaggio ripetuto
+ * del cron non produce né un secondo fixer né un loop. Best-effort: un errore
+ * non cambia l'esito (la PR resta senza merge di main).
+ */
+function routeOpenImportantToFixer(num, branch, head, labels) {
+  const marker = openImportantMarker(head);
+  const alreadyRouted = hasCommentMarker(num, marker);
+  const routing = openImportantFixerRouting({
+    head,
+    fixerRuns: alreadyRouted ? [] : fixerRunsForBranch(branch),
+    labels,
+    alreadyRouted,
+  });
+  if (!routing.dispatch) {
+    console.log(`PR #${num}: 🔴 Important aperto sulla HEAD ${head.slice(0, 8)} — niente merge di main; nessun nuovo dispatch del fixer (${routing.reason}).`);
+    return false;
+  }
+  if (DRY) {
+    console.log(`[dry] dispatch pr-redflag-fixer.yml --ref ${branch} -f pr=${num} (#${num}, 🔴 aperto)`);
+    return true;
+  }
+  try {
+    execFileSync('gh', ['workflow', 'run', 'pr-redflag-fixer.yml', '--ref', branch, '-f', `pr=${num}`],
+      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  } catch {
+    console.log(`::warning::PR #${num}: dispatch di pr-redflag-fixer.yml su ${branch} fallito — riprovo al prossimo tick (nessun marker scritto).`);
+    return false;
+  }
+  console.log(`PR #${num}: 🔴 Important aperto sulla HEAD ${head.slice(0, 8)} — niente merge di main (la review successiva sarebbe incrementale e darebbe LGTM senza il fix); pr-redflag-fixer dispatchato.`);
+  gh(['pr', 'comment', String(num), '--repo', REPO, '--body',
+    `${marker}\n🔧 **autorebase**: non unisco \`main\` a questa PR perché l'ultima review sulla HEAD \`${head.slice(0, 7)}\` ha un 🔴 Important non ancora corretto: il merge cambierebbe la HEAD e la review successiva, incrementale sul solo delta, potrebbe approvare senza il fix. Il \`pr-redflag-fixer\` è stato avviato; dopo il suo commit si riparte come di norma.\n\n_Segnale deterministico da pr-autorebase.mjs, zero Claude._`],
+  { json: false, allowFail: true });
+  return true;
 }
 
 /** mergeable con un poll su UNKNOWN. */
@@ -2070,6 +2199,21 @@ async function processPR(pr) {
       }
       return;
     }
+  }
+
+  // 🔴 Important APERTO sulla HEAD: nessun merge di `main` (2026-12-06). Il merge
+  // cambia la HEAD, la review successiva è incrementale sul solo delta e dà
+  // `## LGTM` con l'Important della review completa mai corretto: corpus #95 e
+  // #183 (mergiata con un `[regression]` aperto). La PR va al fixer; dopo il suo
+  // commit la HEAD cambia, la review su quella vecchia non conta più
+  // (`importantOpenOnHead` → false) e il percorso è quello di sempre. Il conflitto
+  // (sopra) resta fuori per scelta: senza risolverlo la PR non può né essere
+  // rivista né mergiata. Lo stuck-red non passa di qui, come per il filtro sotto.
+  // Le PR senza Important aperto non cambiano di una riga: nessuna attesa
+  // aggiunta, nessun gate stretto.
+  if (!stuckRedReason && importantOpenOnHead({ reviews: prReviews, head, reviewRevision })) {
+    routeOpenImportantToFixer(num, branch, head, labels);
+    return;
   }
 
   // SKIP rebase delle PR già pronte al merge (2026-06-15): main NON richiede
