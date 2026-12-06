@@ -64,7 +64,9 @@ export function qualityRejectOtherKind(error) {
 }
 
 /**
- * Un rigetto di headline: `qualityRejectsByGate['headline:<gate>'] += 1` e, se il
+ * Un rigetto di headline (conta EVENTI di rigetto, non headline distinte: la stessa
+ * headline riprovata e respinta di nuovo conta ogni volta):
+ * `qualityRejectsByGate['headline:<gate>'] += 1` e, se il
  * gate e' `other`, anche `qualityRejectOtherKinds[<sigla>] += 1` (al massimo
  * 20 sigle distinte, poi `__overflow__`, riservata).
  */

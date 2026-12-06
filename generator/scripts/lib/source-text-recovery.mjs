@@ -107,9 +107,11 @@ function usableFinalUrl(finalNorm, requestedNorms) {
 export function referenceOf(opts = {}) {
   const requestedRaw = [].concat(opts.sourceUrl ?? opts.sourceUrls ?? []).filter((value) => typeof value === 'string' && value);
   const requested = requestedRaw.map((value) => normalizeSourceUrl(value)).filter(Boolean);
-  const base = requestedRaw.find((value) => normalizeSourceUrl(value)) || undefined;
   const urls = new Set(requested);
   const finalNorm = typeof opts.finalUrl === 'string' ? normalizeSourceUrl(opts.finalUrl) : '';
+  // Gli URL relativi dichiarati dalla pagina si risolvono contro l'indirizzo che la
+  // pagina ha davvero (quello finale dopo i redirect), non contro quello richiesto.
+  const base = (finalNorm ? opts.finalUrl.trim() : '') || requestedRaw.find((value) => normalizeSourceUrl(value)) || undefined;
   // `redirected`: l'indirizzo scaricato non e' quello richiesto (un `finalUrl`
   // vuoto o assente = nessun redirect noto). `finalRejected`: il redirect porta
   // alla radice del sito o a un percorso genitore, quindi la pagina scaricata
@@ -121,26 +123,43 @@ export function referenceOf(opts = {}) {
   return { urls, requested: new Set(requested), title, base, redirected, finalRejected, known: urls.size > 0 || title.length > 0 };
 }
 
-/** URL dichiarati (normalizzabili) fra quelli grezzi dati. */
-function declaredUrls(ref, rawValues) {
-  return rawValues
-    .filter((value) => typeof value === 'string')
-    .map((value) => normalizeSourceUrl(value, ref.base))
-    .filter(Boolean);
-}
-
 /**
- * Fra gli URL dichiarati, quelli http(s) ASSOLUTI che non portano alla notizia
- * richiesta. Un identificatore che non e' un URL assoluto («123», `#article`,
- * un percorso relativo) non e' un conflitto: «basta che uno coincida» non
- * deve far passare un nodo i cui altri URL indicano un'altra notizia.
+ * UNICA decisione sull'identita': il testo preso da questo nodo/pagina/voce
+ * appartiene alla notizia richiesta? Ogni percorso la applica sul nodo o sulla
+ * pagina da cui prende davvero il testo (pagina principale e ripiego, JSON-LD
+ * nodo singolo e `@graph`, feed RSS/Atom/RDF, redirect), senza regole proprie.
+ *
+ * `declared`: `urls` (canonical, og:url, `url`, `mainEntityOfPage`, link e guid
+ * della voce), `ids` (`@id` JSON-LD: nomina un'entita', quindi con frammento puo'
+ * provare ma non smentire), `titles` (og:title, h1, headline del nodo).
+ *
+ * 1. Ogni URL dichiarato e' risolto in assoluto contro l'URL finale della pagina
+ *    (`ref.base`) e normalizzato: un URL relativo conta come uno assoluto.
+ * 2. Basta UN URL dichiarato che non porta alla notizia richiesta (o al suo
+ *    redirect lecito) per rifiutare, anche se un altro coincide.
+ * 3. Prova positiva: almeno un URL coincide; se nessun URL e' dichiarato vale il
+ *    titolo uguale a quello richiesto, anche dopo un redirect.
+ *
+ * @returns {{verdict: 'match'|'mismatch'|'unknown', by: 'url'|'title'|null}}
  */
-function conflictingUrls(ref, rawValues) {
-  return rawValues.filter((value) => {
-    if (typeof value !== 'string' || !/^https?:\/\//i.test(value.trim())) return false;
-    const normalized = normalizeSourceUrl(value);
-    return normalized !== '' && !ref.urls.has(normalized);
-  });
+export function verifySourceIdentity(declared, ref) {
+  const result = (verdict, by = null) => ({ verdict, by });
+  if (!ref?.known) return result('unknown');
+  const resolve = (raw) => (typeof raw === 'string' ? normalizeSourceUrl(raw, ref.base) : '');
+  const urls = (declared?.urls || []).map(resolve).filter(Boolean);
+  // `@id` con frammento (`https://sito/#article`): puo' coincidere, non puo' smentire.
+  const ids = [];
+  for (const raw of declared?.ids || []) {
+    const normalized = resolve(raw);
+    if (!normalized) continue;
+    if (typeof raw === 'string' && raw.includes('#')) ids.push(normalized);
+    else urls.push(normalized);
+  }
+  if (urls.some((value) => !ref.urls.has(value))) return result('mismatch');
+  if ([...urls, ...ids].some((value) => ref.urls.has(value))) return result('match', 'url');
+  const titles = (declared?.titles || []).filter((value) => typeof value === 'string');
+  if (ref.title !== '' && titles.some((value) => normalizeSourceTitle(value) === ref.title)) return result('match', 'title');
+  return result('unknown');
 }
 
 function urlMatches(ref, raw) {
@@ -166,27 +185,19 @@ function isArticleNode(node) {
   return types.some((type) => ARTICLE_TYPES.has(type.split(/[/#:]/).pop()));
 }
 
-function nodeRefersToPage(node, ref) {
-  const entity = node.mainEntityOfPage;
-  const entityRefs = [
-    typeof entity === 'string' ? entity : null,
-    entity && typeof entity === 'object' ? entity['@id'] : null,
-    entity && typeof entity === 'object' ? entity.url : null,
-  ];
-  // Un `@id` con frammento (`https://sito/#article`) nomina un'entita', non una
-  // pagina: conta come identita' solo se combacia, non puo' far rifiutare.
-  const idRaw = typeof node['@id'] === 'string' ? node['@id'] : null;
-  const idDeclares = idRaw && !idRaw.includes('#');
-  const ownUrls = [node.url, idDeclares ? idRaw : null, ...entityRefs];
-  const matching = [node.url, idRaw, ...entityRefs].some((value) => typeof value === 'string' && urlMatches(ref, value));
-  // Basta che uno coincida solo se nessun altro URL assoluto dichiarato punta altrove.
-  if (conflictingUrls(ref, ownUrls).length > 0) return false;
-  if (matching) return true;
-  // Con l'URL richiesto noto l'identita' e' l'URL: un nodo senza URL che coincide
-  // (o dichiara un URL che non combacia) e' scartato anche a titolo uguale. Il
-  // titolo vale soltanto quando non si conosce nessun URL della notizia.
-  if (ref.urls.size > 0) return false;
-  return titleMatches(ref, node.headline);
+/** Identita' del NODO JSON-LD, con i suoi URL e la sua headline. */
+function nodeIdentity(node, ref) {
+  const entities = [].concat(node.mainEntityOfPage ?? []);
+  return verifySourceIdentity({
+    urls: [
+      node.url,
+      ...entities.map((entity) => (typeof entity === 'string' ? entity : null)),
+      ...entities.map((entity) => (entity && typeof entity === 'object' ? entity['@id'] : null)),
+      ...entities.map((entity) => (entity && typeof entity === 'object' ? entity.url : null)),
+    ],
+    ids: [node['@id']],
+    titles: [node.headline],
+  }, ref);
 }
 
 function collectJsonLdNodes(value, out, depth = 0) {
@@ -196,27 +207,62 @@ function collectJsonLdNodes(value, out, depth = 0) {
   if (value['@graph']) collectJsonLdNodes(value['@graph'], out, depth + 1);
 }
 
-export function jsonLdText(document, ref) {
-  if (!ref.known) return '';
-  const texts = [];
+/**
+ * Nodi articolo del JSON-LD della pagina che passano `verifySourceIdentity` sul
+ * NODO (mai su un nodo vicino dello stesso `@graph`). Un nodo senza URL proprio
+ * puo' valere per il titolo, ma non su una pagina il cui canonical/og:url punta
+ * a un'altra notizia.
+ */
+function verifiedJsonLdNodes(document, ref) {
+  if (!ref.known) return [];
+  const pageRefutes = pageIdentity(document, ref) === 'mismatch';
+  const valid = [];
   for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
     let parsed;
     try { parsed = JSON.parse(script.textContent); } catch { continue; }
     const nodes = [];
     collectJsonLdNodes(parsed, nodes);
     for (const node of nodes) {
-      if (!isArticleNode(node) || !nodeRefersToPage(node, ref)) continue;
-      const parts = [node.headline, node.description, node.articleBody, node.text]
-        .filter((part) => typeof part === 'string')
-        .map(squash)
-        .filter(Boolean);
-      const joined = [...new Set(parts)].join('\n\n');
-      if (joined) texts.push(joined);
+      if (!isArticleNode(node)) continue;
+      const identity = nodeIdentity(node, ref);
+      if (identity.verdict !== 'match' || (identity.by === 'title' && pageRefutes)) continue;
+      valid.push(node);
     }
   }
-  // Due articoli diversi che rispondono alla stessa pagina: ambiguo, rifiutato.
-  // Lo stesso nodo ripetuto (stesso testo) non e' ambiguita'.
-  return new Set(texts).size === 1 ? texts[0] : '';
+  return valid;
+}
+
+/** Testo del nodo verificato piu' lungo (headline, descrizione, corpo); i nodi che non passano sono esclusi. */
+export function jsonLdText(document, ref) {
+  let best = '';
+  for (const node of verifiedJsonLdNodes(document, ref)) {
+    const parts = [node.headline, node.description, node.articleBody, node.text]
+      .filter((part) => typeof part === 'string')
+      .map(squash)
+      .filter(Boolean);
+    const joined = [...new Set(parts)].join('\n\n');
+    if (joined.length > best.length) best = joined;
+  }
+  return best;
+}
+
+/**
+ * Il corpo (`articleBody`/`text`, oltre 200 caratteri come nell'estrattore
+ * principale) del nodo verificato piu' lungo, con la sua data di pubblicazione.
+ * Sostituisce il JSON-LD dell'estrattore principale, che prende il corpo piu'
+ * lungo di qualunque nodo `@graph` senza controllarne tipo o URL.
+ */
+function verifiedJsonLdBody(document, ref) {
+  let best = null;
+  for (const node of verifiedJsonLdNodes(document, ref)) {
+    const body = squash(typeof node.articleBody === 'string' && node.articleBody ? node.articleBody : node.text);
+    if (body.length > 200 && (!best || body.length > best.text.length)) {
+      const published = typeof node.datePublished === 'string' && !Number.isNaN(new Date(node.datePublished).getTime())
+        ? new Date(node.datePublished).toISOString() : '';
+      best = { text: body, publishedAt: published };
+    }
+  }
+  return best;
 }
 
 // ── Meta + paragrafi ─────────────────────────────────────────────────────
@@ -229,19 +275,15 @@ const RELATED_SELECTOR = [
 ].join(', ');
 
 /**
- * 'match' | 'mismatch' | 'unknown'. Canonical/og:url dichiarati decidono; solo
- * se non ce n'e' conta il titolo (og:title, poi il primo h1).
+ * 'match' | 'mismatch' | 'unknown' secondo `verifySourceIdentity` sulla PAGINA:
+ * canonical e og:url dichiarati (anche relativi), altrimenti og:title e il primo h1.
  */
 function pageIdentity(document, ref) {
   const attr = (selector, name) => document.querySelector(selector)?.getAttribute(name) || '';
-  const declared = [attr('link[rel="canonical"]', 'href'), attr('meta[property="og:url"]', 'content')];
-  if (conflictingUrls(ref, declared).length > 0) return 'mismatch';
-  if (declared.some((value) => urlMatches(ref, value))) return 'match';
-  if (declaredUrls(ref, declared).length > 0) return 'mismatch';
-  // Dopo un redirect un titolo uguale non prova che la pagina sia la notizia richiesta.
-  if (ref.redirected) return 'unknown';
-  const titles = [attr('meta[property="og:title"]', 'content'), document.querySelector('h1')?.textContent];
-  return titles.some((value) => titleMatches(ref, value)) ? 'match' : 'unknown';
+  return verifySourceIdentity({
+    urls: [attr('link[rel="canonical"]', 'href'), attr('meta[property="og:url"]', 'content')],
+    titles: [attr('meta[property="og:title"]', 'content'), document.querySelector('h1')?.textContent],
+  }, ref).verdict;
 }
 
 function headingMatches(article, ref) {
@@ -483,14 +525,16 @@ function entryIdentity(entry, feed) {
 /** La sola voce del feed che corrisponde alla notizia; null se nessuna o piu' di una. */
 function matchingFeedEntry(root, feed, ref) {
   if (!ref.known) return null;
-  const identities = collectEntries(root, feed).map((entry) => ({ entry, ...entryIdentity(entry, feed) }));
-  // Una voce con un URL assoluto diverso (link giusto, `id` di un'altra notizia) non e' la notizia.
-  const byUrl = identities.filter((item) => item.urls.some((value) => urlMatches(ref, value))
-    && conflictingUrls(ref, item.urls).length === 0);
-  if (byUrl.length > 0) return byUrl.length === 1 ? byUrl[0].entry : null;
-  // Il titolo vale solo per una voce che non dichiara alcun URL.
-  const byTitle = identities.filter((item) => declaredUrls(ref, item.urls).length === 0 && titleMatches(ref, item.title));
-  return byTitle.length === 1 ? byTitle[0].entry : null;
+  const verified = collectEntries(root, feed)
+    .map((entry) => {
+      const identity = entryIdentity(entry, feed);
+      return { entry, ...verifySourceIdentity({ urls: identity.urls, titles: [identity.title] }, ref) };
+    })
+    .filter((item) => item.verdict === 'match');
+  // Una voce provata dall'URL prevale su una provata solo dal titolo.
+  const byUrl = verified.filter((item) => item.by === 'url');
+  const pool = byUrl.length > 0 ? byUrl : verified;
+  return pool.length === 1 ? pool[0].entry : null;
 }
 
 /**
@@ -523,16 +567,38 @@ export function extractFeedText(raw, opts = {}) {
   return [...new Set(parts)].join('\n\n');
 }
 
-/** Il risultato principale ha identita' verificata? Stessi criteri delle estrazioni alternative. */
+/** Il risultato principale ha identita' verificata? Stessa funzione delle estrazioni alternative, sulla pagina. */
 function primaryPageVerified(html, ref) {
   if (!ref.known || typeof html !== 'string' || !html) return false;
   let identity;
   try { identity = pageIdentity(quietDom(html).window.document, ref); } catch { return false; }
-  if (identity === 'mismatch') return false;
   if (identity === 'match') return true;
-  // Nessun canonical/og:url ne' titolo: vale solo l'indirizzo scaricato, che deve
-  // essere quello richiesto (nessun redirect altrove).
+  if (identity === 'mismatch') return false;
+  // Nessun canonical/og:url ne' titolo che la provi: vale solo l'indirizzo
+  // scaricato, che deve essere quello richiesto (nessun redirect altrove).
   return ref.requested.size > 0 && !ref.redirected;
+}
+
+/**
+ * Risultato principale con il JSON-LD sotto la stessa verifica: se
+ * l'estrattore ha preso il corpo da un nodo, quel nodo deve passare
+ * `verifySourceIdentity`; altrimenti si usa il nodo verificato piu' lungo, e
+ * senza nodi validi si ripete l'estrazione senza JSON-LD (mai il testo di un
+ * nodo non provato).
+ */
+const LD_JSON_SCRIPT_RX = /<script\b[^>]*\btype\s*=\s*["']?application\/ld\+json["']?[^>]*>[\s\S]*?<\/script\s*>/gi;
+
+function verifiedPrimary(html, opts, ref, primary) {
+  if (primary.method !== 'jsonld') return primary;
+  const maxChars = Number(opts.maxChars || 8000);
+  let document;
+  try { document = quietDom(html).window.document; } catch { return { text: '', method: 'empty', paragraphCount: 0 }; }
+  const node = verifiedJsonLdBody(document, ref);
+  // Sul sorgente grezzo, non sul DOM riserializzato: `scriptingDisabled` legge i `<noscript>` dal markup originale.
+  const withoutLd = () => extractArticleText(html.replace(LD_JSON_SCRIPT_RX, ''), opts);
+  if (!node) return withoutLd();
+  const text = capExtractedText(node.text, maxChars);
+  return { text, method: 'jsonld', paragraphCount: text.split(/[.!?]\s+/).length, publishedAt: node.publishedAt || withoutLd().publishedAt };
 }
 
 function identityRejected(primaryChars) {
@@ -566,13 +632,15 @@ export function extractArticleTextRecovering(html, opts = {}) {
   // Il redirect alla radice o a un percorso genitore: la pagina scaricata non e'
   // la notizia, qualunque cosa contenga.
   if (ref.finalRejected) return identityRejected(0);
-  const primary = extractArticleText(html, opts);
+  const rawPrimary = extractArticleText(html, opts);
+  const primary = verifiedPrimary(html, opts, ref, rawPrimary);
   const primaryChars = String(primary.text || '').length;
   if (primaryChars >= MIN_USEFUL_SOURCE_CHARS) {
-    // La lunghezza e' necessaria, non sufficiente: anche il risultato principale
-    // deve provare di essere la notizia richiesta. Se non lo prova, il testo si
-    // scarta (fail-closed) e la bozza ricade sul percorso senza testo della fonte.
-    if (!primaryPageVerified(html, ref)) return identityRejected(primaryChars);
+    // La lunghezza e' necessaria, non sufficiente: il risultato principale deve
+    // provare di essere la notizia richiesta, sul nodo JSON-LD da cui ha preso il
+    // testo oppure sulla pagina. Se non lo prova, il testo si scarta (fail-closed)
+    // e la bozza ricade sul percorso senza testo della fonte.
+    if (primary.method !== 'jsonld' && !primaryPageVerified(html, ref)) return identityRejected(primaryChars);
     return { ...primary, recovered: false, usable: true, primaryChars };
   }
 
@@ -609,4 +677,4 @@ export function extractArticleTextRecovering(html, opts = {}) {
 
 export { isFeedDocument };
 
-export default { MIN_USEFUL_SOURCE_CHARS, normalizeSourceUrl, normalizeSourceTitle, extractFeedText, extractArticleTextRecovering };
+export default { MIN_USEFUL_SOURCE_CHARS, verifySourceIdentity, normalizeSourceUrl, normalizeSourceTitle, extractFeedText, extractArticleTextRecovering };

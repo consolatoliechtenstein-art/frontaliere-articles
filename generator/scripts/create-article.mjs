@@ -2612,7 +2612,8 @@ const RUN_REPORT = {
   duplicateReasonBreakdown: {},
   // Rigetti di qualita' per gate e voti del gate di originalita' per provider:
   // solo nomi e conteggi (lib/quality-reject-telemetry.mjs), cosi' la misura non
-  // dipende dai log redatti delle run signal-driven.
+  // dipende dai log redatti delle run signal-driven. I valori di
+  // `qualityRejectsByGate` sono EVENTI di rigetto, non headline distinte.
   qualityRejectsByGate: {},
   editorialVotes: {},
   // Sigle (prefissi `nome-fisso:`, mai testo) dei rigetti che `qualityRejectGateOf` non classifica.

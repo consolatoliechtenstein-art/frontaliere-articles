@@ -13,6 +13,7 @@ import {
   normalizeSourceTitle,
   normalizeSourceUrl,
   isFeedDocument,
+  verifySourceIdentity,
   jsonLdText,
   metaAndParagraphsText,
   referenceOf,
@@ -182,7 +183,6 @@ test('JSON-LD: senza corrispondenza, di altro tipo o ambiguo e\' rifiutato', () 
   const cases = [
     ldPage(other),
     ldPage({ '@type': 'Organization', name: HEADLINE, headline: HEADLINE, url: PAGE_URL, description: FACT.repeat(4) }),
-    ldPage({ '@graph': [ARTICLE_LD({ url: PAGE_URL }), ARTICLE_LD({ url: PAGE_URL, description: OTHER_FACT.repeat(4) })] }),
   ];
   for (const html of cases) {
     const result = extractArticleTextRecovering(html, REF);
@@ -191,6 +191,10 @@ test('JSON-LD: senza corrispondenza, di altro tipo o ambiguo e\' rifiutato', () 
   }
   // Senza riferimento della notizia non c'e' prova: rifiutato anche un nodo valido.
   assert.equal(extractArticleTextRecovering(ldPage(ARTICLE_LD({ url: PAGE_URL }))).usable, false);
+  // Due nodi verificati della stessa pagina: vale il piu' lungo (regola 4), non c'e' ambiguita'.
+  const twoValid = extractArticleTextRecovering(ldPage({ '@graph': [ARTICLE_LD({ url: PAGE_URL }), ARTICLE_LD({ url: PAGE_URL, description: OTHER_FACT.repeat(6) })] }), REF);
+  assert.equal(twoValid.usable, true);
+  assert.match(twoValid.text, /valico/);
   // Lo stesso nodo ripetuto non e' ambiguita'.
   assert.equal(extractArticleTextRecovering(ldPage({ '@graph': [ARTICLE_LD({ url: PAGE_URL }), ARTICLE_LD({ url: PAGE_URL })] }), REF).usable, true);
 });
@@ -276,10 +280,12 @@ test('JSON-LD: un URL dichiarato che non combacia rifiuta anche a titolo uguale;
   assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': other })), ref), '');
   assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: { '@id': other } })), ref), '');
   assert.equal(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: other })), ref), '');
-  // Con l'URL richiesto noto un nodo senza URL e' scartato anche a headline uguale (rilievo 2).
-  assert.equal(jsonLdText(doc(ARTICLE_LD()), ref), '');
-  assert.equal(jsonLdText(doc(ARTICLE_LD({ '@id': 'https://www.example.ch/#article' })), ref), '');
-  // Il titolo vale solo quando nessun URL della notizia e' noto.
+  // Regola 3 (funzione unica): un nodo che non dichiara alcun URL vale per la headline uguale
+  // (anche con `@id` a frammento di un'altra entita'); con una headline diversa no.
+  assert.match(jsonLdText(doc(ARTICLE_LD()), ref), /credito/);
+  assert.match(jsonLdText(doc(ARTICLE_LD({ '@id': 'https://www.example.ch/#article' })), ref), /credito/);
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ headline: 'Altra notizia' })), ref), '');
+  // Senza un URL richiesto noto vale lo stesso solo il titolo.
   const titleOnly = referenceOf({ headline: HEADLINE });
   assert.match(jsonLdText(doc(ARTICLE_LD()), titleOnly), /credito/);
   // `@id` con frammento nomina un'entita': non e' un URL di pagina dichiarato e non fa rifiutare se l'URL combacia.
@@ -638,18 +644,20 @@ test('feed: i namespace si risolvono nello scope XML effettivo, non sull\'intero
   assert.doesNotMatch(sloppyText, /valico/);
 });
 
-test('JSON-LD: con URL richiesto noto serve un URL corrispondente, la sola headline non basta', () => {
+test('JSON-LD: URL corrispondente ok; senza URL conta la headline, con un URL diverso mai', () => {
   const doc = (node) => new JSDOM(ldPage(node)).window.document;
   const ref = referenceOf(REF);
   // URL corrispondente: ok (url, @id, mainEntityOfPage).
   assert.match(jsonLdText(doc(ARTICLE_LD({ url: PAGE_URL })), ref), /credito/);
   assert.match(jsonLdText(doc(ARTICLE_LD({ '@id': PAGE_URL })), ref), /credito/);
   assert.match(jsonLdText(doc(ARTICLE_LD({ mainEntityOfPage: { '@id': PAGE_URL } })), ref), /credito/);
-  // Senza URL, con headline coincidente: scartato; end-to-end la pagina resta inutilizzabile.
-  assert.equal(jsonLdText(doc(ARTICLE_LD()), ref), '');
-  const result = extractArticleTextRecovering(ldPage(ARTICLE_LD()), REF);
-  assert.equal(result.usable, false);
-  assert.ok(!/jsonld/.test(result.method || ''), result.method);
+  // Senza URL, con headline coincidente: accettato (il titolo e' la prova quando nessun URL e' dichiarato).
+  assert.match(jsonLdText(doc(ARTICLE_LD()), ref), /credito/);
+  // Con un URL diverso, anche a headline uguale: scartato.
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: 'https://www.example.ch/news/altra' })), ref), '');
+  // Un nodo senza URL su una pagina il cui canonical punta a un'altra notizia: scartato.
+  const refuted = `<html><head><link rel="canonical" href="https://www.example.ch/news/altra"><script type="application/ld+json">${JSON.stringify(ARTICLE_LD())}</script></head><body>${NAV12}</body></html>`;
+  assert.equal(jsonLdText(new JSDOM(refuted).window.document, ref), '');
 });
 
 test('URL con parametri ripetuti: `id=1&id=2` e `id=2&id=1` non sono la stessa notizia', () => {
@@ -690,4 +698,102 @@ test('risultato principale: la lunghezza non basta, servono identita\' e redirec
   assert.equal(run('<link rel="canonical" href="https://www.example.ch/news/credito-nuovo-slug">', 'https://www.example.ch/news/credito-nuovo-slug').usable, true);
   // Senza nessun riferimento alla notizia non c'e' prova: scartata.
   assert.equal(extractArticleTextRecovering(page('', '').html).usable, false);
+});
+
+// ── Funzione unica `verifySourceIdentity` (SRC-2) ─────────────────────────
+const LONG_BODY = (fact) => fact.repeat(8);
+const LONG_FACT_OTHER = LONG_BODY(OTHER_FACT);
+const LONG_FACT_OWN = LONG_BODY(FACT);
+
+test('verifySourceIdentity: URL relativi risolti contro l\'URL finale; basta un discordante; titolo solo senza URL', () => {
+  const ref = referenceOf({ sourceUrl: PAGE_URL, headline: HEADLINE });
+  const v = (declared) => verifySourceIdentity(declared, ref);
+  assert.deepEqual(v({ urls: ['/news/credito-strada-cantonale'] }), { verdict: 'match', by: 'url' });
+  assert.equal(v({ urls: ['/news/altra'] }).verdict, 'mismatch');
+  assert.equal(v({ urls: ['altra'] }).verdict, 'mismatch');
+  // Un discordante basta anche se un altro coincide.
+  assert.equal(v({ urls: [PAGE_URL, '/news/altra'] }).verdict, 'mismatch');
+  // Titolo: solo senza URL dichiarato.
+  assert.deepEqual(v({ titles: [HEADLINE] }), { verdict: 'match', by: 'title' });
+  assert.equal(v({ urls: ['/news/altra'], titles: [HEADLINE] }).verdict, 'mismatch');
+  assert.equal(v({ titles: ['Altro titolo'] }).verdict, 'unknown');
+  // Risolti contro l'URL FINALE dopo un redirect lecito.
+  const redirected = referenceOf({ sourceUrl: PAGE_URL, finalUrl: 'https://www.example.ch/archivio/2026/nuovo-slug', headline: HEADLINE });
+  assert.equal(verifySourceIdentity({ urls: ['nuovo-slug'] }, redirected).verdict, 'match');
+  assert.equal(verifySourceIdentity({ urls: ['/news/altra'] }, redirected).verdict, 'mismatch');
+});
+
+test('@graph con due nodi: quello lungo di un\'altra notizia non vince, si usa il nodo giusto o nessuno', () => {
+  const wrong = { '@type': 'NewsArticle', headline: 'Incidente al valico', url: 'https://www.example.ch/news/incidente', articleBody: LONG_FACT_OTHER };
+  const right = { '@type': 'NewsArticle', headline: HEADLINE, url: PAGE_URL, articleBody: LONG_BODY(FACT).slice(0, 700) };
+  assert.ok(wrong.articleBody.length > right.articleBody.length);
+  // Il percorso principale (estrattore) prenderebbe il corpo piu' lungo del grafo: qui il nodo sbagliato e' escluso.
+  const both = extractArticleTextRecovering(ldPage({ '@graph': [wrong, right] }), REF);
+  assert.equal(both.method, 'jsonld');
+  assert.equal(both.usable, true);
+  assert.match(both.text, /credito di 120 000/);
+  assert.doesNotMatch(both.text, /valico|camion/);
+  // Senza nodo giusto: nessun testo del nodo estraneo, pagina inutilizzabile.
+  const onlyWrong = extractArticleTextRecovering(ldPage({ '@graph': [wrong, { '@type': 'WebSite', url: PAGE_URL }] }), REF);
+  assert.equal(onlyWrong.usable, false);
+  assert.doesNotMatch(onlyWrong.text, /valico|camion/);
+  // Nodo singolo (senza @graph) di un'altra notizia: stesso esito.
+  const single = extractArticleTextRecovering(ldPage(wrong), REF);
+  assert.equal(single.usable, false);
+  assert.doesNotMatch(single.text, /valico|camion/);
+  // Il nodo piu' lungo fra quelli validi, e il suo datePublished.
+  const rightDated = { ...right, datePublished: '2026-12-01T08:00:00+01:00' };
+  const dated = extractArticleTextRecovering(ldPage({ '@graph': [wrong, rightDated] }), REF);
+  assert.equal(dated.publishedAt, '2026-12-01T07:00:00.000Z');
+});
+
+test('canonical relativo discordante: rifiuto (anche con og:url uguale alla richiesta)', () => {
+  const page = (head) => `<html><head>${head}</head><body><article><h1>${HEADLINE}</h1>${para(FACT)}</article></body></html>`;
+  const og = `<meta property="og:url" content="${PAGE_URL}">`;
+  assert.equal(thirdFallback(page(`<link rel="canonical" href="/news/altra">${og}`)), '');
+  assert.equal(thirdFallback(page(`<link rel="canonical" href="altra">${og}`)), '');
+  assert.match(thirdFallback(page(`<link rel="canonical" href="/news/credito-strada-cantonale">${og}`)), /credito/);
+  // Percorso principale: lungo, ma con canonical relativo di un'altra notizia.
+  const LONG = `<p>${FACT}</p>`.repeat(16);
+  const long = (head) => extractArticleTextRecovering(`<html><head>${head}</head><body><article>${LONG}</article></body></html>`, { ...REF, finalUrl: PAGE_URL });
+  assert.equal(long(`<link rel="canonical" href="/news/altra">${og}`).method, 'identity-rejected');
+  assert.equal(long('<link rel="canonical" href="/news/credito-strada-cantonale">').usable, true);
+  // JSON-LD: url relativo di un'altra notizia.
+  const doc = (node) => new JSDOM(ldPage(node)).window.document;
+  assert.equal(jsonLdText(doc(ARTICLE_LD({ url: '/news/altra', mainEntityOfPage: PAGE_URL })), referenceOf(REF)), '');
+  assert.match(jsonLdText(doc(ARTICLE_LD({ url: '/news/credito-strada-cantonale' })), referenceOf(REF)), /credito/);
+});
+
+test('redirect: titolo uguale e nessun URL dichiarato = accettato; titolo diverso e nessun URL = rifiuto', () => {
+  const finalUrl = 'https://www.example.ch/news/credito-nuovo-slug';
+  const LONG = `<p>${FACT}</p>`.repeat(16);
+  const run = (head, body = '') => extractArticleTextRecovering(`<html><head>${head}</head><body>${body}<article>${LONG}</article></body></html>`, { sourceUrl: PAGE_URL, finalUrl, headline: HEADLINE });
+  // Percorso principale.
+  assert.equal(run('', `<h1>${HEADLINE}</h1>`).usable, true);
+  assert.equal(run(`<meta property="og:title" content="${HEADLINE}">`).usable, true);
+  assert.equal(run('', '<h1>Una notizia diversa</h1>').method, 'identity-rejected');
+  assert.equal(run('').method, 'identity-rejected');
+  // Ripiego meta + paragrafi.
+  const ref = referenceOf({ sourceUrl: PAGE_URL, finalUrl, headline: HEADLINE });
+  const run3 = (head, body) => metaAndParagraphsText(new JSDOM(`<html><head>${head}</head><body>${body}<main>${para(FACT)}</main></body></html>`).window.document, ref);
+  assert.match(run3('', `<h1>${HEADLINE}</h1>`), /credito/);
+  assert.equal(run3('', '<h1>Una notizia diversa</h1>'), '');
+  // Il redirect alla radice resta rifiutato anche con il titolo uguale.
+  assert.equal(extractArticleTextRecovering(`<html><body><h1>${HEADLINE}</h1><article>${LONG}</article></body></html>`, { sourceUrl: PAGE_URL, finalUrl: 'https://www.example.ch/', headline: HEADLINE }).method, 'identity-rejected');
+});
+
+test('feed RSS e Atom: la voce passa dalla stessa funzione (link relativo risolto, titolo solo senza URL)', () => {
+  const body = FEED_BODY();
+  const atom = (href, title = HEADLINE) => `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>${title}</title><link href="${href}"/><summary>${body}</summary></entry></feed>`;
+  const rss = (link, title = HEADLINE) => `<rss version="2.0"><channel><item><title>${title}</title>${link ? `<link>${link}</link>` : ''}<description>${body}</description></item></channel></rss>`;
+  const opts = { ...REF, finalUrl: PAGE_URL };
+  // Link relativo: risolto contro l'URL finale.
+  assert.ok(extractFeedText(atom('/news/credito-strada-cantonale'), opts).length > 200);
+  assert.equal(extractFeedText(atom('/news/altra'), opts), '');
+  assert.ok(extractFeedText(rss('/news/credito-strada-cantonale'), opts).length > 200);
+  assert.equal(extractFeedText(rss('/news/altra'), opts), '');
+  // Titolo uguale con link di un'altra notizia: rifiutato; senza link: accettato.
+  assert.equal(extractFeedText(rss('https://www.example.ch/news/altra'), opts), '');
+  assert.ok(extractFeedText(rss(''), opts).length > 200);
+  assert.equal(extractFeedText(rss('', 'Altro titolo'), opts), '');
 });
