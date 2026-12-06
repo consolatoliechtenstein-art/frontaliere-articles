@@ -4472,7 +4472,7 @@
       "reason": "Suite node:test (corsia con dipendenze di generator-ci, usa jsdom) del recupero della fonte (menu, feed, pagina vuota) e del cablaggio che scarta la headline senza ricordare l'URL nel tracker 48 h. Generatore del corpus, senza gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "fc37c0110f077467",
+        "corpus": "d41d8cfd05bfb7b4",
         "alignedAt": "2026-12-06"
       }
     },
