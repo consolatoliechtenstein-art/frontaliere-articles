@@ -355,7 +355,7 @@ const ZUG_TRAIN_STEMS = [
   '(?:fern|regional|nah|g[uü]ter|personen|schienen|zugs?)verkehr', 'zugs?verbindung', 'zugausfall',
   'zugfahrt', 'zugreise', 'zugstrecke', 'zugpersonal', 'zugungl[uü]ck', 'zugticket', 'zugbillett',
   'zugkomposition', 'zugsicherung', 'zugh[aä]ufigkeit', 'taktfahrplan', 'halbstundentakt', 'viertelstundentakt',
-  'stundentakt', 'ersatzbus', 'fahrplan', 'abfahrt', 'ankunft', 'haltezeit', 'fahrzeit',
+  'stundentakt', 'direktverbindung', 'ersatzbus', 'fahrplan', 'abfahrt', 'ankunft', 'haltezeit', 'fahrzeit',
   // francese
   'ferroviaire', 'voyageurs', 'd[eé]raill',
 ];
@@ -435,13 +435,48 @@ const ZUG_SIGLA_RE = /(?<![\p{L}\p{N}-])Zug\s*(?:\(\s*ZG\s*\)|ZG(?![\p{L}\p{N}])
  * qualche falso negativo pur di non far entrare notizie estranee. Ogni menzione
  * si giudica da sola.
  */
+/**
+ * Forme locative POSITIVE di «Zug» (la grammatica distingue la citta' dal treno): il
+ * treno prende l'articolo o un aggettivo flesso («im/der/den/dem/vom/zum Zug», «ein
+ * Zug», «mit dem Zug»); la citta' no. Una preposizione SENZA articolo subito prima
+ * («in/nach/aus/bei/um/ab/für Zug»), «Zug» a inizio titolo seguito da «:» o da un
+ * trattino, o in apposizione dopo una virgola come luogo di cronaca («…, Zug»)
+ * bastano senza altro segnale. Restano vietati: l'articolo o l'aggettivo flesso
+ * davanti, i contesti ferroviari e il verbo di moto con destinazione (controlli
+ * che precedono questa prova).
+ */
+const ZUG_LOCATIVE_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])(?:in|nach|aus|bei|um|ab|für|fuer)\s+$/iu;
+const ZUG_UM_BEFORE_RE = /(?:^|[^\p{L}\p{N}-])Zug\s+um\s+$/iu;
+const ZUG_TITLE_START_RE = /^(?:\s*:|\s+[–—-]\s)/u;
+const ZUG_APPOSITION_RE = /^\s*(?:$|[.;!?:–—]|-\s)/u;
+/** Parola minuscola che finisce come un aggettivo flesso («schneller Zug»): non e' la citta'. */
+const ZUG_ADJECTIVE_RE = /^\p{Ll}{2,}(?:e|er|en|em|es)$/u;
+/** Preposizioni in -e/-er/-en che NON sono aggettivi. */
+const ZUG_NOT_ADJECTIVE = new Set([
+  'ohne', 'gegen', 'wegen', 'neben', 'über', 'ueber', 'unter', 'hinter', 'ausser', 'außer', 'trotzdem',
+  'innerhalb', 'ausserhalb', 'oberhalb', 'unterhalb', 'diesseits', 'jenseits', 'sowie', 'entlang',
+]);
+
+function zugLocativeForm(before, after) {
+  const loc = ZUG_LOCATIVE_BEFORE_RE.exec(before);
+  if (loc && !(/^um\s*$/iu.test(loc[0].trim()) && ZUG_UM_BEFORE_RE.test(before))) return true;
+  if (before.trim() === '' && ZUG_TITLE_START_RE.test(after)) return true;
+  if (/,\s*$/u.test(before) && ZUG_APPOSITION_RE.test(after)) return true;
+  return false;
+}
+
 function bareZug(text) {
   const re = /(?<![\p{L}\p{N}-])Zug(?![\p{L}\p{N}-])/gu;
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const prev = WORD_BEFORE_RE.exec(text.slice(0, m.index))?.[1]?.toLowerCase();
     const next = WORD_AFTER_RE.exec(text.slice(m.index + m[0].length))?.[1]?.toLowerCase();
-    if (prev && ZUG_BLOCK_BEFORE.has(prev)
-      && !(prev === 'um' && RUND_UM_ZUG_RE.test(text.slice(0, m.index)))) continue;
+    const before = text.slice(0, m.index);
+    const after = text.slice(m.index + m[0].length);
+    // «um Zug» e' locativo («rund um Zug», «um Zug» senza articolo), non la locuzione «Zug um Zug».
+    const umLocative = prev === 'um' && (RUND_UM_ZUG_RE.test(before) || !ZUG_UM_BEFORE_RE.test(before));
+    if (prev && ZUG_BLOCK_BEFORE.has(prev) && !umLocative) continue;
+    const adjacent = /(\p{L}+)\s*$/u.exec(before)?.[1];
+    if (adjacent && ZUG_ADJECTIVE_RE.test(adjacent) && !ZUG_NOT_ADJECTIVE.has(adjacent) && !ZUG_BLOCK_BEFORE.has(adjacent)) continue;
     if (next && ZUG_BLOCK_AFTER.has(next)) continue;
     if (ZUG_DIRECTIONAL_RE.test(text.slice(m.index + m[0].length))) continue;
     // Unica preposizione ancora bloccata: la locuzione «Zug um Zug».
@@ -449,7 +484,7 @@ function bareZug(text) {
     const ctx = localContext(text, m.index, m.index + m[0].length);
     if (ZUG_TRAIN_CONTEXT_RE.test(ctx) || ZUG_TRAIN_PHRASES_RE.test(ctx)) continue;
     const clause = localContext(text, m.index, m.index + m[0].length, POSITIVE_WORDS, ZUG_CLAUSE_BREAK_RE);
-    if (!ZUG_SIGNAL_RE.test(clause) && !ZUG_SIGLA_RE.test(clause)) continue;
+    if (!zugLocativeForm(before, after) && !ZUG_SIGNAL_RE.test(clause) && !ZUG_SIGLA_RE.test(clause)) continue;
     return m[0];
   }
   return null;

@@ -76,8 +76,8 @@ const REAL_TITLES = [
 const ACCEPTED_FALSE_NEGATIVES = [
   ['ZG', 'Zug verteilt 150 Millionen – die Nachfrage liegt bei über einer Milliarde'],
   ['ZG', 'Zug will 900 Millionen Franken mit einem Zukunftskapital sichern'],
-  ['ZG', 'In Zug finden selbst gut Qualifizierte keinen Job mehr'],
-  ['ZG', 'Wegen Kraneinsatz: Poststrasse in Zug in beiden Richtungen gesperrt'],
+  ['ZG', 'Zug respektiert Thomas Aeschi – aber liebt ihn nicht'],
+  ['ZG', 'Radarkontrollen Zug am 5. Dezember 2026'],
 ];
 
 test('titoli reali con «Zug» nudo senza segnale cantonale: falso negativo accettato', () => {
@@ -87,6 +87,9 @@ test('titoli reali con «Zug» nudo senza segnale cantonale: falso negativo acce
   // Gli stessi titoli con un segnale specifico nella stessa proposizione ancorano.
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Baar verteilen 150 Millionen – die Nachfrage liegt bei über einer Milliarde'), true);
   assert.equal(hasCantonNewsAnchor('ZG', 'Wegen Kraneinsatz: Poststrasse in Zug (ZG) in beiden Richtungen gesperrt'), true);
+  // Forma locativa (preposizione senza articolo subito prima): ancora senza altro segnale.
+  assert.equal(hasCantonNewsAnchor('ZG', 'In Zug finden selbst gut Qualifizierte keinen Job mehr'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Wegen Kraneinsatz: Poststrasse in Zug in beiden Richtungen gesperrt'), true);
 });
 
 test('titoli reali dei feed: ora ancorati al cantone della loro sezione', () => {
@@ -215,13 +218,14 @@ test('«Zug» nudo: Fahrplan generico, orari e ritardi sono contesto ferroviario
   }
   // Senza un segnale cantonale specifico gli stessi titoli non ancorano (prova positiva).
   for (const text of [
-    'Zug: Entscheid kommt später',
-    'Zug: Gemeinde entscheidet später über das Budget',
     'Zug bleibt Steuerparadies',
     'Zug verteilt 150 Millionen',
   ]) {
     assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
   }
+  // «Zug» a inizio titolo seguito da «:» o da un trattino e' la citta' (forma locativa).
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Entscheid kommt später'), true);
+  assert.equal(hasCantonNewsAnchor('ZG', 'Zug: Gemeinde entscheidet später über das Budget'), true);
 });
 
 test('«Zug» nudo: contesti ferroviari come «im Fernverkehr» non ancorano, «Verkehr» da solo si', () => {
@@ -640,4 +644,52 @@ test('prova positiva: un omonimo di un altro paese non e\' il segnale', () => {
   assert.equal(hasCantonNewsAnchor('ZG', 'Zug und Cham in Bayern: Neue Strasse eröffnet'), true); // limite noto: Cham bavarese accanto a Zug
   assert.equal(hasCantonNewsAnchor('ZG', 'Cham in Bayern: Neue Strasse eröffnet'), false);
   assert.equal(hasCantonNewsAnchor('ZG', 'Baar im Schwarzwald: Neue Strasse eröffnet'), false);
+});
+
+test('«Zug» locativo (grammatica): preposizione senza articolo, inizio titolo con «:», apposizione dopo virgola', () => {
+  for (const text of [
+    'Unfall in Zug: Zwei Verletzte',
+    'Neue Ausstellung nach Zug geholt',
+    'Konzert aus Zug begeistert das Publikum',
+    'Unfall bei Zug: Autofahrer verletzt',
+    'Preise ab Zug gesenkt',
+    'Neues Angebot für Zug vorgestellt',
+    'Neue Stelle um Zug herum geschaffen',
+    'Zug: Wohnungen werden teurer',
+    'Zug – Wohnungen werden teurer',
+    'Einbruch in Villa gemeldet, Zug.',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), true, text);
+  }
+  // Articolo, determinativo o aggettivo flesso davanti: il treno, mai la citta'.
+  for (const text of [
+    'Mann im Zug beschimpft Reisende',
+    'Der Zug nach Baar bleibt stehen',
+    'Frau steigt in den Zug ein',
+    'Fahrgäste warten auf den Zug',
+    'Neue Regeln für den Zug',
+    'Ein Zug bleibt liegen',
+    'Mit dem Zug in die Ferien',
+    'Ausflug mit dem Zug nach Cham',
+    'Schneller Zug fällt aus',
+    'S-Bahn-Zug bleibt liegen',
+    'Regeln für schnelle Zug-Verbindungen',
+    'Preise für den Zug erhöht',
+    'Stau um den Zug',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
+  // Contesti ferroviari e moto con destinazione: vietati anche con la preposizione.
+  for (const text of [
+    'Unfall in Zug: SBB meldet Verspätung',
+    'Zug: Zug entgleist, Fahrplan angepasst',
+    'Unfall in Zug mit Lokführer',
+    'Direktverbindung nach Zug und Zürich neu im Fahrplan',
+    'Neue Direktverbindung nach Zug und Zürich HB',
+    'Zug fährt nach Luzern ab',
+    'Zug um Zug zum Erfolg',
+    'Zug auf der Strecke fällt aus; ÖV betroffen',
+  ]) {
+    assert.equal(hasCantonNewsAnchor('ZG', text), false, text);
+  }
 });
