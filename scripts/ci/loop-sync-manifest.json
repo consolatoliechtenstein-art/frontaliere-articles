@@ -347,8 +347,8 @@
       "reason": "Sezione e shard Pages di un fast-publish derivati da ARTICLE_SECTION_CORE (lista attiva): regex dei corpi, sezione di un corpo, shard di una sezione e mapping image-only dal registry agli id, con errore esplicito per le sezioni servite da R2 (shardKey null). Esiste solo qui perche' fast-publish-article.yml e publish-article-fast.mjs che lo usano pubblicano dal corpus; il sito non ha un fast-publish che derivi la sezione dal path di un corpo.",
       "baseline": {
         "site": null,
-        "corpus": "9db024e836322a13",
-        "alignedAt": "2026-12-05"
+        "corpus": "e1a4bf628975a097",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1160,7 +1160,7 @@
     {
       "path": "scripts/ci/pr-autorebase.mjs",
       "mode": "adapted",
-      "reason": "La discovery paginata e la decisione tri-state di conflitto sono comuni e fail-closed, ma i call-site restano adattati ai due contratti esterni: il sito invoca `tests.yml` con `workflow_dispatch -f pr_number=...` per risolvere la PR e avviare test+review sulla head, mentre il corpus conserva il dispatch `--ref` test-only del ramo needs-human/carry-forward. Il corpus inoltre fissa la revisione body con `currentReviewInputContext`/`reviewInputContextStillCurrent` e `review-test-policy.mjs`, e il suo `tests.yml` mantiene input `pr_number`/`head_sha`, guard body+review ed eventi lifecycle; il sito usa il proprio body-edit retry e i check names locali in constants. Dal 2026-09-23 (#606) il corpus risolve anche hunk diff3 dimostrabilmente additivi: il base deve restare sottosequenza esatta su entrambi i lati e le sole aggiunte ammesse sono entry monoriga terminate da virgola, senza collisioni di chiave; ogni altra forma conserva abort e handoff. Per gli hand-off corpus, pr-autorebase è ora solo producer: crea/riusa la issue sotto il mutex condiviso, mentre il workflow corpus-only conflict-handoff-reconcile.yml è l'unico consumer che chiude o promuove dopo una prova merge-tree fresca. Dal 2026-11-28 (#4156), ogni comando `gh` del corpus passa da `lib/gh-rate-limit.mjs`: un 403 primario REST legge il reset, attende al massimo 15 minuti e ritenta una volta; un reset lontano o un retry ancora limitato resta fail-closed. Questa protezione del bucket condiviso dal token usato qui è specifica del corpus. Dal 2026-12-05 il corpus non unisce piu' `main` in una PR approvata sulla HEAD (criterio `reviewIsApprovedOnHead` del gate nativo) con auto-merge nativo attivo (`auto_merge` della discovery REST), mergeable e ruleset di main non strict (una GET `rules/branches/main` per run, fail-closed): il gate collisione era di `auto-merge-eval`, non dell'auto-merge nativo, e non puo' piu' forzare il rebase di quelle PR; stuck-red e vitest `failure` restano sul percorso di prima (`generator/tests/pr-autorebase-skip-approved.test.mjs`). La baseline corpus e' riattestata su questa modifica; quella site resta deliberatamente al riferimento gia' revisionato, cosi' il movimento site successivo resta visibile. Non copiare il file byte-per-byte: ogni lato conserva il proprio percorso PR/body/review e il nome del check richiesto.",
+      "reason": "La discovery paginata e la decisione tri-state di conflitto sono comuni e fail-closed, ma i call-site restano adattati ai due contratti esterni: il sito invoca `tests.yml` con `workflow_dispatch -f pr_number=...` per risolvere la PR e avviare test+review sulla head, mentre il corpus conserva il dispatch `--ref` test-only del ramo needs-human/carry-forward. Il corpus inoltre fissa la revisione body con `currentReviewInputContext`/`reviewInputContextStillCurrent` e `review-test-policy.mjs`, e il suo `tests.yml` mantiene input `pr_number`/`head_sha`, guard body+review ed eventi lifecycle; il sito usa il proprio body-edit retry e i check names locali in constants. Dal 2026-09-23 (#606) il corpus risolve anche hunk diff3 dimostrabilmente additivi: il base deve restare sottosequenza esatta su entrambi i lati e le sole aggiunte ammesse sono entry monoriga terminate da virgola, senza collisioni di chiave; ogni altra forma conserva abort e handoff. Per gli hand-off corpus, pr-autorebase è ora solo producer: crea/riusa la issue sotto il mutex condiviso, mentre il workflow corpus-only conflict-handoff-reconcile.yml è l'unico consumer che chiude o promuove dopo una prova merge-tree fresca. Dal 2026-11-28 (#4156), ogni comando `gh` del corpus passa da `lib/gh-rate-limit.mjs`: un 403 primario REST legge il reset, attende al massimo 15 minuti e ritenta una volta; un reset lontano o un retry ancora limitato resta fail-closed. Questa protezione del bucket condiviso dal token usato qui è specifica del corpus. Dal 2026-12-05 il corpus non unisce piu' `main` in una PR approvata sulla HEAD (criterio `reviewIsApprovedOnHead` del gate nativo) con auto-merge nativo attivo (`auto_merge` della discovery REST), mergeable e ruleset di main non strict (una GET `rules/branches/main` per run, fail-closed): il gate collisione era di `auto-merge-eval`, non dell'auto-merge nativo, e non puo' piu' forzare il rebase di quelle PR; stuck-red e vitest `failure` restano sul percorso di prima (`generator/tests/pr-autorebase-skip-approved.test.mjs`). Dal 2026-12-06 il corpus non unisce piu' `main` nemmeno in una PR il cui ultimo verdetto sulla HEAD corrente ha un 🔴 Important aperto (`importantOpenOnHead`, stesso `REDFLAG_IMPORTANT_RE` del gate): il merge cambierebbe la HEAD e la review successiva, incrementale sul solo delta, darebbe `## LGTM` con l'Important mai corretto (corpus #95 e #183). La PR resta ferma e va a `pr-redflag-fixer.yml` con al piu' un dispatch per HEAD (`openImportantFixerRouting`: nessuna run del fixer sulla HEAD, nessun marker `AUTOREBASE_OPEN_IMPORTANT`, niente `needs-human`); dopo il commit del fixer la HEAD cambia e il percorso torna quello di sempre. Vale anche per la risoluzione additiva del conflitto (e' un merge di main): il conflitto resta segnalato (`has-conflicts`) e si risolve sulla HEAD del fix. Le PR senza Important aperto non cambiano. La baseline corpus e' riattestata su questa modifica; quella site resta deliberatamente al riferimento gia' revisionato, cosi' il movimento site successivo resta visibile. Non copiare il file byte-per-byte: ogni lato conserva il proprio percorso PR/body/review e il nome del check richiesto.",
       "baseline": {
         "site": "e3cb4fb86fe8ff01",
         "corpus": "d6c917f49d00c64e",
@@ -1252,8 +1252,8 @@
       "reason": "Validatore del profilo editoriale corpus-only delle 24 sezioni cantonali (generator/data/canton-sections.json, D14 del piano sezioni cantonali): copertura dei gruppi di canton-url-slugs.json, URL https unici per cantone, DEAD_NEWS_DOMAINS e liste globali lette dal sorgente di create-article.mjs, policy robots D10 anche fra cantoni, cronMinute unici e fuori dai minuti di generate-article.yml, budget D19. Eseguito su ogni PR da generator/tests/canton-sections.test.mjs. Non esiste sul sito e non deve: il profilo, le fonti per cantone e il generatore che le consuma vivono solo nel corpus; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "403b6f7029b0818c",
-        "alignedAt": "2026-10-05"
+        "corpus": "821e0fea115b1c14",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -1764,8 +1764,8 @@
       "reason": "Collector F0 delle metriche di cadenza, admission, fanout, esaurimento retry, chiamate LLM e dedup per il generatore del corpus; il sito consuma l'API e non possiede le run o i registry sorgente misurati.",
       "baseline": {
         "site": null,
-        "corpus": "b22410267bd9ac03",
-        "alignedAt": "2026-12-01"
+        "corpus": "f7760d1b605c7104",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -2391,11 +2391,11 @@
     {
       "path": "generator/tests/pr-autorebase-skip-approved.test.mjs",
       "mode": "corpus-only",
-      "reason": "Test del filtro `approvedAutoMergeSkipsMainMerge` di scripts/ci/pr-autorebase.mjs: una PR approvata sulla HEAD (criterio del gate nativo), con auto-merge attivo, mergeable e ruleset di main non strict non riceve il merge di main; conflitto, review non approvante, ruleset strict o illeggibile e stuck-red restano sul percorso di prima. Il sito non ha l'autorebase custom (passato alla merge queue nativa) ne' questo filtro, quindi non esiste un gemello da trasportare.",
+      "reason": "Test del filtro `approvedAutoMergeSkipsMainMerge` di scripts/ci/pr-autorebase.mjs: una PR approvata sulla HEAD (criterio del gate nativo), con auto-merge attivo, mergeable e ruleset di main non strict non riceve il merge di main; conflitto, review non approvante, ruleset strict o illeggibile e stuck-red restano sul percorso di prima. Dal 2026-12-06 copre anche il ramo gemello `importantOpenOnHead`/`openImportantFixerRouting`: una PR con 🔴 Important aperto sulla HEAD non riceve il merge di main e va al fixer. Il sito non ha l'autorebase custom (passato alla merge queue nativa) ne' questo filtro, quindi non esiste un gemello da trasportare.",
       "baseline": {
         "site": null,
-        "corpus": "78302b6bb510372d",
-        "alignedAt": "2026-12-05"
+        "corpus": "8b3604c0c9a3ba74",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3574,8 +3574,8 @@
       "reason": "Analisi deterministica dell'originalita' editoriale per il generatore del corpus. La selezione e la scrittura degli articoli vivono qui; il sito consuma gli articoli pubblicati e non ha un consumer equivalente.",
       "baseline": {
         "site": null,
-        "corpus": "39a9f0eb02a5ed83",
-        "alignedAt": "2026-10-19"
+        "corpus": "c18c918280dcf9f1",
+        "alignedAt": "2026-12-05"
       }
     },
     {
@@ -3664,8 +3664,8 @@
       "reason": "Gate deterministico del nesso editoriale degli articoli generati: vive col generatore, che esiste solo qui.",
       "baseline": {
         "site": null,
-        "corpus": null,
-        "alignedAt": "2026-11-02"
+        "corpus": "61ee69ebc54f4b20",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3704,8 +3704,8 @@
       "reason": "Rilevatore puro dei fatti chiave senza valore nelle quattro lingue. Lo scanner di #1054 usa la forma di riferimento per misurare 53 file-locale/29 articoli; il gate di #1055 rimuove una coppia solo se restano almeno tre fatti e rifiuta il payload sotto soglia. E' una libreria del generatore del corpus e non ha gemello sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "f7849427cf4d01c7",
-        "alignedAt": "2026-10-07"
+        "corpus": "42a9f90c6cc18b3a",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -3734,7 +3734,7 @@
       "reason": "La sezione cantonale vista da create-article.mjs (P6b del piano sezioni cantonali): voci di ARTICLE_SECTION_CONFIGS per le 24 sezioni `kind: canton` del core (path di registro, slug, meta e corpi da ARTICLE_SECTION_CORE_ALL, profilo da generator/data/canton-sections.json), gate D16 (`enabled` nel profilo o CANTON_ARTICLE_SECTIONS_ENABLED da Remote Config), stato per sezione D18 sotto data/sections/<id>/ e i suoi argomenti per rebase-onto-remote.sh, scheletri dei file al primo articolo, lessico di ammissione DE/FR e testi di prompt del cantone. Corpus-only: la generazione e il profilo editoriale vivono solo qui; il sito legge le sezioni come JSON pubblicato.",
       "baseline": {
         "site": null,
-        "corpus": "744d232ece7f593e",
+        "corpus": "7cbbf30a10a953d2",
         "alignedAt": "2026-12-06"
       }
     },
@@ -4452,8 +4452,48 @@
       "reason": "Testa la misura #1054, il parser nelle quattro lingue e la regola #1055 che rimuove i fatti vuoti sopra soglia e rifiuta quelli sotto soglia. E' una suite node:test del generatore del corpus, senza gemello operativo sul sito.",
       "baseline": {
         "site": null,
-        "corpus": "66cbb05cae7bad72",
-        "alignedAt": "2026-10-07"
+        "corpus": "a68413dead4e75cb",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/source-text-recovery.mjs",
+      "mode": "corpus-only",
+      "reason": "Recupero del testo della fonte quando l'estrazione principale rende meno di 400 caratteri utili (menu al posto del testo, feed a 0 caratteri): prova JSON-LD, meta e paragrafi, campi del feed, senza toccare l'estrattore condiviso `extract-article-text.mjs` (mode identical). E' usato solo dal generatore del corpus e il sito non lo importa.",
+      "baseline": {
+        "site": null,
+        "corpus": "116153367aee2b64",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "generator/scripts/lib/quality-reject-telemetry.mjs",
+      "mode": "corpus-only",
+      "reason": "Contatori del run report `qualityRejectsByGate` ed `editorialVotes`: solo nomi di gate/provider e conteggi, nessun testo. Telemetria del generatore del corpus, senza gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "c4c3eaefa99938d7",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "generator/integration/source-text-recovery.integration.mjs",
+      "mode": "corpus-only",
+      "reason": "Suite node:test (corsia con dipendenze di generator-ci, usa jsdom) del recupero della fonte (menu, feed, pagina vuota) e del cablaggio che scarta la headline senza ricordare l'URL nel tracker 48 h. Generatore del corpus, senza gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "24728ee628e4454b",
+        "alignedAt": "2026-12-06"
+      }
+    },
+    {
+      "path": "generator/tests/quality-reject-telemetry.test.mjs",
+      "mode": "corpus-only",
+      "reason": "Suite node:test dei contatori `qualityRejectsByGate`/`editorialVotes` e del loro cablaggio in create-article. Generatore del corpus, senza gemello sul sito.",
+      "baseline": {
+        "site": null,
+        "corpus": "2de7d973395d3319",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -5614,9 +5654,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-04.yml",
       "mode": "identical",
       "baseline": {
-        "site": "02402d86b0216314",
-        "corpus": "02402d86b0216314",
-        "alignedAt": "2026-12-01"
+        "site": "fbc3bd6438585e3c",
+        "corpus": "fbc3bd6438585e3c",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -5826,8 +5866,8 @@
       "remoteDigestRequired": true,
       "reason": "La baseline registra lo stesso digest SHA-256 raw sui due lati; `remoteDigestRequired` rende il confronto remoto una precondizione fail-closed prima di accettare o riattestare la baseline e prima del trasporto.",
       "baseline": {
-        "site": "a84147af2dff5603",
-        "corpus": "a84147af2dff5603",
+        "site": "47d79263fadd201e",
+        "corpus": "47d79263fadd201e",
         "alignedAt": "2026-12-06"
       }
     },
@@ -6790,9 +6830,9 @@
       "sitePath": ".github/corpus-workflows/crawler-group-24.yml",
       "mode": "identical",
       "baseline": {
-        "site": "7073db3ef89c29e1",
-        "corpus": "7073db3ef89c29e1",
-        "alignedAt": "2026-12-01"
+        "site": "e9d9000b52f340cd",
+        "corpus": "e9d9000b52f340cd",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6831,8 +6871,8 @@
       "reason": "Cronaca locale che la sezione frontaliere pubblica anche senza angolo frontaliere (cronaca nera, incidenti stradali, sport, cultura ed eventi), decisione del proprietario del 2026-09-25: il genere (radici a inizio parola sul testo normalizzato) E il luogo (Ticino dall'elenco BFS di generator/data/ticino-municipalities.json, i nomi comuni solo dopo una preposizione di luogo; comuni di confine delle sole province VA, CO e VB dall'indice di topic-coverage-guard.mjs), legati frase per frase: il luogo piu' vicino al genere, introdotto da una preposizione di luogo dell'evento o come dateline, decide dove e' avvenuto il fatto (un luogo al genitivo, organizzatore o proprietario, decide solo se la frase non ne nomina uno dell'evento); un demonimo («un ticinese») o un fiume («sul Ticino») non lo collocano, e lo sport si colloca con il luogo della squadra, non con quello della partita. Sulla sezione frontaliere una headline che isLocalNews ancora anche il gate geografico della scansione (filterByAnchor). In create-article.mjs aggiunge un segnale all'ammissione (hasAdmissionSignal / countAdmissionHits) e decide il ramo cronaca del prompt, dell'espansione, di CTA e link interni e del controllo di densita'. Corpus-only per la stessa ragione di fact-check-response.mjs: la generazione gira solo in questo repo.",
       "baseline": {
         "site": null,
-        "corpus": "a7f8c2fd15299d56",
-        "alignedAt": "2026-10-05"
+        "corpus": "96adb27415ef9207",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -6981,8 +7021,8 @@
       "reason": "Producer degli hub tematici cantonali (P10, D17), solo corpus: il sito pubblica i dataset di categoria e rende le pagine con l'engine, i DATI dell'hub nascono qui. Bacino delle news di un cantone (sezione propria + frontaliere/svizzera col campo `canton`), assegnazione al tema con la tassonomia dell'engine o il classificatore a parole chiave, ordinamento e dedup.",
       "baseline": {
         "site": null,
-        "corpus": "d5dbee13c5b9a717",
-        "alignedAt": "2026-10-05"
+        "corpus": "e7b6f37b6b20bec3",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7081,8 +7121,8 @@
       "reason": "Producer degli hub tematici cantonali (P10, D17), solo corpus: il sito pubblica i dataset di categoria e rende le pagine con l'engine, i DATI dell'hub nascono qui. Costruzione pura del file dati di un hub: blocchi, fatti chiave, news, link, validazione con le regole del renderer dell'engine, impronta del contenuto e `updatedAt` stabile.",
       "baseline": {
         "site": null,
-        "corpus": "5cb78cba903fe0d1",
-        "alignedAt": "2026-10-05"
+        "corpus": "148f8b6cf5eb89df",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7131,8 +7171,8 @@
       "reason": "Producer degli hub tematici cantonali (P10, D17), solo corpus: il sito pubblica i dataset di categoria e rende le pagine con l'engine, i DATI dell'hub nascono qui. Link a strumenti e pagine di categoria per (cantone, tema, locale), dal catalogo verificato sulle sitemap e dai file slug.",
       "baseline": {
         "site": null,
-        "corpus": "866fe1cd11f2d453",
-        "alignedAt": "2026-10-05"
+        "corpus": "257833414e1c2c8c",
+        "alignedAt": "2026-12-06"
       }
     },
     {
@@ -7711,7 +7751,7 @@
       "reason": "Pubblicazione parziale delle traduzioni (decisione 17): piano, strip della lingua incompleta, record di ripresa con backoff 1h/6h/24h/giorno e scadenza a 7 giorni, «aggiungi lingua» sulla riga slug esistente. Il generatore e il suo stato vivono nel corpus; il sito riceve solo l'API JSON e legge una riga parziale come «lingua non pubblicata» (nessuna pagina, nessun hreflang).",
       "baseline": {
         "site": null,
-        "corpus": "04bfb37d6bcb1663",
+        "corpus": "781d9dea59f96b6e",
         "alignedAt": "2026-12-06"
       }
     },

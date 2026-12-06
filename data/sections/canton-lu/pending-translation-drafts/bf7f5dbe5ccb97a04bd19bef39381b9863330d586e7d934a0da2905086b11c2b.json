@@ -78,7 +78,8 @@
             "q": "How many children and how many units does the city's Volksschule comprise?",
             "a": "The Volksschule Stadt Luzern has 6.900 children and young people and 19 operational units distributed across the neighborhoods. Dividing 6.900 by 19 yields a mathematical average of about 363 people per unit. This calculation does not indicate the actual size of each facility: the source does not publish a breakdown of enrollments by neighborhood or operational unit."
           }
-        ]
+        ],
+        "body1": "## In brief\n- Noëlle Bucher will head the school from March 1, 2027.\n- She succeeds David Schuler, rector since summer 2022.\n- The city's Volksschule comprises 6,900 children and young people.\n\n## Key facts\n- Appointment: Noëlle Bucher\n- Effective date: March 1, 2027\n- Predecessor: David Schuler\n- Structure: 19 operating units in Lucerna's districts\n\n### The change in leadership\nFrom March 1, 2027, Noëlle Bucher will take over as head of the Volksschule Stadt Luzern, the compulsory school of the city of Lucerna. The city announcement identifies her as successor to David Schuler, who had been rector since summer 2022. The change in leadership is set for a specific date, while the text does not indicate any other stages in the transition.\n\nThe city's Volksschule comprises 6,900 children and young people and 19 school operating units distributed across the various districts. The two figures describe the overall size of the organization in which the appointment fits.\n\nIn the press release sent on Thursday, the mayor and director of education Beat Züsli (SP) highlighted, in Bucher's profile, expertise in education policy and extensive management experience. The note does not set out the selection criteria and does not link the appointment to any announced changes to school structures."
       },
       "de": {
         "title": "Bucher wird neue Rektorin der Luzerner Schulen",
@@ -97,7 +98,8 @@
             "q": "Wie viele Kinder und wie viele Einheiten umfasst die städtische Volksschule?",
             "a": "Die Volksschule Stadt Luzern umfasst 6.900 Kinder und Jugendliche sowie 19 operative Einheiten, die über die Quartiere verteilt sind. Teilt man 6.900 durch 19, ergibt sich ein mathematischer Durchschnitt von etwa 363 Personen pro Einheit. Diese Berechnung gibt nicht die tatsächliche Größe jeder Einrichtung an: Die Quelle veröffentlicht keine Aufschlüsselung der eingeschriebenen Kinder und Jugendlichen nach Quartier oder operativer Einheit."
           }
-        ]
+        ],
+        "body1": "## Kurz zusammengefasst\n- Noëlle Bucher wird die Schule ab dem 1. März 2027 leiten.\n- Sie folgt auf David Schuler, Rektor seit dem Sommer 2022.\n- Die städtische Volksschule umfasst 6.900 Kinder und Jugendliche.\n\n## Fakten\n- Ernennung: Noëlle Bucher\n- Amtsantritt: 1. März 2027\n- Vorgänger: David Schuler\n- Struktur: 19 operative Einheiten in den Quartieren von Lucerna\n\n### Der Wechsel an der Spitze\nAb dem 1. März 2027 übernimmt Noëlle Bucher die Leitung der Volksschule Stadt Luzern, der obligatorischen Schule der Stadt Lucerna. Die städtische Mitteilung bezeichnet sie als Nachfolgerin von David Schuler, der seit dem Sommer 2022 Rektor war. Der Wechsel an der Spitze ist auf ein genaues Datum festgelegt, während der Text keine weiteren Etappen des Übergangs nennt.\n\nDie städtische Volksschule umfasst 6.900 Kinder und Jugendliche und 19 operative Schuleinheiten, die auf die verschiedenen Quartiere verteilt sind. Die beiden Angaben beschreiben die Gesamtgröße der Organisation, in die sich die Ernennung einfügt.\n\nIn der am Donnerstag versandten Medienmitteilung verwies der Stadtpräsident und Bildungsdirektor Beat Züsli (SP) im Profil von Bucher auf ihre bildungspolitischen Kenntnisse und ihre umfassende Führungserfahrung. Die Mitteilung legt die Kriterien der Wahl nicht dar und verbindet die Ernennung nicht mit angekündigten Veränderungen der Schulstrukturen."
       },
       "fr": {
         "title": "Bucher sera la nouvelle rectrice des écoles de Lucerne",
@@ -116,7 +118,8 @@
             "q": "Combien d’enfants et combien d’unités comprend la Volksschule municipale ?",
             "a": "La Volksschule Stadt Luzern comprend 6.900 enfants et jeunes et 19 unités opérationnelles réparties dans les quartiers. En divisant 6.900 par 19, on obtient une moyenne mathématique d’environ 363 personnes par unité. Ce calcul n’indique pas la taille effective de chaque structure : la source ne publie pas de répartition des inscrits par quartier ou unité opérationnelle."
           }
-        ]
+        ],
+        "body1": "## En bref\n- Noëlle Bucher dirigera l’école à partir du 1er mars 2027.\n- Elle succède à David Schuler, recteur depuis l’été 2022.\n- La Volksschule municipale compte 6.900 enfants et jeunes.\n\n## Faits clés\n- Nomination : Noëlle Bucher\n- Entrée en fonction : 1er mars 2027\n- Prédécesseur : David Schuler\n- Structure : 19 unités opérationnelles dans les quartiers de Lucerna\n\n### Le changement à la tête de l’école\nÀ partir du 1er mars 2027, Noëlle Bucher prendra la direction de la Volksschule Stadt Luzern, l’école obligatoire de la ville de Lucerna. Le communiqué de la ville la présente comme la successeure de David Schuler, qui était recteur depuis l’été 2022. Le changement à la tête de l’école est fixé à une date précise, tandis que le texte ne précise pas d’autres étapes de la transition.\n\nLa Volksschule municipale compte 6.900 enfants et jeunes et 19 unités opérationnelles scolaires réparties dans les différents quartiers. Ces deux chiffres décrivent la taille globale de l’organisation au sein de laquelle s’inscrit la nomination.\n\nDans le communiqué de presse envoyé jeudi, le maire et directeur de l’instruction publique Beat Züsli (SP) a souligné, dans le profil de Bucher, ses connaissances en politique éducative et sa vaste expérience de gestion. La note ne précise pas les critères du choix et n’associe pas la nomination à des changements annoncés pour les structures scolaires."
       }
     },
     "seo": {
@@ -136,23 +139,21 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "en.body2",
-    "de.body1",
     "de.body2",
-    "fr.body1",
     "fr.body2"
   ],
   "createdAt": "2026-12-06T08:56:53.753Z",
-  "updatedAt": "2026-12-06T09:09:25.553Z",
+  "updatedAt": "2026-12-06T14:40:26.337Z",
   "verifiedAt": "2026-12-06T08:56:53.753Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body3",
     "en.faq[0].q",
     "en.faq[0].a",
@@ -162,6 +163,7 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body1",
     "de.body3",
     "de.faq[0].q",
     "de.faq[0].a",
@@ -171,6 +173,7 @@
     "de.faq[2].a",
     "fr.title",
     "fr.excerpt",
+    "fr.body1",
     "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",

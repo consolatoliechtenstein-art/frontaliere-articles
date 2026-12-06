@@ -345,6 +345,20 @@ export function findReferenceVacuousFacts(body) {
 }
 
 /**
+ * Unica definizione di «fatto senza etichetta»: il testo prima del primo
+ * separatore (`:` o freccia) non contiene alcuna lettera o cifra. La usano
+ * `stripVacuousFacts` (il gate che attraversano TUTTI i percorsi di scrittura)
+ * e `findLabellessKeyFacts`: non si aggiungono controlli paralleli.
+ */
+export function isLabellessFact(raw) {
+  if (typeof raw !== 'string') return false;
+  const clean = raw.replace(/\*\*/gu, '').replace(/^[\s>*\u2022-]+/u, '');
+  const separator = /:|\s*(?:\u2192|->)/u.exec(clean);
+  if (!separator) return false;
+  return !/[\p{L}\p{N}]/u.test(clean.slice(0, separator.index));
+}
+
+/**
  * Toglie le coppie `placeholder-value` solo quando la sezione conserva almeno
  * tre fatti. In caso contrario ritorna `rejected: true` senza mutare il body:
  * il caller deve rigenerare l'articolo, non pubblicare una sezione vuota.
@@ -358,6 +372,7 @@ export function stripVacuousFacts(body) {
     rejected: false,
     rejectedSections: [],
     rejectedFacts: [],
+    rejectedLabelless: [],
     residual: [],
   };
   if (typeof body !== 'string' || body.length === 0) return empty;
@@ -366,9 +381,20 @@ export function stripVacuousFacts(body) {
   const dropped = [];
   const rejectedSections = [];
   const rejectedFacts = [];
+  const rejectedLabelless = [];
   const residual = [];
 
   for (const section of parseAiSearchSections(body)) {
+    // Una voce senza etichetta non si toglie e non si ripara: la stessa forma
+    // fa rifiutare l'articolo nel ripristino dell'intestazione, quindi lo fa
+    // anche qui, con l'intestazione gia' presente o ripristinata.
+    const labelless = section.bullets.filter((bullet) => isLabellessFact(bullet.raw));
+    if (labelless.length > 0) {
+      rejectedSections.push(section.heading);
+      rejectedFacts.push(...labelless.map((bullet) => bullet.raw.trim()));
+      rejectedLabelless.push(...labelless.map((bullet) => bullet.raw.trim()));
+      continue;
+    }
     const bad = section.bullets.filter((bullet) => (
       matchesVacuousValue(bullet.value) || isEmptyAmountFact(bullet.raw)
     ));
@@ -396,6 +422,7 @@ export function stripVacuousFacts(body) {
       rejected: true,
       rejectedSections,
       rejectedFacts,
+      rejectedLabelless,
       residual,
     };
   }
@@ -475,7 +502,37 @@ export function findOrphanedKeyFactsList(body1, locale = 'it') {
   return null;
 }
 
-/** Restore a missing template heading only for a clearly formatted AI draft. */
+/**
+ * Un fatto "vicino" al formato del template: `- **Etichetta**: valore`,
+ * `- Etichetta: valore` o `- **Etichetta:** valore`. Una voce senza coppia
+ * etichetta/valore non e' un fatto chiave e non va promossa.
+ */
+const NEAR_FACT_FORMAT_RX = /^\s*-\s+(?:\*\*)?(?=[^:*\n]{0,80}[^\s:*])[^:*\n]{1,80}(?:\*\*)?:(?:\*\*)?\s+\S/u;
+
+/**
+ * Bullet con separatore `:` o freccia ma etichetta vuota o fatta solo di
+ * spazi e punteggiatura (`- : valore`, `- **  **: valore`, `- ...: valore`):
+ * non e' un fatto chiave.
+ */
+export function findLabellessKeyFacts(body) {
+  const hits = [];
+  for (const section of parseAiSearchSections(body)) {
+    for (const bullet of section.bullets) {
+      if (isLabellessFact(bullet.raw)) {
+        hits.push({ heading: section.heading, kind: 'labelless-fact', text: bullet.raw.trim() });
+      }
+    }
+  }
+  return hits;
+}
+
+/**
+ * Restore a missing template heading for a draft whose TL;DR is a plain list
+ * and whose orphaned list holds label/value facts. The repair is accepted only
+ * if the same gates that would have rejected the draft pass on the result
+ * (heading present, no placeholder values); otherwise the body is returned
+ * untouched and the caller's gate behaves exactly as before.
+ */
 export function restoreDraftKeyFactsHeading(body1, locale = 'it') {
   const orphan = findOrphanedKeyFactsList(body1, locale);
   if (!orphan || orphan.bulletCount < MIN_FACTS_PER_SECTION || orphan.bulletCount > MAX_KEY_FACTS) return body1;
@@ -485,11 +542,16 @@ export function restoreDraftKeyFactsHeading(body1, locale = 'it') {
   const opening = lines.slice(0, lineIndex).filter((line) => line.trim());
   if (!isHeadingLine(opening[0], getTldrHeading(locale))) return body1;
   const summary = opening.slice(1);
-  if (summary.length < 2 || !summary.every((line) => KEY_FACT_BULLET_RX.test(line))) return body1;
+  if (summary.length < 1 || !summary.every((line) => KEY_FACT_BULLET_RX.test(line))) return body1;
   const facts = lines.slice(lineIndex, lineIndex + bulletCount);
-  if (!facts.every((line) => /^\s*-\s+\*\*[^*:\n]+\*\*:\s+\S/u.test(line))) return body1;
+  if (!facts.every((line) => NEAR_FACT_FORMAT_RX.test(line))) return body1;
   lines.splice(lineIndex, 0, heading);
-  return lines.join(newline);
+  const restored = lines.join(newline);
+  // Re-apply the gates on the repaired body.
+  if (findOrphanedKeyFactsList(restored, locale)) return body1;
+  if (stripVacuousFacts(restored).rejected || findVacuousFacts(restored).length > 0) return body1;
+  // Le voci senza etichetta sono gia' un rifiuto di `stripVacuousFacts` qui sopra.
+  return restored;
 }
 
 export default {
@@ -506,6 +568,8 @@ export default {
   factValueOf,
   parseAiSearchSections,
   findVacuousFacts,
+  findLabellessKeyFacts,
+  isLabellessFact,
   findReferenceVacuousFacts,
   stripVacuousFacts,
 };

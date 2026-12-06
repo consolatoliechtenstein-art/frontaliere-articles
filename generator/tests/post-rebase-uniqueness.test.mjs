@@ -837,6 +837,60 @@ test('CLI URL fonte in un\'altra sezione: exit 1 anche se il ledger post-rebase 
   }
 });
 
+// ── Una notizia = una volta in tutto il corpus, per OGNI coppia di sezioni (PR #106) ──
+//
+// Due run di sezioni diverse partono dallo STESSO main e leggono la stessa fonte (un feed condiviso fra
+// `frontaliere` e `canton-ti`). Il dedup di inizio run non puo' vederla: la vede solo il ricontrollo dopo il
+// rebase, che confronta le URL del commit prodotto con i ledger di TUTTE le altre sezioni.
+
+const SHARED_FEED_ITEM = 'https://www.laregione.ch/cronaca/ticino/9999999/incidente-inventato-sul-ponte';
+
+test('una notizia si pubblica una volta sola: due run dallo stesso main, la seconda sezione scarta dopo il rebase', () => {
+  const sections = ['frontaliere', 'canton-ti'].map((name) => SURFACES.find((surface) => surface.section === name));
+  assert.ok(sections.every(Boolean), 'frontaliere e canton-ti sono nel core');
+  for (const [firstWins, second] of [[sections[0], sections[1]], [sections[1], sections[0]]]) {
+    // Il run di `second` e' partito da main PRIMA che `firstWins` pubblicasse: stesso URL, ledger propri.
+    const mine = sectionFiles(second, { ids: ['mio'], ledger: { [SHARED_FEED_ITEM]: entry('mio') } });
+    const upstream = sectionFiles(firstWins, { ids: ['suo'], ledger: { [SHARED_FEED_ITEM]: entry('suo') } });
+    // Dopo il rebase il ledger di `second` e' quello di upstream (bookkeeping): la sua voce puo' non esserci piu'.
+    const rebased = sectionFiles(second, { ids: ['mio'] });
+    const w = world({ upstream, mine, rebased });
+    try {
+      const { code, out } = runScript(w.root, '--produced', w.produced, '--against', w.against);
+      assert.equal(code, 1, out);
+      assert.match(out, new RegExp(`${VIOLATION_MARKER} kind=source-url-cross-section section=${second.section} id=\\[redacted\\] other=${firstWins.section} otherId=\\[redacted\\]`));
+    } finally {
+      w.cleanup();
+    }
+  }
+});
+
+test('una notizia si pubblica una volta sola: nessuna violazione se l\'altra sezione non ha quella URL', () => {
+  const frontaliere = SURFACES.find((surface) => surface.section === 'frontaliere');
+  const ticino = SURFACES.find((surface) => surface.section === 'canton-ti');
+  const mine = sectionFiles(ticino, { ids: ['mio'], ledger: { [SHARED_FEED_ITEM]: entry('mio') } });
+  const upstream = sectionFiles(frontaliere, { ids: ['suo'], ledger: { 'https://www.laregione.ch/cronaca/ticino/1/altra-notizia': entry('suo') } });
+  const rebased = sectionFiles(ticino, { ids: ['mio'], ledger: { [SHARED_FEED_ITEM]: entry('mio') } });
+  const w = world({ upstream, mine, rebased });
+  try {
+    const { code, out } = runScript(w.root, '--produced', w.produced, '--against', w.against);
+    assert.equal(code, 0, out);
+  } finally {
+    w.cleanup();
+  }
+});
+
+test('il rifiuto post-rebase e\' lo stesso percorso per OGNI sezione: nessun push, fail-closed, in entrambi i workflow', () => {
+  for (const file of [WORKFLOW, CORE_WORKFLOW]) {
+    const text = readFileSync(file, 'utf8');
+    const call = text.indexOf('node scripts/ci/check-post-rebase-uniqueness.mjs');
+    assert.ok(call > 0, `${path.basename(file)} chiama il ricontrollo`);
+    const after = text.slice(call, call + 900);
+    assert.match(after, /uniq_rc=\$\?/);
+    assert.match(after, /if \[ "\$uniq_rc" -ne 0 \]; then[\s\S]*?not pushing[\s\S]*?exit 1/);
+  }
+});
+
 test('CLI stessa fonte nella stessa sezione: exit 1 con la violazione same-section (#2428)', () => {
   // Date relative: la voce di upstream deve essere viva quando gira il test.
   const fresh = (articleId) => ({ articleId, ts: new Date().toISOString(), keyForm: 2 });

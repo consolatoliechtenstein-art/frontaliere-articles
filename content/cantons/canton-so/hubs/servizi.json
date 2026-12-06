@@ -4,18 +4,13 @@
   "section": "canton-so",
   "canton": "SO",
   "topic": "servizi",
-  "updatedAt": "2026-12-06T09:25:21.311Z",
-  "contentHash": "03a2532f70c2987acc4e87b94ab4553e8b92d96f3a75b846bf99b52609e90e76",
+  "updatedAt": "2026-12-06T11:38:22.875Z",
+  "contentHash": "ffc25bab37ad8b08f81dfe3d9baac39838ea2273b39118e1c6ae4919a5d5a231",
   "blocks": [
     {
       "id": "premi-cassa-malati",
       "updatedAt": "2026-11-15T11:58:26.359Z",
       "keyFacts": 1
-    },
-    {
-      "id": "farmacie-di-turno",
-      "updatedAt": "2026-12-06T03:32:04.590Z",
-      "keyFacts": 0
     },
     {
       "id": "aste-targhe",
@@ -67,31 +62,6 @@
           "sourceName": "Ufficio federale della sanità pubblica (UFSP)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
-        },
-        {
-          "id": "farmacie-di-turno",
-          "title": "Farmacie di turno",
-          "description": "Prossimi turni di guardia pubblicati dalla fonte ufficiale del cantone.",
-          "items": [
-            {
-              "label": "Saner Apotheke Dornach",
-              "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-12-06T08:00:00.000Z"
-            },
-            {
-              "label": "Apotheke - Drogerie Kurz",
-              "detail": "Trimbach, Olten",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Weissenstein Apotheke",
-              "detail": "Langendorf, Solothurn",
-              "date": "2026-12-06T09:00:00.000Z"
-            }
-          ],
-          "sourceName": "Servizio ufficiale dei turni farmacia",
-          "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "aste-targhe",
@@ -254,7 +224,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     },
     "en": {
       "canton": "SO",
@@ -289,31 +259,6 @@
           "sourceName": "Federal Office of Public Health (FOPH)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
-        },
-        {
-          "id": "farmacie-di-turno",
-          "title": "On-duty pharmacies",
-          "description": "Upcoming duty shifts published by the canton’s official service.",
-          "items": [
-            {
-              "label": "Saner Apotheke Dornach",
-              "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-12-06T08:00:00.000Z"
-            },
-            {
-              "label": "Apotheke - Drogerie Kurz",
-              "detail": "Trimbach, Olten",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Weissenstein Apotheke",
-              "detail": "Langendorf, Solothurn",
-              "date": "2026-12-06T09:00:00.000Z"
-            }
-          ],
-          "sourceName": "Official pharmacy duty service",
-          "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "aste-targhe",
@@ -472,7 +417,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     },
     "de": {
       "canton": "SO",
@@ -507,31 +452,6 @@
           "sourceName": "Bundesamt für Gesundheit (BAG)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
-        },
-        {
-          "id": "farmacie-di-turno",
-          "title": "Notfallapotheken",
-          "description": "Nächste Notfalldienste gemäss der offiziellen Stelle des Kantons.",
-          "items": [
-            {
-              "label": "Saner Apotheke Dornach",
-              "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-12-06T08:00:00.000Z"
-            },
-            {
-              "label": "Apotheke - Drogerie Kurz",
-              "detail": "Trimbach, Olten",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Weissenstein Apotheke",
-              "detail": "Langendorf, Solothurn",
-              "date": "2026-12-06T09:00:00.000Z"
-            }
-          ],
-          "sourceName": "Offizieller Apotheken-Notfalldienst",
-          "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "aste-targhe",
@@ -690,7 +610,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     },
     "fr": {
       "canton": "SO",
@@ -725,31 +645,6 @@
           "sourceName": "Office fédéral de la santé publique (OFSP)",
           "sourceUrl": "https://www.priminfo.admin.ch/",
           "updatedAt": "2026-11-15T11:58:26.359Z"
-        },
-        {
-          "id": "farmacie-di-turno",
-          "title": "Pharmacies de garde",
-          "description": "Prochaines gardes publiées par le service officiel du canton.",
-          "items": [
-            {
-              "label": "Saner Apotheke Dornach",
-              "detail": "Dornach, Dorneck-Thierstein",
-              "date": "2026-12-06T08:00:00.000Z"
-            },
-            {
-              "label": "Apotheke - Drogerie Kurz",
-              "detail": "Trimbach, Olten",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Weissenstein Apotheke",
-              "detail": "Langendorf, Solothurn",
-              "date": "2026-12-06T09:00:00.000Z"
-            }
-          ],
-          "sourceName": "Service officiel des pharmacies de garde",
-          "sourceUrl": "https://avso.ch/notfalldienst-apotheken/",
-          "updatedAt": "2026-12-06T03:32:04.590Z"
         },
         {
           "id": "aste-targhe",
@@ -904,7 +799,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     }
   }
 }

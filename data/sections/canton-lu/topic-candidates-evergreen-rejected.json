@@ -4,10 +4,6 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-lu::https://www.zentralplus.ch/verkehr-mobilitaet/beschwerde-blockiert-buslinie-von-luzern-nach-kriens-2915271": {
-      "section": "canton-lu",
-      "ts": 1796394864190
-    },
     "canton-lu::https://www.nau.ch/news/schweiz/im-kanton-luzern-ist-jede-funfte-person-im-pensionsalter-67209673": {
       "section": "canton-lu",
       "ts": 1796395409206
@@ -43,6 +39,10 @@
     "canton-lu::prespend-relevance:1c03afea:https://www.nau.ch/news/schweiz/kanton-luzern-zahlt-85-nester-der-asiatischen-hornisse-67210535#c44c26cd": {
       "section": "canton-lu",
       "ts": 1796503331242
+    },
+    "canton-lu::prespend-relevance:1c03afea:https://www.willisauerbote.ch/artikel/awg-luzern-finanzchef-soll-134-000-franken-veruntreut-haben#4b04fbb0": {
+      "section": "canton-lu",
+      "ts": 1796568034105
     }
   }
 }

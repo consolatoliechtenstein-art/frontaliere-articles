@@ -83,7 +83,8 @@
             "q": "When is the return to 7,5 minutes on line 48 expected?",
             "a": "From April 2026, due to delays, buses on the Bachgraben-Bahnhof St. Johann route run every 15 minutes during peak hours. BVB plans to restore the 7.5-minute interval by spring 2027. The road measures developed with Canton Basel-Stadt and the Municipality of Allschwil should be implemented by that spring, with service resuming after the spring holidays."
           }
-        ]
+        ],
+        "body1": "## TL;DR\n- From 13 December 2026 more services on the BVB lines.\n- Line 46 will pass through the new Grenzstrasse stop.\n- On line 48 the return to 7,5 minutes is planned in 2027.\n\n## Key facts\n- Operator: Basler Verkehrs-Betriebe (BVB)\n- Time change: 13 December 2026\n- Line 46: 20 minutes on weekends and weekdays from 20:00\n- New stop: Grenzstrasse\n- Line 48: return to 7.5 minutes expected by spring 2027\n\nAccording to Nau.ch, from the time change of 13 December 2026 the Basler Verkehrs-Betriebe (BVB) will increase the bus service and improve the connection with the Dreiländereck. The announcement concerns additional services on lines 34, 38, 42 and 48; line 46 will instead have a modified route between Badischer Bahnhof and Kleinhüningen. The communication therefore distinguishes the increase of services on the four lines from the route revision indicated for 46.\n\n### The route of 46\nBetween Badischer Bahnhof and Kleinhüningen, bus 46 will run via Signalstrasse, Otterbach Grenze, the new stop Grenzstrasse and Stücki. From Kleinhüningen the service will continue to the Dreiländereck. The BVB specify that the 20-minute frequency applies on weekends and on weekdays from 20.00. On the stretch to Kleinhüningen four stops are named, while the continuation towards the Dreiländereck refers to the next segment. The announced frequency has a defined time scope: it is not presented as a 20-minute interval for every hour and day.\n\nIn the overall picture, the change described for the 46 combines a new sequence of stops, a link to the Dreiländereck and a precise time interval. The other lines mentioned in the announcement are subject to additional runs, with distinct details reported by the news."
       },
       "de": {
         "title": "Basel: mehr Busfahrten ab dem 13. Dezember 2026",
@@ -120,7 +121,8 @@
             "q": "Quand le retour à une fréquence de 7,5 minutes sur la ligne 48 est-il prévu ?",
             "a": "Depuis avril 2026, en raison des retards, les bus circulent toutes les 15 minutes aux heures de pointe sur le tronçon Bachgraben-Bahnhof St. Johann. Les BVB prévoient de rétablir la fréquence de 7,5 minutes d’ici au printemps 2027. Les mesures routières élaborées avec le canton de Bâle-Ville et la commune d’Allschwil devraient être mises en œuvre d’ici ce printemps, l’offre étant rétablie après les vacances de printemps."
           }
-        ]
+        ],
+        "body3": "La ligne 48 a un calendrier distinct des changements prévus lors du changement d’horaire de décembre. Selon l’article, à partir d’avril 2026, en raison des retards, les bus entre Bachgraben et Bahnhof St. Johann circulent aux heures de pointe toutes les 15 minutes. Les BVB planifient le retour à une cadence de 7,5 minutes d’ici au printemps 2027 ; le service avec cet intervalle devrait reprendre après les vacances de printemps.\n\n### Les mesures indiquées pour la ligne 48\nLa comparaison arithmétique entre les deux intervalles est directe : 7,5 minutes représentent la moitié de 15. Cela concerne l’intervalle prévu entre les passages, et non le nombre total de courses sur l’ensemble de la journée, que la source ne chiffre pas. La réduction de l’intervalle annoncée concerne la liaison entre Bachgraben et Bahnhof St. Johann.\n\nPour rendre possible le retour à cette cadence, les BVB, le canton de Basel-Stadt et la commune d’Allschwil ont élaboré des mesures dans l’espace routier afin d’améliorer la stabilité du service. Leur mise en œuvre est prévue d’ici au printemps 2027 ; la communication relie cette phase au rétablissement de l’intervalle de 7,5 minutes après les vacances de printemps. Les interventions individuelles ne sont toutefois pas énumérées et aucun jour précis n’est indiqué pour l’application du nouvel intervalle. Pour consulter les contenus du site consacrés aux [transports publics](nav:transport)."
       }
     },
     "seo": {
@@ -140,24 +142,23 @@
       "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body1",
     "en.body2",
     "de.body1",
     "de.body3",
     "fr.body1",
-    "fr.body2",
-    "fr.body3"
+    "fr.body2"
   ],
   "createdAt": "2026-12-06T07:22:38.830Z",
-  "updatedAt": "2026-12-06T07:36:17.644Z",
+  "updatedAt": "2026-12-06T12:42:50.920Z",
   "verifiedAt": "2026-12-06T07:22:38.830Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
   "unverifiedFields": [
     "en.title",
     "en.excerpt",
+    "en.body1",
     "en.body3",
     "en.faq[0].q",
     "en.faq[0].a",
@@ -176,6 +177,7 @@
     "de.faq[2].a",
     "fr.title",
     "fr.excerpt",
+    "fr.body3",
     "fr.faq[0].q",
     "fr.faq[0].a",
     "fr.faq[1].q",

@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import {
   approvedAutoMergeSkipsMainMerge,
   branchRulesRequireUpToDate,
+  importantOpenOnHead,
+  openImportantFixerRouting,
+  openImportantMarker,
   parsePaginatedPullRequests,
   rebaseActionForLgtmPr,
 } from '../../scripts/ci/pr-autorebase.mjs';
@@ -184,4 +187,100 @@ test('wiring: il filtro precede il gate collisione, esclude lo stuck-red e legge
   assert.match(callSite, /mergeable: mc,/);
   assert.equal(SOURCE.split('`repos/${REPO}/rules/branches/main`').length - 1, 1, 'una sola lettura delle regole');
   assert.match(SOURCE, /_mainRequiresUpToDate !== undefined/);
+});
+
+// ── 🔴 Important aperto sulla HEAD: niente merge di main, la PR va al fixer ──
+
+const IMPORTANT_BODY = `<!-- REVIEW_INPUT_REVISION: ${REVISION} -->\n## Findings (Important: 1, Nit: 0)\n\n- scripts/x.mjs:10: 🔴 Important — [regression] rompe il contratto\n`;
+
+function redReview(overrides = {}) {
+  return review({ id: 10, submitted_at: '2026-12-06T10:12:00Z', body: IMPORTANT_BODY, ...overrides });
+}
+
+function open(overrides = {}) {
+  return importantOpenOnHead({ reviews: [redReview()], head: HEAD, reviewRevision: REVISION, ...overrides });
+}
+
+test('🔴 Important nell\'ultima review sulla HEAD: la PR e\' aperta, niente merge di main', () => {
+  assert.equal(open(), true);
+  // Anche con un `## LGTM` in coda: come nel gate, un Important reale resta bloccante.
+  assert.equal(open({ reviews: [redReview({ body: `${IMPORTANT_BODY}\n## LGTM\n` })] }), true);
+});
+
+test('senza Important aperto il comportamento resta identico: LGTM, nit, prosa e review mancanti non scattano', () => {
+  // `## LGTM` pulito sulla HEAD.
+  assert.equal(open({ reviews: [review()] }), false);
+  // Review bloccante ma senza Important (solo nit): non e' un caso di questo ramo.
+  const nit = review({ body: `<!-- REVIEW_INPUT_REVISION: ${REVISION} -->\n## Findings (Important: 0, Nit: 1)\n\n- 🟡 Nit: nome poco chiaro\n` });
+  assert.equal(open({ reviews: [nit] }), false);
+  // 🔴 Important citato in prosa di negazione, senza il marker del finding.
+  const prose = review({ body: `<!-- REVIEW_INPUT_REVISION: ${REVISION} -->\nZero 🔴 Important findings in questo giro.\n` });
+  assert.equal(open({ reviews: [prose] }), false);
+  // Nessuna review, API illeggibile, revisione body illeggibile.
+  assert.equal(open({ reviews: [] }), false);
+  assert.equal(open({ reviews: null }), false);
+  assert.equal(open({ reviewRevision: '' }), false);
+  // Review dell'Important sulla revisione di un altro body.
+  assert.equal(open({ reviewRevision: `body:${'d4'.repeat(32)}` }), false);
+  // Review ritirata o non inviata: non e' un verdetto.
+  assert.equal(open({ reviews: [redReview({ state: 'DISMISSED' })] }), false);
+  assert.equal(open({ reviews: [redReview({ state: 'PENDING' })] }), false);
+  // Review di un utente non gestito.
+  assert.equal(open({ reviews: [redReview({ user: { login: 'someone', type: 'User' } })] }), false);
+});
+
+test('Important gia\' corretto: fix pushato (HEAD nuova) o LGTM successivo sulla stessa HEAD restano sul percorso di prima', () => {
+  // Il fixer ha pushato: la HEAD e' cambiata e l\'Important e\' su un commit vecchio.
+  assert.equal(open({ reviews: [redReview({ commit_id: OLD_HEAD })] }), false);
+  // Review nuova sulla HEAD nuova con LGTM, Important vecchio sul commit precedente.
+  const fixedLgtm = review({ id: 11, submitted_at: '2026-12-06T10:40:00Z' });
+  assert.equal(open({ reviews: [redReview({ commit_id: OLD_HEAD }), fixedLgtm] }), false);
+  // Un LGTM piu' recente sulla stessa HEAD (Important chiuso proceduralmente) vince sull\'Important.
+  const laterLgtm = review({ id: 12, submitted_at: '2026-12-06T11:00:00Z' });
+  assert.equal(open({ reviews: [redReview(), laterLgtm] }), false);
+  assert.equal(open({ reviews: [laterLgtm, redReview()] }), false, 'conta submitted_at, non l\'ordine');
+  // Se invece il giro dopo il fix riporta un Important sulla HEAD nuova, si riapre.
+  const againRed = redReview({ id: 13, submitted_at: '2026-12-06T10:50:00Z' });
+  assert.equal(open({ reviews: [redReview({ commit_id: OLD_HEAD }), againRed] }), true);
+});
+
+test('instradamento al fixer: al piu\' un dispatch per HEAD, fail-closed su letture illeggibili', () => {
+  const route = (overrides = {}) => openImportantFixerRouting({ head: HEAD, fixerRuns: [], labels: [], ...overrides });
+  assert.equal(route().dispatch, true);
+  // Run su un\'altra HEAD (giro precedente del fixer): la HEAD attuale va comunque instradata.
+  assert.equal(route({ fixerRuns: [{ head_sha: OLD_HEAD, status: 'completed' }] }).dispatch, true);
+  // Qualunque run sulla HEAD, in volo o conclusa, vieta il secondo dispatch (niente loop, niente doppio fixer).
+  for (const status of ['queued', 'in_progress', 'completed', 'waiting']) {
+    assert.equal(route({ fixerRuns: [{ head_sha: HEAD.toUpperCase(), status }] }).dispatch, false, status);
+  }
+  assert.equal(route({ fixerRuns: [{ headSha: HEAD, status: 'completed' }] }).dispatch, false);
+  // Marker gia' scritto sul thread, needs-human (cap/escalation), lettura run fallita.
+  assert.equal(route({ alreadyRouted: true }).dispatch, false);
+  assert.equal(route({ labels: ['stale-review', 'needs-human'] }).dispatch, false);
+  assert.equal(route({ labels: [{ name: 'needs-human' }] }).dispatch, false);
+  assert.equal(route({ fixerRuns: null }).dispatch, false);
+  assert.equal(route({ head: '' }).dispatch, false);
+  assert.equal(openImportantMarker(HEAD), `<!-- AUTOREBASE_OPEN_IMPORTANT head=${HEAD.slice(0, 12)} -->`);
+});
+
+test('wiring: il ramo 🔴 aperto precede ogni merge di main (anche la risoluzione del conflitto) anche per lo stuck-red', () => {
+  const guard = SOURCE.indexOf('importantOpenOnHead({ reviews: prReviews, head, reviewRevision })');
+  const conflict = SOURCE.indexOf("if (mc === 'CONFLICTING') {");
+  const approved = SOURCE.indexOf('const approvedSkip = approvedAutoMergeSkipsMainMerge(');
+  const merges = [...SOURCE.matchAll(/'merge', '--no-edit', 'origin\/main'/g)].map((m) => m.index);
+  assert.equal(merges.length, 2, 'i due merge di main: conflitto additivo e percorso MERGEABLE');
+  assert.ok(guard > 0 && conflict > guard, 'prima della gestione del conflitto');
+  assert.ok(approved > guard, 'prima del filtro delle PR approvate');
+  for (const at of merges) assert.ok(at > guard, 'prima di ogni merge di main');
+  // Nessuna esenzione: nemmeno lo stuck-red, il cui percorso termina in un merge di main.
+  assert.match(SOURCE.slice(guard - 10, guard), /if \($/);
+  assert.doesNotMatch(SOURCE.slice(guard - 80, guard + 80), /stuckRedReason/);
+  const branch = SOURCE.slice(guard, SOURCE.indexOf('// CONFLITTO con main: va gestito PRIMA dello skip wave-11'));
+  // HEAD e body riletti subito prima del dispatch.
+  assert.match(branch, /if \(!reviewInputContextStillCurrent\(num, head, reviewRevision\)\) \{[\s\S]*?return;\s+\}\s+routeOpenImportantToFixer\(num, branch, head, labels\);\s+return;/);
+  // Nessuna scrittura sul branch dentro il ramo: ne' merge, ne' push.
+  assert.doesNotMatch(branch, /pushBranch|'merge'|git\(/);
+  // Un solo dispatch del fixer, con il numero della PR come input `pr` del workflow.
+  assert.equal(SOURCE.split("'pr-redflag-fixer.yml', '--ref', branch, '-f', `pr=${num}`").length - 1, 1);
+  assert.match(SOURCE, /actions\/workflows\/pr-redflag-fixer\.yml\/runs\?branch=/);
 });

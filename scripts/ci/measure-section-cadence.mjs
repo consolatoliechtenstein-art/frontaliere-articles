@@ -2248,20 +2248,69 @@ export async function collectM6Supplement(endDate, {
   };
 }
 
-function pilotSections() {
-  const profile = readJson('generator/data/canton-sections.json');
+/** `items7d` e' una misura di una settimana: dopo questa soglia il report la segnala scaduta. */
+export const ITEMS7D_STALE_AFTER_DAYS = 7;
+/** Una data di misura nel futuro oltre questa tolleranza (fuso, orologio) non e' affidabile: e' scaduta. */
+export const ITEMS7D_FUTURE_TOLERANCE_DAYS = 1;
+
+/** La prima data credibile di una misura di `items7d`: un anno prima del 2000 e' un valore sbagliato, non una misura. */
+const ITEMS7D_MIN_YEAR = 2000;
+
+/**
+ * Una data di CALENDARIO YYYY-MM-DD credibile: «2026-99-99» e «2026-02-30» non lo sono, e nemmeno
+ * un anno prima di `ITEMS7D_MIN_YEAR` (`Date.UTC` rimappa gli anni 0000-0099 in 1900-1999: si
+ * costruisce la data con `setUTCFullYear`, che non lo fa).
+ */
+function isCalendarDate(text) {
+  // Solo una STRINGA: un array con un valore o un numero non e' una data, e `split` lancerebbe.
+  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(text)) return false;
+  const [year, month, day] = text.split('-').map(Number);
+  if (year < ITEMS7D_MIN_YEAR) return false;
+  const parsed = new Date(0);
+  parsed.setUTCFullYear(year, month - 1, day);
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+}
+
+function wholeDaysBetween(fromDate, toDate) {
+  return Math.round((Date.parse(`${toDate}T00:00:00Z`) - Date.parse(`${fromDate}T00:00:00Z`)) / 86_400_000);
+}
+
+/**
+ * I tre piloti per `items7d`. `items7d` del profilo e' una misura STATICA presa nel giorno
+ * `verifiedAt` della fonte: il report la presenta con la data di misura (`measuredAt`, la piu'
+ * vecchia fra le fonti che hanno il valore) e la sua eta' rispetto a `referenceDate` (`ageDays`).
+ * `stale` e' vero quando la misura ha piu' di `ITEMS7D_STALE_AFTER_DAYS` giorni, quando e' nel futuro
+ * oltre `ITEMS7D_FUTURE_TOLERANCE_DAYS`, quando manca o non e' una data di calendario: non si
+ * presenta come corrente cio' che non si sa datare. Un aggregato e' fresco solo se TUTTE le sue
+ * misure lo sono (fail-closed): una sola `verifiedAt` mancante o non valida azzera `measuredAt` e lo
+ * marca `stale`. `incomplete` e' vero se una fonte non ha il valore (il totale e' una somma
+ * parziale). Sul podio le sezioni con misura corrente precedono quelle `stale`, e a parita' di
+ * fascia le complete precedono le `incomplete`: le scadute o parziali restano elencate solo se
+ * servono a riempire i tre posti.
+ *
+ * @param {{cantons: object[]}} [profile] @param {string} [referenceDate] YYYY-MM-DD
+ */
+export function pilotSections(profile = readJson('generator/data/canton-sections.json'), referenceDate = new Date().toISOString().slice(0, 10)) {
   return profile.cantons
     .map((section) => {
       const sources = Array.isArray(section.newsSources) ? section.newsSources : [];
-      const items7d = sources.reduce((sum, source) => sum + (Number.isFinite(source.items7d) ? source.items7d : 0), 0);
+      const measured = sources.filter((source) => Number.isFinite(source.items7d));
+      const items7d = measured.reduce((sum, source) => sum + source.items7d, 0);
+      const dates = measured.map((source) => source.verifiedAt);
+      const measuredAt = dates.length > 0 && dates.every(isCalendarDate) ? [...dates].sort()[0] : null;
+      const ageDays = measuredAt && isCalendarDate(referenceDate) ? wholeDaysBetween(measuredAt, referenceDate) : null;
       return {
         section: `canton-${String(section.code).toLowerCase()}`,
         items7d,
+        measuredAt,
+        ageDays,
+        stale: ageDays === null || ageDays > ITEMS7D_STALE_AFTER_DAYS || ageDays < -ITEMS7D_FUTURE_TOLERANCE_DAYS,
+        incomplete: measured.length < sources.length,
         sources: sources.length,
-        sourcesMissingItems7d: sources.filter((source) => !Number.isFinite(source.items7d)).length,
+        sourcesMissingItems7d: sources.length - measured.length,
       };
     })
-    .sort((a, b) => b.items7d - a.items7d || a.section.localeCompare(b.section))
+    .sort((a, b) => Number(a.stale) - Number(b.stale) || Number(a.incomplete) - Number(b.incomplete) || b.items7d - a.items7d || a.section.localeCompare(b.section))
     .slice(0, 3);
 }
 
@@ -2597,7 +2646,7 @@ async function collectBaseline(args) {
       m6DedupRuntimeLogCoverage: m6RuntimeLogCoverageBySection,
       pageVerificationFailures: topFailures(pageResults),
     },
-    pilots: pilotSections(),
+    pilots: pilotSections(undefined, args.to),
     actionsCapacity: capacity,
     M3Summary: {
       fastPublishRunsCreated: publish.runCount,

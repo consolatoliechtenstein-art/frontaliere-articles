@@ -30,7 +30,7 @@ import { parseArticleUrlSlugs } from '../../../../engine/shared/articleReaderSou
 import { CANONICAL_OVERRIDE_FILES } from '../../../../engine/shared/canonicalOverrideFiles.mjs';
 import { CANTON_HUB_TOPIC_CLUSTERS, cantonHubTopicForCluster } from '../../../../engine/shared/cantonSectionCopy.mjs';
 import { CANTON_HUB_TOPIC_KEYS } from '../../../../engine/shared/cantonArticleSectionCore.generated.mjs';
-import { sectionSourceSurfaces } from '../../../../scripts/lib/corpus-sections.mjs';
+import { articleRowHasLocale, sectionSourceSurfaces } from '../../../../scripts/lib/corpus-sections.mjs';
 import { sectionWriteSurfaces } from '../../../../scripts/lib/article-surfaces.mjs';
 import { readTopLevelString, scanTopLevelArticleRecords } from '../../../../scripts/lib/article-registry-reader.mjs';
 import { isReservedPublishedSlug } from '../../../../scripts/lib/published-slug-guard.mjs';
@@ -97,6 +97,16 @@ export function sectionLandingPath(section, locale) {
   return locale === 'it' ? `/${slug}/` : `/${locale}/${slug}/`;
 }
 
+/**
+ * L'articolo ha una pagina in `locale`: stessa regola `articleRowHasLocale` degli
+ * altri lettori (corpus-sections.mjs). Un articolo pubblicato in parte (decisione
+ * 17) e' «presente nelle sole lingue disponibili»: le chiavi di `slug`, `title` ed
+ * `excerpt` esistono solo per quelle. Un articolo completo le ha tutte.
+ */
+export function articleHasHubLocale(article, locale) {
+  return typeof article?.slug?.[locale] === 'string' && article.slug[locale] !== '';
+}
+
 /** URL radice-relativo (con slash finale) di un articolo nella SUA sezione. */
 export function articleUrl(article, locale) {
   return `${sectionLandingPath(article.section, locale)}${article.slug[locale]}/`;
@@ -147,11 +157,16 @@ export function loadSectionArticles(root, section) {
     // Una data impossibile nel registro non diventa la data di una news promossa.
     if (!date || !Number.isFinite(dateMs(date))) continue;
     const slug = slugs[id];
-    if (!slug || HUB_LOCALES.some((l) => typeof slug[l] !== 'string' || !slug[l] || isReservedPublishedSlug(slug[l]))) continue;
+    // Le lingue dell'articolo sono quelle con uno slug nella riga (l'italiano e'
+    // obbligatorio): una lingua assente non scarta l'articolo, lo restringe.
+    if (!slug || !articleRowHasLocale(slug, 'it')) continue;
+    const locales = HUB_LOCALES.filter((l) => articleRowHasLocale(slug, l));
+    if (locales.some((l) => isReservedPublishedSlug(slug[l]))) continue;
     if (shadowed.has(slug.it)) continue;
-    const title = Object.fromEntries(HUB_LOCALES.map((l) => [l, String(meta[l].get(`blog.article.${id}.title`) ?? '').trim()]));
-    if (HUB_LOCALES.some((l) => !title[l])) continue;
-    const excerpt = Object.fromEntries(HUB_LOCALES.map((l) => [l, String(meta[l].get(`blog.article.${id}.excerpt`) ?? '').trim()]));
+    // Una lingua con slug ma senza titolo resta un difetto: l'articolo si scarta.
+    const title = Object.fromEntries(locales.map((l) => [l, String(meta[l].get(`blog.article.${id}.title`) ?? '').trim()]));
+    if (locales.some((l) => !title[l])) continue;
+    const excerpt = Object.fromEntries(locales.map((l) => [l, String(meta[l].get(`blog.article.${id}.excerpt`) ?? '').trim()]));
     let sidecar = null;
     const raw = readIfExists(path.join(sidecarDir, `${id}.json`));
     if (raw != null) {
@@ -170,7 +185,7 @@ export function loadSectionArticles(root, section) {
       cantons: [...new Set([...(ownCanton ? [ownCanton] : []), ...labelled])],
       title,
       excerpt,
-      slug: Object.fromEntries(HUB_LOCALES.map((l) => [l, slug[l]])),
+      slug: Object.fromEntries(locales.map((l) => [l, slug[l]])),
       quality: sidecarQuality(sidecar),
     });
   }
@@ -208,6 +223,8 @@ export function keywordTopicScore(article, topicConfig) {
   let requiredHit = !topicConfig.requiredTerms;
   let excluded = false;
   for (const locale of HUB_LOCALES) {
+    // Una lingua che l'articolo non ha (pubblicazione parziale) non ha ne' titolo ne' estratto.
+    if (article.title?.[locale] === undefined && article.excerpt?.[locale] === undefined) continue;
     const terms = topicConfig.terms?.[locale] ?? [];
     const requiredTerms = topicConfig.requiredTerms?.[locale] ?? [];
     const inTitle = Math.min(2, termHits(article.title[locale], terms));
@@ -235,7 +252,8 @@ export function filterUniqueCuratedCandidates(candidates) {
   const seenUrls = new Map(HUB_LOCALES.map((locale) => [locale, new Set()]));
   return candidates.filter(({ article }) => {
     const key = titleKey(article.title.it);
-    const localizedUrls = HUB_LOCALES.map((locale) => [locale, articleUrl(article, locale)]);
+    const localizedUrls = HUB_LOCALES.filter((locale) => articleHasHubLocale(article, locale))
+      .map((locale) => [locale, articleUrl(article, locale)]);
     if (seenTitles.has(key) || localizedUrls.some(([locale, url]) => seenUrls.get(locale).has(url))) return false;
     seenTitles.add(key);
     for (const [locale, url] of localizedUrls) seenUrls.get(locale).add(url);

@@ -30,7 +30,13 @@
  *   - COME si ammette una notizia: lessico nazionale + termini tedeschi e
  *     francesi (le fonti cantonali non sono italiane) + nome del cantone;
  *     cronaca locale solo se NEL cantone (`isInCantonArea` di P6a) e con
- *     impatto pratico (chiusure, deviazioni, servizi interrotti).
+ *     impatto pratico (chiusure, deviazioni, servizi interrotti). Unica
+ *     eccezione, per decisione del proprietario del 2026-12-05: canton-ti
+ *     ammette anche cronaca, sport, cultura ed eventi del solo Ticino, senza
+ *     impatto pratico, come la sezione frontaliere dal 2026-09-25
+ *     (`localNews`, lib/local-news.mjs). Pre-spend, selezione, REGOLA #0 e
+ *     fact-check leggono lo STESSO flag, e gli altri 23 cantoni restano come
+ *     prima.
  *
  * Il pool evergreen generico NON vale per i cantoni: i suoi temi sono
  * frontalieri/Ticino o nazionali, e gli evergreen cantonali sono gli hub di P10.
@@ -52,6 +58,7 @@ import {
 import { corpusPath } from './corpus-paths.mjs';
 import { buildSourceDomainMap, isInCantonArea, registrableHost } from './canton-classifier.mjs';
 import { hasCantonNewsAnchor, maskForeignToponymMentions } from './canton-news-anchor.mjs';
+import { isTicinoLocalNews, isTicinoLocalNewsSection, restrictTextToTicino } from './local-news.mjs';
 
 const DATA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data');
 
@@ -806,22 +813,41 @@ export function buildCantonProfile(section, deps) {
     const lower = String(text || '').toLowerCase();
     return list.reduce((acc, k) => acc + (lower.split(k).length - 1), 0);
   };
-  const isLocalArea = (text) => Boolean(text) && inArea(code, String(text));
+  // Cronaca, sport, cultura ed eventi locali SENZA impatto pratico: solo per le
+  // sezioni di `TICINO_LOCAL_NEWS_SECTIONS` (canton-ti, decisione del
+  // proprietario del 2026-12-05) e solo per il Ticino, mai per le province
+  // italiane (a differenza della sezione frontaliere). Gli altri cantoni no.
+  const localNews = isTicinoLocalNewsSection(section);
+  // canton-ti: il testo che decide se una notizia e' del Ticino e' SEMPRE quello ristretto
+  // (`restrictTextToTicino`, un solo passaggio): «Ticino» dentro un toponimo italiano o il
+  // fiume (Marano Ticino) e gli omonimi di confine senza segno chiuso (Gaggiolo, Ponte
+  // Tresa) non sono Ticino. Nessun punto di decisione legge il testo grezzo. Gli altri
+  // cantoni leggono il testo cosi' com'e'.
+  const scoped = (text) => (localNews ? restrictTextToTicino(String(text ?? '')) : text);
+  const isLocalArea = (text) => Boolean(text) && inArea(code, String(scoped(text)));
   const hasPracticalImpact = (text) => termHits(text, PRACTICAL_IMPACT_TERMS) > 0;
-  const hasFrontalieriSignal = (text) => termHits(text, FRONTALIERI_TERMS) > 0;
-  /** Cronaca locale ammessa: NEL cantone e con impatto pratico. */
-  const localAdmits = (text) => isLocalArea(text) && hasPracticalImpact(text);
-  const countTopical = (text) => nationalHits(text, nationalTopical) + termHits(text, topicalTerms);
-  const countAdmission = (text) => nationalHits(text, nationalAdmission) + termHits(text, topicalTerms);
+  const hasFrontalieriSignal = (text) => termHits(scoped(text), FRONTALIERI_TERMS) > 0;
+  /** Cronaca locale ammessa: NEL cantone e con impatto pratico (o, in canton-ti, cronaca locale del Ticino). */
+  // Ogni predicato legge il testo GREZZO e lo restringe da se': `isLocalArea`,
+  // `hasFrontalieriSignal` e `isTicinoLocalNews` lo fanno dentro, qui nessuno ripassa
+  // testo gia' ristretto (niente doppia applicazione).
+  const localAdmits = (text) => (isLocalArea(text) && hasPracticalImpact(scoped(text)))
+    || (localNews && isTicinoLocalNews(String(text ?? '')));
+  const countTopical = (text) => nationalHits(scoped(text), nationalTopical) + termHits(scoped(text), topicalTerms);
+  const countAdmission = (text) => nationalHits(scoped(text), nationalAdmission) + termHits(scoped(text), topicalTerms);
   const sourcePathTokens = cantonSourcePathTokens(code);
-  const hasSourceGroundedLocalEvidence = (text, sourceUrl, cantonFilterBy) => {
+  const hasSourceGroundedLocalEvidence = (rawText, sourceUrl, cantonFilterBy) => {
     if (String(cantonFilterBy || '').trim().toUpperCase() === code) return true;
     // Un toponimo ambiguo che l'ancora nuova ha escluso come estero («Neuenburg am Rhein», «Stadt
     // Freiburg im Breisgau») non rientra dal percorso legacy: `isInCantonArea` lo leggerebbe come il
     // cantone («Neuenburg» senza guardia, «Stadt» come contesto). Il testo mascherato vale per le tre
     // prove sul testo; il filtro della fonte (sopra) e l'ancora di fonte (sotto) restano indipendenti.
-    const evidenceText = maskForeignToponymMentions(code, text);
-    if (isLocalArea(evidenceText) || termHits(evidenceText, institutionNames) > 0 || hasFrontalieriSignal(evidenceText)) return true;
+    const evidenceText = maskForeignToponymMentions(code, rawText);
+    if (isLocalArea(evidenceText) || termHits(scoped(evidenceText), institutionNames) > 0 || hasFrontalieriSignal(evidenceText)) return true;
+    // canton-ti: the local-news reader that admits («l'Ambrì batte il Lugano»: a
+    // club, which the canton matcher does not read as a place) anchors too, or the
+    // scan would drop what the admission lets through.
+    if (localNews && isTicinoLocalNews(String(rawText ?? ''))) return true;
     const configuredSource = sourceUrlCanonicalKey(sourceUrl);
     // The publisher's host alone is not evidence about the candidate.
     if (!configuredSource || sourceUrlMap().get(configuredSource) !== code) return false;
@@ -840,6 +866,7 @@ export function buildCantonProfile(section, deps) {
     languages: Object.freeze([...(profile.languages || [])]),
     frontalieriContext: String(profile.frontalieriContext || ''),
     dailyBudget: profile.dailyBudget,
+    localNews,
     topicalTerms,
     // Rami del generatore (create-article.mjs legge QUESTI, non il nome).
     // Niente pool discovery/Google News, niente ranker sulla domanda GSC
@@ -881,7 +908,8 @@ export function buildCantonProfile(section, deps) {
      */
     anchors(text, _url, sourceUrl, cantonFilterBy) {
       return hasSourceGroundedLocalEvidence(text, sourceUrl, cantonFilterBy)
-        || hasCantonNewsAnchor(code, text);
+        // Come ogni punto di decisione di canton-ti: mai il testo grezzo («Marano Ticino» non e' Ticino).
+        || hasCantonNewsAnchor(code, String(scoped(text) ?? ''));
     },
   });
 }
@@ -961,19 +989,58 @@ function compactPublishedDigest(value, maxExcerptChars) {
   }).join('\n');
 }
 
+/**
+ * I frammenti di prompt che dicono quale cronaca locale la sezione ammette.
+ * Una sola sorgente per i quattro giudici (classifier pre-spend, selezione,
+ * REGOLA #0 e fact-check punto 11): con `localNews` ammettono la cronaca locale
+ * del cantone anche senza impatto pratico, senza `localNews` solo con impatto
+ * pratico. Se un giudice leggesse l'altra versione, si ripeterebbe la
+ * contraddizione della #189: un gate ammette, un altro rigetta.
+ *
+ * @param {{ cantonName: string, localNews?: boolean }} p
+ */
+export function cantonLocalNewsText(p) {
+  const name = p.cantonName;
+  if (p.localNews === true) {
+    return Object.freeze({
+      /** Voce dell'elenco «rilevante» (classifier, selezione). */
+      relevant: `Cronaca locale del Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi che avvengono nel Canton ${name}, anche senza impatto pratico e senza un nesso con i frontalieri (decisione del proprietario del 2026-12-05). Per lo sport conta la squadra o l'atleta del Ticino: una partita o una gara fra squadre e atleti estranei al Ticino, giocata solo in Ticino, non lo è.`,
+      /** Voce dell'elenco «non rilevante» del classifier. */
+      notRelevant: `Cronaca, incidenti, sport, cultura ed eventi FUORI dal Canton ${name}, comprese le province italiane di confine, e lo sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino`,
+      /** Cosa il classifier scarta come gossip. */
+      gossip: 'Gossip, intrattenimento e necrologi',
+      /** Criterio 5 della selezione. */
+      selection: `CRONACA LOCALE: cronaca nera, incidenti, sport, cultura ed eventi che avvengono nel Canton ${name} sono ammessi anche senza impatto pratico; a parità di rilievo preferisci i punti 1-3. Niente cronaca di altri cantoni o delle province italiane, niente gossip; per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`,
+      /** Esempio di nesso reale per REGOLA #0 e fact-check. */
+      realLink: `cronaca locale NEL Canton ${name} (cronaca nera, incidenti stradali, sport, cultura ed eventi), anche senza impatto pratico, purché i fatti siano documentati dalla fonte; per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`,
+      /** Cosa REGOLA #0 e fact-check NON accettano. */
+      notRealLink: `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino, fatti di altri cantoni o paesi senza ricadute sul cantone, gossip`,
+    });
+  }
+  return Object.freeze({
+    relevant: `Cronaca locale SOLO se avviene nel Canton ${name} E ha un impatto pratico (strada chiusa, deviazione, servizio interrotto, evacuazione).`,
+    notRelevant: 'Cronaca nera, incidenti, sport, cultura ed eventi senza impatto pratico su chi vive o lavora nel cantone',
+    gossip: 'Gossip, intrattenimento, necrologi, risultati sportivi',
+    selection: 'CRONACA: solo se avviene nel cantone E ha un impatto pratico (strada chiusa, servizio interrotto); niente cronaca nera, sport o gossip fini a sé stessi',
+    realLink: 'cronaca locale nel cantone con un impatto pratico documentato dalla fonte',
+    notRealLink: 'cronaca nera, sport, cultura ed eventi senza impatto pratico, notizie di altri cantoni o paesi senza ricadute sul cantone, gossip',
+  });
+}
+
 /** Il prompt del classifier pre-spend (stessa forma di risposta delle storiche). */
 export function cantonClassifierPrompt(p, { headline, sourceHint, summary }) {
+  const local = cantonLocalNewsText(p);
   return `Sei un editor del sito frontaliereticino.ch, sezione del Canton ${p.cantonName}: informa chi VIVE o LAVORA nel Canton ${p.cantonName}, frontalieri compresi.
 ${contextLine(p)}
-È RILEVANTE: lavoro e salari nel cantone (assunzioni, licenziamenti, chiusure, contratti), fisco cantonale e imposta alla fonte, AVS/LPP, premi cassa malati e sussidi, permessi (B, G), decisioni del governo e del parlamento cantonale, preventivo e servizi pubblici, casa e affitti, mobilità e trasporti nel cantone (strade, cantieri, chiusure, treni e bus, valichi), economia e imprese del cantone, temi dei frontalieri che lavorano nel cantone. Cronaca locale SOLO se avviene nel Canton ${p.cantonName} E ha un impatto pratico (strada chiusa, deviazione, servizio interrotto, evacuazione).
+È RILEVANTE: lavoro e salari nel cantone (assunzioni, licenziamenti, chiusure, contratti), fisco cantonale e imposta alla fonte, AVS/LPP, premi cassa malati e sussidi, permessi (B, G), decisioni del governo e del parlamento cantonale, preventivo e servizi pubblici, casa e affitti, mobilità e trasporti nel cantone (strade, cantieri, chiusure, treni e bus, valichi), economia e imprese del cantone, temi dei frontalieri che lavorano nel cantone. ${local.relevant}
 
 ${cantonSourceGroundingRule(p.cantonName)}
 
 NON è rilevante:
-- Cronaca nera, incidenti, sport, cultura ed eventi senza impatto pratico su chi vive o lavora nel cantone
+- ${local.notRelevant}
 - Notizie di altri cantoni o di altri paesi senza ricadute sul Canton ${p.cantonName}
 - Notizie nazionali senza un nesso concreto dichiarato nel titolo o nel sommario con il Canton ${p.cantonName} o i suoi frontalieri. Il dominio locale della testata non costituisce un nesso.
-- Gossip, intrattenimento, necrologi, risultati sportivi
+- ${local.gossip}
 
 La fonte può essere in tedesco, francese o italiano: giudica il contenuto, non la lingua.
 
@@ -985,6 +1052,7 @@ relevant=<yes|no>; reason=<una frase di massimo 15 parole>`;
 
 /** Il prompt di selezione della headline (stesso protocollo H<n> delle storiche). */
 export function cantonHeadlineSelectionPrompt(p, { headlineList, recentArticles, jsonQuoteSafetyRule, summaries = [] }) {
+  const local = cantonLocalNewsText(p);
   const compactHeadlineList = compactCantonCandidateList(headlineList, summaries);
   const compactRecentArticles = compactPublishedDigest(recentArticles, CANTON_PROMPT_PUBLISHED_EXCERPT_MAX_CHARS);
   return `Sei un editor del sito frontaliereticino.ch, sezione del Canton ${p.cantonName}.
@@ -1003,7 +1071,7 @@ ${cantonSourceGroundingRule(p.cantonName)}
 2. FRONTALIERI: a parità di impatto, preferisci le notizie che toccano chi attraversa il confine per lavorare nel cantone
 3. NOVITÀ: notizie recenti con un fatto concreto (decisione, dato, scadenza, cambiamento)
 4. ⚠️ NO DUPLICATI (CRITICO): non scegliere MAI un tema già coperto dagli articoli già pubblicati
-5. CRONACA: solo se avviene nel cantone E ha un impatto pratico (strada chiusa, servizio interrotto); niente cronaca nera, sport o gossip fini a sé stessi
+5. ${local.selection}
 6. LINGUA: le fonti possono essere in tedesco o francese; l'articolo sarà scritto in italiano
 
 ${jsonQuoteSafetyRule}
@@ -1022,24 +1090,16 @@ Rispondi con un JSON object (no markdown, no code fences). Usa la CHIAVE della h
  */
 export function cantonPromptLines(p) {
   const name = p.cantonName;
-  return Object.freeze({
-    scanLabel: `🔍 Scansione fonti del Canton ${name} (${p.section})...\n`,
-    phase1Label: `🤖 Fase 1: Ricerca articolo da fonti del Canton ${name}...\n`,
-    lexiconLabel: `cantonale: ${p.section} — lessico nazionale + termini DE/FR + istituzioni del Canton ${name}`,
-    anchorLabel: `nessun luogo del Canton ${name}, nessuna fonte del cantone, nessun segnale frontalieri`,
-    factCheckPersona: `Sei un fact-checker senior specializzato in affari del Canton ${name} e della Svizzera (fiscalità cantonale e federale, mercato del lavoro, assicurazioni sociali, frontalieri), per un pubblico che vive o lavora nel cantone.`,
-    factCheckRelevance: (isEvergreen) => `11. **RILEVANZA TOPICA PER IL CANTON ${name.toUpperCase()} (CRITICO)**: L'articolo deve avere un nesso REALE, SPECIFICO e VERIFICABILE con la vita di chi vive o lavora nel Canton ${name}, frontalieri compresi. Sono nessi reali: lavoro e salari nel cantone, fisco cantonale e imposta alla fonte, AVS/LPP/LAMal e premi, permessi B/G, decisioni del governo e del parlamento cantonale, preventivo e servizi pubblici, casa e affitti, mobilità e trasporti nel cantone (chiusure, cantieri, orari), economia e imprese del cantone, cronaca locale nel cantone con un impatto pratico documentato dalla fonte.
-
-   ${cantonSourceGroundingRule(name)}
-
-   ${isEvergreen ? '' : 'NON sono nessi reali (segnala "critical" come "rilevanza_topica"): cronaca nera, sport, cultura ed eventi senza impatto pratico, notizie di altri cantoni o paesi senza ricadute sul cantone, gossip.'}
-
-   SEGNALE D'ALLARME (= "critical: rilevanza_topica"): forzare «implicazioni per i frontalieri» o consigli generici ("consulta un avvocato", "verifica l'assicurazione") su un fatto che la fonte non collega al cantone.
-
-   ${isEvergreen ? '' : "Se l'articolo è un commento generico attaccato a una notizia SENZA nesso concreto con chi vive o lavora nel cantone, il verdetto è FAIL."}`,
-    systemRoleLine: `You write for "Frontaliere Ticino" (frontaliereticino.ch), Canton ${name} section — news that matters to people who live or work in the canton (including cross-border commuters): jobs and wages, cantonal tax and withholding tax, social insurance, permits, cantonal government decisions, housing, mobility and public services. The source may be in German or French: write the article in Italian. Based on the following source, write a blog article.`,
-    reachLine: `- Spiega soltanto relazioni o confronti documentati che riguardano chi vive o lavora nel Canton ${name}; non inventare cambiamenti, conseguenze o consigli quando la fonte non li documenta`,
-    topicalRelevanceGate: `═══ REGOLA #0 — GATE DI RILEVANZA TOPICA (BLOCCANTE — PRIMA DI TUTTO) ═══
+  const local = cantonLocalNewsText(p);
+  const topicalRelevanceGate = (localNewsSource = false) => {
+    const allowLocalNews = p.localNews === true && localNewsSource === true;
+    const localLine = allowLocalNews
+      ? `Cronaca locale NEL Canton ${name}: cronaca nera, incidenti stradali, sport, cultura ed eventi, anche senza impatto pratico (decisione del proprietario del 2026-12-05); per lo sport conta la squadra o l'atleta del Canton ${name}, non la sola sede`
+      : 'Cronaca locale NEL cantone con un impatto pratico documentato (strada chiusa, servizio interrotto, evacuazione)';
+    const nonRealLine = allowLocalNews
+      ? `cronaca, sport, cultura ed eventi FUORI dal Canton ${name}, sport fra squadre e atleti estranei al Canton ${name} giocato solo in Ticino, fatti di altri cantoni o paesi senza ricadute sul cantone.`
+      : 'cronaca nera, sport, cultura ed eventi senza impatto pratico, fatti di altri cantoni o paesi senza ricadute sul cantone.';
+    return `═══ REGOLA #0 — GATE DI RILEVANZA TOPICA (BLOCCANTE — PRIMA DI TUTTO) ═══
 
 Prima di scrivere, valuta se la fonte ha un nesso REALE e VERIFICABILE con chi vive o lavora nel Canton ${name}, frontalieri compresi. Esempi di nesso reale:
 - Lavoro nel cantone: assunzioni, licenziamenti, chiusure, salari, contratti collettivi
@@ -1047,17 +1107,36 @@ Prima di scrivere, valuta se la fonte ha un nesso REALE e VERIFICABILE con chi v
 - Governo e parlamento cantonale: leggi, preventivo, servizi pubblici
 - Casa e affitti, costo della vita nel cantone
 - Mobilità: strade, cantieri, chiusure, deviazioni, treni e bus, valichi di confine
-- Cronaca locale NEL cantone con un impatto pratico documentato (strada chiusa, servizio interrotto, evacuazione)
+- ${localLine}
 ${contextLine(p)}
 ${cantonSourceGroundingRule(name)}
-NON sono nesso reale: cronaca nera, sport, cultura ed eventi senza impatto pratico, fatti di altri cantoni o paesi senza ricadute sul cantone.
+NON sono nesso reale: ${nonRealLine}
 
 Se il nesso NON c'è, RIFIUTATI e restituisci SOLTANTO:
 {
   "abort_topical_relevance": true,
   "reason": "<1-2 frasi: perché la fonte non ha un nesso reale con chi vive o lavora nel Canton ${name}>"
 }
-NON inventare un angolo "implicazioni per i frontalieri" né consigli generici al posto del nesso.`,
+NON inventare un angolo "implicazioni per i frontalieri" né consigli generici al posto del nesso.`;
+  };
+  return Object.freeze({
+    scanLabel: `🔍 Scansione fonti del Canton ${name} (${p.section})...\n`,
+    phase1Label: `🤖 Fase 1: Ricerca articolo da fonti del Canton ${name}...\n`,
+    lexiconLabel: `cantonale: ${p.section} — lessico nazionale + termini DE/FR + istituzioni del Canton ${name}`,
+    anchorLabel: `nessun luogo del Canton ${name}, nessuna fonte del cantone, nessun segnale frontalieri`,
+    factCheckPersona: `Sei un fact-checker senior specializzato in affari del Canton ${name} e della Svizzera (fiscalità cantonale e federale, mercato del lavoro, assicurazioni sociali, frontalieri), per un pubblico che vive o lavora nel cantone.`,
+    factCheckRelevance: (isEvergreen) => `11. **RILEVANZA TOPICA PER IL CANTON ${name.toUpperCase()} (CRITICO)**: L'articolo deve avere un nesso REALE, SPECIFICO e VERIFICABILE con la vita di chi vive o lavora nel Canton ${name}, frontalieri compresi. Sono nessi reali: lavoro e salari nel cantone, fisco cantonale e imposta alla fonte, AVS/LPP/LAMal e premi, permessi B/G, decisioni del governo e del parlamento cantonale, preventivo e servizi pubblici, casa e affitti, mobilità e trasporti nel cantone (chiusure, cantieri, orari), economia e imprese del cantone, ${local.realLink}.
+
+   ${cantonSourceGroundingRule(name)}
+
+   ${isEvergreen ? '' : `NON sono nessi reali (segnala "critical" come "rilevanza_topica"): ${local.notRealLink}.`}
+
+   SEGNALE D'ALLARME (= "critical: rilevanza_topica"): forzare «implicazioni per i frontalieri» o consigli generici ("consulta un avvocato", "verifica l'assicurazione") su un fatto che la fonte non collega al cantone.
+
+   ${isEvergreen ? '' : "Se l'articolo è un commento generico attaccato a una notizia SENZA nesso concreto con chi vive o lavora nel cantone, il verdetto è FAIL."}`,
+    systemRoleLine: `You write for "Frontaliere Ticino" (frontaliereticino.ch), Canton ${name} section — news that matters to people who live or work in the canton (including cross-border commuters): jobs and wages, cantonal tax and withholding tax, social insurance, permits, cantonal government decisions, housing, mobility and public services. The source may be in German or French: write the article in Italian. Based on the following source, write a blog article.`,
+    reachLine: `- Spiega soltanto relazioni o confronti documentati che riguardano chi vive o lavora nel Canton ${name}; non inventare cambiamenti, conseguenze o consigli quando la fonte non li documenta`,
+    topicalRelevanceGate,
     styleColorLine: `Colore locale: comuni, enti e istituzioni del Canton ${name} (governo e parlamento cantonale, uffici cantonali) citati dalla fonte; cifre in CHF.`,
     systemRoleQualifier: `di affari del Canton ${name}`,
     expandPersona: `Sei un giornalista esperto di affari del Canton ${name} (lavoro, fisco, servizi, mobilità).`,

@@ -103,7 +103,8 @@
             "q": "Ist die Steuererhöhung bereits beschlossen worden?",
             "a": "Der Nachrichtentitel berichtet, dass sich ab 2027 die Frage einer Steuererhöhung erneut stellen wird, doch der Auszug kündigt keinen bereits gefassten Beschluss an. Der Generalrat von Bulle soll am 14. Dezember über den Voranschlag abstimmen. Ein Steuersatz, die Höhe einer möglichen Erhöhung oder das Abstimmungsergebnis werden nicht genannt."
           }
-        ]
+        ],
+        "body1": "## In Kürze\n- Der Voranschlag 2027 von Bulle sieht ein Defizit von CHF 6,1 Millionen vor.\n- Die Ausgaben belaufen sich auf CHF 162,6 Millionen, ohne interne Verrechnungen.\n- Der Generalrat wird am 14. Dezember abstimmen.\n\n## Wichtigste Fakten\n- Gemeinde: Bulle\n- Haushaltsjahr: 2027\n- Defizit: CHF 6,1 Millionen\n- Ausgaben: CHF 162,6 Millionen, ohne interne Verrechnungen\n- Abstimmung: 14. Dezember\n\n### Der Budgetentwurf\nDer Generalrat von Bulle wird am 14. Dezember über den Gemeindevoranschlag 2027 befinden, der ein Defizit von CHF 6,1 Millionen vorsieht. Die angegebenen Gesamtausgaben belaufen sich auf CHF 162,6 Millionen, ohne interne Verrechnungen. Der Entwurf wurde am Freitagmorgen von einer Delegation des Gemeinderats vorgestellt.\n\nLaut der Quelle wurde der Haushalt von einer teilweise erneuerten Exekutive vorbereitet, aber seine Ausrichtung bleibt jener der vorherigen Voranschläge ähnlich. Der Betrag von CHF 6,1 Millionen ist somit der im Budget vorgesehene Betrag, das dem Generalrat vorgelegt wird. Die Nachricht berichtet nicht über das Ergebnis der Abstimmung: Der 14. Dezember ist das Datum, an dem das Gremium zur Stellungnahme aufgerufen ist.\n\nDie Gesamtausgaben werden ohne interne Verrechnungen angegeben, eine Präzisierung, die die Zahl von CHF 162,6 Millionen abgrenzt. Im verfügbaren Text sind die einzelnen Posten, aus denen sich dieser Gesamtbetrag zusammensetzt, nicht aufgeführt."
       },
       "fr": {
         "title": "Bulle, déficit de CHF 6,1 millions dans le budget 2027",
@@ -123,7 +124,8 @@
             "q": "L’augmentation des impôts a-t-elle déjà été décidée ?",
             "a": "Le titre de l’article indique qu’à partir de 2027, la question d’une hausse des impôts sera de nouveau posée, mais l’extrait n’annonce pas qu’une décision a déjà été prise. Le Conseil général de Bulle est appelé à voter le budget le 14 décembre. Aucun taux d’imposition, montant d’une éventuelle hausse ni résultat du vote ne sont indiqués."
           }
-        ]
+        ],
+        "body1": "## En bref\n- Le budget 2027 de Bulle prévoit un déficit de CHF 6,1 millions.\n- Les dépenses s’élèvent à CHF 162,6 millions, hors imputations internes.\n- Le Conseil général votera le 14 décembre.\n\n## Faits clés\n- Commune : Bulle\n- Exercice : 2027\n- Déficit : CHF 6,1 millions\n- Dépenses : CHF 162,6 millions, sans imputations internes\n- Vote : 14 décembre\n\n### Le projet de budget\nLe Conseil général de Bulle se prononcera le 14 décembre sur le budget communal 2027, qui prévoit un déficit de CHF 6,1 millions. Les dépenses totales indiquées s’élèvent à CHF 162,6 millions, déduction faite des imputations internes. Le projet a été présenté vendredi matin par une délégation du Conseil communal.\n\nSelon la source, l’exercice a été préparé par un exécutif en partie renouvelé, mais son orientation reste similaire à celle des budgets précédents. Le montant de CHF 6,1 millions est donc celui prévu dans le budget soumis au Conseil général. L’article ne rapporte pas le résultat du vote : le 14 décembre est la date à laquelle l’organe est appelé à se prononcer.\n\nLe total des dépenses est indiqué sans les imputations internes, précision qui délimite le chiffre de CHF 162,6 millions. Le texte disponible ne répertorie pas les différents postes qui composent ce total."
       }
     },
     "seo": {
@@ -143,14 +145,12 @@
       "linkedinUrl": "https://www.linkedin.com/in/marco-ferrari-frontaliere-ticino/"
     }
   },
-  "attempts": 1,
+  "attempts": 2,
   "missingFields": [
-    "en.body3",
-    "de.body1",
-    "fr.body1"
+    "en.body3"
   ],
   "createdAt": "2026-12-06T08:04:08.790Z",
-  "updatedAt": "2026-12-06T08:11:29.097Z",
+  "updatedAt": "2026-12-06T13:40:03.389Z",
   "verifiedAt": "2026-12-06T08:04:08.790Z",
   "translationState": "unverified-candidate",
   "translationsVerified": false,
@@ -167,6 +167,7 @@
     "en.faq[2].a",
     "de.title",
     "de.excerpt",
+    "de.body1",
     "de.body2",
     "de.body3",
     "de.faq[0].q",
@@ -177,6 +178,7 @@
     "de.faq[2].a",
     "fr.title",
     "fr.excerpt",
+    "fr.body1",
     "fr.body2",
     "fr.body3",
     "fr.faq[0].q",

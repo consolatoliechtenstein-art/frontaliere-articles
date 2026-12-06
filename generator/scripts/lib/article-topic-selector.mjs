@@ -1501,7 +1501,7 @@ export function recordTopicGateAbortedUrl(tracker, urlKey, section, now = Date.n
   const normalized = coerceTracker(tracker);
   const topicGateUrls = {};
   for (const [key, entry] of Object.entries(normalized.topicGateUrls || {})) {
-    if (now - entry.ts < ttlMs) topicGateUrls[key] = entry;
+    if (entry.ts <= now && now - entry.ts < ttlMs) topicGateUrls[key] = entry;
   }
   if (urlKey && section) {
     const key = topicGateUrlKey(urlKey, section);

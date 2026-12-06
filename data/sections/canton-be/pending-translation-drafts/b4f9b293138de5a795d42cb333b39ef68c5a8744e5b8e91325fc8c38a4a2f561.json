@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "section": "canton-be",
+  "articleId": "corteo-europaplatz-reitschule",
+  "sourceUrl": "https://www.bernerzeitung.ch/jugendstreik-bern-200-personen-besammeln-sich-am-europaplatz-539532066156",
+  "sourceContext": {
+    "url": "https://www.bernerzeitung.ch/jugendstreik-bern-200-personen-besammeln-sich-am-europaplatz-539532066156",
+    "headline": "Zweiter Jugendstreik in Bern: Demozug zog vom Europaplatz bis zur Reitschule – Polizei versperrte Durchgang zur Innenstadt",
+    "date": "2026-12-04T18:03:18.000Z",
+    "lead": "Linke Komitees haben für Freitagabend nach Bern zur «Jugendstreik II»-Demo aufgerufen. Der öffentliche Verkehr war aufgrund der Demonstration teilweise unterbrochen.",
+    "_paywall": "title+lead",
+    "_cantonSourceUrl": "https://partner-feeds.publishing.tamedia.ch/rss/bernerzeitung",
+    "_cantonSourceLead": "Linke Komitees haben für Freitagabend nach Bern zur «Jugendstreik II»-Demo aufgerufen. Der öffentliche Verkehr war aufgrund der Demonstration teilweise unterbrochen.",
+    "_cantonSourcePaywall": "title+lead",
+    "source": "partner-feeds.publishing.tamedia.ch",
+    "relatedHeadlines": []
+  },
+  "pageContent": "[FONTE PUBBLICA PARZIALE — PAYWALL]\nTitolo: Zweiter Jugendstreik in Bern: Demozug zog vom Europaplatz bis zur Reitschule – Polizei versperrte Durchgang zur Innenstadt\nLead pubblico: Linke Komitees haben für Freitagabend nach Bern zur «Jugendstreik II»-Demo aufgerufen. Der öffentliche Verkehr war aufgrund der Demonstration teilweise unterbrochen.\nIl corpo completo non è accessibile pubblicamente e non viene usato.",
+  "sourceDate": "2026-12-04T18:03:18.000Z",
+  "sourceTitle": "Zweiter Jugendstreik in Bern: Demozug zog vom Europaplatz bis zur Reitschule – Polizei versperrte Durchgang zur Innenstadt",
+  "data": {
+    "id": "corteo-europaplatz-reitschule",
+    "category": "pratico",
+    "image": "ascona.webp",
+    "hasCalculator": true,
+    "imagePrompt": "An editorial DSLR photograph of a youth demonstration in Bern near Europaplatz, with a city street and a police barrier in the middle distance. Natural Friday-evening light, candid documentary framing, no readable signs or staged expressions.",
+    "imageAlt": {
+      "it": "Corteo della «Jugendstreik II» a Berna, dall'Europaplatz alla Reitschule.",
+      "en": "The «Jugendstreik II» march in Bern, from Europaplatz to the Reitschule.",
+      "de": "Der Umzug des «Jugendstreik II» in Bern, vom Europaplatz bis zur Reitschule.",
+      "fr": "Le cortège «Jugendstreik II» à Berne, de l'Europaplatz à la Reitschule."
+    },
+    "slugs": {
+      "it": "corteo-europaplatz-reitschule",
+      "en": "bern-youth-strike-transit",
+      "de": "bern-jugendstreik-oev",
+      "fr": "berne-greve-jeunes-transports"
+    },
+    "content": {
+      "it": {
+        "title": "Corteo a Berna: trasporti pubblici interrotti in parte",
+        "excerpt": "Comitati di sinistra hanno convocato la «Jugendstreik II» venerdì sera: il corteo è andato dall'Europaplatz alla Reitschule e i trasporti pubblici sono stati interrotti in parte.",
+        "body1": "## In breve\n- Comitati di sinistra hanno convocato la «Jugendstreik II».\n- La manifestazione era prevista venerdì sera a Berna.\n- Il corteo è andato dall'Europaplatz alla Reitschule.\n- Il trasporto pubblico è stato parzialmente interrotto.\n\n## Fatti chiave\nCosa: «Jugendstreik II»\nChi: comitati di sinistra\nQuando: venerdì sera\nPercorso: Europaplatz-Reitschule\n\n### Il corteo e la convocazione\nComitati di sinistra hanno chiamato a Berna per una manifestazione denominata «Jugendstreik II», prevista per venerdì sera. Il titolo della notizia riferisce che il corteo è andato dall'Europaplatz alla Reitschule. Il lead pubblico aggiunge che, a causa della manifestazione, il trasporto pubblico è stato parzialmente interrotto. Sono questi i fatti operativi pubblicati: una convocazione politica, un percorso fra due luoghi di Berna e una perturbazione del servizio pubblico. Il titolo segnala anche che la polizia ha sbarrato il passaggio verso il centro città. La formulazione non descrive un blocco dell'intera città: riporta specificamente un passaggio verso la Innenstadt e un'interruzione parziale del trasporto pubblico. Per i residenti e per chi lavora a Berna, il dato di mobilità direttamente riportato è quindi il servizio pubblico in parte interrotto durante la manifestazione.",
+        "body2": "### Due indicazioni da tenere distinte\nIl testo combina due indicazioni sulla mobilità, ma le attribuisce a parti diverse: il lead parla di trasporto pubblico parzialmente interrotto a causa della manifestazione; il titolo riferisce invece che la polizia ha sbarrato il passaggio verso il centro. La distinzione serve a mantenere precisa la portata della notizia: l'interruzione del servizio pubblico è qualificata come parziale, mentre il passaggio sbarrato è presentato come accesso alla zona centrale. Una frase non può essere estesa fino a significare che tutti i trasporti fossero fermi o che l'intera Innenstadt fosse chiusa. La fonte non dà un quadro più ampio della viabilità; perciò non si può ricavare un tragitto alternativo o una durata. Il dato verificabile per chi si muove a Berna resta quello riportato: il trasporto pubblico ha subito un'interruzione parziale durante la manifestazione, mentre il passaggio verso il centro è stato sbarrato dalla polizia.",
+        "body3": "### I limiti del resoconto pubblico\nLa base informativa disponibile per questa notizia è limitata. Il materiale fornito comprende il titolo e il lead pubblici; il corpo completo dell'articolo non è accessibile pubblicamente e non viene usato. Di conseguenza, il resoconto può attribuire alla fonte soltanto la convocazione dei comitati di sinistra per il venerdì sera, la marcia dall'Europaplatz alla Reitschule, la segnalazione di un'interruzione parziale dei trasporti pubblici e il passaggio verso la Innenstadt sbarrato dalla polizia. Non si aggiungono ricostruzioni sull'organizzazione, dichiarazioni dei partecipanti o spiegazioni delle decisioni della polizia, perché non sono nel contenuto pubblico riportato. Questa delimitazione non modifica la notizia: chiarisce che la conseguenza pratica documentata riguarda il trasporto pubblico a Berna, senza estenderla a servizi, orari o percorsi non indicati dalla fonte. Anche il nome dell'azione resta quello riportato, «Jugendstreik II». È su queste informazioni che si fonda la ricostruzione, senza ricorso al testo non accessibile pubblicamente.",
+        "faq": [
+          {
+            "q": "Che cosa hanno convocato i comitati di sinistra a Berna?",
+            "a": "Secondo il lead pubblico, comitati di sinistra hanno chiamato a una manifestazione a Berna per venerdì sera, indicata come «Jugendstreik II». Il titolo riferisce che il corteo è andato dall'Europaplatz alla Reitschule. Il corpo completo dell'articolo non è accessibile pubblicamente e non viene usato in questo resoconto, che si attiene alle informazioni rese disponibili."
+          },
+          {
+            "q": "Quale effetto sui mezzi pubblici viene riferito?",
+            "a": "Il lead pubblico riferisce che il trasporto pubblico è stato parzialmente interrotto a causa della manifestazione. La notizia non trasforma questa indicazione in una sospensione totale: la misura riportata è appunto parziale. Il testo disponibile non consente di descrivere altre conseguenze sui servizi; il dato utilizzabile resta quello del lead, attribuito alla manifestazione di venerdì sera a Berna."
+          },
+          {
+            "q": "Che cosa riferisce il titolo sull'accesso al centro?",
+            "a": "Il titolo della fonte afferma che la polizia ha sbarrato il passaggio verso la Innenstadt, cioè il centro città. È un'informazione distinta dall'interruzione parziale del trasporto pubblico riportata nel lead. Il materiale pubblico non consente di aggiungere altri dettagli su quell'accesso; il resoconto mantiene quindi la formulazione riportata nel titolo e non la estende ad altri luoghi o servizi."
+          }
+        ]
+      },
+      "en": {
+        "title": "Demonstration in Bern: public transport partially disrupted",
+        "excerpt": "Left-wing committees called for «Jugendstreik II» on Friday evening: the procession went from Europaplatz to Reitschule and public transport was partially disrupted.",
+        "body1": "## TL;DR\n- Left-wing committees called for «Jugendstreik II».\n- The demonstration was scheduled for Friday evening in Bern.\n- The procession went from Europaplatz to Reitschule.\n- Public transport was partially disrupted.\n\n## Key facts\nWhat: «Jugendstreik II»\nWho: left-wing committees\nWhen: Friday evening\nRoute: Europaplatz-Reitschule\n\n### The procession and the call\nLeft-wing committees called for a demonstration in Bern named «Jugendstreik II», scheduled for Friday evening. The headline says that the procession went from Europaplatz to Reitschule. The public lead adds that, because of the demonstration, public transport was partially disrupted. These are the operational facts published: a political call, a route between two places in Bern, and a disruption to public transport. The headline also indicates that the police blocked passage toward the city center. The wording does not describe a blockade of the entire city: it specifically reports a passage toward the city center and a partial interruption of public transport. For residents and those who work in Bern, the mobility detail directly reported is therefore that public transport was partially interrupted during the demonstration.",
+        "body2": "### Two points to keep distinct\nThe text combines two points about mobility, but attributes them to different parts: the lead says that public transport was partially disrupted because of the demonstration; the headline instead reports that the police blocked passage toward the city center. The distinction helps keep the scope of the news precise: the disruption to public transport is described as partial, while the blocked passage is presented as access to the central area. One sentence cannot be expanded to mean that all transport had stopped or that the entire Innenstadt was closed. The source does not provide a broader picture of traffic; therefore, no alternative route or duration can be inferred. The verifiable information for anyone traveling in Bern remains what is reported: public transport was partially disrupted during the demonstration, while the police blocked passage toward the city center.",
+        "body3": "### The limits of the public account\nThe information available for this news item is limited. The material provided includes the public headline and lead; the full body of the article is not publicly accessible and is not used. Consequently, the account can attribute to the source only the left-wing committees' call for Friday evening, the march from Europaplatz to Reitschule, the report of a partial disruption to public transport, and the passage toward the Innenstadt blocked by the police. No reconstructions about the organization, statements by participants, or explanations of the police decisions are added, because they are not in the reported public content. This limitation does not change the news: it clarifies that the documented practical consequence concerns public transport in Bern, without extending it to services, times, or routes not specified by the source. The name of the action also remains as reported, «Jugendstreik II». The account is based on this information, without recourse to the text that is not publicly accessible.",
+        "faq": [
+          {
+            "q": "What did the left-wing committees convene in Bern?",
+            "a": "According to the publicly available lead, left-wing committees called for a demonstration in Bern for Friday evening, described as «Jugendstreik II». The headline reports that the procession went from Europaplatz to the Reitschule. The full article body is not publicly accessible and is not used in this account, which sticks to the information made available."
+          },
+          {
+            "q": "What effect on public transport is reported?",
+            "a": "The public lead reports that public transport was partially interrupted because of the demonstration. The news does not turn this indication into a total suspension: the measure reported is precisely partial. The available text does not allow other consequences for services to be described; the usable information remains that of the lead, attributed to Friday evening’s demonstration in Bern."
+          },
+          {
+            "q": "What does the headline report about access to the city center?",
+            "a": "The source headline states that the police blocked passage toward the city center, that is, the city center. This is information distinct from the partial interruption of public transport reported in the lead. The public material does not allow further details about that access to be added; the account therefore retains the wording reported in the headline and does not extend it to other places or services."
+          }
+        ]
+      },
+      "de": {
+        "title": "Protestzug in Bern: Öffentlicher Verkehr teilweise unterbrochen",
+        "excerpt": "Linke Komitees haben für Freitagabend den «Jugendstreik II» einberufen: Der Protestzug führte vom Europaplatz zur Reitschule, und der öffentliche Verkehr war teilweise unterbrochen.",
+        "body1": "## Auf einen Blick\n- Linke Komitees haben den «Jugendstreik II» einberufen.\n- Die Demonstration war für Freitagabend in Bern geplant.\n- Der Protestzug führte vom Europaplatz zur Reitschule.\n- Der öffentliche Verkehr war teilweise unterbrochen.\n\n## Wichtige Fakten\nWas: „Jugendstreik II“\nWer: linke Komitees\nWann: Freitagabend\nRoute: Europaplatz-Reitschule\n\n### Der Umzug und der Aufruf\nLinke Komitees haben in Bern zu einer Demonstration namens „Jugendstreik II“ aufgerufen, die für Freitagabend geplant war. Der Nachrichtentitel berichtet, dass der Umzug vom Europaplatz zur Reitschule führte. Der öffentliche Vorspann ergänzt, dass der öffentliche Verkehr wegen der Demonstration teilweise unterbrochen wurde. Dies sind die veröffentlichten operativen Fakten: ein politischer Aufruf, eine Route zwischen zwei Orten in Bern und eine Beeinträchtigung des öffentlichen Verkehrs. Der Titel weist auch darauf hin, dass die Polizei den Durchgang in Richtung Innenstadt abgesperrt hat. Die Formulierung beschreibt keine Abriegelung der ganzen Stadt: Sie berichtet konkret von einem Durchgang in Richtung Innenstadt und einer teilweisen Unterbrechung des öffentlichen Verkehrs. Für die Einwohner und für diejenigen, die in Bern arbeiten, ist die direkt berichtete Mobilitätsinformation daher, dass der öffentliche Verkehr während der Demonstration teilweise unterbrochen war.",
+        "body2": "### Zwei Hinweise, die auseinanderzuhalten sind\nDer Text verbindet zwei Hinweise zur Mobilität, ordnet sie jedoch unterschiedlichen Teilen zu: Der Lead spricht von einer aufgrund der Demonstration teilweisen Unterbrechung des öffentlichen Verkehrs; die Überschrift berichtet dagegen, dass die Polizei den Durchgang in Richtung Zentrum gesperrt hat. Diese Unterscheidung dient dazu, die Reichweite der Nachricht präzise zu halten: Die Unterbrechung des öffentlichen Verkehrs wird als teilweise bezeichnet, während der gesperrte Durchgang als Zugang zur Innenstadt dargestellt wird. Ein Satz darf nicht so ausgeweitet werden, dass er bedeutet, alle Verkehrsmittel hätten stillgestanden oder die gesamte Innenstadt sei gesperrt gewesen. Die Quelle liefert keinen umfassenderen Überblick über die Verkehrslage; daher lässt sich weder eine alternative Route noch eine Dauer ableiten. Der überprüfbare Sachverhalt für Personen, die sich in Bern fortbewegen, bleibt der angegebene: Der öffentliche Verkehr war während der Demonstration teilweise unterbrochen, während der Durchgang in Richtung Zentrum von der Polizei gesperrt wurde.",
+        "body3": "### Die Grenzen des öffentlichen Berichts\nDie verfügbare Informationsgrundlage für diese Meldung ist begrenzt. Das bereitgestellte Material umfasst den öffentlichen Titel und Vorspann; der vollständige Artikeltext ist öffentlich nicht zugänglich und wird nicht verwendet. Daher kann der Bericht der Quelle nur den Aufruf der linken Komitees für Freitagabend, den Marsch vom Europaplatz zur Reitschule, den Hinweis auf eine teilweise Unterbrechung des öffentlichen Verkehrs und den von der Polizei gesperrten Weg in Richtung Innenstadt zuschreiben. Es werden keine Rekonstruktionen zur Organisation, Aussagen der Teilnehmenden oder Erklärungen zu den Entscheidungen der Polizei hinzugefügt, da diese nicht im wiedergegebenen öffentlichen Inhalt enthalten sind. Diese Abgrenzung verändert die Meldung nicht: Sie verdeutlicht, dass die dokumentierte praktische Folge den öffentlichen Verkehr in Bern betrifft, ohne sie auf von der Quelle nicht angegebene Dienste, Fahrpläne oder Strecken auszuweiten. Auch der Name der Aktion bleibt der angegebene: „Jugendstreik II“. Auf diesen Informationen basiert die Rekonstruktion, ohne auf den öffentlich nicht zugänglichen Text zurückzugreifen.",
+        "faq": [
+          {
+            "q": "Was haben die linken Komitees in Bern einberufen?",
+            "a": "Dem öffentlichen Vorspann zufolge riefen linke Komitees für Freitagabend zu einer Demonstration in Bern auf, die als «Jugendstreik II» bezeichnet wurde. Der Titel berichtet, dass der Demonstrationszug vom Europaplatz zur Reitschule führte. Der vollständige Artikeltext ist öffentlich nicht zugänglich und wird in diesem Bericht nicht verwendet, der sich an die verfügbaren Informationen hält."
+          },
+          {
+            "q": "Welche Auswirkung auf den öffentlichen Verkehr wird berichtet?",
+            "a": "Der öffentliche Vorspann berichtet, dass der öffentliche Verkehr wegen der Demonstration teilweise unterbrochen wurde. Die Meldung macht aus dieser Angabe keine vollständige Einstellung: Die gemeldete Maßnahme war ausdrücklich teilweise. Der verfügbare Text lässt keine Beschreibung weiterer Folgen für die Dienste zu; die verwendbare Angabe bleibt die des Vorspanns, die der Demonstration am Freitagabend in Bern zugeschrieben wird."
+          },
+          {
+            "q": "Was berichtet die Schlagzeile über den Zugang zum Zentrum?",
+            "a": "Der Titel der Quelle besagt, dass die Polizei den Durchgang in Richtung Innenstadt, also des Stadtzentrums, gesperrt hat. Dies ist eine andere Information als die im Vorspann gemeldete teilweise Unterbrechung des öffentlichen Verkehrs. Das öffentliche Material erlaubt keine weiteren Details zu diesem Zugang; der Bericht behält daher die im Titel wiedergegebene Formulierung bei und weitet sie nicht auf andere Orte oder Dienste aus."
+          }
+        ]
+      },
+      "fr": {
+        "title": "Cortège à Berne : transports publics partiellement interrompus",
+        "excerpt": "Des comités de gauche ont convoqué la « Jugendstreik II » vendredi soir : le cortège est allé de l’Europaplatz à la Reitschule et les transports publics ont été partiellement interrompus.",
+        "body1": "## En bref\n- Des comités de gauche ont convoqué la «Jugendstreik II».\n- La manifestation était prévue vendredi soir à Berne.\n- Le cortège est allé de l’Europaplatz à la Reitschule.\n- Les transports publics ont été partiellement interrompus.\n\n## Faits clés\nQuoi : «Jugendstreik II»\nQui : comités de gauche\nQuand : vendredi soir\nItinéraire : Europaplatz-Reitschule\n\n### Le cortège et l’appel\nDes comités de gauche ont appelé à manifester à Berne lors d’un rassemblement baptisé «Jugendstreik II», prévu vendredi soir. Le titre de l’article indique que le cortège est allé de l’Europaplatz à la Reitschule. Le chapô public ajoute qu’en raison de la manifestation, les transports publics ont été partiellement interrompus. Tels sont les faits opérationnels publiés : un appel politique, un itinéraire entre deux lieux de Berne et une perturbation du service des transports publics. Le titre signale aussi que la police a barré le passage vers le centre-ville. La formulation ne décrit pas un blocage de toute la ville : elle fait état spécifiquement d’un passage vers le centre-ville et d’une interruption partielle des transports publics. Pour les habitants et les personnes qui travaillent à Berne, l’information directement rapportée concernant la mobilité est donc que les transports publics ont été partiellement interrompus pendant la manifestation.",
+        "body2": "### Deux indications à distinguer\nLe texte combine deux indications sur la mobilité, mais les attribue à des parties différentes : le chapô indique que les transports publics ont été partiellement interrompus en raison de la manifestation ; le titre rapporte en revanche que la police a barré le passage vers le centre. Cette distinction permet de préserver la portée exacte de l’information : l’interruption des transports publics est qualifiée de partielle, tandis que le passage barré est présenté comme un accès à la zone centrale. Une phrase ne peut pas être étendue jusqu’à signifier que tous les transports étaient à l’arrêt ou que tout le centre-ville était fermé. La source ne donne pas une vue plus large de la circulation ; il est donc impossible d’en déduire un itinéraire de remplacement ou une durée. L’information vérifiable pour les personnes qui se déplacent à Berne reste celle rapportée : les transports publics ont subi une interruption partielle pendant la manifestation, tandis que la police a barré le passage vers le centre.",
+        "body3": "### Les limites du compte rendu public\nLa base d’information disponible pour cette nouvelle est limitée. Les éléments fournis comprennent le titre et le chapô publics ; le corps complet de l’article n’est pas accessible au public et n’est pas utilisé. Par conséquent, le compte rendu peut attribuer à la source uniquement la convocation des comités de gauche pour vendredi soir, la marche d’Europaplatz à Reitschule, le signalement d’une interruption partielle des transports publics et le passage vers le centre-ville barré par la police. Aucune reconstitution concernant l’organisation, aucune déclaration des participants ni aucune explication des décisions de la police ne sont ajoutées, car elles ne figurent pas dans le contenu public rapporté. Cette délimitation ne modifie pas l’information : elle précise que la conséquence pratique documentée concerne les transports publics à Berne, sans l’étendre à des services, horaires ou itinéraires non indiqués par la source. Le nom de l’action reste également celui qui est rapporté, « Jugendstreik II ». C’est sur ces informations que repose la reconstitution, sans recours au texte qui n’est pas accessible au public.",
+        "faq": [
+          {
+            "q": "Qu'ont convoqué les comités de gauche à Berne ?",
+            "a": "Selon le chapô public, des comités de gauche ont appelé à une manifestation à Berne pour vendredi soir, désignée comme «Jugendstreik II». Le titre indique que le cortège est allé de l’Europaplatz à la Reitschule. Le corps complet de l’article n’est pas accessible au public et n’est pas utilisé dans ce compte rendu, qui s’en tient aux informations mises à disposition."
+          },
+          {
+            "q": "Quel effet sur les transports en commun est rapporté ?",
+            "a": "Le chapeau public indique que les transports publics ont été partiellement interrompus en raison de la manifestation. Cette information ne transforme pas cette indication en suspension totale : la mesure rapportée est précisément partielle. Le texte disponible ne permet pas de décrire d’autres conséquences sur les services ; l’information exploitable reste celle du chapeau, attribuée à la manifestation de vendredi soir à Berne."
+          },
+          {
+            "q": "Que rapporte le titre sur l’accès au centre ?",
+            "a": "Le titre de la source affirme que la police a barré le passage vers l’Innenstadt, c’est-à-dire le centre-ville. Il s’agit d’une information distincte de l’interruption partielle des transports publics mentionnée dans le chapô. Les informations publiques ne permettent pas d’ajouter d’autres détails sur cet accès ; le compte rendu conserve donc la formulation figurant dans le titre et ne l’étend pas à d’autres lieux ou services."
+          }
+        ]
+      }
+    },
+    "seo": {
+      "title": "Corteo a Berna: trasporti pubblici interrotti in parte",
+      "description": "A Berna la «Jugendstreik II» ha seguito il percorso Europaplatz-Reitschule; durante la manifestazione il trasporto pubblico è stato interrotto.",
+      "keywords": "frontalieri, ticino, svizzera, italia, corteo, berna, trasporti, pubblici",
+      "ogTitle": "Corteo a Berna: trasporti pubblici interrotti in parte",
+      "ogDescription": "Comitati di sinistra hanno convocato a Berna la «Jugendstreik II» per venerdì sera.",
+      "headline": "Corteo a Berna: trasporti pubblici interrotti in parte",
+      "breadcrumbName": "Mobilità a Berna"
+    },
+    "abort_topical_relevance": null,
+    "reason": null,
+    "author": {
+      "slug": "redazione",
+      "name": "Redazione Frontaliere Ticino",
+      "linkedinUrl": "https://www.linkedin.com/company/frontaliere-ticino/"
+    }
+  },
+  "attempts": 1,
+  "missingFields": [],
+  "createdAt": "2026-12-06T12:33:24.310Z",
+  "updatedAt": "2026-12-06T12:34:58.108Z",
+  "verifiedAt": "2026-12-06T12:33:24.310Z",
+  "translationState": "unverified-candidate",
+  "translationsVerified": false,
+  "unverifiedFields": [
+    "en.title",
+    "en.excerpt",
+    "en.body1",
+    "en.body2",
+    "en.body3",
+    "en.faq[0].q",
+    "en.faq[0].a",
+    "en.faq[1].q",
+    "en.faq[1].a",
+    "en.faq[2].q",
+    "en.faq[2].a",
+    "de.title",
+    "de.excerpt",
+    "de.body1",
+    "de.body2",
+    "de.body3",
+    "de.faq[0].q",
+    "de.faq[0].a",
+    "de.faq[1].q",
+    "de.faq[1].a",
+    "de.faq[2].q",
+    "de.faq[2].a",
+    "fr.title",
+    "fr.excerpt",
+    "fr.body1",
+    "fr.body2",
+    "fr.body3",
+    "fr.faq[0].q",
+    "fr.faq[0].a",
+    "fr.faq[1].q",
+    "fr.faq[1].a",
+    "fr.faq[2].q",
+    "fr.faq[2].a"
+  ]
+}

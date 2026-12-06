@@ -45,6 +45,28 @@ test('registrare pota le voci scadute e tiene al massimo TOPIC_GATE_URL_MAX voci
   assert.equal(t.topicGateUrls['frontaliere::u0'], undefined, 'la voce piu\' vecchia esce per prima');
 });
 
+test('i timestamp futuri vengono rimossi prima del cap e non espellono memo validi', () => {
+  const topicGateUrls = Object.fromEntries(
+    Array.from({ length: TOPIC_GATE_URL_MAX - 1 }, (_, i) => [
+      `frontaliere::valid-${i}`,
+      { section: 'frontaliere', ts: NOW - TOPIC_GATE_URL_MAX + i },
+    ]),
+  );
+  topicGateUrls['frontaliere::future'] = { section: 'frontaliere', ts: NOW + 1 };
+
+  const t = recordTopicGateAbortedUrl(
+    { keywords: [], strikes: {}, topicGateUrls },
+    'nuovo',
+    'frontaliere',
+    NOW,
+  );
+
+  assert.equal(t.topicGateUrls['frontaliere::future'], undefined, 'il timestamp futuro non resta nel memo');
+  assert.ok(t.topicGateUrls['frontaliere::valid-0'], 'un memo valido non viene espulso al posto del futuro');
+  assert.ok(t.topicGateUrls['frontaliere::nuovo'], 'la nuova voce viene registrata');
+  assert.equal(Object.keys(t.topicGateUrls).length, TOPIC_GATE_URL_MAX);
+});
+
 test('lo stesso URL scartato in due sezioni resta ricordato per entrambe', () => {
   let t = recordTopicGateAbortedUrl({}, URL_KEY, 'frontaliere', NOW);
   t = recordTopicGateAbortedUrl(t, URL_KEY, 'svizzera', NOW + 1000);

@@ -29,6 +29,7 @@ import {
   m4MetricsAvailability,
   m6MetricIsAvailable,
   nearDuplicateThresholdForPair,
+  pilotSections,
   parseGenerationAttempts,
   parseGenerationMarkers,
   parseLlmMetricMarkers,
@@ -1010,5 +1011,118 @@ test('viewRun conta le richieste, salta i log dei run skipped e usa la cache su 
     setGithubRunnerForTest(previous);
     setMeasureCacheDir(null);
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// Revisione PR #106 (08:57Z e 09:43Z): `items7d` e' una misura statica, il report la presenta con la sua data.
+const pilotProfile = (sources) => ({ cantons: Object.entries(sources).map(([code, list]) => ({ code, newsSources: list })) });
+const pilot = (profile, ref, name) => pilotSections(profile, ref).find((p) => p.section === `canton-${name}`);
+
+test('pilotSections: items7d porta la data di misura e viene segnato scaduto dopo sette giorni o senza data', () => {
+  const profile = pilotProfile({
+    AA: [{ items7d: 50, verifiedAt: '2026-12-05' }, { items7d: 10, verifiedAt: '2026-12-01' }],
+    BB: [{ items7d: 40, verifiedAt: '2026-12-05' }],
+    CC: [{ items7d: 30 }, { verifiedAt: '2026-12-05' }],
+  });
+  // La data di misura e' la piu' vecchia fra le fonti che hanno il valore.
+  const aa = pilot(profile, '2026-12-08', 'aa');
+  assert.deepEqual([aa.items7d, aa.measuredAt, aa.ageDays, aa.stale], [60, '2026-12-01', 7, false]);
+  assert.equal(pilot(profile, '2026-12-08', 'bb').stale, false);
+  // Una fonte con il valore e senza data: non si sa datare, quindi non e' corrente.
+  const cc = pilot(profile, '2026-12-08', 'cc');
+  assert.deepEqual([cc.measuredAt, cc.ageDays, cc.stale, cc.sourcesMissingItems7d], [null, null, true, 1]);
+  const late = pilot(profile, '2026-12-09', 'aa');
+  assert.deepEqual([late.stale, late.measuredAt], [true, '2026-12-01'], 'otto giorni dopo la misura piu vecchia');
+});
+
+test('pilotSections: una data impossibile e una data nel futuro oltre un giorno sono scadute, non correnti', () => {
+  const profile = pilotProfile({
+    AA: [{ items7d: 5, verifiedAt: '2026-99-99' }],
+    BB: [{ items7d: 5, verifiedAt: '2026-02-30' }],
+    CC: [{ items7d: 5, verifiedAt: '2026-12-08' }],
+    DD: [{ items7d: 5, verifiedAt: '2026-12-09' }],
+    EE: [{ items7d: 5, verifiedAt: '2026-12-10' }],
+  });
+  const ref = '2026-12-08';
+  const all = Object.fromEntries(['aa', 'bb', 'cc', 'dd', 'ee'].map((n) => {
+    const profileOne = pilotProfile({ [n.toUpperCase()]: profile.cantons.find((c) => c.code === n.toUpperCase()).newsSources });
+    return [n, pilotSections(profileOne, ref)[0]];
+  }));
+  for (const bad of ['aa', 'bb']) assert.deepEqual([all[bad].measuredAt, all[bad].ageDays, all[bad].stale], [null, null, true], bad);
+  assert.equal(all.cc.stale, false);
+  assert.deepEqual([all.dd.ageDays, all.dd.stale], [-1, false], 'un giorno di anticipo e tollerato');
+  assert.deepEqual([all.ee.ageDays, all.ee.stale], [-2, true], 'due giorni nel futuro: dato non affidabile');
+});
+
+test('pilotSections: le sezioni scadute non occupano il podio se ce ne sono di correnti, ma restano elencate se servono', () => {
+  const profile = pilotProfile({
+    AA: [{ items7d: 900, verifiedAt: '2026-11-01' }],
+    BB: [{ items7d: 40, verifiedAt: '2026-12-07' }],
+    CC: [{ items7d: 30, verifiedAt: '2026-12-07' }],
+    DD: [{ items7d: 20, verifiedAt: '2026-12-07' }],
+  });
+  assert.deepEqual(pilotSections(profile, '2026-12-08').map((p) => p.section), ['canton-bb', 'canton-cc', 'canton-dd']);
+  const few = pilotProfile({ AA: profile.cantons[0].newsSources, BB: profile.cantons[1].newsSources });
+  const listed = pilotSections(few, '2026-12-08');
+  assert.deepEqual(listed.map((p) => [p.section, p.stale]), [['canton-bb', false], ['canton-aa', true]]);
+});
+
+test('pilotSections: un totale con una fonte senza items7d e marcato incomplete', () => {
+  const profile = pilotProfile({
+    AA: [{ items7d: 10, verifiedAt: '2026-12-07' }, { verifiedAt: '2026-12-07' }],
+    BB: [{ items7d: 10, verifiedAt: '2026-12-07' }],
+  });
+  assert.deepEqual([pilot(profile, '2026-12-08', 'aa').incomplete, pilot(profile, '2026-12-08', 'aa').stale], [true, false]);
+  assert.equal(pilot(profile, '2026-12-08', 'bb').incomplete, false);
+});
+
+// Revisione PR #106 (10:15Z, giro 3)
+test('pilotSections: un aggregato e fresco solo se TUTTE le misure lo sono (fail-closed)', () => {
+  const profile = pilotProfile({
+    AA: [{ items7d: 10, verifiedAt: '2026-12-07' }, { items7d: 10 }],
+    BB: [{ items7d: 10, verifiedAt: '2026-12-07' }, { items7d: 10, verifiedAt: 'ieri' }],
+    CC: [{ items7d: 10, verifiedAt: '2026-12-07' }, { items7d: 10, verifiedAt: '2026-12-07' }],
+  });
+  for (const name of ['aa', 'bb']) {
+    const p = pilot(profile, '2026-12-08', name);
+    assert.deepEqual([p.measuredAt, p.ageDays, p.stale], [null, null, true], name);
+  }
+  assert.equal(pilot(profile, '2026-12-08', 'cc').stale, false);
+});
+
+test('pilotSections: a parita di fascia le sezioni complete precedono le incomplete', () => {
+  const profile = pilotProfile({
+    AA: [{ items7d: 80, verifiedAt: '2026-12-07' }, { verifiedAt: '2026-12-07' }],
+    BB: [{ items7d: 30, verifiedAt: '2026-12-07' }],
+    CC: [{ items7d: 20, verifiedAt: '2026-12-07' }],
+    DD: [{ items7d: 10, verifiedAt: '2026-12-07' }],
+  });
+  assert.deepEqual(pilotSections(profile, '2026-12-08').map((p) => p.section), ['canton-bb', 'canton-cc', 'canton-dd']);
+  const two = pilotProfile({ AA: profile.cantons[0].newsSources, BB: profile.cantons[1].newsSources });
+  assert.deepEqual(pilotSections(two, '2026-12-08').map((p) => [p.section, p.incomplete]), [['canton-bb', false], ['canton-aa', true]]);
+  // La fascia di freschezza vince sulla completezza: una scaduta e completa segue una corrente incompleta.
+  const mixed = pilotProfile({
+    AA: [{ items7d: 99, verifiedAt: '2026-11-01' }],
+    BB: [{ items7d: 5, verifiedAt: '2026-12-07' }, { verifiedAt: '2026-12-07' }],
+  });
+  assert.deepEqual(pilotSections(mixed, '2026-12-08').map((p) => p.section), ['canton-bb', 'canton-aa']);
+});
+
+test('pilotSections: gli anni 0000-0099 non diventano 1900-1999 e un anno prima del 2000 non e una misura', () => {
+  for (const verifiedAt of ['0026-12-05', '0099-12-05', '1999-12-05', '0000-12-05']) {
+    const p = pilot(pilotProfile({ AA: [{ items7d: 5, verifiedAt }] }), '2026-12-08', 'aa');
+    assert.deepEqual([p.measuredAt, p.ageDays, p.stale], [null, null, true], verifiedAt);
+  }
+  assert.equal(pilot(pilotProfile({ AA: [{ items7d: 5, verifiedAt: '2000-02-29' }] }), '2000-03-01', 'aa').stale, false, 'bisestile reale');
+  assert.equal(pilot(pilotProfile({ AA: [{ items7d: 5, verifiedAt: '2026-02-29' }] }), '2026-03-01', 'aa').stale, true, '2026 non e bisestile');
+});
+
+// Revisione PR #106 (10:43Z, giro 4)
+test('pilotSections: verifiedAt che non e una stringa e una misura nulla e scaduta, non un errore', () => {
+  for (const verifiedAt of [['2026-12-07'], 20261207, null, { toString: () => '2026-12-07' }, true]) {
+    const profile = pilotProfile({ AA: [{ items7d: 5, verifiedAt }] });
+    let p;
+    assert.doesNotThrow(() => { p = pilot(profile, '2026-12-08', 'aa'); }, JSON.stringify(verifiedAt));
+    assert.deepEqual([p.measuredAt, p.ageDays, p.stale], [null, null, true], JSON.stringify(verifiedAt));
   }
 });

@@ -4,8 +4,8 @@
   "section": "canton-ju",
   "canton": "JU",
   "topic": "servizi",
-  "updatedAt": "2026-12-06T09:25:21.311Z",
-  "contentHash": "b6c3bf69af024436640df7874bebad535daafd8709de1afb6cf6825d356a582a",
+  "updatedAt": "2026-12-06T11:38:22.875Z",
+  "contentHash": "e0629f8245d005a8fa8191aef746e9d5d1421bfab430ed490c4afc3dbb27e9a7",
   "blocks": [
     {
       "id": "premi-cassa-malati",
@@ -76,11 +76,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
             },
             {
@@ -92,6 +87,11 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-07T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-08T17:30:00.000Z"
             }
           ],
           "sourceName": "Servizio ufficiale dei turni farmacia",
@@ -194,7 +194,7 @@
           "url": "/guida-frontaliere/permessi-di-lavoro/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     },
     "en": {
       "canton": "JU",
@@ -243,11 +243,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
             },
             {
@@ -259,6 +254,11 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-07T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-08T17:30:00.000Z"
             }
           ],
           "sourceName": "Official pharmacy duty service",
@@ -357,7 +357,7 @@
           "url": "/en/cross-border-guide/work-permits-guide/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     },
     "de": {
       "canton": "JU",
@@ -406,11 +406,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
             },
             {
@@ -422,6 +417,11 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-07T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-08T17:30:00.000Z"
             }
           ],
           "sourceName": "Offizieller Apotheken-Notfalldienst",
@@ -520,7 +520,7 @@
           "url": "/de/grenzgaenger-ratgeber/arbeitsbewilligungen/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     },
     "fr": {
       "canton": "JU",
@@ -569,11 +569,6 @@
             {
               "label": "Gare",
               "detail": "Moutier, Moutier",
-              "date": "2026-12-06T09:00:00.000Z"
-            },
-            {
-              "label": "Gare",
-              "detail": "Moutier, Moutier",
               "date": "2026-12-06T17:30:00.000Z"
             },
             {
@@ -585,6 +580,11 @@
               "label": "Gare",
               "detail": "Moutier, Moutier",
               "date": "2026-12-07T17:30:00.000Z"
+            },
+            {
+              "label": "Gare",
+              "detail": "Moutier, Moutier",
+              "date": "2026-12-08T17:30:00.000Z"
             }
           ],
           "sourceName": "Service officiel des pharmacies de garde",
@@ -679,7 +679,7 @@
           "url": "/fr/guide-frontalier/permis-de-travail/"
         }
       ],
-      "updatedAt": "2026-12-06T09:25:21.311Z"
+      "updatedAt": "2026-12-06T11:38:22.875Z"
     }
   }
 }

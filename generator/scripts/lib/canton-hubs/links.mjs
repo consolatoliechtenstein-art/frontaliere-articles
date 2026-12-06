@@ -17,7 +17,7 @@ import { EVENTS_DIGEST_SLUGS, eventsBasePathForCanton } from '../events-utils.mj
 import { CANTON_DIGEST_ARTICLES, DIGEST_ARTICLE_ID } from '../events-digest-content.mjs';
 import { BORDER_WAIT_SECTION } from './blocks-border-wait.mjs';
 import { cantonPlace } from './copy.mjs';
-import { articleUrl } from './articles.mjs';
+import { articleHasHubLocale, articleUrl } from './articles.mjs';
 
 export const MAX_HUB_LINKS = 10;
 
@@ -114,7 +114,7 @@ export function buildHubLinks({ canton, topic, locale, catalogue, cantonUrlSlugs
   const memberTag = (list, member) => (list.length > 1 ? ` (${member})` : '');
   const evergreen = (id, label) => {
     const article = id ? evergreenArticles.get(id) : null;
-    if (article) push(label, articleUrl(article, locale));
+    if (article && articleHasHubLocale(article, locale)) push(label, articleUrl(article, locale));
   };
 
   // Prima cio' che e' del cantone, poi gli strumenti generali del tema.
