@@ -1857,6 +1857,15 @@ function linkTargets(text) {
   return [...String(text).matchAll(/\[[^\]]*\]\(([^)\s]*)\)/g)].map((m) => m[1]);
 }
 
+/** I link Markdown con la loro etichetta: `{ label, target }`. */
+function linkPairs(text) {
+  return [...String(text).matchAll(/\[([^\]]*)\]\(([^)\s]*)\)/g)].map((m) => ({ label: m[1], target: m[2] }));
+}
+
+/** Titolo confrontabile: senza enfasi Markdown, maiuscole, accenti, punteggiatura e spazi multipli. */
+const titleKey = (value) => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[*_`~]+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
 const isSiteTarget = (target) => /^\/(?!\/)/.test(target) || /^https?:\/\/(?:www\.)?frontaliereticino\.ch(?:[/?#]|$)/i.test(target);
 const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereticino\.ch/i, '').replace(/[?#].*$/, '');
 
@@ -1876,7 +1885,8 @@ const sitePath = (target) => target.replace(/^https?:\/\/(?:www\.)?frontaliereti
  *   - `currency-amount`: un importo in valuta (mai stipendi);
  *   - `foreign-link` (in ogni lingua, contro i percorsi ammessi della lingua): un link a pagine del sito o a siti esterni che
  *     il SOURCE CONTENT non ha indicato;
- *   - `missing-job-links` (in ogni lingua presente): meno link agli annunci dell'elenco del minimo.
+ *   - `missing-job-links` (in ogni lingua presente): meno annunci dell'elenco linkati del minimo; un annuncio e' linkato
+ *     solo da un link `[titolo](percorso)` con il suo titolo nell'etichetta e il suo percorso come bersaglio.
  *
  * @param {{ content?: Record<string, Record<string, unknown>> }} data
  * @param {string} pageContent
@@ -1940,14 +1950,26 @@ export function verifyJobsFormatArticle(data, pageContent, { final = false, dest
 
   // Link: per OGNI lingua presente, contro i percorsi ammessi di quella lingua; e il minimo di annunci linkati
   // si conta per lingua (una traduzione senza link agli annunci e' rifiutata come l'italiano).
+  // L'annuncio conta come linkato solo se QUALCHE link ha come bersaglio il suo percorso E come etichetta il suo
+  // titolo (il formato produce `[titolo](/percorso/)`): URL sparsi in un footer o in un altro campo, senza il titolo
+  // nell'etichetta, non legano nulla. Gli annunci gemelli (stesso titolo) si distinguono per percorso.
+  const titleByPath = new Map();
+  for (const m of source.matchAll(/^\d+\. (.+) \| Datore: .+ \| Comune: .+ \| Comparso il: \d{4}-\d{2}-\d{2} \| Link: (\/\S+)\s*$/gm)) {
+    titleByPath.set(m[2], titleKey(m[1]));
+  }
   const usedByLocale = new Map();
   for (const { locale, field, text } of linkTexts) {
     const allowed = allowedFor(locale);
     if (!usedByLocale.has(locale)) usedByLocale.set(locale, new Set());
-    for (const target of linkTargets(text)) {
+    for (const { label, target } of linkPairs(text)) {
       if (/^nav:[a-z0-9-]+$/.test(target)) continue;
       const path = isSiteTarget(target) ? sitePath(target) : null;
-      if (path !== null && allowed.has(path)) { usedByLocale.get(locale).add(path); continue; }
+      if (path !== null && allowed.has(path)) {
+        const title = titleByPath.get(path);
+        // Senza titolo noto (riga d'elenco non standard) vale il solo percorso; con titolo, l'etichetta lo contiene.
+        if (title === undefined || (title && titleKey(label).includes(title))) usedByLocale.get(locale).add(path);
+        continue;
+      }
       violations.push({ code: 'foreign-link', detail: `${locale}.${field}: ${target.slice(0, 80)}` });
     }
   }

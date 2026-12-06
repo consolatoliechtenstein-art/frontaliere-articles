@@ -1562,6 +1562,33 @@ test('link: con meno offerte (8) il minimo resta quello dell\'elenco, senza abba
   assert.ok(total > 8);
 });
 
+test('link: ogni annuncio e\' legato al SUO titolo in ogni lingua; URL sparsi in un footer non bastano', async () => {
+  const r = await pick(freshJobs(14));
+  const rows = [...r.sourceContent.matchAll(/^\d+\. (.*?) \| Datore: (.*?) \| Comune: (.*?) \| Comparso il: .*? \| Link: (\/\S+)$/gm)];
+  const titlesOnly = rows.map(([, title, company, comune]) => `- ${title}, ${company}, ${comune}`).join('\n');
+  const footer = rows.map((m) => `[fonte](${m[4]})`).join(' ');
+  const wrap = (it, en, de, fr) => ({ content: { it: { title: 'Nuovi annunci', body1: it }, en: { title: 'New jobs', body1: en }, de: { title: 'Neue Stellen', body1: de }, fr: { title: 'Nouveaux emplois', body1: fr } } });
+  const list = jobListOf(r.sourceContent);
+  assert.equal(verifyJobsFormatArticle(wrap(list, list, list, list), r.sourceContent).ok, true);
+  // Titoli presenti, URL solo in un footer / campo separato: rifiutato, in ciascuna lingua.
+  const only = (locale) => {
+    const a = wrap(list, list, list, list);
+    a.content[locale].body1 = titlesOnly;
+    a.content[locale].body2 = footer;
+    return verifyJobsFormatArticle(a, r.sourceContent);
+  };
+  for (const locale of ['it', 'en', 'de', 'fr']) {
+    const v = only(locale);
+    assert.deepEqual(v.violations.map((x) => [x.code, x.detail.split(':')[0]]), [['missing-job-links', locale]], locale);
+  }
+  // Link con etichetta di un ALTRO annuncio (percorsi scambiati): non lega la coppia.
+  const swapped = rows.map(([, , company, comune], i) => `- [${rows[(i + 1) % rows.length][1]}](${rows[i][4]}), ${company}, ${comune}`).join('\n');
+  assert.ok(verifyJobsFormatArticle(wrap(swapped, list, list, list), r.sourceContent).violations.some((x) => x.code === 'missing-job-links'));
+  // Un'enfasi Markdown nell'etichetta non cambiano l'annuncio.
+  const emphasised = rows.map(([, title, company, comune, link]) => `- [**${title}**](${link}), ${company}, ${comune}`).join('\n');
+  { const v = verifyJobsFormatArticle(wrap(emphasised, list, list, list), r.sourceContent); assert.equal(v.ok, true, JSON.stringify(v.violations)); }
+});
+
 test('importi: ₹ e ₽ e gli altri simboli di valuta sono importi, in entrambi gli ordini', () => {
   for (const t of ['₹ 500', '₹500', '500 ₹', '500₹', '₽ 3000', '₽3000', '3000 ₽', '3.000₽', '₩ 900', '₺ 40', '₪ 12', '₴ 50', '₦ 100', '฿ 20', '₱ 20', '₫ 1000', '2 Mio ₹', '100k ₽']) {
     assert.notEqual(moneyAmount(`Paga ${t} al mese`), null, t);
