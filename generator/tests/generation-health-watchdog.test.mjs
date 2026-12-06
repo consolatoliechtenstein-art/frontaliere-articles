@@ -38,6 +38,7 @@ import {
   COVER_QUEUE_MAX_AGE_HOURS,
   exitCodeForCollectionError,
   IDLE_HOURS,
+  longestGenerationGap,
   IN_FLIGHT_GENERATION_GRACE_HOURS,
   OVERSIZE_MIN_MODELS,
   OVERSIZE_MIN_RUNS,
@@ -1200,6 +1201,61 @@ describe('le condizioni sono ACCESE sui guasti realmente accaduti', () => {
     const v = verdictFor(m, 'generation-idle');
     assert.equal(v.firing, true);
     assert.match(v.body, /6\.5h/);
+  });
+
+  // Buco piu' lungo nella finestra (intervallo fra due passate + soglia = 10h).
+  const setTimestamps = (m, list) => {
+    m.commits.perSection.frontaliere.timestamps = list;
+    m.commits.perSection.svizzera.timestamps = [];
+    m.commits.lastArticleAt = Math.max(...list);
+  };
+
+  test('generation-idle: un fermo di 7h gia\' ripreso fra due passate apre comunque la issue', () => {
+    const m = healthy();
+    // articoli ogni ora fino a 9h fa, poi buco di 7h (9h -> 2h fa), poi ripartenza.
+    setTimestamps(m, [NOW - 12 * H, NOW - 11 * H, NOW - 10 * H, NOW - 9.5 * H, NOW - 2.5 * H, NOW - 2 * H, NOW - 1 * H, NOW - 0.5 * H]);
+    const v = verdictFor(m, 'generation-idle');
+    assert.equal(v.firing, true);
+    assert.match(v.body, /7\.0h/);
+    assert.equal(v.title, verdictFor(healthy(), 'generation-idle').title, 'stesso titolo canonico: il dedup ai tick successivi resta quello esistente');
+  });
+
+  test('generation-idle: buchi tutti sotto 6h nella finestra non aprono nessuna issue', () => {
+    const m = healthy();
+    setTimestamps(m, [NOW - 15 * H, NOW - 10.5 * H, NOW - 6 * H, NOW - 1.5 * H, NOW - 0.5 * H]);
+    assert.equal(verdictFor(m, 'generation-idle').firing, false);
+  });
+
+  test('generation-idle: un buco chiuso prima della finestra di 10h non conta', () => {
+    const m = healthy();
+    setTimestamps(m, [NOW - 30 * H, NOW - 20 * H, NOW - 19 * H, NOW - 5 * H, NOW - 1 * H]);
+    // buco 20h->... : 19h -> 5h fa (14h) termina DENTRO la finestra e conta; 30h->20h termina fuori.
+    assert.equal(verdictFor(m, 'generation-idle').firing, true);
+    setTimestamps(m, [NOW - 30 * H, NOW - 20 * H, NOW - 19 * H, NOW - 9.9 * H, NOW - 5 * H, NOW - 1 * H]);
+    // 19h->9.9h fa = 9,1h, termina dentro: conta. Spostalo fuori:
+    setTimestamps(m, [NOW - 30 * H, NOW - 20 * H, NOW - 12 * H, NOW - 8 * H, NOW - 5 * H, NOW - 1 * H]);
+    assert.equal(verdictFor(m, 'generation-idle').firing, false);
+  });
+
+  test('generation-idle: un fermo in corso da 6,5h apre la issue', () => {
+    const m = healthy();
+    setTimestamps(m, [NOW - 12 * H, NOW - 10 * H, NOW - 8 * H, NOW - 6.5 * H]);
+    const v = verdictFor(m, 'generation-idle');
+    assert.equal(v.firing, true);
+    assert.match(v.body, /6\.5h/);
+  });
+
+  test('generation-idle: un buco chiuso conta anche con una generazione in volo', () => {
+    const m = healthy();
+    setTimestamps(m, [NOW - 12 * H, NOW - 9.5 * H, NOW - 2.5 * H, NOW - 1 * H]);
+    m.runs.inFlight = 1;
+    assert.equal(verdictFor(m, 'generation-idle').firing, true);
+  });
+
+  test('longestGenerationGap: senza articoli null, il fermo in corso conta, includeOngoing lo esclude', () => {
+    assert.equal(longestGenerationGap([], NOW, 10), null);
+    assert.equal(longestGenerationGap([NOW - 7 * H], NOW, 10).ongoing, true);
+    assert.equal(longestGenerationGap([NOW - 7 * H], NOW, 10, { includeOngoing: false }), null);
   });
 
   test('generation-idle: zero articoli in una finestra letta PER INTERO (non troncata) resta un guasto reale', () => {

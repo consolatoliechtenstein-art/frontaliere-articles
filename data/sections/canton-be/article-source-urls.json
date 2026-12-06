@@ -162,5 +162,17 @@
     "ts": "2026-12-04T12:35:59.651Z",
     "keyForm": 2,
     "sourceContentFingerprint": "2b20797c4bde0884d0443ed057ac7d23053a09eda737052edf038f346a73ac1f"
+  },
+  "https://www.bernerzeitung.ch/fahrplanwechsel-bern-neue-trolleybusse-und-direktzuege-517866107887": {
+    "articleId": "berna-linea-10-zweisimmen",
+    "ts": "2026-12-05T18:52:05.775Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "6d5c5795e51639f81a67188ec9f7ca87374b46505cf2e8a4d4a56440fff7e5fc"
+  },
+  "https://www.watson.ch/schweiz/gesundheit/986556673-thun-entlassener-chefarzt-rolf-hess-wechselt-zur-spitalgruppe-fmi": {
+    "articleId": "hess-ortopedia-ospedali-fmi",
+    "ts": "2026-12-06T00:47:15.151Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "4b0ecdf5e053fd085f2e36dd934729bdcbca589b88c0f8e6057759a1db7f0209"
   }
 }

@@ -28,6 +28,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'coira-voto-alloggi-accessibili': { it: 'coira-voto-alloggi-accessibili', en: 'chur-vote-affordable-housing', de: 'chur-abstimmung-bezahlbarer-wohnraum', fr: 'coire-vote-logements-abordables' },
  'gkb-garanzia-aumento-pagamento': { it: 'gkb-garanzia-aumento-pagamento', en: 'gkb-guarantee-payment-increase', de: 'gkb-garantie-zahlung-erhoehung', fr: 'gkb-augmentation-garantie-paiement' },
  'taf-ricorsi-grono-san-vittore': { it: 'taf-ricorsi-grono-san-vittore', en: 'grono-san-vittore-appeals', de: 'grono-san-vittore-beschwerden', fr: 'recours-grono-san-vittore' },
+ 'orario-chur-west-bus': { it: 'orario-chur-west-bus', en: 'chur-west-bus-timetable', de: 'chur-west-busfahrplan', fr: 'horaire-bus-coire-west' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

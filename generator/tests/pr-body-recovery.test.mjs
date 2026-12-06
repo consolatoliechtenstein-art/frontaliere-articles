@@ -34,6 +34,7 @@ async function recover(bodyConclusion, status = 'completed', failedSteps = [], l
   const failures = [];
   const autoMergeRevokes = [];
   const requiredCheckBlocks = [];
+  const readOptions = [];
   const remainingRateLimitFailures = new Map(Object.entries(rateLimitFailures));
   const remainingTransientReadFailures = new Map(Object.entries(transientReadFailures));
   let remainingTransientRerunFailures = transientRerunFailures;
@@ -70,7 +71,8 @@ async function recover(bodyConclusion, status = 'completed', failedSteps = [], l
     : graphqlError ? [graphqlError] : [];
   const github = {
     rest: {
-      pulls: { get: async () => {
+      pulls: { get: async options => {
+        readOptions.push(options);
         maybeRateLimit('pulls.get');
         return { data: {
         node_id: 'PR_node', state: 'open', head: { sha: 'head', ref: 'feature' }, body: prBody,
@@ -79,7 +81,8 @@ async function recover(bodyConclusion, status = 'completed', failedSteps = [], l
       } },
       actions: {
         listWorkflowRuns: 'runs', listJobsForWorkflowRun: 'jobs',
-        getWorkflowRun: async () => {
+        getWorkflowRun: async options => {
+          readOptions.push(options);
           maybeTransientRead('getWorkflowRun');
           if (polls.length) Object.assign(run, polls.shift());
           return { data: { ...run } };
@@ -111,22 +114,33 @@ async function recover(bodyConclusion, status = 'completed', failedSteps = [], l
       autoMergeRevokes.push(variables.pullRequestId);
     },
     // Like the Jobs API: a step has no conclusion until the run gets there.
-    paginate: async endpoint => endpoint === 'runs' ? [{ ...run }] : [{
+    paginate: async (endpoint, options) => {
+      readOptions.push(options);
+      return endpoint === 'runs' ? [{ ...run }] : [{
       conclusion: run.status === 'completed' && failedSteps.length ? 'failure' : null,
       steps: [
         { name: 'PR-body completeness + multi-issue Closes (zero-Claude)', conclusion: run.status === 'completed' ? bodyConclusion : null },
         ...failedSteps.map(name => ({ name, conclusion: run.status === 'completed' ? 'failure' : null })),
       ],
-    }],
+      }];
+    },
   };
-  await new AsyncFunction('github', 'context', 'core', script)(github, {
-    repo: { owner: 'owner', repo: 'repo' },
-    payload: { pull_request: { number: 1, head: { sha: 'head' }, updated_at: editTimestamp } },
-  }, { info() {}, warning() {}, setFailed(message) { failures.push(message); } });
+  const previousRuntimeToken = process.env.CORPUS_RUNTIME_PAT;
+  process.env.CORPUS_RUNTIME_PAT = 'body-recovery-test-token';
+  try {
+    await new AsyncFunction('github', 'context', 'core', script)(github, {
+      repo: { owner: 'owner', repo: 'repo' },
+      payload: { pull_request: { number: 1, head: { sha: 'head' }, updated_at: editTimestamp } },
+    }, { info() {}, warning() {}, setFailed(message) { failures.push(message); } });
+  } finally {
+    if (previousRuntimeToken === undefined) delete process.env.CORPUS_RUNTIME_PAT;
+    else process.env.CORPUS_RUNTIME_PAT = previousRuntimeToken;
+  }
   recover.lastCancels = cancels;
   recover.lastFailures = failures;
   recover.lastAutoMergeRevokes = autoMergeRevokes;
   recover.lastRequiredCheckBlocks = requiredCheckBlocks;
+  recover.lastReadOptions = readOptions;
   return reruns;
 }
 
@@ -194,13 +208,21 @@ test('body edits re-enter through the trusted recovery, not through a tests.yml 
   assert.doesNotMatch(recovery, /createWorkflowDispatch/);
 });
 
-test('body recovery moves read polling to the runtime PAT and keeps mutations on the action token', () => {
+test('body recovery puts the runtime PAT in Octokit REST headers for reads and keeps mutations on the action token', async () => {
   assert.match(recovery, /const runtimeReadToken = process\.env\.CORPUS_RUNTIME_PAT/);
+  assert.match(recovery, /headers: \{\s*\.\.\.\(options\.headers \|\| \{\}\),\s*authorization: `token \$\{runtimeReadToken\}`/);
+  assert.doesNotMatch(recovery, /request: \{\s*\.\.\.\(options\.request \|\| \{\}\),\s*headers:/);
   assert.match(recovery, /authorization: `token \$\{runtimeReadToken\}`/);
   assert.match(recovery, /withRuntimeReadToken\(\{ \.\.\.repo, pull_number: number \}\)/);
   assert.match(recovery, /github\.graphql\(`\n\s+mutation DisablePullRequestAutoMerge/);
   assert.match(recovery, /BODY_RECOVERY_POLL_MS: '30000'/);
   assert.match(recovery, /pollMs \* 2 \*\* Math\.min\(pollAttempt, 1\)/);
+  assert.deepEqual(await recover('failure'), [42]);
+  assert.ok(recover.lastReadOptions.length >= 4);
+  for (const options of recover.lastReadOptions) {
+    assert.equal(options.headers?.authorization, 'token body-recovery-test-token');
+    assert.equal(options.request?.headers?.authorization, undefined);
+  }
 });
 
 test('a corrected failed body retries the code run', async () => {

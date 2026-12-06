@@ -78,6 +78,9 @@ const blogMetaCantonGrFr: Record<string, string> = {
     'blog.article.taf-ricorsi-grono-san-vittore.title': 'TAF : recours de Grono et San Vittore partiellement admis',
     'blog.article.taf-ricorsi-grono-san-vittore.excerpt': 'Grono paie CHF 6\'000 de frais et reste responsable de l’entretien futur des deux passages supérieurs ; à San Vittore, l’OFROU devra réexaminer les coûts.',
     'blog.article.taf-ricorsi-grono-san-vittore.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.orario-chur-west-bus.title': 'Horaire : nouvelles lignes de bus à Coire West et davantage de trains de nuit',
+    'blog.article.orario-chur-west-bus.excerpt': 'Le nouvel horaire entre en vigueur le 13 décembre : de nouvelles lignes de bus pour Coire West, davantage de trains de nuit au départ de Zurich et quelques liaisons en moins.',
+    'blog.article.orario-chur-west-bus.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonGrFr;

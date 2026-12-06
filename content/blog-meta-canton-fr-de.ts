@@ -87,6 +87,12 @@ const blogMetaCantonFrDe: Record<string, string> = {
     'blog.article.rottura-condotta-route-neuve.title': 'Wasserrohrbruch: Wechselverkehr auf der route Neuve in Freiburg',
     'blog.article.rottura-condotta-route-neuve.excerpt': 'Der Bruch einer Wasserleitung am Mittwochabend beschädigte die Straße im oberen Teil der route Neuve; etwa zehn Gebäude waren ohne Wasser geblieben.',
     'blog.article.rottura-condotta-route-neuve.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.gruyere-solare-prezzi-mercato.title': 'Gruyère: Solarstrom wird zu Marktpreisen vergütet',
+    'blog.article.gruyere-solare-prezzi-mercato.excerpt': 'Ab dem 1. Januar vergütet Gruyère Energie den ins Netz eingespeisten Solarstrom.',
+    'blog.article.gruyere-solare-prezzi-mercato.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.title': 'Freiburg verabschiedet einen Rahmen für Risiken im Wald',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.excerpt': 'Erstes Freiburger Rahmenkonzept zu Freizeitrisiken im Wald. Der Kanton berichtet von einer zunehmenden Nutzung und neuen Freizeitinfrastrukturen.',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonFrDe;

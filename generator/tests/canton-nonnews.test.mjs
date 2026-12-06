@@ -20,7 +20,9 @@ import {
   buildNonNewsSourceContent,
   findCrossCantonTemplateClones,
   findTemplateClone,
+  decodeHtmlEntities,
   htmlToPlainText,
+  parseRetryAfterMs,
   isNonNewsSection,
   parseNonNewsSections,
   pickNonNewsTopic,
@@ -29,8 +31,10 @@ import {
   topicSkeleton,
   validateTopicPool,
   verifyTopicOnPage,
+  GENERATION_RATE_LIMIT_RETRY,
+  withRateLimitRetry,
 } from '../scripts/lib/canton-nonnews.mjs';
-import { PILOT_SECTIONS, checkOffline, checkOnline, loadAllPools } from '../scripts/verify-canton-evergreen-topics.mjs';
+import { PILOT_SECTIONS, checkOffline, checkOnline, loadAllPools, withRateLimitRetry as verifyWithRateLimitRetry } from '../scripts/verify-canton-evergreen-topics.mjs';
 import { buildCantonProfile } from '../scripts/lib/canton-section-profile.mjs';
 import { EXPECTED_ABSENT_RC_KEYS, RC_TO_ENV } from '../scripts/load-rc-env.mjs';
 
@@ -157,6 +161,17 @@ test('fatti: il confronto e\' verbatim ma tollera apostrofi tipografici, spazi e
   const text = htmlToPlainText("<p>L'aide&nbsp;sociale vise</p><script>var x=1</script><b>hotline (français) 027</b> pass 13*");
   assert.equal(verifyTopicOnPage(t, text).ok, true);
   assert.deepEqual(verifyTopicOnPage(t, 'niente').found, []);
+});
+
+test('entita\': nomi it/fr/de, numeriche ed esadecimali in un solo passaggio', () => {
+  assert.equal(
+    htmlToPlainText('<p>&Eacute;t&eacute; &agrave; Gen&egrave;ve, c&oelig;ur, &laquo;Stra&szlig;e&raquo; &ndash; M&uuml;nchen &amp; Z&uuml;rich &mdash; 5&nbsp;&euro; l&rsquo;&eacute;cole &#233; &#xE9; &OElig;</p>'),
+    "\u00C9t\u00E9 \u00E0 Gen\u00E8ve, c\u0153ur, \u00ABStra\u00DFe\u00BB \u2013 M\u00FCnchen & Z\u00FCrich \u2014 5 \u20AC l\u2019\u00E9cole \u00E9 \u00E9 \u0152",
+  );
+  assert.equal(decodeHtmlEntities('&amp;eacute; &amp;amp; &#38;eacute;'), '&eacute; &amp; &eacute;');
+  assert.equal(decodeHtmlEntities('&inesistente; &#99999999; &#xD800; &eacute'), '&inesistente; &#99999999; &#xD800; &eacute');
+  assert.equal(decodeHtmlEntities('in&shy;formazione'), 'informazione');
+  assert.equal(decodeHtmlEntities('&Auml;&auml;&Ouml;&ouml;&Uuml;&uuml;&ccedil;&Ccedil;&icirc;&ocirc;&ecirc;&acirc;&ucirc;&euml;&iuml;'), '\u00C4\u00E4\u00D6\u00F6\u00DC\u00FC\u00E7\u00C7\u00EE\u00F4\u00EA\u00E2\u00FB\u00EB\u00EF');
 });
 
 test('fatti: servono almeno 3 citazioni trovate', () => {
@@ -315,6 +330,154 @@ test('script --check --online: scarta fonti irraggiungibili o con fatti mancanti
   assert.match(errors.join('\n'), /canton-vs\/b: solo 0\/3 citazioni/);
   assert.match(errors.join('\n'), /canton-vs\/c: fonte non raggiungibile \(HTTP 404\)/);
   assert.equal(okSections.size, 0);
+});
+
+test('429: tentativi limitati con attesa crescente, Retry-After rispettato, pausa per host', async () => {
+  const waits = [];
+  let clock = 1_000_000;
+  const calls = [];
+  const seq = [429, 429, 200];
+  const fetchPage = async (url) => {
+    calls.push(url);
+    const status = seq.shift();
+    return status === 429 ? { ok: false, status, text: '', error: 'HTTP 429', retryAfterMs: calls.length === 2 ? 60_000 : null } : { ok: true, status, text: 'x' };
+  };
+  const paced = withRateLimitRetry(fetchPage, {
+    delayMs: 100, baseMs: 1000, sleepImpl: async (ms) => { waits.push(ms); clock += ms; }, now: () => clock,
+  });
+  const r = await paced('https://a.example/1');
+  assert.equal(r.ok, true);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(waits, [1000, 60_000]); // base*2^0, poi Retry-After (> base*2^1)
+  // stessa host: pausa minima; host diversa: nessuna attesa
+  waits.length = 0;
+  await paced('https://a.example/2');
+  assert.deepEqual(waits, [100]);
+  await paced('https://b.example/1');
+  assert.deepEqual(waits, [100]);
+});
+
+test('429: il wrapper e\' unico, nella libreria, e la generazione lo usa con budget basso', async () => {
+  assert.equal(verifyWithRateLimitRetry, withRateLimitRetry);
+  assert.ok(GENERATION_RATE_LIMIT_RETRY.attempts <= 3 && GENERATION_RATE_LIMIT_RETRY.maxWaitMs <= 15_000);
+  assert.match(CREATE_ARTICLE, /withRateLimitRetry as withNonNewsRateLimitRetry/);
+  assert.match(CREATE_ARTICLE, /withNonNewsRateLimitRetry\(\s*\(pageUrl, fetchOpts\) => fetchNonNewsSourcePage\(pageUrl, fetchOpts\),\s*\{\s*\.\.\.NONNEWS_RATE_LIMIT_RETRY/);
+  assert.match(CREATE_ARTICLE, /fetchPage: nonNewsPagedFetch,/);
+  assert.doesNotMatch(CREATE_ARTICLE, /fetchPage: \(pageUrl\) => fetchNonNewsSourcePage\(pageUrl\)/);
+  // percorso di generazione: un 429 transitorio non scarta il candidato
+  const a = topic('a', 'guida permessi lavoro stranieri');
+  let calls = 0;
+  const raw = async () => {
+    calls += 1;
+    return calls === 1 ? { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: 1 } : { ok: true, status: 200, text: pageFor(a) };
+  };
+  const paced = withRateLimitRetry(raw, { ...GENERATION_RATE_LIMIT_RETRY, delayMs: 0, sleepImpl: async () => {} });
+  const pick = await pickNonNewsTopic({ section: 'canton-vs', pool: pool(a), now: NOW, fetchPage: paced });
+  assert.equal(pick.topic.id, 'a');
+  assert.equal(calls, 2);
+});
+
+test('429 a budget esaurito: il cooldown di Retry-After dell\'host resta', async () => {
+  let clock = 5_000_000;
+  const waits = [];
+  const fetchPage = async () => ({ ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: 30_000 });
+  const paced = withRateLimitRetry(fetchPage, {
+    attempts: 2, baseMs: 10, delayMs: 100, maxWaitMs: 120_000,
+    sleepImpl: async (ms) => { waits.push(ms); clock += ms; }, now: () => clock,
+  });
+  const r = await paced('https://a.example/1');
+  assert.equal(r.rateLimited, true);
+  waits.length = 0;
+  await paced('https://a.example/2');
+  assert.equal(waits[0], 30_000); // non solo i 100 ms di pausa gentile
+});
+
+test('scadenza: nessuna attesa, retry o timeout oltre il tempo residuo; riserva ricontrollata dopo il fetch', async () => {
+  let clock = 9_000_000;
+  const waits = [];
+  const seen = [];
+  const sleepImpl = async (ms) => { waits.push(ms); clock += ms; };
+  const raw429 = async (url, opts) => { seen.push(opts?.timeoutMs); return { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: null }; };
+  // scadenza a 3 s: l'attesa di 5 s non ci sta, quindi nessun retry
+  const near = withRateLimitRetry(raw429, { attempts: 3, baseMs: 5_000, delayMs: 0, sleepImpl, now: () => clock, deadlineMs: () => clock + 3_000 });
+  const r = await near('https://a.example/1');
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0], 3_000); // timeout del fetch accorciato al residuo
+  assert.deepEqual(waits, []);
+  assert.equal(r.rateLimited, true);
+  assert.equal(r.deadlineExceeded, true);
+  // scadenza gia' passata: nemmeno il primo fetch
+  seen.length = 0;
+  const past = withRateLimitRetry(raw429, { sleepImpl, now: () => clock, deadlineMs: clock - 1 });
+  const p = await past('https://b.example/1');
+  assert.equal(seen.length, 0);
+  assert.equal(p.deadlineExceeded, true);
+  // senza scadenza il fetch non riceve alcun timeout forzato
+  seen.length = 0;
+  await withRateLimitRetry(async (u, o) => { seen.push(o); return { ok: true, status: 200, text: 'x' }; })('https://c.example/');
+  assert.deepEqual(seen, [undefined]);
+  // riserva insufficiente dopo il fetch: candidato non accettato
+  const a = topic('a', 'guida permessi lavoro stranieri');
+  let left = true;
+  const slowFetch = async () => { left = false; return { ok: true, status: 200, text: pageFor(a) }; };
+  const pick = await pickNonNewsTopic({ section: 'canton-vs', pool: pool(a), now: NOW, fetchPage: slowFetch, hasTimeLeft: () => left });
+  assert.equal(pick.timeExhausted, true);
+  assert.equal(pick.topic, null);
+  let stopRequested = false;
+  let stopClock = 5_000_000;
+  let stopFetches = 0;
+  let stoppedPage;
+  const stopAwareFetch = withRateLimitRetry(async () => {
+    stopFetches += 1;
+    return { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: null };
+  }, {
+    attempts: 3,
+    baseMs: 5_000,
+    delayMs: 0,
+    now: () => stopClock,
+    sleepImpl: async (ms) => { stopRequested = true; stopClock += ms; },
+    deadlineMs: () => stopRequested ? stopClock : stopClock + 30_000,
+  });
+  const stoppedPick = await pickNonNewsTopic({
+    section: 'canton-vs', pool: pool(a), now: NOW,
+    fetchPage: async (url) => { stoppedPage = await stopAwareFetch(url); return stoppedPage; },
+    hasTimeLeft: () => !stopRequested,
+  });
+  assert.equal(stopFetches, 1);
+  assert.equal(stoppedPage.deadlineExceeded, true);
+  assert.equal(stoppedPick.timeExhausted, true);
+  assert.equal(stoppedPick.topic, null);
+  assert.match(CREATE_ARTICLE, /hasTimeLeft: \(\) => !_sigtermStopRequested\s+&& RUN_WALL_BUDGET_MS - \(Date\.now\(\) - RUN_START_MS\) >= MIN_VIABLE_ATTEMPT_MS/);
+  assert.match(CREATE_ARTICLE, /deadlineMs: \(\) => _sigtermStopRequested\s+\? Date\.now\(\)\s+: RUN_START_MS \+ RUN_WALL_BUDGET_MS - MIN_VIABLE_ATTEMPT_MS/);
+  const nonNewsSelection = CREATE_ARTICLE.slice(
+    CREATE_ARTICLE.indexOf('const pick = await pickNonNewsTopic({'),
+    CREATE_ARTICLE.indexOf('await generateAndValidateArticle(topic.source.url'),
+  );
+  assert.match(nonNewsSelection, /if \(_sigtermStopRequested\) \{\s*RUN_REPORT\.notes\.push\('Canton non-news loop stopped after SIGTERM'\);\s*break;\s*\}/);
+  assert.match(CREATE_ARTICLE, /if \(pick\?\.timeExhausted\)/);
+});
+
+test('429 persistente: non verificabile, non fallito, non timbrato, exit diverso da 0', async () => {
+  const a = topic('a', 'guida permessi lavoro stranieri');
+  const b = topic('b', 'imposta successione donazione franchigia');
+  const pools = { 'canton-vs': pool(a, b) };
+  let calls = 0;
+  const fetchPage = async (url) => {
+    if (url === a.source.url) return { ok: true, status: 200, text: pageFor(a) };
+    calls += 1;
+    return { ok: false, status: 429, text: '', error: 'HTTP 429', retryAfterMs: 1 };
+  };
+  const res = await checkOnline(pools, { delayMs: 0, fetchPage, retry: { attempts: 3, baseMs: 1, sleepImpl: async () => {} } });
+  assert.equal(calls, 3);
+  assert.equal(res.errors.length, 0);
+  assert.equal(res.unverifiable.length, 1);
+  assert.match(res.unverifiable[0], /canton-vs\/b: non verificabile ora/);
+  assert.equal(res.okSections.size, 0);
+  assert.deepEqual(res.stats['canton-vs'], { topics: 2, ok: 1, failed: 0, unverifiable: 1 });
+  assert.equal(parseRetryAfterMs('7'), 7000);
+  assert.equal(parseRetryAfterMs('Wed, 01 Jan 2031 00:00:10 GMT', Date.parse('2031-01-01T00:00:00Z')), 10_000);
+  assert.equal(parseRetryAfterMs('boh'), null);
+  assert.equal(parseRetryAfterMs(null), null);
 });
 
 test('script: uso errato = exit 2; --check offline sui pool reali = exit 0', () => {

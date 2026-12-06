@@ -20,6 +20,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'netstal-via-secondaria': { it: 'netstal-via-secondaria', en: 'netstal-side-route', de: 'netstal-schleichweg', fr: 'netstal-route-secondaire' },
  'netstal-glarus-motion-proroga': { it: 'netstal-glarus-motion-proroga', en: 'netstal-glarus-bypass-motion-extension', de: 'netstal-glarus-umfahrung-motion-frist', fr: 'contournement-netstal-glaris-prolongation-motion' },
  'glarona-formazione-gwaerb-ruum': { it: 'glarona-formazione-gwaerb-ruum', en: 'glarus-vocational-training-gwaerb-ruum', de: 'glarus-berufsbildung-gwaerb-ruum', fr: 'glaris-formation-professionnelle-gwaerb-ruum' },
+ 'glarona-fattorie-calo': { it: 'glarona-fattorie-calo', en: 'glarus-farm-decline', de: 'glarus-hofsterben', fr: 'glaris-disparition-fermes' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

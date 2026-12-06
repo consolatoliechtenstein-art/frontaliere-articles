@@ -108,6 +108,12 @@ const blogMetaCantonAppenzelloFr: Record<string, string> = {
     'blog.article.voto-polizia-appenzello.title': 'La loi sur la police d’Appenzell Rhodes-Extérieures est soumise au vote',
     'blog.article.voto-polizia-appenzello.excerpt': 'Le Conseil cantonal a approuvé la révision le 24 août ; le Gouvernement a confirmé le référendum.',
     'blog.article.voto-polizia-appenzello.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.innerrhoden-giustizia-digitale.title': 'Appenzell Rhodes-Intérieures participe à la justice numérique',
+    'blog.article.innerrhoden-giustizia-digitale.excerpt': 'Appenzell Rhodes-Intérieures participe à la numérisation de la justice.',
+    'blog.article.innerrhoden-giustizia-digitale.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
+    'blog.article.iniziativa-amministrazione-appenzello.title': 'Lancement d’une initiative pour une administration efficace',
+    'blog.article.iniziativa-amministrazione-appenzello.excerpt': 'La proposition vise des formes durables de collaboration avec les cantons voisins et envisage également des tâches souveraines comme les activités de police.',
+    'blog.article.iniziativa-amministrazione-appenzello.imageAlt': 'Image illustrative en lien avec le sujet de l’article',
 };
 
 export default blogMetaCantonAppenzelloFr;

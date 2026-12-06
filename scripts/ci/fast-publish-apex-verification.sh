@@ -47,7 +47,8 @@ else
   fi
   echo "::warning::the apex served content different from the pushed fingerprints — repeating the targeted purge once"
   bash scripts/ci/retry-cmd.sh node scripts/cf-purge-cache.mjs \
-    "--files-from=$RUNNER_TEMP/edge-purge-urls.txt"
+    "--files-from=$RUNNER_TEMP/edge-purge-urls.txt" \
+    --settle-targeted
   if verify_apex; then
     :
   else

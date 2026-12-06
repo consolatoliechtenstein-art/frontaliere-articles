@@ -108,6 +108,9 @@ const blogMetaCantonAgDe: Record<string, string> = {
     'blog.article.qps-engineering-eiken-trasferimento.title': 'QPS Engineering zieht mit Investitionen von Stein nach Eiken um',
     'blog.article.qps-engineering-eiken-trasferimento.excerpt': 'Das Unternehmen plant eine Investition von bis zu CHF 4 Millionen in Eiken und will die Zahl der Mitarbeitenden nahezu verdoppeln.',
     'blog.article.qps-engineering-eiken-trasferimento.imageAlt': 'Illustratives Bild zum Thema des Artikels',
+    'blog.article.argovia-uso-gomma-polizia.title': 'Aargau: Nein zur systematischen Erfassung von Gummischrot-Einsätzen',
+    'blog.article.argovia-uso-gomma-polizia.excerpt': 'Zwischen 2023 und 2025 setzte die Aargauer Polizei Gummischrot fünfmal ein, stets im Zusammenhang mit Spielen des FC Aarau oder des FC Baden.',
+    'blog.article.argovia-uso-gomma-polizia.imageAlt': 'Illustratives Bild zum Thema des Artikels',
 };
 
 export default blogMetaCantonAgDe;

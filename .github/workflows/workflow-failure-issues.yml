@@ -76,15 +76,23 @@ jobs:
 
       # Nessun `npm ci`: lo scanner e github-issue-creator usano solo builtin.
 
-      # ── Perché serve il PAT per APRIRE una issue ────────────────────────
+      # ── Perché serve un'identità diversa dal GITHUB_TOKEN per APRIRE una issue
       # Una issue creata dal GITHUB_TOKEN NON emette l'evento `issues: opened`
       # (anti-ricorsione GitHub). Aprendo col GITHUB_TOKEN, quindi, ogni issue
       # di fallimento nascerebbe fuori dal triage event-driven e resterebbe
       # orfana fino allo sweep periodico. Sul sito è esattamente così che si
       # sono accumulate 46 issue mai triagiate, alcune vecchie di due settimane.
-      # Col PAT l'evento parte e il triage la classifica subito.
-      # Senza PAT il degrado è morbido, non silenzioso: le issue si aprono
-      # comunque e le raccoglie lo sweep.
+      # Con un'identità diversa l'evento parte e il triage la classifica subito.
+      #
+      # Dal 2026-12-05 quell'identità è l'installation token della GitHub App
+      # `frontaliere-automation` (bucket REST proprio, separato dal PAT
+      # dell'owner), scelto da `select-github-token.mjs` solo se l'installazione
+      # concede `issues:write`, `actions:read` e `checks:read` (lo scanner legge
+      # run, job e annotation). Il PAT dell'owner non serve: il triage non ha
+      # gate sul sender e la issue di fallimento non porta `agent:fix`. Se l'App
+      # non si conia o non basta, ripiego sul PAT scritto nel log come warning,
+      # e in mancanza anche di quello sul GITHUB_TOKEN (le issue si aprono
+      # comunque e le raccoglie lo sweep).
       - name: Authenticate Remote Config (workload identity)
         id: corpus_rc_auth
         continue-on-error: true
@@ -106,12 +114,26 @@ jobs:
           CORPUS_RC_LOAD_OWNER_PAT: '1'
         run: node generator/scripts/load-rc-env.mjs
 
+      - name: Mint App token (identità di scrittura, ripiego sul PAT)
+        continue-on-error: true
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/ci/mint-app-token.mjs
+
+      # Non fallisce mai: se l'App non basta ripiega sul PAT e lo scrive nel log.
+      - name: Select token (GitHub App, PAT fallback)
+        continue-on-error: true
+        run: node scripts/ci/select-github-token.mjs --out GH_WRITE_TOKEN --need issues:write,actions:read,checks:read
+
       - name: Scan failed runs and open issues
         env:
-          # PAT se disponibile (l'evento `issues: opened` parte → triage
-          # immediato), altrimenti GITHUB_TOKEN (le issue si aprono lo stesso,
-          # le raccoglie lo sweep del triage). Il PAT arriva in GITHUB_ENV:
-          # interpolarlo da `env.*` può restare vuoto e forzare il fallback.
+          # App se disponibile e sufficiente (l'evento `issues: opened` parte →
+          # triage immediato), poi PAT, infine GITHUB_TOKEN (le issue si aprono
+          # lo stesso, le raccoglie lo sweep del triage). Il token arriva in
+          # GITHUB_ENV: interpolarlo da `env.*` può restare vuoto e forzare il
+          # fallback.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           # Nessun workflow da ignorare: lo smoke del token, unico caso previsto,
@@ -124,7 +146,7 @@ jobs:
           SCAN_EXPORT_RESOLVED_LOOKBACK: '1'
         run: |
           runtime_pat="${CORPUS_RUNTIME_PAT:-}"
-          export GH_TOKEN="${runtime_pat:-$GH_TOKEN}"
+          export GH_TOKEN="${GH_WRITE_TOKEN:-${runtime_pat:-$GH_TOKEN}}"
           # Nessun --lookback-min di default. Passarne SEMPRE uno (era
           # `|| '40'`) rendeva irraggiungibile la derivazione dall'ultima
           # scansione riuscita proprio sulle run da `schedule`, che sono il
@@ -172,7 +194,7 @@ jobs:
           HOST_KILL_SETTLE_MS: '120000'
         run: |
           runtime_pat="${CORPUS_RUNTIME_PAT:-}"
-          export GH_TOKEN="${runtime_pat:-$GH_TOKEN}"
+          export GH_TOKEN="${GH_WRITE_TOKEN:-${runtime_pat:-$GH_TOKEN}}"
           # Precedenza: input manuale → finestra risolta dallo scanner → floor.
           # `SCAN_RESOLVED_LOOKBACK_MIN` arriva da GITHUB_ENV e come variabile di
           # shell c'è davvero, a differenza del context `env.*`.
@@ -198,7 +220,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           runtime_pat="${CORPUS_RUNTIME_PAT:-}"
-          export GH_TOKEN="${runtime_pat:-$GH_TOKEN}"
+          export GH_TOKEN="${GH_WRITE_TOKEN:-${runtime_pat:-$GH_TOKEN}}"
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             node scripts/ci/scan-job-timeouts.mjs --resolve --dry-run
           else

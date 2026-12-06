@@ -54,6 +54,9 @@ const blogMetaCantonGlIt: Record<string, string> = {
     'blog.article.glarona-formazione-gwaerb-ruum.title': 'Landrat vuole investire nella formazione a Glarona',
     'blog.article.glarona-formazione-gwaerb-ruum.excerpt': 'Il titolo associa 15 milioni al Glarner «Gwärb-Ruum»; il Landrat non vuole risparmiare sull\'idea governativa per la formazione, malgrado previsioni cupe.',
     'blog.article.glarona-formazione-gwaerb-ruum.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
+    'blog.article.glarona-fattorie-calo.title': 'È scomparso un terzo delle fattorie nel Glarona',
+    'blog.article.glarona-fattorie-calo.excerpt': 'La Südostschweiz riferisce che dall\'inizio del millennio è scomparso un terzo delle fattorie del Canton Glarona; il lead parla di rinunce ogni anno.',
+    'blog.article.glarona-fattorie-calo.imageAlt': 'Immagine illustrativa pertinente al tema dell’articolo',
 };
 
 export default blogMetaCantonGlIt;

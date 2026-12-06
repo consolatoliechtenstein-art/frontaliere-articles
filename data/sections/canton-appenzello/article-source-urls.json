@@ -172,5 +172,17 @@
     "ts": "2026-12-05T12:54:42.787Z",
     "keyForm": 2,
     "sourceContentFingerprint": "f53fdfc8b08841f3311748e65bc69561bbd0bde00743efb20a4be74cabcf105d"
+  },
+  "https://appenzell24.ch/news/innerrhoden-beteiligt-sich-an-justiz-digitalisierung": {
+    "articleId": "innerrhoden-giustizia-digitale",
+    "ts": "2026-12-05T18:59:43.624Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "1ea8b5395266b544a691152abf1f9f1d9f7884f646c21bde593016ac84ca4be5"
+  },
+  "https://appenzell24.ch/news/initiative-fuer-effizientere-verwaltung-lanciert": {
+    "articleId": "iniziativa-amministrazione-appenzello",
+    "ts": "2026-12-06T01:10:12.817Z",
+    "keyForm": 2,
+    "sourceContentFingerprint": "34c9c94b81ba78b0bf4adbb2761be5b59843935106c2f189283cd9f8cf4edb26"
   }
 }

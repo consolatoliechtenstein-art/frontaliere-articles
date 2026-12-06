@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "officialHosts": [
+    "lu.ch"
+  ],
+  "section": "canton-lu",
+  "sourceLanguage": "de",
+  "verifiedAt": "2026-11-28",
+  "topics": [
+    {
+      "id": "lu-tempi-permessi",
+      "format": "guida",
+      "keyword": "Quanto aspetta il permesso a Lucerna: tempi di trattamento per ricongiungimenti, cambio cantone e permesso C",
+      "angle": "I tempi indicativi pubblicati dall'ufficio della migrazione lucernese per le principali pratiche di soggiorno.",
+      "source": {
+        "url": "https://migration.lu.ch/aktuelles/bearbeitungsdauer_aufenthalt",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il rilascio del permesso di domicilio C richiede 2-3 mesi dal ricevimento con documenti completi.",
+          "evidence": "Erteilung der Niederlassungsbewilligung 2 - 3 Monate ab Posteingang, wenn alle Unterlagen vorhanden sind"
+        },
+        {
+          "claim": "Un cambio di cantone senza atti negativi richiede 1-2 mesi.",
+          "evidence": "Ohne Negativakten (z.B. Strafrapporte, Betreibungen): 1 - 2 Monate"
+        },
+        {
+          "claim": "Con atti negativi i mesi diventano 10.",
+          "evidence": "Mit Negativakten: 10 Monate ab Posteingang"
+        },
+        {
+          "claim": "Gli inviti si trattano in 2 settimane dal ricevimento.",
+          "evidence": "Einladungen 2 Wochen ab Posteingang"
+        }
+      ]
+    },
+    {
+      "id": "lu-permesso-c",
+      "format": "guida",
+      "keyword": "Permesso C a Lucerna: dieci anni di soggiorno, cinque ininterrotti e formulario online",
+      "angle": "Requisiti per la conversione del permesso di dimora in permesso di domicilio nel Canton Lucerna.",
+      "source": {
+        "url": "https://migration.lu.ch/Erteilung_der_Niederlassungsbewilligung_C",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Servono almeno dieci anni complessivi con permesso di breve durata o di dimora.",
+          "evidence": "mindestens zehn Jahre mit einer Kurzaufenthalts- oder Aufenthaltsbewilligung in der Schweiz aufgehalten"
+        },
+        {
+          "claim": "Negli ultimi cinque anni il permesso di dimora deve essere stato ininterrotto.",
+          "evidence": "ununterbrochen im Besitz einer Aufenthaltsbewilligung war"
+        },
+        {
+          "claim": "L'ufficio offre un formulario online dedicato.",
+          "evidence": "Erteilung Niederlassungsbewilligung C aufgeschaltet"
+        },
+        {
+          "claim": "In alternativa si può usare il formulario 4 da inviare per posta.",
+          "evidence": "Formular 4"
+        }
+      ]
+    },
+    {
+      "id": "lu-cambio-cantone-stranieri",
+      "format": "guida",
+      "keyword": "Trasferirsi nel Canton Lucerna da un altro cantone: permesso UE/AELS valido in tutta la Svizzera, extra UE no",
+      "angle": "Quando serve una nuova autorizzazione per il cambio di cantone e quando basta l'annuncio al comune.",
+      "source": {
+        "url": "https://migration.lu.ch/Weitere_Aufenthaltsgruende/Kantonswechsel",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Per cittadini UE/AELS non serve alcuna domanda di autorizzazione per il cambio di cantone.",
+          "evidence": "Es ist kein Gesuch um Bewilligung des Kantonswechsels nötig."
+        },
+        {
+          "claim": "I cittadini di Stati terzi che cambiano cantone senza autorizzazione possono essere allontanati verso il cantone precedente.",
+          "evidence": "in den alten Kanton weggewiesen werden"
+        },
+        {
+          "claim": "Con permesso B il diritto al cambio dipende dall'assenza di disoccupazione e di motivi di revoca.",
+          "evidence": "Art. 37 Abs. 2 AIG"
+        },
+        {
+          "claim": "Con permesso L non esiste un diritto al cambio di cantone.",
+          "evidence": "Kantonswechsel mit Kurzaufenthaltsbewilligung L"
+        }
+      ]
+    },
+    {
+      "id": "lu-residenza-senza-lavoro",
+      "format": "guida",
+      "keyword": "Vivere a Lucerna senza lavorare: mezzi finanziari e assicurazione malattia per cittadini UE/AELS",
+      "angle": "Che cosa chiede l'ufficio della migrazione a chi si trasferisce senza attività lucrativa.",
+      "source": {
+        "url": "https://migration.lu.ch/Weitere_Aufenthaltsgruende/Erwerbslose_Wohnsitznahme",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La valutazione dei mezzi si basa sulle direttive SKOS.",
+          "evidence": "SKOS-Richtlinien"
+        },
+        {
+          "claim": "I mezzi sono sufficienti se, nella stessa situazione, uno svizzero non avrebbe diritto all'aiuto sociale.",
+          "evidence": "Schweizerinnen und Schweizer in der gleichen Situation keine Sozialhilfe beantragen könnten."
+        },
+        {
+          "claim": "Serve una copertura assicurativa malattia per tutti i rischi.",
+          "evidence": "Krankenversicherungsschutz"
+        },
+        {
+          "claim": "Il permesso può essere revocato o non rinnovato se poi si ricorre all'aiuto sociale o alle prestazioni complementari.",
+          "evidence": "Die Bewilligung kann widerrufen oder nicht erneuert werden, wenn diese Personen nach der Erteilung"
+        }
+      ]
+    },
+    {
+      "id": "lu-pensionati-permesso",
+      "format": "guida",
+      "keyword": "Pensionati extra UE in Svizzera: il permesso di dimora a Lucerna dopo i 55 anni",
+      "angle": "Condizioni cumulative per ottenere il permesso da pensionato nel Canton Lucerna.",
+      "source": {
+        "url": "https://migration.lu.ch/Weitere_Aufenthaltsgruende/Rentnerinnen_und_Rentner",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Il permesso può essere dato a pensionati di Stati extra UE/AELS se le condizioni sono tutte soddisfatte.",
+          "evidence": "Rentnerinnen und Rentnern aus Nicht-EU/EFTA-Staaten kann eine Aufenthaltsbewilligung erteilt werden"
+        },
+        {
+          "claim": "Occorre dimostrare legami stretti con la Svizzera.",
+          "evidence": "enge Beziehungen zur Schweiz"
+        },
+        {
+          "claim": "Non si deve essere attivi né all'estero né in Svizzera.",
+          "evidence": "weder im Ausland noch in der Schweiz erwerbstätig EU Bürger Rentnerinnen und Rentner sowie übrige Nichterwerbstätige aus EU/EFTA-Staaten haben unter gewissen Voraussetzungen das Recht, sich zusammen mit ihren Familienangehörigen in der Schweiz aufzuhalten."
+        },
+        {
+          "claim": "Per i cittadini UE/AELS valgono mezzi finanziari propri e SKOS.",
+          "evidence": "SKOS-Richtlinien"
+        }
+      ]
+    },
+    {
+      "id": "lu-rinnovo-permesso-b",
+      "format": "guida",
+      "keyword": "Rinnovo del permesso B a Lucerna: quando presentare l'avviso di scadenza e quanto dura",
+      "angle": "Termini per il rinnovo del permesso di dimora per UE/AELS e per cittadini di Stati terzi.",
+      "source": {
+        "url": "https://migration.lu.ch/Verlaengerung/Aufenthaltsbewilligung_B",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "L'avviso di scadenza si può presentare al più presto tre mesi prima.",
+          "evidence": "Verfallsanzeige der Aufenthaltsbewilligung kann frühestens drei Monate und spätestens zwei Wochen vor Ablauf der Gültigkeit zusammen mit einer Kopie des gültigen Reisepasses dem Amt für Migration Luzern vorgelegt werden."
+        },
+        {
+          "claim": "Si deve presentare almeno due settimane prima della scadenza.",
+          "evidence": "zwei Wochen vor Ablauf der Gültigkeit zusammen mit einer Kopie des gültigen Reisepasses dem Amt für Migration Luzern vorgelegt werden."
+        },
+        {
+          "claim": "Insieme all'avviso va consegnata una copia del passaporto valido.",
+          "evidence": "zusammen mit einer Kopie des gültigen Reisepasses dem Amt für Migration Luzern vorgelegt werden."
+        },
+        {
+          "claim": "Per cittadini di Stati terzi il permesso dura un anno.",
+          "evidence": "ist ein Jahr gültig."
+        }
+      ]
+    },
+    {
+      "id": "lu-imposta-fonte-domande",
+      "format": "guida",
+      "keyword": "Imposta alla fonte a Lucerna: termine del 31 marzo, tassa pompieri e chi è assoggettato",
+      "angle": "Le risposte ufficiali alle domande più frequenti di lavoratori e datori di lavoro su imposta alla fonte e tassazione ordinaria successiva.",
+      "source": {
+        "url": "https://steuern.lu.ch/natuerlichepersonen/Steuerarten/quellensteuer/Haeufig_gestellte_Fragen",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La richiesta di tassazione ordinaria successiva va inoltrata entro il 31 marzo dell'anno seguente e il termine non si può prorogare.",
+          "evidence": "Bis 31.03. des Folgejahres"
+        },
+        {
+          "claim": "Con l'imposta alla fonte si trattiene un forfait di 100 franchi l'anno per datore di lavoro come tassa sostitutiva pompieri.",
+          "evidence": "Pauschale von 100 Franken pro Jahr und pro Arbeitgeber als Feuerwehrersatzabgabe"
+        },
+        {
+          "claim": "Con tassazione successiva la tassa sostitutiva va da 1,5 a 6 per mille.",
+          "evidence": "Ersatzabgabe zwischen 1,5 und 6 Promille"
+        },
+        {
+          "claim": "Chi ha permesso C ma domicilio fiscale all'estero è tassato alla fonte.",
+          "evidence": "aber ihre steuerliche Hauptansässigkeit im Ausland haben, sind ebenfalls an der Quelle zu besteuern."
+        }
+      ]
+    },
+    {
+      "id": "lu-pagamento-imposte",
+      "format": "guida",
+      "keyword": "Pagare le imposte a Lucerna: scadenze del 31 dicembre, acconti di giugno e fattura entro 30 giorni",
+      "angle": "Come i comuni lucernesi fatturano e riscuotono le imposte delle persone fisiche.",
+      "source": {
+        "url": "https://steuern.lu.ch/natuerlichepersonen/steuerbezug",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "I comuni riscuotono tutte le imposte, escluse quelle alla fonte.",
+          "evidence": "Steuern (mit Ausnahme der Quellensteuern)"
+        },
+        {
+          "claim": "Le imposte cantonali e comunali dell'anno corrente sono dovute entro il 31 dicembre.",
+          "evidence": "bis zum 31. Dezember dieses Jahres"
+        },
+        {
+          "claim": "Le fatture di imposte definitive sono pagabili entro 30 giorni.",
+          "evidence": "definitive Steuern sind stets innert 30 Tagen zahlbar"
+        },
+        {
+          "claim": "La fattura d'acconto per imposte cantonali e comunali arriva a giugno.",
+          "evidence": "Gemeindesteuern wird im Juni des laufenden Jahres zugestellt"
+        }
+      ]
+    },
+    {
+      "id": "lu-moltiplicatori-2026",
+      "format": "dati",
+      "keyword": "Moltiplicatori d'imposta dei comuni lucernesi 2026: da Meggen a Luthern",
+      "angle": "Le unità d'imposta 2026 per ogni comune del Canton Lucerna, con esempi alti e bassi.",
+      "source": {
+        "url": "https://steuern.lu.ch/publikationen/nav_einheiten_tarife/stnap_steuereinheiten_2026",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La tabella ufficiale è intitolata Steuereinheiten 2026 per tutti i comuni.",
+          "evidence": "Steuereinheiten 2026 Gemeindeübersicht 2026"
+        },
+        {
+          "claim": "Meggen ha un'unità di 2,4945, fra le più basse.",
+          "evidence": "Meggen definitiv 2.4945"
+        },
+        {
+          "claim": "Luthern ha 4,3, fra le più alte.",
+          "evidence": "Luthern definitiv 4.3"
+        },
+        {
+          "claim": "Il comune di Lucerna ha 3,13.",
+          "evidence": "Luzern definitiv 3.13"
+        }
+      ]
+    },
+    {
+      "id": "lu-identificazione-fiscale",
+      "format": "approfondimento",
+      "keyword": "Numero di identificazione fiscale a Lucerna: scambio automatico di informazioni e numero AVS a 13 cifre",
+      "angle": "Perché il fisco lucernese usa il numero AVS come TIN nello scambio automatico di informazioni.",
+      "source": {
+        "url": "https://steuern.lu.ch/steuererklaerung/steueridentifikationsnummer",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Lo scambio automatico internazionale è in vigore dal 1° gennaio 2017.",
+          "evidence": "Am 1. Januar 2017 ist der internationale automatische Informationsaustausch in Steuersachen (AIA) in Kraft getreten"
+        },
+        {
+          "claim": "Per le persone fisiche la TIN è il numero di previdenza a tredici cifre.",
+          "evidence": "dreizehnstellige Sozialversicherungsnummer"
+        },
+        {
+          "claim": "Per le persone giuridiche vale il numero d'identificazione delle imprese.",
+          "evidence": "Unternehmens-Identifikationsnummer"
+        },
+        {
+          "claim": "Lo scopo è impedire l'evasione fiscale transfrontaliera.",
+          "evidence": "Tax Identification Number"
+        }
+      ]
+    },
+    {
+      "id": "lu-cambio-targhe",
+      "format": "guida",
+      "keyword": "Cambio targhe nel Canton Lucerna: 14 giorni dopo il trasloco e documenti necessari",
+      "angle": "Cosa presentare alla motorizzazione quando ci si trasferisce a Lucerna con il proprio veicolo.",
+      "source": {
+        "url": "https://strassenverkehrsamt.lu.ch/Strassenverkehr/fahrzeug/fahrzeugausweise/kantonswechsel",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Dopo un trasloco a Lucerna le targhe vanno cambiate entro 14 giorni.",
+          "evidence": "Kontrollschilder innerhalb von 14 Tagen zu wechseln"
+        },
+        {
+          "claim": "Servono libretto originale, prova d'assicurazione elettronica e targhe del cantone precedente.",
+          "evidence": "Original-Fahrzeugausweis"
+        },
+        {
+          "claim": "Si può chiedere lo scambio delle targhe presso un ufficio postale entro 8 giorni dalla risposta scritta.",
+          "evidence": "innert 8 Tagen"
+        },
+        {
+          "claim": "L'indirizzo del servizio veicoli è Arsenalstrasse 45 a Kriens.",
+          "evidence": "Arsenalstrasse 45"
+        }
+      ]
+    },
+    {
+      "id": "lu-prima-immatricolazione",
+      "format": "guida",
+      "keyword": "Immatricolare un veicolo a Lucerna: documenti, formulario 21 e annuncio al controllo abitanti",
+      "angle": "Documenti richiesti per una nuova immatricolazione e casi particolari per stranieri e imprese individuali.",
+      "source": {
+        "url": "https://strassenverkehrsamt.lu.ch/Strassenverkehr/fahrzeug/fahrzeugausweise/neueinloesung",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Serve la prova d'assicurazione in forma elettronica ordinata alla propria assicurazione.",
+          "evidence": "Elektronischer Versicherungsnachweis"
+        },
+        {
+          "claim": "Per l'invio postale si usa il formulario 21.",
+          "evidence": "Formular Nr. 21"
+        },
+        {
+          "claim": "Il blocco del cambio di detentore è registrato con la disposizione 178.",
+          "evidence": "178 (Halterwechsel verboten)"
+        },
+        {
+          "claim": "Una ditta individuale non iscritta al registro di commercio serve una conferma della filiale AVS/AI.",
+          "evidence": "AHV/IV-Zweigstelle (Dienststelle WAS)"
+        }
+      ]
+    },
+    {
+      "id": "lu-intervalli-collaudo",
+      "format": "approfondimento",
+      "keyword": "Collaudo periodico dei veicoli a Lucerna: intervalli per auto, moto, furgoni e camper",
+      "angle": "Gli intervalli ufficiali di verifica periodica secondo l'ordinanza tecnica sui veicoli stradali.",
+      "source": {
+        "url": "https://strassenverkehrsamt.lu.ch/Strassenverkehr/fahrzeug/fahrzeugpruefungen/pruefungsintervalle",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Tutti i veicoli con targhe sono soggetti a verifica periodica ufficiale.",
+          "evidence": "Alle mit Kontrollschildern zugelassenen Fahrzeuge unterliegen der amtlichen, periodischen Nachprüfung."
+        },
+        {
+          "claim": "Furgoni, minibus e simili si verificano la prima volta dopo quattro anni.",
+          "evidence": "Erstmals vier Jahre nach der ersten Inverkehrsetzung"
+        },
+        {
+          "claim": "I detentori devono provvedere da soli alla verifica nei tempi.",
+          "evidence": "Die Halter/Halterinnen müssen selbst dafür sorgen, dass die Fahrzeuge rechtzeitig nachgeprüft werden."
+        },
+        {
+          "claim": "Anche camper e veicoli con cellula abitativa rientrano nello stesso gruppo.",
+          "evidence": "Wohnmotorwagen und Fahrzeuge mit aufgebautem Nutzraum"
+        }
+      ]
+    },
+    {
+      "id": "lu-patente-a-prova",
+      "format": "guida",
+      "keyword": "Patente di condurre a prova a Lucerna: tre anni di prova e corso di perfezionamento WAB",
+      "angle": "Chi riceve la patente a prova e cosa si deve fare entro il primo anno.",
+      "source": {
+        "url": "https://strassenverkehrsamt.lu.ch/Strassenverkehr/fuehrer_und_lerner/fuehrerausweis/fuehrerausweis_probe",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "La prova dura di regola tre anni.",
+          "evidence": "Die Probezeit endet in der Regel nach drei Jahren"
+        },
+        {
+          "claim": "Nel periodo di prova si deve seguire una giornata di perfezionamento presso un ente di corsi.",
+          "evidence": "Innerhalb der Probezeit ist ein Weiterausbildungstag bei einem Kursanbieter zu absolvieren"
+        },
+        {
+          "claim": "Il corso WAB va seguito nel primo anno dopo l'esame.",
+          "evidence": "Der WAB-Kurs muss im ersten Jahr nach der Führerprüfung besucht werden."
+        },
+        {
+          "claim": "Le informazioni sui corsi si trovano su 2phasen.ch.",
+          "evidence": "www.2phasen.ch"
+        }
+      ]
+    },
+    {
+      "id": "lu-esame-in-altro-cantone",
+      "format": "guida",
+      "keyword": "Fare l'esame di guida in un altro cantone abitando a Lucerna: lavoro, formazione o dimora settimanale",
+      "angle": "Quando la motorizzazione lucernese permette di sostenere l'esame fuori cantone e quali moduli servono.",
+      "source": {
+        "url": "https://strassenverkehrsamt.lu.ch/Strassenverkehr/fuehrer_und_lerner/fuehrerpruefungen/ausserkantonale_pruefung",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Si può chiedere se si ha posto di lavoro o di formazione in un altro cantone.",
+          "evidence": "Arbeits- oder Ausbildungsplatz (Lehre, Studium) in einem anderen Kanton"
+        },
+        {
+          "claim": "Vale anche per chi ha dimora settimanale in un altro cantone.",
+          "evidence": "Wochenaufenthalt in einem anderen Kanton"
+        },
+        {
+          "claim": "Gli abitanti di Greppen, Vitznau e Weggis possono sostenerlo nel Canton Svitto.",
+          "evidence": "Wohnsitz in Greppen, Vitznau oder Weggis"
+        },
+        {
+          "claim": "Serve il formulario 18 per l'esame in un altro cantone.",
+          "evidence": "Formular Nr. 18"
+        }
+      ]
+    },
+    {
+      "id": "lu-patente-blu-cartacea",
+      "format": "approfondimento",
+      "keyword": "Patente blu cartacea a Lucerna: obbligo di scambio con la carta di credito dal 31 ottobre 2024",
+      "angle": "Perché la vecchia patente di carta non vale più come documento d'identità e come si scambia.",
+      "source": {
+        "url": "https://strassenverkehrsamt.lu.ch/Strassenverkehr/fuehrer_und_lerner/fuehrerausweis/umtausch_blauer_fuehrerausweis",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Lo scambio era obbligatorio entro il 31 ottobre 2024.",
+          "evidence": "am 31.10.2024 gegen einen Ausweis im Kreditkartenformat umzutauschen"
+        },
+        {
+          "claim": "La nuova patente ha categorie armonizzate in Europa.",
+          "evidence": "Europaweit harmonisierte Ausweiskategorien"
+        },
+        {
+          "claim": "La nuova carta non ha chip dati.",
+          "evidence": "Datenschutz (kein Datenchip)"
+        },
+        {
+          "claim": "Per lo scambio servono una foto a colori e una copia dell'identità.",
+          "evidence": "Kopie ID/Pass"
+        }
+      ]
+    },
+    {
+      "id": "lu-patente-cambio-indirizzo",
+      "format": "guida",
+      "keyword": "Patente e trasloco a Lucerna: annuncio entro 14 giorni e cambio di cantone",
+      "angle": "Come comunicare il cambio d'indirizzo o di cantone per la patente di condurre.",
+      "source": {
+        "url": "https://strassenverkehrsamt.lu.ch/Strassenverkehr/fuehrer_und_lerner/fuehrerausweis/adress_staatenaenderungen",
+        "publisher": "Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Le modifiche dei dati vanno comunicate entro 14 giorni.",
+          "evidence": "Daten innert 14 Tagen zu melden"
+        },
+        {
+          "claim": "Il nuovo indirizzo va annunciato prima al controllo abitanti.",
+          "evidence": "Die neue Adresse muss zuerst bei der Einwohnerkontrolle gemeldet werden"
+        },
+        {
+          "claim": "La registrazione nel registro cantonale può richiedere 1-2 settimane.",
+          "evidence": "1-2 Wochen im kantonalen Einwohnerregister dauern"
+        },
+        {
+          "claim": "Per l'indirizzo la patente blu cartacea richiede foto e formulario 11.",
+          "evidence": "Formular Nr. 11"
+        }
+      ]
+    },
+    {
+      "id": "lu-vacanze-scolastiche",
+      "format": "dati",
+      "keyword": "Ferie degli scolari lucernesi: ripartizione delle 14 settimane, settimane di Fasnacht e mezze giornate jolly",
+      "angle": "Come sono ripartite le 14 settimane di vacanza e quali giorni liberi aggiuntivi esistono.",
+      "source": {
+        "url": "https://volksschulbildung.lu.ch/syst_schulen/ss_schulsystem/ss_syst_ferien",
+        "publisher": "Dienststelle Volksschulbildung Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Gli scolari hanno in totale 14 settimane di vacanza all'anno.",
+          "evidence": "insgesamt 14 Wochen Ferien"
+        },
+        {
+          "claim": "Le vacanze autunnali durano due o tre settimane.",
+          "evidence": "Herbst: zwei oder drei Wochen"
+        },
+        {
+          "claim": "Il carnevale prevede due settimane di seguito o una di carnevale e una sportiva.",
+          "evidence": "Fasnachtszeit: zwei Wochen nacheinander oder aufgeteilt in eine Woche Fasnachtsferien und eine Woche Sportferien"
+        },
+        {
+          "claim": "La commissione scolastica può concedere fino a quattro mezze giornate jolly.",
+          "evidence": "Jokertage"
+        }
+      ]
+    },
+    {
+      "id": "lu-passaggio-secondaria",
+      "format": "dati",
+      "keyword": "Passaggio alla secondaria a Lucerna: 4'165 allievi e quota del 20,5 per cento al ginnasio lungo",
+      "angle": "I dati ufficiali 2026 sul passaggio dalla sesta primaria alla secondaria I.",
+      "source": {
+        "url": "https://volksschulbildung.lu.ch/syst_schulen/ss_schulsystem/ss_syst_statistiken",
+        "publisher": "Dienststelle Volksschulbildung Kanton Luzern",
+        "language": "de"
+      },
+      "facts": [
+        {
+          "claim": "Nel 2026 passano alla secondaria I 4'165 allievi.",
+          "evidence": "Insgesamt 4'165 Schülerinnen und Schüler treten dieses Jahr von der 6. Primarklasse in die Sekundarstufe I über."
+        },
+        {
+          "claim": "3'297 allievi, quasi l'80 per cento, vanno alla scuola secondaria.",
+          "evidence": "3'297 bzw. knapp 80 Prozent"
+        },
+        {
+          "claim": "Al ginnasio lungo vanno 855 allievi.",
+          "evidence": "855 ins Langzeitgymnasium"
+        },
+        {
+          "claim": "La quota di passaggio al ginnasio lungo è del 20,5 per cento.",
+          "evidence": "20.5 Prozent"
+        }
+      ]
+    }
+  ]
+}

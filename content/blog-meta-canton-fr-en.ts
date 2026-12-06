@@ -87,6 +87,12 @@ const blogMetaCantonFrEn: Record<string, string> = {
     'blog.article.rottura-condotta-route-neuve.title': 'Water main break: alternating traffic on route Neuve in Fribourg',
     'blog.article.rottura-condotta-route-neuve.excerpt': 'A water main break on Wednesday evening damaged the road in the upper part of route Neuve; around ten properties were left without water.',
     'blog.article.rottura-condotta-route-neuve.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.gruyere-solare-prezzi-mercato.title': 'Gruyère: solar paid at market prices',
+    'blog.article.gruyere-solare-prezzi-mercato.excerpt': 'From January 1, Gruyère Energie will pay for solar electricity fed into the grid.',
+    'blog.article.gruyere-solare-prezzi-mercato.imageAlt': 'Illustrative image relevant to the article topic',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.title': 'Fribourg adopts a framework for risks in forests',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.excerpt': 'First Fribourg framework concept for leisure-time risks in forests.',
+    'blog.article.foreste-friburghesi-sicurezza-rischi.imageAlt': 'Illustrative image relevant to the article topic',
 };
 
 export default blogMetaCantonFrEn;

@@ -21,6 +21,9 @@ import { realpathSync } from 'node:fs';
  * `APP_TOKEN_DATA_REFRESH=true` is written only when the token response verifies
  * both `contents: write` and `pull_requests: write`; data-refresh PR publishers
  * use that capability flag before selecting APP_TOKEN.
+ * `APP_TOKEN_PERMISSIONS=<name:level,...>` lists every permission the installation
+ * actually granted (empty when no token was minted); `select-github-token.mjs`
+ * uses it to pick the App token only for workflows whose needs it covers.
  *
  * ─── `APP_TOKEN_WORKFLOWS`: capability VERIFIED, not asserted (issue #5288) ──────────
  *
@@ -215,11 +218,38 @@ function setDataRefreshCapability(granted) {
   if (out) appendFileSync(out, `APP_TOKEN_DATA_REFRESH=${granted ? 'true' : 'false'}\n`);
 }
 
+/**
+ * Granted installation permissions as a compact, sorted `name:level` list
+ * (`actions:write,issues:write,...`). Pure + exported: `select-github-token.mjs`
+ * reads it to decide whether the App token can do what a workflow needs BEFORE
+ * the workflow depends on it, instead of discovering a 403 on the first write.
+ * Anything that is not a plain `name -> level` string pair is dropped
+ * (fail-closed: an unreadable grant counts as no grant).
+ *
+ * @param {Record<string, string>|null|undefined} permissions `tok.body.permissions`
+ * @returns {string}
+ */
+export function formatGrantedPermissions(permissions) {
+  if (!permissions || typeof permissions !== 'object') return '';
+  return Object.entries(permissions)
+    .filter(([name, level]) => /^[a-z_]+$/.test(name) && /^(read|write|admin)$/.test(String(level)))
+    .map(([name, level]) => `${name}:${level}`)
+    .sort()
+    .join(',');
+}
+
+/** `APP_TOKEN_PERMISSIONS=<name:level,...>`, written on every exit path (empty when no token). */
+function setGrantedPermissions(list) {
+  const out = process.env.GITHUB_ENV;
+  if (out) appendFileSync(out, `APP_TOKEN_PERMISSIONS=${list}\n`);
+}
+
 function warnExit(msg) {
   console.log(`::warning::mint-app-token: ${msg} — APP_TOKEN not set; callers must fail closed or use an explicitly declared PAT.`);
   setWorkflowsCapability(false);
   setActionsCapability(false);
   setDataRefreshCapability(false);
+  setGrantedPermissions('');
   process.exit(0);
 }
 
@@ -268,6 +298,7 @@ async function main() {
   setActionsCapability(actionsWrite);
   const dataRefreshWrite = hasDataRefreshWrite(tok.body.permissions);
   setDataRefreshCapability(dataRefreshWrite);
+  setGrantedPermissions(formatGrantedPermissions(tok.body.permissions));
   if (!workflowsWrite) {
     console.log(
       '::warning::mint-app-token: the installation token does NOT carry `workflows: write` ' +
