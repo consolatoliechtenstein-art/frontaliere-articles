@@ -36,6 +36,7 @@ export const CANTON_SLUGS: Record<string, { it: string; en: string; de: string; 
  'fdp-berna-due-seggi-2027': { it: 'fdp-berna-due-seggi-2027', en: 'bern-fdp-two-seats-2027', de: 'fdp-bern-zwei-sitze-2027', fr: 'plr-berne-deux-sieges-2027' },
  'gran-consiglio-divieti-balneari': { it: 'gran-consiglio-divieti-balneari', en: 'bern-council-temporary-swimming-bans', de: 'bern-badeverbote-hitze', fr: 'berne-interdictions-baignade-chaleur' },
  'berna-linea-10-zweisimmen': { it: 'berna-linea-10-zweisimmen', en: 'bern-bus-line-10-zweisimmen', de: 'bern-buslinie-10-zweisimmen', fr: 'berne-ligne-bus-10-zweisimmen' },
+ 'hess-ortopedia-ospedali-fmi': { it: 'hess-ortopedia-ospedali-fmi', en: 'hess-orthopaedics-fmi-hospitals', de: 'hess-orthopaedie-fmi-spitaeler', fr: 'hess-orthopedie-hopitaux-fmi' },
 };
 
 export const CANTON_SLUG_FALLBACK_REASONS: Record<string, Record<string, string>> = {

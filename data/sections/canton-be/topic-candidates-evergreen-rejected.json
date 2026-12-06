@@ -4,10 +4,6 @@
   "strikes": [],
   "legacy": [],
   "topicGateUrls": {
-    "canton-be::https://www.hauptstadt.be/a/alles-wichtige-zur-kantonalen-budgetdebatte?articleid=01a231d3-b249-7904-bc90-4b9076f90ac6": {
-      "section": "canton-be",
-      "ts": 1796343754761
-    },
     "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/gluehwein-im-test-die-besten-staende-in-bern-und-thun-458449607043#259c6fda": {
       "section": "canton-be",
       "ts": 1796495975153
@@ -43,6 +39,10 @@
     "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/elon-musk-x-loescht-schweizer-briefkastenfirma-698005902405#f73fbff6": {
       "section": "canton-be",
       "ts": 1796495975153
+    },
+    "canton-be::prespend-relevance:a0bcb00b:https://www.bernerzeitung.ch/helfen-ergonomische-bueromoebel-wirklich-gegen-schmerzen-836971168741#79165778": {
+      "section": "canton-be",
+      "ts": 1796517556584
     }
   }
 }
