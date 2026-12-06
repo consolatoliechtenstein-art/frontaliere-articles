@@ -148,10 +148,12 @@ test('create-article: il formato e\' un `if` prima della Fase 2, gated da should
 });
 
 test('guard finale: gira sull\'articolo FINALE, dopo riparazioni e link e prima di immagine e scritture, con motivo dedicato', () => {
-  const iRepair = CREATE_ARTICLE.lastIndexOf('await repairGeneratedArticleSourceCopy(');
   const iFinal = CREATE_ARTICLE.indexOf('verifyJobsFormatArticle(data, pageContent, { final: true, section:');
+  // L'ultima riparazione PRIMA del guard finale: il percorso di ripresa delle traduzioni parziali ne ha una propria piu' in basso.
+  const iRepair = CREATE_ARTICLE.lastIndexOf('await repairGeneratedArticleSourceCopy(', iFinal);
   const iImage = CREATE_ARTICLE.indexOf('const imagePath = await generateArticleImage(data');
-  const iLock = CREATE_ARTICLE.indexOf('beginRegisterLock(data.id);', iFinal);
+  // La firma e' `beginRegisterLock(data.id, ...)` (con le lingue dalla pubblicazione parziale): si ancora al nome e al primo argomento.
+  const iLock = CREATE_ARTICLE.indexOf('beginRegisterLock(data.id', iFinal);
   assert.ok(iRepair > 0 && iFinal > iRepair && iImage > iFinal && iLock > iImage, 'ordine: riparazione, guard finale, immagine, scrittura');
   assert.ok(CREATE_ARTICLE.indexOf('verifyJobsFormatArticle(data, pageContent)') < iRepair, 'il guard iniziale resta prima della riparazione');
   assert.match(CREATE_ARTICLE, /throw error;\n  \}\n\n  \/\/ Step 3b/);
