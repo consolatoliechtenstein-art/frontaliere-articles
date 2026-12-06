@@ -1500,3 +1500,12 @@ test('un altro cantone (zh) con la stessa cronaca resta sul ramo cantonale di pr
   assert.doesNotMatch(zh.prompt, /CRONACA LOCALE:/);
   assert.equal(cantonLocalNewsPredicate(buildCantonProfile('canton-ti', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] }))(CRONACA_TI), true);
 });
+
+// Review PR #106 (06:23Z), rilievo 1: il ramo di create-article.mjs passa il testo GREZZO e il predicato restringe da se'.
+test('canton-ti: il ramo della cronaca locale non tratta come ticinese il fiume o un toponimo italiano con «Ticino»', () => {
+  const ti = cantonLocalNewsPredicate(buildCantonProfile('canton-ti', { nationalTopicalKeywords: [], nationalAdmissionKeywords: [] }));
+  assert.equal(ti('Fiume Ticino: incidente a Pavia'), false);
+  assert.equal(ti('Incidente a Marano Ticino, strada chiusa'), false);
+  assert.equal(ti('Incidente a Bellinzona, strada chiusa'), true);
+  assert.equal(ti('Fiume Ticino: incidente a Bellinzona'), true);
+});

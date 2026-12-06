@@ -336,7 +336,7 @@ export function isInLocalNewsArea(text) {
  * @returns {boolean}
  */
 export function isInTicinoNewsArea(text) {
-  return mentionsArea(text, AREAS.ticino.names, AREAS.ticino);
+  return mentionsArea(restrictTicinoWord(text), AREAS.ticino.names, AREAS.ticino);
 }
 
 /** A place of the area named as a place: no demonyms or adjectives. */
@@ -667,6 +667,25 @@ function unqualifiedBorderNameMasks(plain) {
 }
 
 /**
+ * The part of the restriction that the local-news matcher does not do by itself:
+ * «Ticino» inside an Italian toponym or the river. Offsets are kept.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function restrictTicinoWord(text) {
+  if (!text || typeof text !== 'string') return text;
+  const plain = text.replace(URL_RE, (url) => ' '.repeat(url.length));
+  return blankMasks(text, italianTicinoToponymMasks(plain));
+}
+
+function blankMasks(text, masks) {
+  let result = text;
+  for (const [a, b] of masks.sort((x, y) => y[0] - x[0])) result = result.slice(0, a) + ' '.repeat(b - a) + result.slice(b);
+  return result;
+}
+
+/**
  * THE text restriction of canton-ti, one pass: blanks what the canton matcher
  * must not read as Ticino — «Ticino» inside an Italian toponym or the river
  * (Marano Ticino, fiume Ticino) and every border name shared with Italy
@@ -682,10 +701,7 @@ export function restrictTextToTicino(text) {
   if (!text || typeof text !== 'string') return text;
   const plain = text.replace(URL_RE, (url) => ' '.repeat(url.length));
   const masks = [...italianTicinoToponymMasks(plain), ...unqualifiedBorderNameMasks(plain)];
-  if (masks.length === 0) return text;
-  let result = text;
-  for (const [a, b] of masks.sort((x, y) => y[0] - x[0])) result = result.slice(0, a) + ' '.repeat(b - a) + result.slice(b);
-  return result;
+  return masks.length === 0 ? text : blankMasks(text, masks);
 }
 
 /**
@@ -1042,20 +1058,59 @@ export function sportEventTerm(text) {
     // A discipline named in a story about the canton as an institution («il Canton Ticino aiuta
     // la boxe», «il Gran Consiglio vota il credito per l'hockey») is policy, not an event.
     const institutional = SPORT_POLICY_ACTOR_RE.test(norm.join(' '));
-    const term = sentenceSportTerm(sentence, tokens, norm, institutional);
+    // A political or administrative signal in the sentence («voto», «preventivo», «Municipio»…)
+    // blocks every STRUCTURAL schema (score, «Nome verbo Nome»): only an independent clue stays.
+    const political = hasPoliticalSignal(sentence);
+    const term = sentenceSportTerm(sentence, tokens, norm, institutional, political);
     // A score is sport only together with ANOTHER sport clue of the SAME sentence: a team or a
     // club, a discipline, a sport noun, a league, a verb of outcome. «Il Gran Consiglio approva
     // 3-1 la mozione» is a vote, «Il Lugano vince 3-1» is a match.
-    if (hasScore(sentence) && (term || (!institutional && hasScoreClue(tokens, norm, sentence)))) return 'punteggio';
+    if (hasScore(sentence) && (term || (!institutional && !political && hasScoreClue(tokens, norm, sentence)))) return 'punteggio';
     if (term) return term;
   }
   return null;
 }
 
+/**
+ * The political or administrative words of a sentence: a vote, a budget, an
+ * election, an institution. They block every structural schema of sport, which
+ * would otherwise read «Lugano batte Zurigo ai voti sul preventivo» as a match.
+ */
+const POLITICAL_SIGNAL_RE = /(?<![a-z])(?:vot[oi]|votazion\w*|preventiv\w*|consuntiv\w*|elezion\w*|elettor\w*|ballottaggio|urne|scrutinio|gran consiglio|municipio|consiglio comunale|consiglio di stato|consiglio nazionale|consiglio federale|consiglio degli stati|iniziativ[ae]|referendum|mozion\w*|legislativ\w*|parlament\w*|governo|credito|messaggio municipale)(?![a-z])/;
+
+/** @param {string} sentence @returns {boolean} */
+export function hasPoliticalSignal(sentence) {
+  return POLITICAL_SIGNAL_RE.test(normalizeText(String(sentence ?? '')));
+}
+
+/** Clubs and club towns of the leagues the sources cover, named without the canton's own: a side that is one of them is a club. */
+const KNOWN_CLUB_NAMES = new Set([
+  'novara', 'monza', 'varese', 'como', 'trieste', 'verbania', 'domodossola', 'juventus', 'inter', 'milan', 'napoli',
+  'lazio', 'atalanta', 'torino', 'basilea', 'servette', 'sion', 'thun', 'winterthur', 'davos', 'kloten', 'bienne',
+  'friburgo', 'langnau', 'rapperswil', 'ginevra-servette',
+]);
+
+/**
+ * A club named as a club, independent of the schema «Nome verbo Nome»: a club of
+ * the canton, a club prefix (FC, HC, AC, SC…) before a name, a club town of the
+ * canton with its article («il Lugano»), a club of the known leagues on a side.
+ */
+function hasClubClue(tokens, norm, sides) {
+  for (let i = 0; i < tokens.length; i += 1) {
+    if (CLUB_PREFIXES.has(norm[i]) && tokens[i + 1]?.upper) return true;
+    if (TICINO_CLUBS.some((club) => club.every((word, k) => norm[i + k] === word))) return true;
+    if (tokens[i].upper && TICINO_CLUB_TOWNS.has(norm[i]) && CLUB_ARTICLES.has(norm[i - 1]) && !NOT_A_CLUB_AFTER.has(norm[i + 1])) return true;
+  }
+  return sides.some((i) => tokens[i]?.upper && KNOWN_CLUB_NAMES.has(norm[i]));
+}
+
 /** The clues, other than the sport nouns, that make a score a result: club, team, outcome verb, «Lugano-Ambrì». */
 function hasScoreClue(tokens, norm, sentence) {
   for (let i = 0; i < tokens.length; i += 1) {
-    if (OUTCOME_VERB_RE.test(norm[i]) && !NOUN_LIKE_OUTCOME_VERBS.has(norm[i])) return true;
+    // An outcome verb is itself a schema: next to a score it counts only with a club named as a club
+    // («Novara vince 3-1»), never with two names that are not («La Giunta batte l'Opposizione 3-1»).
+    if (OUTCOME_VERB_RE.test(norm[i]) && !NOUN_LIKE_OUTCOME_VERBS.has(norm[i])
+      && tokens.some((t, k) => t.upper && KNOWN_CLUB_NAMES.has(norm[k]))) return true;
     if (SCORE_CLUE_CONTEXT_WORDS.has(norm[i])) return true;
     if (CLUB_PREFIXES.has(norm[i]) && tokens[i + 1]?.upper) return true;
     if (TICINO_CLUBS.some((club) => club.every((word, k) => norm[i + k] === word))) return true;
@@ -1066,9 +1121,17 @@ function hasScoreClue(tokens, norm, sentence) {
   return false;
 }
 
-/** The sport reading of ONE sentence, score apart (see `sportEventTerm`). */
-function sentenceSportTerm(sentence, tokens, norm, institutional) {
-  for (let k = 1; k < tokens.length; k += 1) {
+/**
+ * The sport reading of ONE sentence, score apart (see `sportEventTerm`). The schema
+ * «Nome VERBO-DI-ESITO Nome» is NEVER enough by itself: it counts only if the
+ * sentence carries no political signal AND an independent clue (a discipline, a
+ * sport noun, a league, a club named as a club). The independent clues count on
+ * their own.
+ */
+function sentenceSportTerm(sentence, tokens, norm, institutional, political = false) {
+  let schema = null;
+  const sides = [];
+  for (let k = 1; k < tokens.length && !schema; k += 1) {
     if (!OUTCOME_VERB_RE.test(tokens[k].norm)) continue;
     // «Il Basilea è stato sconfitto dal Novara»: the passive auxiliaries are skipped.
     let l = k - 1;
@@ -1076,8 +1139,18 @@ function sentenceSportTerm(sentence, tokens, norm, institutional) {
     if (!tokens[l].upper) continue;
     let r = k + 1;
     while (r < tokens.length && r <= k + 3 && (ARTICLE_WORDS.has(tokens[r].norm) || BY_WORDS.has(tokens[r].norm))) r += 1;
-    if (tokens[r]?.upper) return tokens[k].norm;
+    if (tokens[r]?.upper) {
+      schema = tokens[k].norm;
+      sides.push(l, r);
+    }
   }
+  const independent = independentSportTerm(tokens, norm, institutional);
+  if (schema && !political && (independent || hasClubClue(tokens, norm, sides))) return schema;
+  return independent;
+}
+
+/** The sport terms that stand on their own: sport nouns, a league, a discipline, a sport stem. */
+function independentSportTerm(tokens, norm, institutional) {
   const challenge = norm.includes('contro') || norm.some((w, i) => w === 'tra' && tokens[i + 1]?.upper
     && norm.slice(i + 2, i + 6).some((x, j) => x === 'e' && tokens[i + 3 + j]?.upper));
   const context = challenge || norm.some((w) => SPORT_CONTEXT_WORDS.has(w));
@@ -1229,11 +1302,20 @@ export function countLocalNewsHits(text) {
  * event. «Incidente a Como» is not Ticino news here; it is for the frontaliere
  * section.
  *
- * @param {string} text
+ * The invariant lives HERE, not in the callers: the text is read through the
+ * restriction of canton-ti INSIDE the predicate (`restrictTicinoWord`: «Ticino»
+ * in an Italian toponym or the river), on every text field it receives. A caller
+ * passes the raw text and cannot forget the restriction; it must never pass text
+ * it has already restricted. The border names shared with Italy (Gaggiolo, Ponte
+ * Tresa…) are NOT blanked here: the matcher reads them itself, as a place that
+ * anchors nothing without a closed sign, so another place of the sentence does
+ * not become the place of that event (blanking them would let it).
+ *
+ * @param {string} text raw text
  * @returns {boolean}
  */
 export function isTicinoLocalNews(text) {
-  return localStemHits(text, AREAS.ticino) > 0;
+  return localStemHits(restrictTicinoWord(text), AREAS.ticino) > 0;
 }
 
 /**
@@ -1244,7 +1326,7 @@ export function isTicinoLocalNews(text) {
  * @returns {number}
  */
 export function countTicinoLocalNewsHits(text) {
-  return localStemHits(text, AREAS.ticino);
+  return localStemHits(restrictTicinoWord(text), AREAS.ticino);
 }
 
 /**

@@ -10,12 +10,16 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   LOCAL_NEWS_PROVINCES,
   TICINO_LOCAL_NEWS_SECTIONS,
   countLocalNewsHits,
   countTicinoLocalNewsHits,
+  hasPoliticalSignal,
   hasLocalNewsSignal,
   isInLocalNewsArea,
   isInTicinoNewsArea,
@@ -648,3 +652,97 @@ test('restrictTextToTicino: una menzione istituzionale del Ticino non si mascher
   // Senza istituzione la lettura del fiume resta quella di prima, con o senza luogo del cantone.
   assert.equal(kept('Il Ticino in piena a Bellinzona: evacuazioni'), true);
 });
+
+// ── Review PR #106 (06:23Z), rilievo 1: l'invariante vive DENTRO il predicato ─────────────────────────────────
+
+test('isTicinoLocalNews restringe da se\': «Fiume Ticino: incidente a Pavia» non e\' un evento ticinese', () => {
+  for (const text of ['Fiume Ticino: incidente a Pavia', 'Incidente a Marano Ticino', 'Piena del Ticino a Pavia, argini sorvegliati']) {
+    assert.equal(isTicinoLocalNews(text), false, text);
+    assert.equal(countTicinoLocalNewsHits(text), 0, text);
+    assert.equal(isInTicinoNewsArea(text), false, text);
+  }
+  for (const text of ['Fiume Ticino: incidente a Bellinzona', 'Incidente a Lugano, nessun ferito']) {
+    assert.equal(isTicinoLocalNews(text), true, text);
+  }
+  // Ogni campo di testo, anche in un testo a piu' righe (titolo, URL, lead).
+  assert.equal(isTicinoLocalNews(joinNewsParts('Fiume Ticino: incidente a Pavia', 'Il lead racconta lo schianto sul ponte')), false);
+});
+
+test('restrictTextToTicino e\' idempotente sui casi del test: ripassarlo non cambia il testo', () => {
+  for (const text of [
+    'Fiume Ticino: incidente a Pavia', 'Incidente a Marano Ticino', 'Il governo del Ticino presenta un piano per la piena',
+    'Valico di Gaggiolo verso il Ticino: code', 'Gaggiolo, Ponte Tresa: lavori', 'La piena del Ticino a Pavia. Il Ticino vota sul salario minimo.',
+    'Incidente a Lugano', 'Carbonara al Ticino: furto', 'Il Ticino e la Lombardia firmano l\'accordo sui frontalieri',
+  ]) {
+    const once = restrictTextToTicino(text);
+    assert.equal(restrictTextToTicino(once), once, text);
+  }
+});
+
+test('nessun chiamante passa testo gia\' ristretto ai predicati geografici di canton-ti', () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const scripts = path.resolve(here, '../scripts');
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(path.join(dir, entry.name));
+      else if (entry.name.endsWith('.mjs')) files.push(path.join(dir, entry.name));
+    }
+  };
+  walk(scripts);
+  // Chi importa/usa restrictTextToTicino: il suo modulo, il gate e il profilo, e nessun altro.
+  const users = files.filter((file) => /restrictTextToTicino/.test(readFileSync(file, 'utf8'))).map((file) => path.basename(file)).sort();
+  assert.deepEqual(users, ['article-relevance-gate.mjs', 'canton-section-profile.mjs', 'local-news.mjs']);
+  for (const file of files) {
+    const src = readFileSync(file, 'utf8');
+    // Un predicato che restringe da se' non riceve mai l'uscita di restrictTextToTicino, ne' un testo gia' passato da `scoped`/`restrict`.
+    for (const call of src.matchAll(/\b(?:isTicinoLocalNews|countTicinoLocalNewsHits|isInTicinoNewsArea)\(([^)]*(?:\([^)]*\)[^)]*)*)\)/g)) {
+      if (/function\s/.test(src.slice(Math.max(0, call.index - 10), call.index))) continue;
+      assert.doesNotMatch(call[1], /restrictTextToTicino|\bscoped\(|\brestrict\(|\bread\b|\brestricted/i, `${path.basename(file)}: ${call[0]}`);
+    }
+  }
+  // Il ramo di create-article passa il testo grezzo.
+  const create = readFileSync(path.join(scripts, 'create-article.mjs'), 'utf8');
+  assert.match(create, /&& isTicinoLocalNews\(text\) && checkFrontaliereDensity\(text\)\.hits === 0;/);
+  assert.match(create, /\|\| isCantonLocalNewsWithoutFrontaliereAngle\(pageContent\);/);
+});
+
+// ── Rilievo 2: nessuno schema strutturale basta da solo a dire sport ─────────────────────────────────────
+
+test('sport: «Nome verbo Nome» e il punteggio con un segnale politico nella frase non sono sport', () => {
+  for (const text of [
+    'Lugano batte Zurigo ai voti sul preventivo', 'Il Lugano batte lo Zurigo ai voti sul preventivo',
+    'Lugano supera Zurigo sul preventivo', 'Il Municipio di Lugano supera il Gran Consiglio 3-1 nella votazione',
+    'Bellinzona sconfigge Locarno nel referendum', 'Chiasso batte Mendrisio in Gran Consiglio sull\'iniziativa',
+  ]) {
+    assert.equal(sportEventTerm(text), null, text);
+    assert.equal(hasPoliticalSignal(text), true, text);
+  }
+  assert.equal(hasPoliticalSignal('Il Lugano batte lo Zurigo in Super League'), false);
+});
+
+test('sport: lo schema «Nome verbo Nome» vale con un indizio indipendente nella stessa frase', () => {
+  for (const text of [
+    "L'HC Lugano batte il Zurigo 3-1", "L'HC Lugano batte il Zurigo", 'Il Lugano batte lo Zurigo in Super League',
+    'Calcio: Zurigo batte Basilea', 'Il Lugano batte lo Zurigo', 'Novara sconfigge Monza', 'Hockey: Bienne batte Zugo',
+  ]) {
+    assert.notEqual(sportEventTerm(text), null, text);
+  }
+  // Senza alcun indizio indipendente (ne' disciplina, sostantivo, lega, club) lo schema da solo non basta.
+  for (const text of ['Zurigo batte Berna', 'Lucerna supera Ginevra', 'Lugano batte Zurigo per attrattivita\'']) {
+    assert.equal(sportEventTerm(text), null, text);
+  }
+});
+
+test('sport: un segnale politico blocca lo schema, non l\'indizio indipendente', () => {
+  // «partita» e' un indizio indipendente: la frase resta sport anche con un termine amministrativo.
+  assert.notEqual(sportEventTerm('Partita dell\'HC Lugano rinviata, il Municipio apre la pista'), null);
+  assert.equal(sportEventTerm('Il Municipio di Lugano approva il preventivo'), null);
+});
+
+test('sport: un verbo di esito accanto al punteggio conta solo con un club, due nomi che non lo sono no', () => {
+  assert.equal(sportEventTerm("La Giunta batte l'Opposizione 3-1"), null);
+  assert.equal(sportEventTerm('Novara vince 3-1'), 'punteggio');
+  assert.equal(sportEventTerm('Il Lugano vince 3-1'), 'punteggio');
+});
+

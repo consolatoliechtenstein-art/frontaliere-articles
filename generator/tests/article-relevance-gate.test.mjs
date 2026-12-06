@@ -358,3 +358,25 @@ test('canton-ti: «Gran Consiglio approva 3-1 la mozione» non e\' sport, «Il L
   assert.equal(sport.family, 'sport');
   assert.equal(verdict('Il Lugano vince 3-1').relevant, true);
 });
+
+// Review PR #106 (06:23Z), rilievo 2: nessuno schema strutturale basta da solo, un segnale politico lo blocca.
+test('canton-ti: «Lugano batte Zurigo ai voti sul preventivo» e\' cronaca del Ticino, non sport estraneo', () => {
+  const verdict = (title, excerpt = '') => classifyArticleRelevance({ section: 'canton-ti', id: 'x', title, excerpt, isInCantonArea });
+  for (const title of ['Lugano batte Zurigo ai voti sul preventivo', 'Il Lugano batte lo Zurigo ai voti sul preventivo', 'Lugano supera Zurigo sul preventivo']) {
+    assert.equal(verdict(title).relevant, true, title);
+  }
+  // Lo schema con un indizio sportivo indipendente resta sport, e del Ticino se vi partecipa un club ticinese.
+  assert.equal(verdict("L'HC Lugano batte il Zurigo 3-1").relevant, true);
+  assert.equal(verdict('Il Lugano batte lo Zurigo in Super League').relevant, true);
+  assert.equal(verdict('Novara sconfigge Monza a Lugano').relevant, false);
+  // Il segnale politico blocca anche i termini-schema della famiglia sport (nessun termine perso senza segnale).
+  assert.equal(verdict('Pareggi nel weekend a Lugano').relevant, false);
+  assert.equal(verdict('Novara batte Monza', 'Voto sul preventivo a Lugano').relevant, false);
+});
+
+test('canton-ti: l\'ancora geografica del cantone legge il testo grezzo e lo restringe da se\'', () => {
+  const verdict = (title, body) => classifyArticleRelevance({ section: 'canton-ti', id: 'x', title, excerpt: '', body, isInCantonArea });
+  // Titolo con un nesso generico: serve un'ancora nel corpo. «Marano Ticino» e il fiume non sono del cantone.
+  assert.equal(verdict('Lavoro e salari in aumento', 'Assunzioni a Marano Ticino e lungo il fiume Ticino a Pavia').relevant, false);
+  assert.equal(verdict('Lavoro e salari in aumento', 'Assunzioni a Bellinzona e nel Mendrisiotto').relevant, true);
+});

@@ -827,21 +827,21 @@ export function buildCantonProfile(section, deps) {
   const hasPracticalImpact = (text) => termHits(text, PRACTICAL_IMPACT_TERMS) > 0;
   const hasFrontalieriSignal = (text) => termHits(scoped(text), FRONTALIERI_TERMS) > 0;
   /** Cronaca locale ammessa: NEL cantone e con impatto pratico (o, in canton-ti, cronaca locale del Ticino). */
-  const localAdmits = (text) => {
-    const read = scoped(text);
-    return (isLocalArea(read) && hasPracticalImpact(read)) || (localNews && isTicinoLocalNews(read));
-  };
+  // Ogni predicato legge il testo GREZZO e lo restringe da se': `isLocalArea`,
+  // `hasFrontalieriSignal` e `isTicinoLocalNews` lo fanno dentro, qui nessuno ripassa
+  // testo gia' ristretto (niente doppia applicazione).
+  const localAdmits = (text) => (isLocalArea(text) && hasPracticalImpact(scoped(text)))
+    || (localNews && isTicinoLocalNews(String(text ?? '')));
   const countTopical = (text) => nationalHits(scoped(text), nationalTopical) + termHits(scoped(text), topicalTerms);
   const countAdmission = (text) => nationalHits(scoped(text), nationalAdmission) + termHits(scoped(text), topicalTerms);
   const sourcePathTokens = cantonSourcePathTokens(code);
   const hasSourceGroundedLocalEvidence = (rawText, sourceUrl, cantonFilterBy) => {
     if (String(cantonFilterBy || '').trim().toUpperCase() === code) return true;
-    const text = scoped(rawText);
-    if (isLocalArea(text) || termHits(text, institutionNames) > 0 || hasFrontalieriSignal(text)) return true;
+    if (isLocalArea(rawText) || termHits(scoped(rawText), institutionNames) > 0 || hasFrontalieriSignal(rawText)) return true;
     // canton-ti: the local-news reader that admits («l'Ambrì batte il Lugano»: a
     // club, which the canton matcher does not read as a place) anchors too, or the
     // scan would drop what the admission lets through.
-    if (localNews && isTicinoLocalNews(text)) return true;
+    if (localNews && isTicinoLocalNews(String(rawText ?? ''))) return true;
     const configuredSource = sourceUrlCanonicalKey(sourceUrl);
     // The publisher's host alone is not evidence about the candidate.
     if (!configuredSource || sourceUrlMap().get(configuredSource) !== code) return false;

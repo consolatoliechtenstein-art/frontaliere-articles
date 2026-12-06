@@ -57,7 +57,7 @@
  */
 import { normalizeText } from './profession-taxonomy.mjs';
 import {
-  isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm,
+  hasPoliticalSignal, isInLocalNewsArea, isTicinoLocalNews, isTicinoLocalNewsSection, newsSentences, restrictTextToTicino, sportEventTerm,
 } from './local-news.mjs';
 
 /** Radici a inizio parola sul testo di `normalizeText` (minuscolo, senza accenti). */
@@ -145,11 +145,15 @@ function hasGenericNexus(text) {
   return GENERIC_NEXUS_RE.test(text);
 }
 
+/**
+ * L'ancora geografica del cantone. Riceve il testo GREZZO: per canton-ti lo restringe da se'
+ * (`restrictTextToTicino`), cosi' nessun chiamante puo' dimenticare la restrizione ne' applicarla due volte.
+ */
 function hasCantonLocalAnchor(section, text, isInCantonArea) {
   if (typeof section !== 'string' || !section.startsWith('canton-')
     || typeof isInCantonArea !== 'function') return false;
   const canton = section.slice('canton-'.length).replaceAll('-', '').toUpperCase();
-  return isInCantonArea(canton, text);
+  return isInCantonArea(canton, isTicinoLocalNewsSection(section) ? restrictTextToTicino(String(text ?? '')) : text);
 }
 
 /**
@@ -170,12 +174,29 @@ function offTopicFamily(text, { ticino = false, sportTerm = null } = {}) {
   return null;
 }
 
+/**
+ * I termini di `SPORT_FAMILY_TERMS` che sono essi stessi uno SCHEMA («Nome batte Nome», «vittoria su»,
+ * «partita di»…) e non un indizio sportivo indipendente: con un segnale politico o amministrativo nella
+ * stessa frase («Lugano batte Zurigo ai voti sul preventivo») non bastano. Tutti gli altri termini
+ * (discipline, lega, «campionat», «derby»…) restano indizi indipendenti.
+ */
+const SCHEMA_ONLY_FAMILY_TERMS = new Set([
+  'batte', 'sconfitta contro', 'vittoria contro', 'vittoria su', 'pareggi', 'partita con', 'partita contro',
+  'partita di', 'la partita', 'una partita', 'vince la partita',
+]);
+
 /** Lo sport di UNA frase di canton-ti: l'unione dell'elenco di sempre e del riconoscimento strutturale. */
 function sportTermOfSentence(sentence) {
   const structural = sportEventTerm(sentence);
   if (structural) return structural;
-  const match = SPORT_FAMILY_RE.exec(` ${normalizeText(sentence)} `);
-  return match ? match[0].trim() : null;
+  const political = hasPoliticalSignal(sentence);
+  const all = new RegExp(SPORT_FAMILY_RE.source, `${SPORT_FAMILY_RE.flags.replace('g', '')}g`);
+  for (const match of ` ${normalizeText(sentence)} `.matchAll(all)) {
+    const term = match[0].trim();
+    if (political && SCHEMA_ONLY_FAMILY_TERMS.has(term)) continue;
+    return term;
+  }
+  return null;
 }
 
 /**
@@ -223,7 +244,8 @@ export function classifyArticleRelevance({ section = 'frontaliere', id: rawId = 
   // canton-ti: lo sport lo riconosce `ticinoSportReading`, frase per frase, e la prova ticinese
   // sta nella stessa frase dell'indizio sportivo.
   const ticinoSection = isTicinoLocalNewsSection(section);
-  const sportReading = ticinoSection ? ticinoSportReading(title, excerpt) : null;
+  // `isTicinoLocalNews` restringe da se' il testo: qui arriva quello GREZZO, mai il gia' ristretto.
+  const sportReading = ticinoSection ? ticinoSportReading(rawTitle, rawExcerpt) : null;
   const sportTerm = sportReading?.term ?? null;
   const offTopic = offTopicFamily(declared, { ticino: ticinoSection, sportTerm });
   const declaredHasStrongNexus = hasStrongNexus(declared);
@@ -253,7 +275,7 @@ export function classifyArticleRelevance({ section = 'frontaliere', id: rawId = 
     // body or excerpt can supply the Swiss anchor that the title lacks; a
     // local place can also anchor a generic title to its canton section.
     if (declaredHasGenericNexus) {
-      const supportingSource = `${title} ${excerpt} ${body}`;
+      const supportingSource = `${rawTitle} ${rawExcerpt} ${rawBody}`; // grezzo: hasCantonLocalAnchor restringe da se'
       const supportingText = ` ${normalizeText(`${declared} ${excerpt} ${body}`)} `;
       if (hasStrongNexus(supportingText)
         || BODY_ANCHOR_RE.test(supportingText)
