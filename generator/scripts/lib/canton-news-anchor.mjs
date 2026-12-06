@@ -865,8 +865,9 @@ const AMBIGUOUS_TOPONYMS = Object.freeze({
   },
   freiburg: {
     mention: /(?<![\p{L}\p{N}-])(?:Fribourg-Gott[eé]ron|Freiburger|Freiburg|Fribourg|Friburgo)(?![\p{L}\p{N}-])/giu,
-    maskForm: /(?<![\p{L}\p{N}])(?:Freiburger|Freiburg|Fribourg|Friburgo)(?![\p{L}\p{N}])/giu,
+    maskForm: /(?<![\p{L}\p{N}])(?:Freiburger|Freiburg|Fribourg|Friburgo)(?!(?:[\p{L}\p{N}]|-[Gg]ott[eé]ron))/giu,
     foreign: freiburgForeignMarker,
+    swissReference: (text, index, length) => /^Fribourg-Gott[eé]ron$/iu.test(text.slice(index, index + length)),
     link: (text, index, term) => namedToponymLink(text, index, term, { siglaAfter: SIGLA_FR_AFTER_RE, secondSignal: freiburgSecondSignal, french: true }),
   },
   neuenburg: {
@@ -962,6 +963,9 @@ const ambiguousSpec = (toponym) => AMBIGUOUS_TOPONYMS[String(toponym || '').toLo
 const FOREIGN_COUNTRY_SUFFIX_AFTER_RE = /^\s*\(\s*(?:DE|D|AT)\s*\)/u;
 /** `true` se la menzione in `[index, index+length)` di `text` e' giudicata ESTERA dalla sua frase. */
 function mentionIsForeign(spec, text, index, length) {
+  // «Fribourg-Gottéron» e' il nome proprio del club ticinese romando: SC Freiburg nella stessa
+  // frase e' l'avversario tedesco, non una prova che il composto indichi Friburgo in Brisgovia.
+  if (spec.swissReference?.(text, index, length)) return false;
   // Il codice del Paese attaccato alla menzione («Neuenburg (DE)», «Stadt Freiburg (D)»): e' l'omonimo estero, anche se
   // la frase non ha altri marcatori. Solo come SUFFISSO della menzione (non in qualunque punto della frase): «Freiburg (FR)»
   // e' il cantone, e un «(DE)» di un'altra menzione della stessa frase non la riguarda.

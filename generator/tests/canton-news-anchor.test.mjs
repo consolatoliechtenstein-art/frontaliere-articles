@@ -1537,3 +1537,11 @@ test('R2: i demonimi esteri vengono mascherati anche nel percorso legacy', () =>
   assert.match(maskForeignToponymMentions('FR', 'Le club fribourgeois du canton de Fribourg bat un adversaire allemand'), /fribourgeois/iu);
   assert.match(maskForeignToponymMentions('JU', 'Le Gouvernement jurassien du canton du Jura adopte le budget'), /jurassien/iu);
 });
+
+test('R3: Fribourg-Gottéron resta un riferimento svizzero accanto a SC Freiburg', () => {
+  const text = 'Fribourg-Gottéron bat SC Freiburg en match amical';
+  assert.equal(hasCantonNewsAnchor('FR', text), true);
+  const masked = maskForeignToponymMentions('FR', text);
+  assert.match(masked, /Fribourg-Gottéron/u);
+  assert.doesNotMatch(masked, /SC Freiburg/u);
+});
