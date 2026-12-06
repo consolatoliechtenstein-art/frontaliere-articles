@@ -73,3 +73,11 @@ test('il ramo dispatch del fixer ritrova la review dal solo numero PR e serializ
   assert.match(fixer, /group: redflag-fix-pr-\$\{\{ inputs\.pr \|\| github\.event\.pull_request\.number/);
   assert.match(fixer, /cancel-in-progress: false/);
 });
+
+test('il run-name del fixer quota l\'espressione YAML che contiene il cancelletto del numero PR', () => {
+  const runName = fixer.split('\n').find((line) => line.startsWith('run-name:')) ?? '';
+  assert.match(
+    runName,
+    /^run-name: "\$\{\{ github\.event_name == 'workflow_dispatch' && format\('PR redflag fixer #\{0\}', inputs\.pr\) \|\| github\.workflow \}\}"$/,
+  );
+});

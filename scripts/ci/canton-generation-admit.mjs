@@ -218,6 +218,22 @@ export function positiveInt(raw, fallback) {
   return Number.isSafeInteger(n) && n > 0 ? n : fallback;
 }
 
+/**
+ * Tetto globale di parallelismo: `vars` del repository, poi Remote Config, poi
+ * il default. Il workflow passa la `vars` con un nome distinto
+ * (`CANTON_GENERATION_MAX_PARALLEL_VARS`, stringa vuota se non impostata) e non
+ * dichiara `CANTON_GENERATION_MAX_PARALLEL`: quella variabile arriva al processo
+ * solo se il loader di Remote Config l'ha scritta in `GITHUB_ENV`. Cosi' la
+ * precedenza non dipende dal contesto `env` delle espressioni. Una `vars`
+ * valorizzata ma non numerica vince comunque e da' il default (contratto di
+ * `positiveInt`, invariato).
+ */
+export function resolveMaxParallel(env) {
+  const fromVars = String(env?.CANTON_GENERATION_MAX_PARALLEL_VARS ?? '').trim();
+  const raw = fromVars !== '' ? fromVars : env?.CANTON_GENERATION_MAX_PARALLEL;
+  return positiveInt(raw, DEFAULT_MAX_PARALLEL);
+}
+
 /** Proietta solo lo stato del gate di sezione prima dei controlli di ammissione successivi. */
 export function projectCantonGateReceipt({ section, runAttempt, env = {}, profiles }) {
   if (typeof section !== 'string' || !isCantonSection(section)) return null;
@@ -408,7 +424,7 @@ export function decideCantonAdmission({
     };
   }
 
-  const cap = positiveInt(env?.CANTON_GENERATION_MAX_PARALLEL, DEFAULT_MAX_PARALLEL);
+  const cap = resolveMaxParallel(env);
   // `stopWhen` lascia al lettore la sola scorciatoia che non cambia l'esito: con
   // questa run gia' nell'elenco, `older` non puo' che crescere leggendo altri
   // stati, quindi un tetto gia' raggiunto resta raggiunto.
