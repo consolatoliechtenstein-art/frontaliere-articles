@@ -64,8 +64,18 @@
  * `countTicinoLocalNewsHits` run the very same reading of kind and place with
  * the area narrowed to the canton (its names, regions and BFS comuni; the
  * names a Ticino place shares with an Italian one are not enough alone: see
- * BORDER_AMBIGUOUS below), and
- * `TICINO_LOCAL_NEWS_SECTIONS` names the sections that publish it. The other
+ * BORDER_AMBIGUOUS below: they count only with a closed sign right next to
+ * the name — «(TI)», «Ponte Tresa svizzera», «lato svizzero», «valico di … verso
+ * il Ticino» or an adjacent Ticino comune; another Ticino place elsewhere in the
+ * sentence does not qualify them), and
+ * `TICINO_LOCAL_NEWS_SECTIONS` names the sections that publish it. Ticino sport
+ * is POSITIVE PROOF (`ticinoSportSubject`): the SUBJECT of the match is a club
+ * of a closed list (HC Lugano, HC Ambrì-Piotta, FC Lugano, AC Bellinzona, FC
+ * Chiasso, FC Locarno, Lugano Tigers, SAV Vacallo…) or an athlete named as
+ * Ticino's («<Nome Cognome> ticinese|del Ticino», «il/la ticinese <Nome>»); the
+ * venue never counts and neither does a demonym of the crowd. A true Ticino
+ * athlete or club that is not named so is lost on purpose (false negatives are
+ * accepted, foreign sport in Ticino is not). The other
  * 23 cantonal sections do not: for them a local fact is admitted only with a
  * practical impact (canton-section-profile.mjs).
  */
@@ -126,6 +136,8 @@ const TICINO_PLACE_NAMES = [
   'ticino', 'mendrisiotto', 'leventina', 'malcantone', 'vallemaggia', 'valle maggia',
   'tre valli', 'ceresio', 'brogeda', 'gaggiolo',
 ];
+/** The canton and its regions by name, without the names shared with Italy. */
+const TICINO_REGION_NAMES = new Set(['ticino', 'mendrisiotto', 'leventina', 'malcantone', 'vallemaggia', 'valle maggia', 'tre valli']);
 const AREA_PLACE_NAMES = [...TICINO_PLACE_NAMES, 'varese', 'vco', 'ossola'];
 /**
  * Adjectives and demonyms of the area. After a preposition they name a region
@@ -192,8 +204,9 @@ const AREAS = Object.freeze({
     placeNames: namesRegExp(TICINO_PLACE_NAMES.filter((n) => !BORDER_AMBIGUOUS.includes(n))),
     provinces: new Set(),
     borderAmbiguous: true,
-    // canton-ti: a Ticino athlete or club (a demonym in the sentence) playing at
-    // a venue of the canton is Ticino sport; the venue alone never is.
+    // canton-ti sport is positive proof (ticinoSportSubject): a club of a closed
+    // list or an athlete named as Ticino's; the venue never counts.
+    strictSport: true,
     adjectives: namesRegExp(TICINO_ADJECTIVES),
   }),
 });
@@ -433,6 +446,67 @@ function stemHits(tokens) {
   return hits;
 }
 
+/** A phrase that is, as a whole, a place of the canton that shares no name with Italy. */
+function isTicinoPlaceName(phrase) {
+  const norm = normalizeText(phrase);
+  if (!norm || BORDER_AMBIGUOUS.includes(norm)) return false;
+  return ticinoIndex().plain.has(norm) || TICINO_REGION_NAMES.has(norm);
+}
+
+const PLACE_WORD = '[\\p{L}\'’.-]+';
+/** After the name: «(TI)», «svizzera/ticinese», «lato svizzero». */
+const BORDER_AFTER_QUALIFIERS = [
+  /^\s*\(\s*TI\s*\)/u,
+  /^\s+(?:svizzer[ao]|ticines[ei])(?![\p{L}])/iu,
+  /^[\s,;(–-]*(?:dal\s+|sul\s+|del\s+)?lato\s+svizzero(?![\p{L}])/iu,
+];
+/** A Ticino comune right after the name, joined by punctuation or «di/nel/in/presso». */
+const BORDER_COMUNE_AFTER_RE = new RegExp(`^\\s*(?:[,(/–-]\\s*(?:(?:nel|nella|nello|in|presso)\\s+)?|\\s+(?:di|del|della)\\s+)(${PLACE_WORD}(?:\\s+${PLACE_WORD}){0,2})`, 'u');
+/** «Stabio, al valico del Gaggiolo»: the comune right before the crossing named by the border name. */
+const BORDER_CROSSING_BEFORE_RE = new RegExp(`(${PLACE_WORD}(?:\\s+${PLACE_WORD}){0,2})\\s*[,(]?\\s*(?:(?:a|al|allo|presso|nel|sul)\\s+)?(?:il\\s+|lo\\s+)?(?:valico|confine|dogana)\\s+(?:di|del|dello|della|d['’])\\s*(?:il\\s+|lo\\s+)?$`, 'iu');
+
+/** Do the first (or last) one to three words of `words` name a place of the canton? */
+function startsWithTicinoPlace(words) {
+  const list = words.split(/\s+/u).map((w) => w.replace(/[).,;:]+$/u, '')).filter(Boolean);
+  for (let n = Math.min(3, list.length); n >= 1; n -= 1) {
+    if (isTicinoPlaceName(list.slice(0, n).join(' '))) return true;
+  }
+  return false;
+}
+function endsWithTicinoPlace(words) {
+  const list = words.split(/\s+/u).map((w) => w.replace(/^[(,]+/u, '')).filter(Boolean);
+  for (let n = Math.min(3, list.length); n >= 1; n -= 1) {
+    if (isTicinoPlaceName(list.slice(list.length - n).join(' '))) return true;
+  }
+  return false;
+}
+
+/**
+ * A border name shared with Italy (Gaggiolo, Ponte Tresa…) is Ticino only when a
+ * CLOSED sign ties it to the canton right next to the name: «(TI)», «Ponte Tresa
+ * svizzera», «lato svizzero», «valico di Gaggiolo verso il Ticino», or the name of
+ * a Ticino comune adjacent to it («Gaggiolo, nel Mendrisiotto», «Stabio, al
+ * valico del Gaggiolo»). Another Ticino place elsewhere in the sentence does NOT
+ * qualify it («Incidente a Gaggiolo e rissa a Lugano»).
+ *
+ * @param {string} sentence
+ * @param {number} nameStart
+ * @param {number} nameEnd
+ */
+function borderNameQualified(sentence, nameStart, nameEnd) {
+  const before = sentence.slice(0, nameStart);
+  const after = sentence.slice(nameEnd);
+  if (BORDER_AFTER_QUALIFIERS.some((re) => re.test(after))) return true;
+  if (/lato\s+svizzero\s+(?:di|del|della|dello|d['’])\s*$/iu.test(before)) return true;
+  if (/valico\s+(?:di|del|della|dello|d['’])\s*(?:il\s+|lo\s+)?$/iu.test(before)
+    && /^[\s,]*(?:verso|per)\s+(?:il\s+)?ticino(?![\p{L}])/iu.test(after)) return true;
+  const next = BORDER_COMUNE_AFTER_RE.exec(after);
+  if (next && startsWithTicinoPlace(next[1])) return true;
+  const crossing = BORDER_CROSSING_BEFORE_RE.exec(before);
+  if (crossing && endsWithTicinoPlace(crossing[1])) return true;
+  return false;
+}
+
 /**
  * Places a sentence introduces: after a preposition, or as a dateline at its
  * start. Each is { index, inArea, event, start, end } — inArea false for a
@@ -475,7 +549,7 @@ function placesOf(sentence, tokens, area) {
       let inArea = mentionsArea(`${lead} ${name}`, area.names, area);
       if (!inArea && area.borderAmbiguous && BORDER_AMBIGUOUS_RE.test(normalizeText(name))
         && !ITALIAN_BORDER_HOMONYMS_RE.test(normalizeText(name))) {
-        inArea = mentionsArea(`${sentence.slice(0, span.start)} ${sentence.slice(span.end)}`, area.names, area);
+        inArea = borderNameQualified(sentence, tokens[j].start, tokens[k].end);
       }
       ITALIAN_BORDER_HOMONYMS_RE.lastIndex = 0;
       if (inArea) {
@@ -505,13 +579,45 @@ const NOT_THE_ATHLETE = new Set([
 ]);
 
 /**
- * A demonym tied to the sporting subject: one that does not qualify the crowd
- * («il tennista ticinese», «il ticinese Rossi», not «tifosi ticinesi»).
+ * Ticino sport is POSITIVE PROOF, never the venue and never the crowd. A sport
+ * sentence of canton-ti is Ticino's only when its SUBJECT is a club of a CLOSED
+ * list, or an athlete named as Ticino's: «<Nome Cognome> ticinese|del Ticino» or
+ * «il/la ticinese <Nome>», adjacent. Where the match is played does not count
+ * («Novara batte Monza a Lugano» is not Ticino sport), and neither does a
+ * demonym of the crowd («molti ticinesi tra il pubblico»).
  */
-function demonymOfAthlete(tokens, area) {
-  return tokens.some((token, i) => area.adjectives.test(token.norm)
-    && !NOT_THE_ATHLETE.has(tokens[i - 1]?.norm)
-    && !NOT_THE_ATHLETE.has(tokens[i + 1]?.norm));
+// normalizeText tokens. A club named with its prefix or its full name counts on its own.
+const TICINO_CLUBS = [
+  ['hc', 'lugano'], ['fc', 'lugano'], ['lugano', 'tigers'], ['hc', 'ambri', 'piotta'], ['ambri', 'piotta'],
+  ['hc', 'ambri'], ['ac', 'bellinzona'], ['fc', 'chiasso'], ['fc', 'locarno'], ['fc', 'mendrisio'],
+  ['sav', 'vacallo'], ['sam', 'massagno'], ['hc', 'ticino', 'rockets'], ['ticino', 'rockets'],
+];
+/** Clubs also named with the bare town and an article («il Lugano», «l'Ambri»), next to a sport word. */
+const TICINO_CLUB_TOWNS = new Set(['lugano', 'ambri', 'bellinzona', 'chiasso', 'locarno']);
+const CLUB_ARTICLES = new Set(['il', 'lo', 'l', 'del', 'dello', 'dell', 'dal', 'dallo', 'dall', 'col']);
+const NOT_A_CLUB_AFTER = new Set(['film', 'festival', 'jazz', 'open', 'masters']);
+
+function ticinoSportSubject(tokens, area) {
+  const subject = { club: false, bareClub: false, athlete: false };
+  const norm = tokens.map((t) => t.norm);
+  for (let i = 0; i < tokens.length; i += 1) {
+    for (const club of TICINO_CLUBS) {
+      if (club.every((word, k) => norm[i + k] === word)
+        // «ad Ambrì Piotta» is a venue: a place preposition before a club that is also a village.
+        && !(club.length === 2 && club[0] === 'ambri' && EVENT_PREPOSITIONS.has(norm[i - 1]))) subject.club = true;
+    }
+    if (TICINO_CLUB_TOWNS.has(norm[i]) && tokens[i].upper && CLUB_ARTICLES.has(norm[i - 1])
+      && !NOT_A_CLUB_AFTER.has(norm[i + 1])) subject.bareClub = true;
+    if (norm[i] === 'ambri' && tokens[i].upper && !EVENT_PREPOSITIONS.has(norm[i - 1])) subject.bareClub = true;
+    if (!area.adjectives.test(norm[i]) && !(norm[i] === 'ticino' && norm[i - 1] === 'del')) continue;
+    // «Lara Rossi ticinese», «Lara Rossi del Ticino»: a full name right before.
+    const nameEnd = norm[i] === 'ticino' ? i - 1 : i;
+    if (nameEnd >= 2 && tokens[nameEnd - 1].upper && tokens[nameEnd - 2].upper
+      && !NOT_THE_ATHLETE.has(norm[nameEnd - 1])) subject.athlete = true;
+    // «il ticinese Rossi», «la ticinese Lara Rossi»: the name right after.
+    if (norm[i] !== 'ticino' && tokens[i + 1]?.upper && !NOT_THE_ATHLETE.has(norm[i - 1])) subject.athlete = true;
+  }
+  return subject;
 }
 
 /** Stem occurrences whose event is placed in the area. */
@@ -521,7 +627,13 @@ function localStemHits(text, area = AREAS.local) {
   for (const sentence of sentencesOf(text)) {
     const tokens = tokensOf(sentence);
     const hits = stemHits(tokens);
-    if (hits.length === 0) continue;
+    // canton-ti sport: the subject of the match decides, never the venue.
+    const subject = area.strictSport ? ticinoSportSubject(tokens, area) : null;
+    if (hits.length === 0) {
+      // A club of the closed list is itself a sport word («L'AC Bellinzona batte il Chiasso»).
+      if (subject?.club) count += 1;
+      continue;
+    }
     const places = placesOf(sentence, tokens, area);
     // The club's place, not the venue's: a place named as where the match is
     // played («a Lugano», a dateline) is blanked out before looking, so
@@ -534,25 +646,16 @@ function localStemHits(text, area = AREAS.local) {
     const clubPlace = mentionsAreaPlace(venueless, area);
     for (const hit of hits) {
       if (hit.team) {
-        count += 1;
+        if (!subject || subject.club) count += 1;
+        continue;
+      }
+      if (subject && hit.sport) {
+        if (subject.club || subject.bareClub || subject.athlete) count += 1;
         continue;
       }
       if (hit.sport) {
-        // The venue alone is not enough («Novara batte Monza a Tenero»): the club
-        // is in the area, or — canton-ti only — the athlete or club is Ticino's
-        // («il tennista ticinese vince a Tenero») and the venue is too.
-        // The venue is the event place nearest to the sport word, so «vince a
-        // Parigi, poi si allena a Tenero» is Paris's, not Tenero's.
-        let ticinoAthleteAtHome = false;
-        if (area.adjectives !== undefined && demonymOfAthlete(tokens, area)) {
-          let venue = null;
-          for (const place of places) {
-            if (!place.event) continue;
-            if (venue === null || Math.abs(place.index - hit.index) < Math.abs(venue.index - hit.index)) venue = place;
-          }
-          ticinoAthleteAtHome = venue !== null && venue.inArea;
-        }
-        if (clubPlace || ticinoAthleteAtHome) count += 1;
+        // The venue alone is not enough: the club is in the area («il Lugano pareggia a Basilea»).
+        if (clubPlace) count += 1;
         continue;
       }
       if (places.length === 0) continue;

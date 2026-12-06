@@ -643,10 +643,10 @@ test('canton-ti: la cronaca di un altro cantone resta fuori anche se il testo e\
 });
 
 test('canton-ti: lo sport del Ticino non e\' «fuori tema» nemmeno senza un\'ancora forte', () => {
-  // «Malcantone» e «Valle Maggia» sono area del Ticino ma non ancore forti del
+  // «SAV Vacallo» e «Sam Massagno» sono club del Ticino ma non ancore forti del
   // gate di rilevanza (come Pregassona): senza l'eccezione del Ticino la
   // headline cadrebbe come sport senza nesso, dopo avere superato l'ammissione.
-  const ticinoSport = { headline: 'Calcio, la Valle Maggia vince il derby del Malcantone', url: 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml' };
+  const ticinoSport = { headline: 'Basket, la SAV Vacallo vince il derby con la Sam Massagno', url: 'https://media.tio.ch/files/domains/tio.ch/rss/rss_ticino.xml' };
   assert.equal(TI.hasAdmissionSignal(ticinoSport.headline), true, 'presupposto: l\'ammissione lo lascia passare');
   assert.equal(isOffTopicHeadline(ticinoSport.headline), true, 'presupposto: senza eccezione e\' «fuori tema»');
   assert.deepEqual(TI.filterByAnchor([ticinoSport]), [ticinoSport]);
@@ -669,7 +669,7 @@ test('canton-ti: ammissione, filtro «fuori tema» di scan e gate finale danno l
     ['Tennis: Novara batte Monza a Tenero', false],
     ["Hockey: l'Ambrì batte il Lugano alla Valascia", true],
     ['Tennis: il ticinese Rossi vince a Tenero', true],
-    ['Calcio, la Valle Maggia vince il derby del Malcantone', true],
+    ['Basket, la SAV Vacallo vince il derby con la Sam Massagno', true],
     ["Hockey, l'HC Lugano batte l'Ambrì Piotta nel derby", true],
   ];
   const isInCantonArea = (_code, text) => TI.cantonProfile.isLocalArea(text);

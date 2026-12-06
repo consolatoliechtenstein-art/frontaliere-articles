@@ -164,9 +164,9 @@ test('l audit del ledger usa solo le sezioni supportate: i cantoni restano index
 });
 
 // Owner decision of 2026-12-05: canton-ti ammette lo sport locale del Ticino.
-test('canton-ti: lo sport che nomina un luogo del Ticino senza ancora forte non e\' fuori tema', () => {
-  const title = 'Calcio, la Valle Maggia vince il derby del Malcantone';
-  const verdictFor = (section) => classifyArticleRelevance({ section, id: 'derby-malcantone', title, isInCantonArea });
+test('canton-ti: lo sport di un club del Ticino senza ancora forte non e\' fuori tema', () => {
+  const title = 'Basket, la SAV Vacallo vince il derby con la Sam Massagno';
+  const verdictFor = (section) => classifyArticleRelevance({ section, id: 'derby-vacallo-massagno', title, isInCantonArea });
   assert.equal(verdictFor('canton-ti').relevant, true);
   // Le altre sezioni, cantoni compresi, giudicano come prima.
   for (const section of ['frontaliere', 'svizzera', 'canton-zh', 'canton-gr']) {
@@ -223,7 +223,7 @@ test('canton-ti: squadra o atleta del Ticino passano, per gli altri cantoni null
   for (const title of [
     "Hockey: l'Ambrì batte il Lugano alla Valascia",
     'Tennis: il ticinese Rossi vince a Tenero',
-    'Calcio, la Valle Maggia vince il derby del Malcantone',
+    'Basket, la SAV Vacallo vince il derby con la Sam Massagno',
   ]) {
     assert.equal(classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title, isInCantonArea }).relevant, true, title);
     assert.equal(isOffTopicHeadline(title, { section: 'canton-ti', isInCantonArea }), false, title);
@@ -232,10 +232,29 @@ test('canton-ti: squadra o atleta del Ticino passano, per gli altri cantoni null
   for (const section of ['canton-zh', 'canton-gr', 'svizzera']) {
     for (const [title, relevant] of [
       ['Tennis: Novara batte Monza a Tenero', false],
-      ['Calcio, la Valle Maggia vince il derby del Malcantone', false],
+      ['Basket, la SAV Vacallo vince il derby con la Sam Massagno', false],
       ["Hockey: l'Ambrì batte il Lugano alla Valascia", true],
     ]) {
       assert.equal(classifyArticleRelevance({ section, id: 'sport', title, isInCantonArea }).relevant, relevant, `${section}: ${title}`);
     }
   }
+});
+
+// Prova positiva (review 01:44Z): per canton-ti il vincolo sport si applica PRIMA
+// dell'eccezione per ancora forte. Lugano e' un'ancora forte, ma non fa del soggetto
+// della gara una squadra ticinese.
+test('canton-ti: l\'ancora forte non salta il vincolo sport (Novara batte Monza a Lugano)', () => {
+  for (const title of ['Novara batte Monza a Lugano', 'Calcio: il Como batte il Varese a Chiasso', 'Tennis, la finale a Lugano con tanti ticinesi tra il pubblico']) {
+    const verdict = classifyArticleRelevance({ section: 'canton-ti', id: 'sport-estraneo', title, isInCantonArea });
+    assert.equal(verdict.relevant, false, title);
+    assert.equal(verdict.rule, 'fuori-tema', title);
+    assert.equal(verdict.family, 'sport', title);
+    assert.equal(isOffTopicHeadline(title, { section: 'canton-ti', isInCantonArea }), true, title);
+  }
+  for (const title of ["L'HC Lugano batte lo Zurigo", "Calcio: l'AC Bellinzona batte il Chiasso", 'Tennis: la ticinese Lara Rossi vince a Sankt Moritz']) {
+    assert.equal(classifyArticleRelevance({ section: 'canton-ti', id: 'sport', title, isInCantonArea }).relevant, true, title);
+  }
+  // Le altre sezioni: l'ancora forte salta il rifiuto come prima.
+  assert.equal(classifyArticleRelevance({ section: 'svizzera', id: 'sport', title: 'Novara batte Monza a Lugano', isInCantonArea }).relevant, true);
+  assert.equal(classifyArticleRelevance({ section: 'canton-zh', id: 'sport', title: 'Novara batte Monza a Lugano', isInCantonArea }).relevant, true);
 });

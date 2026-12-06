@@ -175,8 +175,14 @@ export function classifyArticleRelevance({ section = 'frontaliere', id = '', tit
   const declaredHasStrongNexus = hasStrongNexus(declared);
   const declaredHasGenericNexus = hasGenericNexus(declared);
   const foreignLocalException = offTopic?.family === 'esteri' && BORDER_PROVINCE_RE.test(declared);
-  const ticinoLocalSport = offTopic?.family === 'sport' && isTicinoLocalNewsSection(section)
-    && isTicinoLocalNews(title);
+  // canton-ti: il vincolo sport si applica PRIMA dell'eccezione per ancora forte.
+  // «Novara batte Monza a Lugano» ha un'ancora forte (Lugano) ma il soggetto della
+  // gara non e' ticinese: resta fuori tema. Per il resto delle sezioni nulla cambia.
+  const ticinoSport = offTopic?.family === 'sport' && isTicinoLocalNewsSection(section);
+  const ticinoLocalSport = ticinoSport && isTicinoLocalNews(title);
+  if (ticinoSport && !ticinoLocalSport) {
+    return { relevant: false, rule: 'fuori-tema', ...offTopic };
+  }
   if (offTopic && !declaredHasStrongNexus && !foreignLocalException && !ticinoLocalSport) {
     return { relevant: false, rule: 'fuori-tema', ...offTopic };
   }

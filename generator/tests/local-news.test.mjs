@@ -308,10 +308,13 @@ test('Ticino only: a border name shared with Italy is not Ticino on its own', ()
 test('Ticino only: the same names count when the sentence anchors them to Ticino', () => {
   for (const text of [
     'Incidente a Gaggiolo, nel Mendrisiotto, due feriti',
-    'Incidente a Gaggiolo: è intervenuta la polizia cantonale ticinese',
     'Incidente a Stabio, al valico del Gaggiolo',
-    'Rapina a Ponte Tresa, fuga verso Lugano',
-    'Sequestro alla dogana di Brogeda, a Chiasso: un arresto',
+    'Incidente a Ponte Tresa (TI), un ferito',
+    'Rapina a Ponte Tresa svizzera, due arresti',
+    'Incidente al valico di Gaggiolo, lato svizzero: due feriti',
+    'Coda al valico di Gaggiolo verso il Ticino per un incidente',
+    'Incidente a Gaggiolo (Stabio), due feriti',
+    'Sequestro alla dogana di Brogeda, Chiasso: un arresto',
   ]) {
     assert.equal(isTicinoLocalNews(text), true, `non riconosciuta: ${text}`);
   }
@@ -320,6 +323,26 @@ test('Ticino only: the same names count when the sentence anchors them to Ticino
   assert.equal(isTicinoLocalNews('Furto a Brissago, un arresto'), true);
   // Un contesto italiano accanto al nome non lo porta in Ticino.
   assert.equal(isTicinoLocalNews('Incidente a Gaggiolo, i carabinieri di Cantello e di Varese'), false);
+  // Prova positiva (review 01:44Z): un altro luogo o un'altra ancora ticinese ALTROVE nella frase non basta.
+  for (const text of [
+    'Incidente a Gaggiolo, il sindaco di Lugano commenta',
+    'Incidente a Ponte Tresa, il sindaco di Lugano commenta',
+    'Incidente a Gaggiolo, a Lugano un comunicato',
+    'Incidente a Gaggiolo: è intervenuta la polizia cantonale ticinese',
+    'Rapina a Ponte Tresa, fuga verso Lugano',
+    'Incidente a Ponte Tresa, i soccorsi arrivano dal Mendrisiotto',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), false, `Ticino per errore: ${text}`);
+  }
+  // Il caso della review: Lugano altrove nella frase non qualifica Gaggiolo. Il secondo evento
+  // (rissa a Lugano) perde il pareggio di distanza con Gaggiolo: falso negativo noto e accettato.
+  assert.equal(isTicinoLocalNews('Incidente a Gaggiolo e rissa a Lugano'), false);
+  // Qui la rapina e' davvero di Lugano: conta lei (1 hit), l'incidente di Ponte Tresa no.
+  assert.equal(countTicinoLocalNewsHits('Incidente a Ponte Tresa e rapina a Lugano'), 1);
+  assert.equal(countTicinoLocalNewsHits('Incidente a Gaggiolo (TI) e rissa a Lugano'), 2);
+  // Il comune ticinese deve essere adiacente al nome, non dall'altra parte del crossing.
+  assert.equal(isTicinoLocalNews('Incidente a Cantello, al valico del Gaggiolo'), false);
+  assert.equal(isTicinoLocalNews('Incidente a Stabio, al valico del Gaggiolo'), true);
 });
 
 test('the frontaliere reading still takes the border names, the provinces being its area', () => {
@@ -350,14 +373,20 @@ test('Ticino only: sport is the club or the athlete of Ticino, never the venue a
     'Tennis: il ticinese Rossi vince a Tenero',
     "Hockey, l'HC Lugano batte l'Ambrì Piotta nel derby",
     'Il Lugano pareggia a Basilea nel campionato di calcio',
-    'Calcio, la Valle Maggia vince il derby del Malcantone',
+    'Basket, la SAV Vacallo vince il derby con la Sam Massagno',
   ]) {
     assert.equal(isTicinoLocalNews(text), true, `sport ticinese non riconosciuto: ${text}`);
   }
-  // L'atleta ticinese conta con la sede nel cantone, come prima non conta da solo o altrove.
-  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince a Parigi'), false);
+  // Il luogo della gara non conta: l'atleta nominato come ticinese vale ovunque.
+  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince a Parigi'), true);
+  assert.equal(isTicinoLocalNews('Tennis: la ticinese Lara Rossi vince a Sankt Moritz'), true);
+  assert.equal(isTicinoLocalNews('Tennis: Lara Rossi ticinese vince a Zurigo'), true);
+  assert.equal(isTicinoLocalNews('Tennis: Lara Rossi del Ticino vince a Zurigo'), true);
   // Il demonimo conta se lega l'atleta o la squadra, non il pubblico; la sede da sola non basta.
   assert.equal(isTicinoLocalNews('Federer vince a Tenero davanti ai tifosi ticinesi'), false);
+  assert.equal(isTicinoLocalNews('Tennis: la finale si gioca a Lugano, con molti ticinesi tra il pubblico'), false);
+  assert.equal(isTicinoLocalNews('Tennis: la finale si gioca a Lugano davanti a molti ticinesi'), false);
+  assert.equal(isTicinoLocalNews('Calcio: Novara batte Monza a Lugano'), false);
   assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Zurigo'), false);
   assert.equal(isTicinoLocalNews("L'HC Lugano batte lo Zurigo alla Cornèr Arena"), true);
   // Comuni italiani che hanno «Ticino» nel nome non sono il cantone.
@@ -366,10 +395,41 @@ test('Ticino only: sport is the club or the athlete of Ticino, never the venue a
   }
   // Il luogo e' quello piu' vicino alla parola sportiva, non uno qualsiasi della frase.
   assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Parigi, poi si allena a Tenero'), false);
-  assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Lugano davanti al pubblico di casa'), true);
+  // «Il tennista ticinese» senza nome non basta, neanche a Lugano: falso negativo accettato.
+  assert.equal(isTicinoLocalNews('Il tennista ticinese vince a Lugano davanti al pubblico di casa'), false);
   assert.equal(isTicinoLocalNews('La squadra ticinese gioca a Zurigo; la squadra rientra ad Ambrì'), false);
   assert.equal(isTicinoLocalNews('Gioca a Zurigo; la squadra rientra ad Ambrì'), false);
-  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince'), false);
+  assert.equal(isTicinoLocalNews('Tennis: il ticinese Rossi vince'), true);
   // E la lettura della sezione frontaliere non guadagna la regola dell'atleta.
   assert.equal(isLocalNews('Tennis: il ticinese Rossi vince a Tenero'), false);
+});
+
+// Prova positiva (review 01:44Z): lo sport del Ticino e' il SOGGETTO della gara, un club di
+// un elenco chiuso o un atleta nominato come ticinese; il luogo non conta.
+test('Ticino only: sport is a club of the closed list or a named Ticino athlete, wherever it plays', () => {
+  for (const text of [
+    "L'HC Lugano batte lo Zurigo",
+    "Hockey: l'Ambrì-Piotta perde a Zugo",
+    "Calcio: l'AC Bellinzona batte il Chiasso a Zurigo",
+    'Calcio: il FC Chiasso pareggia a Winterthur',
+    'Calcio: il FC Locarno vince a Sion',
+    'Basket: i Lugano Tigers vincono a Ginevra',
+    'Basket: la SAV Vacallo perde a Friburgo',
+    'Tennis: la ticinese Lara Rossi vince a Sankt Moritz',
+    'Il Lugano pareggia a Basilea nel campionato di calcio',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), true, `sport ticinese non riconosciuto: ${text}`);
+  }
+  for (const text of [
+    'Calcio: Novara batte Monza a Lugano',
+    'Calcio: il Basilea batte lo Young Boys a Lugano',
+    'Tennis: la finale si gioca a Lugano, con molti ticinesi tra il pubblico',
+    'Hockey: lo Zurigo batte il Berna a Ambrì',
+    'Calcio: il Como batte il Varese a Chiasso',
+  ]) {
+    assert.equal(isTicinoLocalNews(text), false, `sport estraneo: ${text}`);
+  }
+  // La sezione frontaliere non guadagna la regola: la sua lettura e' quella di prima.
+  assert.equal(isLocalNews('Tennis: la ticinese Lara Rossi vince a Sankt Moritz'), false);
+  assert.equal(isLocalNews('Il Lugano pareggia a Basilea nel campionato di calcio'), true);
 });
