@@ -658,7 +658,7 @@ test('i segnali Trends, brevi per natura, mantengono la containment incondiziona
   const evidence = 'Lugano, ospedale: nuovo reparto di cardiologia';
   assert.equal(pending.headlineSimilarity(signal, evidence, { minContainmentTokens: 0 }), 1);
   assert.ok(pending.headlineSimilarity(signal, evidence) < 0.72);
-  assert.match(CREATE_ARTICLE, /function trendSignalSimilarity\(signal, evidence\) \{\s+return sharedHeadlineSimilarity\(signal, evidence, \{ minContainmentTokens: 0 \}\);/u);
+  assert.match(CREATE_ARTICLE, /function trendSignalSimilarity\(signal, evidence, options = \{\}\) \{\s+return sharedHeadlineSimilarity\(signal, evidence, \{\s+minContainmentTokens: 0,\s+sources: \[\s+\.\.\.\(Array\.isArray\(options\?\.sources\) \? options\.sources : \[\]\),\s+\.\.\.configuredNewsSourceNames\(\),/u);
   assert.match(CREATE_ARTICLE, /attachTrendEvidenceToCandidates\(candidates, trendSignalSimilarity\)/u);
   // Unica implementazione: create-article non ricalcola piu Jaccard e containment per i titoli.
   assert.match(CREATE_ARTICLE, /function headlineSimilarity\(a, b, options\) \{\s+return sharedHeadlineSimilarity\(a, b, options\);/u);

@@ -4724,8 +4724,14 @@ function configuredNewsSourceNames() {
 // I segnali Trends sono brevi per natura (spesso 0-2 token distintivi dopo la
 // stoplist di dominio): per loro la containment resta incondizionata, e' il
 // comportamento su cui si regge l'aggancio dell'evidenza.
-function trendSignalSimilarity(signal, evidence) {
-  return sharedHeadlineSimilarity(signal, evidence, { minContainmentTokens: 0 });
+function trendSignalSimilarity(signal, evidence, options = {}) {
+  return sharedHeadlineSimilarity(signal, evidence, {
+    minContainmentTokens: 0,
+    sources: [
+      ...(Array.isArray(options?.sources) ? options.sources : []),
+      ...configuredNewsSourceNames(),
+    ],
+  });
 }
 
 function isTrendBackedDiscoveryCandidate(candidate) {
