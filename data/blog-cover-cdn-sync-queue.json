@@ -1,4 +1,13 @@
 {
   "schema": 1,
-  "items": []
+  "items": [
+    {
+      "path": "public/images/blog/article-foreste-friburghesi-sicurezza-rischi.webp",
+      "sha256": "106eb032463a31b3aedb8108a46369e63368c062a5115343625298edce904acc"
+    },
+    {
+      "path": "public/images/blog/thumbnails/article-foreste-friburghesi-sicurezza-rischi-480w.webp",
+      "sha256": "d2d1cb8d0195f151a0886db4b9e2c4bd4473ae93733f6b1ffcc3005f2c791114"
+    }
+  ]
 }
