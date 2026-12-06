@@ -1123,6 +1123,45 @@ const CANTON_SEO_METADATA: Record<string, SEOMetadata> = {
     }
   },
 
+  'blog-thielle-pfas-lucci-siluri': {
+    title: 'Thielle: lucci e siluri sconsigliati a bambini e gestanti',
+    description: 'Nel Canton Neuchâtel, le autorità sconsigliano lucci e siluri a bambini e donne incinte; nuove analisi guideranno il risanamento.',
+    keywords: 'frontalieri, ticino, svizzera, italia, thielle, lucci, siluri, sconsigliati',
+    ogTitle: 'Thielle: lucci e siluri sconsigliati a bambini e gestanti',
+    ogDescription: 'Il titolo di 24 heures segnala lucci contaminati da PFAS nella Thielle e nella Vieille Thielle. Il sommario riferisce che le autorità sconsigliano lucci e siluri a bambini e donne incinte; nuove analisi dovranno guidare il risanamento.',
+    canonicalPath: '/articoli-neuchatel/thielle-pfas-lucci-siluri/',
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "headline": "Thielle: lucci e siluri sconsigliati a bambini e gestanti",
+      "description": "Nel Canton Neuchâtel, le autorità sconsigliano lucci e siluri a bambini e donne incinte; nuove analisi guideranno il risanamento.",
+      "image": {
+        "@type": "ImageObject",
+        "acquireLicensePage": "https://openai.com/policies/terms-of-use/",
+        "copyrightNotice": "Generated media; provider terms apply.",
+        "license": "https://openai.com/policies/terms-of-use/",
+        "creator": { "@type": "Organization", "@id": "https://frontaliereticino.ch/#organization", "name": "frontaliereticino.ch", "url": "https://frontaliereticino.ch/" },
+        "creditText": "frontaliereticino.ch",
+        "url": `${BASE_URL}/images/blog/article-thielle-pfas-lucci-siluri.webp`,
+        "width": 1200,
+        "height": 675,
+        "caption": "Immagine illustrativa pertinente al tema dell’articolo"
+      },
+      "datePublished": "2026-12-06T03:16:17+00:00",
+      "dateModified": "2026-12-06T03:16:17+00:00",
+      "inLanguage": "it",
+      "author": {
+        "@type": "Person",
+        "@id": "https://frontaliereticino.ch/autori/redazione/#person",
+        "name": "Redazione Frontaliere Ticino",
+        "url": "https://frontaliereticino.ch/autori/redazione/"
+      },
+      "publisher": {"@id": "https://frontaliereticino.ch/#organization"},
+      "mainEntityOfPage": `${BASE_URL}/articoli-neuchatel/thielle-pfas-lucci-siluri/`,
+      "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["article h1", "article h2", "article p"] }
+    }
+  },
+
 };
 
 export default CANTON_SEO_METADATA;
