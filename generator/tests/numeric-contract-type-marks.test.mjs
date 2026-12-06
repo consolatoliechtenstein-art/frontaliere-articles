@@ -207,7 +207,7 @@ test('il tipo scritto dalla FONTE va conservato: ore, decennio e meridiano non s
   await accepts(decade, 'The company was founded in the 1970s.', 'en', 'anni 1970 → 1970s');
 
   const meridiem = 'L\'apertura è fissata per le 9 a.m. in piazza.';
-  await rejects(meridiem, 'L\'ouverture est fixée à 9 sur la place.', 'fr', '9 a.m. → 9 senza meridiano');
+  await rejects(meridiem, 'L\'ouverture est fixée pour 9 sur la place.', 'fr', '9 a.m. → 9 senza meridiano');
   await rejects(meridiem, 'The opening is set for 9 in the square.', 'en', '9 a.m. → 9 senza meridiano');
   await accepts(meridiem, 'L\'ouverture est fixée à 9 h sur la place.', 'fr', '9 a.m. → 9 h');
   await accepts(meridiem, 'Die Eröffnung ist um 9 Uhr auf dem Platz.', 'de', '9 a.m. → 9 Uhr');
@@ -225,4 +225,58 @@ test('le ore della fonte restano marcate anche se l\'unita\' e\' un composto ted
   await accepts(source, 'Das Verkehrskapitel weist auf bis zu 422.000 Staustunden pro Tag hin.', 'de', 'ore → Staustunden (composto)');
   await accepts(source, 'Die Zahl von bis zu 422.000 täglich in Staus verlorenen Stunden.', 'de', 'ore dopo la descrizione');
   await rejects(source, 'Das Verkehrskapitel weist auf bis zu 422.000 pro Tag hin.', 'de', 'ore sparite dal target');
+});
+
+test('«alle 9» non diventa un «9» nudo: il target deve avere una forma o un indizio orario (review 01:15Z, 1)', async () => {
+  const source = 'Il negozio apre alle 9.';
+  await rejects(source, 'Le magasin ouvre 9.', 'fr', 'alle 9 → 9 senza indizio');
+  await rejects(source, 'Das Geschäft öffnet 9.', 'de', 'alle 9 → 9 senza indizio');
+  await rejects(source, 'The shop opens 9.', 'en', 'alle 9 → 9 senza indizio');
+  await accepts(source, 'Le magasin ouvre à 9 h.', 'fr', 'alle 9 → à 9 h');
+  await accepts(source, 'Das Geschäft öffnet um 9 Uhr.', 'de', 'alle 9 → um 9 Uhr');
+  await accepts(source, 'The shop opens at 9.', 'en', 'alle 9 → at 9');
+  await accepts(source, 'The shop opens at 9:00.', 'en', 'alle 9 → at 9:00');
+  await accepts(source, 'Le magasin ouvre à 9h.', 'fr', 'alle 9 → à 9h');
+  await accepts('Il negozio apre ore 9:00.', 'The shop opens 9:00.', 'en', 'ore 9:00 → 9:00');
+  await accepts('Aperto dalle 8 alle 18.', 'Open from 8 to 18.', 'en', 'estremi di un intervallo di orari');
+  await accepts('L\'A2 è stata riaperta dalle 14.', 'The A2 was reopened as of 14.', 'en', 'dalle 14 → as of 14');
+  await accepts('L\'A2 è stata riaperta dalle 14.', 'L\'A2 a été rouverte à partir de 14.', 'fr', 'dalle 14 → à partir de 14');
+  await accepts('Chiuso dalle 20 alle 5 del giorno seguente.', 'Fermé de 20 à 5 le lendemain.', 'fr', 'dalle 20 alle 5 → de 20 à 5');
+  await accepts('Il lavoro termina alle 5 del mattino.', 'The work ends at 5 in the morning.', 'en', 'alle 5 del mattino → 5 in the morning');
+  await accepts('Il lavoro termina alle 5 del mattino.', 'The work is scheduled for 5 in the morning.', 'en', 'indizio dopo la cifra');
+  await accepts('Crollo verso le 4 di notte.', 'Collapse around 4 at night.', 'en', 'verso le 4 → around 4');
+  // Una quantita' dopo «alle» non e' un orario: nessun indizio richiesto.
+  await accepts('Hanno partecipato alle 3 tavole rotonde.', 'Ils ont participé aux 3 tables rondes.', 'fr', 'alle 3 tavole = quantita\'');
+  await rejects(source, 'Le magasin ouvre à 10 h.', 'fr', 'alle 9 → à 10 h');
+});
+
+test('le ore dichiarate prima del numero o nel resto della proposizione restano ore (review 01:15Z, 2)', async () => {
+  await rejects('Durata in ore 25.', 'Durée : 25.', 'fr', 'in ore 25 → 25 senza unita\'');
+  await rejects('Totale ore: 25.', 'Gesamt: 25.', 'de', 'ore: 25 → 25 senza unita\'');
+  await accepts('Durata in ore 25.', 'Durée en heures : 25.', 'fr', 'in ore 25 → en heures : 25');
+  await accepts('Totale ore: 25.', 'Gesamtstunden: 25.', 'de', 'ore: 25 → Gesamtstunden: 25');
+  await accepts('Totale ore: 25.', 'Total hours: 25.', 'en', 'ore: 25 → hours: 25');
+  const mixed = 'Hanno partecipato 25 persone in 3 ore.';
+  await accepts(mixed, 'Il y a eu 25 personnes en 3 heures.', 'fr', '25 persone in 3 ore: le ore sono del 3');
+  await rejects(mixed, 'Il y a eu 25 personnes en 3.', 'fr', 'le ore del 3 sono sparite');
+  await rejects('Si contano 422.000 persone perse in ore di coda.', 'On compte 422.000 personnes perdues dans les files.', 'fr', 'ore nella proposizione, perse dal target');
+  await accepts('Si contano 422.000 ore perse ogni giorno in coda.', 'On compte 422.000 heures perdues chaque jour dans les files.', 'fr', 'ore dopo il numero');
+  // Un orario («ore 9:00», «il 25 aprile ore 9») non e' una durata.
+  await accepts('Il 25 aprile ore 9:00 si apre.', 'Le 25 avril à 9:00 on ouvre.', 'fr', 'ore 9:00 non e\' una durata');
+  await accepts('Costa 25 franchi all\'ora.', 'Cela coûte 25 francs par heure.', 'fr', 'tariffa oraria: niente ore');
+});
+
+test('GBP, JPY e CNY sono valute riconosciute: una valuta diversa e\' un conflitto (review 01:15Z, 3)', async () => {
+  await rejects('Costa GBP 5.', 'Coûte EUR 5.', 'fr', 'GBP 5 → EUR 5');
+  await rejects('Costa 5 sterline.', 'Es kostet 5 Euro.', 'de', '5 sterline → 5 Euro');
+  await rejects('Costa £5.', 'It costs 5 euros.', 'en', '£5 → 5 euros');
+  await rejects('Costa ¥500.', 'It costs 500 euros.', 'en', '¥500 → 500 euros');
+  await rejects('Costa 500 yen.', 'Cela coûte 500 francs.', 'fr', '500 yen → 500 francs');
+  await rejects('Costa CNY 500.', 'It costs USD 500.', 'en', 'CNY 500 → USD 500');
+  await rejects('Costa CHF 5.', 'It costs £5.', 'en', 'CHF 5 → £5');
+  await accepts('Costa £5.', 'It costs 5 pounds.', 'en', '£5 → 5 pounds');
+  await accepts('Costa 5 sterline.', 'Es kostet 5 Pfund.', 'de', '5 sterline → 5 Pfund');
+  await accepts('Costa GBP 5.', 'Coûte 5 livres sterling.', 'fr', 'GBP 5 → 5 livres sterling');
+  await accepts('Costa ¥500.', 'It costs 500 yen.', 'en', '¥500 → 500 yen');
+  await accepts('Costa CNY 500.', 'Coûte 500 yuan.', 'fr', 'CNY 500 → 500 yuan');
 });

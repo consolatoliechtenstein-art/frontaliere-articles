@@ -18013,6 +18013,17 @@ async function translateArticle(data) {
       const hourWordAfter = /^\s*(?:ore|ora|h|heures?|hours?|stunden|uhr)(?![\p{L}\p{N}_])/iu;
       const dayCue = /(?:\b(?:il|al|dal|del|nel|entro\s+il|fino\s+al|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\s+|\b(?:l|all|dall|dell)['’])$/iu;
       const decadeContext = /(?:anni|années|annees|jahre|jahren|jahrzehnt|jahrzehnte|years|decenni|decennio|décennie|decennie|decade|decades|siebzigerjahre)[\s'’]*(?:del(?:l['’])?\s*|degli\s+|of the\s+|des\s+|der\s+)?$/iu;
+      const hourWordBefore = /(?:(?<![\p{L}\p{N}_])(?:heures?|hours?|std\.?|ore)|\p{L}*stunden)[\s\u00a0]*[:：]?[\s\u00a0]*$/iu;
+      const targetTimeRangeGap = /^\s*(?:-|–|—|e|a|à|au|bis|to|und|et|and|fino\s+alle|alle|jusqu['’]à|until|till)\s*(?:le\s+)?$/iu;
+      // Words a translation puts before a time where the source had `alle`,
+      // `dalle`, `verso le`, `fino alle`: `à partir de 14`, `de 20 à 5`,
+      // `until around 16`, `around 4`, `from 8`. They only count for a figure
+      // the source proved to be a time of day.
+      const targetTimeCue = /(?<![\p{L}\p{N}_])(?:dès|des|de|du|d['’]|partir\s+de|as\s+of|starting(?:\s+at)?|beginning(?:\s+at)?|jusqu['’]à|jusqu['’]au|from|since|until|till|before|after|around|about|approximately|approx\.?|circa|ca\.|environ|vers|avant|après|apres|entre|between|zwischen|vom|seit|ab\s+dem|etwa|rund|gegen|nach|vor|ab|bis|um|à|at|by)[\s\u00a0]+(?:(?:around|about|approximately|circa|environ|etwa|rund|gegen|ca\.)[\s\u00a0]+)?$/iu;
+      // `5 in the morning`, `5 du matin`, `5 Uhr`, `5 o'clock`: a part of the day
+      // right after the figure is as good a time cue as a word before it.
+      const targetTimeWordAfter = /^[\s\u00a0]*(?:(?:in\s+the\s+|at\s+|this\s+|de\s+la\s+|du\s+|de\s+l['’]\s*|am\s+|in\s+der\s+|di\s+|del\s+|della\s+)?(?:morning|evening|afternoon|night|matin|soir|nuit|apr[eè]s-midi|morgen|morgens|abend|abends|nachmittag|nachts|mattin[ao]|sera|notte|pomeriggio)|o['’]clock)(?![\p{L}\p{N}_])/iu;
+      let previousTargetTimeEnd = null;
       const numberEntries = numberCandidates.map((candidate, candidateIndex) => {
         const { match, token, unit, meridiem, sign, unsigned } = candidate;
         // The proof of a type comes from the source occurrence this one is
@@ -18077,21 +18088,38 @@ async function translateArticle(data) {
         // `9 a.m.` → `9` drop the unit or the type and read as a bare figure.
         // `25 heures`, `25 Stunden`, `années 1970`, `1970er Jahre`, `9 h`,
         // `9 Uhr` and `9 a.m.` keep it. Paired by position, like the proofs.
-        if (occurrence && !figureDigits.includes('!')) {
-          const before = value.slice(Math.max(0, candidate.start - 32), candidate.start);
-          // The unit word may follow later in the same clause, after the
-          // description (`422.000 täglich in Staus verlorenen Stunden`), or
-          // be fused in a German compound (`422.000 Staustunden`).
-          const clauseAfter = value.slice(candidate.end, candidate.end + 48).split(/[;!?\n]|\.(?=\s)/u)[0];
-          const hoursMarked = /^\d+[hH]$/u.test(unsigned)
-            || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10))
-            || /(?<![\p{L}\p{N}_])(?:ore|ora|heures?|hours?|hrs?|stunden|std\.?|uhr)(?![\p{L}\p{N}_])|\p{L}stunden(?![\p{L}])/iu.test(clauseAfter);
+        // The unit word may precede (`Stunden: 25`), follow (`25 Stunden`), come
+        // later in the same clause after the description (`422.000 täglich in
+        // Staus verlorenen Stunden`) or be fused in a German compound
+        // (`422.000 Staustunden`).
+        const before = value.slice(Math.max(0, candidate.start - 32), candidate.start);
+        const clauseAfter = value.slice(candidate.end, candidate.end + 48).split(/[;!?\n]|\.(?=\s)/u)[0];
+        const hoursMarked = /^\d+[hH]$/u.test(unsigned)
+          || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10))
+          || hourWordBefore.test(before)
+          || /(?<![\p{L}\p{N}_])(?:ore|ora|heures?|hours?|hrs?|stunden|std\.?|uhr)(?![\p{L}\p{N}_])|\p{L}stunden(?![\p{L}])/iu.test(clauseAfter);
+        // A time of day: a meridiem, an hour mark, a clock form, a time cue
+        // before it (`à 9`, `um 9`, `at 9`) or the second end of a range whose
+        // first end was one.
+        const timeMarked = Boolean(meridiem) || hoursMarked || /[:hH]/u.test(unsigned)
+          || /^\d{1,2}\.\d{2}$/u.test(unsigned)
+          || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start))
+          || targetTimeCue.test(value.slice(Math.max(0, candidate.start - 24), candidate.start))
+          || targetTimeWordAfter.test(value.slice(candidate.end, candidate.end + 30))
+          || (previousTargetTimeEnd !== null && targetTimeRangeGap.test(value.slice(previousTargetTimeEnd, candidate.start)));
+        previousTargetTimeEnd = timeMarked ? candidate.end : null;
+        // The converse of the proofs above: a type the SOURCE marks on this
+        // occurrence (`25 ore`, `48h`, `anni 1970`, `9 a.m.`, `alle 9`) must
+        // still be marked by the target. `25 ore` → `25`, `anni 1970` → `1970`,
+        // `9 a.m.` → `9` and `alle 9` → `9` drop the unit or the type and read
+        // as a bare figure. `25 heures`, `25 Stunden`, `années 1970`,
+        // `1970er Jahre`, `9 h`, `9 Uhr`, `at 9` and `9:00` keep it. Paired by
+        // position, like the proofs.
+        if (occurrence && !dateOrdinal && !figureDigits.includes('!')) {
           if (occurrence.hours && !hoursMarked) figureDigits = `${figureDigits}~nohours`;
           const decadeMarked = Boolean(candidate.decadeSuffix) || decadeContext.test(before);
           if (occurrence.decade && !decadeMarked) figureDigits = `${figureDigits}~nodecade`;
-          const timeMarked = Boolean(meridiem) || hoursMarked || /[:hH]/u.test(unsigned)
-            || /^\d{1,2}\.\d{2}$/u.test(unsigned) || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start));
-          if (occurrence.meridiem && !timeMarked) figureDigits = `${figureDigits}~notime`;
+          if ((occurrence.meridiem || occurrence.timeOfDay) && !timeMarked) figureDigits = `${figureDigits}~notime`;
         }
         if (!normalizedUnit && locale === 'de' && occurrence?.feminine && !unit
           && /^\.[\s\u00a0]+[\p{L}(«"]/u.test(value.slice(candidate.end))) {
@@ -18497,12 +18525,20 @@ async function translateArticle(data) {
           && /^\s*(?:-|–|—|e|a|fino\s+alle|alle)\s*$/iu.test(value.slice(numberCandidates[index - 1].end, candidate.start));
         // `Detenzione 48h`, `9h-17h`: the source itself writes the hour mark.
         const hourMark = /^\d+[hH]$/u.test(candidate.unsigned);
-        const clock = Boolean(validClock) || rangeAfterTime || (hourMark && Number(candidate.unsigned.slice(0, -1)) <= 23)
-          || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start));
+        // `Durata in ore 25`, `ore: 25`, `ore 48`: the unit comes first, so the
+        // figure is a duration and not a time of day (`ore 9`, `ore 9:00`).
+        const beforeText = value.slice(Math.max(0, candidate.start - 24), candidate.start);
+        const hoursBefore = !validClock && (
+          /(?<![\p{L}\p{N}_])(?:in|di|numero\s+di|totale\s+di|totale)\s+ore[\s\u00a0]*[:：]?[\s\u00a0]*$/iu.test(beforeText)
+          || /(?<![\p{L}\p{N}_])ore[\s\u00a0]*[:：][\s\u00a0]*$/iu.test(beforeText)
+          || (/(?<![\p{L}\p{N}_])ore[\s\u00a0]+$/iu.test(beforeText) && Number(candidate.unsigned) > 23)
+        );
+        const clock = !hoursBefore && (Boolean(validClock) || rangeAfterTime || (hourMark && Number(candidate.unsigned.slice(0, -1)) <= 23)
+          || timeCue.test(value.slice(Math.max(0, candidate.start - 18), candidate.start)));
         previousHadTime = clock;
         return {
           clock,
-          hours: hourMark || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10)),
+          hours: hourMark || hoursBefore || hourWordAfter.test(value.slice(candidate.end, candidate.end + 10)),
           day: !candidate.unit && !candidate.ordinalSuffix && /^\d{1,2}$/u.test(figure)
             && Number(figure) >= 1 && Number(figure) <= 31
             && dayCue.test(value.slice(Math.max(0, candidate.start - 14), candidate.start)),
@@ -18516,7 +18552,7 @@ async function translateArticle(data) {
       // The currency written right beside each amount (`CHF 5`, `5 euros`,
       // `5 milioni di franchi`), canonical per unit, for the explicit
       // comparison of the two texts.
-      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$)`;
+      const currencyWord = String.raw`(CHF|SFr\.?|Fr\.|franchi|francs?|Franken|EUR|euros?|€|USD|dollar[oie]?|dollars?|\$|GBP|£|pounds?|sterlin[ae]|Pfund|livres?\s+sterling|JPY|¥|yen|CNY|RMB|yuan|renminbi)`;
       const currencyBefore = new RegExp(String.raw`(?<![\p{L}\p{N}_])${currencyWord}[\s\u00a0\u202f]*$`, 'iu');
       const currencyAfter = new RegExp(
         String.raw`^[\s\u00a0\u202f]*(?:(?:mila|milioni|miliardi|millions?|milliards?|millionen|milliarden|million|billion|thousand|mio\.?|mrd\.?|tsd\.?)[\s\u00a0\u202f]*(?:di|de|d['’]|of)?[\s\u00a0\u202f]*)?${currencyWord}(?![\p{L}\p{N}_-])`,
@@ -18525,6 +18561,9 @@ async function translateArticle(data) {
       const canonicalCurrency = (word) => {
         if (/^(?:eur|euros?|€)$/iu.test(word)) return 'eur';
         if (/^(?:usd|dollar[oie]?|dollars?|\$)$/iu.test(word)) return 'usd';
+        if (/^(?:gbp|£|pounds?|sterlin[ae]|pfund|livres?\s+sterling)$/iu.test(word)) return 'gbp';
+        if (/^(?:jpy|¥|yen)$/iu.test(word)) return 'jpy';
+        if (/^(?:cny|rmb|yuan|renminbi)$/iu.test(word)) return 'cny';
         return 'chf';
       };
       for (const entry of numberEntries) {
@@ -18537,6 +18576,49 @@ async function translateArticle(data) {
         const after = entry.value.endsWith(':%') ? undefined : value.slice(entry.end, entry.end + 40).match(currencyAfter)?.[1];
         const sides = [before, after].filter(Boolean).map(canonicalCurrency);
         entry.currency = sides.length === 0 || (sides.length === 2 && sides[0] !== sides[1]) ? null : sides[0];
+      }
+      // A time of day the source states beyond doubt, for the converse proof:
+      // `alle 9.` must not become a bare `9`. The permissive `clock` above also
+      // counts cues that are ordinary words (`le`, `delle`, `per le`), so here a
+      // cue alone is enough only when no noun follows the figure (`alle 3
+      // famiglie` is a quantity), and an amount of money is never a time.
+      const timeCueStrong = /(?<![\p{L}\p{N}_])(?:alle|dalle|fino\s+alle|verso\s+le|entro\s+le|dopo\s+le|prima\s+delle|ore|ora|h)[\s\u00a0]+(?:le\s+)?$/iu;
+      const noNounAfterTime = /^(?:[\s\u00a0]*(?:[.,;:)\]!?\n]|$)|[\s\u00a0]+(?:circa|di|del|e|a|alle|fino|in|nel|nella|per|con|da|dalle|dal|al|sino|sera|mattina|mattino|pomeriggio|notte)(?![\p{L}\p{N}_]))/iu;
+      const sourceTimeRangeGap = /^\s*(?:-|–|—|e|a|fino\s+alle|alle)\s*$/iu;
+      for (const [index, candidate] of numberCandidates.entries()) {
+        const record = occurrences[index];
+        const entry = numberEntries[index];
+        const clockForm = candidate.unsigned.match(/^(\d{1,2})(?::|h|[\u00a0\u202f ]h[\u00a0\u202f ])(\d{2})$/u)
+          ?? candidate.unsigned.match(/^(\d{1,2})\.(\d{2})$/u);
+        const validClock = clockForm && Number(clockForm[1]) <= 23 && Number(clockForm[2]) <= 59;
+        const hourMarkTime = /^\d+[hH]$/u.test(candidate.unsigned) && Number(candidate.unsigned.slice(0, -1)) <= 23;
+        const cueTime = timeCueStrong.test(value.slice(Math.max(0, candidate.start - 18), candidate.start))
+          && /^\d{1,2}$/u.test(candidate.unsigned) && Number(candidate.unsigned) <= 24
+          && noNounAfterTime.test(value.slice(candidate.end, candidate.end + 24));
+        const rangeTime = index > 0 && occurrences[index - 1].timeOfDay
+          && sourceTimeRangeGap.test(value.slice(numberCandidates[index - 1].end, candidate.start));
+        record.timeOfDay = record.clock && !entry.currency && !candidate.unit && !entry.dateOrdinal && !entry.calendarYear
+          && Boolean(validClock || hourMarkTime || cueTime || rangeTime);
+      }
+      // A unit of hours later in the same proposition belongs to the NEAREST
+      // number before it, never to an earlier one: `25 persone in 3 ore` gives
+      // the hours to `3`, `422.000 täglich in Staus verlorene ore` to
+      // `422.000`. Dates, years, ordinals, percentages and amounts of money
+      // carry no hours, a unit that starts a time cue (`ore 9`) or a rate
+      // (`all'ora`, `ogni ora`, `per ora`) is not a duration.
+      for (const [index, candidate] of numberCandidates.entries()) {
+        const record = occurrences[index];
+        const entry = numberEntries[index];
+        if (record.hours || record.clock || entry.dateOrdinal || entry.currency
+          || candidate.unit || candidate.ordinalSuffix || candidate.meridiem || candidate.decadeSuffix
+          || /^(?:19|20)\d{2}$/u.test(candidate.unsigned) || candidate.unsigned.includes(':')) continue;
+        const rest = value.slice(candidate.end, candidate.end + 28);
+        const proposition = rest.split(/[;!?\n]|[.,:](?=\s)|\d/u)[0];
+        const unitWord = /(?<![\p{L}\p{N}_])(?:ore|ora|heures?|hours?|stunden)(?![\p{L}\p{N}_])/iu.exec(proposition);
+        if (!unitWord) continue;
+        if (/^\s*\d/u.test(rest.slice(unitWord.index + unitWord[0].length))) continue;
+        if (/(?:(?<![\p{L}\p{N}_])(?:all|dall|nell|l|d|un|ogni|per|pro|par|al|le|delle|alle|nelle|dalle|each|every|the)['’\s]+)$/iu.test(proposition.slice(0, unitWord.index))) continue;
+        record.hours = true;
       }
       const associations = buildAssociations((index) => startsAssociation(index)
         && !numericCommas.has(index)
