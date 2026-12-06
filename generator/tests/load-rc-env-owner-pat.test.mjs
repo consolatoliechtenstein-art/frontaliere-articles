@@ -14,6 +14,7 @@ import {
   rcMappingEnvKeys,
   serverRcEntriesRequested,
 } from '../scripts/load-rc-env.mjs';
+import { readCorpusGitHubPat, readSitePublisherGitHubPat } from '../scripts/lib/corpus-github-pat.mjs';
 
 const LOADER = fileURLToPath(new URL('../scripts/load-rc-env.mjs', import.meta.url));
 const OWNER_PAT_KEY = 'GITHUB_PAT_CONSOLATOLIECHTENSTEIN_ART';
@@ -107,4 +108,71 @@ test('an unreadable server namespace leaves the client values loaded and the PAT
   const { githubEnv } = runLoader(t, { optIn: '1', serverTemplate: null });
   assert.doesNotMatch(githubEnv, /CORPUS_RUNTIME_PAT/);
   assert.match(githubEnv, /BING_API_KEY<</);
+});
+
+test('the direct PAT reader retries transient Remote Config failures with the loader retry policy', async () => {
+  const requests = [];
+  const waits = [];
+  const token = await readCorpusGitHubPat({
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'fixture-google-token',
+    CORPUS_REMOTE_CONFIG_PROJECT_ID: 'fixture-project',
+  }, {
+    fetchImpl: async (url, options) => {
+      requests.push({ url: new URL(String(url)), auth: options.headers.Authorization });
+      if (requests.length === 1) {
+        return new Response(JSON.stringify({ error: { errors: [{ reason: 'rateLimitExceeded' }] } }), { status: 403 });
+      }
+      if (requests.length === 2) throw new TypeError('fetch failed');
+      if (requests.length === 3) return new Response('{}', { status: 503 });
+      return new Response(JSON.stringify({
+        parameterGroups: {
+          corpus: { parameters: { [OWNER_PAT_KEY]: { defaultValue: { value: 'fixture-owner-token' } } } },
+        },
+      }), { status: 200 });
+    },
+    sleepImpl: async (ms) => waits.push(ms),
+  });
+
+  assert.equal(token, 'fixture-owner-token');
+  assert.equal(requests.length, 4);
+  assert.deepEqual(waits, [1000, 2000, 4000]);
+  assert.match(requests[0].url.pathname, /\/namespaces\/firebase-server\/remoteConfig$/);
+  assert.equal(requests[0].url.searchParams.get('project'), 'projects/fixture-project');
+  assert.equal(requests[0].auth, 'Bearer fixture-google-token');
+});
+
+test('the site publisher PAT reader shares transient retries but keeps hard 403s fail-fast', async () => {
+  const waits = [];
+  let calls = 0;
+  const token = await readSitePublisherGitHubPat({
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'fixture-google-token',
+    CORPUS_REMOTE_CONFIG_PROJECT_ID: 'fixture-project',
+  }, {
+    fetchImpl: async () => {
+      calls += 1;
+      if (calls === 1) return new Response('{}', { status: 503 });
+      return new Response(JSON.stringify({
+        parameters: { GITHUB_PAT: { defaultValue: { value: 'fixture-site-token' } } },
+      }), { status: 200 });
+    },
+    sleepImpl: async (ms) => waits.push(ms),
+  });
+  assert.equal(token, 'fixture-site-token');
+  assert.equal(calls, 2);
+  assert.deepEqual(waits, [1000]);
+
+  calls = 0;
+  waits.length = 0;
+  await assert.rejects(readSitePublisherGitHubPat({
+    CORPUS_REMOTE_CONFIG_ACCESS_TOKEN: 'fixture-google-token',
+    CORPUS_REMOTE_CONFIG_PROJECT_ID: 'fixture-project',
+  }, {
+    fetchImpl: async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ error: { status: 'PERMISSION_DENIED' } }), { status: 403 });
+    },
+    sleepImpl: async (ms) => waits.push(ms),
+  }), /site_publisher_remote_config_auth_unavailable/);
+  assert.equal(calls, 1);
+  assert.deepEqual(waits, []);
 });

@@ -1,5 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { corpusPatEnvName } from '../../../scripts/lib/corpus-repository.mjs';
+import {
+  extractGoogleErrorReason,
+  isRetryableRcFetchStatus,
+  RC_FETCH_ATTEMPTS,
+  RC_FETCH_TIMEOUT_MS,
+  rcFetchBackoffMs,
+} from '../load-rc-env.mjs';
+import { fetchWithRefTimeout } from './fetch-with-ref-timeout.mjs';
 import { getServiceAccountAccessToken } from './google-service-account-token.mjs';
 import { REMOTE_CONFIG_SCOPE, remoteConfigTemplateUrl } from './remote-config-template-url.mjs';
 
@@ -14,6 +22,7 @@ export function readSitePublisherGitHubPat(env = process.env, dependencies) {
 async function readGitHubPat(namespace, parameterName, env, {
   fetchImpl = fetch,
   getAccessToken = getServiceAccountAccessToken,
+  sleepImpl = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
   try {
     let accessToken = env.CORPUS_REMOTE_CONFIG_ACCESS_TOKEN;
@@ -31,13 +40,36 @@ async function readGitHubPat(namespace, parameterName, env, {
 
     const endpoint = new URL(remoteConfigTemplateUrl(projectId, namespace));
     if (namespace === 'firebase-server') endpoint.searchParams.set('project', `projects/${projectId}`);
-    const response = await fetchImpl(endpoint, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!response.ok) throw new Error('server_remote_config_unavailable');
+    let template;
+    let lastError;
+    for (let attempt = 1; attempt <= RC_FETCH_ATTEMPTS; attempt += 1) {
+      let response;
+      let bodyText;
+      try {
+        response = await fetchWithRefTimeout(endpoint, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }, RC_FETCH_TIMEOUT_MS, fetchImpl);
+        bodyText = await response.text();
+      } catch (error) {
+        // Match the dependency-free loader: transient network failures and
+        // timeouts get the same bounded retry budget as transient HTTP errors.
+        lastError = error;
+        if (attempt < RC_FETCH_ATTEMPTS) await sleepImpl(rcFetchBackoffMs(attempt));
+        continue;
+      }
 
-    const template = await response.json();
+      if (response.ok) {
+        template = JSON.parse(bodyText);
+        break;
+      }
+
+      const reason = response.status === 403 ? extractGoogleErrorReason(bodyText) : null;
+      lastError = new Error('server_remote_config_unavailable');
+      if (!isRetryableRcFetchStatus(response.status, reason)) throw lastError;
+      if (attempt < RC_FETCH_ATTEMPTS) await sleepImpl(rcFetchBackoffMs(attempt));
+    }
+    if (template === undefined) throw lastError || new Error('server_remote_config_unavailable');
+
     const containers = [template, ...Object.values(template.parameterGroups ?? {})];
     const parameter = containers.find(({ parameters }) => Object.hasOwn(parameters ?? {}, parameterName));
     const token = parameter?.parameters[parameterName]?.defaultValue?.value;
